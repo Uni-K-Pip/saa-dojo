@@ -8,8 +8,17 @@ import { diagramHashSubject, parseMaterialRefs } from './diagram.mjs';
 
 export const MATERIAL_STATUS_FILE = 'material-status.json';
 
+// シナリオのハッシュの対象は、シナリオの JSON そのものではない。sim.mjs の checkSimFiles が simHashSubject で、
+// エンジンの実行の結果、使った規則の表の項目、扱わないことの文、説明を足して組み立てた値（項目の data）を使う。
+// 生の JSON をハッシュすると規則の文を変えても気づけないので、組み立てる前の値は受け付けない
+function simSubject({ data }) {
+  if (!data?.engine?.rules) throw new Error('シナリオの検証状態には、sim.mjs の checkSimFiles が返す項目を渡してください（生の JSON は使えません）');
+  return data;
+}
+
 // 区分ごとの設定。kind は本文の参照の種類（parseMaterialRefs）と警告のコードの頭、omit はハッシュに含めない欄（記録の欄）。
-// subject はハッシュの対象を組み立てる関数（図は、データにレイアウトの結果を足す。ctx は { serviceIndex }）。
+// subject はハッシュの対象を組み立てる関数（図は、データにレイアウトの結果を足す。ctx は { serviceIndex }。
+// シナリオは、先に組み立てた値かを確かめて、そのまま返す）。
 // key は記録の鍵にする欄（既定は id。用語は term）。
 // existing は既存の教材（レッスン・早見表・ガイド・カード・用語）の区分の印で、未検証でもどのビルドにも出す。
 // needs-fix・rejected のとき、'notice' は表示を続けて「修正待ち」の注意を出し、'exclude' はどのビルドにも出さない。
@@ -17,7 +26,7 @@ export const MATERIAL_STATUS_FILE = 'material-status.json';
 export const MATERIAL_SECTIONS = {
   diagrams: { label: '図', kind: 'diagram', omit: ['createdBy'], subject: ({ data }, ctx) => diagramHashSubject(data, ctx) },
   artifacts: { label: '実物', kind: 'artifact', omit: ['createdBy'] },
-  sims: { label: 'シナリオ', kind: 'sim', omit: ['createdBy'], refs: false },
+  sims: { label: 'シナリオ', kind: 'sim', omit: ['createdBy'], refs: false, subject: simSubject },
   labs: { label: 'ミニラボ', kind: 'lab', omit: ['createdBy'], body: true, refs: false },
   patterns: { label: '設計パターン', kind: 'pattern', omit: ['createdBy'], body: true, refs: false },
   lessons: { label: 'レッスン', kind: 'lesson', omit: ['createdBy'], body: true, refs: false, existing: 'notice' },
