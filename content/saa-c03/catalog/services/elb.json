@@ -290,6 +290,24 @@
       "checkedAt": "2026-11-14"
     },
     {
+      "id": "elb.alb-internet-facing-vpc",
+      "title": "インターネット向けの ALB を置く VPC とサブネット",
+      "kind": "constraint",
+      "text": "インターネット向けの ALB を作るときに選べる VPC は、インターネットゲートウェイのある VPC だけである。公式の構成例では、2 つの AZ にパブリックサブネットとプライベートサブネットを置き、各パブリックサブネットにロードバランサーのノードと NAT ゲートウェイを、プライベートサブネットにロードバランサーからリクエストを受けるサーバーを置く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Create an Application Load Balancer - Elastic Load Balancing",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-application-load-balancer.html"
+        },
+        {
+          "title": "Example: VPC with servers in private subnets and NAT - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-example-private-subnets-nat.html"
+        }
+      ],
+      "checkedAt": "2026-11-30"
+    },
+    {
       "id": "elb.targets-private-ip",
       "title": "ターゲットにはパブリック IP が不要",
       "kind": "feature",
@@ -900,5 +918,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-11-24"
+  "updatedAt": "2026-11-30"
 }

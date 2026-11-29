@@ -102,6 +102,38 @@
       "checkedAt": "2026-11-14"
     },
     {
+      "id": "vpc.definition",
+      "title": "VPC は AWS アカウント専用の論理的に分離された仮想ネットワーク",
+      "kind": "feature",
+      "text": "VPC（Amazon Virtual Private Cloud）は、AWS アカウント専用の仮想ネットワークで、AWS クラウドのほかの仮想ネットワークから論理的に分離されている。自分で定義したこの仮想ネットワークの中に、EC2 インスタンスなどの AWS リソースを起動できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon VPC? - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
+        },
+        {
+          "title": "What is VPC peering? - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html"
+        }
+      ],
+      "checkedAt": "2026-11-30"
+    },
+    {
+      "id": "vpc.region-all-azs",
+      "title": "VPC はリージョンのすべての AZ にまたがる",
+      "kind": "feature",
+      "text": "VPC は、リージョンのすべてのアベイラビリティーゾーン（AZ）にまたがる。VPC を作ったあと、それぞれの AZ に 1 つ以上のサブネットを追加できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "VPC basics - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-subnet-basics.html"
+        }
+      ],
+      "checkedAt": "2026-11-30"
+    },
+    {
       "id": "vpc.cidr-size",
       "title": "VPC とサブネットの IPv4 CIDR の大きさ",
       "kind": "constraint",
@@ -146,13 +178,28 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-11-30",
+      "recheck": "default-value"
+    },
+    {
+      "id": "vpc.cidr-association-restrictions",
+      "title": "追加できる IPv4 CIDR ブロックの範囲の制限",
+      "kind": "constraint",
+      "text": "VPC に関連付け済みの IPv4 CIDR ブロックが 10.0.0.0/8 の範囲にあると、ほかの RFC 1918 の範囲（172.16.0.0/12 と 192.168.0.0/16）の CIDR ブロックは追加できない。172.16.0.0/12 の範囲にあるときは 10.0.0.0/8 と 192.168.0.0/16 に加えて 172.31.0.0/16 を、192.168.0.0/16 の範囲にあるときは 10.0.0.0/8 と 172.16.0.0/12 を追加できない。この 3 つのどの場合も、198.19.0.0/16 の範囲は追加できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "VPC CIDR blocks - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html"
+        }
+      ],
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "vpc.subnet-reserved-ips",
       "title": "サブネットで予約される 5 つの IP アドレス",
       "kind": "constraint",
-      "text": "IPv4 のサブネットでは、先頭の 4 つと最後の 1 つの合計 5 つのアドレスを AWS が予約し、リソースに割り当てられない。先頭から順にネットワークアドレス、VPC ルーター、AWS の予約、将来用で、最後はブロードキャスト用である。3 つ目について、DNS サーバーのアドレスは VPC のネットワーク範囲の先頭に 2 を足したものだが、各サブネットの範囲の先頭に 2 を足したアドレスも予約される。BYOIP で AWS に持ち込んだ IPv4 アドレス範囲では、先頭と最後を含めてすべてのアドレスを使える。",
+      "text": "IPv4 のサブネットでは、先頭の 4 つと最後の 1 つの合計 5 つのアドレスを AWS が予約し、リソースに割り当てられない。先頭から順にネットワークアドレス、VPC ルーター、AWS の予約、将来用で、最後はネットワークブロードキャストアドレスである。VPC はブロードキャストに対応しないため、このアドレスを予約している。3 つ目の AWS の予約には、各サブネットの範囲の先頭に 2 を足したアドレスが当たる。BYOIP で AWS に持ち込んだ IPv4 アドレス範囲では、先頭と最後を含めてすべてのアドレスを使える。",
       "examPoint": "/24 のサブネットで使えるのは 256 から 5 を引いた 251 個（BYOIP の範囲を除く）。",
       "depth": "core",
       "sources": [
@@ -161,7 +208,7 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "vpc.subnet-types",
@@ -180,6 +227,20 @@
         }
       ],
       "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "vpc.subnet-dual-stack",
+      "title": "サブネットの IPv4 のみ・デュアルスタック・IPv6 のみの構成",
+      "kind": "feature",
+      "text": "サブネットは、IPv4 だけ、IPv4 と IPv6 の両方（デュアルスタック）、IPv6 だけのどれかで構成する。デュアルスタックのサブネットは IPv4 と IPv6 の両方の CIDR ブロックを持ち、VPC にも両方の CIDR ブロックが要る。そのリソースは IPv4 と IPv6 の両方で通信できる。IPv6 だけのサブネットは IPv4 の CIDR ブロックを持たず、リソースは IPv6 で通信する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Subnets for your VPC - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html"
+        }
+      ],
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "vpc.route-table-association",
@@ -215,10 +276,24 @@
       "checkedAt": "2026-11-14"
     },
     {
+      "id": "vpc.route-default-ipv4",
+      "title": "ルートの宛先 0.0.0.0/0 と ::/0",
+      "kind": "feature",
+      "text": "ルートの宛先 0.0.0.0/0 は IPv4 のすべてのアドレスを表し、IPv6 のアドレスは含まない。IPv6 のすべてのアドレスに向けるには、宛先を ::/0 とするルートを別に作る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Subnet route tables - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-route-tables.html"
+        }
+      ],
+      "checkedAt": "2026-11-30"
+    },
+    {
       "id": "vpc.igw-basics",
       "title": "インターネットゲートウェイの性質",
       "kind": "feature",
-      "text": "インターネットゲートウェイは、水平にスケールし冗長化された高可用性の VPC コンポーネントで、可用性の危険や帯域の制約を生まない。IPv4 では 1 対 1 の NAT も行う。ゲートウェイ自体に料金はかからず、EC2 インスタンスのデータ転送に料金がかかる。",
+      "text": "インターネットゲートウェイは、水平にスケールし冗長化された高可用性の VPC コンポーネントで、可用性の危険や帯域の制約を生まない。インターネットとの IPv4 の通信では、インスタンスのプライベート IPv4 アドレスと、パブリック IPv4 アドレスか Elastic IP アドレスとの間で 1 対 1 の NAT も行う。",
       "depth": "core",
       "sources": [
         {
@@ -226,14 +301,28 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-11-30"
+    },
+    {
+      "id": "vpc.igw-pricing",
+      "title": "インターネットゲートウェイの料金",
+      "kind": "pricing",
+      "text": "インターネットゲートウェイ自体には料金がかからない。ただし、インターネットゲートウェイを使う EC2 インスタンスには、データ転送の料金がかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Enable internet access for a VPC using an internet gateway - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html"
+        }
+      ],
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "vpc.igw-requirements",
-      "title": "インターネット接続に必要な設定",
+      "title": "インターネットゲートウェイ経由の IPv4 接続に必要な設定",
       "kind": "constraint",
-      "text": "IPv4 でインターネットと通信するには、インターネットゲートウェイを VPC にアタッチし、サブネットのルートテーブルにそのゲートウェイへのルートを入れ、インスタンスにパブリック IPv4 アドレスか Elastic IP アドレスを持たせる必要がある。",
-      "trap": "ルートがないサブネットでは、パブリック IP アドレスを持つインスタンスでもインターネットと通信できない。",
+      "text": "インターネットゲートウェイ経由で IPv4 のインターネット通信を直接行うには、インターネットゲートウェイを VPC にアタッチし、サブネットのルートテーブルにそのゲートウェイへのルートを入れ、インスタンスにパブリック IPv4 アドレスか Elastic IP アドレスを持たせる必要がある。",
+      "trap": "サブネットにインターネットゲートウェイへのルートがなければ、パブリック IP アドレスを持つインスタンスでも、そのゲートウェイ経由ではインターネットと通信できない。",
       "depth": "core",
       "sources": [
         {
@@ -241,7 +330,7 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "vpc.egress-only-igw",
@@ -273,6 +362,20 @@
       "checkedAt": "2026-11-14"
     },
     {
+      "id": "vpc.sg-rule-ports",
+      "title": "セキュリティグループのルールのプロトコルとポート範囲",
+      "kind": "feature",
+      "text": "セキュリティグループのルールには、許可するプロトコルを指定し、TCP や UDP などでは許可するポート範囲を、22 のような単一のポート番号か、7000-8000 のような範囲で指定する。あわせて、インバウンドのルールでは送信元を、アウトバウンドのルールでは宛先を指定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Security group rules - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+        }
+      ],
+      "checkedAt": "2026-11-30"
+    },
+    {
       "id": "vpc.sg-stateful-allow-only",
       "title": "セキュリティグループはステートフルで許可のみ",
       "kind": "feature",
@@ -287,15 +390,40 @@
         {
           "title": "Security group rules - Amazon Virtual Private Cloud",
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+        },
+        {
+          "title": "Infrastructure security in Amazon VPC - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-11-30",
+      "recheck": "default-value"
+    },
+    {
+      "id": "vpc.sg-rule-evaluation",
+      "title": "セキュリティグループはすべてのルールを評価する",
+      "kind": "feature",
+      "text": "セキュリティグループは、通信を許可するかを決める前に、すべてのルールを評価する。1 つのリソースに複数のセキュリティグループを関連付けると、各グループのルールがまとめられて 1 つのルールの集合になり、それで許可するかを決める。",
+      "trap": "ネットワーク ACL のように、番号の小さい順に評価して最初に一致したルールを適用するのではない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Infrastructure security in Amazon VPC - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html"
+        },
+        {
+          "title": "Security group rules - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+        }
+      ],
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "vpc.sg-referencing",
-      "title": "セキュリティグループを送信元に指定する",
+      "title": "セキュリティグループを送信元・宛先に指定する",
       "kind": "feature",
-      "text": "ルールの送信元や宛先に別のセキュリティグループを指定すると、そのグループに関連付けられたリソースのプライベート IP アドレスからの通信を許可できる。インバウンドでは同じ VPC、ピアリングした VPC、トランジットゲートウェイでつないだ VPC のグループを指定できる。",
+      "text": "ルールの送信元に別のセキュリティグループを指定すると、そのグループに関連付けられたリソースのプライベート IP アドレスからの通信を許可でき、宛先に指定すると、そのプライベート IP アドレスへの通信を許可できる。インバウンドでは同じ VPC、ピアリングした VPC、トランジットゲートウェイでつないだ VPC のグループを指定でき、アウトバウンドでは同じ VPC とピアリングした VPC のグループを指定できる。",
+      "trap": "サブネット間の通信をミドルボックスのアプライアンス経由でルーティングする構成では、相手のグループを参照するのではなく、相手のインスタンスのプライベート IP アドレスか、そのサブネットの CIDR を送信元に指定する。",
       "depth": "core",
       "sources": [
         {
@@ -303,28 +431,32 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "vpc.nacl-stateless",
       "title": "ネットワーク ACL はサブネット単位でステートレス",
       "kind": "feature",
-      "text": "ネットワーク ACL はサブネット単位で通信を許可または拒否し、ステートレスなので応答の通信は自動では許可されない。ルールは番号の小さい順に評価され、一致した時点で適用される。1 つのサブネットが関連付けられるネットワーク ACL は 1 つだけである。",
-      "examPoint": "特定の IP アドレスの拒否や、サブネット全体への追加の防御層に使う。",
+      "text": "ネットワーク ACL はサブネット単位で、サブネットに出入りする通信を許可または拒否し、サブネットの中でルーティングされる通信には適用されない。ステートレスなので応答の通信は自動では許可されない。ルールは番号の小さい順に評価され、一致した時点で適用される。1 つのサブネットが関連付けられるネットワーク ACL は 1 つだけである。",
+      "examPoint": "サブネット単位で特定の通信を拒否する用途や、カスタムネットワーク ACL をサブネット全体への追加の防御層にする用途に使う。",
       "depth": "core",
       "sources": [
         {
           "title": "Control subnet traffic with network access control lists - Amazon Virtual Private Cloud",
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+        },
+        {
+          "title": "Infrastructure security in Amazon VPC - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "vpc.nacl-custom-default-deny",
       "title": "カスタムネットワーク ACL の既定と応答の通信",
       "kind": "feature",
-      "text": "カスタムネットワーク ACL には、どのルールにも一致しない通信を拒否する、番号が * の削除できないルールがある。追加した各ルールに対して、応答の通信を許可するルールも必要で、クライアントが選ぶエフェメラルポートの範囲を考慮して設定する。",
+      "text": "カスタムネットワーク ACL には、インバウンドとアウトバウンドのそれぞれに、どのルールにも一致しない通信を拒否する、番号が * の削除できないルールがある。追加した各ルールに対して、応答の通信を許可するルールも必要で、クライアントが選ぶエフェメラルポートの範囲を考慮して設定する。",
       "depth": "detail",
       "sources": [
         {
@@ -332,13 +464,29 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-11-30",
+      "recheck": "default-value"
+    },
+    {
+      "id": "vpc.nacl-ephemeral-port-ranges",
+      "title": "エフェメラルポートの範囲はクライアントで異なる",
+      "kind": "feature",
+      "text": "応答に使うエフェメラルポートの範囲は、リクエストを始めるクライアントが選び、OS などで異なる。多くの Linux カーネルは 32768〜61000、Windows Server 2008 以降は 49152〜65535 を使い、Elastic Load Balancing からのリクエスト、NAT ゲートウェイ、AWS Lambda 関数は 1024〜65535 を使う。",
+      "examPoint": "さまざまなクライアントから接続される公開のインスタンスでは、ネットワーク ACL でエフェメラルポートの 1024〜65535 を開けると、どの種類のクライアントにも対応できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Custom network ACLs for your VPC - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html"
+        }
+      ],
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "vpc.nacl-no-prefix-list",
       "title": "ネットワーク ACL ではプレフィックスリストを参照できない",
       "kind": "constraint",
-      "text": "ネットワーク ACL のルールではプレフィックスリストを参照できない。AWS サービスの宛先を許可したいときは、プレフィックスリストから IP アドレスの範囲を調べ、CIDR を個別に指定する。セキュリティグループのルールでは参照できる。",
+      "text": "ネットワーク ACL のルールではプレフィックスリストを参照できない。ゲートウェイエンドポイントで Amazon S3 や DynamoDB に接続するサブネットでその宛先を許可したいときは、サービスのプレフィックスリストから IP アドレスの範囲を調べ、CIDR を個別に指定する。セキュリティグループのルールでは参照できる。",
       "depth": "detail",
       "sources": [
         {
@@ -350,7 +498,7 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "vpc.peering-basics",
@@ -583,7 +731,7 @@
       "id": "vpc.dns-attributes",
       "title": "DNS 解決と DNS ホスト名の属性",
       "kind": "feature",
-      "text": "VPC の enableDnsSupport は Amazon の DNS サーバーによる名前解決を、enableDnsHostnames はパブリック IP を持つインスタンスへのパブリック DNS ホスト名の付与を決める。プライベートホストゾーンやインターフェイスエンドポイントのプライベート DNS には、両方を true にする必要がある。",
+      "text": "VPC の enableDnsSupport は Amazon の DNS サーバーによる名前解決を、enableDnsHostnames はパブリック IP アドレスを持つインスタンスへのパブリック DNS ホスト名の付与を決め、ホスト名が付くのは両方が true のときである。Route 53 のプライベートホストゾーンに定義したカスタム DNS ドメイン名を使う場合と、インターフェイスエンドポイントのプライベート DNS を使う場合も、両方を true にする必要がある。",
       "depth": "detail",
       "sources": [
         {
@@ -591,7 +739,7 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "vpc.flow-logs-basics",
@@ -667,7 +815,7 @@
       "id": "vpc.sharing-responsibilities",
       "title": "VPC 共有での所有者と参加者の役割",
       "kind": "constraint",
-      "text": "VPC 共有では、サブネット、ルートテーブル、ネットワーク ACL、ピアリング、各種ゲートウェイ、エンドポイント、トランジットゲートウェイのアタッチは所有者だけが管理する。参加者はネットワークインターフェイスやセキュリティグループなど限られたものだけを作れる。",
+      "text": "VPC 共有では、サブネット、ルートテーブル、ネットワーク ACL、ピアリング、各種ゲートウェイ、エンドポイント、トランジットゲートウェイのアタッチは所有者だけが管理する。参加者が共有 VPC に作れる VPC リソースは、ネットワークインターフェイスやセキュリティグループなど限られたものだけである。",
       "depth": "core",
       "sources": [
         {
@@ -675,7 +823,7 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-share-limitations.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "vpc.sharing-security-groups",
@@ -693,25 +841,10 @@
       "checkedAt": "2026-11-14"
     },
     {
-      "id": "vpc.az-id",
-      "title": "AZ 名はアカウントごとに異なり AZ ID は共通",
-      "kind": "feature",
-      "text": "AWS は物理的な AZ を AZ 名にアカウントごとにランダムに対応づけるため、同じ AZ 名でもアカウントによって別の物理 AZ を指す場合がある。AZ ID はすべてのアカウントで同じ物理的な場所を指し、サブネットの AZ ID は VPC コンソールで確認できる。",
-      "examPoint": "アカウント間で同じ物理 AZ にそろえたいときは AZ ID で確認する。",
-      "depth": "detail",
-      "sources": [
-        {
-          "title": "Availability Zone IDs for your AWS resources - AWS Resource Access Manager",
-          "url": "https://docs.aws.amazon.com/ram/latest/userguide/working-with-az-ids.html"
-        }
-      ],
-      "checkedAt": "2026-11-14"
-    },
-    {
       "id": "vpc.public-ipv4-pricing",
       "title": "パブリック IPv4 アドレスの料金",
       "kind": "pricing",
-      "text": "AWS は、実行中のインスタンスに付くものや Elastic IP アドレスを含め、すべてのパブリック IPv4 アドレスに料金がかかる。VPC 内で使うプライベート IPv4 アドレスには料金がかからない。",
+      "text": "AWS は、実行中のインスタンスに付くものや Elastic IP アドレスを含め、パブリック IPv4 アドレスに料金をかける。ただし、AWS Free Tier の利用者は EC2 で 750 時間分の使用が無料で、BYOIP で持ち込んだパブリック IPv4 アドレスも課金されない。RFC 1918 のプライベート IPv4 アドレスには料金がかからない。",
       "depth": "core",
       "sources": [
         {
@@ -721,9 +854,13 @@
         {
           "title": "What is Amazon VPC? - Amazon Virtual Private Cloud",
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
+        },
+        {
+          "title": "Amazon VPC Pricing",
+          "url": "https://aws.amazon.com/vpc/pricing/"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "vpc.quota-vpcs-per-region",
@@ -744,15 +881,19 @@
       "id": "vpc.quota-sg-per-eni",
       "title": "ネットワークインターフェイスあたりのセキュリティグループ数",
       "kind": "quota",
-      "text": "1 つのネットワークインターフェイスに関連付けられるセキュリティグループ数の既定値は 5 で、Service Quotas で最大 16 まで引き上げられる。この値とセキュリティグループあたりのルール数の上限の積は 1,000 を超えられない。",
+      "text": "1 つのネットワークインターフェイスに関連付けられるセキュリティグループ数の既定値は 5 で、Service Quotas で最大 16 まで引き上げられる。この値と、セキュリティグループあたりのルール数の上限（インバウンドとアウトバウンドで別々に数える）の積は 1,000 を超えられない。",
       "depth": "detail",
       "sources": [
         {
           "title": "Amazon VPC quotas - Amazon Virtual Private Cloud",
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html"
+        },
+        {
+          "title": "Requesting a quota increase - Service Quotas",
+          "url": "https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-11-30",
       "recheck": "default-value"
     },
     {
@@ -785,17 +926,25 @@
     },
     {
       "id": "vpc.traffic-mirroring-target-types",
-      "title": "トラフィックミラーリングのターゲットの種類",
+      "title": "トラフィックミラーリングのターゲットにできるもの",
       "kind": "constraint",
-      "text": "トラフィックミラーリングのターゲットは、単体のインスタンスのほか、UDP リスナーを持つ Network Load Balancer か Gateway Load Balancer の配下のインスタンス群にできる。",
+      "text": "トラフィックミラーリングのターゲットには、interface タイプのネットワークインターフェイス、Network Load Balancer、Gateway Load Balancer エンドポイントを指定できる。Network Load Balancer をターゲットにするときは、UDP のポート 4789 のリスナーがないとミラーリングが行われない。",
       "depth": "detail",
       "sources": [
         {
           "title": "What is Traffic Mirroring? - Amazon Virtual Private Cloud",
           "url": "https://docs.aws.amazon.com/vpc/latest/mirroring/what-is-traffic-mirroring.html"
+        },
+        {
+          "title": "Understand traffic mirror target concepts - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/mirroring/traffic-mirroring-targets.html"
+        },
+        {
+          "title": "CreateTrafficMirrorTarget - Amazon Elastic Compute Cloud",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateTrafficMirrorTarget.html"
         }
       ],
-      "checkedAt": "2026-11-20"
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "vpc.egress-only-igw-pricing",
@@ -827,7 +976,8 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-route-tables.html"
         }
       ],
-      "checkedAt": "2026-11-24"
+      "checkedAt": "2026-11-30",
+      "recheck": "default-value"
     },
     {
       "id": "vpc.nacl-default-allow",
@@ -852,7 +1002,7 @@
       "id": "vpc.igw-inbound-translation",
       "title": "インターネットゲートウェイによる宛先アドレスの変換",
       "kind": "feature",
-      "text": "インスタンスのパブリック IPv4 アドレスか Elastic IP アドレス宛ての通信は、インターネットゲートウェイが宛先をインスタンスのプライベート IPv4 アドレスに変換してから VPC に届ける。インスタンスが知っているのは VPC とサブネットで定義されたプライベートのアドレス空間だけで、VPC から出ていく通信の送信元は、インターネットゲートウェイがパブリック IPv4 アドレスか Elastic IP アドレスに置き換える。",
+      "text": "インスタンスのパブリック IPv4 アドレスか Elastic IP アドレス宛ての通信は、インターネットゲートウェイが宛先をインスタンスのプライベート IPv4 アドレスに変換してから VPC に届ける。インスタンスが知っているのは VPC とサブネットで定義されたプライベートのアドレス空間だけで、VPC からインターネットへ出る IPv4 の通信の送信元は、インターネットゲートウェイがパブリック IPv4 アドレスか Elastic IP アドレスに置き換える。",
       "depth": "detail",
       "sources": [
         {
@@ -860,7 +1010,7 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html"
         }
       ],
-      "checkedAt": "2026-11-24"
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "vpc.route-priority-prefix-list",
@@ -893,5 +1043,5 @@
   ],
   "createdBy": "sc5",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-11-24"
+  "updatedAt": "2026-11-30"
 }
