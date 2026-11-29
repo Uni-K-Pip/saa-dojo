@@ -294,7 +294,7 @@ const factId = z.string().regex(FACT_ID);
 const shortLine = (max) => z.string().min(4).max(max);
 const unique = (list) => new Set(list).size === list.length;
 
-// 図鑑の事実。1件に1つの事実だけを書き、出典で確かめた日を checkedAt に入れる
+// 図鑑の事実。1件に1つの対象について書き、出典で確かめた日を checkedAt に入れる
 export const CatalogFactSchema = z
   .object({
     id: factId,

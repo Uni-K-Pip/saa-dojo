@@ -76,13 +76,17 @@
       "id": "systems-manager.agent-network",
       "title": "エージェントは外向きに接続する",
       "kind": "integration",
-      "text": "SSM Agent が Systems Manager のサービスへのすべての接続を開始するため、Systems Manager のためにインスタンスへの受信通信を許可する設定は要らない。ノードからの接続は、インターフェイス VPC エンドポイントで AWS PrivateLink 経由にするか、VPC エンドポイントを使わずに、インスタンスに外向きのインターネット接続を許可したうえで ssm、ssmmessages、ec2messages の各エンドポイントへ HTTPS（443）の送信を許可する。",
+      "text": "SSM Agent が Systems Manager のサービスへのすべての接続を開始するため、Systems Manager のためにインスタンスへの受信通信を許可する設定は要らない。ノードからの接続は、インターフェイス VPC エンドポイントで AWS PrivateLink 経由にするか、VPC エンドポイントを使わずに、インスタンスに外向きのインターネット接続を許可したうえで Systems Manager のエンドポイントへ HTTPS（443）の送信を許可する。エンドポイントは ssm と ssmmessages で、2024 年より前に始まったリージョンでは ec2messages も使われる。IPv6 だけの環境では、region.api.aws の形のエンドポイントへの送信も許可する。",
       "examPoint": "Systems Manager への接続に AWS PrivateLink を使えば、インターネットゲートウェイも NAT デバイスも仮想プライベートゲートウェイも要らない。",
       "depth": "core",
       "sources": [
         {
           "title": "Improve the security of EC2 instances by using VPC endpoints for Systems Manager",
           "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/setup-create-vpc.html"
+        },
+        {
+          "title": "Reference: ec2messages, ssmmessages, and other API operations - AWS Systems Manager",
+          "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-setting-up-messageAPIs.html"
         }
       ],
       "checkedAt": "2026-11-30"
