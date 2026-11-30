@@ -2,7 +2,7 @@
   "id": "dg-elb-choice",
   "type": "decision",
   "title": "ロードバランサーの選び方",
-  "alt": "ELB の種類（ALB・NLB・GWLB）を、質問に答えて選ぶ図です。範囲: 1 つの通信の入口に置く ELB の種類を 1 つに決めます。レイテンシーの比較と、Global Accelerator を入口にする構成は扱いません。Q1 は、他社のファイアウォールなどの仮想アプライアンスで通信を検査するかを聞き、はいなら GWLB です。いいえなら Q2 で、ロードバランサーが受ける通信が HTTP・HTTPS か、それ以外の TCP・UDP かを聞き、TCP・UDP なら NLB です。HTTP・HTTPS なら Q3 で、パス・ホスト名や複数のサービスへの振り分け、Lambda への転送、AWS WAF、ログインのどれかが要るかを聞きます。要るなら Q4 で、固定の IP アドレスか AWS PrivateLink での公開も要るかを聞き、要るなら NLB の後ろに ALB、要らないなら ALB です。Q3 で要らないなら Q5 で、固定の IP アドレス、PrivateLink での公開、毎秒数百万のリクエストの処理のどれかが要るかを聞き、要るなら NLB、要らないなら ALB です。",
+  "alt": "ELB の種類（ALB・NLB・GWLB）を、質問に答えて選ぶ図です。範囲: 1 つの通信の入口に置く ELB の種類を 1 つに決めます。パス・ホスト名や複数のサービスへの振り分けは、リクエストの内容での振り分けとして聞きます。レイテンシーの比較と、Global Accelerator を入口にする構成は扱いません。Q1 は、他社のファイアウォールなどの仮想アプライアンスで通信を検査するかを聞き、はいなら GWLB です。いいえなら Q2 で、ロードバランサーが受ける通信が HTTP・HTTPS か、それ以外の TCP・UDP かを聞き、TCP・UDP なら NLB です。HTTP・HTTPS なら Q3 で、リクエストの内容での振り分け、Lambda への転送、AWS WAF、ロードバランサーでの認証のどれかが要るかを聞きます。要るなら Q4 で、固定の IP アドレスか AWS PrivateLink での公開も要るかを聞き、要るなら NLB の後ろに ALB、要らないなら ALB です。Q3 で要らないなら Q5 で、固定の IP アドレス、PrivateLink での公開、毎秒数百万のリクエストの処理のどれかが要るかを聞き、要るなら NLB、要らないなら ALB です。",
   "lessonRefs": [],
   "factRefs": [
     "elb.alb-layer7",
@@ -11,7 +11,7 @@
     "elb.static-ip-support-by-type"
   ],
   "createdBy": "v5",
-  "scope": "1 つの通信の入口に置く ELB の種類を、1 つに決める図です。レイテンシーの比較と、Global Accelerator を入口にする構成は扱いません。",
+  "scope": "1 つの通信の入口に置く ELB の種類を、1 つに決める図です。パス・ホスト名や複数のサービスへの振り分けは、リクエストの内容での振り分けとして聞きます。レイテンシーの比較と、Global Accelerator を入口にする構成は扱いません。",
   "start": "q-inspect",
   "nodes": [
     {
@@ -44,7 +44,7 @@
     },
     {
       "id": "q-l7",
-      "ask": "パス・ホスト名や複数のサービスへの振り分け、Lambda への転送、AWS WAF、ログインのどれかが要りますか？",
+      "ask": "リクエストの内容での振り分け、Lambda への転送、AWS WAF、ロードバランサーでの認証のどれかが要りますか？",
       "choices": [
         { "label": "はい", "to": "q-l7-net" },
         { "label": "いいえ", "to": "q-net" }
@@ -61,8 +61,8 @@
     {
       "id": "r-nlb-alb",
       "result": "NLB の後ろに ALB",
-      "why": "NLB のターゲットに ALB を登録すると、NLB の固定 IP や PrivateLink と、ALB のレイヤー 7 の振り分けを組み合わせられます。ALB の先には Lambda 関数も置けます。認証は HTTPS リスナーで使えます。",
-      "factRefs": ["elb.nlb-alb-target", "elb.alb-target-types", "elb.alb-action-types"]
+      "why": "NLB のターゲットに ALB を登録し、NLB の固定 IP や PrivateLink と ALB の振り分けを組み合わせます。ALB は Lambda 関数をターゲットにでき、AWS WAF のウェブ ACL のルールでリクエストを許可・ブロックでき、認証は HTTPS リスナーで使えます。",
+      "factRefs": ["elb.nlb-alb-target", "elb.alb-target-types", "elb.waf-integration", "elb.alb-action-types"]
     },
     {
       "id": "r-alb-l7",

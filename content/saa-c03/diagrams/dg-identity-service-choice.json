@@ -2,7 +2,7 @@
   "id": "dg-identity-service-choice",
   "type": "decision",
   "title": "ID サービスの選び方",
-  "alt": "AWS の ID サービスを、要件ごとに質問に答えて選ぶ図です。範囲: AWS へのサインインと ID の要件ごとに、使うサービスを選びます。要件が複数あるときは、要件ごとに最初からたどって、着いたサービスを組み合わせます。第三者の AWS アカウントへのアクセスの委任と Simple AD は扱いません。Q1 は、従業員が複数の AWS アカウントやアプリケーションにシングルサインオンするかを聞き、はいなら IAM Identity Center です。いいえなら Q2 で、従業員やワークロードに、ロールの信頼ポリシーで指定した ID プロバイダーの認証でロールを引き受けさせるかを聞き、はいなら IAM の SAML・OIDC フェデレーションです。いいえなら Q3 で、Active Directory が要るなら AWS 上に置くか、オンプレミスの AD へ要求を中継するかを聞きます。AWS 上に置くなら AWS Managed Microsoft AD、中継するなら AD Connector です。AD が要らないなら Q4 で、自社アプリの利用者にサインアップ・サインインさせるか、AWS の一時的な認証情報を渡すかを聞き、登録・サインインなら Cognito ユーザープール、AWS の認証情報なら Cognito ID プールです。",
+  "alt": "AWS の ID サービスを、要件ごとに質問に答えて選ぶ図です。範囲: AWS へのサインインと ID の要件ごとに、使うサービスを選びます。要件が複数あるときは、要件ごとに最初からたどって、着いたサービスを組み合わせます。自社の AWS アカウントへのアクセスを第三者に委任する場合と Simple AD は扱いません。Q1 は、従業員が複数の AWS アカウントやアプリケーションにシングルサインオンするかを聞き、はいなら IAM Identity Center です。いいえなら Q2 で、従業員やワークロードに、ロールの信頼ポリシーで指定した ID プロバイダーの認証でロールを引き受けさせるかを聞き、はいなら IAM の SAML・OIDC フェデレーションです。いいえなら Q3 で、Active Directory が要るなら AWS 上に置くか、オンプレミスの AD へ要求を中継するかを聞きます。AWS 上に置くなら AWS Managed Microsoft AD、中継するなら AD Connector です。AD が要らないなら Q4 で、自社アプリの利用者にサインアップ・サインインさせるか、AWS の一時的な認証情報を渡すかを聞き、登録・サインインなら Cognito ユーザープール、AWS の認証情報なら Cognito ID プールです。",
   "lessonRefs": [
     "lesson-1.1-roles-federation"
   ],
@@ -21,7 +21,7 @@
     "cognito.identity-pool-credentials"
   ],
   "createdBy": "v7",
-  "scope": "AWS へのサインインと ID の要件ごとに、使うサービスを選ぶ図です。要件が複数あるときは、要件ごとに最初からたどって、着いたサービスを組み合わせます。第三者の AWS アカウントへのアクセスの委任と Simple AD は扱いません。",
+  "scope": "AWS へのサインインと ID の要件ごとに、使うサービスを選ぶ図です。要件が複数あるときは、要件ごとに最初からたどって、着いたサービスを組み合わせます。自社の AWS アカウントへのアクセスを第三者に委任する場合と Simple AD は扱いません。",
   "start": "q-sso",
   "nodes": [
     {
@@ -41,7 +41,7 @@
     {
       "id": "r-identity-center",
       "result": "IAM Identity Center",
-      "why": "AWS アクセスポータルが、割り当てられた AWS アカウントやアプリケーションへのシングルサインオンの入口になります。組織インスタンスでは、権限セットでアカウントへのアクセスを割り当てます。",
+      "why": "AWS アクセスポータルが、割り当てられた AWS アカウントやアプリケーションへのシングルサインオンの入口になります。組織インスタンスでは、権限セットで、組織内の AWS アカウントへのアクセスをユーザーやグループに割り当てます。",
       "factRefs": [
         "iam-identity-center.workforce-access-portal",
         "iam-identity-center.permission-set-template"
@@ -64,7 +64,7 @@
     {
       "id": "r-federation",
       "result": "IAM の SAML・OIDC フェデレーション",
-      "why": "ロールの信頼ポリシーで ID プロバイダーを指定し、その認証を受けた呼び出しに、ロールの一時的な認証情報を返します。IAM に作る ID プロバイダーは、ロールと同じアカウントに置きます。",
+      "why": "信頼ポリシーで ID プロバイダーを指定し、SAML ではアサーションを付けた AssumeRoleWithSAML、OIDC では AssumeRoleWithWebIdentity でロールを引き受けます。IAM に作る ID プロバイダーはロールと同じアカウントに置きます。",
       "factRefs": [
         "iam.saml-federation-provider",
         "iam.oidc-trust-aud-sub",
@@ -92,7 +92,7 @@
     {
       "id": "r-managed-ad",
       "result": "AWS Managed Microsoft AD",
-      "why": "AWS が管理して提供する実際の Active Directory で、AD に対応したアプリケーションを AWS へ移せます。複数のアカウントで共有でき、RDS for SQL Server で使うときもこれを選びます。",
+      "why": "AWS が管理して提供する実際の Active Directory で、AD に対応したアプリケーションを AWS へ移せます。複数のアカウントで共有でき、RDS for SQL Server でディレクトリを使うときも、これを選びます。",
       "factRefs": [
         "directory-service.managed-microsoft-ad",
         "directory-service.directory-sharing",
