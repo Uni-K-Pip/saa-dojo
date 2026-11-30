@@ -482,6 +482,8 @@ export interface DecisionScene extends ChartScene {
   type: 'decision';
   start: string;
   flow: DecisionFlowNode[];
+  /** 範囲の宣言（決めること、前提、扱わないこと）。欄のない図にはない */
+  scope?: string;
 }
 
 export interface PositionScene extends ChartScene {

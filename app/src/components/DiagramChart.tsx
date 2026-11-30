@@ -82,6 +82,7 @@ function ChartFigure({ scene, caption, altId, dimOwners, extra }: ChartProps<Cha
 }
 
 const question = (node: DecisionFlowNode) => `Q${node.number} ${node.text}`;
+const scopeText = (scope: string) => `この図の範囲: ${scope}`;
 
 function Branch({ node, nodeFor }: { node: DecisionFlowNode; nodeFor: (id: string) => DecisionFlowNode }) {
   if (node.kind === 'result') {
@@ -145,9 +146,11 @@ export function DecisionDiagram({ scene, ...props }: ChartProps<DecisionScene>) 
           )}
         </div>
       )}
+      {scene.scope && <p className="dg-scope small">{scopeText(scene.scope)}</p>}
       <ChartFigure scene={scene} {...props} dimOwners={dimOwners} />
       <details className="dg-all-steps">
         <summary>すべての分かれ道を文章で読む</summary>
+        {scene.scope && <p className="small">{scopeText(scene.scope)}</p>}
         <ul><li><Branch node={nodeFor(scene.start)} nodeFor={nodeFor} /></li></ul>
       </details>
     </div>

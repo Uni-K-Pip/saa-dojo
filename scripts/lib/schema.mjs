@@ -534,6 +534,8 @@ const decisionResult = z.object({
 export const DecisionDiagramSchema = z.object({
   ...diagramCommon,
   type: z.literal('decision'),
+  // 範囲の宣言（決めること、前提、扱わないこと）。図の上に出す。docs/content-guide.md 16 章
+  scope: z.string().min(20).max(150).optional(),
   start: diagramItemId,
   nodes: z.array(z.union([decisionAsk, decisionResult])).min(2).max(15),
 }).strict();
