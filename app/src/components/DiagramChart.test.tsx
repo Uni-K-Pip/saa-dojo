@@ -102,6 +102,27 @@ it('たどる表示で答えに応じて進み、道以外を薄くし、前の�
   expect(summary.closest('details')?.querySelectorAll('li')).toHaveLength(5);
 });
 
+it('選択フローの範囲の宣言は、切り替えのすぐ下と「すべての分かれ道を文章で読む」の中に出ます。ない図には出ません', async () => {
+  const user = userEvent.setup();
+  const scope = '保存先を 1 つに決める図です。費用の比較は扱いません。';
+  const { container, unmount } = render(<DiagramView scene={{ ...decision, scope }} />);
+  const shown = screen.getAllByText(`この図の範囲: ${scope}`);
+  expect(shown).toHaveLength(2);
+  expect(shown[0]).toBeVisible();
+  const toggle = screen.getByRole('group', { name: '選択フローの表示' });
+  expect(toggle.nextElementSibling).toBe(shown[0]);
+  expect(shown[0].compareDocumentPosition(container.querySelector('figure')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(shown[1].closest('details')).toHaveClass('dg-all-steps');
+  // たどる表示でも、答えの欄より前（切り替えのすぐ下）に出る
+  await user.click(screen.getByRole('button', { name: '質問に答えてたどる' }));
+  const following = screen.getAllByText(`この図の範囲: ${scope}`)[0];
+  expect(toggle.nextElementSibling).toBe(following);
+  expect(following.compareDocumentPosition(container.querySelector('.dg-follow')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  unmount();
+  render(<DiagramView scene={decision} />);
+  expect(screen.queryByText(/この図の範囲/)).toBeNull();
+});
+
 it('位置づけ図は、全画面の表示にも番号の凡例を出します', async () => {
   const user = userEvent.setup();
   render(<DiagramView scene={charts[1]} />);
