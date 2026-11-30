@@ -381,9 +381,9 @@
     },
     {
       "id": "iam.global-key-principalarn",
-      "title": "aws:PrincipalArn はロールの ARN",
+      "title": "IAM ロールの aws:PrincipalArn はロールの ARN",
       "kind": "feature",
-      "text": "aws:PrincipalArn は署名付きの要求に含まれるキーで、IAM ロールの場合は引き受けたセッションの ARN ではなくロールの ARN になる。ルートユーザーの ARN は、条件ではルートユーザーだけを対象にし、Principal 要素ではアカウント全体への委任になる。",
+      "text": "aws:PrincipalArn は署名付きの要求のリクエストコンテキストに含まれるキーで、IAM ロールの場合は、ロールを引き受けたユーザーの ARN ではなくロールの ARN になる。ルートユーザーの ARN は、aws:PrincipalArn の条件ではルートユーザーだけを対象にし、リソースベースのポリシーの Principal 要素ではアカウント全体への委任になる。",
       "depth": "detail",
       "sources": [
         {
@@ -391,7 +391,7 @@
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "iam.global-key-securetransport",
@@ -562,7 +562,7 @@
       "id": "iam.root-user-tasks",
       "title": "ルートユーザーでしかできない作業",
       "kind": "constraint",
-      "text": "ルートユーザーはアカウントの全操作ができる ID で、日常の作業には使わない。ルートユーザーが必要な作業には、単独のアカウント（Organizations に属さない）でのメールアドレス・ルートユーザーのパスワード・ルートユーザーのアクセスキーの更新とアカウントの解約（Organizations のメンバーアカウントは管理アカウントまたは委任管理者アカウントから解約できる）、唯一の IAM 管理者が誤って自分の権限を取り消したときの復旧がある。",
+      "text": "ルートユーザーはアカウント内のすべての AWS サービスとリソースへの完全なアクセス権を持つ ID で、AWS は日常の作業に使わないことを強く推奨している。ルートユーザーが必要な作業には、単独のアカウント（Organizations に属さない）でのメールアドレス・ルートユーザーのパスワード・ルートユーザーのアクセスキーの更新とアカウントの解約（すべての機能を有効にした組織では、管理アカウントまたは委任管理者アカウント内で、解約の権限を付与された IAM ユーザーやロールがメンバーアカウントを解約できる）、唯一の IAM 管理者が誤って自分の権限を取り消したときの復旧などがある。",
       "depth": "core",
       "sources": [
         {
@@ -570,13 +570,13 @@
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
         }
       ],
-      "checkedAt": "2026-11-25"
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "iam.centralized-root-access",
       "title": "組織での集中ルートアクセス",
       "kind": "feature",
-      "text": "AWS Organizations の管理アカウントまたは IAM の委任管理者は、集中ルートアクセスを有効にすると、メンバーアカウントのルート認証情報を削除でき、短期の特権セッションで S3 バケットポリシーや SQS キューポリシーの削除などを行える。sts:AssumeRoot を明示的に許可したユーザーまたはロールで呼び出し、リージョンの STS エンドポイントを使う。",
+      "text": "組織で集中ルートアクセスが有効なとき、AWS Organizations の管理アカウントまたは委任管理者アカウントで sts:AssumeRoot を明示的に許可された IAM ユーザーやロールは、メンバーアカウントのルート認証情報を削除でき、短期の特権セッションで、すべてのプリンシパルのアクセスを拒否するよう誤って設定された S3 バケットポリシーや SQS キューポリシーの削除などの特権タスクを行える。特権セッションはリージョンの STS エンドポイントに要求して始め、タスクポリシーの ARN（TaskPolicyArn）を指定して、そのセッションで行う特権タスクに範囲を絞る。",
       "trap": "ルートユーザーの認証情報で sts:AssumeRoot は呼び出せない。",
       "depth": "core",
       "sources": [
@@ -589,7 +589,7 @@
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "iam.iam-users-still-needed",
@@ -981,7 +981,7 @@
       "id": "iam.policy-resource-element",
       "title": "Resource 要素の ARN と Action・Resource 要素のワイルドカード",
       "kind": "feature",
-      "text": "IAM ポリシーの Resource 要素は、ステートメントの適用先を ARN で指定する。ARN の区画内では、* が任意の文字列に、? が任意の 1 文字に一致する。arn:aws:s3:::amzn-s3-demo-bucket/* は、この S3 バケット内のすべてのオブジェクトを指す。Action 要素では、複数の文字に一致する * と 1 文字に一致する ? のワイルドカードを、アクション名の一部にも使える。s3:* は Amazon S3 の全アクションに、iam:*AccessKey* は AccessKey を含む IAM の全アクションに一致する。",
+      "text": "IAM ポリシーの Resource 要素は適用先を ARN で指定する。個別のリソースを指定できないアクションでは、* でそのサービスの全リソースを指す。ARN の区画内では、* が任意の文字列に、? が任意の 1 文字に一致する（サービスの区画には使えず、区画末尾の * はコロンを越えて一致しうる）。arn:aws:s3:::amzn-s3-demo-bucket/* は、このバケット内の全オブジェクトを指す。Action 要素では、複数の文字に一致する * と 1 文字に一致する ? を、アクション名の一部にも使える。s3:* は Amazon S3 の全アクションに一致する。Effect が Allow で Action と Resource が * の文（AWS 管理ポリシー AdministratorAccess）は、AWS のサービスとリソースへのフルアクセスを与える。",
       "depth": "detail",
       "sources": [
         {
@@ -991,9 +991,13 @@
         {
           "title": "IAM JSON policy elements: Action - AWS Identity and Access Management",
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_action.html"
+        },
+        {
+          "title": "AdministratorAccess - AWS Managed Policy",
+          "url": "https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AdministratorAccess.html"
         }
       ],
-      "checkedAt": "2026-11-26"
+      "checkedAt": "2026-11-30"
     }
   ],
   "seeAlso": [

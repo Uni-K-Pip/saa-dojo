@@ -38,14 +38,22 @@ function walk(node: Parent, visit: (bq: Blockquote) => RootContent[] | void): vo
 const SHORT_CELL_LENGTH = 6;
 const SHORT_CELL_MAX_COLUMNS = 3;
 
+// 半角の英数字・記号・空白と半角カナ
+const HALF_WIDTH = /[\x20-\x7e｡-ﾟ]/;
+
 function hastText(node: HastRoot | HastContent): string {
   if (node.type === 'text') return node.value;
   return 'children' in node ? node.children.map(hastText).join('') : '';
 }
 
+function cellLength(text: string, countHalfWidth: boolean): number {
+  return [...text].reduce((sum, char) => sum + (countHalfWidth && HALF_WIDTH.test(char) ? 0.5 : 1), 0);
+}
+
 /**
  * 3 列までの表で、各行の第 1 列のセルが短い（6 字まで）とき、`cell-short` の印を付ける（CSS で折り返さないようにする）。
  * 幅の狭い画面で、長い文の列に押されて、短い見出しが 1〜2 字ずつに折り返されるのを防ぐ。
+ * 2 列の表だけは半角を 0.5 字と数え、英字の見出しにも印を付ける。3 列の表でそうすると、第 1 列が広がってほかの列が狭くなりすぎる。
  */
 export function rehypeShortFirstCells() {
   const visit = (node: HastRoot | Element): void => {
@@ -59,7 +67,7 @@ export function rehypeShortFirstCells() {
       // 列の多い表は、第 1 列を広げるとほかの列が 1〜2 字ずつになるので、変えない
       if (cells.length > SHORT_CELL_MAX_COLUMNS) continue;
       const cell = cells.at(0);
-      const length = cell ? [...hastText(cell).trim()].length : 0;
+      const length = cell ? cellLength(hastText(cell).trim(), cells.length === 2) : 0;
       if (cell && length > 0 && length <= SHORT_CELL_LENGTH) {
         const className = cell.properties.className;
         cell.properties.className = [...(Array.isArray(className) ? className : []), 'cell-short'];

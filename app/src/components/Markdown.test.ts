@@ -57,6 +57,34 @@ describe('Markdown の囲み記事', () => {
     expect(html('| 項目 | B | C | D |\n|---|---|---|---|\n| 前提 | 2 | 3 | 4 |')).not.toContain('cell-short');
   });
 
+  // 第 1 列にそれぞれの文字列を置いた表を描き、印が付いた文字列を返す
+  const marked = (columns: number, firstCells: string[]) => {
+    const row = (first: string) => `| ${[first, ...Array(columns - 1).fill('長い説明の文を置く列です')].join(' | ')} |`;
+    const out = html([row('見出しの行は数えないほど長い'), `|${'---|'.repeat(columns)}`, ...firstCells.map(row)].join('\n'));
+    return [...out.matchAll(/<td class="cell-short">([^<]*)<\/td>/g)].map((match) => match[1]);
+  };
+
+  it('2 列の表では、半角を 0.5 字と数えて 6 字まで印を付ける', () => {
+    expect(marked(2, [
+      'CloudFront', // 半角 10 字 = 5 字
+      'ABCDEFGHIJKL', // 半角 12 字 = 6 字
+      'ABCDEFGHIJKLM', // 半角 13 字 = 6.5 字
+      '全角の六字だ', // 全角 6 字
+      '全角では七字だ', // 全角 7 字
+      'AWS の利用額', // 半角 4 字（空白を含む）と全角 4 字 = 6 字
+      'AWS の利用料金', // 半角 4 字と全角 5 字 = 7 字
+      'ﾊﾝｶｸｶﾅﾓﾊﾝﾌﾞﾝ', // 半角カナ 12 字 = 6 字
+    ])).toEqual(['CloudFront', 'ABCDEFGHIJKL', '全角の六字だ', 'AWS の利用額', 'ﾊﾝｶｸｶﾅﾓﾊﾝﾌﾞﾝ']);
+  });
+
+  it.each([1, 3])('%i 列の表では、半角も 1 字と数える', (columns) => {
+    expect(marked(columns, ['Lambda', 'AWS KMS', 'CloudFront', '全角の六字だ'])).toEqual(['Lambda', '全角の六字だ']);
+  });
+
+  it('4 列以上の表には印を付けない', () => {
+    expect(marked(4, ['AWS', 'CloudFront', '全角の六字だ'])).toEqual([]);
+  });
+
   it('外部リンクは新しいタブで開く', () => {
     const out = html('[AWS](https://docs.aws.amazon.com/)');
     expect(out).toContain('target="_blank"');
