@@ -63,6 +63,7 @@ IAM ユーザーガイドの「How AWS enforcement code logic evaluates requests
 - 事実で裏づけられない組み合わせは、入力で断ります（5.2）。
 - 規則の文は、事実の「要求」を、画面のほかの文に合わせて「リクエスト」と書きます（`evidence` は事実の文字列のまま）。
 - 別のアカウントの実行では、明示的な拒否の規則は `cross-account-both`（アイデンティティベース・境界・リソースベースの Deny）と `scp-deny` が受け持ちます。
+- 注記: Principal がアカウントのルートユーザーの ARN の Deny の文も、エンジンはそのアカウントのどのプリンシパルにも当てて拒否します（Allow と同じ当て方）。ただし説明の規則 `principal-account` は、裏づけの事実が「委任」の向きだけを述べるので、Deny の文が当たった実行には並べません。拒否の理由は `explicit-deny`・`cross-account-both` などの規則が述べ、Principal の当たり方そのものの説明は出ません。事実が Deny の向きまで述べるようになったら、規則を Deny の文にも広げます。
 
 ## 5. 入力と出力
 
