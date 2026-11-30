@@ -116,7 +116,7 @@ function directionRules(inbound: string[], outbound: string[]) {
 }
 
 function naclText(acl: Nacl) {
-  return acl === 'default' ? 'デフォルト（サブネットに出入りする IPv4 通信をすべて許可）'
+  return acl === 'default' ? 'デフォルト（既定のルールのまま。サブネットに出入りする IPv4 通信をすべて許可）'
     : directionRules(acl.inbound.map(naclRuleText), acl.outbound.map(naclRuleText));
 }
 
