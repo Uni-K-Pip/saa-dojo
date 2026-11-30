@@ -131,6 +131,15 @@ describe('VPC の通信の追跡の結果', () => {
     print('afterprint');
     expect(topology).not.toHaveAttribute('open');
 
+    // 印刷のあとの通知が来ないまま利用者が閉じても、次の印刷では開き、終わったら閉じる
+    print('beforeprint');
+    await user.click(summary);
+    expect(topology).not.toHaveAttribute('open');
+    print('beforeprint');
+    expect(topology).toHaveAttribute('open');
+    print('afterprint');
+    expect(topology).not.toHaveAttribute('open');
+
     // 画面から外したあとは、通知を受けない
     unmount();
     print('beforeprint');

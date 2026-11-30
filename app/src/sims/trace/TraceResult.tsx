@@ -207,19 +207,20 @@ function stageNumbers(output: Output, matches: (stage: Stage) => boolean) {
   }).join('・');
 }
 
-// 閉じたままの <details> は紙に中身が出ないので、印刷のあいだだけ開き、終わったら元の開閉に戻す
+// 閉じたままの <details> は紙に中身が出ないので、印刷のあいだだけ開き、終わったら自分が開いたものだけを閉じる
 function useOpenWhilePrinting() {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    let openBefore: boolean | undefined;
+    // 印刷のあとの通知が来ないことがあるので、印刷の前の通知では毎回いまの開閉を見る
+    let openedForPrint = false;
     const beforePrint = () => {
-      if (!ref.current || openBefore !== undefined) return;
-      openBefore = ref.current.open;
+      if (!ref.current || ref.current.open) return;
       ref.current.open = true;
+      openedForPrint = true;
     };
     const afterPrint = () => {
-      if (ref.current && openBefore !== undefined) ref.current.open = openBefore;
-      openBefore = undefined;
+      if (ref.current && openedForPrint) ref.current.open = false;
+      openedForPrint = false;
     };
     window.addEventListener('beforeprint', beforePrint);
     window.addEventListener('afterprint', afterPrint);
