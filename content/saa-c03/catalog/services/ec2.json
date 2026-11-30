@@ -1,7 +1,7 @@
 {
   "id": "ec2",
   "tier": 1,
-  "summary": "Amazon EC2 は、サイズを変えられるコンピューティング容量を仮想サーバー（インスタンス）として提供するサービス。インスタンスタイプ、AMI、購入オプション、配置グループ、ストレージを組み合わせて、必要な構成のサーバーを起動できる。",
+  "summary": "Amazon EC2 は、サイズを変えられるコンピューティング容量をインスタンス（サーバー）として提供するサービス。インスタンスタイプ、AMI、購入オプション、配置グループ、ストレージを組み合わせて、必要な構成のサーバーを起動できる。",
   "chooseWhen": [
     {
       "text": "インスタンスタイプや AMI を選び、サーバーの構成を細かく決めて動かしたい",
@@ -17,20 +17,25 @@
       ]
     },
     {
-      "text": "中断されてもよい処理を、空き容量を使って安く動かしたい",
+      "text": "実行する時期に融通が利き、中断されてもよい処理を、空き容量を使って安く動かしたい",
       "factRefs": [
         "ec2.spot-overview",
         "ec2.spot-interruption-notice"
       ]
     },
     {
-      "text": "長期間使い続ける構成に割引を得たい、または特定の AZ で容量を確保したい",
+      "text": "長期間使い続ける構成に割引を得たい",
       "factRefs": [
-        "ec2.ri-billing-discount",
-        "ec2.capacity-reservation"
+        "ec2.ri-billing-discount"
       ],
       "alternatives": [
         "savings-plans"
+      ]
+    },
+    {
+      "text": "特定の AZ でコンピューティング容量を確保したい",
+      "factRefs": [
+        "ec2.capacity-reservation"
       ]
     },
     {
@@ -42,7 +47,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "止められない処理や、状態を失えない処理をスポットインスタンスで動かす",
+      "text": "中断できない処理や、中断すると必要な状態が失われて取り戻せない処理を、スポットインスタンスで動かす",
       "factRefs": [
         "ec2.spot-interruption-behavior",
         "ec2.spot-interruption-reasons"

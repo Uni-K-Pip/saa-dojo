@@ -1,10 +1,10 @@
 {
   "id": "lambda",
   "tier": 1,
-  "summary": "Lambda Event Functions は、サーバーを管理せず、イベントや API 呼び出しに応じてコードを実行する AWS Lambda の関数である。Lambda は負荷に応じて実行環境を自動で増減する。",
+  "summary": "Lambda Event Functions は、サーバーを管理せず、イベントや API 呼び出しに応じてコードを実行する AWS Lambda の関数である。Event Functions の実行環境は、通信量に応じて Lambda が自動で増減する。",
   "chooseWhen": [
     {
-      "text": "イベントをきっかけに、短時間のコードを、サーバー管理なしで動かしたいとき",
+      "text": "イベントをきっかけに、短時間で終わる処理を、サーバー管理なしで動かしたいとき",
       "factRefs": [
         "lambda.shared-responsibility",
         "lambda.event-triggers",
@@ -33,7 +33,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "1 回の実行時間が上限を超えるとき（通常は 30 分、Lambda Managed Instances の非同期呼び出しと、Amazon MQ・Amazon DocumentDB を除くイベントソースマッピング経由の呼び出しは 90 分）",
+      "text": "1 回の実行時間が上限を超えるとき（通常 30 分。Lambda Managed Instances の関数は、非同期呼び出しと、Amazon MQ・Amazon DocumentDB 以外のイベントソースマッピング経由に限り 90 分）",
       "factRefs": [
         "lambda.timeout-max"
       ],
