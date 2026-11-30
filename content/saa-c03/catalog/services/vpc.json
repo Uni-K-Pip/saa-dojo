@@ -422,21 +422,13 @@
       "id": "vpc.sg-referencing",
       "title": "セキュリティグループを送信元・宛先に指定する",
       "kind": "feature",
-      "text": "ルールの送信元に別のセキュリティグループを指定すると、そのグループに関連付けられたリソースのプライベート IP アドレス（EC2 インスタンスでは、そのネットワークインターフェイスのプライベート IP アドレス）からの通信を許可でき、宛先に指定すると、そのプライベート IP アドレスへの通信を許可できる。許可されるのは、ルールの方向・プロトコル・ポートに合う通信である。インバウンドでは同じ VPC、ピアリングした VPC、トランジットゲートウェイでつないだ VPC のグループを指定できる。アウトバウンドでは、同じ VPC のグループと、ピアリングした VPC のグループを指定できる。",
+      "text": "ルールの送信元に別のセキュリティグループを指定すると、そのグループに関連付けられた EC2 インスタンスのネットワークインターフェイスのプライベート IP アドレスからの通信を許可でき、宛先に指定すると、そのプライベート IP アドレスへの通信を許可できる。許可されるのは、ルールの方向とプロトコルに合い、TCP や UDP ではポート範囲、ICMP ではタイプとコードも合う通信である。インバウンドでは同じ VPC、ピアリングした VPC、トランジットゲートウェイでつないだ VPC のグループを指定できる。アウトバウンドでは、同じ VPC のグループと、ピアリングした VPC のグループを指定できる。",
       "trap": "異なるサブネットの 2 つのインスタンス間の通信をミドルボックス経由でルーティングする構成では、両方のセキュリティグループで、相手のインスタンスのプライベート IP アドレスか、相手のサブネットの CIDR を送信元に指定する。相手のセキュリティグループを送信元にしても通らない。",
       "depth": "core",
       "sources": [
         {
           "title": "Security group rules - Amazon Virtual Private Cloud",
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
-        },
-        {
-          "title": "Amazon EC2 security groups for your EC2 instances - Amazon Elastic Compute Cloud",
-          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html"
-        },
-        {
-          "title": "Security group rules for different use cases - Amazon Elastic Compute Cloud",
-          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules-reference.html"
         }
       ],
       "checkedAt": "2026-11-30"

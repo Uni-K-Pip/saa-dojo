@@ -161,7 +161,11 @@ function layoutDecision(diagram, serviceIndex) {
   }
 
   visit(diagram.start, 0, null, null);
-  return { height: top - 8 + MARGIN, shapes: [...links, ...boxes, ...labels], start: diagram.start, flow };
+  // scope は欄があるときだけ足す（ない図の scene と検証のハッシュを変えないため）
+  return {
+    height: top - 8 + MARGIN, shapes: [...links, ...boxes, ...labels], start: diagram.start, flow,
+    ...(diagram.scope !== undefined && { scope: diagram.scope }),
+  };
 }
 
 function layoutPosition(diagram, serviceIndex) {

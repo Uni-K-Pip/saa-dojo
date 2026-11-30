@@ -6,7 +6,7 @@ import { checkDiagram, layoutAnyDiagram, shortNameOf } from '../../../scripts/li
 import { layoutKindDiagram, shapeBounds, wrapText } from '../../../scripts/lib/diagram-kinds.mjs';
 import { DESIGN_WIDTH, textWidth } from '../../../scripts/lib/diagram-layout.mjs';
 import { buildServiceIndex } from '../../../scripts/lib/service-registry.mjs';
-import { architecture, ask, decision, layers, lessonId, position, result, timeline } from './diagram-fixtures.mjs';
+import { architecture, ask, decision, diagramHash, layers, lessonId, position, result, timeline } from './diagram-fixtures.mjs';
 
 const read = (rel) => JSON.parse(readFileSync(new URL(`../../../content/saa-c03/${rel}`, import.meta.url), 'utf8'));
 const registry = read('services.json');
@@ -328,4 +328,30 @@ it('サービス台帳の短い名前がすべて幅 104 の部品に収まり�
     const short = shortNameOf(service);
     expect(textWidth(short, 11, true) + 10, `${service.id}（${short}）`).toBeLessThanOrEqual(104);
   }
+});
+
+describe('選択フローの範囲の宣言 scope', () => {
+  const scope = '保存先を 1 つに決める図です。費用の比較は扱いません。';
+
+  it('欄があれば scene に渡し、なければ scene に鍵を作りません', () => {
+    const d = DiagramSchema.parse({ ...decision(), scope });
+    expect(sceneOf(d).scope).toBe(scope);
+    expect(Object.hasOwn(sceneOf(decision()), 'scope')).toBe(false);
+  });
+
+  it('欄のない図のハッシュは、欄を足す前の計算と同じ値で、欄を足すと変わります', () => {
+    // 9e2473f3e02c は、scope の欄を足す前のコードで、この fixture を計算した値
+    const before = '9e2473f3e02c';
+    expect(diagramHash(decision())).toBe(before);
+    expect(diagramHash(DiagramSchema.parse(decision()))).toBe(before);
+    expect(diagramHash({ ...decision(), scope })).not.toBe(before);
+  });
+
+  it.each([['短すぎる', 'x'.repeat(19)], ['長すぎる', 'x'.repeat(151)]])('%s scope はスキーマのエラーです', (_label, text) => {
+    expect(DiagramSchema.safeParse({ ...decision(), scope: text }).success).toBe(false);
+  });
+
+  it('選択フロー以外の図には書けません', () => {
+    expect(DiagramSchema.safeParse({ ...position(), scope }).success).toBe(false);
+  });
 });
