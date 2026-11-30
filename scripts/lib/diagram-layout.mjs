@@ -806,7 +806,7 @@ function placeFloats(scene, diagram, warn) {
   };
   const shapeById = new Map([...scene.boxes, ...scene.nodes].map((x) => [x.id, x]));
   const badgeBorders = borders.map((r) => inflate(r, 1));
-  // 要素の角（右上 → 右下 → 左下 → 左上。内側を先に）、次に枠に乗らない角の外側（上 → 右 → 下 → 左）
+  // 要素の角（右上 → 右下 → 左下 → 左上。内側を先に）、次に枠に乗らない角の外側（上 → 右 → 下 → 左）。部品では、内側と角の上の候補は部品に重なるので、外側から選ばれる
   const cornerCands = (f) => {
     const inset = BADGE_R + 3;
     const pts = [
