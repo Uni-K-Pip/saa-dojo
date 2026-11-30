@@ -94,12 +94,6 @@
         "label": "取引先のサーバー",
         "kind": "internet",
         "ip": "192.0.2.80"
-      },
-      {
-        "id": "other",
-        "label": "別のサーバー",
-        "kind": "internet",
-        "ip": "198.51.100.20"
       }
     ],
     "flow": {
@@ -139,18 +133,6 @@
           "app": "203.0.113.30"
         }
       }
-    },
-    {
-      "id": "other-dest",
-      "label": "宛先を 198.51.100.20 にする",
-      "set": {
-        "flow": {
-          "from": "app",
-          "to": "other",
-          "port": 443,
-          "clientPort": 50000
-        }
-      }
     }
   ],
   "expect": {
@@ -172,11 +154,6 @@
         "stop": "none",
         "routeTarget": "igw",
         "seenSource": "203.0.113.30"
-      },
-      "other-dest": {
-        "delivered": true,
-        "stop": "none",
-        "routeTarget": "nat"
       }
     }
   },
@@ -184,8 +161,7 @@
     "initial": "{{rule:route-longest}}。192.0.2.80 には 0.0.0.0/0 と 192.0.2.0/24 の両方が当てはまり、範囲の狭い 192.0.2.0/24 のインターネットゲートウェイへのルートが選ばれます。アプリのサーバーにはパブリック IP アドレスがなく、インターネットゲートウェイ経由で直接通信するのに要る条件を満たしていないので、インターネットゲートウェイの段で止まります。",
     "toggles": {
       "remove-route": "足したルートを消すと、0.0.0.0/0 の NAT ゲートウェイへのルートだけが当てはまり、届きます。取引先のサーバーから見える送信元は、NAT ゲートウェイに関連付けた Elastic IP アドレス {{out:seenSource}} です。{{rule:nat-translate}}。",
-      "app-public-ip": "アプリにパブリック IP アドレスを付けると、条件がそろい、インターネットゲートウェイを通って届きます。取引先のサーバーから見える送信元は {{out:seenSource}} です。アプリのサブネットは、足したルートのため最初からパブリックサブネットで、パブリック IP アドレスの有無では種類は変わりません。",
-      "other-dest": "宛先が 198.51.100.20 だと、足した 192.0.2.0/24 のルートには当てはまらず、0.0.0.0/0 の NAT ゲートウェイへのルートが選ばれます。足したルートが選ばれるのは、宛先がその範囲に入るときだけです。"
+      "app-public-ip": "アプリにパブリック IP アドレスを付けると、条件がそろい、インターネットゲートウェイを通って届きます。取引先のサーバーから見える送信元は {{out:seenSource}} です。アプリのサブネットは、足したルートのため最初からパブリックサブネットで、パブリック IP アドレスの有無では種類は変わりません。"
     }
   },
   "factRefs": [
@@ -202,7 +178,8 @@
     "nat-gateway.public-internet-route",
     "nat-gateway.public-elastic-ip",
     "nat-gateway.no-security-group",
-    "nat-gateway.source-translation"
+    "nat-gateway.source-translation",
+    "vpc.gateway-route-table"
   ],
   "lessonRefs": [
     "lesson-basics-ip-subnet-routing",

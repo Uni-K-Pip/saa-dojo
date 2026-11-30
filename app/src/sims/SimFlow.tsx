@@ -9,7 +9,7 @@ export type SettingRow = { key: string; label: string; value: string };
 
 type RunResult<O> = { ok: true; output: O } | { ok: false; error: { message: string } };
 type Initial<O> = { output: O; correctChoice: number; correct: boolean };
-type Changed<C, O> = { id: string; config: C; output: O; label: string; before: string; after: string };
+type Changed<C, O> = { id: string; config: C; output: O; toggleLabel: string; label: string; before: string; after: string };
 
 interface Props<C extends object, O extends object> {
   entry: SimIndexEntry;
@@ -57,7 +57,7 @@ export function SimFlow<C extends object, O extends object>({ entry, scenario, r
     record({ run: 'initial', choice: choice + 1, correct });
   };
 
-  const toggle = ({ id, set }: SimToggle) => {
+  const toggle = ({ id, label: toggleLabel, set }: SimToggle) => {
     const next = { ...config, ...set };
     const result = run(next);
     if (!result.ok) {
@@ -70,7 +70,7 @@ export function SimFlow<C extends object, O extends object>({ entry, scenario, r
     const after = settings(next).find((row) => row.key === key);
     // 設定の値そのものに矢印（通信の向き、ルートの行き先）が入るので、変更の前後は矢印でつながず、別の行に分けて示す
     setChanged({
-      id, config: next, output: result.output, label: after?.label ?? before?.label ?? key,
+      id, config: next, output: result.output, toggleLabel, label: after?.label ?? before?.label ?? key,
       before: before?.value ?? '指定なし', after: after?.value ?? '指定なし',
     });
     record({ run: id });
@@ -128,7 +128,7 @@ export function SimFlow<C extends object, O extends object>({ entry, scenario, r
 
       <div aria-live="polite" aria-atomic="true" className="visually-hidden">
         {initial && (changed
-          ? `${changed.label}を変えました。変更前 ${changed.before}、変更後 ${changed.after}。${summarize(changed.output)}`
+          ? `変えたこと: ${changed.toggleLabel}。変更前の${changed.label} ${changed.before}、変更後の${changed.label} ${changed.after}。${summarize(changed.output)}`
           : `${initial.correct ? '予想どおり' : '予想と違う'}。${summarize(initial.output)}`)}
       </div>
 
@@ -169,10 +169,11 @@ export function SimFlow<C extends object, O extends object>({ entry, scenario, r
             </div>
             {changed && (
               <>
-                <p>{changed.label}を変えました</p>
+                {/* 何を変えたかは押したボタンの文で示し、設定の欄の名前は前後の行に添える */}
+                <p>変えたこと: {changed.toggleLabel}</p>
                 <dl className="sim-settings" aria-label="変えた設定">
-                  <div><dt>変更前</dt><dd>{changed.before}</dd></div>
-                  <div><dt>変更後</dt><dd>{changed.after}</dd></div>
+                  <div><dt>変更前の{changed.label}</dt><dd>{changed.before}</dd></div>
+                  <div><dt>変更後の{changed.label}</dt><dd>{changed.after}</dd></div>
                 </dl>
                 <div className="sim-comparison">
                   <section>

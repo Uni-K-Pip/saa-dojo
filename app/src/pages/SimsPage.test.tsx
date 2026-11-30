@@ -145,9 +145,9 @@ describe('シミュレーターの画面', () => {
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
     expect(within(toggle).getByText('適用中:')).toBeVisible();
-    expect(screen.getByText('CIDRを変えました')).toBeVisible();
-    expect(screen.getByText('変更前').closest('div')).toHaveTextContent('変更前10.0.0.0/28');
-    expect(screen.getByText('変更後').closest('div')).toHaveTextContent('変更後10.0.0.0/27');
+    expect(screen.getByText('変えたこと: /27 にする')).toBeVisible();
+    expect(screen.getByText('変更前のCIDR').closest('div')).toHaveTextContent('変更前のCIDR10.0.0.0/28');
+    expect(screen.getByText('変更後のCIDR').closest('div')).toHaveTextContent('変更後のCIDR10.0.0.0/27');
     expect(screen.getByRole('heading', { name: '最初の結果' })).toBeVisible();
     expect(screen.getByRole('heading', { name: '変更した結果' })).toBeVisible();
     expect(screen.getByText('使えるアドレスが増えます。')).toBeVisible();

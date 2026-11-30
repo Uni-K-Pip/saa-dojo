@@ -84,6 +84,8 @@ export function summarizeTrace(output: SummaryOutput): string {
 
 function routeText(config: Config, { dest, target }: NonNullable<Stage['route']>) {
   let label: string = target;
+  // 段の詳細でも、設定と構成と同じ呼び名にする
+  if (target === 'local') label = 'ローカルルート';
   if (target === 'igw') label = GATES.igw;
   if (target === 'vpce-s3') label = GATES.vpce;
   if (target.startsWith('nat:')) label = `${GATES.nat}（${endpointLabel(config, target.slice(4))}）`;
