@@ -18,13 +18,13 @@
   "difficulty": 2,
   "type": "single",
   "selectCount": 1,
-  "stem": "ある企業はこれまで 1 つの AWS アカウントですべてのワークロードを運用してきましたが、事業部ごとにアカウントを分ける方針になりました。新しいマルチアカウント環境では、全アカウントの AWS CloudTrail のログを専用のアカウントに集約し、禁止する操作を防ぐ統制と、設定の違反を検出する統制を、ベストプラクティスに沿って適用する必要があります。また、事業部が承認済みの構成で新しいアカウントを自分で作成できるようにしたいと考えています。最も少ない運用負荷でこの環境を構築する方法はどれですか。",
+  "stem": "ある企業はこれまで 1 つの AWS アカウントですべてのワークロードを運用してきましたが、事業部ごとにアカウントを分ける方針になりました。新しいマルチアカウント環境では、全アカウントの AWS CloudTrail の管理イベントのログを専用のアカウントに集約し、禁止する操作を防ぐ統制と、設定の違反を検出する統制を、ベストプラクティスに沿って適用する必要があります。また、事業部が承認済みの構成で新しいアカウントを自分で作成できるようにしたいと考えています。最も少ない運用負荷でこの環境を構築する方法はどれですか。",
   "options": [
     {
       "id": "a",
-      "text": "AWS Control Tower でランディングゾーンを設定し、AWS CloudTrail のログの集約と必要なコントロールを有効にして、事業部には Account Factory でアカウントを作成させる。",
+      "text": "AWS Control Tower でランディングゾーンを設定して AWS CloudTrail と AWS Config の統合を有効にする。アカウントを置く OU を登録して必要なコントロールを有効にし、事業部には Account Factory でアカウントを作成させる。",
       "correct": true,
-      "rationale": "AWS Control Tower は、AWS Organizations、AWS Service Catalog、AWS IAM Identity Center などを組み合わせて、ベストプラクティスに沿ったランディングゾーンを構築し、リソースの設定と管理を代行します。AWS CloudTrail の集中ログ統合を有効にすると、ログ用のアカウントの S3 バケットにログが集まります。予防コントロールと検出コントロールを OU に適用でき、Account Factory で承認済みの構成のアカウントを作成できます。3 つの要件を、自社で作る仕組みを最も少なくして満たせます。"
+      "rationale": "AWS Control Tower は、AWS Organizations、AWS Service Catalog、AWS IAM Identity Center などを組み合わせて、ベストプラクティスに沿ったランディングゾーンを構築し、リソースの設定と管理を代行します。AWS CloudTrail の集中ログ統合を有効にすると、ログ用のアカウントの S3 バケットにログが集まります。検出コントロールを使うには AWS Config の統合を有効にします。対象の OU を登録すると AWSControlTowerBaseline が適用され、検出コントロールに必要な AWS Config のリソースがメンバーアカウントに設定されます。そのうえで予防コントロールと検出コントロールを OU に適用でき、Account Factory で承認済みの構成のアカウントを作成できます。3 つの要件を、自社で作る仕組みを最も少なくして満たせます。"
     },
     {
       "id": "b",
@@ -45,7 +45,7 @@
       "rationale": "AWS Security Hub CSPM は、ベストプラクティスや業界標準に照らして設定をチェックするサービスで、違反の検出はできますが、禁止する操作そのものは防げません。CloudTrail のログを専用のアカウントに集約する仕組みと、承認済みの構成で新しいアカウントを作る仕組みも含まれません。"
     }
   ],
-  "explanation": "AWS Control Tower は、ベストプラクティスに沿ったマルチアカウント環境（ランディングゾーン）を構築して統制するサービスです。AWS Organizations、AWS Service Catalog、AWS IAM Identity Center などを組み合わせ、リソースの設定と管理を代行します。\n\nログの集約は、AWS CloudTrail の集中ログ統合を有効にして行います。ログ用のアカウント（CloudTrail administrator アカウント。以前の名前はログアーカイブアカウント）の S3 バケットに、ランディングゾーン内のアカウントのログファイルが集まります。ランディングゾーンのバージョン 4.0 では、AWS CloudTrail や AWS Config などのサービス統合を有効にするかどうかを選べます。AWS Config ルールで実装される検出コントロールを使うときは、AWS Config の統合も有効にします。\n\nコントロール（ガードレールとも呼ばれます）は、環境全体を継続的に統制するルールで、OU に適用します。操作そのものを防ぐ予防コントロール（SCP や RCP などで実装）、違反を検出する検出コントロール（AWS Config ルールで実装）、リソースを作る前に検査するプロアクティブコントロール（CloudFormation フックで実装）の 3 種類があります。Account Factory を使うと、承認済みの構成で新しいアカウントを作成できます。\n\nAWS Organizations、組織の証跡、StackSets などを組み合わせて同じ環境を自作することもできますが、設計と保守の負荷が大きくなります。「ベストプラクティスに沿ったマルチアカウント環境」「運用負荷を最小に」とあれば AWS Control Tower を選びます。",
+  "explanation": "AWS Control Tower は、ベストプラクティスに沿ったマルチアカウント環境（ランディングゾーン）を構築して統制するサービスです。AWS Organizations、AWS Service Catalog、AWS IAM Identity Center などを組み合わせ、リソースの設定と管理を代行します。\n\nログの集約は、AWS CloudTrail の集中ログ統合を有効にして行います。ログ用のアカウント（CloudTrail administrator アカウント。以前の名前はログアーカイブアカウント）の S3 バケットに、ランディングゾーン内のアカウントのログファイルが集まります。ランディングゾーンのバージョン 4.0 では、AWS CloudTrail や AWS Config などのサービス統合を有効にするかどうかを選べます。AWS Config ルールで実装される検出コントロールを使うときは、AWS Config の統合も有効にします。ランディングゾーンで統合を有効にしただけではメンバーアカウントに AWS Config のリソースは配置されません。OU を登録すると適用される AWSControlTowerBaseline が、必要な AWS Config のリソースを設定します（OU を登録せずに検出コントロールを使うための ConfigBaseline もあり、同じ OU で両方は併用できません）。\n\nコントロール（ガードレールとも呼ばれます）は、環境全体を継続的に統制するルールで、OU に適用します。操作そのものを防ぐ予防コントロール（SCP や RCP などで実装）、違反を検出する検出コントロール（AWS Config ルールで実装）、リソースを作る前に検査するプロアクティブコントロール（CloudFormation フックで実装）の 3 種類があります。Account Factory を使うと、承認済みの構成で新しいアカウントを作成できます。\n\nAWS Organizations、組織の証跡、StackSets などを組み合わせて同じ環境を自作することもできますが、設計と保守の負荷が大きくなります。「ベストプラクティスに沿ったマルチアカウント環境」「運用負荷を最小に」とあれば AWS Control Tower を選びます。",
   "keyPoints": [
     "ベストプラクティスに沿ったマルチアカウント環境を少ない運用負荷で → AWS Control Tower",
     "コントロールは予防（SCP や RCP など）・検出（AWS Config ルール）・プロアクティブ（CloudFormation フック）の 3 種類",

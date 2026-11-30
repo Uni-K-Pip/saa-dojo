@@ -806,29 +806,36 @@ function placeFloats(scene, diagram, warn) {
   };
   const shapeById = new Map([...scene.boxes, ...scene.nodes].map((x) => [x.id, x]));
   const badgeBorders = borders.map((r) => inflate(r, 1));
+  // 要素の角（右上 → 右下 → 左下 → 左上。内側を先に）、次に枠に乗らない角の外側（上 → 右 → 下 → 左）。部品では、内側と角の上の候補は部品に重なるので、外側から選ばれる
+  const cornerCands = (f) => {
+    const inset = BADGE_R + 3;
+    const pts = [
+      [f.x + f.w - inset, f.y + inset], [f.x + f.w, f.y],
+      [f.x + f.w - inset, f.y + f.h - inset], [f.x + f.w, f.y + f.h],
+      [f.x + inset, f.y + f.h - inset], [f.x, f.y + f.h],
+      [f.x + inset, f.y + inset], [f.x, f.y],
+      [f.x + f.w - inset, f.y - BADGE_R - 2], [f.x + f.w + BADGE_R + 2, f.y + inset],
+      [f.x + f.w - inset, f.y + f.h + BADGE_R + 2], [f.x - BADGE_R - 2, f.y + inset],
+    ];
+    return pts.map(([x, y]) => ({ rect: centered(x, y, 2 * BADGE_R, 2 * BADGE_R), own: null }));
+  };
   return steps.map((s, i) => {
     const ids = (s.edges ?? []).filter((id) => edgesById.has(id));
     const firstId = ids.find((id) => !used.has(id)) ?? ids[0];
     let cands = [];
-    if (firstId) {
+    if (s.badgeOn && edgesById.has(s.badgeOn)) {
+      // 名指しの線: その線の上だけ
+      cands = badgeCands(edgesById.get(s.badgeOn));
+    } else if (s.badgeOn && shapeById.has(s.badgeOn)) {
+      // 名指しの要素: その要素の角
+      cands = cornerCands(shapeById.get(s.badgeOn));
+    } else if (firstId) {
       cands = badgeCands(edgesById.get(firstId));
       for (const id of ids) if (id !== firstId) cands.push(...badgeCands(edgesById.get(id)));
     } else {
-      // 線のない段階: 最初の focus の要素の角（右上 → 右下 → 左下 → 左上。内側を先に）
+      // 線のない段階: 最初の focus の要素の角
       const f = (s.focus ?? []).map((id) => shapeById.get(id)).find(Boolean);
-      if (f) {
-        const inset = BADGE_R + 3;
-        const pts = [
-          [f.x + f.w - inset, f.y + inset], [f.x + f.w, f.y],
-          [f.x + f.w - inset, f.y + f.h - inset], [f.x + f.w, f.y + f.h],
-          [f.x + inset, f.y + f.h - inset], [f.x, f.y + f.h],
-          [f.x + inset, f.y + inset], [f.x, f.y],
-          // 枠に乗らない、角の外側（上 → 右 → 下 → 左）
-          [f.x + f.w - inset, f.y - BADGE_R - 2], [f.x + f.w + BADGE_R + 2, f.y + inset],
-          [f.x + f.w - inset, f.y + f.h + BADGE_R + 2], [f.x - BADGE_R - 2, f.y + inset],
-        ];
-        cands = pts.map(([x, y]) => ({ rect: centered(x, y, 2 * BADGE_R, 2 * BADGE_R), own: null }));
-      }
+      if (f) cands = cornerCands(f);
     }
     if (cands.length === 0) return null;
     // 入れ物の枠は「mid」: 枠に乗らない候補を、ほかの線を避ける候補より先に採る（重なりを 1 まで許すので、枠を 1 太らせる）

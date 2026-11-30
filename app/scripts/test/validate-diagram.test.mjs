@@ -163,6 +163,23 @@ describe('checkDiagram', () => {
     expect(errorsOf(d).some((m) => m.includes('fn が 2 回以上'))).toBe(true);
   });
 
+  it('badgeOn は、その段階の edges の線か focus の部品・入れ物だけを指せる', () => {
+    const T = '番号を置く場所を名指ししている段階の説明です。';
+    const ok1 = base({ steps: [{ text: T, focus: ['user', 'api'], edges: ['e1'], badgeOn: 'e1' }] });
+    const ok2 = base({ steps: [{ text: T, focus: ['grp'], badgeOn: 'grp' }] });
+    for (const d of [ok1, ok2]) {
+      expect(DiagramSchema.safeParse(d).success).toBe(true);
+      expect(errorsOf(d)).toEqual([]);
+    }
+    const bad = base({ steps: [{ text: T, focus: ['user'], edges: ['e1'], badgeOn: 'e2' }] });
+    expect(errorsOf(bad).some((m) => m.includes('badgeOn: e2'))).toBe(true);
+    const ghost = base({ steps: [{ text: T, focus: ['user'], edges: ['e1'], badgeOn: 'zzz' }] });
+    expect(errorsOf(ghost).some((m) => m.includes('badgeOn: zzz'))).toBe(true);
+    for (const v of [5, 'Bad Id', '']) {
+      expect(DiagramSchema.safeParse(base({ steps: [{ text: T, focus: ['user'], edges: ['e1'], badgeOn: v }] })).success, String(v)).toBe(false);
+    }
+  });
+
   it('standby（待機）の印を使える', () => {
     const T = '復旧先のアプリケーションは待機しています。';
     const d = base({ steps: [{ text: T, focus: ['fn'], marks: [{ id: 'fn', state: 'standby' }] }] });

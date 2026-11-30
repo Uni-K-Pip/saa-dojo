@@ -2,17 +2,21 @@
   "id": "dg-elb-choice",
   "type": "decision",
   "title": "ロードバランサーの選び方",
-  "alt": "ELB の 3 種類（ALB・NLB・GWLB）を、質問に答えて選ぶ図です。最初に、他社のファイアウォールなどの仮想アプライアンスへ通信を通すためのロードバランサーかを聞きます。そうなら GWLB です。そうでなければ、UDP や HTTP ではない TCP の通信かを聞き、そうなら NLB です。HTTP の通信なら、パス・ホスト名や複数のサービス（マイクロサービス）への振り分け、Web の攻撃の防御、ログインの処理のどれかが要るかを聞きます。要るなら、固定の IP アドレスか AWS PrivateLink での公開も要る場合は NLB の後ろに ALB、要らない場合は ALB です（Web の攻撃は ALB に AWS WAF を関連付けて防ぐ）。どれも要らないなら、固定の IP アドレス、PrivateLink での公開、非常に低いレイテンシーのどれかが要る場合は NLB、要らない場合は ALB です。",
-  "lessonRefs": [
-    "lesson-3.4-edge-and-load-balancing"
+  "alt": "ELB の種類（ALB・NLB・GWLB）を、質問に答えて選ぶ図です。範囲: 1 つの通信の入口に置く ELB の種類を 1 つに決めます。パス・ホスト名や複数のサービスへの振り分けは、リクエストの内容での振り分けとして聞きます。レイテンシーの比較と、Global Accelerator を入口にする構成は扱いません。Q1 は、他社のファイアウォールなどの仮想アプライアンスで通信を検査するかを聞き、はいなら GWLB です。いいえなら Q2 で、ロードバランサーが受ける通信が HTTP・HTTPS か、それ以外の TCP・UDP かを聞き、TCP・UDP なら NLB です。HTTP・HTTPS なら Q3 で、リクエストの内容での振り分け、Lambda への転送、AWS WAF、ロードバランサーでの認証のどれかが要るかを聞きます。要るなら Q4 で、固定の IP アドレスか AWS PrivateLink での公開も要るかを聞き、要るなら NLB の後ろに ALB、要らないなら ALB です。Q3 で要らないなら Q5 で、固定の IP アドレス、PrivateLink での公開、毎秒数百万のリクエストの処理のどれかが要るかを聞き、要るなら NLB、要らないなら ALB です。",
+  "lessonRefs": [],
+  "factRefs": [
+    "elb.alb-layer7",
+    "elb.nlb-layer4",
+    "elb.gwlb-transparent-gateway",
+    "elb.static-ip-support-by-type"
   ],
-  "factRefs": [],
   "createdBy": "v5",
+  "scope": "1 つの通信の入口に置く ELB の種類を、1 つに決める図です。パス・ホスト名や複数のサービスへの振り分けは、リクエストの内容での振り分けとして聞きます。レイテンシーの比較と、Global Accelerator を入口にする構成は扱いません。",
   "start": "q-inspect",
   "nodes": [
     {
       "id": "q-inspect",
-      "ask": "他社のファイアウォールなどの仮想アプライアンスへ、通信を通すためのロードバランサーですか？",
+      "ask": "他社のファイアウォールなどの仮想アプライアンスで、通信を検査しますか？",
       "choices": [
         { "label": "はい", "to": "r-gwlb" },
         { "label": "いいえ", "to": "q-proto" }
@@ -21,26 +25,26 @@
     {
       "id": "r-gwlb",
       "result": "GWLB",
-      "why": "レイヤー 3 で動き、ファイアウォールや侵入検知などの仮想アプライアンスを、すべての通信の出入口として透過的に挟みます。",
+      "why": "レイヤー 3 で動き、ファイアウォールなどの仮想アプライアンスを、すべての通信の出入口として透過的に挟みます。",
       "factRefs": ["elb.gwlb-transparent-gateway"]
     },
     {
       "id": "q-proto",
-      "ask": "UDP や、HTTP ではない TCP の通信ですか？",
+      "ask": "ロードバランサーが受ける通信は、HTTP・HTTPS ですか、それ以外の TCP・UDP ですか？",
       "choices": [
-        { "label": "はい", "to": "r-nlb-proto" },
-        { "label": "いいえ", "to": "q-l7" }
+        { "label": "HTTP・HTTPS", "to": "q-l7" },
+        { "label": "TCP・UDP", "to": "r-nlb-proto" }
       ]
     },
     {
       "id": "r-nlb-proto",
       "result": "NLB",
-      "why": "レイヤー 4 で動き、TCP・UDP・TLS のリスナーで、HTTP の中身ではなく接続の単位で転送します。固定の IP アドレスや PrivateLink での公開にも NLB で対応できます。",
-      "factRefs": ["elb.nlb-layer4", "elb.nlb-static-ip"]
+      "why": "レイヤー 4 で動き、TCP・UDP・TLS などのリスナーで、HTTP の中身ではなく接続単位で転送します。",
+      "factRefs": ["elb.nlb-layer4"]
     },
     {
       "id": "q-l7",
-      "ask": "パス・ホスト名や複数のサービスへの振り分け、Web の攻撃の防御、ログインの処理のどれかが要りますか？",
+      "ask": "リクエストの内容での振り分け、Lambda への転送、AWS WAF、ロードバランサーでの認証のどれかが要りますか？",
       "choices": [
         { "label": "はい", "to": "q-l7-net" },
         { "label": "いいえ", "to": "q-net" }
@@ -57,18 +61,18 @@
     {
       "id": "r-nlb-alb",
       "result": "NLB の後ろに ALB",
-      "why": "NLB のターゲットに ALB を登録すると、NLB の固定 IP や PrivateLink と、ALB の振り分けを組み合わせられます。固定 IP には、Global Accelerator のエンドポイントに ALB を登録する方法もあります。",
-      "factRefs": ["elb.nlb-alb-target", "global-accelerator.fixed-anycast-entry", "global-accelerator.standard-endpoints"]
+      "why": "ターゲットタイプが alb のターゲットグループに ALB を 1 つ登録し、NLB の固定 IP や PrivateLink と ALB の振り分けを組み合わせます。ALB は Lambda をターゲットにでき、AWS WAF でリクエストを許可・ブロックでき、HTTPS リスナーで認証できます。",
+      "factRefs": ["elb.nlb-alb-target", "elb.alb-target-types", "elb.waf-integration", "elb.alb-action-types"]
     },
     {
       "id": "r-alb-l7",
       "result": "ALB",
-      "why": "パス・ホスト名・HTTP ヘッダーなどのルールで振り分けます。Web の攻撃は AWS WAF を関連付けて防ぎ、ログインは HTTPS リスナーの認証の機能で処理します。低いレイテンシーの NLB は、HTTP の中身では振り分けません。",
-      "factRefs": ["elb.alb-condition-types", "elb.waf-integration", "elb.alb-action-types", "elb.nlb-layer4"]
+      "why": "パス・ホスト名などの条件で振り分け、Lambda 関数もターゲットにできます。AWS WAF のウェブ ACL のルールでリクエストを許可・ブロックでき、認証は HTTPS リスナーで使えます。",
+      "factRefs": ["elb.alb-condition-types", "elb.alb-target-types", "elb.waf-integration", "elb.alb-action-types"]
     },
     {
       "id": "q-net",
-      "ask": "固定の IP アドレス、PrivateLink での公開、非常に低いレイテンシーのどれかが要りますか？",
+      "ask": "固定の IP アドレス、PrivateLink での公開、毎秒数百万のリクエストの処理のどれかが要りますか？",
       "choices": [
         { "label": "はい", "to": "r-nlb-net" },
         { "label": "いいえ", "to": "r-alb-web" }
@@ -77,14 +81,14 @@
     {
       "id": "r-nlb-net",
       "result": "NLB",
-      "why": "AZ ごとに静的な IP アドレスを持ち、インターネット向きの NLB では Elastic IP アドレスも割り当てられます。PrivateLink のエンドポイントサービスになれ、大量の接続を低いレイテンシーで処理します。",
-      "factRefs": ["elb.static-ip-support-by-type", "elb.nlb-static-ip", "elb.nlb-layer4"]
+      "why": "有効にした AZ ごとに静的な IP アドレスを持ち、インターネット向きならサブネットごとに Elastic IP アドレスを関連付けられます。PrivateLink のエンドポイントサービスは NLB で作れ、毎秒数百万のリクエストを処理できます。",
+      "factRefs": ["elb.nlb-static-ip", "privatelink.endpoint-service-load-balancer", "elb.nlb-layer4"]
     },
     {
       "id": "r-alb-web",
       "result": "ALB",
-      "why": "HTTP・HTTPS を扱うレイヤー 7 のロードバランサーで、Web アプリケーションに向きます。固定の IP アドレスは持ちません。",
-      "factRefs": ["elb.alb-layer7", "elb.static-ip-support-by-type"]
+      "why": "HTTP・HTTPS を扱うレイヤー 7 のロードバランサーで、リクエストの内容に基づくルールでターゲットを選びます。",
+      "factRefs": ["elb.alb-layer7"]
     }
   ]
 }

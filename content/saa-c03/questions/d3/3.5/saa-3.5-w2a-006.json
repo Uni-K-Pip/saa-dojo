@@ -7,47 +7,47 @@
   "services": [
     "AWS Storage Gateway",
     "Amazon S3",
-    "AWS DataSync",
-    "Amazon EFS"
+    "Amazon FSx",
+    "AWS Transfer Family",
+    "Amazon Athena"
   ],
   "qualifier": "minimal-change",
-  "tags": ["S3 File Gateway", "ハイブリッドストレージ", "NFS", "ローカルキャッシュ"],
+  "tags": ["S3 File Gateway", "ハイブリッドストレージ", "SMB", "ローカルキャッシュ"],
   "difficulty": 2,
   "type": "single",
   "selectCount": 1,
-  "stem": "あるメディア企業のオンプレミスの編集アプリケーションは、NFS でマウントした共有フォルダーに素材ファイルを書き込みます。アプリケーションのコードは変更できませんが、サーバーの NFS のマウント先は切り替えられます。直近のファイルは低レイテンシーで読みたい一方、すべてのデータは Amazon S3 に長期保存し、編集を終えたファイルは S3 のライフサイクルルールでアーカイブします。書き込んだファイルは、時間を置かずに S3 に保存される必要があります。また、オンプレミスに置くデータは直近のファイルの分だけにとどめ、すべてのデータを保持するストレージは持ちたくありません。最も適切な方法はどれですか。",
+  "stem": "ある部品メーカーの工場では、Windows の検査装置が、工場内の SMB 共有フォルダーに検査結果の CSV ファイルを書き出しています。装置のソフトウェアで変更できるのは、出力先の SMB 共有の指定だけです。品質管理部門は、各ファイルを Amazon S3 のオブジェクトとして保存し、Amazon Athena で分析したいと考えています。工場の担当者は、直近の結果をこれまでどおり SMB で低レイテンシーに参照します。S3 への反映は少し遅れてもかまいません。装置側の変更を最小限にして、これらの要件を満たす方法はどれですか。",
   "options": [
     {
       "id": "a",
-      "text": "オンプレミスに AWS Storage Gateway の S3 File Gateway を配置し、アプリケーションサーバーから、ゲートウェイのファイル共有を NFS でマウントする。",
+      "text": "工場に AWS Storage Gateway の Amazon S3 File Gateway を配置して SMB のファイル共有を作成し、装置の出力先をその共有に切り替える。",
       "correct": true,
-      "rationale": "S3 File Gateway は NFS や SMB のファイル共有として使え、共有に書いたファイルは S3 のオブジェクトになります。書き込みは先にローカルのディスクへ保存され、続けて非同期に S3 へアップロードされます。最近アクセスしたデータは、ローカルのキャッシュから低レイテンシーで読めます。オンプレミスに要るのはキャッシュ用のディスクで、すべてのデータは S3 に置かれ、ライフサイクルルールでアーカイブできます。"
+      "rationale": "S3 File Gateway は SMB のファイル共有を提供し、共有に書いたファイルを S3 のオブジェクトとして保存するので、装置は出力先を切り替えるだけで済みます。直近に使ったデータはローカルのキャッシュから低レイテンシーで読め、S3 へのアップロードは非同期に行われます。S3 のオブジェクトは Athena で分析できます。"
     },
     {
       "id": "b",
-      "text": "既存のファイルサーバーに書き込み続け、AWS DataSync のタスクを 1 日 1 回実行して S3 へコピーする。",
+      "text": "Amazon FSx for Windows File Server のファイルシステムを作成し、AWS Site-to-Site VPN で工場と接続して、装置の出力先をその SMB 共有に切り替える。",
       "correct": false,
-      "rationale": "DataSync のタスクはスケジュールに従って動く転送なので、ファイルは次の実行まで S3 へ送られません。すべてのデータが既存のファイルサーバーにも残るので、オンプレミスに置くデータを直近の分だけにとどめるという要件も満たしません。"
+      "rationale": "装置の変更は出力先の切り替えで済みますが、ファイルは FSx のファイルシステムに保存され、S3 のオブジェクトにはなりません。また、工場内にキャッシュがないため、読み取りは AWS との回線を経由します。"
     },
     {
       "id": "c",
-      "text": "Storage Gateway のボリュームゲートウェイ（キャッシュ型ボリューム）を配置し、iSCSI でマウントして書き込む。",
+      "text": "AWS Transfer Family で Amazon S3 を保存先とする SFTP サーバーを作成し、装置の出力先をそのエンドポイントに切り替える。",
       "correct": false,
-      "rationale": "キャッシュ型ボリュームは、iSCSI デバイスとしてマウントするブロックストレージです。NFS のファイル共有にはならないので、NFS のマウント先の切り替えでは使えません。データは S3 に保存されますが、S3 の API やコンソールからはアクセスできないので、ファイルを S3 のオブジェクトとしてライフサイクルルールで管理することもできません。"
+      "rationale": "ファイルは S3 に保存できますが、Transfer Family が提供するのは SFTP などのファイル転送プロトコルで、SMB の共有ではありません。装置は SMB 共有の指定しか変更できず、工場内で直近の結果を SMB で参照することもできません。"
     },
     {
       "id": "d",
-      "text": "Amazon EFS のファイルシステムを作成し、AWS Direct Connect 経由でオンプレミスから NFS でマウントする。",
+      "text": "工場に AWS Storage Gateway のテープゲートウェイを配置し、バックアップソフトウェアで検査結果のフォルダーを仮想テープに毎時バックアップする。",
       "correct": false,
-      "rationale": "オンプレミスから Direct Connect 経由で EFS をマウントすることはできますが、データの保存先は S3 ではなく EFS です。すべてのデータを S3 に保存し、S3 のライフサイクルルールでアーカイブするという要件を満たしません。"
+      "rationale": "テープゲートウェイは、バックアップソフトウェアに仮想テープライブラリを提供する機能です。保存されるのは仮想テープで、ファイルを 1 つずつ S3 のオブジェクトとして Athena で分析することはできません。"
     }
   ],
-  "explanation": "AWS Storage Gateway は、オンプレミスのアプリケーションが、NFS・SMB・iSCSI などの既存のプロトコルのまま AWS のストレージを使えるようにするハイブリッドストレージのサービスです。種類には、S3 File Gateway（NFS／SMB のファイル共有で、ファイルを S3 のオブジェクトとして保存）、FSx File Gateway（新しい利用者には提供されていません）、ボリュームゲートウェイ（iSCSI のブロックストレージ）、テープゲートウェイ（仮想テープ）があります。\n\nS3 File Gateway では、ファイルとオブジェクトが 1 対 1 に対応するので、保存先のバケットで、ライフサイクルルールやバージョニングを使ってデータを管理できます。書き込みは先にローカルのディスクへ保存され、非同期に S3 へアップロードされます。読み取りはローカルのキャッシュから返し、キャッシュにないデータは S3 から取得します。そのため、オンプレミスにはキャッシュ用のディスクが要りますが、すべてのデータを置くストレージは要りません。\n\nライフサイクルルールで S3 Glacier Flexible Retrieval へ移したファイルは、ファイル共有から更新しようとすると I/O エラーになるので、使うには先に S3 でオブジェクトを復元します。アーカイブするのは、編集を終えたファイルにします。\n\nDataSync は、タスクを実行したときにデータを転送するサービスです（スケジュールを設定して定期的に実行できます）。アプリケーションが使い続けるファイル共有の役割は持ちません。",
+  "explanation": "AWS Storage Gateway は、オンプレミスのアプリケーションが、使い慣れたプロトコルのまま AWS のストレージを利用できるようにするハイブリッドストレージのサービスです。\n\nAmazon S3 File Gateway は、NFS と SMB のファイル共有を提供します。共有に書いたファイルは S3 のオブジェクトになり、パスがキーになります。ファイルとオブジェクトが 1 対 1 に対応するので、AWS 側のサービスから S3 のデータとして直接扱えます。書き込みはいったんローカルのディスクに保存されて非同期に S3 へアップロードされ、直近に使ったデータはローカルのキャッシュから低レイテンシーで読めます。\n\nAmazon FSx for Windows File Server は、AWS 上のマネージドな Windows ファイルサーバーで、データはそのファイルシステムに保存されます。AWS Transfer Family は、SFTP などで S3 や Amazon EFS にファイルを送受信するサービスです。テープゲートウェイは、既存のバックアップソフトウェアの保存先を仮想テープに置き換える用途に使います。",
   "keyPoints": [
-    "オンプレミスのアプリが NFS／SMB のまま S3 にファイルを保存、ローカルキャッシュあり → S3 File Gateway",
-    "iSCSI のブロックストレージ → ボリュームゲートウェイ、バックアップソフトの仮想テープ → テープゲートウェイ",
-    "S3 File Gateway のファイルは S3 のオブジェクトになるので、ライフサイクルルールが使える。S3 Glacier Flexible Retrieval へ移したファイルは、ファイル共有から更新する前に S3 で復元する",
-    "データの転送や移行だけなら DataSync。タスクの実行のたびに転送し、ファイル共有にはならない"
+    "オンプレミスから NFS／SMB のまま書いて S3 のオブジェクトにし、直近のデータは手元で読みたい → Amazon S3 File Gateway",
+    "AWS 上の Windows ファイルサーバーがほしい → Amazon FSx for Windows File Server（データは S3 のオブジェクトにならない）",
+    "SFTP などでの受け渡し → AWS Transfer Family、バックアップソフトウェアの仮想テープ → テープゲートウェイ"
   ],
   "references": [
     {
@@ -59,10 +59,6 @@
       "url": "https://docs.aws.amazon.com/filegateway/latest/files3/file-gateway-concepts.html"
     },
     {
-      "title": "Using storage classes - AWS Storage Gateway",
-      "url": "https://docs.aws.amazon.com/filegateway/latest/files3/storage-classes.html"
-    },
-    {
       "title": "AWS Storage Gateway FAQs",
       "url": "https://aws.amazon.com/storagegateway/faqs/"
     }
@@ -71,12 +67,10 @@
   "factRefs": [
     "storage-gateway.s3-file-gateway",
     "storage-gateway.s3-file-gateway-s3-features",
-    "storage-gateway.local-cache",
-    "storage-gateway.file-gateway-glacier-io-error",
-    "storage-gateway.volume-no-s3-api"
+    "storage-gateway.local-cache"
   ],
   "pool": "practice",
   "needsSourceCheck": false,
   "createdBy": "w2a",
-  "createdAt": "2026-11-08"
+  "createdAt": "2026-12-01"
 }

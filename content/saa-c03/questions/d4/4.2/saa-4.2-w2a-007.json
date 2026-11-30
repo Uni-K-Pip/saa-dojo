@@ -8,46 +8,46 @@
     "AWS Fargate",
     "Amazon ECS",
     "Amazon EventBridge",
-    "AWS Lambda"
+    "AWS Lambda",
+    "Amazon S3"
   ],
   "qualifier": "cost",
-  "tags": ["AWS Fargate", "スケジュール実行", "コンテナ", "サーバーレス"],
-  "difficulty": 1,
+  "tags": ["AWS Fargate", "イベント駆動", "コンテナ", "サーバーレス"],
+  "difficulty": 2,
   "type": "single",
   "selectCount": 1,
-  "stem": "ある会社は、毎日午前 2 時に約 1 時間かけて売上レポートを生成する処理を、コンテナイメージとして用意しています。処理には 4 vCPU と 16 GiB のメモリが必要です。チームは、サーバーの管理をせず、EC2 インスタンスも使わずに、処理を動かしている間だけ料金がかかる構成にしたいと考えています。最もコスト効率の高い方法はどれですか。",
+  "stem": "ある研究機関では、研究者が設計データを Amazon S3 バケットにアップロードするたびに、コンテナイメージにまとめた構造解析を 1 回実行します。解析には 4 vCPU と 24 GB のメモリが必要で、1 回に約 50 分かかり、途中で分割できません。アップロードは不定期で、1 件もない日が多くあります。まれに同じアップロードの解析が重複して実行されても問題ありません。担当者はサーバーや OS を管理したくありません。解析を実行していない間のコンピューティング料金を発生させずに、アップロードを受けて解析を自動で始める、最もコスト効率の高い方法はどれですか。",
   "options": [
     {
       "id": "a",
-      "text": "Amazon ECS のクラスターを Amazon EC2 インスタンスで常時稼働させ、リザーブドインスタンスを購入する。",
-      "correct": false,
-      "rationale": "1 日に約 1 時間しか使わないのに、インスタンスは 24 時間分の料金がかかります。インスタンスの管理（OS のパッチ適用など）も必要で、サーバーの管理をせず、EC2 インスタンスも使わないという要件に反します。"
+      "text": "S3 の Amazon EventBridge 通知を有効にして、アップロードのイベントを受けるルールから、AWS Fargate の Amazon ECS タスクを 1 回実行する。タスクは解析が終わると終了する。",
+      "correct": true,
+      "rationale": "Fargate では、サーバーや OS を管理せずにコンテナを実行でき、4 vCPU と 24 GB の組み合わせを指定できます。EventBridge のルールはアップロードを受けてタスクを起動できます。タスクの料金は実行している間にかかり、解析が終わってタスクが停止すれば、次のアップロードまでコンピューティング料金は発生しません。"
     },
     {
       "id": "b",
-      "text": "Amazon EventBridge のスケジュールで、AWS Fargate の ECS タスクを毎日起動する。",
-      "correct": true,
-      "rationale": "Fargate は、サーバーや EC2 インスタンスを管理せずにコンテナを実行でき、4 vCPU と 16 GiB の組み合わせも指定できます。料金は、タスクに指定した vCPU やメモリなどに応じて、コンテナイメージのダウンロードを始めてからタスクが終了するまでの時間に、秒単位でかかります。毎日スケジュールで起動し、処理が終わるとタスクも終了するので、タスクが動いていない時間の料金はかかりません。"
+      "text": "解析のコンテナイメージを AWS Lambda 関数としてデプロイし、S3 のイベント通知からオンデマンドで実行する。メモリは設定できる最大値にする。",
+      "correct": false,
+      "rationale": "サーバーの管理はなく、実行した分だけの料金ですが、オンデマンドの Lambda 関数は、メモリが最大 10,240 MB、1 回の実行が最長 30 分です。24 GB のメモリと約 50 分の実行時間のどちらも満たせません。"
     },
     {
       "id": "c",
-      "text": "AWS Lambda 関数としてコンテナイメージをデプロイし、EventBridge のスケジュールで毎日起動する。",
+      "text": "AWS Fargate の Amazon ECS サービスでタスクを常に 1 つ稼働させ、S3 のイベント通知を送った Amazon SQS キューをポーリングして解析する。",
       "correct": false,
-      "rationale": "Lambda 関数のタイムアウトの上限は 1,800 秒（30 分）で、約 1 時間かかる処理は 1 回の実行で完了できません。既定の実行方式では、メモリも最大 10,240 MB で、16 GiB に足りません。Lambda Managed Instances を使う関数なら、非同期呼び出しで最大 90 分まで実行できますが、アカウント内の EC2 インスタンスの上で動くため、EC2 インスタンスを使わないという要件に合いません。"
+      "rationale": "解析は実行できてサーバーの管理もありませんが、アップロードがない間もタスクが動き続けるため、料金が発生します。解析を実行していない間のコンピューティング料金を発生させないという要件に反します。"
     },
     {
       "id": "d",
-      "text": "Amazon EKS のクラスターにマネージドノードグループを作成し、ノードを常時稼働させてジョブを実行する。",
+      "text": "Amazon EC2 インスタンスを常時起動し、S3 のイベント通知を送った Amazon SQS キューを監視して、解析のコンテナを実行する。",
       "correct": false,
-      "rationale": "クラスターの料金とノードの常時稼働の料金がかかり、ノードの管理も必要です。1 日に約 1 時間の処理には割高で、サーバーの管理をせず、EC2 インスタンスも使わないという要件にも反します。"
+      "rationale": "インスタンスの OS のパッチ適用などを自分で管理する必要があり、解析がない間もインスタンスの料金がかかります。どちらの要件も満たしません。"
     }
   ],
-  "explanation": "コンピューティングサービスは、「実行時間」と「管理の手間」で選びます。\n\n・AWS Lambda 関数: イベント駆動で短時間の処理向け。タイムアウトの上限は 30 分で、既定の実行方式ではメモリは最大 10,240 MB。リクエストの回数と実行時間に応じた課金。EC2 インスタンスの上で関数を動かす Lambda Managed Instances では、非同期呼び出しなどに限り最大 90 分まで実行できるが、料金はインスタンスに対してかかる。\n・AWS Fargate: コンテナを、サーバーの管理なしで実行する。コンテナイメージのダウンロードの開始からタスクの終了までが、秒単位で課金される。Lambda 関数の時間やメモリの上限を超える処理に使える。ECS と EKS で使える。\n・Amazon EC2: インスタンスを自分で管理する。常時稼働で安定して使うなら、Savings Plans などで割引を受けられる。\n\nこの問題の処理は、1 日に約 1 時間のバッチで、コンテナ化されています。Fargate のタスクをスケジュールで起動すれば、料金がかかるのはタスクが動いている間だけで、サーバーの管理も EC2 インスタンスも不要です。",
+  "explanation": "コンテナの処理をどこで動かすかは、1 回の実行時間、必要なメモリ、実行の頻度、管理の手間で判断します。\n\n・AWS Lambda: 短時間のイベント駆動の処理に向きます。オンデマンドの関数は、タイムアウトの上限が 30 分、メモリは最大 10,240 MB です（EC2 インスタンス上で関数を動かす Lambda Managed Instances には、別の上限と料金体系があります）。\n・AWS Fargate: サーバーを管理せずにコンテナを実行します。オンデマンドの Lambda 関数の上限を超えるメモリを指定でき、長い実行時間の処理も動かせ、タスクが動いている間に、指定した vCPU とメモリなどに応じて課金されます。\n\n本問の解析は、オンデマンドの Lambda 関数のメモリと実行時間の上限を超え、実行は不定期です。常に動くサービスやインスタンスを置くと待ち時間にも料金がかかるため、アップロードのイベントを受けるたびに Fargate のタスクを起動する構成が適しています。S3 のイベントは重複して届くことがあるため、同じ解析を 2 回実行できない場合は、重複を除く仕組みが別に必要です。S3 のストレージやログなど、コンピューティング以外の料金は別に発生します。",
   "keyPoints": [
-    "コンテナのバッチを、サーバーの管理なしで、タスクが動いている間だけの料金で実行 → AWS Fargate（スケジュール起動）",
-    "Lambda 関数のタイムアウトの上限は 30 分（Lambda Managed Instances の非同期呼び出しなどは 90 分）。既定の実行方式のメモリは最大 10,240 MB",
-    "Fargate の課金は、コンテナイメージのダウンロードの開始からタスクの終了までの秒単位",
-    "常時使う安定した負荷なら EC2＋Savings Plans のほうが安くなることがある"
+    "Lambda の上限（オンデマンドの関数で 30 分、10,240 MB）を超えるコンテナの処理を、サーバー管理なしで → AWS Fargate のタスク",
+    "不定期の処理は、常駐させずにイベントでタスクを起動すると、待ち時間のコンピューティング料金がかからない",
+    "S3 のアップロードを起点にする → EventBridge のルールから ECS タスクを実行"
   ],
   "references": [
     {
@@ -55,21 +55,21 @@
       "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html"
     },
     {
-      "title": "Lambda Managed Instances - AWS Lambda",
-      "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances.html"
+      "title": "Amazon ECS task definition differences for Fargate - Amazon Elastic Container Service",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html"
+    },
+    {
+      "title": "Using Amazon S3 Event Notifications with Amazon EventBridge - Amazon S3",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventBridge.html"
     },
     {
       "title": "AWS Fargate Pricing",
       "url": "https://aws.amazon.com/fargate/pricing/"
-    },
-    {
-      "title": "Architect for AWS Fargate for Amazon ECS - Amazon Elastic Container Service",
-      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html"
     }
   ],
   "lessonRefs": ["lesson-4.2-scaling-and-compute-choice"],
   "pool": "practice",
   "needsSourceCheck": false,
   "createdBy": "w2a",
-  "createdAt": "2026-11-08"
+  "createdAt": "2026-12-01"
 }

@@ -421,6 +421,19 @@ describe('入力の検査', () => {
     expect(run(config)).toMatchObject({ ok: true, output: { delivered: true, routeTarget: 'vpce' } });
   });
 
+  it.each(['10.0.0.0/8', '192.168.0.0/16'])('S3 との通信では、許す範囲ちょうどの %s を受け付けます', (peer) => {
+    const config = buildPresetConfig({ from: 'app', to: 's3' });
+    config.securityGroups['sg-app'].outbound = [{ ports: 'all', peer: ANY }, { ports: 'all', peer }];
+    expect(run(config)).toMatchObject({ ok: true });
+  });
+
+  // 許す範囲より広い CIDR と、どの許す範囲にも入らない CIDR は拒否する
+  it.each(['192.0.2.0/23', '10.0.0.0/7', '0.0.0.0/1', '100.64.0.0/10'])('S3 との通信では、許す範囲に収まらない %s を拒否します', (peer) => {
+    const config = buildPresetConfig({ from: 'app', to: 's3' });
+    config.securityGroups['sg-app'].outbound = [{ ports: 'all', peer: ANY }, { ports: 'all', peer }];
+    expect(run(config)).toMatchObject({ ok: false, error: { code: 'flow', field: 'securityGroups.sg-app.outbound.1.peer' } });
+  });
+
   it.each([
     ['余分な項目', (c) => { c.unexpected = true; }],
     ['op', (c) => { c.op = 'size'; }],

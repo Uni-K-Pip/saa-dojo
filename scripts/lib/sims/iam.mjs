@@ -53,12 +53,12 @@ export const RULES = {
     factRef: 'organizations.scp-permission-ceiling', evidence: ['権限の上限を定める', 'SCP 自体は権限を付与せず'],
   },
   'scp-every-level': {
-    label: 'SCP のすべての階層での許可', text: 'SCP の評価で許可されるには、組織のルートから対象アカウントまでのすべての階層にその操作を許可する Allow が必要です',
-    factRef: 'organizations.scp-allow-at-every-level', evidence: ['すべての階層でその操作を許可する Allow が必要'],
+    label: 'SCP のすべての階層での許可', text: 'SCP の評価で許可されるには、組織のルートから対象アカウントまでの経路にある各 OU と対象アカウント自身を含め、すべての階層でその操作を許可する Allow が必要です',
+    factRef: 'organizations.scp-allow-at-every-level', evidence: ['経路にある各 OU と対象アカウント自身を含め', 'すべての階層でその操作を許可する Allow が必要'],
   },
   'scp-deny': {
-    label: 'SCP の明示的な拒否', text: '組織のルート、OU、対象アカウントのどの階層でも、SCP が操作を明示的に拒否すると、その操作は拒否されます',
-    factRef: 'organizations.scp-deny-inheritance', evidence: ['いずれかに付いた SCP が操作を明示的に拒否すると、その操作は拒否される'],
+    label: 'SCP の明示的な拒否', text: '組織のルート、対象アカウントへ至る OU、対象アカウント自身のいずれかに付いた SCP が操作を明示的に拒否すると、その操作は拒否されます',
+    factRef: 'organizations.scp-deny-inheritance', evidence: ['組織のルート、対象アカウントへ至る OU、対象アカウント自身', 'いずれかに付いた SCP が操作を明示的に拒否すると、その操作は拒否される'],
   },
   'scp-root-user': {
     label: 'メンバーアカウントのルートユーザー', text: 'SCP は、メンバーアカウントのルートユーザーが行う操作にも制限を適用します',
@@ -115,7 +115,9 @@ const ORG_ID = 'aws:PrincipalOrgID';
 const ACCOUNT = /^\d{12}$/;
 const NAME = /^[a-z0-9-]{1,32}$/;
 const ORGANIZATION = /^o-[a-z0-9]{10,32}$/;
-const ACTION = /^([a-z][a-z0-9]*):([A-Z][a-zA-Z0-9*]*|\*)$/;
+// リクエストのアクション名は AWS の一覧の書き方（大文字で始まる）。ポリシーの文では、名前の先頭や途中に * を書ける
+const ACTION = /^([a-z][a-z0-9]*):([A-Z][a-zA-Z0-9]*)$/;
+const POLICY_ACTION = /^([a-z][a-z0-9]*):([a-zA-Z0-9*]+)$/;
 const ARN = /^arn:aws:([a-z][a-z0-9]*):[a-z0-9-]*:(\d{12}|):[\s\S]+$/;
 const PRINCIPAL_ARN = /^arn:aws:iam::(\d{12}):(?:root|(?:user|role)\/[a-z0-9-]{1,32})$/;
 const SCP_LEVELS = ['root', 'ou', 'account'];
@@ -153,9 +155,18 @@ function readAction(value, field, { policy = false, actionWildcards = false } = 
   checkSupportedText(value, field);
   requireInput(!policy || actionWildcards || !hasStar(value), 'unsupported', 'アクションのワイルドカードは無効です。', field);
   if (policy && value === '*') return;
-  const action = ACTION.exec(value);
-  requireInput(action && (policy || !hasStar(value)), 'format', 'アクションは s3:GetObject のように指定してください。', field);
+  const action = (policy ? POLICY_ACTION : ACTION).exec(value);
+  requireInput(action, 'format', 'アクションは s3:GetObject のように指定してください。', field);
   return action[1];
+}
+
+const actionMatches = (pattern, action, actionWildcards) => actionWildcards ? matches(pattern, action) : pattern === action;
+
+// このシミュレーターの照合は大文字と小文字を区別するので、大文字と小文字だけが違うアクション名は断る
+function checkActionCase(pattern, action, actionWildcards, field) {
+  requireInput(actionMatches(pattern, action, actionWildcards) ||
+    !actionMatches(pattern.toLowerCase(), action.toLowerCase(), actionWildcards), 'unsupported',
+  'アクション名の大文字と小文字だけが違う照合は扱いません。リクエストと同じ書き方にしてください。', field);
 }
 
 function readArn(value, field, policy = false) {
@@ -197,10 +208,13 @@ function checkStatements(statements, field, config, actionWildcards, { scp = fal
     const { effect, actions, resources, condition } = statement;
     requireShape(objectOf(statement, ['effect', 'actions', 'resources', 'principal', 'condition']) &&
       ['Allow', 'Deny'].includes(effect) && arrayOf(actions, 1, 4, isString) && arrayOf(resources, 1, 4, isString), path);
-    for (const action of actions) readAction(action, `${path}.actions`, { policy: true, actionWildcards });
+    for (const action of actions) {
+      readAction(action, `${path}.actions`, { policy: true, actionWildcards });
+      checkActionCase(action, config.request.action, actionWildcards, `${path}.actions`);
+    }
     for (const arn of resources) readArn(arn, `${path}.resources`, true);
     requireInput(!scp || (resources.length === 1 && resources[0] === '*'), 'combination',
-      'SCP の Resource には * を 1 つだけ指定してください。', `${path}.resources`);
+      'このシミュレーターでは、SCP の Resource には * を 1 つだけ指定してください。', `${path}.resources`);
     requireInput(resource || !Object.hasOwn(statement, 'principal'), 'combination',
       'Principal はリソースベースのポリシーにだけ指定できます。', `${path}.principal`);
     if (Object.hasOwn(statement, 'condition')) {
@@ -274,7 +288,7 @@ function scan(statements, policy, context) {
   for (const [index, statement] of (statements ?? []).entries()) {
     const { effect, actions, resources, principal: target, condition } = statement;
     if (actions.some(hasStar) || resources.some(hasStar)) used.add('wildcard');
-    if (!actions.some((action) => actionWildcards ? matches(action, request.action) : action === request.action) ||
+    if (!actions.some((action) => actionMatches(action, request.action, actionWildcards)) ||
         !resources.some((pattern) => matches(pattern, resource.arn))) continue;
     if (target === '*') used.add('principal-any');
     if (condition?.key === ORG_ID) {
@@ -288,7 +302,8 @@ function scan(statements, policy, context) {
       if (request.tls !== condition.value) continue;
     }
     if (condition?.key === ORG_ID && org.id !== condition.value) continue;
-    if (wholeAccount) used.add('principal-account');
+    // 裏づけの事実は Principal 要素のルートユーザーの ARN を「委任」と述べるので、Allow の文にだけ当てる
+    if (wholeAccount && effect === 'Allow') used.add('principal-account');
     if (effect === 'Allow' && !wholeAccount && target?.arn === arn) direct = true;
     (effect === 'Allow' ? allow : deny).push({ policy, index, effect });
   }
@@ -357,9 +372,10 @@ function evaluate(config, actionWildcards) {
   else if (identity.deny.length || limit.deny.length || resource.deny.length) used.add('explicit-deny');
   if (resourcePolicy) {
     used.add('resource-policy-s3');
-    if (!crossAccount && !denyIn.length) used.add('same-account-union');
+    // 「どちらかが許可していれば許可される」は、許可の結果か、どちらの側にも許可がない拒否のときだけ並べる
+    if (!crossAccount && !denyIn.length && (decision === 'allow' || missing.includes('no-allow'))) used.add('same-account-union');
   }
-  if (directUser && (!identity.allow.length || limit.state === 'no-allow')) used.add('boundary-user-direct');
+  if (directUser && !denyIn.length && (!identity.allow.length || limit.state === 'no-allow')) used.add('boundary-user-direct');
   else if (boundary) used.add('boundary-ceiling');
   if (!crossAccount && principal.kind === 'role' && resource.direct && boundary) used.add('boundary-role-arn');
   if (levels.length) {

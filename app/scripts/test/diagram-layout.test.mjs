@@ -175,6 +175,30 @@ describe('浮く要素の決め方', () => {
     expect(near(scene.steps[3].badgeAt, e('e7'))).toBe(true);
   });
 
+  it('badgeOn で、番号を置く線か部品を名指しできる（名指しより前の段階は変わらず、重なりの警告も出ない）', () => {
+    const base = sample('dg-sns-sqs-fanout');
+    const plain = layoutDiagram(base, { serviceIndex });
+    const d = structuredClone(base);
+    d.steps[1].badgeOn = 'e4';
+    d.steps[3].badgeOn = 'c-ship';
+    const scene = layoutDiagram(d, { serviceIndex });
+    const e4 = scene.edges.find((x) => x.id === 'e4');
+    const onEdge = (b, edge) => edge.points.slice(1).some((p, i) => {
+      const q = edge.points[i];
+      const dx = Math.max(Math.min(p[0], q[0]) - b[0], 0, b[0] - Math.max(p[0], q[0]));
+      const dy = Math.max(Math.min(p[1], q[1]) - b[1], 0, b[1] - Math.max(p[1], q[1]));
+      return Math.hypot(dx, dy) < 15;
+    });
+    expect(onEdge(scene.steps[1].badgeAt, e4)).toBe(true);
+    const c = scene.nodes.find((x) => x.id === 'c-ship');
+    const [bx, by] = scene.steps[3].badgeAt;
+    const m = 2 * BADGE_R; // 角の候補は、部品の角の内側と外側
+    expect(bx >= c.x - m && bx <= c.x + c.w + m && by >= c.y - m && by <= c.y + c.h + m).toBe(true);
+    expect(scene.steps[0].badgeAt).toEqual(plain.steps[0].badgeAt);
+    expect(sceneCollisions(scene)).toEqual([]);
+    expect(layoutDiagramReport(d, { serviceIndex }).warnings).toEqual([]);
+  });
+
   it('ラベルつきの線が隣どうしを結ぶとき、端の部品の間を「ラベルの幅 + 10」以上にする', () => {
     const scene = layout('dg-sns-sqs-fanout');
     const n = (id) => scene.nodes.find((x) => x.id === id);
