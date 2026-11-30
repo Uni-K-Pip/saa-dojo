@@ -45,7 +45,7 @@ createdBy: v7
 
 ### 2. ロールにアクセス許可ポリシーを付ける
 
-- **作るもの**: ロールに付けるアクセス許可ポリシー。Effect Allow、Action s3:GetObject、Resource arn:aws:s3:::example-bucket/\*、Condition: Bool の aws:SecureTransport が true
+- **作るもの**: ロールに付けるアクセス許可ポリシー（図の札では「権限ポリシー」）。Effect Allow、Action s3:GetObject、Resource arn:aws:s3:::example-bucket/\*、Condition: Bool の aws:SecureTransport が true
 - **なぜ**: 引き受けたあとに何ができるかは、アクセス許可ポリシーが決めます。最小権限とは、必要な操作を、必要なリソースに対してだけ、必要な条件のもとで許可することです。ここでは、操作は s3:GetObject だけ、リソースは example-bucket のオブジェクトだけ、条件は TLS で送られた要求のときだけ、に絞っています。aws:SecureTransport は、要求が TLS で送られたかを true か false で表す条件キーで、TLS を使った要求だけを許可する用途に使います。
 
 ![アクセス許可ポリシーを付けた時点](#/diagrams/dg-cross-account-role-build-up?step=2)
@@ -63,7 +63,7 @@ createdBy: v7
 
 ### 4. A の利用者が AssumeRole を呼び、一時的な認証情報を受け取る
 
-- **やること**: アカウント A の利用者が、AWS STS の AssumeRole を呼びます。ロール: example-cross-account-role。STS から、一時的な認証情報が返ります
+- **やること**: アカウント A の利用者が、B のロールの ARN とセッション名を指定して、AWS STS の AssumeRole を呼びます。ロール: example-cross-account-role。引き受けが認められると、STS から一時的な認証情報が返ります
 - **なぜ**: 長期的なパスワードやアクセスキーを埋め込んだり配ったりせずに済むためです。一時的な認証情報には有効期限があり、期限が切れると使えなくなります。
 
 ![AssumeRole を呼んだ時点](#/diagrams/dg-cross-account-role-build-up?step=4)
@@ -81,9 +81,9 @@ createdBy: v7
 
 ![ロールを引き受けて S3 を読む流れ](#/diagrams/dg-assume-role-flow)
 
-- **呼ぶ**: A の利用者が AWS STS に AssumeRole を呼び、B のロールの ARN を指定します。引き受けられるのは、B のロールの信頼ポリシーが A を信頼し、A の側でも AssumeRole を許可しているときです。
+- **呼ぶ**: A の利用者が AWS STS に AssumeRole を呼び、B のロールの ARN とセッション名を指定します。引き受けられるのは、B のロールの信頼ポリシーが A を信頼し、A の側でも AssumeRole を許可しているときです。
 - **返る**: STS が一時的な認証情報を利用者に返します。この認証情報には有効期限があります。
-- **読む**: 利用者はその認証情報で、B の S3 のバケットを読みます。引き受けている間は元の権限を手放し、ロールの権限（アクセス許可ポリシー）だけを使います。
+- **読む**: 利用者はその認証情報で、B の S3 のバケットのオブジェクトの読み取りをリクエストします。引き受けた後にできることは、B のロールのアクセス許可ポリシーで決まります。引き受けている間は元の権限を手放し、ロールの権限だけを使います。
 - **期限が切れる**: 期限が切れると、認証情報は使えなくなります。
 
 ## 壊してみる

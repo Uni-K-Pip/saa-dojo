@@ -175,7 +175,7 @@ describe('浮く要素の決め方', () => {
     expect(near(scene.steps[3].badgeAt, e('e7'))).toBe(true);
   });
 
-  it('badgeOn で、番号を置く線か部品を名指しできる（指さない段階は今までどおり）', () => {
+  it('badgeOn で、番号を置く線か部品を名指しできる（名指しより前の段階は変わらず、重なりの警告も出ない）', () => {
     const base = sample('dg-sns-sqs-fanout');
     const plain = layoutDiagram(base, { serviceIndex });
     const d = structuredClone(base);
@@ -195,6 +195,8 @@ describe('浮く要素の決め方', () => {
     const m = 2 * BADGE_R; // 角の候補は、部品の角の内側と外側
     expect(bx >= c.x - m && bx <= c.x + c.w + m && by >= c.y - m && by <= c.y + c.h + m).toBe(true);
     expect(scene.steps[0].badgeAt).toEqual(plain.steps[0].badgeAt);
+    expect(sceneCollisions(scene)).toEqual([]);
+    expect(layoutDiagramReport(d, { serviceIndex }).warnings).toEqual([]);
   });
 
   it('ラベルつきの線が隣どうしを結ぶとき、端の部品の間を「ラベルの幅 + 10」以上にする', () => {
