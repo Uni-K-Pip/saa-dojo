@@ -15,13 +15,13 @@
   "difficulty": 2,
   "type": "single",
   "selectCount": 1,
-  "stem": "ある会社の財務部門は、Amazon RDS と Amazon Aurora のデータベースについて、DB インスタンスやクラスターなどのリソース単位で、1 時間ごとのコストと使用状況を、過去数か月分にわたって SQL で自由に集計したいと考えています。コストの集計用の独自のシステムは構築したくありません。AWS のコスト管理ツールを使った最も適切な方法はどれですか。",
+  "stem": "ある会社の財務部門は、Amazon RDS と Amazon Aurora のデータベースについて、DB インスタンスやクラスターなどのリソース単位で、1 時間ごとのコストと使用状況のデータをこれから蓄積し、数か月にわたる期間を SQL で自由に集計できるようにしたいと考えています。コストの集計用の独自のシステムは構築したくありません。AWS のコスト管理ツールを使った最も適切な方法はどれですか。",
   "options": [
     {
       "id": "a",
-      "text": "AWS コストと使用状況レポート（CUR）を、時間単位とリソース ID を含む設定で Amazon S3 に出力し、Amazon Athena でクエリする。",
+      "text": "AWS Data Exports で AWS Cost and Usage Report 2.0（CUR 2.0）を、時間単位とリソース ID を含む設定で Amazon S3 に出力し、Amazon Athena でクエリする。",
       "correct": true,
-      "rationale": "CUR は、最も詳細なコストと使用状況のデータを、S3 に継続的に出力します。時間単位の粒度とリソース ID を含める設定にすれば、リソース単位の集計ができます。Athena と統合でき、S3 のデータに SQL で直接クエリできるので、独自のシステムは不要です。"
+      "rationale": "CUR 2.0 は、AWS が推奨する詳細なコストと使用状況のデータの受け取り方で、S3 に継続的に出力されます。時間単位の粒度とリソース ID を含める設定にすれば、リソース単位の集計ができます。Athena と統合でき、S3 のデータに SQL で直接クエリできるので、独自のシステムは不要です。"
     },
     {
       "id": "b",
@@ -42,20 +42,20 @@
       "rationale": "CloudWatch のメトリクスは性能や使用状況の監視用で、実際の請求額のデータは含まれません。コストを正確に集計するにはコストのデータを使います。"
     }
   ],
-  "explanation": "コスト管理のツールは、粒度と用途で使い分けます。\n\n・AWS Cost Explorer: 過去のコストと使用状況を可視化し、将来を予測する。グループ化と絞り込みで、サービス、アカウント、タグ、使用タイプなどの傾向を分析する。\n・AWS Budgets: 予算を設定し、実績や予測がしきい値を超えたら通知する。\n・AWS コストと使用状況レポート（CUR）: AWS で最も詳細なコストと使用状況のデータ。時間単位やリソース ID を含められ、S3 に出力される。Athena、Redshift、QuickSight で分析する。\n\nリソース単位・時間単位で、SQL を使って自由に集計する要件には、CUR と Athena の組み合わせが向いています。CUR のデータには、コスト配分タグの情報も含まれるため、タグ別の集計もできます。",
+  "explanation": "コスト管理のツールは、粒度と用途で使い分けます。\n\n・AWS Cost Explorer: 過去のコストと使用状況を可視化し、将来を予測する。グループ化と絞り込みで、サービス、アカウント、タグ、使用タイプなどの傾向を分析する。\n・AWS Budgets: 予算を設定し、実績や予測がしきい値を超えたら通知する。\n・AWS Cost and Usage Report（CUR）: 詳細なコストと使用状況のデータ。時間単位やリソース ID を含められ、S3 に出力される。現在は AWS Data Exports で作成する CUR 2.0 が推奨されている（従来の CUR はレガシー扱い）。Athena、Redshift、QuickSight などで分析する。\n\nリソース単位・時間単位で、SQL を使って自由に集計する要件には、CUR 2.0 と Athena の組み合わせが向いています。出力を設定した後のデータがたまっていくので、分析が必要になる前に設定しておきます。CUR のデータには、コスト配分タグの情報も含まれるため、タグ別の集計もできます。",
   "keyPoints": [
-    "リソース単位・時間単位の詳細なコストを SQL で分析 → CUR を S3 に出力して Athena でクエリ",
+    "リソース単位・時間単位の詳細なコストを SQL で分析 → Data Exports で CUR 2.0 を S3 に出力して Athena でクエリ",
     "Cost Explorer は傾向の可視化と予測、Budgets はしきい値のアラート",
     "CUR にはコスト配分タグの情報も含められる"
   ],
   "references": [
     {
-      "title": "What are AWS Cost and Usage Reports? - AWS Cost and Usage Reports",
-      "url": "https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html"
+      "title": "What is AWS Data Exports? - AWS Data Exports",
+      "url": "https://docs.aws.amazon.com/cur/latest/userguide/what-is-data-exports.html"
     },
     {
-      "title": "Querying Cost and Usage Reports using Amazon Athena - AWS Cost and Usage Reports",
-      "url": "https://docs.aws.amazon.com/cur/latest/userguide/cur-query-athena.html"
+      "title": "Processing data exports - AWS Data Exports",
+      "url": "https://docs.aws.amazon.com/cur/latest/userguide/dataexports-processing.html"
     }
   ],
   "lessonRefs": ["lesson-4.3-database-selection-and-cost"],
