@@ -222,9 +222,16 @@ function useOpenWhilePrinting() {
       if (ref.current && openedForPrint) ref.current.open = false;
       openedForPrint = false;
     };
+    // 印刷のために開いたあとで閉じられたら、記録を消す。利用者が開き直した構成を、次の印刷のあとに閉じないように
+    const details = ref.current;
+    const toggle = () => {
+      if (!details?.open) openedForPrint = false;
+    };
+    details?.addEventListener('toggle', toggle);
     window.addEventListener('beforeprint', beforePrint);
     window.addEventListener('afterprint', afterPrint);
     return () => {
+      details?.removeEventListener('toggle', toggle);
       window.removeEventListener('beforeprint', beforePrint);
       window.removeEventListener('afterprint', afterPrint);
     };
