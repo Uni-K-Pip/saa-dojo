@@ -23,7 +23,7 @@ describe('VPC の通信の追跡の結果', () => {
     expect(rows.map(({ key }) => key).sort()).toEqual(Object.keys(config).sort());
     expect(values.vpc).toBe('VPC 10.0.0.0/16、インターネットゲートウェイあり');
     expect(values.flow).toBe('アプリ → 更新サーバー、TCP 443（送信元のポート 50000）');
-    expect(values.routeTables).toContain('rt-app: 0.0.0.0/0 → NAT ゲートウェイ');
+    expect(values.routeTables).toContain('rt-app: 10.0.0.0/16 → ローカルルート、0.0.0.0/0 → NAT ゲートウェイ');
     expect(values.nacls).toContain('ルール 100: 許可 TCP 443 0.0.0.0/0');
     expect(values.publicIps).toContain('ALB: 203.0.113.10');
   });
@@ -77,7 +77,7 @@ describe('VPC の通信の追跡の結果', () => {
   it('戻りのセキュリティグループでステートフルの判定を表示する', () => {
     render(<TraceResult {...trace({ from: 'alb', to: 'app' })} />);
     expect(direction('行き').getByText('ルール 1 行目: 許可 TCP 443 セキュリティグループ sg-alb')).toBeVisible();
-    expect(direction('戻り').getAllByText('応答なので通す（ステートフル）')).toHaveLength(2);
+    expect(direction('戻り').getAllByText('許可した通信への応答なので通す（ステートフル）')).toHaveLength(2);
   });
 
   it('NAT とインターネットゲートウェイの付け替えを行きと戻りに表示する', () => {
@@ -100,7 +100,7 @@ describe('VPC の通信の追跡の結果', () => {
     expect(inside.getByRole('heading', { name: 'データ 分離' })).toBeVisible();
     const app = within(inside.getByRole('heading', { name: 'アプリ プライベート' }).closest('section')!);
     expect(app.getByText('行き 2、3・戻り 2')).toBeVisible();
-    expect(app.getByText('10.0.0.0/16 → local')).toBeVisible();
+    expect(app.getByText('10.0.0.0/16 → ローカルルート')).toBeVisible();
     expect(app.getByText('pl-s3 → ゲートウェイエンドポイント')).toBeVisible();
     expect(app.getByText('プライベート IP アドレス 10.0.2.10')).toBeVisible();
   });

@@ -16,7 +16,7 @@ const GATES: Record<Gate, string> = {
 
 const BASES: Record<Stage['basis'], string> = {
   rule: '当たったルール',
-  stateful: '応答なので通す（ステートフル）',
+  stateful: '許可した通信への応答なので通す（ステートフル）',
   'default-out': 'アウトバウンドの既定の許可',
   'final-deny': 'どのルールにも当てはまらない（*）',
   'no-sg': 'セキュリティグループなし',
@@ -25,12 +25,12 @@ const BASES: Record<Stage['basis'], string> = {
 
 const REASONS: Record<Reason, string> = {
   'sg-no-match': '許可ルールに当てはまりません。',
-  'nacl-deny': '拒否のルールに当たりました。',
+  'nacl-deny': 'このルールで拒否されました。',
   'nacl-no-match': '最後の * のルールで拒否されました。',
   'no-route': '宛先に当てはまるルートがありません。',
   'no-igw': 'インターネットゲートウェイ経由で直接通信するのに要る条件を満たしていません。インターネットゲートウェイがアタッチされていません。',
   'no-public-ip': 'インターネットゲートウェイ経由で直接通信するのに要る条件を満たしていません。パブリック IP アドレスがありません。',
-  'nat-inbound': '外側から NAT ゲートウェイへの接続を開始できません。',
+  'nat-inbound': '外部から NAT ゲートウェイを経由して、その先の部品への新しい接続を開始することはできません。',
 };
 
 const SUBNET_KINDS: Record<Output['subnetKinds'][number]['kind'], string> = {
@@ -90,6 +90,11 @@ function routeText(config: Config, { dest, target }: NonNullable<Stage['route']>
   return `${dest} → ${label}`;
 }
 
+// どのルートテーブルにもあるローカルルート。ルートを足しても残ることが分かるよう、設定と構成の両方で先頭に出す
+function localRouteText(config: Config) {
+  return `${config.vpc.cidr} → ローカルルート`;
+}
+
 function portText(ports: Ports) {
   if (ports === 'all') return 'すべてのポート';
   return ports.from === ports.to ? String(ports.from) : `${ports.from}〜${ports.to}`;
@@ -109,7 +114,7 @@ function directionRules(inbound: string[], outbound: string[]) {
 }
 
 function naclText(acl: Nacl) {
-  return acl === 'default' ? 'デフォルト（すべて許可）'
+  return acl === 'default' ? 'デフォルト（サブネットに出入りする IPv4 通信をすべて許可）'
     : directionRules(acl.inbound.map(naclRuleText), acl.outbound.map(naclRuleText));
 }
 
@@ -124,7 +129,7 @@ export function traceSettings(config: Config): SettingRow[] {
     vpc: ['VPC', `VPC ${vpc.cidr}、${GATES.igw}${vpc.igw ? 'あり' : 'なし'}`],
     subnets: ['サブネット', subnets.map(({ label, cidr, routeTable, nacl }) => `${label} ${cidr}（${routeTable}、${nacl}）`).join(' ／ ')],
     routeTables: ['ルートテーブル', Object.entries(routeTables).map(([id, routes]) =>
-      `${id}: ${routes.map((route) => routeText(config, route)).join('、') || 'local のみ'}`).join(' ／ ')],
+      `${id}: ${[localRouteText(config), ...routes.map((route) => routeText(config, route))].join('、')}`).join(' ／ ')],
     nacls: ['ネットワーク ACL', Object.entries(nacls).map(([id, acl]) => `${id}: ${naclText(acl)}`).join(' ／ ')],
     securityGroups: ['セキュリティグループ', Object.entries(securityGroups).map(([id, group]) => `${id}: ${securityGroupText(group)}`).join(' ／ ')],
     hosts: ['部品', hosts.map(({ label, kind, subnet, ip, sg }) =>
@@ -189,7 +194,9 @@ function TraceStages({ config, output, direction }: { config: Config; output: Ou
                     <span aria-hidden="true">{stopped ? '✕ ' : '✓ '}</span>{stopped ? '止まる' : '通る'}
                   </strong>
                 </p>
-                <p>{detail} {reason && reason !== detail && <span>{reason}</span>}</p>
+                <p>{detail}</p>
+                {/* 当たったルールの値と止まった理由が続けて読めないよう、段落を分ける */}
+                {reason && reason !== detail && <p>{reason}</p>}
                 {stopped && <p className="trace-stop">ここから先へは進みません</p>}
               </li>
             );
@@ -260,7 +267,7 @@ function TraceTopology({ config, output }: { config: Config; output: Output }) {
               <p>{cidr} {numbers && <span className="trace-numbers">{numbers}</span>}</p>
               <p><strong>ルートテーブル</strong> {routeTable}</p>
               <ul>
-                <li>{config.vpc.cidr} → local</li>
+                <li>{localRouteText(config)}</li>
                 {config.routeTables[routeTable].map((route) => <li key={route.dest}>{routeText(config, route)}</li>)}
               </ul>
               <p><strong>ネットワーク ACL</strong> {nacl}: {naclText(config.nacls[nacl])}</p>

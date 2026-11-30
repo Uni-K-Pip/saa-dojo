@@ -9,7 +9,7 @@ export type SettingRow = { key: string; label: string; value: string };
 
 type RunResult<O> = { ok: true; output: O } | { ok: false; error: { message: string } };
 type Initial<O> = { output: O; correctChoice: number; correct: boolean };
-type Changed<C, O> = { id: string; config: C; output: O; change: string };
+type Changed<C, O> = { id: string; config: C; output: O; label: string; before: string; after: string };
 
 interface Props<C extends object, O extends object> {
   entry: SimIndexEntry;
@@ -68,8 +68,11 @@ export function SimFlow<C extends object, O extends object>({ entry, scenario, r
     const key = Object.keys(set)[0];
     const before = rows.find((row) => row.key === key);
     const after = settings(next).find((row) => row.key === key);
-    const change = `${after?.label ?? before?.label ?? key}: ${before?.value ?? '指定なし'} → ${after?.value ?? '指定なし'}`;
-    setChanged({ id, config: next, output: result.output, change });
+    // 設定の値そのものに矢印（通信の向き、ルートの行き先）が入るので、変更の前後は矢印でつながず、別の行に分けて示す
+    setChanged({
+      id, config: next, output: result.output, label: after?.label ?? before?.label ?? key,
+      before: before?.value ?? '指定なし', after: after?.value ?? '指定なし',
+    });
     record({ run: id });
   };
 
@@ -125,7 +128,7 @@ export function SimFlow<C extends object, O extends object>({ entry, scenario, r
 
       <div aria-live="polite" aria-atomic="true" className="visually-hidden">
         {initial && (changed
-          ? `${changed.change}。${summarize(changed.output)}`
+          ? `${changed.label}を変えました。変更前 ${changed.before}、変更後 ${changed.after}。${summarize(changed.output)}`
           : `${initial.correct ? '予想どおり' : '予想と違う'}。${summarize(initial.output)}`)}
       </div>
 
@@ -166,7 +169,11 @@ export function SimFlow<C extends object, O extends object>({ entry, scenario, r
             </div>
             {changed && (
               <>
-                <p>{changed.change}</p>
+                <p>{changed.label}を変えました</p>
+                <dl className="sim-settings" aria-label="変えた設定">
+                  <div><dt>変更前</dt><dd>{changed.before}</dd></div>
+                  <div><dt>変更後</dt><dd>{changed.after}</dd></div>
+                </dl>
                 <div className="sim-comparison">
                   <section>
                     <h3>最初の結果</h3>
