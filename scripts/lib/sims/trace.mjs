@@ -30,8 +30,8 @@ export const RULES = {
     factRef: 'vpc.sg-stateful-allow-only', evidence: ['ステートフル', '逆方向のルールに関係なく通る'],
   },
   'sg-reference': {
-    label: 'セキュリティグループの参照', text: '送信元に別のセキュリティグループを指定すると、そのグループを付けた部品のプライベート IP アドレスからの通信を許可できます',
-    factRef: 'vpc.sg-referencing', evidence: ['そのグループに関連付けられたリソースのプライベート IP アドレス'],
+    label: 'セキュリティグループの参照', text: '送信元に別のセキュリティグループを指定すると、そのグループを付けたインスタンスのプライベート IP アドレスからの通信を許可できます',
+    factRef: 'vpc.sg-referencing', evidence: ['そのグループに関連付けられた EC2 インスタンスのネットワークインターフェイスのプライベート IP アドレス'],
   },
   'nacl-subnet': {
     label: 'ネットワーク ACL の置き場所', text: 'ネットワーク ACL はサブネット単位で通信を許可または拒否します',
