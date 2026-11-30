@@ -103,6 +103,17 @@ describe('validate とコンテンツのビルド', () => {
     expect(fs.existsSync(outDir)).toBe(false);
   });
 
+  it('エンジンが計算できない設定（S3 との通信で S3 の IP 範囲に当たりうる CIDR）を失敗にする', () => {
+    const { write, issues, build } = fixture();
+    const traceRel = 'sims/trace/sim-trace-gateway-endpoint.json';
+    const value = readSource(traceRel);
+    value.config.securityGroups['sg-app'].outbound = [{ ports: 'all', peer: '52.216.0.0/15' }];
+    write(traceRel, value);
+    const message = /initial: S3 との通信を追う設定では、S3 の IP 範囲に当たりうる CIDR を扱いません/;
+    expect(issues()).toContainEqual(expect.objectContaining({ level: 'error', code: 'sim', message: expect.stringMatching(message) }));
+    expect(build()).toMatchObject({ ok: false, errors: expect.arrayContaining([expect.stringMatching(message)]) });
+  });
+
   it('配置、ファイル名、id の重複、存在しない検証記録を検査する', () => {
     const { read, write, issues, build } = fixture();
     const value = read(rel);

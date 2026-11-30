@@ -176,6 +176,30 @@ describe('自由に試す', () => {
     expect(screen.getByLabelText('SCP')).toBeDisabled();
   });
 
+  it('選べない欄には評価に使った値を表示し、選べるようになったら元の選択に戻す', async () => {
+    const user = userEvent.setup();
+    render(<IamExplore />);
+    const chosen = [
+      ['リソースのアカウント', 'true', 'false'],
+      ['SCP', 'deny-delete', 'none'],
+      ['アイデンティティベースのポリシー', 'all', 'none'],
+      ['権限の境界', 'read', 'none'],
+      ['バケットポリシー', 'allow-principal', 'none'],
+    ] as const;
+    for (const [label, value] of chosen) await user.selectOptions(screen.getByLabelText(label), value);
+
+    await user.selectOptions(screen.getByLabelText('だれが'), 'root');
+    await user.selectOptions(screen.getByLabelText('組織での立場'), 'none');
+    for (const [label, , used] of chosen) {
+      expect(screen.getByLabelText(label)).toBeDisabled();
+      expect(screen.getByLabelText(label)).toHaveValue(used);
+    }
+
+    await user.selectOptions(screen.getByLabelText('だれが'), 'user');
+    await user.selectOptions(screen.getByLabelText('組織での立場'), 'member');
+    for (const [label, value] of chosen) expect(screen.getByLabelText(label)).toHaveValue(value);
+  });
+
   it('同じアカウントで組織への Allow を選ぶと入力のエラーを表示する', async () => {
     const user = userEvent.setup();
     render(<IamExplore />);
