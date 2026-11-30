@@ -339,10 +339,12 @@ describe('選択フローの範囲の宣言 scope', () => {
     expect(Object.hasOwn(sceneOf(decision()), 'scope')).toBe(false);
   });
 
-  it('欄を足すと検証のハッシュが変わり、ない図のハッシュは欄の有無で変わりません', () => {
-    const h = diagramHash(decision());
-    expect(diagramHash({ ...decision(), scope })).not.toBe(h);
-    expect(diagramHash(decision())).toBe(h);
+  it('欄のない図のハッシュは、欄を足す前の計算と同じ値で、欄を足すと変わります', () => {
+    // 9e2473f3e02c は、scope の欄を足す前のコードで、この fixture を計算した値
+    const before = '9e2473f3e02c';
+    expect(diagramHash(decision())).toBe(before);
+    expect(diagramHash(DiagramSchema.parse(decision()))).toBe(before);
+    expect(diagramHash({ ...decision(), scope })).not.toBe(before);
   });
 
   it.each([['短すぎる', 'x'.repeat(19)], ['長すぎる', 'x'.repeat(151)]])('%s scope はスキーマのエラーです', (_label, text) => {

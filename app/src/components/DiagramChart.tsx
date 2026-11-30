@@ -113,6 +113,7 @@ export function DecisionDiagram({ scene, ...props }: ChartProps<DecisionScene>) 
         <button type="button" className={`btn small${following ? '' : ' primary'}`} aria-pressed={!following} onClick={() => setFollowing(false)}>全体</button>
         <button type="button" className={`btn small${following ? ' primary' : ''}`} aria-pressed={following} onClick={() => setFollowing(true)}>質問に答えてたどる</button>
       </div>
+      {scene.scope && <p className="dg-scope small">{scopeText(scene.scope)}</p>}
       {following && (
         <div className="dg-follow" aria-live="polite">
           {path.length > 1 && (
@@ -146,7 +147,6 @@ export function DecisionDiagram({ scene, ...props }: ChartProps<DecisionScene>) 
           )}
         </div>
       )}
-      {scene.scope && <p className="dg-scope small">{scopeText(scene.scope)}</p>}
       <ChartFigure scene={scene} {...props} dimOwners={dimOwners} />
       <details className="dg-all-steps">
         <summary>すべての分かれ道を文章で読む</summary>
