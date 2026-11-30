@@ -8,7 +8,7 @@ export const NOT_COVERED = [
   'VPC ピアリング、Transit Gateway、VPN、Direct Connect の経路は扱いません。',
   'Network Firewall、インターフェイスエンドポイント、リージョン NAT ゲートウェイは扱いません。',
   'ロードバランサーが受けた通信を送り直す中継は扱いません。1 本の通信ずつ追います。',
-  '同じサブネットの中の通信、複数のセキュリティグループ、TCP 以外は扱いません。',
+  '同じサブネットの中の通信、1 つの部品に複数のセキュリティグループを付ける構成、TCP 以外は扱いません。',
 ];
 
 export const NOT_COVERED_LINKS = {
@@ -45,8 +45,8 @@ export const RULES = {
     factRef: 'vpc.nacl-stateless', evidence: ['ステートレスなので応答の通信は自動では許可されない'],
   },
   'nacl-final-deny': {
-    label: 'カスタムのネットワーク ACL の最後のルール', text: 'どのルールにも一致しない通信は番号が * のルールで拒否されるので、応答のためにクライアントのエフェメラルポートを許可するルールが要ります',
-    factRef: 'vpc.nacl-custom-default-deny', evidence: ['番号が * の削除できないルール', 'エフェメラルポート'],
+    label: 'カスタムのネットワーク ACL の最後のルール', text: 'カスタムのネットワーク ACL では、インバウンドとアウトバウンドのそれぞれで、どのルールにも一致しない通信が番号 * の削除できないルールで拒否されます。応答の通信を許可するルールも要り、クライアントが選ぶエフェメラルポートの範囲を考慮して設定します',
+    factRef: 'vpc.nacl-custom-default-deny', evidence: ['インバウンドとアウトバウンドのそれぞれに', '番号が * の削除できないルール', '応答の通信を許可するルールも必要で、クライアントが選ぶエフェメラルポートの範囲を考慮して設定する'],
   },
   'nacl-default': {
     label: 'デフォルトのネットワーク ACL', text: 'デフォルトのネットワーク ACL は、関連付けられたサブネットに出入りする IPv4 通信をすべて許可します',
@@ -73,8 +73,8 @@ export const RULES = {
     factRef: 'vpc.igw-requirements', evidence: ['アタッチし', 'ゲートウェイへのルートを入れ', 'パブリック IPv4 アドレスか Elastic IP アドレス'],
   },
   'igw-nat': {
-    label: 'インターネットゲートウェイの付け替え', text: 'インターネットゲートウェイは、IPv4 では 1 対 1 の NAT を行います',
-    factRef: 'vpc.igw-basics', evidence: ['1 対 1 の NAT'],
+    label: 'インターネットゲートウェイの付け替え', text: 'インターネットとの IPv4 の通信では、インターネットゲートウェイが、インスタンスのプライベート IPv4 アドレスと、パブリック IPv4 アドレスか Elastic IP アドレスとの間で 1 対 1 の NAT を行います',
+    factRef: 'vpc.igw-basics', evidence: ['インターネットとの IPv4 の通信では、インスタンスのプライベート IPv4 アドレスと、パブリック IPv4 アドレスか Elastic IP アドレスとの間で 1 対 1 の NAT'],
   },
   'igw-inbound': {
     label: 'インターネットから入る通信の宛先', text: 'インスタンスのパブリック IPv4 アドレスか Elastic IP アドレス宛ての通信は、インターネットゲートウェイが宛先をインスタンスのプライベート IPv4 アドレスに変換してから VPC に届けます',
