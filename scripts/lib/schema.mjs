@@ -490,6 +490,7 @@ const DiagramStepSchema = z
     focus: z.array(diagramItemId).max(20).optional(),
     edges: z.array(diagramItemId).max(16).optional(),
     reveal: z.array(diagramItemId).max(30).optional(),
+    badgeOn: diagramItemId.optional(),
     marks: z
       .array(z.object({ id: diagramItemId, state: z.enum(['down', 'off', 'standby', 'new', 'promoted']) }).strict())
       .max(20)
