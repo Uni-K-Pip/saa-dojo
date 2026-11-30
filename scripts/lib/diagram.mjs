@@ -316,6 +316,7 @@ export function checkDiagram(diagram, ctx = {}) {
       else revealed.set(id, i);
     }
     for (const m of s.marks ?? []) if (!isShape(m.id)) err(`${where}.marks: ${m.id} は図の部品・入れ物にありません`);
+    if (s.badgeOn !== undefined && !(s.edges ?? []).includes(s.badgeOn) && !(s.focus ?? []).includes(s.badgeOn)) err(`${where}.badgeOn: ${s.badgeOn} は、この段階の edges の線か focus の部品・入れ物を指してください`);
     const markIds = (s.marks ?? []).map((m) => m.id);
     for (const id of new Set(markIds.filter((id, k) => markIds.indexOf(id) !== k))) err(`${where}.marks: ${id} が 2 回以上あります`);
   });
