@@ -55,7 +55,8 @@
       "knowledge": "AWS Organizations では、条件キー aws:ResourceOrgID はリソースが属する組織を確認するもので、呼び出し元の限定には aws:PrincipalOrgID を使う。",
       "decision": "fact",
       "factRefs": [
-        "iam.global-key-resourceorgid"
+        "iam.global-key-resourceorgid",
+        "iam.global-key-principalorgid"
       ]
     },
     {
@@ -166,7 +167,7 @@
       "task": "1.1",
       "side": "correct",
       "gap": "none",
-      "knowledge": "IAM ポリシーで BoolIfExists と aws:MultiFactorAuthPresent を使い、MFA なしのリクエストを NotAction で例外を除いて Deny する。",
+      "knowledge": "IAM ポリシーで BoolIfExists と aws:MultiFactorAuthPresent を使い、MFA なしのリクエストを Deny する。",
       "decision": "fact",
       "factRefs": [
         "iam.mfa-boolifexists-deny"

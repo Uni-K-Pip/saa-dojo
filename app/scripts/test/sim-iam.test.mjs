@@ -147,7 +147,9 @@ describe('Action、Resource、Principal、Condition の照合', () => {
   it.each([
     ['*', GET, true], ['s3:*', GET, true], ['s3:Get*', GET, true], ['s3:Get*Object', GET, true],
     ['s3:G**Object', GET, true], ['s3:Get*Object', 's3:GetObjectTagging', false],
-    ['s3:Get*', PUT, false], ['s3:ListBucket', GET, false], ['s3:Getobject', GET, false], ['ec2:*', GET, false],
+    ['s3:Get*', PUT, false], ['s3:ListBucket', GET, false], ['ec2:*', GET, false],
+    ['s3:*Object', GET, true], ['s3:*Object', PUT, true], ['s3:*Object', 's3:GetObjectTagging', false],
+    ['s3:*Object*', 's3:GetObjectTagging', true], ['s3:listBucket', GET, false],
   ])('Action %s と %s を照合する', (pattern, action, matched) => {
     check(config({ ...use(action), identityPolicy: [allow(pattern)] }), matched ? permitted : implicit('no-allow'));
   });
@@ -216,15 +218,38 @@ describe('Action、Resource、Principal、Condition の照合', () => {
   it('同じアカウントでも、ルートユーザーの ARN を指定した Deny はアカウント全体に当たる', () => {
     const value = config({ identityPolicy: [allow(GET)], resourcePolicy: [deny(GET, object, { principal: rootOf(A) })] });
     const result = check(value, explicit(['resource-policy']));
-    expect(result.rules).toContain('principal-account');
+    // 「委任」を述べる規則は Allow の文にだけ並べる
+    expect(result.rules).not.toContain('principal-account');
     expect(result.output.stages.find(({ stage }) => stage === 'resource').state).toBe('no-allow');
+  });
+
+  it('別のアカウントでも、プリンシパル側のルートユーザーの ARN を指定した Deny は当たる', () => {
+    const value = config({
+      ...use(GET, object, B), identityPolicy: [allow(GET)],
+      resourcePolicy: [allow(GET, object, { principal: namedUser }), deny(GET, object, { principal: rootOf(A) })],
+    });
+    const { output, rules } = check(value, explicit(['resource-policy']));
+    expect(output.stages.find(({ stage, side }) => stage === 'deny' && side === 'resource').matched)
+      .toEqual([seen('resource-policy', 1, 'Deny')]);
+    expect(rules).not.toContain('principal-account');
+    value.resourcePolicy[1].principal = rootOf(B);
+    check(value, permitted);
+  });
+
+  it('アクション名の先頭に * を書け、大文字と小文字だけが違う照合は断る', () => {
+    check(config({ identityPolicy: [allow('s3:*Object')] }), permitted);
+    for (const pattern of ['s3:Getobject', 's3:getobject', 's3:get*', 's3:*object']) {
+      const value = config({ identityPolicy: [allow(pattern)] });
+      expect(run(value)).toMatchObject({ ok: false, error: { code: 'unsupported', field: 'identityPolicy.0.actions' } });
+      expect(evaluateWith(value, { actionWildcards: pattern.includes('*') })).toMatchObject({ ok: false, error: { code: 'unsupported' } });
+    }
   });
 
   it('アクションのワイルドカードを無効にしても Resource の * は使える', () => {
     const off = { actionWildcards: false };
     const value = config({ identityPolicy: [allow(GET, allObjects)] });
     expect(evaluateWith(value, off)).toEqual(run(value));
-    value.identityPolicy[0].actions = ['s3:Getobject'];
+    value.identityPolicy[0].actions = ['s3:ListBucket'];
     expect(evaluateWith(value, off)).toMatchObject({ ok: true, output: implicit('no-allow') });
     for (const pattern of ['*', 's3:*', 's3:Get*']) {
       value.identityPolicy[0].actions = [pattern];
@@ -269,10 +294,56 @@ describe('評価の段と使われる規則', () => {
       stage('resource', 'allow', 'grants', [seen('resource-policy', 0)]),
       stage('identity', 'none', 'unused'), stage('boundary', 'no-allow', 'blocks'),
     ]);
-    expect(rules).toEqual(['default-deny', 'same-account-union', 'identity-policy',
+    // 境界で拒否された結果には「どちらかが許可していれば許可される」を並べない
+    expect(rules).toEqual(['default-deny', 'identity-policy',
       'boundary-ceiling', 'boundary-role-arn', 'resource-policy-s3']);
     value.boundary.push(allow(GET, object));
-    expect(check(value, permitted).output.stages.at(-1)).toEqual(stage('boundary', 'allow', 'passes', [seen('boundary', 1)]));
+    const allowed = check(value, permitted);
+    expect(allowed.output.stages.at(-1)).toEqual(stage('boundary', 'allow', 'passes', [seen('boundary', 1)]));
+    expect(allowed.rules).toContain('same-account-union');
+  });
+
+  it('同じアカウントの IAM ロールは、名指しの許可があれば境界もアイデンティティベースもなしで許可される', () => {
+    const value = config({ principal: role, resourcePolicy: [allow(GET, object, { principal: namedRole })] });
+    const { output, rules } = check(value, permitted);
+    expect(output.stages.slice(-2)).toEqual([stage('identity', 'none', 'unused'), stage('boundary', 'none', 'unused')]);
+    expect(rules).toEqual(['default-deny', 'same-account-union', 'identity-policy', 'resource-policy-s3']);
+  });
+
+  it('どちらの側にも許可がない同じアカウントの拒否には、同じアカウントでの許可の規則を並べる', () => {
+    const value = config({ resourcePolicy: [allow(PUT, object, { principal: namedUser })] });
+    expect(check(value, implicit('no-allow')).rules).toContain('same-account-union');
+    value.scps = [level('root', allow()), level('account', allow(PUT))];
+    value.identityPolicy = [allow(GET)];
+    expect(check(value, implicit('scp')).rules).not.toContain('same-account-union');
+  });
+
+  it('明示的な拒否の結果には、IAM ユーザーの ARN への直接の許可の規則を並べない', () => {
+    const value = config({
+      resourcePolicy: [allow(GET, object, { principal: namedUser })], boundary: [deny(GET)],
+    });
+    const { rules } = check(value, explicit(['boundary']));
+    expect(rules).not.toContain('boundary-user-direct');
+    expect(rules).toContain('boundary-ceiling');
+    value.boundary = [allow(PUT)];
+    expect(check(value, permitted).rules).toContain('boundary-user-direct');
+  });
+
+  it('SCP が 3 階層のとき、ルートかアカウントの一方だけに Allow がなくても SCP で止まる', () => {
+    const value = config({ identityPolicy: [allow(GET)] });
+    check({ ...value, scps: [level('root', allow(PUT)), level('ou', allow()), level('account', allow())] }, implicit('scp'));
+    check({ ...value, scps: [level('root', allow()), level('ou', allow()), level('account', allow(PUT))] }, implicit('scp'));
+    check({ ...value, scps: fullScps() }, permitted);
+  });
+
+  it('SCP の Allow の条件を満たさないと、SCP で止まる', () => {
+    const value = config({
+      identityPolicy: [allow(GET)], request: { action: GET, tls: false },
+      scps: [level('root', allow()), level('account', allow(GET, '*', { condition: tls(true) }))],
+    });
+    expect(check(value, implicit('scp')).output.missing).toEqual(['scp']);
+    value.request.tls = true;
+    check(value, permitted);
   });
 
   it('別のアカウントでは要る許可を全件と順に出す', () => {

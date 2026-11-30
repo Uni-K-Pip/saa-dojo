@@ -150,17 +150,19 @@ describe('コンテンツのビルド', () => {
     expect(index[0].services).toEqual(['Amazon Simple Storage Service']);
   });
 
-  it('レッスンの確認問題に保留模試の問題を含めない', () => {
+  it('レッスンの確認問題は lessonRefs と本文の ID の両方から集め、保留模試の問題を含めない', () => {
     const qs = [
       question('saa-1.1-a-001', { lessonRefs: ['lesson-4.1-s3-storage-classes'] }),
       question('saa-1.1-a-002', { lessonRefs: ['lesson-4.1-s3-storage-classes'], pool: 'mockA' }),
+      // lessonRefs を持たず、本文の ID だけで入る演習の問題
+      question('saa-1.1-a-003', { lessonRefs: [] }),
     ];
-    const body = `${lesson}\n- \`saa-1.1-a-002\`\n- \`saa-9.9-zz-999\``;
+    const body = `${lesson}\n- \`saa-1.1-a-002\`\n- \`saa-1.1-a-003\`\n- \`saa-9.9-zz-999\``;
     const parsed = parseContent(files(qs, [{ rel: 'lessons/d4/lesson-4.1-s3-storage-classes.md', text: body }]), schema);
     expect(parsed.errors).toEqual([]);
     const { files: out, manifest } = buildOutputs(parsed, schema);
     const lessons = JSON.parse(out.find((f) => f.rel === manifest.files.lessons.path).text);
-    expect(lessons[0].questionIds).toEqual(['saa-1.1-a-001']);
+    expect(lessons[0].questionIds).toEqual(['saa-1.1-a-001', 'saa-1.1-a-003']);
     expect(manifest.files['lesson:lesson-4.1-s3-storage-classes'].path).toMatch(/^lessons\/lesson-4\.1-s3-storage-classes\.[0-9a-f]{12}\.json$/);
   });
 

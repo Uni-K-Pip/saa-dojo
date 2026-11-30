@@ -131,17 +131,25 @@
     },
     {
       "id": "storage-gateway.file-gateway-glacier-io-error",
-      "title": "Glacier へ移したファイルは共有から読めない",
+      "title": "S3 Glacier Flexible Retrieval へ移すと、キャッシュで見えるファイルは更新で I/O エラー",
       "kind": "constraint",
-      "text": "S3 File Gateway が作ったオブジェクトを、バケットのライフサイクルで S3 Glacier へ移すと、そのファイルやオブジェクトにファイル共有からアクセスしたときに、汎用の I/O エラーになる。",
+      "text": "S3 のライフサイクルポリシーでファイルを S3 Glacier Flexible Retrieval（ストレージクラス GLACIER）へ移すと、そのファイルがキャッシュ経由でファイル共有のクライアントに見えている場合、更新するときに I/O エラーになる。S3 にオブジェクトを復元すると、ファイル共有からアクセスして更新できる。",
       "depth": "core",
       "sources": [
         {
           "title": "AWS Storage Gateway FAQs",
           "url": "https://aws.amazon.com/storagegateway/faqs/"
+        },
+        {
+          "title": "Using storage classes - AWS Storage Gateway",
+          "url": "https://docs.aws.amazon.com/filegateway/latest/files3/storage-classes.html"
+        },
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-11-30"
     },
     {
       "id": "storage-gateway.local-cache",

@@ -422,21 +422,13 @@
       "id": "vpc.sg-referencing",
       "title": "セキュリティグループを送信元・宛先に指定する",
       "kind": "feature",
-      "text": "ルールの送信元に別のセキュリティグループを指定すると、そのグループに関連付けられたリソースのプライベート IP アドレス（EC2 インスタンスでは、そのネットワークインターフェイスのプライベート IP アドレス）からの通信を許可でき、宛先に指定すると、そのプライベート IP アドレスへの通信を許可できる。許可されるのは、ルールの方向・プロトコル・ポートに合う通信である。インバウンドでは同じ VPC、ピアリングした VPC、トランジットゲートウェイでつないだ VPC のグループを指定できる。アウトバウンドでは、同じ VPC のグループと、ピアリングした VPC のグループを指定できる。",
+      "text": "ルールの送信元に別のセキュリティグループを指定すると、そのグループに関連付けられた EC2 インスタンスのネットワークインターフェイスのプライベート IP アドレスからの通信を許可でき、宛先に指定すると、そのプライベート IP アドレスへの通信を許可できる。許可されるのは、ルールの方向とプロトコルに合い、TCP や UDP ではポート範囲、ICMP ではタイプとコードも合う通信である。インバウンドでは同じ VPC、ピアリングした VPC、トランジットゲートウェイでつないだ VPC のグループを指定できる。アウトバウンドでは、同じ VPC のグループと、ピアリングした VPC のグループを指定できる。",
       "trap": "異なるサブネットの 2 つのインスタンス間の通信をミドルボックス経由でルーティングする構成では、両方のセキュリティグループで、相手のインスタンスのプライベート IP アドレスか、相手のサブネットの CIDR を送信元に指定する。相手のセキュリティグループを送信元にしても通らない。",
       "depth": "core",
       "sources": [
         {
           "title": "Security group rules - Amazon Virtual Private Cloud",
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
-        },
-        {
-          "title": "Amazon EC2 security groups for your EC2 instances - Amazon Elastic Compute Cloud",
-          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html"
-        },
-        {
-          "title": "Security group rules for different use cases - Amazon Elastic Compute Cloud",
-          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules-reference.html"
         }
       ],
       "checkedAt": "2026-11-30"
@@ -852,7 +844,7 @@
       "id": "vpc.public-ipv4-pricing",
       "title": "パブリック IPv4 アドレスの料金",
       "kind": "pricing",
-      "text": "AWS は、実行中のインスタンスに付くものや Elastic IP アドレスを含め、パブリック IPv4 アドレスに 1 時間ごとの料金をかける。通常のパブリック IPv4 アドレスは、リソースで使用中のものも、アカウントにあってリソースに使っていないものも同じ時間単価である。Amazon が提供する連続した IPv4 ブロックのアドレスには、別の時間単価がある。1 つのリソース専用でないアドレス（S3 のバケットごとに専用でないアドレスなど）には料金がかからない。AWS Free Tier の利用者は、EC2 のサービスでパブリック IPv4 アドレスを 750 時間分無料で使え、BYOIP で持ち込んだアドレスも課金されない。RFC 1918 のプライベート IPv4 アドレスには料金がかからない。",
+      "text": "AWS は、実行中のインスタンスに付くものや Elastic IP アドレスを含め、パブリック IPv4 アドレスに時間単価で料金をかける。通常のアドレスの時間単価は、自分の AWS リソースに関連付けて使用中でも、アカウントにあってどのリソースにも関連付けていなくても同じである。Amazon 提供の連続した IPv4 ブロックの別の時間単価は、商用と US GovCloud のリージョン、Local Zones に適用される。自分のリソース専用でないアドレス（個々の S3 バケット専用ではない Amazon S3 のアドレスなど）には料金がかからない。AWS Free Tier の利用者は、EC2 でパブリック IPv4 アドレスを 750 時間分無料で使え、BYOIP で持ち込んだアドレスも課金されない。RFC 1918 のプライベート IPv4 アドレスには料金がかからない。",
       "depth": "core",
       "sources": [
         {

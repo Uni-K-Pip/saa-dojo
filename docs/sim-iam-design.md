@@ -2,7 +2,7 @@
 
 `visual-materials-design.md` 10.2 の Sim1 を作るための設計です。実装する規則と裏づけ、入力と出力、扱わないこと、シナリオの一覧を決めます。共通の枠（シナリオの形、画面の流れ、検査、記録、検証状態）は `sims-design.md` にあります。書き方は `sim-cidr-design.md`・`sim-trace-design.md` にそろえます。
 
-実装は済んでいます（2026-11-26）。シナリオは 7 件のうち 5 件が検証済みで、学習コースの U01 に置いてあります。SCP を扱う 2 件（9 章の 4 と 5）は未検証です。規則 `scp-deny` の文が、事実の「対象アカウントへ至る OU」を「OU」と短くしていて、その限定を戻す直しが残っています（直したあと、2 件を検証し直す）。シナリオの形式は `content-guide.md` 21 章、画面の仕様は `app-spec.md` に書いてあります。この文書は、規則と裏づけ、入力と出力、決めたことの理由を残すものです。
+実装は済んでいます（2026-11-26）。シナリオは 7 件のうち 5 件が検証済みで、学習コースの U01 に置いてあります。SCP を扱う 2 件（9 章の 4 と 5）は、規則 `scp-deny`・`scp-every-level` の文を事実の「対象アカウントへ至る OU」「経路にある各 OU」の限定に合わせたあと（2026-11-30）、検証し直しています。シナリオの形式は `content-guide.md` 21 章、画面の仕様は `app-spec.md` に書いてあります。この文書は、規則と裏づけ、入力と出力、決めたことの理由を残すものです。
 
 ## 1. 学ぶこと
 
@@ -40,19 +40,19 @@ IAM ユーザーガイドの「How AWS enforcement code logic evaluates requests
 | `default-deny` | 既定ではすべてのリクエストが暗黙に拒否される。許可されるには、ポリシーの明示的な許可が要る | `iam.implicit-deny` | `既定ではすべてのリクエストが暗黙に拒否される`、`ポリシーで明示的に許可されている必要がある` | IAM ユーザーとロールの実行（ルートユーザーには当てない） |
 | `root-full-access` | ルートユーザーは完全なアクセス権を持つ例外 | `iam.implicit-deny` | `ルートユーザーは完全なアクセス権を持つ例外` | ルートユーザーの実行 |
 | `explicit-deny` | どのポリシーでも、明示的な拒否があれば、許可より優先して拒否される | `iam.policy-evaluation-allow-deny` | `どのポリシーでも明示的な拒否があれば、許可より優先して拒否される` | 同じアカウントで、アイデンティティベース・境界・リソースベースのどれかの Deny が当てはまった実行 |
-| `same-account-union` | 同じアカウントでは、アイデンティティベースとリソースベースのどちらかが許可していれば許可される。どのポリシーでも明示的な拒否があれば、許可より優先して拒否される | `iam.policy-evaluation-allow-deny` | `どちらかが許可していれば許可される`、`どのポリシーでも明示的な拒否があれば、許可より優先して拒否される` | 同じアカウントの IAM ユーザーとロールで、リソースベースのポリシーがあり、明示的な拒否でない実行 |
+| `same-account-union` | 同じアカウントでは、アイデンティティベースとリソースベースのどちらかが許可していれば許可される。どのポリシーでも明示的な拒否があれば、許可より優先して拒否される | `iam.policy-evaluation-allow-deny` | `どちらかが許可していれば許可される`、`どのポリシーでも明示的な拒否があれば、許可より優先して拒否される` | 同じアカウントの IAM ユーザーとロールで、リソースベースのポリシーがあり、明示的な拒否でない実行のうち、許可の結果か、アイデンティティベースとリソースベースのどちらにも許可がない暗黙の拒否（`missing` に `no-allow`）の実行（境界や SCP だけで止まった実行には当てない） |
 | `identity-policy` | アイデンティティベースのポリシーは、その ID が何をどのリソースにどんな条件で実行できるかを決める | `iam.identity-policy-types` | `その ID が何をどのリソースにどんな条件で実行できるかを決める` | IAM ユーザーとロールの実行 |
 | `boundary-ceiling` | 権限の境界は上限で、それ自体は権限を与えない。アイデンティティベースのポリシーと境界の両方が許可した操作だけが通る | `iam.boundary-basics` | `そのポリシーと境界の両方が許可する操作に限られる`、`境界自体は権限を付与しない` | 境界のある IAM ユーザーとロールの実行（`boundary-user-direct` を当てた実行を除く） |
-| `boundary-user-direct` | 同じアカウントで、リソースベースのポリシーが IAM ユーザーの ARN に直接与えた許可は、アイデンティティベースのポリシーや境界の暗黙の拒否では絞られない | `iam.boundary-resource-policy` | `IAM ユーザーの ARN に直接許可を与えている場合`、`暗黙の拒否では制限されない` | 同じアカウントの IAM ユーザーで、その ARN を名指しした Allow が当てはまり、アイデンティティベースか境界に許可がない実行 |
+| `boundary-user-direct` | 同じアカウントで、リソースベースのポリシーが IAM ユーザーの ARN に直接与えた許可は、アイデンティティベースのポリシーや境界の暗黙の拒否では絞られない | `iam.boundary-resource-policy` | `IAM ユーザーの ARN に直接許可を与えている場合`、`暗黙の拒否では制限されない` | 同じアカウントの IAM ユーザーで、その ARN を名指しした Allow が当てはまり、アイデンティティベースか境界に許可がなく、明示的な拒否でない実行 |
 | `boundary-role-arn` | IAM ロールの ARN への許可は、境界の暗黙の拒否で絞られる | `iam.boundary-resource-policy` | `IAM ロールの ARN への許可は、境界の暗黙の拒否で制限される` | 同じアカウントのロールで、その ARN を名指しした Allow が当てはまり、境界がある実行 |
 | `scp-ceiling` | SCP は、組織内の IAM ユーザーやロールが使える権限の上限を定め、それ自体は権限を与えない | `organizations.scp-permission-ceiling` | `権限の上限を定める`、`SCP 自体は権限を付与せず` | SCP のあるメンバーアカウントの IAM ユーザーとロール |
-| `scp-every-level` | SCP の評価で許可されるには、ルートから対象のアカウントまでのすべての階層に Allow が要る | `organizations.scp-allow-at-every-level` | `すべての階層でその操作を許可する Allow が必要` | SCP のあるメンバーアカウントの実行 |
-| `scp-deny` | どの階層の SCP でも、明示的に拒否すると、その操作は拒否される | `organizations.scp-deny-inheritance` | `いずれかに付いた SCP が操作を明示的に拒否すると、その操作は拒否される` | メンバーアカウントで、SCP の Deny が当てはまった実行 |
+| `scp-every-level` | SCP の評価で許可されるには、ルートから対象のアカウントまでの経路にある各 OU と対象アカウント自身を含め、すべての階層に Allow が要る | `organizations.scp-allow-at-every-level` | `経路にある各 OU と対象アカウント自身を含め`、`すべての階層でその操作を許可する Allow が必要` | SCP のあるメンバーアカウントの実行 |
+| `scp-deny` | 組織のルート、対象アカウントへ至る OU、対象アカウント自身のいずれかの SCP が明示的に拒否すると、その操作は拒否される | `organizations.scp-deny-inheritance` | `組織のルート、対象アカウントへ至る OU、対象アカウント自身`、`いずれかに付いた SCP が操作を明示的に拒否すると、その操作は拒否される` | メンバーアカウントで、SCP の Deny が当てはまった実行 |
 | `scp-root-user` | SCP は、メンバーアカウントのルートユーザーが行う操作にも制限を適用する | `organizations.scp-member-root` | `メンバーアカウントのルートユーザーが行う操作にも制限を適用する` | SCP のあるメンバーアカウントのルートユーザー |
 | `scp-management` | 管理アカウントの操作は、SCP で制限できない | `organizations.scp-management-exemption` | `管理アカウントの操作をその SCP で制限できない` | `scps` のある管理アカウントの実行（ユーザー・ロール・ルート） |
 | `cross-account-both` | 別のアカウントのリソースには、プリンシパルの側のアイデンティティベースのポリシーと、リソースの側のリソースベースのポリシーの両方の許可が要る。どちらかの評価に明示的な拒否があれば拒否される | `iam.cross-account-both-policies` | `両方が許可していて初めて`、`どちらかのアカウントの評価で明示的な拒否があれば拒否される` | 別のアカウントの実行 |
 | `principal-any` | リソースベースのポリシーの Principal に `"*"` を指定すると、すべてのプリンシパルを指す | `iam.principal-wildcard-orgid` | `Principal に "*"（すべてのプリンシパル）を指定し` | リソースベースのポリシーで、Principal が `*` の文（Allow でも Deny でも）のアクションとリソースが当てはまった実行 |
-| `principal-account` | ルートユーザーの ARN は、Principal 要素ではアカウント全体への委任になる | `iam.global-key-principalarn` | `Principal 要素ではアカウント全体への委任になる` | Principal がプリンシパルのアカウントのルートユーザーの ARN の文が当てはまった実行 |
+| `principal-account` | ルートユーザーの ARN は、Principal 要素ではアカウント全体への委任になる | `iam.global-key-principalarn` | `Principal 要素ではアカウント全体への委任になる` | Principal がプリンシパルのアカウントのルートユーザーの ARN の Allow の文が当てはまった実行（裏づけの事実は「委任」と述べるので、Deny の文には当てない。Deny の文のその形も、アカウントのどのプリンシパルにも当たる） |
 | `principal-org` | Principal が `*` で、`aws:PrincipalOrgID` を `StringEquals` で比べる文は、指定した組織のアカウントのプリンシパルだけに当たる | `iam.principal-wildcard-orgid` | `許可の対象を指定した組織のメンバーのアカウントのプリンシパルに限れる` | その形の Allow の文で、アクションとリソースが当てはまった実行 |
 | `cond-org-id` | `aws:PrincipalOrgID` は、組織に属するプリンシパルのリクエストにだけ含まれる | `iam.global-key-principalorgid` | `組織に属するプリンシパルの要求にだけ含まれる` | `aws:PrincipalOrgID` の条件を持つ文で、アクションとリソースが当てはまった実行 |
 | `cond-secure-transport` | `aws:SecureTransport` は、リクエストが TLS で送られたかを表し、常にリクエストに含まれる | `iam.global-key-securetransport` | `要求が TLS で送られたかを true か false で表す`、`常に要求に含まれる` | `aws:SecureTransport` の条件を持つ文で、アクション・リソース・Principal が当てはまった実行 |
@@ -63,6 +63,7 @@ IAM ユーザーガイドの「How AWS enforcement code logic evaluates requests
 - 事実で裏づけられない組み合わせは、入力で断ります（5.2）。
 - 規則の文は、事実の「要求」を、画面のほかの文に合わせて「リクエスト」と書きます（`evidence` は事実の文字列のまま）。
 - 別のアカウントの実行では、明示的な拒否の規則は `cross-account-both`（アイデンティティベース・境界・リソースベースの Deny）と `scp-deny` が受け持ちます。
+- 注記: Principal がアカウントのルートユーザーの ARN の Deny の文も、エンジンはそのアカウントのどのプリンシパルにも当てて拒否します（Allow と同じ当て方）。ただし説明の規則 `principal-account` は、裏づけの事実が「委任」の向きだけを述べるので、Deny の文が当たった実行には並べません。拒否の理由は `explicit-deny`・`cross-account-both` などの規則が述べ、Principal の当たり方そのものの説明は出ません。事実が Deny の向きまで述べるようになったら、規則を Deny の文にも広げます。
 
 ## 5. 入力と出力
 
@@ -84,11 +85,12 @@ toggle は最上位の項目を 1 つ変えるので、変えたい単位を最�
 
 文は `{ effect: "Allow"｜"Deny", actions: [..], resources: [..], principal?, condition? }`。
 
-- `actions`（1〜4）: `*`、`<サービス>:*`、`<サービス>:<アクション名>`。アクション名の中に `*` を書ける（`s3:Get*`）。サービスは英小文字、アクション名は大文字で始める（AWS の一覧の書き方どおり。照合は大文字と小文字を区別する）
+- `actions`（1〜4）: `*`、`<サービス>:*`、`<サービス>:<アクション名>`。アクション名の先頭や途中に `*` を書ける（`s3:Get*`、`s3:*Object`）。サービスは英小文字。照合は大文字と小文字を区別するので、リクエストのアクション（大文字で始まる、AWS の一覧の書き方）と大文字と小文字だけが違う文（`s3:getobject`、`s3:get*`）は、入力で断る（`unsupported`。AWS はアクション名の大文字と小文字を区別しないので、区別したまま照合すると結果が食い違う）
 - `resources`（1〜4）: `*` か ARN。ARN では、最後の区画（5 つ目のコロンのあと）にだけ `*` を書ける。`*` は `/` を含む任意の文字列に当たる
 - `principal`: リソースベースのポリシーの文だけに書く（必須）。`"*"` か `{ arn }`。`arn` は、IAM ユーザーかロールの ARN、またはアカウントのルートユーザーの ARN（`arn:aws:iam::<account>:root`。そのアカウント全体への委任として、そのアカウントのどのプリンシパルにも当たる）。アカウント ID だけの書き方は受けない（規則 `principal-account` の裏づけの事実が、ルートユーザーの ARN について述べているため）
 - `condition`（任意、1 つ）: `{ key: "aws:SecureTransport", value: 真偽 }`（`Bool`。`request.tls` と等しいとき当たる）か `{ key: "aws:PrincipalOrgID", value: 組織 ID }`（`StringEquals`。プリンシパルのアカウントが組織に属し、その ID と等しいとき当たる。リソースベースのポリシーの文だけ）
-- SCP・アイデンティティベース・境界の文に `principal` は書けない。SCP の文の `resources` は `*` だけ
+- SCP・アイデンティティベース・境界の文に `principal` は書けない。SCP の文の `resources` は `*` だけ（このシミュレーターの範囲。SCP の構文は Allow でも Deny でも Resource を書ける）
+- SCP の Allow の文にも `aws:SecureTransport` の条件を書ける（Organizations ユーザーガイド「SCP syntax」の「You can specify a Condition element in allow and deny statements in an SCP.」。英語版で 2026-11-30 に確かめた）
 
 文がリクエストに当てはまるのは、アクション、リソース、（あれば）Principal、（あれば）条件のすべてが当たるときです。
 
