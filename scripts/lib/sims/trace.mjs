@@ -12,7 +12,6 @@ export const NOT_COVERED = [
 ];
 
 export const NOT_COVERED_LINKS = {
-  [NOT_COVERED[2]]: { lessonRef: 'lesson-3.4-hybrid-and-multi-vpc', label: 'VPC どうしの接続' },
   [NOT_COVERED[3]]: { lessonRef: 'lesson-1.2-vpc-network-security', label: 'NAT ゲートウェイの種類' },
 };
 
@@ -30,12 +29,12 @@ export const RULES = {
     factRef: 'vpc.sg-stateful-allow-only', evidence: ['ステートフル', '逆方向のルールに関係なく通る'],
   },
   'sg-reference': {
-    label: 'セキュリティグループの参照', text: '送信元に別のセキュリティグループを指定すると、そのグループを付けたインスタンスのプライベート IP アドレスからの通信を許可できます',
-    factRef: 'vpc.sg-referencing', evidence: ['そのグループに関連付けられた EC2 インスタンスのネットワークインターフェイスのプライベート IP アドレス'],
+    label: 'セキュリティグループの参照', text: 'ルールの送信元か宛先に同じ VPC の別のセキュリティグループを指定すると、そのグループを付けた EC2 インスタンスのネットワークインターフェイスのプライベート IP アドレスとの通信のうち、ルールの方向とプロトコル、ポート範囲に合うものを許可できます',
+    factRef: 'vpc.sg-referencing', evidence: ['そのグループに関連付けられた EC2 インスタンスのネットワークインターフェイスのプライベート IP アドレス', 'ルールの方向とプロトコルに合い、TCP や UDP ではポート範囲'],
   },
   'nacl-subnet': {
-    label: 'ネットワーク ACL の置き場所', text: 'ネットワーク ACL はサブネット単位で通信を許可または拒否します',
-    factRef: 'vpc.nacl-stateless', evidence: ['サブネット単位'],
+    label: 'ネットワーク ACL の置き場所', text: 'ネットワーク ACL はサブネット単位で、サブネットに出入りする通信を許可または拒否し、サブネットの中でルーティングされる通信には適用されません',
+    factRef: 'vpc.nacl-stateless', evidence: ['サブネットに出入りする通信を許可または拒否し', 'サブネットの中でルーティングされる通信には適用されない'],
   },
   'nacl-order': {
     label: 'ネットワーク ACL のルールの順', text: 'ネットワーク ACL のルールは番号の小さい順に評価され、一致した時点で適用されます',
@@ -50,8 +49,8 @@ export const RULES = {
     factRef: 'vpc.nacl-custom-default-deny', evidence: ['番号が * の削除できないルール', 'エフェメラルポート'],
   },
   'nacl-default': {
-    label: 'デフォルトのネットワーク ACL', text: 'デフォルトのネットワーク ACL は、サブネットに出入りする IPv4 通信をすべて許可します',
-    factRef: 'vpc.nacl-default-allow', evidence: ['IPv4 通信をすべて許可'],
+    label: 'デフォルトのネットワーク ACL', text: 'デフォルトのネットワーク ACL は、関連付けられたサブネットに出入りする IPv4 通信をすべて許可します',
+    factRef: 'vpc.nacl-default-allow', evidence: ['関連付けられたサブネットに出入りする IPv4 通信をすべて許可'],
   },
   'nacl-no-prefix-list': {
     label: 'ネットワーク ACL とプレフィックスリスト', text: 'ネットワーク ACL のルールではプレフィックスリストを参照できません',
@@ -62,15 +61,15 @@ export const RULES = {
     factRef: 'vpc.route-table-local', evidence: ['サブネットやゲートウェイから出る通信', 'local ルート'],
   },
   'route-longest': {
-    label: 'ルートの優先', text: '複数のルートが当てはまるときは、最も具体的な（プレフィックスが最も長い）ルートが使われます',
+    label: 'ルートの優先', text: '宛先の CIDR が違う複数のルートが当てはまるときは、最も具体的な（プレフィックスが最も長い）ルートが使われます',
     factRef: 'vpc.route-priority', evidence: ['最も具体的な（プレフィックスが最も長い）ルートが使われる'],
   },
   'subnet-kind': {
-    label: 'サブネットの種類', text: 'インターネットゲートウェイへの直接のルートがあればパブリック、なければプライベート、VPC の外へのルートが一切なければ分離サブネットです',
+    label: 'サブネットの種類', text: 'インターネットゲートウェイへの直接のルートがあればパブリック、VPC の外へのルートが一切なければ分離サブネット、どちらでもなければプライベートです',
     factRef: 'vpc.subnet-types', evidence: ['インターネットゲートウェイへの直接のルートがあればパブリック', 'VPC の外へのルートが一切なければ分離サブネット'],
   },
   'igw-requirements': {
-    label: 'インターネットと通信する条件', text: 'IPv4 でインターネットと通信するには、インターネットゲートウェイを VPC にアタッチし、サブネットのルートテーブルにそのゲートウェイへのルートを入れ、インスタンスにパブリック IPv4 アドレスか Elastic IP アドレスを持たせる必要があります',
+    label: 'インターネットゲートウェイで直接通信する条件', text: 'インターネットゲートウェイ経由で IPv4 のインターネット通信を直接行うには、インターネットゲートウェイを VPC にアタッチし、サブネットのルートテーブルにそのゲートウェイへのルートを入れ、インスタンスにパブリック IPv4 アドレスか Elastic IP アドレスを持たせる必要があります',
     factRef: 'vpc.igw-requirements', evidence: ['アタッチし', 'ゲートウェイへのルートを入れ', 'パブリック IPv4 アドレスか Elastic IP アドレス'],
   },
   'igw-nat': {
@@ -82,7 +81,7 @@ export const RULES = {
     factRef: 'vpc.igw-inbound-translation', evidence: ['宛先をインスタンスのプライベート IPv4 アドレスに変換してから VPC に届ける'],
   },
   'nat-outbound': {
-    label: 'NAT ゲートウェイの向き', text: 'NAT ゲートウェイは内側の部品から外への接続を可能にし、外側からその部品への接続は開始できません',
+    label: 'NAT ゲートウェイの向き', text: 'NAT ゲートウェイは、プライベートサブネットのインスタンスから VPC の外のサービスへの接続を可能にし、外部のサービスからそのインスタンスへの接続は開始できません',
     factRef: 'nat-gateway.outbound-connections', evidence: ['外部サービスから、そのインスタンスへの接続を開始することはできない'],
   },
   'nat-route-igw': {
@@ -98,7 +97,7 @@ export const RULES = {
     factRef: 'nat-gateway.no-security-group', evidence: ['セキュリティグループを関連付けられない'],
   },
   'nat-translate': {
-    label: 'NAT ゲートウェイの付け替え', text: 'NAT ゲートウェイは、インスタンスの送信元のプライベート IPv4 アドレスを NAT ゲートウェイのプライベート IPv4 アドレスに対応付け、パブリック NAT ゲートウェイでは、インターネットゲートウェイがそれを関連付けられた Elastic IP アドレスに対応付けます。応答の通信は、NAT ゲートウェイが元の送信元 IP アドレスに戻します',
+    label: 'NAT ゲートウェイの付け替え', text: 'NAT ゲートウェイは、インスタンスの送信元のプライベート IPv4 アドレスを NAT ゲートウェイのプライベート IPv4 アドレスに対応付け、パブリックのゾーン NAT ゲートウェイでは、インターネットゲートウェイがそれを関連付けられた Elastic IP アドレスに対応付けます。応答の通信をインスタンスへ送るときは、NAT ゲートウェイが応答の宛先を元の送信元 IP アドレスに戻します',
     factRef: 'nat-gateway.source-translation', evidence: ['NAT ゲートウェイのプライベート IPv4 アドレスに対応付ける', '関連付けられた Elastic IP アドレスに対応付ける', '元の送信元 IP アドレスに戻す'],
   },
   'vpce-gateway': {
@@ -126,11 +125,11 @@ export const RULES = {
     factRef: 'vpc-endpoints.gateway-sg-nacl', evidence: ['セキュリティグループとサブネットのネットワーク ACL は、S3 や DynamoDB との通信を許可している必要'],
   },
   'address-match': {
-    label: 'アドレスとポートの当たり方', text: 'アドレスが CIDR の範囲に入るか、ポートが範囲に入るかで、ルールとルートが当たるかを決めます',
+    label: 'アドレスとポートの当たり方', text: 'ルートは、宛先のアドレスがルートの宛先の CIDR の範囲に入るかで当たります。セキュリティグループとネットワーク ACL のルールに CIDR を書いたときは、相手のアドレスがその CIDR の範囲に入り、ポートがルールのポートの範囲に入るときに当たります',
     lessonRef: 'lesson-basics-ip-subnet-routing',
   },
   'trace-order': {
-    label: '関門をたどる順', text: '行きは送信元から宛先へ、戻りはその逆の順に関門をたどり、最初に止まった段で終わります',
+    label: '関門をたどる順', text: '行きも戻りも、その向きの送信元の部品を出て、部品のいるサブネットを出て、そのサブネットのルートテーブルで次の行き先を決め、ゲートウェイや次のサブネットを通って宛先の部品に入る順に関門をたどります。インターネットから入る行きは、インターネットゲートウェイから始まります。最初に止まった段で終わり、行きで止まれば戻りはありません',
     lessonRef: 'lesson-1.2-vpc-network-security',
   },
 };
@@ -360,7 +359,7 @@ function prepare(config) {
   // 通信できないことまでで、どの段で止まるかは述べていないため。ゲートウェイの段で条件を満たさず止まる構成は拒否しない
   if (!isHost(from) && config.vpc.igw && publicIps.has(to.id)) {
     requireInput(selectRoute(routesFor(to), from)?.target === 'igw', 'flow',
-      'IPv4 でインターネットと通信するには、インターネットゲートウェイを VPC にアタッチし、サブネットのルートテーブルにそのゲートウェイへのルートを入れ、パブリック IPv4 アドレスか Elastic IP アドレスを持たせる必要があります。宛先の部品のサブネットには相手のアドレスに当てはまるインターネットゲートウェイへのルートがないので、この通信は成り立ちません。この組み合わせは追跡しません。', 'flow');
+      'インターネットゲートウェイ経由で IPv4 のインターネット通信を直接行うには、インターネットゲートウェイを VPC にアタッチし、サブネットのルートテーブルにそのゲートウェイへのルートを入れ、パブリック IPv4 アドレスか Elastic IP アドレスを持たせる必要があります。宛先の部品のサブネットには相手のアドレスに当てはまるインターネットゲートウェイへのルートがないので、この通信は成り立ちません。この組み合わせは追跡しません。', 'flow');
   }
   const firstRoute = isHost(from) ? selectRoute(routesFor(from), to) : undefined;
   const nat = isNatRoute(firstRoute) ? endpoints.get(firstRoute.target.slice(4)) : undefined;

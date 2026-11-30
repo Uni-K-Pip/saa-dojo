@@ -157,7 +157,11 @@ export function SimFlow<C extends object, O extends object>({ entry, scenario, r
             <div className="sim-toggles">
               {toggles.map((item, i) => (
                 <button key={item.id} ref={i === 0 ? firstToggle : undefined} type="button" className="btn"
-                  aria-pressed={changed?.id === item.id} onClick={() => toggle(item)}>{item.label}</button>
+                  aria-pressed={changed?.id === item.id} onClick={() => toggle(item)}>
+                  {/* 適用中は色だけでなく文字でも示す。状態は aria-pressed が伝えるので、名前には含めない */}
+                  {changed?.id === item.id && <span className="sim-toggle-on" aria-hidden="true">適用中: </span>}
+                  {item.label}
+                </button>
               ))}
             </div>
             {changed && (

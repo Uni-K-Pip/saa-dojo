@@ -141,7 +141,10 @@ describe('シミュレーターの画面', () => {
     expect(screen.getByRole('link', { name: 'IP アドレスとサブネット' })).toHaveAttribute('href', '/lessons/lesson-basics-ip-subnet-routing');
     expect(screen.getAllByText(/^予約 [0-9]+$/)).toHaveLength(5);
     const toggle = screen.getByRole('button', { name: '/27 にする' });
+    expect(within(toggle).queryByText('適用中:')).toBeNull();
     await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(within(toggle).getByText('適用中:')).toBeVisible();
     expect(screen.getByText('CIDR: 10.0.0.0/28 → 10.0.0.0/27')).toBeVisible();
     expect(screen.getByRole('heading', { name: '最初の結果' })).toBeVisible();
     expect(screen.getByRole('heading', { name: '変更した結果' })).toBeVisible();
@@ -231,7 +234,8 @@ describe('シミュレーターの画面', () => {
     renderApp('/sims/trace');
     const controls = within(await screen.findByRole('region', { name: '自由に試す' }));
     expect(screen.getByRole('link', { name: traceScenario.title })).toHaveAttribute('href', `/sims/trace/${traceId}`);
-    expect(screen.getByRole('link', { name: 'VPC どうしの接続' })).toHaveAttribute('href', '/lessons/lesson-3.4-hybrid-and-multi-vpc');
+    expect(screen.getByRole('link', { name: 'NAT ゲートウェイの種類' })).toHaveAttribute('href', '/lessons/lesson-1.2-vpc-network-security');
+    expect(screen.queryByRole('link', { name: 'VPC どうしの接続' })).toBeNull();
     expect(controls.getByText('届きました（行きと戻り）', { selector: '.trace-summary strong' })).toBeVisible();
     expect(controls.getAllByRole('combobox')).toHaveLength(10);
 
