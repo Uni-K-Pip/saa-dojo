@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { buildPresetConfig, run, type PresetSwitches } from '../../../../scripts/lib/sims/trace.mjs';
 import { TraceResult, summarizeTrace, traceSettings, withStopLabel } from './TraceResult';
@@ -130,6 +130,26 @@ describe('VPC の通信の追跡の結果', () => {
     await user.click(summary);
     print('afterprint');
     expect(topology).not.toHaveAttribute('open');
+
+    // 印刷のあとの通知が来ないまま利用者が閉じても、次の印刷では開き、終わったら閉じる
+    print('beforeprint');
+    await user.click(summary);
+    expect(topology).not.toHaveAttribute('open');
+    print('beforeprint');
+    expect(topology).toHaveAttribute('open');
+    print('afterprint');
+    expect(topology).not.toHaveAttribute('open');
+
+    // 印刷のあとの通知が来ないまま利用者が閉じて開き直した構成は、次の印刷のあとも開いたまま
+    print('beforeprint');
+    await user.click(summary);
+    // toggle の通知は、操作のあとに遅れて届く
+    await act(() => new Promise((resolve) => setTimeout(resolve)));
+    await user.click(summary);
+    print('beforeprint');
+    print('afterprint');
+    expect(topology).toHaveAttribute('open');
+    await user.click(summary);
 
     // 画面から外したあとは、通知を受けない
     unmount();
