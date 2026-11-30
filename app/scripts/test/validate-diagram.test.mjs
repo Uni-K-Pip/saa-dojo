@@ -173,6 +173,11 @@ describe('checkDiagram', () => {
     }
     const bad = base({ steps: [{ text: T, focus: ['user'], edges: ['e1'], badgeOn: 'e2' }] });
     expect(errorsOf(bad).some((m) => m.includes('badgeOn: e2'))).toBe(true);
+    const ghost = base({ steps: [{ text: T, focus: ['user'], edges: ['e1'], badgeOn: 'zzz' }] });
+    expect(errorsOf(ghost).some((m) => m.includes('badgeOn: zzz'))).toBe(true);
+    for (const v of [5, 'Bad Id', '']) {
+      expect(DiagramSchema.safeParse(base({ steps: [{ text: T, focus: ['user'], edges: ['e1'], badgeOn: v }] })).success, String(v)).toBe(false);
+    }
   });
 
   it('standby（待機）の印を使える', () => {
