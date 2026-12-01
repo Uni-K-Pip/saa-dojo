@@ -208,12 +208,15 @@ describe('行きと戻りの段', () => {
     const inbound = trace({ from: 'client', to: 'nat' }).output;
     expect(stages(inbound.forward)).toEqual([pass('igw', 'igw'), pass('nacl-in', 'pub', 'rule'), stop('nat', 'nat', 'no-sg')]);
     expect(inbound).toMatchObject({ stop: 'forward-nat', stopAt: 'nat', reason: 'nat-inbound', return: [] });
-    // 外から NAT へ向かう行きの宛先の付け替えだけに、表し方の印を付ける（裏づける規則を入れない）
+    // 外から NAT へ向かう宛先の付け替え（外から始まる行きと、NAT へ戻る応答）だけに、表し方の印を付ける（裏づける規則を入れない）
     expect(inbound.forward[0]).toMatchObject({ gate: 'igw', model: true, translate: { from: '203.0.113.20', to: '10.0.1.20' } });
     expect(trace({ from: 'client', to: 'nat' }).rules).not.toContain('igw-nat');
     const modelStages = (output) => [...output.forward, ...output.return].filter(({ model }) => model);
     expect(modelStages(trace(clientToAlb).output)).toEqual([]);
-    expect(modelStages(trace(appToUpdate).output)).toEqual([]);
+    const viaNat = trace(appToUpdate).output;
+    expect(modelStages(viaNat)).toEqual([viaNat.return[0]]);
+    expect(viaNat.return[0]).toMatchObject({ gate: 'igw', translate: { from: '203.0.113.20', to: '10.0.1.20' } });
+    expect(modelStages(trace(appToUpdate, (config) => { config.publicIps.app = '203.0.113.30'; config.routeTables['rt-app'] = [{ dest: '0.0.0.0/0', target: 'igw' }]; }).output)).toEqual([]);
     const fromInside = run(buildPresetConfig({ from: 'app', to: 'nat' }));
     expect(fromInside).toMatchObject({ ok: false, error: { code: 'flow', field: 'flow' } });
     expect(fromInside.error.message).toContain('追跡しません');
@@ -311,7 +314,7 @@ describe('行きと戻りの段', () => {
     expect(trace(appToUpdate, (config) => { config.securityGroups['sg-app'].outbound = []; }).rules)
       .toEqual(['sg-eni', 'sg-allow-only', 'subnet-kind']);
     expect(trace(appToUpdate).rules).toEqual(['sg-eni', 'sg-allow-only', 'sg-stateful', 'nacl-subnet', 'nacl-stateless', 'nacl-default',
-      'route-table', 'route-longest', 'subnet-kind', 'igw-requirements', 'igw-nat', 'nat-outbound', 'nat-route-igw', 'nat-eip',
+      'route-table', 'route-longest', 'subnet-kind', 'igw-requirements', 'nat-outbound', 'nat-route-igw', 'nat-eip',
       'nat-no-sg', 'nat-translate', 'address-match']);
     // NAT ゲートウェイの付け替えは、付け替えた実行でだけ入る（外から NAT へは付け替える前に止まる）
     expect(trace({ from: 'update', to: 'nat' }).rules).not.toContain('nat-translate');

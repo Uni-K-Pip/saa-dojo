@@ -32,7 +32,7 @@
         "label": "アプリ",
         "cidr": "10.0.2.0/24",
         "routeTable": "rt-app",
-        "nacl": "acl-app"
+        "nacl": "acl-default"
       },
       {
         "id": "pub",
@@ -62,7 +62,24 @@
     },
     "nacls": {
       "acl-default": "default",
-      "acl-app": "default"
+      "acl-app": {
+        "inbound": [
+          {
+            "rule": 100,
+            "action": "allow",
+            "ports": "all",
+            "cidr": "0.0.0.0/0"
+          }
+        ],
+        "outbound": [
+          {
+            "rule": 100,
+            "action": "deny",
+            "ports": "all",
+            "cidr": "0.0.0.0/0"
+          }
+        ]
+      }
     },
     "securityGroups": {
       "sg-app": {
@@ -126,7 +143,7 @@
     },
     {
       "id": "sg-vpc-only",
-      "label": "アウトバウンドを VPC の中だけにする",
+      "label": "アプリの SG の送信先を VPC の CIDR に絞る",
       "set": {
         "securityGroups": {
           "sg-app": {
@@ -145,27 +162,22 @@
       "id": "nacl-deny-any",
       "label": "アプリの ACL で送信先 0.0.0.0/0 を拒否",
       "set": {
-        "nacls": {
-          "acl-default": "default",
-          "acl-app": {
-            "inbound": [
-              {
-                "rule": 100,
-                "action": "allow",
-                "ports": "all",
-                "cidr": "0.0.0.0/0"
-              }
-            ],
-            "outbound": [
-              {
-                "rule": 100,
-                "action": "deny",
-                "ports": "all",
-                "cidr": "0.0.0.0/0"
-              }
-            ]
+        "subnets": [
+          {
+            "id": "app",
+            "label": "アプリ",
+            "cidr": "10.0.2.0/24",
+            "routeTable": "rt-app",
+            "nacl": "acl-app"
+          },
+          {
+            "id": "pub",
+            "label": "パブリック",
+            "cidr": "10.0.1.0/24",
+            "routeTable": "rt-pub",
+            "nacl": "acl-default"
           }
-        }
+        ]
       }
     }
   ],
@@ -195,8 +207,8 @@
     "initial": "{{rule:vpce-gateway}}。このルートテーブルでは、0.0.0.0/0 が NAT ゲートウェイへ向いています。{{rule:route-prefix-list}}。S3 宛てには、0.0.0.0/0 より範囲の狭いプレフィックスリストのルートが使われ、エンドポイントで運ばれます。{{rule:vpce-sg-nacl}}。ここでは許可があるので通ります。",
     "toggles": {
       "remove-endpoint-route": "エンドポイントのルートを消すと、S3 宛ての通信は 0.0.0.0/0 の NAT ゲートウェイへのルートで運ばれ、NAT ゲートウェイとインターネットゲートウェイを通って届きます。",
-      "sg-vpc-only": "アウトバウンドを VPC の中だけにすると、S3 宛ての通信はどのルールにも当てはまらず、セキュリティグループの段で止まります。{{rule:vpce-sg-nacl}}。",
-      "nacl-deny-any": "アプリのサブネットのネットワーク ACL をカスタムのものに替えます。インバウンドのルール 100 は 0.0.0.0/0 からの TCP 通信をすべてのポートで許可し、アウトバウンドのルール 100 は 0.0.0.0/0 宛ての TCP 通信をすべてのポートで拒否します。{{rule:nacl-no-prefix-list}}。このシミュレーターは S3 の IP アドレスを扱わず、S3 宛ての通信には 0.0.0.0/0 を書いたルールだけを当てはめるので、行きはアウトバウンドのルール 100 に当たり、アプリのサブネットのネットワーク ACL の段で止まります。"
+      "sg-vpc-only": "アプリのセキュリティグループのアウトバウンドの許可先を VPC の CIDR（10.0.0.0/16）だけにすると、S3 宛ての通信はどのルールにも当てはまらず、セキュリティグループの段で止まります。経路をゲートウェイエンドポイントに切り替えても、通信の相手は S3 のままです。{{rule:vpce-sg-nacl}}。",
+      "nacl-deny-any": "アプリのサブネットのネットワーク ACL をカスタムのものに替えます。インバウンドのルール 100 は 0.0.0.0/0 からの TCP 通信をすべてのポートで許可し、アウトバウンドのルール 100 は 0.0.0.0/0 宛ての TCP 通信をすべてのポートで拒否します。{{rule:nacl-no-prefix-list}}。このシミュレーターは S3 の IP アドレスを扱わないので、S3 との通信をネットワーク ACL のルールの CIDR で照らすときは、0.0.0.0/0 を書いたルールだけが当たるものとして簡略化しています。そのため、行きの TCP 通信は上のアウトバウンドの拒否のルールに当たり、アプリのサブネットのネットワーク ACL の段で止まります。"
     }
   },
   "factRefs": [

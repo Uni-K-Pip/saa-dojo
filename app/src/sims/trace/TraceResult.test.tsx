@@ -85,7 +85,11 @@ describe('VPC の通信の追跡の結果', () => {
     expect(direction('行き').getByText('送信元を 10.0.1.20 に付け替え（元のアドレス 10.0.2.10）')).toBeVisible();
     expect(direction('行き').getByText('送信元を 203.0.113.20 に付け替え（元のアドレス 10.0.1.20）')).toBeVisible();
     expect(direction('戻り').getByText('宛先を 10.0.2.10 に付け替え（元のアドレス 10.0.1.20）')).toBeVisible();
-    expect(screen.queryByText('表し方')).toBeNull();
+    // NAT ゲートウェイへ戻る応答の宛先の付け替えだけに、表し方の印が付く
+    expect(direction('行き').queryByText('表し方')).toBeNull();
+    expect(direction('戻り').getAllByText('表し方')).toHaveLength(1);
+    expect(direction('戻り').getAllByRole('listitem')[0]).toHaveTextContent('宛先を 10.0.1.20 に付け替え（元のアドレス 203.0.113.20）');
+    expect(direction('戻り').getAllByRole('listitem')[0]).toHaveTextContent('表し方');
   });
 
   it('外から NAT ゲートウェイへ向かう段の付け替えに、表し方の印を付ける', () => {
