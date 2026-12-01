@@ -130,6 +130,23 @@ describe('Diagram', () => {
     expect(edgeShown(container, 'e2')).toBe(false);
   });
 
+  it('段階で薄くするのは、入れ物・入れ物のラベル・部品・線・線のラベルの 5 種だけ（styles.css の薄める規則はこの 5 種に合わせてある）', () => {
+    const kinds = ['dg-box', 'dg-box-label', 'dg-node', 'dg-edge', 'dg-edge-label'];
+    // 線 e2 を最初から見せて、ラベルのある線が薄くなる段階も作る
+    const shown: DiagramScene = { ...scene, steps: scene.steps.map((s) => ({ ...s, reveal: [] })) };
+    const seen = new Set<string>();
+    for (let step = 1; step <= shown.steps.length; step += 1) {
+      const { container, unmount } = render(<Diagram scene={shown} step={step} />);
+      for (const el of container.querySelectorAll('.is-dim')) {
+        const hit = kinds.filter((k) => el.classList.contains(k));
+        expect(hit, el.getAttribute('class') ?? '').toHaveLength(1);
+        seen.add(hit[0]);
+      }
+      unmount();
+    }
+    expect([...seen].sort()).toEqual([...kinds].sort());
+  });
+
   it('段階 0 で止めた図は「全体を表示しています。」だけを出す', () => {
     render(<Diagram scene={scene} step={0} />);
     expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe('全体を表示しています。');
