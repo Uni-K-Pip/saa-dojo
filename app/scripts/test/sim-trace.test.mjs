@@ -531,7 +531,9 @@ const combinations = Object.entries(choices).reduce((configs, [key, values]) =>
 function checkPath(output, switches) {
   const { forward, return: back, delivered, stop, stopAt, reason } = output;
   const arrived = forward.at(-1).gate === 'arrive';
-  assert.equal(Object.hasOwn(output, 'seenSource'), arrived);
+  // ゲートウェイエンドポイントを通った S3 宛てでは、見える送信元を出さない
+  const viaEndpoint = forward.some(({ gate }) => gate === 'vpce');
+  assert.equal(Object.hasOwn(output, 'seenSource'), arrived && !viaEndpoint);
   assert.equal(Object.hasOwn(output, 'routeTarget'), forward.some(({ gate }) => gate === 'route'));
   const all = [...forward, ...back];
   if (delivered) {
