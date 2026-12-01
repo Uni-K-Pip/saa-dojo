@@ -238,7 +238,10 @@ export function simHashSubject({ createdBy, ...scenario }, engine, runs) {
     for (const [, id] of String(text ?? '').matchAll(/\{\{rule:([a-zA-Z0-9-]+)\}\}/g)) if (Object.hasOwn(engine.RULES, id)) used.add(id);
   }
   const rules = Object.fromEntries([...used].map((id) => [id, engine.RULES[id]]));
-  return { ...scenario, engine: { description: engine.DESCRIPTION, runs: results, rules, notCovered: engine.NOT_COVERED, notCoveredLinks: engine.NOT_COVERED_LINKS ?? {} } };
+  // 読み方（段の並べ方や表示の決まり）を持つエンジンだけ、説明と合わせてハッシュと検証の束に入れる。
+  // 持たないエンジンは今までどおりの値なので、そのシナリオのハッシュは変わらない
+  const description = engine.READING ? { 説明: engine.DESCRIPTION, 読み方: engine.READING } : engine.DESCRIPTION;
+  return { ...scenario, engine: { description, runs: results, rules, notCovered: engine.NOT_COVERED, notCoveredLinks: engine.NOT_COVERED_LINKS ?? {} } };
 }
 
 // 検証状態に渡すデータは、シナリオと全実行の結果を合わせたものです。
