@@ -30,7 +30,7 @@ const REASONS: Record<Reason, string> = {
   'no-route': '宛先に当てはまるルートがありません。',
   'no-igw': 'インターネットゲートウェイ経由で直接通信するのに要る条件を満たしていません。インターネットゲートウェイがアタッチされていません。',
   'no-public-ip': 'インターネットゲートウェイ経由で直接通信するのに要る条件を満たしていません。パブリック IP アドレスがありません。',
-  'nat-inbound': '外部から NAT ゲートウェイを経由して、その先の部品への新しい接続を開始することはできません。',
+  'nat-inbound': '外部のサービスから、NAT ゲートウェイを使うプライベートサブネットのインスタンスへの接続は開始できません。',
 };
 
 const SUBNET_KINDS: Record<Output['subnetKinds'][number]['kind'], string> = {
