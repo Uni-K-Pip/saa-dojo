@@ -1160,6 +1160,7 @@ details.fact.is-target {
   --dg-bg: #ffffff;
   --dg-text: #1f2933;
   --dg-muted: #52606d;
+  --dg-dim-text: #5f6b77;
   --dg-line: #1f2933;
   --dg-emph: #0a58a8;
   --dg-node-bg: #ffffff;
@@ -1199,6 +1200,7 @@ details.fact.is-target {
     --dg-bg: #191d23;
     --dg-text: #e9ecf0;
     --dg-muted: #b3bdc7;
+    --dg-dim-text: #8a96a3;
     --dg-line: #d5dbe2;
     --dg-emph: #79b3ff;
     --dg-node-bg: #1f242b;
@@ -1239,6 +1241,7 @@ details.fact.is-target {
     --dg-bg: #191d23;
     --dg-text: #e9ecf0;
     --dg-muted: #b3bdc7;
+    --dg-dim-text: #8a96a3;
     --dg-line: #d5dbe2;
     --dg-emph: #79b3ff;
     --dg-node-bg: #1f242b;
@@ -1302,20 +1305,36 @@ details.fact.is-target {
 
 .dg-box,
 .dg-node,
+.dg-node > rect,
+.dg-node text,
 .dg-edge,
 .dg-box-label,
 .dg-edge-label,
 .dg-edge-label text {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, fill 0.2s ease;
 }
 
 .dg-svg .is-dim {
   opacity: 0.35;
 }
 
+/* 薄くした部品・入れ物・線のラベルの文字は、不透明度で薄めず、専用の色（--dg-dim-text）で描く。
+   図形は 0.35 のまま薄くし、文字は明暗どちらの背景でも、薄くした地に対して 4.5:1 以上を保つ */
+.dg-svg .dg-box-label.is-dim { opacity: 1; fill: var(--dg-dim-text); }
+.dg-svg .dg-box-label--subnet-public.is-dim { stroke: color-mix(in srgb, var(--dg-sub-pub-fill) 35%, var(--dg-bg)); }
+.dg-svg .dg-box-label--subnet-private.is-dim { stroke: color-mix(in srgb, var(--dg-sub-pri-fill) 35%, var(--dg-bg)); }
+.dg-svg .dg-box-label--subnet-isolated.is-dim { stroke: color-mix(in srgb, var(--dg-sub-iso-fill) 35%, var(--dg-bg)); }
+.dg-svg .dg-box-label--onprem.is-dim { stroke: color-mix(in srgb, var(--dg-onprem-fill) 35%, var(--dg-bg)); }
+.dg-svg .dg-node.is-dim { opacity: 1; }
+.dg-svg .dg-node.is-dim > rect,
+.dg-svg .dg-node.is-dim .dg-down-x { opacity: 0.35; }
+.dg-svg .dg-node.is-dim text { fill: var(--dg-dim-text); }
+
 @media (prefers-reduced-motion: reduce) {
   .dg-box,
   .dg-node,
+  .dg-node > rect,
+  .dg-node text,
   .dg-edge,
   .dg-box-label,
   .dg-edge-label,
@@ -1367,7 +1386,7 @@ details.fact.is-target {
 .dg-edge-label rect { fill: var(--dg-bg); }
 /* 薄くするのは文字だけ。背面の矩形は塗ったままにして、後ろを通る線や入れ物の枠を透かさない */
 .dg-svg .dg-edge-label.is-dim { opacity: 1; }
-.dg-svg .dg-edge-label.is-dim text { opacity: 0.35; }
+.dg-svg .dg-edge-label.is-dim text { opacity: 1; fill: var(--dg-dim-text); }
 .dg-edge-label text { font-size: 10px; fill: var(--dg-text); text-anchor: middle; }
 
 /* 線 */
