@@ -1,5 +1,6 @@
 // @vitest-environment node
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SIM_CONFIG_SCHEMAS } from '../../../scripts/lib/schema.mjs';
 import { SIMULATORS } from '../../../scripts/lib/sims/index.mjs';
@@ -531,6 +532,44 @@ const choices = {
 const combinations = Object.entries(choices).reduce((configs, [key, values]) =>
   configs.flatMap((config) => values.map((value) => ({ ...config, [key]: value }))), [{}]);
 
+// 読み方（READING）の 1〜3 行目が述べる段の並びを、実行の段と突き合わせます。
+const leaveGates = ['sg-out', 'nacl-out', 'route'];
+function checkReading(output, config) {
+  const isHost = (id) => config.hosts.some((host) => host.id === id);
+  const gates = (array) => array.map(({ gate }) => gate);
+  // VPC の中の部品から出る通信: セキュリティグループ（出る）→ ネットワーク ACL（出る）→ ルートテーブル。止まればそこまで
+  const startsLeaving = (array) => {
+    const head = gates(array).slice(0, leaveGates.length);
+    assert.deepEqual(head, leaveGates.slice(0, head.length));
+  };
+  // VPC の外から入る通信: ゲートウェイの段から。ゲートウェイを通ったときだけ、次は最初に入るサブネットのネットワーク ACL
+  const startsEntering = (array, first) => {
+    assert.ok(first.includes(array[0].gate), gates(array).join(' '));
+    if (array[0].verdict === 'pass') assert.equal(array[1].gate, 'nacl-in');
+    else assert.equal(array.length, 1);
+  };
+  const { forward, return: back } = output;
+  if (isHost(config.flow.from)) startsLeaving(forward);
+  else startsEntering(forward, ['igw']);
+  if (back.length) {
+    if (isHost(config.flow.to)) startsLeaving(back);
+    else startsEntering(back, ['igw', 'vpce']);
+  }
+  for (const array of [forward, back]) {
+    array.forEach(({ gate, verdict }, index) => {
+      const previous = array[index - 1]?.gate;
+      // ルートテーブルの段の前は、そのサブネットを出るネットワーク ACL の段
+      if (gate === 'route') assert.equal(previous, 'nacl-out');
+      // サブネットを出る段の前は、部品を出る段（NAT ゲートウェイではその段）
+      if (gate === 'nacl-out') assert.ok(['sg-out', 'nat'].includes(previous));
+      // VPC に入るゲートウェイの段のあとに、ルートテーブルの段は来ない
+      if (['igw', 'vpce'].includes(gate) && verdict === 'pass' && index < array.length - 1) {
+        assert.ok(['nacl-in', 'arrive'].includes(array[index + 1].gate));
+      }
+    });
+  }
+}
+
 function checkPath(output, switches) {
   const { forward, return: back, delivered, stop, stopAt, reason } = output;
   const arrived = forward.at(-1).gate === 'arrive';
@@ -604,6 +643,7 @@ describe('自由に試すプリセット', () => {
           assert.equal(original.ok, true, `${label} ${JSON.stringify(original.error)}`);
           try {
             checkPath(original.output, switches);
+            checkReading(original.output, config);
           } catch (error) {
             throw new Error(label, { cause: error });
           }
@@ -635,4 +675,27 @@ describe('自由に試すプリセット', () => {
     assert.equal(tableChecks, 4256);
     assert.ok(statefulChecks > 0);
   }, 30000);
+});
+
+describe('シナリオの実行と読み方', () => {
+  it('シナリオのどの設定と toggle でも、段の並びが読み方のとおりです', () => {
+    const dir = new URL('../../../content/saa-c03/sims/trace/', import.meta.url);
+    const files = readdirSync(dir).filter((name) => name.endsWith('.json'));
+    let runs = 0;
+    for (const file of files) {
+      const scenario = JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
+      for (const [id, config] of [['initial', scenario.config], ...scenario.toggles.map((toggle) => [toggle.id, { ...scenario.config, ...toggle.set }])]) {
+        const result = run(config);
+        assert.equal(result.ok, true, `${file} ${id}`);
+        try {
+          checkReading(result.output, config);
+        } catch (error) {
+          throw new Error(`${file} ${id}`, { cause: error });
+        }
+        runs++;
+      }
+    }
+    assert.equal(files.length, 8);
+    assert.equal(runs, 29);
+  });
 });
