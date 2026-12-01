@@ -1,7 +1,7 @@
 {
   "id": "elb",
   "tier": 1,
-  "summary": "受け取った通信を複数のターゲットへ分散し、ヘルスチェックで正常なターゲットに転送するサービスである（全ターゲットが異常なときなどは、異常なターゲットにも送ることがある）。ALB（L7）、NLB（L4）、GWLB（L3）、前世代の CLB などがあり、通信量に応じてロードバランサー自体もスケールする。",
+  "summary": "受け取った通信を複数のターゲットへ分散し、ヘルスチェックをもとに、通常は正常なターゲットに転送するサービスである（条件によっては、異常なターゲットにも送ることがある）。ALB（L7）、NLB（L4）、GWLB（L3）、前世代の CLB などがあり、通信量に応じてロードバランサー自体もスケールする。",
   "chooseWhen": [
     {
       "text": "パスやホスト名、ヘッダーに応じて、HTTP・HTTPS のリクエストを振り分けたい（ALB）",
@@ -20,14 +20,15 @@
       ]
     },
     {
-      "text": "ファイアウォールなどの仮想アプライアンスを経路に挟み、スケールさせたい（GWLB）",
+      "text": "GENEVE に対応したファイアウォールなどの仮想アプライアンスを経路に挟み、スケールさせたい（GWLB）",
       "factRefs": [
         "elb.gwlb-transparent-gateway",
-        "elb.gwlb-endpoint"
+        "elb.gwlb-endpoint",
+        "elb.gwlb-geneve-flow"
       ]
     },
     {
-      "text": "複数の AZ のインスタンスへ分散し、ヘルスチェックで異常なインスタンスへの転送を自動で止めたい",
+      "text": "複数の AZ のインスタンスへ分散し、通常はヘルスチェックで異常なインスタンスを転送先から外したい",
       "factRefs": [
         "elb.health-check-routing",
         "elb.asg-integration",
@@ -38,15 +39,13 @@
       "text": "HTTPS の暗号化・復号をロードバランサーに任せ、証明書を ACM で管理したい",
       "factRefs": [
         "elb.alb-https-termination"
-      ],
-      "alternatives": [
-        "acm"
       ]
     },
     {
-      "text": "ALB で、新しいターゲットへのリクエストは徐々に増やし、登録解除するターゲットには処理中のリクエストが終わるまで待つ時間を与えたい",
+      "text": "ALB で、条件が合えば新しいターゲットへの配分を徐々に増やせるようにし、登録解除するターゲットには設定した時間内で処理中のリクエストを終える猶予を与えたい",
       "factRefs": [
         "elb.alb-slow-start",
+        "elb.alb-slow-start-limits",
         "elb.deregistration-delay"
       ]
     }
@@ -941,5 +940,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-11-30"
+  "updatedAt": "2026-12-01"
 }
