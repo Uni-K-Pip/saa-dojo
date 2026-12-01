@@ -197,6 +197,8 @@ function TraceStages({ config, output, direction }: { config: Config; output: Ou
                   </strong>
                 </p>
                 <p>{detail}</p>
+                {/* 裏づける事実のない付け替えは、結果の段そのものに表し方の印を付ける（読み方の文と同じ語） */}
+                {stage.model && <p className="trace-model"><span className="badge info">表し方</span> この段の付け替えは、このシミュレーターの表し方です。</p>}
                 {/* 当たったルールの値と止まった理由が続けて読めないよう、段落を分ける */}
                 {reason && reason !== detail && <p>{reason}</p>}
                 {stopped && <p className="trace-stop">ここから先へは進みません</p>}

@@ -17,6 +17,7 @@ const simulators = {
     Scenario: lazy(() => import('../sims/trace/TraceSimulator').then((m) => ({ default: m.TraceScenario }))),
     Explore: lazy(() => import('../sims/trace/TraceSimulator').then((m) => ({ default: m.TraceExplore }))),
     Limitations: lazy(() => import('../sims/trace/TraceSimulator').then((m) => ({ default: m.TraceLimitations }))),
+    Reading: lazy(() => import('../sims/trace/TraceSimulator').then((m) => ({ default: m.TraceReading }))),
   },
   iam: {
     Scenario: lazy(() => import('../sims/iam/IamSimulator').then((m) => ({ default: m.IamScenario }))),
@@ -98,6 +99,7 @@ export function SimulatorPage() {
     </article>
   );
   const { Explore, Limitations } = simulator;
+  const Reading = 'Reading' in simulator ? simulator.Reading : undefined;
   return (
     <article className="sim">
       <Link to="/sims">シミュレーターの一覧</Link>
@@ -107,6 +109,12 @@ export function SimulatorPage() {
         <h2>このシミュレーターが扱わないこと</h2>
         <Limitations lines={entry.notCovered} />
       </section>
+      {Reading && (
+        <section className="card">
+          <h2>このシミュレーターの読み方</h2>
+          <Reading />
+        </section>
+      )}
       <section className="card">
         <h2>シナリオ</h2>
         <ScenarioList entry={entry} />

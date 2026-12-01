@@ -19,9 +19,11 @@ interface Props<C extends object, O extends object> {
   summarize: (output: O) => string;
   Result: ComponentType<{ config: C; output: O }>;
   limitations: ReactNode;
+  /** 段の並べ方や表示の決まり（あるシミュレーターだけ） */
+  reading?: ReactNode;
 }
 
-export function SimFlow<C extends object, O extends object>({ entry, scenario, run, settings, summarize, Result, limitations }: Props<C, O>) {
+export function SimFlow<C extends object, O extends object>({ entry, scenario, run, settings, summarize, Result, limitations, reading }: Props<C, O>) {
   const { config, predict, toggles, explain } = scenario;
   const [choice, setChoice] = useState<number | null>(null);
   const [initial, setInitial] = useState<Initial<O> | null>(null);
@@ -106,6 +108,12 @@ export function SimFlow<C extends object, O extends object>({ entry, scenario, r
           <summary>このシミュレーターが扱わないこと</summary>
           {limitations}
         </details>
+        {reading && (
+          <details>
+            <summary>このシミュレーターの読み方</summary>
+            {reading}
+          </details>
+        )}
       </section>
 
       <section className="card inline-check" aria-labelledby="sim-predict">

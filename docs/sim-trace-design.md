@@ -49,7 +49,7 @@
 | `nat-route-igw` | NAT ゲートウェイでインターネットへ出るには、NAT ゲートウェイのサブネットのルートで、インターネットゲートウェイへ送る | 事実 `nat-gateway.public-internet-route` | `インターネットゲートウェイへトラフィックをルーティング` |
 | `nat-eip` | パブリックのゾーン NAT ゲートウェイには Elastic IP アドレスを関連付ける（インターネットゲートウェイを通るときのパブリック IP アドレス） | 事実 `nat-gateway.public-elastic-ip` | `Elastic IP アドレスを関連付ける必要` |
 | `nat-no-sg` | NAT ゲートウェイにはセキュリティグループがない（NAT ゲートウェイの段では、セキュリティグループを見ない） | 事実 `nat-gateway.no-security-group` | `セキュリティグループを関連付けられない` |
-| `nat-translate` | NAT ゲートウェイは、インスタンスの送信元のプライベート IPv4 アドレスを NAT ゲートウェイのプライベート IPv4 アドレスに対応付ける。パブリックのゾーン NAT ゲートウェイからインターネットゲートウェイを通ってインターネットへ出るときは、インターネットゲートウェイがそれを関連付けられた Elastic IP アドレスに対応付ける。応答をインスタンスへ送るときは、NAT ゲートウェイが応答の宛先を元の送信元のアドレスに戻す | 事実 `nat-gateway.source-translation` | `NAT ゲートウェイのプライベート IPv4 アドレスに対応付ける`・`関連付けられた Elastic IP アドレスに対応付ける`・`元の送信元 IP アドレスに戻す` |
+| `nat-translate` | NAT ゲートウェイは、インスタンスの送信元のプライベート IPv4 アドレスを NAT ゲートウェイのプライベート IPv4 アドレスに対応付ける。パブリック NAT ゲートウェイからインターネットゲートウェイを通ってインターネットへ出るときは、インターネットゲートウェイがそれを関連付けられた Elastic IP アドレスに対応付ける。応答をインスタンスへ送るときは、NAT ゲートウェイが応答の宛先を元の送信元のアドレスに戻す | 事実 `nat-gateway.source-translation` | `NAT ゲートウェイのプライベート IPv4 アドレスに対応付ける`・`関連付けられた Elastic IP アドレスに対応付ける`・`元の送信元 IP アドレスに戻す` |
 | `vpce-gateway` | ゲートウェイエンドポイントは、ルートテーブルのプレフィックスリストへのルートで S3 へ運ぶ。インターネットゲートウェイ、NAT、パブリック IP アドレスは要らない | 事実 `vpc.gateway-endpoint-services` | `インターネットゲートウェイや NAT デバイスなしで接続`、`プレフィックスリストへのルート` |
 | `vpce-precedence` | ゲートウェイエンドポイントのあるルートテーブルでは、`0.0.0.0/0` がインターネットゲートウェイへ向いていても、同じリージョンの S3 宛てにはエンドポイントの経路が優先される（`0.0.0.0/0` がインターネットゲートウェイ向きのときだけ使う） | 事実 `vpc-endpoints.gateway-route-precedence` | `0.0.0.0/0 がインターネットゲートウェイへ向いていても`・`エンドポイントの経路が優先される` |
 | `route-prefix-list` | 重なるルートでは、プレフィックスリストを参照するルートであっても、より具体的なルートが常に優先される（S3 宛てで、エンドポイントのルートと、インターネットゲートウェイ以外へ向く `0.0.0.0/0` が重なるとき） | 事実 `vpc.route-priority-prefix-list` | `より具体的なルートが常に優先される` |
@@ -80,13 +80,21 @@
 | 規則の id | 内容 | `lessonRef` | 単体テスト |
 |---|---|---|---|
 | `address-match` | 宛先を CIDR で書いたルートは、宛先のアドレスがその範囲に入るかで当たる。CIDR を書いた TCP のセキュリティグループとネットワーク ACL のルールは、相手に IPv4 アドレスを決めた通信では、インバウンドでは送信元、アウトバウンドでは宛先のアドレスが CIDR に入り、通信の宛先ポートが範囲に入るときに当たる（`0.0.0.0/0` はすべて、`/32` は 1 つ）。アドレスを決めていない S3 との通信には、`0.0.0.0/0` を書いたルールだけを当てはめる | `lesson-basics-ip-subnet-routing` | 9.1 |
-| `trace-order` | 段の組み立て: 3.1 の関門の置き場所（`sg-eni`・`nacl-subnet`・`route-table`）から、行きと戻りの段の並びを作る。部品から出る通信は、部品を出る → サブネットを出る → そのサブネットのルートで次の行き先 → ゲートウェイか次のサブネット → 次の部品に入る、の順にたどる（戻りのルートは、戻りの送信元のサブネットのルートテーブル）。インターネットからの通信はインターネットゲートウェイの段から、S3 からの応答はゲートウェイエンドポイントの段から表示し、次に、その通信が最初に入るサブネットのネットワーク ACL の段へ進める。その間のルートテーブルの段は並べない（このシミュレーターの表し方。2026-12-01 にゲートウェイルートテーブルの事実を起草したが、2 回の検証で通らなかったので、AWS の動きとしては書かない。ゲートウェイエンドポイントを VPC の外から入る入口とも書かない）。最初に止まった段で終わり、行きで止まれば戻りは作らない。戻りは、宛先と送信元を入れ替え、行きで付け替えたアドレスを逆にたどる | `lesson-1.2-vpc-network-security`（「セキュリティグループとネットワーク ACL」の表） | 9.2 |
+### 3.2.0 このシミュレーターの読み方（`READING`。規則の表の外）
 
-`trace-order` は、事実の組み合わせ方（関門の置き場所を並べる順）で、AWS の個別の動きを新しく主張しません。段の並びに含まれる AWS の動きは、3.2.1 の表の規則が受け持ちます。インターネットから入る通信が、アタッチされたインターネットゲートウェイを通り（宛先にパブリック IP アドレスがある）、相手のアドレスに当てはまるゲートウェイへのルートのないサブネットの部品に向かう構成は、段の並びを作らずに入力で拒否します（5 章）。公式の資料が述べるのは、この構成では通信できないことまでで、どの段で止まるかは述べていないためです。
+段の並べ方は AWS の主張ではなく、エンジンが段を並べる決まりです。そのため、規則の表（`RULES`。裏づけを検証する対象）には置かず、エンジンの `READING`（文の配列）に置きます（利用者の決定、2026-12-01。それまでは組み立ての規則 `trace-order` として規則の表に置いていた）。画面では、シナリオの画面の状況の欄に閉じた折りたたみ「このシミュレーターの読み方」として、シミュレーターの画面にカードとして出します。
+
+- 部品から出る通信は、部品を出る → サブネットを出る → そのサブネットのルートで次の行き先 → ゲートウェイか次のサブネット → 次の部品に入る、の順に段を並べる（戻りのルートは、戻りの送信元のサブネットのルートテーブル）
+- VPC の外から入る通信は、インターネットゲートウェイの段から並べる（ゲートウェイエンドポイントを通った S3 からの応答は、ゲートウェイエンドポイントの段から）。次に、その通信が最初に入るサブネットのネットワーク ACL の段へ進め、その間のルートテーブルの段は並べない（2026-12-01 にゲートウェイルートテーブルの事実を起草したが、2 回の検証で通らなかったので、AWS の動きとしては書かない。ゲートウェイエンドポイントを VPC の外から入る入口とも書かない）
+- 最初に止まった段で終わり、行きで止まれば戻りは並べない。戻りは、行きでたどった場所を逆の順に並べ、行きで付け替えたアドレスを逆にたどる
+- 段の並びは表し方で、AWS が関門をこの順に評価すると述べるものではない
+- 裏づける事実のない付け替えの段には、段そのものに「表し方」の印を付ける（今は、インターネットから NAT ゲートウェイの Elastic IP アドレスへ向かう行きで、インターネットゲートウェイが宛先を NAT ゲートウェイのプライベート IP アドレスに付け替える段だけ。エンジンの段に `model: true`、画面の段のカードに「表し方」の札と 1 文。この段は付け替えの規則を `rules` に入れない）
+
+段の並びに含まれる AWS の動きは、3.2.1 の表の規則が受け持ちます。インターネットから入る通信が、アタッチされたインターネットゲートウェイを通り（宛先にパブリック IP アドレスがある）、相手のアドレスに当てはまるゲートウェイへのルートのないサブネットの部品に向かう構成は、段の並びを作らずに入力で拒否します（5 章）。公式の資料が述べるのは、この構成では通信できないことまでで、どの段で止まるかは述べていないためです。段の並び（9.2）は単体テストで確かめます。
 
 ### 3.2.1 段の並びに含まれる AWS の動きと、受け持つ規則
 
-`trace-order` が裏づけなしで決めるのは、段の並び（どの順に関門をたどるか、最初に止まった段で終わること）だけです。並びに含まれる AWS の動きは、それぞれ `factRef` を持つ規則が受け持ち、その動きが効いた実行では、その規則が実行の結果の `rules` に入ります（単体テストで確かめる）。
+読み方（3.2.0）が裏づけなしで決めるのは、段の並び（どの順に関門をたどるか、最初に止まった段で終わること）と、「表し方」の印を付けた段だけです。並びに含まれる AWS の動きは、それぞれ `factRef` を持つ規則が受け持ち、その動きが効いた実行では、その規則が実行の結果の `rules` に入ります（単体テストで確かめる）。
 
 | 段の並びに含まれる動き | 受け持つ規則 | その規則が `rules` に入る実行 |
 |---|---|---|
@@ -99,13 +107,13 @@
 | 戻りの通信はクライアントのエフェメラルポート宛て | `nacl-final-deny` | 戻りにカスタムのネットワーク ACL の段があるとき |
 | NAT ゲートウェイの段にセキュリティグループがない | `nat-no-sg` | NAT ゲートウェイの段 |
 | NAT ゲートウェイから先は NAT ゲートウェイのサブネットのルートを見る | `nat-route-igw` | 行きの NAT ゲートウェイのサブネットの `route` の段 |
-| インターネットゲートウェイでのアドレスの付け替え | `igw-nat` | インターネットゲートウェイの段を通ったとき（外から部品へ向かう行きを除く） |
+| インターネットゲートウェイでのアドレスの付け替え | `igw-nat` | インターネットゲートウェイの段を通ったとき（外から部品へ向かう行きと、外から NAT ゲートウェイへ向かう行き（「表し方」の印の段。3.2.0）を除く） |
 | 外から部品へ向かう行きで、インターネットゲートウェイが宛先をプライベートアドレスに変換して VPC に届ける（ゲートウェイがアタッチされ、宛先にパブリック IP アドレスがある構成では、宛先のサブネットに相手のアドレスに当てはまるゲートウェイへのルートがあるときだけ。ないときは入力で拒否する） | `igw-inbound` | 外から部品へ向かう行きがインターネットゲートウェイを通ったとき |
 | インターネットと通信する条件がそろわないと、インターネットゲートウェイの段で止まる | `igw-requirements`（止まる理由は「要る条件を満たしていない」と書く。ゲートウェイがない構成で「ゲートウェイで止まる」とは書かない） | インターネットゲートウェイの段を見たとき（見た部品が NAT ゲートウェイのときも入る。3.1.1） |
 | NAT ゲートウェイでの送信元のアドレスの付け替えと戻し、NAT ゲートウェイから外へ出る行きのインターネットゲートウェイでの Elastic IP アドレスへの付け替え | `nat-translate` | NAT ゲートウェイの段で付け替えたとき、NAT ゲートウェイから外へ出る行きのインターネットゲートウェイの段 |
 | S3 宛てで、エンドポイントがなければ NAT かインターネットゲートウェイを通る | `s3-public-endpoint` | エンドポイントを通らない S3 宛ての実行 |
 | S3 宛てで、エンドポイントがあれば NAT もインターネットゲートウェイも通らない | `vpce-gateway`（プレフィックスリストへのルート）、`route-longest`、`0.0.0.0/0` がインターネットゲートウェイ向きなら `vpce-precedence`、ほかの向きなら `route-prefix-list` | エンドポイントを通ったとき |
-| 宛先から見える送信元（`seenSource`）が付け替えのあとのアドレス | `igw-nat`、NAT ゲートウェイを通るときは `nat-translate` | 付け替えがあったとき |
+| 宛先から見える送信元（`seenSource`）が付け替えのあとのアドレス | `igw-nat`、NAT ゲートウェイを通るときは `nat-translate` | 付け替えがあったとき（ゲートウェイエンドポイントを通った S3 宛てでは `seenSource` を出さない。S3 から見える送信元を受け持つ事実が図鑑にないため。公式の資料の Gateway endpoints for Amazon S3 には、S3 が受け取る送信元がプライベートアドレスに変わると書いてあるので、要るなら先に事実を足す） |
 
 ### 3.3 図鑑に足した事実
 
@@ -182,7 +190,7 @@ toggle は最上位の項目を 1 つだけ書き換える（`sims-design.md` 3.
 | `route` | `dest` が VPC の範囲と重なる（local より細かいルートは扱わない）、同じ表で `dest` が重なる、NAT ゲートウェイを置いたサブネットのルートテーブルが、その NAT ゲートウェイ自身を指す（追跡しない構成。文は「追跡しません」と言い、AWS の決まりとしては述べない） |
 | `flow` | 送信元と宛先が同じ、同じサブネットの部品どうし（扱わないことの 6）、送信元が `nat-gateway` か `s3`（NAT ゲートウェイは中継としてだけ扱う。S3 から始まる接続は扱わない）、VPC の中の部品から NAT ゲートウェイそのものへ向かう通信（中継としてだけ扱うため。インターネットから NAT ゲートウェイへ向かう通信は追跡し、NAT の段で止まる）、S3 との通信を追う設定（送信元か宛先が S3）で、ルートの宛先・ネットワーク ACL のルール・セキュリティグループのルールに、S3 の IP 範囲に当たりうる CIDR を書いたとき（5 章。書けるのは、`0.0.0.0/0` と、VPC の範囲、プライベートの範囲（10.0.0.0/8、172.16.0.0/12、192.168.0.0/16）、文書用のアドレス（192.0.2.0/24、198.51.100.0/24、203.0.113.0/24）に収まる CIDR） |
 
-### 4.3 段の組み立て（`trace-order`）
+### 4.3 段の組み立て（読み方。3.2.0）
 
 1 つの段は、1 つの関門での判定です。
 
@@ -200,7 +208,7 @@ toggle は最上位の項目を 1 つだけ書き換える（`sims-design.md` 3.
 
 経路の例:
 
-- インターネットのクライアント → パブリックサブネットの部品（パブリック IP アドレスあり）: 行き `igw` → `nacl-in` → `sg-in` → `arrive`。戻り `sg-out`（応答） → `nacl-out` → `route`（宛先はクライアント。`igw` へのルートが要る） → `igw` → `arrive`。インターネットから入る段では、宛先のサブネットのルートテーブルを見ない（3.2 の終わり）
+- インターネットのクライアント → パブリックサブネットの部品（パブリック IP アドレスあり）: 行き `igw` → `nacl-in` → `sg-in` → `arrive`。戻り `sg-out`（応答） → `nacl-out` → `route`（宛先はクライアント。`igw` へのルートが要る） → `igw` → `arrive`。インターネットから入る段では、宛先のサブネットのルートテーブルを見ない（3.2.0）
 - プライベートサブネットの部品 → NAT ゲートウェイ → インターネット: 行き `sg-out` → `nacl-out` → `route`（`nat:`） → `nacl-in`（NAT のサブネット） → `nat`（付け替え） → `nacl-out`（NAT のサブネット） → `route`（NAT のサブネット。`igw` へのルートが要る） → `igw`（NAT のパブリック IP アドレスが要る） → `arrive`。戻りは逆の順で、`route` は NAT のサブネットのルートテーブルの local ルートで送信元の部品へ
 - 同じ VPC の別のサブネットの部品どうし: 行き `sg-out` → `nacl-out` → `route`（local） → `nacl-in` → `sg-in` → `arrive`。戻りも同じ形
 - 部品 → S3（ゲートウェイエンドポイント）: 行き `sg-out` → `nacl-out` → `route`（`pl-s3` → `vpce-s3`） → `vpce` → `arrive`。戻り `vpce` → `nacl-in` → `sg-in`（応答） → `arrive`。S3 宛ての `route` は、`pl-s3` のルートを `0.0.0.0/0` より優先し（`vpce-precedence`）、`pl-s3` のルートがなければ `0.0.0.0/0` を使う（NAT かインターネットゲートウェイを通り、インターネットの相手と同じに扱う）
@@ -220,9 +228,9 @@ toggle は最上位の項目を 1 つだけ書き換える（`sims-design.md` 3.
 | `stop` | `none` か `<forward\|return>-<関門>` | 最初に止まった段（例 `return-nacl-out`）。予想の問いの多くはこの項目 | |
 | `stopAt` | 文字列（決まった語ではなく id） | 止まった段の場所の id（サブネット、部品、`igw` など）。止まらなければ出さない | |
 | `reason` | 4.3 の止まる理由 | 止まらなければ出さない | |
-| `forward`・`return` | `[{ gate, at, verdict, basis, rule?, route?, translate? }]` | 段の並び。`verdict` は `pass`・`stop`。`basis` は判定のよりどころ（`rule`（当たったルール）、`stateful`（応答として通す）、`default-out`（アウトバウンドの既定の許可）、`final-deny`、`no-sg`、`route`）。`rule` は当たったルールの表示用の値（ネットワーク ACL はルールの番号、セキュリティグループは何行目か）、`route` は使ったルール（`{ dest, target }`。local を含む）、`translate` は付け替え（`{ from, to }`）。行きで止まれば `return` は空 | `trace-order` ほか段ごと |
+| `forward`・`return` | `[{ gate, at, verdict, basis, rule?, route?, translate?, model? }]` | 段の並び。`verdict` は `pass`・`stop`。`basis` は判定のよりどころ（`rule`（当たったルール）、`stateful`（応答として通す）、`default-out`（アウトバウンドの既定の許可）、`final-deny`、`no-sg`、`route`）。`rule` は当たったルールの表示用の値（ネットワーク ACL はルールの番号、セキュリティグループは何行目か）、`route` は使ったルール（`{ dest, target }`。local を含む）、`translate` は付け替え（`{ from, to }`）、`model` は「表し方」の印（3.2.0）。行きで止まれば `return` は空 | 段ごとの規則（並びは読み方。3.2.0） |
 | `routeTarget` | `local`・`igw`・`nat`・`vpce`・`none` | 送信元のサブネットのルートテーブルで選ばれた行き先（行きの最初の `route` の段）。`sg-out` か `nacl-out` で止まったときは出さない | `route-table`、`route-longest`、`vpce-precedence` |
-| `seenSource` | アドレス | 宛先から見えた送信元のアドレス（NAT ゲートウェイやインターネットゲートウェイで付け替えたあと）。行きが届いたときだけ | `igw-nat`、`nat-translate` |
+| `seenSource` | アドレス | 宛先から見えた送信元のアドレス（NAT ゲートウェイやインターネットゲートウェイで付け替えたあと）。行きが届いたときだけ（ゲートウェイエンドポイントを通った S3 宛てでは出さない。3.2.1） | `igw-nat`、`nat-translate` |
 | `subnetKinds` | `[{ subnet, kind }]` | 各サブネットの種類（`public`・`private`・`isolated`）。表示の札にだけ使う | `subnet-kind` |
 
 - `OUTPUT_KEYS.trace` の種類: `delivered` は真偽、`stop`・`reason`・`routeTarget` は決まった語（`enum`）、`stopAt` は決まった語ではない文字列（差し込めない種類にする）、`seenSource` はアドレス（`{{out:seenSource}}` で差し込める）、`forward`・`return`・`subnetKinds` は配列。
@@ -250,7 +258,7 @@ toggle は最上位の項目を 1 つだけ書き換える（`sims-design.md` 3.
 2. 名前解決（DNS）は扱いません。宛先は、設定にある部品か VPC の外の相手から選びます。
 3. VPC ピアリング、Transit Gateway、VPN、Direct Connect の経路は扱いません。
 4. Network Firewall、インターフェイスエンドポイント、リージョン NAT ゲートウェイは扱いません。
-5. ロードバランサーが受けた通信を送り直す中継は扱いません。1 本の通信ずつ追います。
+5. ロードバランサーが受けた通信を送り直す中継は扱いません。通信を 1 本ずつ追います。
 6. 送信元と宛先が同じサブネットにある通信、1 つの部品に複数のセキュリティグループを付ける構成、TCP 以外は扱いません。
 
 `NOT_COVERED_LINKS`: 4 にレッスン `lesson-1.2-vpc-network-security`（NAT ゲートウェイの種類）。3 には付けない（リンク先のレッスンが検証済みになったら、付け直してよい）。自由に試すで扱わない入力はプリセットの中から選ぶので出ません（IPv6 の文は、エンジンの入力の検査が返すだけ）。
@@ -262,9 +270,11 @@ toggle は最上位の項目を 1 つだけ書き換える（`sims-design.md` 3.
 1 列に、次の順に出します（幅 360px で横にスクロールしない。`sims-design.md` 4.3）。
 
 1. **要約の 1 行**: 「届きました（行きと戻り）」か「戻りのネットワーク ACL（アプリのサブネット）で止まりました」。`aria-live` で読ませる文もこれ
-2. **行き**・**戻り**の見出しの下に、段のカードを縦に並べる。各カードは 2 行: 1 行目に番号、関門の語（「セキュリティグループ（出る）」「ネットワーク ACL（入る）」「ルートテーブル」「インターネットゲートウェイ」「NAT ゲートウェイ」「ゲートウェイエンドポイント」）、場所の名前（`label`）、結果（「通る」と ✓、「止まる」と ✕。色だけで示さない）。2 行目に判定のよりどころ（「ルール 100: 許可 TCP 443 0.0.0.0/0」「許可した通信への応答なので通す（ステートフル）」「0.0.0.0/0 → NAT ゲートウェイ」「送信元を 203.0.113.20 に付け替え」「どのルールにも当てはまらない（*）」）
+2. **行き**・**戻り**の見出しの下に、段のカードを縦に並べる。各カードは 2 行: 1 行目に番号、関門の語（「セキュリティグループ（出る）」「ネットワーク ACL（入る）」「ルートテーブル」「インターネットゲートウェイ」「NAT ゲートウェイ」「ゲートウェイエンドポイント」）、場所の名前（`label`）、結果（「通る」と ✓、「止まる」と ✕。色だけで示さない）。2 行目に判定のよりどころ（「ルール 100: 許可 TCP 443 0.0.0.0/0」「許可した通信への応答なので通す（ステートフル）」「0.0.0.0/0 → NAT ゲートウェイ」「送信元を 203.0.113.20 に付け替え」「どのルールにも当てはまらない（*）」）。「表し方」の印の段（3.2.0）は、3 行目に札「表し方」と「この段の付け替えは、このシミュレーターの表し方です。」を出す
 3. 止まった段のカードは枠を強め、そのあとの段は出さず、「ここから先へは進みません」と書く。行きで止まったときは、戻りの見出しの下に「行きで止まったので、戻りはありません」
 4. **構成**: サブネットごとに 1 つの塊（名前、CIDR、種類の札「パブリック」「プライベート」「分離」（`subnetKinds`）、ルートテーブルの行（local を含む）、ネットワーク ACL の要約）と、その中の部品（名前、アドレス、パブリック IP アドレス、セキュリティグループの要約）。最初は閉じた `<details>`（「構成を見る」）にし、通った場所に「行き 2・戻り 5」のような段の番号を添える。印刷では、閉じていても中身を紙に出す（印刷の前の通知 `beforeprint` で開き、あとの通知 `afterprint` で元の開閉に戻す）。段のカードとサブネットの塊は、ページの途中で切れにくくする
+
+シナリオの画面の状況の欄には、閉じた折りたたみ「このシミュレーターが扱わないこと」の下に、閉じた折りたたみ「このシミュレーターの読み方」（`READING`。3.2.0）を出します。シミュレーターの画面（`/sims/trace`）では、扱わないことのカードの下に、読み方のカードを出します。
 
 toggle の結果は、最初の結果の下に重ねて出し、要約の 1 行どうしを並べて比べられるようにします（`SimFlow` の今の並べ方のまま）。
 
@@ -305,7 +315,7 @@ A にし、B はあとの候補にします（`Diagram.tsx` に強調の入口�
 - 変えられる設定: `0.0.0.0/0 をインターネットゲートウェイへ`（`none`、`delivered` 真。サブネットの種類が `public` に変わる）、`192.0.2.0/24 だけをゲートウェイへ`（宛先に当てはまらず `forward-route`）、`パブリック IP アドレスを外す`（ルートがないので結果は変わらず `forward-route`）
 - 理由で触れること: ルートテーブルはサブネットから出る通信の行き先を決める。インターネットと通信するには、アタッチ、ゲートウェイへのルート、パブリック IP アドレスがそろう必要があり、パブリック IP アドレスがあってもルートがなければ通信できない。ルートは宛先のアドレスに当てはまる必要がある
 - 裏づけ: 事実 `vpc.route-table-local`、`vpc.igw-requirements`、`vpc.subnet-types`、`vpc.igw-basics`、`vpc.sg-stateful-allow-only`、`vpc.nacl-default-allow`。レッスン `lesson-basics-ip-subnet-routing`、`lesson-3.4-vpc-design`
-- 使う規則: `route-table`、`route-longest`、`igw-requirements`、`igw-nat`、`subnet-kind`、`nacl-subnet`、`nacl-default`、`sg-eni`、`sg-allow-only`、`sg-stateful`、`address-match`、`trace-order`
+- 使う規則: `route-table`、`route-longest`、`igw-requirements`、`igw-nat`、`subnet-kind`、`nacl-subnet`、`nacl-default`、`sg-eni`、`sg-allow-only`、`sg-stateful`、`address-match`
 - 最初の形（インターネットから入る通信で、行きは届き、戻りのルートで止まる）は、入ってくる通信が宛先のサブネットのルートを見ない動きを裏づける公式の資料がないので、外への接続に組み直した（12 章の 1）
 
 ### 8.2 `sim-trace-sg-stateful`: アウトバウンドを空にしたら応答は返るか
@@ -315,7 +325,7 @@ A にし、B はあとの候補にします（`Diagram.tsx` に強調の入口�
 - 変えられる設定: `インバウンドの 443 を消す`（`forward-sg-in`、`sg-no-match`）、`宛先のポートを 80 にする`（`forward-sg-in`）、`ネットワーク ACL を 443 だけ許可にする`（カスタムの ACL で、インバウンド・アウトバウンドとも 443 だけ。`return-nacl-out`、`nacl-no-match`）
 - 理由で触れること: セキュリティグループはステートフルで、応答は逆方向のルールに関係なく通る。ネットワーク ACL はステートレスなので、同じ形のルールでも戻りで止まる（3 つ目の toggle で対比）
 - 裏づけ: 事実 `vpc.sg-stateful-allow-only`、`vpc.nacl-stateless`、`vpc.nacl-custom-default-deny`、`vpc.igw-requirements`、`vpc.route-table-local`、`vpc.nacl-default-allow`。レッスン `lesson-1.2-vpc-network-security`
-- 使う規則: `sg-eni`、`sg-allow-only`、`sg-stateful`、`nacl-subnet`、`nacl-default`、`nacl-order`、`nacl-stateless`、`nacl-final-deny`、`route-table`、`route-longest`、`igw-requirements`、`igw-nat`、`subnet-kind`、`address-match`、`trace-order`
+- 使う規則: `sg-eni`、`sg-allow-only`、`sg-stateful`、`nacl-subnet`、`nacl-default`、`nacl-order`、`nacl-stateless`、`nacl-final-deny`、`route-table`、`route-longest`、`igw-requirements`、`igw-nat`、`subnet-kind`、`address-match`
 
 ### 8.3 `sim-trace-nacl-ephemeral`: 443 だけを許可したネットワーク ACL
 
@@ -324,7 +334,7 @@ A にし、B はあとの候補にします（`Diagram.tsx` に強調の入口�
 - 変えられる設定: `戻りに 1024-65535 を許可`（アウトバウンドのルール 100 を TCP 1024〜65535 に。`none`）、`戻りを 1024-65535 にして、拒否を先に置く`（アウトバウンドをルール 90 で全部拒否、ルール 100 で 1024〜65535 を許可。`return-nacl-out`、`nacl-deny`）、`戻りを 1024-65535 にして、拒否を後ろに置く`（ルール 100 で 1024〜65535 を許可、ルール 200 で全部拒否。`none`）
 - 理由で触れること: 応答はクライアントのエフェメラルポート（ここでは 50000）宛て。ルールは番号の小さい順で、最初に当たったものを使う。エフェメラルポートの範囲の実用的な値はレッスンを指す
 - 裏づけ: 事実 `vpc.nacl-stateless`、`vpc.nacl-custom-default-deny`、`vpc.sg-stateful-allow-only`、`vpc.igw-requirements`、`vpc.route-table-local`。レッスン `lesson-1.2-vpc-network-security`
-- 使う規則: `nacl-subnet`、`nacl-order`、`nacl-stateless`、`nacl-final-deny`、`sg-eni`、`sg-allow-only`、`sg-stateful`、`route-table`、`route-longest`、`igw-requirements`、`igw-nat`、`subnet-kind`、`address-match`、`trace-order`
+- 使う規則: `nacl-subnet`、`nacl-order`、`nacl-stateless`、`nacl-final-deny`、`sg-eni`、`sg-allow-only`、`sg-stateful`、`route-table`、`route-longest`、`igw-requirements`、`igw-nat`、`subnet-kind`、`address-match`
 
 ### 8.4 `sim-trace-nat-placement`: NAT ゲートウェイを置くサブネット
 
@@ -333,7 +343,7 @@ A にし、B はあとの候補にします（`Diagram.tsx` に強調の入口�
 - 変えられる設定: `NAT をパブリックサブネットに移す`（`none`、`seenSource` 203.0.113.20）、`NAT のサブネットに IGW へのルートを足す`（`none`。そのサブネットの種類が `public` に変わる）
 - 理由で触れること: NAT ゲートウェイは、IGW へのルートのあるパブリックサブネットに置く。宛先から見える送信元は NAT ゲートウェイのアドレス
 - 裏づけ: 事実 `nat-gateway.public-internet-route`、`nat-gateway.public-zonal-placement`、`nat-gateway.public-elastic-ip`、`nat-gateway.no-security-group`、`vpc.subnet-types`、`vpc.route-priority`、`vpc.route-table-local`、`vpc.igw-requirements`。レッスン `lesson-1.2-vpc-network-security`
-- 使う規則: `route-table`、`route-longest`、`nat-route-igw`、`nat-eip`、`nat-no-sg`、`nat-translate`、`nat-outbound`、`igw-requirements`、`igw-nat`、`subnet-kind`、`sg-eni`、`sg-allow-only`、`sg-stateful`、`nacl-subnet`、`nacl-default`、`address-match`、`trace-order`
+- 使う規則: `route-table`、`route-longest`、`nat-route-igw`、`nat-eip`、`nat-no-sg`、`nat-translate`、`nat-outbound`、`igw-requirements`、`igw-nat`、`subnet-kind`、`sg-eni`、`sg-allow-only`、`sg-stateful`、`nacl-subnet`、`nacl-default`、`address-match`
 - `nat-gateway.public-zonal-placement` は規則の表にはないが、理由の文の裏づけとして `factRefs` に入れる
 
 ### 8.5 `sim-trace-nat-inbound`: NAT ゲートウェイ越しに中へ入れるか
@@ -344,7 +354,7 @@ A にし、B はあとの候補にします（`Diagram.tsx` に強調の入口�
 - 変えられる設定: `アプリから更新サーバーへ送る`（`flow` をアプリ → 更新サーバーに。`none`、`seenSource` 203.0.113.20）、`アプリのサーバーへ直接送る`（`flow` をクライアント → アプリに。`forward-igw`、`no-public-ip`）
 - 理由で触れること: NAT ゲートウェイは内から外への接続を通し、その応答だけを戻す。インターネットから中の部品へ接続させたいなら、ロードバランサーなどをパブリックサブネットに置く（レッスンへのリンク）
 - 裏づけ: 事実 `nat-gateway.outbound-connections`、`vpc.igw-requirements`、`vpc.igw-basics`、`nat-gateway.public-internet-route`、`nat-gateway.public-elastic-ip`、`vpc.route-table-local`。レッスン `lesson-1.2-vpc-network-security`
-- 使う規則: `nat-outbound`、`nat-route-igw`、`nat-eip`、`nat-no-sg`、`nat-translate`、`igw-requirements`、`igw-nat`、`route-table`、`route-longest`、`subnet-kind`、`sg-eni`、`sg-allow-only`、`sg-stateful`、`nacl-subnet`、`nacl-default`、`address-match`、`trace-order`
+- 使う規則: `nat-outbound`、`nat-route-igw`、`nat-eip`、`nat-no-sg`、`nat-translate`、`igw-requirements`、`igw-nat`、`route-table`、`route-longest`、`subnet-kind`、`sg-eni`、`sg-allow-only`、`sg-stateful`、`nacl-subnet`、`nacl-default`、`address-match`
 
 ### 8.6 `sim-trace-gateway-endpoint`: S3 への通信はどこを通るか
 
@@ -353,7 +363,7 @@ A にし、B はあとの候補にします（`Diagram.tsx` に強調の入口�
 - 変えられる設定: `エンドポイントのルートを消す`（`routeTarget` `nat`、`none`。NAT を通って届く）、`アウトバウンドを VPC の中だけにする`（セキュリティグループのアウトバウンドを TCP すべて 10.0.0.0/16 へ。`forward-sg-out`、`sg-no-match`）、`ネットワーク ACL で 0.0.0.0/0 を拒否`（アプリのサブネットのアウトバウンドをルール 100 で 0.0.0.0/0 を拒否。`forward-nacl-out`、`nacl-deny`）
 - 理由で触れること: エンドポイントの経路は 0.0.0.0/0 より優先される。エンドポイントを通っても、セキュリティグループとネットワーク ACL は S3 との通信を許可している必要がある。ネットワーク ACL はプレフィックスリストを書けない
 - 裏づけ: 事実 `vpc.gateway-endpoint-services`、`vpc-endpoints.gateway-route-precedence`、`vpc-endpoints.gateway-sg-nacl`、`vpc.nacl-no-prefix-list`、`vpc.route-priority`、`vpc.route-table-local`。レッスン `lesson-1.2-private-connectivity`（ゲートウェイ型とインターフェイス型の表）
-- 使う規則: `sg-eni`、`sg-allow-only`、`sg-stateful`、`nacl-subnet`、`nacl-order`、`nacl-stateless`、`nacl-default`、`nacl-no-prefix-list`、`route-table`、`route-longest`、`subnet-kind`、`igw-requirements`、`igw-nat`、`nat-outbound`、`nat-route-igw`、`nat-eip`、`nat-no-sg`、`nat-translate`、`vpce-gateway`、`route-prefix-list`、`s3-public-endpoint`、`vpce-sg-nacl`、`address-match`、`trace-order`
+- 使う規則: `sg-eni`、`sg-allow-only`、`sg-stateful`、`nacl-subnet`、`nacl-order`、`nacl-stateless`、`nacl-default`、`nacl-no-prefix-list`、`route-table`、`route-longest`、`subnet-kind`、`igw-requirements`、`igw-nat`、`nat-outbound`、`nat-route-igw`、`nat-eip`、`nat-no-sg`、`nat-translate`、`vpce-gateway`、`route-prefix-list`、`s3-public-endpoint`、`vpce-sg-nacl`、`address-match`
 
 ### 8.7 `sim-trace-longest-prefix`: 足したルートが NAT を迂回する
 
@@ -362,7 +372,7 @@ A にし、B はあとの候補にします（`Diagram.tsx` に強調の入口�
 - 変えられる設定: `足したルートを消す`（`none`、`routeTarget` `nat`、`seenSource` 203.0.113.20）、`アプリにパブリック IP を付ける`（`none`、`routeTarget` `igw`、`seenSource` はアプリのパブリック IP アドレス。サブネットの種類が `public` になっていることに触れる）。`宛先を 198.51.100.20 にする` の比較は外した（インターネットゲートウェイへの直接のルートを持つサブネットのインスタンスが、ほかの宛先には NAT ゲートウェイを通って届くことを裏づける事実がないため）
 - 理由で触れること: 当てはまるルートが複数あるときは、最も範囲の狭いルートが使われる。IGW へのルートを足したサブネットはパブリックになる
 - 裏づけ: 事実 `vpc.route-priority`、`vpc.igw-requirements`、`vpc.subnet-types`、`vpc.route-table-local`、`nat-gateway.outbound-connections`。レッスン `lesson-basics-ip-subnet-routing`
-- 使う規則: `sg-eni`、`sg-allow-only`、`sg-stateful`、`nacl-subnet`、`nacl-stateless`、`nacl-default`、`route-table`、`route-longest`、`subnet-kind`、`igw-requirements`、`igw-nat`、`nat-outbound`、`nat-route-igw`、`nat-eip`、`nat-no-sg`、`nat-translate`、`address-match`、`trace-order`
+- 使う規則: `sg-eni`、`sg-allow-only`、`sg-stateful`、`nacl-subnet`、`nacl-stateless`、`nacl-default`、`route-table`、`route-longest`、`subnet-kind`、`igw-requirements`、`igw-nat`、`nat-outbound`、`nat-route-igw`、`nat-eip`、`nat-no-sg`、`nat-translate`、`address-match`
 
 ### 8.8 `sim-trace-sg-reference`: アプリと同じサブネットから、データベースへ
 
@@ -371,7 +381,7 @@ A にし、B はあとの候補にします（`Diagram.tsx` に強調の入口�
 - 変えられる設定: `バッチに sg-app を付ける`（`none`）、`データベースの許可の送信元を 10.0.2.0/24 にする`（データベースのセキュリティグループのインバウンドの送信元を CIDR に。`none`）、`アプリのサーバーから送る`（`none`）
 - 理由で触れること: 送信元にセキュリティグループを書くと、そのグループを付けた部品だけが当てはまる。CIDR で書くと、この実行ではバッチのアドレスがその範囲に入り、ポートも合うので当てはまる
 - 裏づけ: 事実 `vpc.sg-referencing`、`vpc.sg-stateful-allow-only`、`vpc.route-table-local`、`vpc.nacl-default-allow`。レッスン `lesson-1.2-vpc-network-security`（3 層構成とセキュリティグループの連鎖）
-- 使う規則: `sg-eni`、`sg-allow-only`、`sg-stateful`、`sg-reference`、`nacl-subnet`、`nacl-stateless`、`nacl-default`、`route-table`、`route-longest`、`subnet-kind`、`address-match`、`trace-order`
+- 使う規則: `sg-eni`、`sg-allow-only`、`sg-stateful`、`sg-reference`、`nacl-subnet`、`nacl-stateless`、`nacl-default`、`route-table`、`route-longest`、`subnet-kind`、`address-match`
 
 （8.6〜8.8 の「使う規則」は、最初の設定とすべての切り替えの実行の `rules` を合わせた一覧です。）
 
@@ -421,7 +431,7 @@ A にし、B はあとの候補にします（`Diagram.tsx` に強調の入口�
 - VPC は 1 つだけ。ピアリング、Transit Gateway、インターフェイスエンドポイント、リージョン NAT ゲートウェイ、ロードバランサーの中継は省く（5 章）。設計書 10.2 の「VPC エンドポイントの経路」は、ゲートウェイエンドポイント（S3）で扱う。
 - 1 つの部品にセキュリティグループは 1 つ。同じサブネットの中の通信は入力のエラー（5 章、4.2）。
 - 規則は数値を持たない。エフェメラルポートは、シナリオの設定のクライアントのポートで表す（3.1）。
-- 関門の並べ方は、関門の置き場所の事実から組み立てる性質として、単体テストで裏づける（3.2 の `trace-order`）。
+- 関門の並べ方は、規則の表に置かず、このシミュレーターの読み方（`READING`）として説明の側に置く。並びは単体テストで確かめる（3.2.0。2026-12-01 の利用者の決定）。
 - toggle で変えやすいように、構成の要素を最上位の項目に分ける（4.1）。
 - 自由に試すは 1 つのプリセットとスイッチにする（7.3。幅 360px で構成を自由に組む入力は重いため）。
 

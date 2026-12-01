@@ -208,6 +208,12 @@ describe('行きと戻りの段', () => {
     const inbound = trace({ from: 'client', to: 'nat' }).output;
     expect(stages(inbound.forward)).toEqual([pass('igw', 'igw'), pass('nacl-in', 'pub', 'rule'), stop('nat', 'nat', 'no-sg')]);
     expect(inbound).toMatchObject({ stop: 'forward-nat', stopAt: 'nat', reason: 'nat-inbound', return: [] });
+    // 外から NAT へ向かう行きの宛先の付け替えだけに、表し方の印を付ける（裏づける規則を入れない）
+    expect(inbound.forward[0]).toMatchObject({ gate: 'igw', model: true, translate: { from: '203.0.113.20', to: '10.0.1.20' } });
+    expect(trace({ from: 'client', to: 'nat' }).rules).not.toContain('igw-nat');
+    const modelStages = (output) => [...output.forward, ...output.return].filter(({ model }) => model);
+    expect(modelStages(trace(clientToAlb).output)).toEqual([]);
+    expect(modelStages(trace(appToUpdate).output)).toEqual([]);
     const fromInside = run(buildPresetConfig({ from: 'app', to: 'nat' }));
     expect(fromInside).toMatchObject({ ok: false, error: { code: 'flow', field: 'flow' } });
     expect(fromInside.error.message).toContain('追跡しません');
@@ -264,7 +270,9 @@ describe('行きと戻りの段', () => {
     expect(stages(output.forward)).toEqual([pass('sg-out', 'app', 'default-out'), pass('nacl-out', 'app', 'rule'), pass('route', 'app'),
       pass('vpce', 'vpce-s3'), pass('arrive', 's3')]);
     expect(stages(output.return)).toEqual([pass('vpce', 'vpce-s3'), pass('nacl-in', 'app', 'rule'), pass('sg-in', 'app', 'stateful'), pass('arrive', 'app')]);
-    expect(output).toMatchObject({ stop: 'none', delivered: true, routeTarget: 'vpce', seenSource: '10.0.2.10' });
+    expect(output).toMatchObject({ stop: 'none', delivered: true, routeTarget: 'vpce' });
+    // エンドポイントを通った S3 宛てでは、S3 から見える送信元を出さない（裏づける規則がない）
+    expect(output).not.toHaveProperty('seenSource');
     expect(output.forward[2].route).toEqual({ dest: 'pl-s3', target: 'vpce-s3' });
     // 0.0.0.0/0 は NAT ゲートウェイ向きなので、エンドポイントの経路の優先（IGW 向きの事実）ではなく、プレフィックスリストのルートの優先が入る
     expect(rules).toContain('route-prefix-list');
@@ -297,14 +305,14 @@ describe('行きと戻りの段', () => {
   });
 
   it('規則は実行した段に対応し、表の順で重複なく含まれます', () => {
-    expect(Object.keys(RULES)).toHaveLength(29);
+    expect(Object.keys(RULES)).toHaveLength(28);
     expect(trace(clientToAlb).rules).toEqual(['sg-eni', 'sg-allow-only', 'sg-stateful', 'nacl-subnet', 'nacl-stateless',
-      'nacl-default', 'route-table', 'route-longest', 'subnet-kind', 'igw-requirements', 'igw-nat', 'igw-inbound', 'address-match', 'trace-order']);
+      'nacl-default', 'route-table', 'route-longest', 'subnet-kind', 'igw-requirements', 'igw-nat', 'igw-inbound', 'address-match']);
     expect(trace(appToUpdate, (config) => { config.securityGroups['sg-app'].outbound = []; }).rules)
-      .toEqual(['sg-eni', 'sg-allow-only', 'subnet-kind', 'trace-order']);
+      .toEqual(['sg-eni', 'sg-allow-only', 'subnet-kind']);
     expect(trace(appToUpdate).rules).toEqual(['sg-eni', 'sg-allow-only', 'sg-stateful', 'nacl-subnet', 'nacl-stateless', 'nacl-default',
       'route-table', 'route-longest', 'subnet-kind', 'igw-requirements', 'igw-nat', 'nat-outbound', 'nat-route-igw', 'nat-eip',
-      'nat-no-sg', 'nat-translate', 'address-match', 'trace-order']);
+      'nat-no-sg', 'nat-translate', 'address-match']);
     // NAT ゲートウェイの付け替えは、付け替えた実行でだけ入る（外から NAT へは付け替える前に止まる）
     expect(trace({ from: 'update', to: 'nat' }).rules).not.toContain('nat-translate');
     // 段の並びに含まれる AWS の動きは、その動きが効いた実行で、受け持つ規則が入る

@@ -7,8 +7,17 @@ export const NOT_COVERED = [
   '名前解決（DNS）は扱いません。宛先は、設定にある部品か VPC の外の相手から選びます。',
   'VPC ピアリング、Transit Gateway、VPN、Direct Connect の経路は扱いません。',
   'Network Firewall、インターフェイスエンドポイント、リージョン NAT ゲートウェイは扱いません。',
-  'ロードバランサーが受けた通信を送り直す中継は扱いません。1 本の通信ずつ追います。',
+  'ロードバランサーが受けた通信を送り直す中継は扱いません。通信を 1 本ずつ追います。',
   '送信元と宛先が同じサブネットにある通信、1 つの部品に複数のセキュリティグループを付ける構成、TCP 以外は扱いません。',
+];
+
+// このシミュレーターの読み方（段の並べ方と表示の決まり）。エンジンが段を並べる決まりで、AWS の動きを述べる規則（RULES）とは分ける
+export const READING = [
+  'このシミュレーターは、部品から出る通信を、その部品を出て、部品のいるサブネットを出て、そのサブネットのルートテーブルで次の行き先を決め、ゲートウェイか次のサブネットを通って次の部品に入る順に、段として並べます。',
+  'VPC の外から入る通信は、インターネットゲートウェイの段から並べます（ゲートウェイエンドポイントを通った S3 からの応答は、ゲートウェイエンドポイントの段から並べます）。次に、その通信が最初に入るサブネットのネットワーク ACL の段へ進め、その間のルートテーブルの段は並べません。',
+  '最初に止まった段で終わり、行きで止まれば戻りは並べません。戻りは、行きでたどった場所を逆の順に並べます。',
+  'この段の並びは、このシミュレーターの表し方です。AWS が関門をこの順に評価すると述べるものではありません。',
+  '「表し方」の印が付いた段の付け替えは、公式の資料で確かめた動きではなく、このシミュレーターの表し方です（インターネットから NAT ゲートウェイの Elastic IP アドレスへ向かう通信の宛先）。',
 ];
 
 export const NOT_COVERED_LINKS = {
@@ -97,7 +106,7 @@ export const RULES = {
     factRef: 'nat-gateway.no-security-group', evidence: ['セキュリティグループを関連付けられない'],
   },
   'nat-translate': {
-    label: 'NAT ゲートウェイの付け替え', text: 'NAT ゲートウェイは、インスタンスの送信元のプライベート IPv4 アドレスを NAT ゲートウェイのプライベート IPv4 アドレスに対応付けます。パブリックのゾーン NAT ゲートウェイからインターネットゲートウェイを通ってインターネットへ出るときは、インターネットゲートウェイがそれを関連付けられた Elastic IP アドレスに対応付けます。応答の通信をインスタンスへ送るときは、NAT ゲートウェイが応答の宛先を元の送信元 IP アドレスに戻します',
+    label: 'NAT ゲートウェイの付け替え', text: 'NAT ゲートウェイは、インスタンスの送信元のプライベート IPv4 アドレスを NAT ゲートウェイのプライベート IPv4 アドレスに対応付けます。パブリック NAT ゲートウェイからインターネットゲートウェイを通ってインターネットへ出るときは、インターネットゲートウェイがそれを関連付けられた Elastic IP アドレスに対応付けます。応答の通信をインスタンスへ送るときは、NAT ゲートウェイが応答の宛先を元の送信元 IP アドレスに戻します',
     factRef: 'nat-gateway.source-translation', evidence: ['NAT ゲートウェイのプライベート IPv4 アドレスに対応付ける', '関連付けられた Elastic IP アドレスに対応付ける', '元の送信元 IP アドレスに戻す'],
   },
   'vpce-gateway': {
@@ -127,10 +136,6 @@ export const RULES = {
   'address-match': {
     label: 'アドレスとポートの当たり方', text: '宛先を CIDR で書いたルートは、宛先のアドレスがその範囲に入るときに当たります。このシミュレーターが扱う TCP のセキュリティグループとネットワーク ACL のルールに CIDR を書いたときは、相手に IPv4 アドレスを決めた通信では、インバウンドでは送信元、アウトバウンドでは宛先のアドレスがその範囲に入り、通信の宛先ポートがルールのポートの範囲に入るときに当たります。アドレスを決めていない S3 との通信には、0.0.0.0/0 を書いたルールだけを当てはめます',
     lessonRef: 'lesson-basics-ip-subnet-routing',
-  },
-  'trace-order': {
-    label: '関門をたどる順', text: 'このシミュレーターは、部品から出る通信を、その部品を出て、部品のいるサブネットを出て、そのサブネットのルートテーブルで次の行き先を決め、ゲートウェイか次のサブネットを通って次の部品に入る順にたどります。インターネットからの通信はインターネットゲートウェイの段から、S3 からの応答はゲートウェイエンドポイントの段から表示し、次に、その通信が最初に入るサブネットのネットワーク ACL の段へ進めます。これはこのシミュレーターの表し方で、その間のルートテーブルの段は並べません。最初に止まった段で終わり、行きで止まれば戻りはありません',
-    lessonRef: 'lesson-1.2-vpc-network-security',
   },
 };
 
@@ -384,7 +389,7 @@ export function run(config) {
     throw error;
   }
   const { from, to, nat, subnets, routesFor, publicIps, nacls, securityGroups, viaEndpoint } = network;
-  const used = new Set(['subnet-kind', 'trace-order']);
+  const used = new Set(['subnet-kind']);
   const use = (...ids) => ids.forEach((id) => used.add(id));
   const output = {
     delivered: false, stop: 'none', forward: [], return: [],
@@ -491,10 +496,12 @@ export function run(config) {
     if (!publicIp) return stage('igw', 'igw', 'route', {}, 'no-public-ip');
     // NAT ゲートウェイから外へ出る行きは、NAT の事実が受け持つ（インターネットゲートウェイが Elastic IP アドレスに対応付ける）
     // 外から部品へ向かう行きは、宛先の変換の事実が受け持つ
+    // 外から NAT ゲートウェイへ向かう行きの宛先の付け替えは、裏づける事実がないので、このシミュレーターの表し方として印を付ける
+    const model = !outbound && phase === 'forward' && isNat(host);
     if (!outbound && phase === 'forward' && !isNat(host)) use('igw-inbound');
-    else use(isNat(host) && outbound && phase === 'forward' ? 'nat-translate' : 'igw-nat');
+    else if (!model) use(isNat(host) && outbound && phase === 'forward' ? 'nat-translate' : 'igw-nat');
     if (!outbound && phase === 'forward') destination = publicIp;
-    return stage('igw', 'igw', 'route', translate(outbound, outbound ? publicIp : host));
+    return stage('igw', 'igw', 'route', { ...translate(outbound, outbound ? publicIp : host), ...(model && { model: true }) });
   }
 
   function natGate(host, peer) {
@@ -538,7 +545,8 @@ export function run(config) {
   }
 
   if (forward()) {
-    output.seenSource = source.ip;
+    // ゲートウェイエンドポイントを通った S3 宛てで S3 から見える送信元は、規則で裏づけていないので出さない
+    if (!viaEndpoint) output.seenSource = source.ip;
     [source, destination] = [destination, source];
     phase = 'return';
     port = config.flow.clientPort;

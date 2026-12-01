@@ -85,6 +85,15 @@ describe('VPC の通信の追跡の結果', () => {
     expect(direction('行き').getByText('送信元を 10.0.1.20 に付け替え（元のアドレス 10.0.2.10）')).toBeVisible();
     expect(direction('行き').getByText('送信元を 203.0.113.20 に付け替え（元のアドレス 10.0.1.20）')).toBeVisible();
     expect(direction('戻り').getByText('宛先を 10.0.2.10 に付け替え（元のアドレス 10.0.1.20）')).toBeVisible();
+    expect(screen.queryByText('表し方')).toBeNull();
+  });
+
+  it('外から NAT ゲートウェイへ向かう段の付け替えに、表し方の印を付ける', () => {
+    render(<TraceResult {...trace({ from: 'client', to: 'nat' })} />);
+    const stage = direction('行き').getByText('宛先を 10.0.1.20 に付け替え（元のアドレス 203.0.113.20）').closest('li')!;
+    expect(within(stage).getByText('表し方')).toBeVisible();
+    expect(within(stage).getByText(/この段の付け替えは、このシミュレーターの表し方です。/)).toBeVisible();
+    expect(direction('行き').getAllByText('表し方')).toHaveLength(1);
   });
 
   it('閉じた構成にサブネットの種類、ルート、部品、段の番号を表示する', async () => {
