@@ -222,7 +222,7 @@ npm run coverage   # 網羅状況の集計（--full で全件、--json で JSON�
   - `scope` のない選択フローは、前提を「1 つに決める」とし、図を置く節の表の行のうち質問で聞かないものは「扱わないこと」に入っているものとして扱います（単独でも組み合わせでもたどりません）。
 - 表で足りる比較は、今までどおり Markdown の表で書きます。
 - **本文からの参照**: レッスン・早見表・ガイドの本文に、1 行で `![キャプション](#/diagrams/dg-vpc-three-tier)` と書くと、その位置に図が出ます。前後を空行で区切り、画像だけの段落にします（前の行に文が続くと 1 つの段落になり、表示は図ではなくリンクにするので、アプリのビルドが止めます。validate も警告 `material-ref-continued` で知らせます）。図・実物へのリンクの中に図・実物の画像は書けません（validate のエラー）。構成図は `?step=<番号>` で、その段階に止めた図を出せます。存在しない図と、段階の数を超える `step` は validate のエラーです。タイトルつき（`![キャプション](#/diagrams/<id> "題")`）も同じ扱いです。参照形式（`![キャプション][ref]` と `[ref]: #/diagrams/<id>`）は使えません（validate のエラー）。コードフェンスとインラインコードの中の参照は数えません。丸括弧のタイトル、2 段以上の入れ子の角括弧、4 字下げのコードの中など、validate と表示で読み方がずれる書き方は、アプリのビルドが止めます（下の 17 章の突き合わせと同じ）。
-- **検証状態**: `content/saa-c03/material-status.json` の区分 `diagrams` に、図ごとに `status`（`verified`・`pending`・`needs-fix`・`rejected`）・`checkedAt`・`hash` を記録します（`{ "diagrams": { "dg-…": { … } } }`。知らない区分はエラー）。`hash` は、`createdBy` を除く全部の欄に、レイアウトした結果（scene）を足したものから作り（`scripts/lib/diagram.mjs` の `diagramHashSubject` を `scripts/lib/material-status.mjs` の `materialHash` に渡す）、記録したあとに内容（裏づけの `lessonRefs`・`factRefs` を含む）か、レイアウトの結果（レイアウトの規則や台帳の短い名前を変えたとき）が変わると、検証し直すまで未検証として扱います。記録のない図も未検証です。色や縁取りのように描画だけを変えたときはハッシュが変わらないので、変わる図の一覧を PR に書き、検証し直します。
+- **検証状態**: `content/saa-c03/material-status.json` の区分 `diagrams` に、図ごとに `status`（`verified`・`pending`・`needs-fix`・`rejected`）・`checkedAt`・`hash` を記録します（`{ "diagrams": { "dg-…": { … } } }`。知らない区分はエラー）。`hash` は、`createdBy` を除く全部の欄に、レイアウトした結果（scene）を足したものから作り（`scripts/lib/diagram.mjs` の `diagramHashSubject` を `scripts/lib/material-status.mjs` の `materialHash` に渡す）、記録したあとに内容（裏づけの `lessonRefs`・`factRefs` を含む）か、レイアウトの結果（レイアウトの規則や台帳の短い名前を変えたとき）が変わると、検証し直すまで未検証として扱います。記録のない図も未検証です。色や縁取りのように描画だけを変えたときはハッシュが変わらないので、変わる図の一覧を PR に書き、検証し直します（指摘が出たときの扱いは `docs/visual-materials-design.md` の 11.1）。
   - アプリの公開のビルドには、検証済みの図だけが入ります。未検証の図は開発用のビルド（`npm run dev`）でだけ、「未検証」の札つきで出ます。`needs-fix`・`rejected` の図はどちらにも出ません。
   - 図が出ないときは、図だけを省いて本文を出します（文の途中の画像とリンクの形の参照はリンクのまま残り、開くと「見つかりません」になります）。本文が検証済みでない図を指すと validate が警告します（止めはしない）。既存のレッスンに図を差し込むのは、その図が検証済みになってからです（設計書 11.2）。
   - validate のエラー: スキーマ違反、存在しない図の id の記録。警告: 記録したあとに内容が変わった図、検証済みなのにどこからも参照されていない図、本文が検証済みでない図を指す。
@@ -286,7 +286,7 @@ npm run coverage   # 網羅状況の集計（--full で全件、--json で JSON�
 
 ## 19. ミニラボ
 
-AWS アカウントでのハンズオンの代わりに、何をどの順に作るか、部品がどうつながるか、1 か所違うと何が起きるか、何に料金がかかり続けるかを、読んで追う教材です。設計は `docs/visual-materials-design.md` の 8 章、形式の正本は `scripts/lib/schema.mjs` の `LabFrontSchema` と `scripts/lib/lab-pattern.mjs`（`LAB_SECTIONS`・`LAB_LIMITS`）です。見本は `content/saa-c03/labs/lab-vpc-from-scratch.md` です（見本の手順の行は、まだ下の「手順の行の形」にそろえていません。新しく書くミニラボの行の形は、見本ではなくこの章の決まりに従います）。
+AWS アカウントでのハンズオンの代わりに、何をどの順に作るか、部品がどうつながるか、1 か所違うと何が起きるか、何に料金がかかり続けるかを、読んで追う教材です。設計は `docs/visual-materials-design.md` の 8 章、形式の正本は `scripts/lib/schema.mjs` の `LabFrontSchema` と `scripts/lib/lab-pattern.mjs`（`LAB_SECTIONS`・`LAB_LIMITS`）です。見本は `content/saa-c03/labs/lab-vpc-from-scratch.md` です（見本の手順の行は、まだ下の「手順の行の形」にそろえていません。ミニラボの行の形は、見本ではなくこの章の決まりに従います）。
 
 - **置き場所**: 1 つ 1 ファイル。`content/saa-c03/labs/<id>.md`。ID は `lab-<英小文字とハイフン>`（ファイル名と同じ）。
 - **front matter**: `id`、`title`、`unit`（学習コースのユニットの ID。`course.json` にあるもの）、`order`（一覧の並び。ユニット → `order` → `id` の順に並ぶ）、`knowledgeRefs`（1〜20 個）、`services`（台帳の正規名。1〜20 個）、`estimatedMinutes`（10〜25）、`diagram`（構成が育つ図の ID）、`createdBy`。
