@@ -2,7 +2,7 @@
   "id": "dg-vpc-three-tier",
   "type": "architecture",
   "title": "3 層の VPC（2 つの AZ）",
-  "alt": "VPC の上にインターネットがあり、VPC の上端にインターネットゲートウェイ（IGW、出入り口）があります。VPC の中に AZ-a と AZ-c があり、それぞれにパブリック、プライベート、分離のサブネットがあります。各パブリックサブネットに NAT ゲートウェイ（外へ出る）と ALB のノード（図の名前は ELB、ラベルは「同じ ALB」）、各プライベートサブネットにアプリのサーバー、分離のサブネットに RDS があり、AZ-a がプライマリ、AZ-c がスタンバイです。実線の矢印は、インターネットから IGW へと IGW からインターネットへの 2 本、IGW から両 AZ のノードへ、各ノードから同じ AZ のサーバーへ、両 AZ のサーバーから AZ-a のプライマリへ、各サーバーから同じ AZ の NAT ゲートウェイへ、各 NAT ゲートウェイから IGW へ向きます。プライマリからスタンバイへは「同期」の二重線があります。",
+  "alt": "VPC の上にインターネットがあり、VPC の上端にインターネットゲートウェイ（IGW、出入り口）があります。VPC の中に AZ-a と AZ-c があり、それぞれにパブリック、プライベート、分離のサブネットがあります。各パブリックサブネットに NAT ゲートウェイ（外へ出る）と ALB のノード（図の名前は ELB、ラベルは「同じ ALB」）、各プライベートサブネットにアプリのサーバー、分離のサブネットに RDS があり、AZ-a の分離サブネットの RDS がプライマリ、AZ-c の RDS がスタンバイです。実線の矢印は、インターネットから IGW へと IGW からインターネットへの 2 本、IGW から両 AZ のノードへ、各ノードから同じ AZ のサーバーへ、両 AZ のサーバーから AZ-a のプライマリへ、各サーバーから同じ AZ の NAT ゲートウェイへ、各 NAT ゲートウェイから IGW へ向きます。プライマリからスタンバイへは「同期」の二重線があります。",
   "lessonRefs": ["lesson-3.4-vpc-design", "lesson-2.2-ha-basics"],
   "factRefs": ["vpc.igw-requirements", "vpc.route-table-local", "vpc.subnet-types", "elb.scheme", "elb.node-per-az", "elb.cross-zone-behavior", "elb.cross-zone-defaults", "nat-gateway.outbound-connections", "nat-gateway.zonal-resilience", "rds.multi-az-instance", "rds.multi-az-primary-serves", "rds.connect-instance-endpoint"],
   "createdBy": "v1",
@@ -115,7 +115,7 @@
   ],
   "steps": [
     {
-      "text": "インターネットゲートウェイは VPC にアタッチし、パブリックサブネットのルートテーブルにそのゲートウェイへのルートを入れます。インターネット向け ALB のノード（図の「同じ ALB」）は、パブリック IP を持ちます。セキュリティグループなどで許可されたリクエストは、インターネットゲートウェイを通ってノードに届きます。",
+      "text": "インターネットゲートウェイは VPC にアタッチし、パブリックサブネットのルートテーブルにそのゲートウェイへのルートを入れます。インターネット向け ALB のノード（図の「同じ ALB」）は、パブリック IP を持ちます。セキュリティグループなどで許可された IPv4 のリクエストは、インターネットゲートウェイを通ってノードに届きます。",
       "focus": ["internet", "igw", "alb-a", "alb-c"],
       "edges": ["e1", "e2", "e3"]
     },
