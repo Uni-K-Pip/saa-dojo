@@ -532,7 +532,7 @@ const choices = {
 const combinations = Object.entries(choices).reduce((configs, [key, values]) =>
   configs.flatMap((config) => values.map((value) => ({ ...config, [key]: value }))), [{}]);
 
-// 読み方（READING）の 1〜3 行目が述べる段の並びを、実行の段と突き合わせます。
+// 読み方（READING）の 1〜4 行目が述べる段の並びを、実行の段と突き合わせます。
 const leaveGates = ['sg-out', 'nacl-out', 'route'];
 function checkReading(output, config) {
   const isHost = (id) => config.hosts.some((host) => host.id === id);
@@ -562,10 +562,16 @@ function checkReading(output, config) {
       if (gate === 'route') assert.equal(previous, 'nacl-out');
       // サブネットを出る段の前は、部品を出る段（NAT ゲートウェイではその段）
       if (gate === 'nacl-out') assert.ok(['sg-out', 'nat'].includes(previous));
+      const next = verdict === 'pass' ? array[index + 1]?.gate : undefined;
+      if (next === undefined) return;
       // VPC に入るゲートウェイの段のあとに、ルートテーブルの段は来ない
-      if (['igw', 'vpce'].includes(gate) && verdict === 'pass' && index < array.length - 1) {
-        assert.ok(['nacl-in', 'arrive'].includes(array[index + 1].gate));
-      }
+      if (['igw', 'vpce'].includes(gate)) assert.ok(['nacl-in', 'arrive'].includes(next));
+      // サブネットに入る段の次は、部品に入る段（NAT ゲートウェイではその段）
+      if (gate === 'nacl-in') assert.ok(['sg-in', 'nat'].includes(next));
+      // NAT ゲートウェイの段の次は、NAT ゲートウェイのいるサブネットを出る段
+      if (gate === 'nat') assert.equal(next, 'nacl-out');
+      // ルートテーブルの段の次は、次のサブネットに入る段かゲートウェイの段
+      if (gate === 'route') assert.ok(['nacl-in', 'igw', 'vpce'].includes(next));
     });
   }
 }
