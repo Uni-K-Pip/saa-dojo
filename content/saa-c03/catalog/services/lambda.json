@@ -1,10 +1,10 @@
 {
   "id": "lambda",
   "tier": 1,
-  "summary": "Lambda Event Functions は、サーバーを管理せず、イベントや API 呼び出しに応じてコードを実行する AWS Lambda の関数である。Lambda は負荷に応じて実行環境を自動で増減する。",
+  "summary": "AWS Lambda は、サーバーを管理せずにコードを実行するサーバーレスのコンピューティングサービスである。このエントリが扱う Lambda Event Functions は、イベントや API 呼び出しに応じてコードを実行する。Event Functions の実行環境は、呼び出しの負荷に応じて Lambda が自動で増減する。",
   "chooseWhen": [
     {
-      "text": "イベントをきっかけに、短時間のコードを、サーバー管理なしで動かしたいとき",
+      "text": "イベントをきっかけに、短時間で終わる処理を、サーバー管理なしで動かしたいとき",
       "factRefs": [
         "lambda.shared-responsibility",
         "lambda.event-triggers",
@@ -12,10 +12,15 @@
       ]
     },
     {
-      "text": "Lambda の既定のコンピューティングタイプで、リクエストの増加に応じて実行環境を自動で増やし、オンデマンド実行のリクエスト数と実行時間（GB 秒）に応じて支払いたいとき",
+      "text": "Lambda の既定のコンピューティングタイプで、空いている実行環境が足りないときは、上限の範囲で自動で増やしたいとき",
       "factRefs": [
-        "lambda.pricing-model",
         "lambda.concurrency-scaling-rate"
+      ]
+    },
+    {
+      "text": "Lambda の既定のコンピューティングタイプで、処理したリクエスト数と、GB 秒で測るコードの実行時間に応じて支払いたいとき",
+      "factRefs": [
+        "lambda.pricing-model"
       ]
     },
     {
@@ -25,7 +30,7 @@
       ]
     },
     {
-      "text": "コールドスタートの遅延を減らしたいときは、プロビジョニングされた同時実行",
+      "text": "既定のコンピューティングタイプで、コールドスタートの遅延を減らす選択肢の 1 つとして、$LATEST 以外のバージョンかエイリアスにプロビジョニングされた同時実行を設定したいとき",
       "factRefs": [
         "lambda.provisioned-concurrency"
       ]
@@ -33,7 +38,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "1 回の実行時間が上限を超えるとき（通常は 30 分、Lambda Managed Instances の非同期呼び出しと、Amazon MQ・Amazon DocumentDB を除くイベントソースマッピング経由の呼び出しは 90 分）",
+      "text": "1 回の実行時間が上限を超えるとき（通常 30 分。Lambda Managed Instances の関数は、非同期呼び出しと、Amazon MQ・Amazon DocumentDB 以外のイベントソースマッピング経由に限り 90 分）",
       "factRefs": [
         "lambda.timeout-max"
       ],
@@ -44,7 +49,7 @@
       ]
     },
     {
-      "text": "展開後 250 MB を超える .zip デプロイパッケージが必要なとき（コンテナイメージの上限は、全レイヤーを含めて展開後 10 GB）",
+      "text": "展開後 250 MB を超える .zip デプロイパッケージが必要なとき（コンテナイメージにすれば、全レイヤーを含めて展開後 10 GB まで使える）",
       "factRefs": [
         "lambda.zip-package-limit",
         "lambda.container-image-size"
@@ -565,8 +570,8 @@
       "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"
     },
     {
-      "title": "Lambda quotas",
-      "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html"
+      "title": "AWS Lambda Pricing",
+      "url": "https://aws.amazon.com/lambda/pricing/"
     },
     {
       "title": "Lambda Managed Instances",
@@ -575,5 +580,5 @@
   ],
   "createdBy": "sc9",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-01"
+  "updatedAt": "2026-12-02"
 }
