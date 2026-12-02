@@ -853,6 +853,44 @@
         }
       ],
       "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "ec2.region-isolation",
+      "title": "リージョンは互いに分離され、リソースは自動で複製されない",
+      "kind": "feature",
+      "text": "リージョンは、別々の地理的な領域である。各リージョンは、ほかのリージョンから分離されるように設計されていて、これにより最大限の耐障害性と安定性を得られる。リソースはリージョンに結び付いていて、リージョンは互いに分離されているので、リソースはリージョンをまたいで自動では複製されない。",
+      "examPoint": "リージョンをまたぐリソースの複製は、自動では行われない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Regions and Zones - Amazon Elastic Compute Cloud",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "ec2.availability-zone",
+      "title": "アベイラビリティーゾーンはリージョン内の分離された場所",
+      "kind": "feature",
+      "text": "アベイラビリティーゾーン（AZ）は、リージョンの中にある、分離された複数の場所である。AZ は 1 つ以上の個別のデータセンターからなり、電源、ネットワーク、接続が冗長になっている。AZ どうしは物理的に何 km も離れていて（すべて互いに 100 km 以内）、リージョン内のすべての AZ は高帯域・低遅延のネットワークでつながっている。各リージョンには少なくとも 3 つの AZ がある（US West (N. California) は、新しいアカウントでは 2 つの AZ を使える）。複数の AZ にインスタンスを置くと、1 つの場所の障害からアプリケーションを守れる。",
+      "examPoint": "1 つの AZ の障害に備えるには、インスタンスを複数の AZ に分けて置く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Regions and Zones - Amazon Elastic Compute Cloud",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html"
+        },
+        {
+          "title": "Global Infrastructure Regions & AZs",
+          "url": "https://aws.amazon.com/about-aws/global-infrastructure/regions_az/"
+        },
+        {
+          "title": "AWS Availability Zones - AWS Regions and Availability Zones",
+          "url": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-availability-zones.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
     }
   ],
   "references": [

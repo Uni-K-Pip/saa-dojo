@@ -36,6 +36,8 @@ export type Stage = {
   rule?: string;
   route?: Route | { dest: string; target: 'local' };
   translate?: { from: string; to: string };
+  /** この段の付け替えは、裏づける事実のない、このシミュレーターの表し方 */
+  model?: true;
 };
 export type Reason = 'sg-no-match' | 'nacl-deny' | 'nacl-no-match' | 'no-route' | 'no-igw' | 'no-public-ip' | 'nat-inbound';
 export type Output = {
@@ -72,6 +74,7 @@ export type PresetSwitches = {
 
 export const DESCRIPTION: string;
 export const NOT_COVERED: string[];
+export const READING: string[];
 export const NOT_COVERED_LINKS: Record<string, { lessonRef: string; label: string }>;
 export const RULES: Record<string, Rule>;
 export const OUTPUT_KEYS: Record<Config['op'], Record<keyof Output, OutputKeyKind>>;

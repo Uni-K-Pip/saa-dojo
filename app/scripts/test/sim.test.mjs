@@ -244,6 +244,32 @@ describe('検証ハッシュ', () => {
     expect(hash(scenario(), { ...cidr, NOT_COVERED_LINKS: links })).not.toBe(hash());
   });
 
+  it('読み方を持つエンジンだけ、説明と読み方をハッシュに含める', () => {
+    expect(simHashSubject(scenario(), cidr).engine.description).toBe(cidr.DESCRIPTION);
+    const withReading = { ...cidr, READING: ['段の並べ方の文です。'] };
+    expect(simHashSubject(scenario(), withReading).engine.description).toEqual({ 説明: cidr.DESCRIPTION, 読み方: ['段の並べ方の文です。'] });
+    expect(hash(scenario(), withReading)).not.toBe(hash());
+    expect(hash(scenario(), { ...cidr, READING: ['別の文です。'] })).not.toBe(hash(scenario(), withReading));
+  });
+
+  it('読み方を持たないシミュレーターの検証済みのシナリオは、記録したハッシュのまま', async () => {
+    const status = read('material-status.json').sims;
+    const { SIMULATORS } = await import('../../../scripts/lib/sims/index.mjs');
+    const plain = SIMULATORS.filter(({ engine }) => !engine.READING);
+    expect(plain.map(({ id }) => id).sort()).toEqual(['cidr', 'iam']);
+    let checked = 0;
+    for (const { id, engine } of plain) {
+      for (const file of fs.readdirSync(new URL(`../../../content/saa-c03/sims/${id}/`, import.meta.url))) {
+        const value = read(`sims/${id}/${file}`);
+        const record = status[value.id];
+        if (record?.status !== 'verified') continue;
+        expect(materialHash('sims', simHashSubject(value, engine)), value.id).toBe(record.hash);
+        checked += 1;
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
   it('結果が同じエンジンの作り直しや未使用の規則ではハッシュが変わらない', () => {
     const run = (config) => structuredClone(cidr.run({ ...config }));
     const RULES = { ...cidr.RULES, 'alb-subnet': { ...cidr.RULES['alb-subnet'], text: '別の文' } };
