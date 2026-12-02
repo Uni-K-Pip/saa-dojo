@@ -33,13 +33,21 @@
       "id": "well-architected-tool.availability-calculation",
       "title": "可用性の定義と、依存関係・冗長な部品での計算",
       "kind": "feature",
-      "text": "可用性は、ワークロードが使える時間の割合で、ある期間（月や年など）の稼働率（99.9% など）で表す。ハードな依存関係がある場合、呼び出す側の可用性は、依存する各システムの可用性の積になる（99.99% が 3 つなら理論上 99.97%）。独立した冗長な部品（別々の AZ のリソースなど）では、理論上の可用性は、100% から各部品の障害率の積を引いた値になる（99.9% の部品 2 つなら 99.9999%）。年間の最大停止時間は、99% で 3 日 15 時間、99.9% で 8 時間 45 分、99.95% で 4 時間 22 分、99.99% で 52 分、99.999% で 5 分である。",
-      "examPoint": "直列のハードな依存関係では可用性が下がり、独立した冗長な部品では上がる。",
+      "text": "可用性は、ワークロードが使える時間の割合である。ワークロードがなければ動かない依存関係（ハードな依存関係）では、理論上の最大の可用性は、ソフトウェア自身を含むすべての依存関係の可用性の積になる。ただし、この計算はおおまかな見積もりで、実際には依存関係が表明された可用性を超えることもある。独立して故障する部品を冗長にした（EC2 インスタンスを別々の AZ に置くなど）場合、両方が同時に止まる確率は、各部品の障害率（1 − 可用性）の積になり、可用性が 99% の部品 2 つなら、理論上の可用性は 99.99% になる。",
+      "examPoint": "理論上、ハードな依存関係が増えると可用性は下がり、独立した冗長な部品を足すと上がる。",
       "depth": "core",
       "sources": [
         {
-          "title": "Availability - Reliability Pillar",
-          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html"
+          "title": "Understanding availability - Availability and Beyond: Understanding and Improving the Resilience of Distributed Systems on AWS",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/understanding-availability.html"
+        },
+        {
+          "title": "Availability with dependencies - Availability and Beyond: Understanding and Improving the Resilience of Distributed Systems on AWS",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-dependencies.html"
+        },
+        {
+          "title": "Availability with redundancy - Availability and Beyond: Understanding and Improving the Resilience of Distributed Systems on AWS",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-redundancy.html"
         }
       ],
       "checkedAt": "2026-12-02"
