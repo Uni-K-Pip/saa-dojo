@@ -2,7 +2,7 @@
   "id": "dg-vpc-build-up",
   "type": "architecture",
   "title": "3 層の VPC を組み立てる順（2 つの AZ）",
-  "alt": "3 層の VPC を組み立て終えた全体の図です。VPC の上にインターネットがあり、VPC の上端にインターネットゲートウェイ（IGW、出入り口）があります。VPC の中に AZ-a と AZ-c があり、それぞれにパブリック、プライベート、分離のサブネットがあります。各パブリックサブネットに NAT ゲートウェイ（外へ出る）と ALB のノード（同じ ALB）、各プライベートサブネットにアプリのサーバー、分離のサブネットに RDS があり、AZ-a がプライマリ、AZ-c がスタンバイです。矢印の線は、インターネットから IGW へと IGW からインターネットへの 2 本、IGW から両 AZ のノードへ、各ノードから同じ AZ のサーバーへ、両 AZ のサーバーから AZ-a のプライマリへ、各サーバーから同じ AZ の NAT ゲートウェイへ、各 NAT ゲートウェイから IGW へ向きます。プライマリからスタンバイへは「同期」の二重線があります。組み立ての段階の番号 1〜7 は、VPC、AZ-a、IGW、インターネットから IGW への線、AZ-a のノードからサーバーへの線、AZ-a のサーバーから NAT ゲートウェイへの線、AZ-a のサーバーからプライマリへの線の近くにあります。",
+  "alt": "3 層の VPC を組み立て終えた全体の図です。VPC の上にインターネットがあり、VPC の上端にインターネットゲートウェイ（IGW、出入り口）があります。VPC の中に AZ-a と AZ-c があり、それぞれにパブリック、プライベート、分離のサブネットがあります。各パブリックサブネットに NAT ゲートウェイ（外へ出る）と ALB のノード（同じ ALB）、各プライベートサブネットにアプリのサーバー、分離のサブネットに RDS があり、AZ-a がプライマリ、AZ-c がスタンバイです。矢印の線は、インターネットから IGW へと IGW からインターネットへの 2 本、IGW から両 AZ のノードへ、各ノードから同じ AZ のサーバーへ、両 AZ のサーバーから AZ-a のプライマリへ、各サーバーから同じ AZ の NAT ゲートウェイへ、各 NAT ゲートウェイから IGW へ向きます。プライマリからスタンバイへは「同期」の二重線があります。",
   "lessonRefs": ["lesson-3.4-vpc-design", "lesson-1.2-vpc-network-security", "lesson-2.2-ha-basics"],
   "factRefs": ["vpc.subnet-types", "vpc.route-default-ipv4", "vpc.route-table-local", "elb.node-per-az", "elb.lb-sg-as-target-source", "rds.multi-az-instance", "rds.multi-az-primary-serves", "rds.connect-instance-endpoint"],
   "createdBy": "v3",
