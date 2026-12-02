@@ -4,7 +4,7 @@
   "title": "3 層の VPC（2 つの AZ）",
   "alt": "VPC の上にインターネットがあり、VPC の上端にインターネットゲートウェイ（IGW、出入り口）があります。VPC の中に AZ-a と AZ-c があり、それぞれにパブリック、プライベート、分離のサブネットがあります。各パブリックサブネットに NAT ゲートウェイ（外へ出る）と ALB のノード（同じ ALB）、各プライベートサブネットにアプリのサーバー、分離のサブネットに RDS があり、AZ-a がプライマリ、AZ-c がスタンバイです。矢印の線は、インターネットから IGW へと IGW からインターネットへの 2 本、IGW から両 AZ のノードへ、各ノードから同じ AZ のサーバーへ、両 AZ のサーバーから AZ-a のプライマリへ、各サーバーから同じ AZ の NAT ゲートウェイへ、各 NAT ゲートウェイから IGW へ向きます。プライマリからスタンバイへは「同期」の二重線があります。段階の番号 1〜5 は、インターネットから IGW への線、AZ-a のノードからサーバーへの線、AZ-a のサーバーからプライマリへの線、AZ-a のサーバーから NAT ゲートウェイへの線、プライマリの近くにあります。",
   "lessonRefs": ["lesson-3.4-vpc-design", "lesson-2.2-ha-basics"],
-  "factRefs": ["vpc.igw-requirements", "vpc.route-table-local", "vpc.subnet-types", "elb.scheme", "elb.node-per-az", "nat-gateway.outbound-connections", "nat-gateway.zonal-resilience", "rds.multi-az-instance", "rds.multi-az-primary-serves", "rds.connect-instance-endpoint", "rds.multi-az-failover-dns"],
+  "factRefs": ["vpc.igw-requirements", "vpc.route-table-local", "vpc.subnet-types", "elb.scheme", "elb.node-per-az", "nat-gateway.outbound-connections", "nat-gateway.zonal-resilience", "rds.multi-az-instance", "rds.multi-az-primary-serves", "rds.connect-instance-endpoint", "rds.multi-az-failover-dns", "vpc.route-default-ipv4"],
   "createdBy": "v1",
   "root": {
     "dir": "col",
@@ -116,7 +116,7 @@
   "steps": [
     {
       "text": "インターネットゲートウェイは VPC にアタッチし、パブリックサブネットのルートテーブルにそのゲートウェイへのルートを入れます。インターネット向け ALB のノード（図の「同じ ALB」）は、パブリック IP を持ちます。セキュリティグループなどで許可されたリクエストは、インターネットゲートウェイを通ってノードに届きます。",
-      "focus": ["internet", "igw", "alb-a", "alb-c"],
+      "focus": ["internet", "igw", "pub-a", "pub-c", "alb-a", "alb-c"],
       "edges": ["e1", "e2", "e3"]
     },
     {
@@ -130,7 +130,7 @@
       "edges": ["e6", "e7"]
     },
     {
-      "text": "パブリックのゾーン NAT ゲートウェイを AZ ごとにパブリックサブネットに置き、ある NAT ゲートウェイの AZ の障害でほかの AZ の外向きのインターネット接続が止まらないようにします。プライベートサブネットのルートテーブルでインターネット宛てを同じ AZ の NAT へ向けると、インターネットゲートウェイから出ます。外部から NAT を通してサーバーへの接続は始められません。",
+      "text": "パブリックのゾーン NAT ゲートウェイを AZ ごとにパブリックサブネットに置き、ある NAT の AZ の障害でほかの AZ の外向きのインターネット接続が止まらないようにします。プライベートサブネットのルートテーブルで、インターネット宛ての IPv4 の通信を同じ AZ の NAT へ向けると、インターネットゲートウェイから出ます。外部から NAT を通してサーバーへの接続は始められません。",
       "focus": ["app-a", "app-c", "nat-a", "nat-c", "igw", "internet"],
       "edges": ["e8", "e9", "e10", "e11", "e13"]
     },
