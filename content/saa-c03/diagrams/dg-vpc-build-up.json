@@ -3,41 +3,20 @@
   "type": "architecture",
   "title": "3 層の VPC を組み立てる順（2 つの AZ）",
   "alt": "VPC を CIDR ブロックで作り、各 AZ にパブリック、プライベート、分離用サブネットを作ります。インターネットゲートウェイ（IGW）を VPC にアタッチし、パブリックサブネットのルートテーブルで 0.0.0.0/0 を IGW へ向けます。インターネット向け ALB を 1 つ作り、AZ ごとのノードをパブリックサブネットに置き、セキュリティグループ（SG）などで許可されたリクエストはインターネットから IGW を通りどちらかのノードに届きます。サーバーはプライベートサブネットでターゲットに登録し、サーバーの SG で ALB の SG を送信元に、転送とヘルスチェックのポートを許可します（線は同じ AZ への転送例）。パブリックのゾーン NAT ゲートウェイは、NAT の AZ の障害でほかの AZ の外向きのインターネット接続が止まらないよう AZ ごとに作り、プライベートサブネットの 0.0.0.0/0 を同じ AZ の NAT へ向け、サーバーの IPv4 のインターネット宛ては IGW へ出ます。分離されたサブネットの DB は Multi-AZ DB インスタンス配置で、AZ-a のプライマリから AZ-c のスタンバイへ同期で複製し、両 AZ のサーバーはエンドポイントの DNS 名とポートで接続し（許可は SG）、実線は図の例のプライマリへの接続です。",
-  "lessonRefs": [
-    "lesson-3.4-vpc-design",
-    "lesson-1.2-vpc-network-security",
-    "lesson-2.2-ha-basics"
-  ],
-  "factRefs": [
-    "vpc.subnet-types",
-    "vpc.route-default-ipv4",
-    "vpc.route-table-local",
-    "elb.node-per-az",
-    "elb.lb-sg-as-target-source",
-    "rds.multi-az-instance",
-    "rds.multi-az-primary-serves",
-    "rds.connect-instance-endpoint"
-  ],
+  "lessonRefs": ["lesson-3.4-vpc-design", "lesson-1.2-vpc-network-security", "lesson-2.2-ha-basics"],
+  "factRefs": ["vpc.subnet-types", "vpc.route-default-ipv4", "vpc.route-table-local", "elb.node-per-az", "elb.lb-sg-as-target-source", "rds.multi-az-instance", "rds.multi-az-primary-serves", "rds.connect-instance-endpoint"],
   "createdBy": "v3",
   "root": {
     "dir": "col",
     "children": [
-      {
-        "id": "internet",
-        "node": "internet",
-        "label": "インターネット"
-      },
+      { "id": "internet", "node": "internet", "label": "インターネット" },
       {
         "id": "vpc",
         "box": "vpc",
         "label": "VPC",
         "dir": "col",
         "children": [
-          {
-            "id": "igw",
-            "node": "igw",
-            "label": "出入り口"
-          },
+          { "id": "igw", "node": "igw", "label": "出入り口" },
           {
             "dir": "row",
             "children": [
@@ -53,16 +32,8 @@
                     "label": "パブリック",
                     "dir": "row",
                     "children": [
-                      {
-                        "id": "nat-a",
-                        "node": "nat-gateway",
-                        "label": "外へ出る"
-                      },
-                      {
-                        "id": "alb-a",
-                        "node": "elb",
-                        "label": "同じ ALB"
-                      }
+                      { "id": "nat-a", "node": "nat-gateway", "label": "外へ出る" },
+                      { "id": "alb-a", "node": "elb", "label": "同じ ALB" }
                     ]
                   },
                   {
@@ -71,11 +42,7 @@
                     "label": "プライベート",
                     "align": "end",
                     "children": [
-                      {
-                        "id": "app-a",
-                        "node": "server",
-                        "label": "アプリ"
-                      }
+                      { "id": "app-a", "node": "server", "label": "アプリ" }
                     ]
                   },
                   {
@@ -84,11 +51,7 @@
                     "label": "分離",
                     "align": "end",
                     "children": [
-                      {
-                        "id": "db-a",
-                        "node": "rds",
-                        "label": "プライマリ"
-                      }
+                      { "id": "db-a", "node": "rds", "label": "プライマリ" }
                     ]
                   }
                 ]
@@ -105,16 +68,8 @@
                     "label": "パブリック",
                     "dir": "row",
                     "children": [
-                      {
-                        "id": "alb-c",
-                        "node": "elb",
-                        "label": "同じ ALB"
-                      },
-                      {
-                        "id": "nat-c",
-                        "node": "nat-gateway",
-                        "label": "外へ出る"
-                      }
+                      { "id": "alb-c", "node": "elb", "label": "同じ ALB" },
+                      { "id": "nat-c", "node": "nat-gateway", "label": "外へ出る" }
                     ]
                   },
                   {
@@ -123,11 +78,7 @@
                     "label": "プライベート",
                     "align": "start",
                     "children": [
-                      {
-                        "id": "app-c",
-                        "node": "server",
-                        "label": "アプリ"
-                      }
+                      { "id": "app-c", "node": "server", "label": "アプリ" }
                     ]
                   },
                   {
@@ -136,11 +87,7 @@
                     "label": "分離",
                     "align": "start",
                     "children": [
-                      {
-                        "id": "db-c",
-                        "node": "rds",
-                        "label": "スタンバイ"
-                      }
+                      { "id": "db-c", "node": "rds", "label": "スタンバイ" }
                     ]
                   }
                 ]
@@ -152,206 +99,62 @@
     ]
   },
   "edges": [
-    {
-      "id": "e1",
-      "from": "internet",
-      "to": "igw"
-    },
-    {
-      "id": "e13",
-      "from": "igw",
-      "to": "internet"
-    },
-    {
-      "id": "e2",
-      "from": "igw",
-      "to": "alb-a"
-    },
-    {
-      "id": "e3",
-      "from": "igw",
-      "to": "alb-c"
-    },
-    {
-      "id": "e4",
-      "from": "alb-a",
-      "to": "app-a"
-    },
-    {
-      "id": "e5",
-      "from": "alb-c",
-      "to": "app-c"
-    },
-    {
-      "id": "e6",
-      "from": "app-a",
-      "to": "db-a"
-    },
-    {
-      "id": "e7",
-      "from": "app-c",
-      "to": "db-a"
-    },
-    {
-      "id": "e8",
-      "from": "app-a",
-      "to": "nat-a",
-      "fromSide": "left",
-      "toSide": "bottom"
-    },
-    {
-      "id": "e9",
-      "from": "app-c",
-      "to": "nat-c",
-      "fromSide": "right",
-      "toSide": "bottom"
-    },
-    {
-      "id": "e10",
-      "from": "nat-a",
-      "to": "igw"
-    },
-    {
-      "id": "e11",
-      "from": "nat-c",
-      "to": "igw"
-    },
-    {
-      "id": "e12",
-      "from": "db-a",
-      "to": "db-c",
-      "kind": "data",
-      "label": "同期"
-    }
+    { "id": "e1", "from": "internet", "to": "igw" },
+    { "id": "e13", "from": "igw", "to": "internet" },
+    { "id": "e2", "from": "igw", "to": "alb-a" },
+    { "id": "e3", "from": "igw", "to": "alb-c" },
+    { "id": "e4", "from": "alb-a", "to": "app-a" },
+    { "id": "e5", "from": "alb-c", "to": "app-c" },
+    { "id": "e6", "from": "app-a", "to": "db-a" },
+    { "id": "e7", "from": "app-c", "to": "db-a" },
+    { "id": "e8", "from": "app-a", "to": "nat-a", "fromSide": "left", "toSide": "bottom" },
+    { "id": "e9", "from": "app-c", "to": "nat-c", "fromSide": "right", "toSide": "bottom" },
+    { "id": "e10", "from": "nat-a", "to": "igw" },
+    { "id": "e11", "from": "nat-c", "to": "igw" },
+    { "id": "e12", "from": "db-a", "to": "db-c", "kind": "data", "label": "同期" }
   ],
   "steps": [
     {
       "text": "VPC を作り、使う IPv4 アドレスの範囲を CIDR ブロックで決めます。",
-      "focus": [
-        "vpc"
-      ],
-      "reveal": [
-        "vpc"
-      ]
+      "focus": ["vpc"],
+      "reveal": ["vpc"]
     },
     {
       "text": "2 つの AZ のそれぞれに、パブリック、プライベート、分離に使う 3 つのサブネットを作ります。",
-      "focus": [
-        "az-a",
-        "az-c"
-      ],
-      "reveal": [
-        "az-a",
-        "az-c",
-        "pub-a",
-        "pri-a",
-        "iso-a",
-        "pub-c",
-        "pri-c",
-        "iso-c"
-      ],
+      "focus": ["az-a", "az-c"],
+      "reveal": ["az-a", "az-c", "pub-a", "pri-a", "iso-a", "pub-c", "pri-c", "iso-c"],
       "badgeOn": "az-a"
     },
     {
       "text": "インターネットゲートウェイを VPC にアタッチし、パブリックサブネットのルートテーブルで、IPv4 のすべての宛先（0.0.0.0/0）をインターネットゲートウェイへ向けます。インターネットゲートウェイへの直接のルートを持つことで、このサブネットはパブリックサブネットになります。",
-      "focus": [
-        "igw",
-        "pub-a",
-        "pub-c"
-      ],
+      "focus": ["igw", "pub-a", "pub-c"],
       "edges": [],
-      "reveal": [
-        "igw"
-      ],
+      "reveal": ["igw"],
       "badgeOn": "igw"
     },
     {
       "text": "インターネット向け ALB を 1 つ作り、2 つの AZ を有効にして、それぞれのパブリックサブネットを選びます。AZ ごとに ALB のノード（図の「同じ ALB」）が作られます。セキュリティグループなどで許可されたリクエストは、インターネットゲートウェイを通って、どちらかのノードに届きます。",
-      "focus": [
-        "internet",
-        "igw",
-        "alb-a",
-        "alb-c"
-      ],
-      "edges": [
-        "e1",
-        "e2",
-        "e3"
-      ],
-      "reveal": [
-        "alb-a",
-        "alb-c",
-        "e1",
-        "e2",
-        "e3"
-      ]
+      "focus": ["internet", "igw", "alb-a", "alb-c"],
+      "edges": ["e1", "e2", "e3"],
+      "reveal": ["alb-a", "alb-c", "e1", "e2", "e3"]
     },
     {
       "text": "アプリケーションサーバーをプライベートサブネットに置いて ALB のターゲットに登録し、サーバーのセキュリティグループで、ALB のセキュリティグループを送信元に、転送を受けるポートとヘルスチェックのポートを許可します。線は同じ AZ への転送の例です。",
-      "focus": [
-        "alb-a",
-        "alb-c",
-        "app-a",
-        "app-c"
-      ],
-      "edges": [
-        "e4",
-        "e5"
-      ],
-      "reveal": [
-        "app-a",
-        "app-c",
-        "e4",
-        "e5"
-      ]
+      "focus": ["alb-a", "alb-c", "app-a", "app-c"],
+      "edges": ["e4", "e5"],
+      "reveal": ["app-a", "app-c", "e4", "e5"]
     },
     {
       "text": "ある NAT ゲートウェイの AZ の障害でほかの AZ の外向きのインターネット接続が止まらないよう、パブリックのゾーン NAT ゲートウェイを AZ ごとにパブリックサブネットに作ります。プライベートサブネットのルートテーブルで 0.0.0.0/0 を同じ AZ の NAT へ向けると、インターネット宛ての IPv4 の通信は、インターネットゲートウェイから出ます。",
-      "focus": [
-        "app-a",
-        "app-c",
-        "nat-a",
-        "nat-c",
-        "igw",
-        "internet"
-      ],
-      "edges": [
-        "e8",
-        "e9",
-        "e10",
-        "e11",
-        "e13"
-      ],
-      "reveal": [
-        "nat-a",
-        "nat-c",
-        "e8",
-        "e9",
-        "e10",
-        "e11",
-        "e13"
-      ]
+      "focus": ["app-a", "app-c", "nat-a", "nat-c", "igw", "internet"],
+      "edges": ["e8", "e9", "e10", "e11", "e13"],
+      "reveal": ["nat-a", "nat-c", "e8", "e9", "e10", "e11", "e13"]
     },
     {
       "text": "データベースを分離されたサブネットに置きます。Multi-AZ DB インスタンス配置では、RDS が別の AZ に同期レプリケーションのスタンバイを作って維持します。両 AZ のサーバーは、エンドポイントの DNS 名とポートを指定して接続します（通す通信はセキュリティグループで決めます）。実線は、図の例で読み書きを処理する AZ-a のプライマリへの接続、「同期」の線はスタンバイへの複製です。",
-      "focus": [
-        "app-a",
-        "app-c",
-        "db-a",
-        "db-c"
-      ],
-      "edges": [
-        "e6",
-        "e7",
-        "e12"
-      ],
-      "reveal": [
-        "db-a",
-        "db-c",
-        "e6",
-        "e7",
-        "e12"
-      ]
+      "focus": ["app-a", "app-c", "db-a", "db-c"],
+      "edges": ["e6", "e7", "e12"],
+      "reveal": ["db-a", "db-c", "e6", "e7", "e12"]
     }
   ]
 }
