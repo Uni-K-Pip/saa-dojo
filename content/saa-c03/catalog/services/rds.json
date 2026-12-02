@@ -641,6 +641,24 @@
         }
       ],
       "checkedAt": "2026-11-20"
+    },
+    {
+      "id": "rds.read-replica-promotion-operation",
+      "title": "リードレプリカの昇格は利用者が実行し、非同期の複製を前提にする",
+      "kind": "feature",
+      "text": "リードレプリカの昇格は、利用者が、RDS コンソールの Promote、AWS CLI の promote-read-replica、API の PromoteReadReplica で実行する操作である。昇格のとき、RDS は DB インスタンスを再起動してから利用可能にし、完了までに数分以上かかることがある。障害復旧に使う昇格は、同期レプリケーションと自動の障害検知・フェイルオーバーを補うもので、更新はプライマリで起きたあとにレプリカで適用される非同期の複製なので、昇格の前に Replica Lag メトリクスで、更新の適用が終わったかを確かめる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Promoting a read replica to be a standalone DB instance - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.Promote.html"
+        },
+        {
+          "title": "Working with DB instance read replicas - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
     }
   ],
   "references": [
@@ -655,5 +673,5 @@
   ],
   "createdBy": "sc4",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-11-20"
+  "updatedAt": "2026-12-02"
 }
