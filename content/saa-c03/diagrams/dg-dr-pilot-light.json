@@ -2,22 +2,35 @@
   "id": "dg-dr-pilot-light",
   "type": "architecture",
   "title": "パイロットライトでの切り替え",
-  "alt": "本番のリージョンでアプリケーションとデータベースが動いています。復旧先のリージョンには、データベースのレプリカだけを置いて常に複製し、アプリケーションは止めておきます。本番のリージョンが止まったら、レプリカを昇格させ、アプリケーションを起動して拡大し、Route 53 で接続先を復旧先に切り替えます。",
+  "alt": "上の行に、利用者と Route 53（ラベル「切り替え」）が左右に並びます。その下に、「本番」と「復旧先」のラベルのリージョンの入れ物が左右に並び、どちらにも EC2（ラベル「アプリ」）と RDS が上下に並びます。RDS のラベルは、本番が「プライマリ」、復旧先が「レプリカ」です。利用者から Route 53 へ「名前解決」のラベルの実線の矢印があります。利用者から本番の EC2 と、利用者から復旧先の EC2 へ、それぞれ実線の矢印があります。本番の RDS から復旧先の RDS へ、「平常時の複製」のラベルの二重線の矢印があります。",
   "lessonRefs": ["lesson-2.2-disaster-recovery"],
-  "factRefs": [],
+  "factRefs": [
+    "rds.read-replica",
+    "rds.read-replica-cross-region",
+    "rds.read-replica-promotion",
+    "route53.failover-record-pair",
+    "route53.failover-health-selection",
+    "ec2-auto-scaling.capacity-bounds",
+    "elastic-disaster-recovery.dr-strategies-backup-pilot"
+  ],
   "createdBy": "v1",
   "root": {
     "dir": "col",
     "children": [
-      { "id": "users", "node": "actor", "label": "利用者" },
-      { "id": "dns", "node": "route53", "label": "切り替え" },
+      {
+        "dir": "row",
+        "children": [
+          { "id": "users", "node": "actor", "label": "利用者" },
+          { "id": "dns", "node": "route53", "label": "切り替え" }
+        ]
+      },
       {
         "dir": "row",
         "children": [
           {
             "id": "region-p",
             "box": "region",
-            "label": "本番のリージョン",
+            "label": "本番",
             "dir": "col",
             "children": [
               { "id": "app-p", "node": "ec2", "label": "アプリ" },
@@ -27,7 +40,7 @@
           {
             "id": "region-d",
             "box": "region",
-            "label": "復旧先のリージョン",
+            "label": "復旧先",
             "dir": "col",
             "children": [
               { "id": "app-d", "node": "ec2", "label": "アプリ" },
@@ -39,22 +52,20 @@
     ]
   },
   "edges": [
-    { "id": "e1", "from": "users", "to": "dns" },
-    { "id": "e2", "from": "dns", "to": "app-p" },
-    { "id": "e3", "from": "app-p", "to": "db-p" },
-    { "id": "e4", "from": "db-p", "to": "db-d", "kind": "data", "label": "常に複製" },
-    { "id": "e5", "from": "dns", "to": "app-d" },
-    { "id": "e6", "from": "app-d", "to": "db-d" }
+    { "id": "e1", "from": "users", "to": "dns", "label": "名前解決" },
+    { "id": "e2", "from": "users", "to": "app-p" },
+    { "id": "e4", "from": "db-p", "to": "db-d", "kind": "data", "label": "平常時の複製" },
+    { "id": "e5", "from": "users", "to": "app-d", "fromSide": "right", "toSide": "left" }
   ],
   "steps": [
     {
-      "text": "平常時は、利用者のリクエストを本番のリージョンのアプリケーションとデータベースが処理します。",
-      "focus": ["users", "dns", "app-p", "db-p"],
-      "edges": ["e1", "e2", "e3"],
+      "text": "平常時は、本番（主系）と復旧先（待機系）のフェイルオーバーレコードにそれぞれヘルスチェックを関連付けておき、主系が正常な間は、Route 53 が本番のリージョンの接続先を答えます。",
+      "focus": ["users", "dns", "app-p"],
+      "edges": ["e1", "e2"],
       "marks": [{ "id": "app-d", "state": "standby" }]
     },
     {
-      "text": "復旧先のリージョンには、データベースだけを常に複製しておきます。アプリケーションは止めておくので、平常時の費用を抑えられます。",
+      "text": "復旧先のリージョンには、データベースのリードレプリカを置き、更新を非同期で複製しておきます。アプリケーションサーバーは止めておき、フェイルオーバーのときに使います。",
       "focus": ["db-p", "db-d", "app-d"],
       "edges": ["e4"],
       "marks": [{ "id": "app-d", "state": "standby" }]
@@ -69,7 +80,7 @@
       ]
     },
     {
-      "text": "復旧先でレプリカを昇格させ、アプリケーションを起動して必要な台数まで増やします。",
+      "text": "復旧先でレプリカを昇格させ、Auto Scaling グループの希望容量を、最大台数の範囲内で必要な台数に指定して、アプリケーションのインスタンスを起動します。",
       "focus": ["region-d"],
       "edges": [],
       "marks": [
@@ -79,11 +90,14 @@
       ]
     },
     {
-      "text": "Route 53 で接続先を復旧先に切り替えると、利用者のリクエストは復旧先のリージョンで処理されます。",
-      "focus": ["users", "dns", "app-d", "db-d"],
-      "edges": ["e1", "e5", "e6"],
-      "reveal": ["e5", "e6"],
-      "marks": [{ "id": "region-p", "state": "down" }]
+      "text": "主系が異常で待機系が正常になると、Route 53 は復旧先のリージョンの接続先を答えるように切り替えます。",
+      "focus": ["users", "dns", "app-d"],
+      "edges": ["e1", "e5"],
+      "reveal": ["e5"],
+      "marks": [
+        { "id": "region-p", "state": "down" },
+        { "id": "db-d", "state": "promoted" }
+      ]
     }
   ]
 }
