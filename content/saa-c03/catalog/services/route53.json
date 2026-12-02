@@ -386,6 +386,25 @@
         }
       ],
       "checkedAt": "2026-11-20"
+    },
+    {
+      "id": "route53.failover-alias-elb",
+      "title": "フェイルオーバーのレコードは ELB を指すエイリアスにできる",
+      "kind": "integration",
+      "text": "Route 53 のフェイルオーバールーティングでは、プライマリとセカンダリのレコードに、ELB のロードバランサーを対象にしたエイリアスレコードを使える。エイリアスの Evaluate Target Health を Yes にすると、Route 53 は、ロードバランサーの状態を確かめて応答を決める。ALB と NLB では、関連付けられたターゲットグループの状態で判断し、いずれかのターゲットグループが異常なターゲットだけを含むと、そのロードバランサーは異常とみなされ、Route 53 は別のリソースへクエリを回す。ターゲットが登録されていないターゲットグループは異常とみなされる。ELB に登録した EC2 インスタンスには、Route 53 のヘルスチェックを作らない。",
+      "examPoint": "ELB を対象にしたフェイルオーバーのエイリアスレコードでは、Evaluate Target Health を Yes にすると、ロードバランサーの状態を見て切り替えられる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Values specific for failover alias records - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-values-failover-alias.html"
+        },
+        {
+          "title": "Active-active and active-passive failover - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
     }
   ],
   "references": [
@@ -404,5 +423,5 @@
   ],
   "createdBy": "cx4",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-11-20"
+  "updatedAt": "2026-12-02"
 }
