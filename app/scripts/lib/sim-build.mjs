@@ -3,6 +3,7 @@ import { effectiveStatus } from '../../../scripts/lib/catalog.mjs';
 import { materialStatuses, selectMaterials } from '../../../scripts/lib/material-status.mjs';
 import { checkSimFiles, simContext } from '../../../scripts/lib/sim.mjs';
 import { SIMULATORS } from '../../../scripts/lib/sims/index.mjs';
+import { existingStatuses } from './material-build.mjs';
 
 function visibleFacts(parsed) {
   const links = new Map();
@@ -39,6 +40,9 @@ export function buildSimOutputs(parsed, { includeUnverified = false } = {}) {
   const { shown, excluded } = selectMaterials(materialStatuses(parsed.materialStatus, 'sims', checked), checked, includeUnverified);
   const details = new Map(checked.map((item) => [item.data.id, item]));
   const lessonTitles = new Map(parsed.lessons.map(({ data }) => [data.id, data.title]));
+  // 「裏づけ」には検証済みのレッスンだけを出す（未検証のレッスンは、検証済みの事実と並べると裏づけに見えるため）。
+  // 未検証のシナリオも出すビルドでも同じにする（検証の画像は、そのビルドで描く）
+  const lessonStatus = existingStatuses(parsed).lessons;
   const items = shown.map(({ data, status }) => {
     const { sim, texts } = details.get(data.id);
     return {
@@ -51,7 +55,9 @@ export function buildSimOutputs(parsed, { includeUnverified = false } = {}) {
       toggles: data.toggles,
       references: [
         ...data.factRefs.flatMap((id) => facts.has(id) ? [facts.get(id)] : []),
-        ...data.lessonRefs.map((id) => ({ title: lessonTitles.get(id), href: `#/lessons/${id}` })),
+        ...data.lessonRefs
+          .filter((id) => lessonStatus.get(id)?.status === 'verified')
+          .map((id) => ({ title: lessonTitles.get(id), href: `#/lessons/${id}` })),
       ],
     };
   });

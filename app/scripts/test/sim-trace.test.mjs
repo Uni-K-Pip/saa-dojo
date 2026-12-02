@@ -1,5 +1,6 @@
 // @vitest-environment node
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SIM_CONFIG_SCHEMAS } from '../../../scripts/lib/schema.mjs';
 import { SIMULATORS } from '../../../scripts/lib/sims/index.mjs';
@@ -208,6 +209,15 @@ describe('行きと戻りの段', () => {
     const inbound = trace({ from: 'client', to: 'nat' }).output;
     expect(stages(inbound.forward)).toEqual([pass('igw', 'igw'), pass('nacl-in', 'pub', 'rule'), stop('nat', 'nat', 'no-sg')]);
     expect(inbound).toMatchObject({ stop: 'forward-nat', stopAt: 'nat', reason: 'nat-inbound', return: [] });
+    // 外から NAT へ向かう宛先の付け替え（外から始まる行きと、NAT へ戻る応答）だけに、表し方の印を付ける（裏づける規則を入れない）
+    expect(inbound.forward[0]).toMatchObject({ gate: 'igw', model: true, translate: { from: '203.0.113.20', to: '10.0.1.20' } });
+    expect(trace({ from: 'client', to: 'nat' }).rules).not.toContain('igw-nat');
+    const modelStages = (output) => [...output.forward, ...output.return].filter(({ model }) => model);
+    expect(modelStages(trace(clientToAlb).output)).toEqual([]);
+    const viaNat = trace(appToUpdate).output;
+    expect(modelStages(viaNat)).toEqual([viaNat.return[0]]);
+    expect(viaNat.return[0]).toMatchObject({ gate: 'igw', translate: { from: '203.0.113.20', to: '10.0.1.20' } });
+    expect(modelStages(trace(appToUpdate, (config) => { config.publicIps.app = '203.0.113.30'; config.routeTables['rt-app'] = [{ dest: '0.0.0.0/0', target: 'igw' }]; }).output)).toEqual([]);
     const fromInside = run(buildPresetConfig({ from: 'app', to: 'nat' }));
     expect(fromInside).toMatchObject({ ok: false, error: { code: 'flow', field: 'flow' } });
     expect(fromInside.error.message).toContain('追跡しません');
@@ -264,7 +274,9 @@ describe('行きと戻りの段', () => {
     expect(stages(output.forward)).toEqual([pass('sg-out', 'app', 'default-out'), pass('nacl-out', 'app', 'rule'), pass('route', 'app'),
       pass('vpce', 'vpce-s3'), pass('arrive', 's3')]);
     expect(stages(output.return)).toEqual([pass('vpce', 'vpce-s3'), pass('nacl-in', 'app', 'rule'), pass('sg-in', 'app', 'stateful'), pass('arrive', 'app')]);
-    expect(output).toMatchObject({ stop: 'none', delivered: true, routeTarget: 'vpce', seenSource: '10.0.2.10' });
+    expect(output).toMatchObject({ stop: 'none', delivered: true, routeTarget: 'vpce' });
+    // エンドポイントを通った S3 宛てでは、S3 から見える送信元を出さない（裏づける規則がない）
+    expect(output).not.toHaveProperty('seenSource');
     expect(output.forward[2].route).toEqual({ dest: 'pl-s3', target: 'vpce-s3' });
     // 0.0.0.0/0 は NAT ゲートウェイ向きなので、エンドポイントの経路の優先（IGW 向きの事実）ではなく、プレフィックスリストのルートの優先が入る
     expect(rules).toContain('route-prefix-list');
@@ -297,14 +309,14 @@ describe('行きと戻りの段', () => {
   });
 
   it('規則は実行した段に対応し、表の順で重複なく含まれます', () => {
-    expect(Object.keys(RULES)).toHaveLength(29);
+    expect(Object.keys(RULES)).toHaveLength(28);
     expect(trace(clientToAlb).rules).toEqual(['sg-eni', 'sg-allow-only', 'sg-stateful', 'nacl-subnet', 'nacl-stateless',
-      'nacl-default', 'route-table', 'route-longest', 'subnet-kind', 'igw-requirements', 'igw-nat', 'igw-inbound', 'address-match', 'trace-order']);
+      'nacl-default', 'route-table', 'route-longest', 'subnet-kind', 'igw-requirements', 'igw-nat', 'igw-inbound', 'address-match']);
     expect(trace(appToUpdate, (config) => { config.securityGroups['sg-app'].outbound = []; }).rules)
-      .toEqual(['sg-eni', 'sg-allow-only', 'subnet-kind', 'trace-order']);
+      .toEqual(['sg-eni', 'sg-allow-only', 'subnet-kind']);
     expect(trace(appToUpdate).rules).toEqual(['sg-eni', 'sg-allow-only', 'sg-stateful', 'nacl-subnet', 'nacl-stateless', 'nacl-default',
-      'route-table', 'route-longest', 'subnet-kind', 'igw-requirements', 'igw-nat', 'nat-outbound', 'nat-route-igw', 'nat-eip',
-      'nat-no-sg', 'nat-translate', 'address-match', 'trace-order']);
+      'route-table', 'route-longest', 'subnet-kind', 'igw-requirements', 'nat-outbound', 'nat-route-igw', 'nat-eip',
+      'nat-no-sg', 'nat-translate', 'address-match']);
     // NAT ゲートウェイの付け替えは、付け替えた実行でだけ入る（外から NAT へは付け替える前に止まる）
     expect(trace({ from: 'update', to: 'nat' }).rules).not.toContain('nat-translate');
     // 段の並びに含まれる AWS の動きは、その動きが効いた実行で、受け持つ規則が入る
@@ -520,10 +532,56 @@ const choices = {
 const combinations = Object.entries(choices).reduce((configs, [key, values]) =>
   configs.flatMap((config) => values.map((value) => ({ ...config, [key]: value }))), [{}]);
 
+// 読み方（READING）の 1〜4 行目が述べる段の並びを、実行の段と突き合わせます。
+const leaveGates = ['sg-out', 'nacl-out', 'route'];
+function checkReading(output, config) {
+  const isHost = (id) => config.hosts.some((host) => host.id === id);
+  const gates = (array) => array.map(({ gate }) => gate);
+  // VPC の中の部品から出る通信: セキュリティグループ（出る）→ ネットワーク ACL（出る）→ ルートテーブル。止まればそこまで
+  const startsLeaving = (array) => {
+    const head = gates(array).slice(0, leaveGates.length);
+    assert.deepEqual(head, leaveGates.slice(0, head.length));
+  };
+  // VPC の外から入る通信: ゲートウェイの段から。ゲートウェイを通ったときだけ、次は最初に入るサブネットのネットワーク ACL
+  const startsEntering = (array, first) => {
+    assert.ok(first.includes(array[0].gate), gates(array).join(' '));
+    if (array[0].verdict === 'pass') assert.equal(array[1].gate, 'nacl-in');
+    else assert.equal(array.length, 1);
+  };
+  const { forward, return: back } = output;
+  if (isHost(config.flow.from)) startsLeaving(forward);
+  else startsEntering(forward, ['igw']);
+  if (back.length) {
+    if (isHost(config.flow.to)) startsLeaving(back);
+    else startsEntering(back, ['igw', 'vpce']);
+  }
+  for (const array of [forward, back]) {
+    array.forEach(({ gate, verdict }, index) => {
+      const previous = array[index - 1]?.gate;
+      // ルートテーブルの段の前は、そのサブネットを出るネットワーク ACL の段
+      if (gate === 'route') assert.equal(previous, 'nacl-out');
+      // サブネットを出る段の前は、部品を出る段（NAT ゲートウェイではその段）
+      if (gate === 'nacl-out') assert.ok(['sg-out', 'nat'].includes(previous));
+      const next = verdict === 'pass' ? array[index + 1]?.gate : undefined;
+      if (next === undefined) return;
+      // VPC に入るゲートウェイの段のあとに、ルートテーブルの段は来ない
+      if (['igw', 'vpce'].includes(gate)) assert.ok(['nacl-in', 'arrive'].includes(next));
+      // サブネットに入る段の次は、部品に入る段（NAT ゲートウェイではその段）
+      if (gate === 'nacl-in') assert.ok(['sg-in', 'nat'].includes(next));
+      // NAT ゲートウェイの段の次は、NAT ゲートウェイのいるサブネットを出る段
+      if (gate === 'nat') assert.equal(next, 'nacl-out');
+      // ルートテーブルの段の次は、次のサブネットに入る段かゲートウェイの段
+      if (gate === 'route') assert.ok(['nacl-in', 'igw', 'vpce'].includes(next));
+    });
+  }
+}
+
 function checkPath(output, switches) {
   const { forward, return: back, delivered, stop, stopAt, reason } = output;
   const arrived = forward.at(-1).gate === 'arrive';
-  assert.equal(Object.hasOwn(output, 'seenSource'), arrived);
+  // ゲートウェイエンドポイントを通った S3 宛てでは、見える送信元を出さない
+  const viaEndpoint = forward.some(({ gate }) => gate === 'vpce');
+  assert.equal(Object.hasOwn(output, 'seenSource'), arrived && !viaEndpoint);
   assert.equal(Object.hasOwn(output, 'routeTarget'), forward.some(({ gate }) => gate === 'route'));
   const all = [...forward, ...back];
   if (delivered) {
@@ -591,6 +649,7 @@ describe('自由に試すプリセット', () => {
           assert.equal(original.ok, true, `${label} ${JSON.stringify(original.error)}`);
           try {
             checkPath(original.output, switches);
+            checkReading(original.output, config);
           } catch (error) {
             throw new Error(label, { cause: error });
           }
@@ -622,4 +681,27 @@ describe('自由に試すプリセット', () => {
     assert.equal(tableChecks, 4256);
     assert.ok(statefulChecks > 0);
   }, 30000);
+});
+
+describe('シナリオの実行と読み方', () => {
+  it('シナリオのどの設定と toggle でも、段の並びが読み方のとおりです', () => {
+    const dir = new URL('../../../content/saa-c03/sims/trace/', import.meta.url);
+    const files = readdirSync(dir).filter((name) => name.endsWith('.json'));
+    let runs = 0;
+    for (const file of files) {
+      const scenario = JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
+      for (const [id, config] of [['initial', scenario.config], ...scenario.toggles.map((toggle) => [toggle.id, { ...scenario.config, ...toggle.set }])]) {
+        const result = run(config);
+        assert.equal(result.ok, true, `${file} ${id}`);
+        try {
+          checkReading(result.output, config);
+        } catch (error) {
+          throw new Error(`${file} ${id}`, { cause: error });
+        }
+        runs++;
+      }
+    }
+    assert.equal(files.length, 8);
+    assert.equal(runs, 29);
+  });
 });

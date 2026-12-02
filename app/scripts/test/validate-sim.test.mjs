@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { checkContent, loadContent } from '../../../scripts/validate.mjs';
 import * as schema from '../../../scripts/lib/schema.mjs';
 import { catalogHash } from '../../../scripts/lib/catalog.mjs';
-import { materialHash } from '../../../scripts/lib/material-status.mjs';
+import { existingMaterialItems, materialHash, materialHashInput } from '../../../scripts/lib/material-status.mjs';
 import { simHashSubject } from '../../../scripts/lib/sim.mjs';
 import * as cidr from '../../../scripts/lib/sims/cidr.mjs';
 import { SIMULATORS } from '../../../scripts/lib/sims/index.mjs';
@@ -80,7 +80,7 @@ function fixture() {
     ...catalog, ...lessonFiles(), ...scenarios,
   ]) write(file, value);
   return {
-    read, write, outDir,
+    root, read, write, outDir,
     issues: () => checkContent(loadContent({ root })).issues,
     build: (includeUnverified = false) => buildContent({ contentDir, outDir, schema, includeUnverified }),
     output: (manifest, key) => JSON.parse(fs.readFileSync(path.join(outDir, manifest.files[key].path), 'utf8')),
@@ -196,6 +196,21 @@ describe('validate とコンテンツのビルド', () => {
     write('catalog-status.json', status);
     expect(find().references.every(({ href }) => href.startsWith('#/lessons/'))).toBe(true);
     expect(find().explain.initial).not.toContain('#/services/');
+  });
+
+  it('「裏づけ」には検証済みのレッスンだけを出し、未検証のシナリオを出すビルドでも同じにする', () => {
+    const { root, read, write, build, output } = fixture();
+    const lessonLinks = () => {
+      const result = build(true);
+      expect(result.ok).toBe(true);
+      return output(result.manifest, `sim:${id}`).references.filter(({ href }) => href.startsWith('#/lessons/')).map(({ href }) => href);
+    };
+    const [lessonId] = read(rel).lessonRefs;
+    expect(lessonLinks()).toEqual([]);
+
+    const lesson = existingMaterialItems(loadContent({ root })).lessons.find(({ data }) => data.id === lessonId);
+    write('material-status.json', { lessons: { [lessonId]: { status: 'verified', checkedAt: '2026-11-30', hash: materialHash('lessons', materialHashInput('lessons', lesson)) } } });
+    expect(lessonLinks()).toEqual([`#/lessons/${lessonId}`]);
   });
 
   it('規則の文だけが変わると検証済みのシナリオが未検証に戻る', () => {
