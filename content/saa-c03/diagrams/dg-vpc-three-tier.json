@@ -2,9 +2,9 @@
   "id": "dg-vpc-three-tier",
   "type": "architecture",
   "title": "3 層の VPC（2 つの AZ）",
-  "alt": "VPC の上にインターネットがあり、VPC の上端にインターネットゲートウェイ（IGW、出入り口）があります。VPC の中に AZ-a と AZ-c があり、それぞれにパブリック、プライベート、分離のサブネットがあります。各パブリックサブネットに NAT ゲートウェイ（外へ出る）と ALB のノード（図の名前は ELB、ラベルは「同じ ALB」）、各プライベートサブネットにアプリのサーバー、分離のサブネットに RDS があり、AZ-a がプライマリ、AZ-c がスタンバイです。矢印の線は、インターネットから IGW へと IGW からインターネットへの 2 本、IGW から両 AZ のノードへ、各ノードから同じ AZ のサーバーへ、両 AZ のサーバーから AZ-a のプライマリへ、各サーバーから同じ AZ の NAT ゲートウェイへ、各 NAT ゲートウェイから IGW へ向きます。プライマリからスタンバイへは「同期」の二重線があります。",
+  "alt": "VPC の上にインターネットがあり、VPC の上端にインターネットゲートウェイ（IGW、出入り口）があります。VPC の中に AZ-a と AZ-c があり、それぞれにパブリック、プライベート、分離のサブネットがあります。各パブリックサブネットに NAT ゲートウェイ（外へ出る）と ALB のノード（図の名前は ELB、ラベルは「同じ ALB」）、各プライベートサブネットにアプリのサーバー、分離のサブネットに RDS があり、AZ-a がプライマリ、AZ-c がスタンバイです。実線の矢印は、インターネットから IGW へと IGW からインターネットへの 2 本、IGW から両 AZ のノードへ、各ノードから同じ AZ のサーバーへ、両 AZ のサーバーから AZ-a のプライマリへ、各サーバーから同じ AZ の NAT ゲートウェイへ、各 NAT ゲートウェイから IGW へ向きます。プライマリからスタンバイへは「同期」の二重線があります。",
   "lessonRefs": ["lesson-3.4-vpc-design", "lesson-2.2-ha-basics"],
-  "factRefs": ["vpc.igw-requirements", "vpc.route-table-local", "vpc.subnet-types", "elb.scheme", "elb.node-per-az", "nat-gateway.outbound-connections", "nat-gateway.zonal-resilience", "rds.multi-az-instance", "rds.multi-az-primary-serves", "rds.connect-instance-endpoint", "rds.multi-az-failover-dns", "vpc.route-default-ipv4"],
+  "factRefs": ["vpc.igw-requirements", "vpc.route-table-local", "vpc.subnet-types", "elb.scheme", "elb.node-per-az", "elb.cross-zone-behavior", "elb.cross-zone-defaults", "nat-gateway.outbound-connections", "nat-gateway.zonal-resilience", "rds.multi-az-instance", "rds.multi-az-primary-serves", "rds.connect-instance-endpoint"],
   "createdBy": "v1",
   "root": {
     "dir": "col",
@@ -120,7 +120,7 @@
       "edges": ["e1", "e2", "e3"]
     },
     {
-      "text": "この構成では、ALB で図の両方の AZ を有効にします。有効にした AZ ごとにノードが作られます。線は、各ノードから同じ AZ のアプリケーションサーバーへの転送の例です。",
+      "text": "この構成では、ALB で図の両方の AZ を有効にし、AZ ごとにノードが作られます。ALB のクロスゾーン負荷分散はロードバランサーの単位で常に有効で（ターゲットグループの単位では無効にできます）、各ノードは有効なすべての AZ の登録済みターゲットへ分散します。線は、そのうち同じ AZ のサーバーへの分だけを描いています。",
       "focus": ["alb-a", "alb-c", "app-a", "app-c"],
       "edges": ["e4", "e5"]
     },
@@ -135,7 +135,7 @@
       "edges": ["e8", "e9", "e10", "e11", "e13"]
     },
     {
-      "text": "データベースは Multi-AZ DB インスタンス配置で、RDS が別の AZ に同期レプリケーションのスタンバイを作って維持します。障害時はスタンバイへ自動で切り替わり、DNS レコードがスタンバイに向け直されます。",
+      "text": "データベースは Multi-AZ DB インスタンス配置で、RDS が別の AZ に同期レプリケーションのスタンバイを作って維持します。障害時はスタンバイへ自動で切り替わります。",
       "focus": ["db-a", "db-c"],
       "edges": ["e12"],
       "badgeOn": "db-a"
