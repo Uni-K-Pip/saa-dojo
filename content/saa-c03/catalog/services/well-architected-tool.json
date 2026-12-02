@@ -28,6 +28,29 @@
         }
       ],
       "checkedAt": "2026-11-22"
+    },
+    {
+      "id": "well-architected-tool.availability-calculation",
+      "title": "可用性の定義と、依存関係・冗長な部品での計算",
+      "kind": "feature",
+      "text": "可用性は、ワークロードが使える時間の割合である。ワークロードがなければ動かない依存関係（ハードな依存関係）では、理論上の最大の可用性は、ソフトウェア自身を含むすべての依存関係の可用性の積になる。ただし、この計算はおおまかな見積もりで、実際には依存関係が表明された可用性を超えることもある。独立して故障する部品を冗長にした（EC2 インスタンスを別々の AZ に置くなど）場合、両方が同時に止まる確率は、各部品の障害率（1 − 可用性）の積になり、可用性が 99% の部品 2 つなら、理論上の可用性は 99.99% になる。",
+      "examPoint": "理論上、ハードな依存関係が増えると可用性は下がり、独立した冗長な部品を足すと上がる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding availability - Availability and Beyond: Understanding and Improving the Resilience of Distributed Systems on AWS",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/understanding-availability.html"
+        },
+        {
+          "title": "Availability with dependencies - Availability and Beyond: Understanding and Improving the Resilience of Distributed Systems on AWS",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-dependencies.html"
+        },
+        {
+          "title": "Availability with redundancy - Availability and Beyond: Understanding and Improving the Resilience of Distributed Systems on AWS",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-redundancy.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
     }
   ],
   "seeAlso": [
@@ -44,5 +67,6 @@
     }
   ],
   "createdBy": "sc49",
-  "createdAt": "2026-11-22"
+  "createdAt": "2026-11-22",
+  "updatedAt": "2026-12-02"
 }
