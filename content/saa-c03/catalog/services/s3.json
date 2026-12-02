@@ -927,6 +927,40 @@
         }
       ],
       "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "s3.replication-versioning-required",
+      "title": "レプリケーションに必要なバージョニング",
+      "kind": "constraint",
+      "text": "S3 レプリケーションを設定するには、送信元と宛先の両方のバケットでバージョニングを有効にする必要がある。レプリケーションの設定後に送信元のバージョニングを無効にしようとするとエラーになり、先にレプリケーション設定を削除する必要がある。宛先のバージョニングを無効にすると、複製が失敗し、送信元のオブジェクトの複製の状態は FAILED になる。",
+      "examPoint": "レプリケーションは、送信元と宛先の両方のバケットでバージョニングを有効にしてから設定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Requirements and considerations for replication - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "s3.replication-time-control",
+      "title": "S3 Replication Time Control（RTC）",
+      "kind": "feature",
+      "text": "S3 Replication Time Control（S3 RTC）は、レプリケーションのコンプライアンスやビジネス上の要件を満たし、複製にかかる時間を把握するための機能で、新しいオブジェクトの大部分を 15 分以内に複製する（SLA の裏付けがある。リクエスト率の指針や、既定で 1 Gbps の複製の転送量の上限を超えた期間には、SLA は適用されない）。S3 レプリケーションメトリクスで保留中の操作数や最大の複製時間などを監視でき、複製が 15 分のしきい値を超えたとき、または超えたあとに複製されたときは、S3 イベント通知（OperationMissedThreshold、OperationReplicatedAfterThreshold）で知らせる。S3 RTC はバッチレプリケーションには適用されない。",
+      "examPoint": "複製を 15 分以内に収めたいときや、しきい値を超えた複製を検知したいときは、S3 Replication Time Control。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Meeting compliance requirements with S3 Replication Time Control - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html"
+        },
+        {
+          "title": "Replicating objects within and across Regions - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
     }
   ],
   "references": [
