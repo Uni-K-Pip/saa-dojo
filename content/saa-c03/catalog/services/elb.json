@@ -64,7 +64,7 @@
       ]
     },
     {
-      "text": "ウェブ ACL のルールでリクエストを許可・ブロックしたいときは、ロードバランサー単体ではなく、対応する構成の ALB に AWS WAF を組み合わせる",
+      "text": "ウェブ ACL のルールでリクエストを許可・ブロックしたいときは、ロードバランサー単体ではなく、ALB に AWS WAF を組み合わせる",
       "factRefs": [
         "elb.waf-integration"
       ],
@@ -325,7 +325,7 @@
       "id": "elb.health-check-routing",
       "title": "ヘルスチェックで異常なターゲットを外す",
       "kind": "feature",
-      "text": "ロードバランサーはターゲットの状態を監視し、正常なターゲットにだけ転送する。異常を検出するとそのターゲットへの転送を止め、再び正常になると転送を再開する。ヘルスチェックはターゲットグループ単位で設定する。",
+      "text": "ロードバランサーはターゲットの状態を監視し、通常は正常なターゲットにだけ転送する。異常を検出するとそのターゲットへの転送を止め、再び正常になると転送を再開する。ただし、ALB はターゲットグループの登録済みターゲットがすべて異常なときは、すべてのターゲットにリクエストを送る（フェイルオープン）。ヘルスチェックはターゲットグループ単位で設定する。",
       "depth": "core",
       "sources": [
         {
@@ -335,9 +335,13 @@
         {
           "title": "What is an Application Load Balancer?",
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html"
+        },
+        {
+          "title": "Health checks for Application Load Balancer target groups",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-02"
     },
     {
       "id": "elb.alb-fail-open",
@@ -940,5 +944,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-01"
+  "updatedAt": "2026-12-02"
 }
