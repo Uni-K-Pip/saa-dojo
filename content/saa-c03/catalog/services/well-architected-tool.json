@@ -28,6 +28,21 @@
         }
       ],
       "checkedAt": "2026-11-22"
+    },
+    {
+      "id": "well-architected-tool.availability-calculation",
+      "title": "可用性の定義と、依存関係・冗長な部品での計算",
+      "kind": "feature",
+      "text": "可用性は、ワークロードが使える時間の割合で、ある期間（月や年など）の稼働率（99.9% など）で表す。ハードな依存関係がある場合、呼び出す側の可用性は、依存する各システムの可用性の積になる（99.99% が 3 つなら理論上 99.97%）。独立した冗長な部品（別々の AZ のリソースなど）では、理論上の可用性は、100% から各部品の障害率の積を引いた値になる（99.9% の部品 2 つなら 99.9999%）。年間の最大停止時間は、99% で 3 日 15 時間、99.9% で 8 時間 45 分、99.95% で 4 時間 22 分、99.99% で 52 分、99.999% で 5 分である。",
+      "examPoint": "直列のハードな依存関係では可用性が下がり、独立した冗長な部品では上がる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Availability - Reliability Pillar",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
     }
   ],
   "seeAlso": [
@@ -44,5 +59,6 @@
     }
   ],
   "createdBy": "sc49",
-  "createdAt": "2026-11-22"
+  "createdAt": "2026-11-22",
+  "updatedAt": "2026-12-02"
 }
