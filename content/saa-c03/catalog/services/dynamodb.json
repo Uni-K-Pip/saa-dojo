@@ -785,6 +785,27 @@
         }
       ],
       "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "dynamodb.on-demand-warm-throughput",
+      "title": "ウォームスループットを事前に引き上げて、計画的な急増に備える",
+      "kind": "feature",
+      "text": "ウォームスループットは、テーブルが即座にサポートできる読み取りと書き込みの数で、既定ですべてのテーブルとグローバルセカンダリインデックス（GSI）で確認できる。過去の使用状況でどこまで拡張したかを表し、利用が増えるにつれて自動で調整される。オンデマンドでは、アプリケーションはこの値までのリクエストを即座に出せる。10 倍、100 倍以上に増える可能性がある計画的なピークでは、現在の値で足りるかを評価し、足りなければ、スループットの設定や課金モードを変えずに、事前に引き上げられる。引き上げの上限は、そのリージョンのアカウントのテーブルまたはインデックスのクォータである。",
+      "examPoint": "計画的な急増で現在のウォームスループットが足りないときは、事前に引き上げて備えられる。",
+      "trap": "いったん引き上げたウォームスループットは、下げられない。オンデマンドで最大スループットを設定している場合、それを超えるリクエストはスロットリングされる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding DynamoDB warm throughput - Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/warm-throughput.html"
+        },
+        {
+          "title": "DynamoDB on-demand capacity mode - Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/on-demand-capacity-mode.html"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [
