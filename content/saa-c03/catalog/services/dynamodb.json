@@ -769,6 +769,22 @@
       ],
       "checkedAt": "2026-11-20",
       "recheck": "default-value"
+    },
+    {
+      "id": "dynamodb.write-sharding-read",
+      "title": "ライトシャーディングでは、元のキーの値に属する全項目を読むとき、全接尾辞を Query してマージする",
+      "kind": "feature",
+      "text": "パーティションキーにランダムな接尾辞（たとえば 1〜200 の数）を付けると、書き込みが複数のパーティションに分散し、並列性と全体のスループットが上がる。一方、元のパーティションキーの値（たとえばある日付）に属するすべての項目を読むには、すべての接尾辞のキーに Query を発行し、アプリケーションが結果をマージする必要がある。接尾辞を、検索の条件にする値（たとえば注文 ID）から計算する方式にすると、日付と注文 ID からパーティションキーの値を計算できるので、特定の項目は GetItem で読めるが、元のキーの値に属するすべての項目を読むときは、同様に全接尾辞を Query する。",
+      "examPoint": "特定のキーへの書き込みの集中は、接尾辞でキーを分散して避けられる。",
+      "trap": "書き込みの分散と引き換えに、元のキーの値に属するすべての項目を読むときは、全接尾辞への Query とマージが必要になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using write sharding to distribute workloads evenly in your DynamoDB table - Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
     }
   ],
   "seeAlso": [
@@ -787,5 +803,5 @@
   ],
   "createdBy": "sc10",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-11-20"
+  "updatedAt": "2026-12-06"
 }
