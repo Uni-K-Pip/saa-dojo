@@ -49,7 +49,7 @@ export const RULES = {
     factRef: 'iam.boundary-resource-policy', evidence: ['IAM ロールの ARN への許可は、境界の暗黙の拒否で制限される'],
   },
   'scp-ceiling': {
-    label: 'SCP による上限', text: 'SCP は組織内の IAM ユーザーやロールが使える権限の上限を定め、実際の許可には IAM ポリシーなどが必要です',
+    label: 'SCP による上限', text: 'SCP は、メンバーアカウントの IAM ユーザーやロールが使える権限の上限を定め、実際の許可には IAM ポリシーなどが必要です',
     factRef: 'organizations.scp-permission-ceiling', evidence: ['権限の上限を定める', 'SCP 自体は権限を付与せず'],
   },
   'scp-every-level': {
@@ -57,7 +57,7 @@ export const RULES = {
     factRef: 'organizations.scp-allow-at-every-level', evidence: ['経路にある各 OU と対象アカウント自身を含め', 'すべての階層でその操作を許可する Allow が必要'],
   },
   'scp-deny': {
-    label: 'SCP の明示的な拒否', text: '組織のルート、対象アカウントへ至る OU、対象アカウント自身のいずれかに付いた SCP が操作を明示的に拒否すると、その操作は拒否されます',
+    label: 'SCP の明示的な拒否', text: 'メンバーアカウントでは、組織のルート、対象アカウントへ至る OU、対象アカウント自身のいずれかに付いた SCP が操作を明示的に拒否すると、その操作は拒否されます',
     factRef: 'organizations.scp-deny-inheritance', evidence: ['組織のルート、対象アカウントへ至る OU、対象アカウント自身', 'いずれかに付いた SCP が操作を明示的に拒否すると、その操作は拒否される'],
   },
   'scp-root-user': {
@@ -65,7 +65,7 @@ export const RULES = {
     factRef: 'organizations.scp-member-root', evidence: ['メンバーアカウントのルートユーザーが行う操作にも制限を適用する'],
   },
   'scp-management': {
-    label: '管理アカウントの SCP', text: '管理アカウントの操作を SCP で制限することはできません',
+    label: '管理アカウントの SCP', text: 'SCP は管理アカウントのユーザーやロールには適用されず、組織のルートに付けた SCP でも、管理アカウントの操作を制限することはできません',
     factRef: 'organizations.scp-management-exemption', evidence: ['管理アカウントの操作をその SCP で制限できない'],
   },
   'cross-account-both': {

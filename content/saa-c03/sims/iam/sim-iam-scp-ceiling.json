@@ -211,7 +211,7 @@
     },
     {
       "id": "management-account",
-      "label": "管理アカウントに変える",
+      "label": "アカウント A が管理アカウントだったとする",
       "set": {
         "org": {
           "membership": "management",
@@ -256,7 +256,7 @@
     "toggles": {
       "ou-allow-all": "OU の SCP の Allow の Action を `*` に変えると、3 つの階層にテーブル作成の許可がそろいます。アイデンティティベースのポリシーにも許可があるため、テーブルを作成できます。",
       "deny-at-root": "組織のルートの SCP に `dynamodb:CreateTable` の Deny を加えます。{{rule:scp-deny}}。アカウントの SCP に Allow があっても上位の Deny を上書きできないため、このリクエストは明示的に拒否されます。",
-      "management-account": "{{rule:scp-management}}。アカウント A を管理アカウントに変えると、アイデンティティベースのポリシーの許可でテーブルを作成できます。"
+      "management-account": "{{rule:scp-management}}。アカウント A が管理アカウントだったとすると、`admin-aki` には SCP が適用されないため、OU の SCP に許可がなくても、アイデンティティベースのポリシーの許可でテーブルを作成できます。"
     }
   },
   "factRefs": [
@@ -266,7 +266,8 @@
     "organizations.scp-allow-at-every-level",
     "iam.policy-resource-element",
     "organizations.scp-deny-inheritance",
-    "organizations.scp-management-exemption"
+    "organizations.scp-management-exemption",
+    "organizations.scp-member-root"
   ],
   "lessonRefs": [],
   "createdBy": "v8"
