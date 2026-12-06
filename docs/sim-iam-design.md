@@ -206,7 +206,7 @@ toggle は最上位の項目を 1 つ変えるので、変えたい単位を最�
 
 ## 11. 図鑑の事実の直し（1 件）
 
-規則 `wildcard` のうち、Action の `*` を言う事実が図鑑にありませんでした。`iam` のエントリは事実が上限（60 件）に達しているので、新しい事実を足さず、Resource 要素の事実 `iam.policy-resource-element` を、Resource 要素の ARN と、Action・Resource 要素のワイルドカードを述べる 1 件に広げました（2026-11-26。件数は 60 のまま。depth は detail のまま。広げたあとの文は検証済み）。
+規則 `wildcard` のうち、Action の `*` を言う事実が図鑑にありませんでした。`iam` のエントリは事実が当時の上限（60 件。2026-12-06 に 100 件に見直し）に達していたので、新しい事実を足さず、Resource 要素の事実 `iam.policy-resource-element` を、Resource 要素の ARN と、Action・Resource 要素のワイルドカードを述べる 1 件に広げました（2026-11-26。件数は 60 のまま。depth は detail のまま。広げたあとの文は検証済み）。
 
 - 足した文: 「Action 要素では、複数の文字に一致する * と 1 文字に一致する ? のワイルドカードを、アクション名の一部にも使える。s3:* は Amazon S3 の全アクションに、iam:*AccessKey* は AccessKey を含む IAM の全アクションに一致する。」
 - 出典（英語版）: IAM ユーザーガイド「IAM JSON policy elements: Action」の「You can use multi-character match wildcards (*) and single-character match wildcards (?) to give access to all the actions the specific AWS product offers.」「You can also use wildcards (* or ?) as part of the action name.」
