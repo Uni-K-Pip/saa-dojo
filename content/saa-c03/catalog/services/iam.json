@@ -576,20 +576,16 @@
       "id": "iam.centralized-root-access",
       "title": "組織での集中ルートアクセス",
       "kind": "feature",
-      "text": "組織で集中ルートアクセスが有効なとき、AWS Organizations の管理アカウントまたは委任管理者アカウントで sts:AssumeRoot を明示的に許可された IAM ユーザーやロールは、メンバーアカウントのルート認証情報を削除でき、短期の特権セッションで、すべてのプリンシパルのアクセスを拒否するよう誤って設定された S3 バケットポリシーや SQS キューポリシーの削除などの特権タスクを行える。特権セッションはリージョンの STS エンドポイントに要求して始め、タスクポリシーの ARN（TaskPolicyArn）を指定して、そのセッションで行う特権タスクに範囲を絞る。",
+      "text": "組織で集中ルートアクセスが有効なとき、Organizations の管理アカウントまたは IAM の委任管理者アカウントで、sts:AssumeRoot を明示的に許可された IAM ユーザーまたはロールとしてサインインする必要がある。本来ルートユーザーの認証情報が要る、メンバーアカウントの特権タスクの一部を、ルートユーザーでサインインせず短期の特権セッションで行える。特権タスクには、ルートユーザーの認証情報の削除、認証情報がないときのパスワード復旧の許可（そのアカウントのルートユーザーのメール受信箱にアクセスできる人が、パスワードをリセットできる）、すべてのプリンシパルのアクセスを拒否する誤設定の S3 バケットポリシーと SQS キューポリシーの削除がある。CLI や API では、リージョンの STS エンドポイントに要求し、タスクポリシーの ARN でセッションを絞る必要がある。",
       "trap": "ルートユーザーの認証情報で sts:AssumeRoot は呼び出せない。",
       "depth": "core",
       "sources": [
         {
           "title": "Perform a privileged task on an AWS Organizations member account - AWS Identity and Access Management",
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user-privileged-task.html"
-        },
-        {
-          "title": "AWS account root user - AWS Identity and Access Management",
-          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
         }
       ],
-      "checkedAt": "2026-11-30"
+      "checkedAt": "2026-12-06"
     },
     {
       "id": "iam.iam-users-still-needed",
