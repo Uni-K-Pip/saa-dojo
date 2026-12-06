@@ -387,6 +387,54 @@
         }
       ],
       "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "fargate.no-execution-time-limit",
+      "title": "Fargate のコンテナには実行時間の厳密な上限がない",
+      "kind": "feature",
+      "text": "Fargate のコンテナには実行時間の厳密な上限がなく、動かし続けられる。そのため、継続して動く必要のあるアプリケーションや、長時間動くプロセス、常駐するサービスに向く。長時間動くプロセスや、ランタイムをより制御したいワークロードには、Lambda ではなく、Fargate を ECS か EKS で使うなどのコンテナを選ぶ。",
+      "examPoint": "Lambda の 1 回の実行時間の上限を超える長時間の処理を、サーバー管理なしで動かすなら Fargate。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Fargate or AWS Lambda?",
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/fargate-or-lambda.html"
+        },
+        {
+          "title": "Choosing an AWS compute service",
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-compute-service.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "fargate.billing-duration",
+      "title": "課金の対象はイメージの取得開始からタスクの終了まで",
+      "kind": "pricing",
+      "text": "Fargate には前払いの料金がなく、使ったリソースの分だけを支払う。課金の対象になる時間は、コンテナイメージのダウンロードを始めてから、ECS のタスクか EKS の Pod が終了するまでで、秒単位に切り上げて計算される。1 分の最低料金があり、Windows のコンテナでは最低料金が 5 分になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Fargate Pricing",
+          "url": "https://aws.amazon.com/fargate/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "fargate.vs-lambda-cost",
+      "title": "持続的で高スループットな負荷では Fargate が経済的になりやすい",
+      "kind": "pricing",
+      "text": "リクエスト数と実行時間で課金される Lambda と Fargate の料金を比べると、トラフィックが少ないうちは Lambda のほうが安いのが一般的である。一方、持続的で高スループットなワークロードでは、リソースを秒単位で課金する Fargate のほうが経済的になる傾向がある。リクエストが増えると、この Lambda の料金は線形に増えるが、Fargate の料金は、確保したリソースの範囲で処理する限り、リクエスト数にかかわらず比較的安定する（Lambda Managed Instances のインスタンス単位の課金は、この比較の外）。",
+      "examPoint": "リクエスト数と実行時間で課金される Lambda が常に安いわけではない。持続的で高スループットな負荷なら、Fargate のほうが経済的になりやすい。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Fargate or AWS Lambda?",
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/fargate-or-lambda.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
     }
   ],
   "seeAlso": [
