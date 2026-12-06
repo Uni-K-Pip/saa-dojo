@@ -635,6 +635,40 @@
         }
       ],
       "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "ecs.ec2-capacity-when",
+      "title": "EC2 インスタンスを実行基盤に選ぶ場面",
+      "kind": "feature",
+      "text": "ECS で EC2 インスタンスを実行基盤に使う場面には、GPU による高速化や HPC のために特殊なハードウェアが要るとき、キャパシティの予約や特定のインスタンスタイプが要るとき、特権の機能やカスタム AMI が要るときがある。コンテナを動かすインスタンスを完全に制御したいときも EC2 を選ぶ。GPU や特定のインスタンスファミリーを、AWS がインスタンスを管理する形で使いたいときは、ECS Managed Instances を選ぶ。Fargate は GPU に対応しない。",
+      "examPoint": "ECS で GPU が要るなら、Fargate ではなく EC2 か ECS Managed Instances の実行基盤。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Architect your solution for Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html"
+        },
+        {
+          "title": "Choosing an AWS container service",
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ecs.vs-eks-orchestrator",
+      "title": "ECS と EKS の選び分け（AWS ネイティブか Kubernetes か）",
+      "kind": "feature",
+      "text": "コンテナのオーケストレーターの選択は、本質的には運用のモデルの選択である。ECS は、運用の負担がより小さい AWS ネイティブのオーケストレーターで、Kubernetes のコントロールプレーンを管理したくないときや、チームがサーバーレス志向の、よりシンプルな運用モデルを重んじるときに選ぶ。EKS は、Kubernetes の API とエコシステムを使いたいとき、標準の Kubernetes API による複数のクラウドやオンプレミスの環境の間の移植性が要るとき、Kubernetes のスキルとツールにすでに投資しているときに選ぶ。",
+      "examPoint": "Kubernetes のスキルやツールにすでに投資しているなら EKS。Kubernetes のコントロールプレーンを管理せず、サーバーレス志向のシンプルな運用にしたいなら AWS ネイティブの ECS。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Choosing an AWS container service",
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
     }
   ],
   "seeAlso": [
@@ -655,5 +689,5 @@
   ],
   "createdBy": "sc12",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-11-21"
+  "updatedAt": "2026-12-06"
 }
