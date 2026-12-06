@@ -659,6 +659,60 @@
         }
       ],
       "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "rds.postgis",
+      "title": "RDS for PostgreSQL は PostGIS 拡張で空間データを扱える",
+      "kind": "feature",
+      "text": "PostGIS は、空間情報を保存・管理するための PostgreSQL の拡張機能で、RDS for PostgreSQL の DB インスタンスで使える。PostGIS 拡張の設定には rds_superuser 権限が必要で、拡張と空間データを管理する専用のユーザー（ロール）を作ることが推奨される。",
+      "examPoint": "PostgreSQL で空間データを扱うには、拡張機能の PostGIS を使う。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managing spatial data with the PostGIS extension - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.PostGIS.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "rds.zero-etl-redshift",
+      "title": "RDS の zero-ETL 統合でデータをほぼリアルタイムに分析できる",
+      "kind": "integration",
+      "text": "RDS の zero-ETL 統合は、RDS のデータベースに書き込まれたトランザクションのデータを、ほぼリアルタイムで Amazon Redshift（または SageMaker AI のレイクハウス）の分析や機械学習に使えるようにする、フルマネージドの仕組みである。各統合はデータパイプラインの状態を監視し、可能なときは問題から回復する。複数の RDS データベースを 1 つのターゲットに統合でき、複数のアプリケーションをまたいだ分析ができる。",
+      "examPoint": "RDS のトランザクションデータを Redshift でほぼリアルタイムに分析するには、zero-ETL 統合を使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon RDS zero-ETL integrations - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/zero-etl.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "rds.read-replica-max-db2-oracle",
+      "title": "Db2 のレプリカは最大 3 台、Oracle のリードレプリカは 5 台と 15 台の説明がある",
+      "kind": "quota",
+      "text": "RDS for Db2 では、1 つのソース DB インスタンスから、読み取り専用とスタンバイのレプリカを合わせて最大 3 台作れる。RDS for Oracle では、Oracle のレプリカの概要が、リードレプリカを 1 つのソース DB インスタンスから最大 5 台としている。一方、RDS のクォータの説明は、1 つのソース DB インスタンスあたり各リージョンで最大 15 台としたうえで、複製の遅れを抑えるには 5 台までにとどめることを推奨している。",
+      "trap": "RDS for Oracle のリードレプリカの台数は、説明によって、1 つのソースあたり最大 5 台とも、各リージョンで最大 15 台（推奨は 5 台まで）とも書かれている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Working with replicas for Amazon RDS for Db2 - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/db2-replication.html"
+        },
+        {
+          "title": "Overview of RDS for Oracle replicas - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/oracle-read-replicas.overview.html"
+        },
+        {
+          "title": "Quotas and constraints for Amazon RDS - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "recheck": "default-value"
     }
   ],
   "references": [
@@ -673,5 +727,5 @@
   ],
   "createdBy": "sc4",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-02"
+  "updatedAt": "2026-12-06"
 }

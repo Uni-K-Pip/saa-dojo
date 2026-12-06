@@ -309,6 +309,22 @@
         }
       ],
       "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "rds-proxy.aurora-failover-keep-connections",
+      "title": "Aurora のフェイルオーバー中もアプリの接続を保つ",
+      "kind": "feature",
+      "text": "Aurora のフェイルオーバーは、ライターのほかにリーダーが 1 台以上ある Aurora DB クラスターに適用される。RDS Proxy 経由で接続していると、元のインスタンスが使えなくなったとき、アイドル状態のアプリケーションの接続を切らずにスタンバイのデータベースへ接続する。接続を自前でプールするアプリケーションでは、フェイルオーバー中も多くの接続が維持され、取り消されるのはトランザクションや SQL 文の実行中の接続だけである。RDS Proxy は同じ IP アドレスで接続を受け付け続け、ライターが使えない間は受け取った要求をキューに入れる。",
+      "examPoint": "Aurora のフェイルオーバー中も、RDS Proxy 経由なら、アイドルの接続を保ったまま新しいライターへ振り向けられる。",
+      "trap": "自前の接続プールを持つアプリケーションでも、フェイルオーバー中に実行中のトランザクションや SQL 文の接続は取り消される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "RDS Proxy concepts and terminology - Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy.howitworks.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
     }
   ],
   "seeAlso": [
