@@ -28,10 +28,10 @@ describe('IAM のポリシーの評価の結果', () => {
     expect(rows.map(({ value }) => value).join(' ')).not.toContain('→');
     expect(rows.map(({ label, value }) => [label, value])).toEqual([
       ['操作', 'ポリシーの評価'],
-      ['だれが', `IAM ユーザー hana（アカウント ${ACCOUNT}）`],
+      ['プリンシパル', `IAM ユーザー hana（アカウント ${ACCOUNT}）`],
       ['組織での立場', 'メンバーアカウント（o-exampleorgid）'],
-      ['何を', 's3:GetObject（TLS なし）'],
-      ['どのリソースに', `${RESOURCE}（アカウント ${ACCOUNT}）`],
+      ['リクエスト', 's3:GetObject（TLS なし）'],
+      ['リソース', `${RESOURCE}（アカウント ${ACCOUNT}）`],
       ['SCP', 'ルート: Allow * ／ OU: Allow * ／ アカウント: Allow *; Deny s3:DeleteObject'],
       ['アイデンティティベースのポリシー', `Allow s3:GetObject、s3:PutObject（Resource: ${BUCKET}/*）`],
       ['権限の境界', 'Allow s3:Get*（Resource: *）'],
@@ -59,8 +59,8 @@ describe('IAM のポリシーの評価の結果', () => {
     expect(summarizeIam(iam().output)).toBe('許可されます');
     const explicit = buildPresetConfig({ action: 's3:DeleteObject', scp: 'deny-delete', tls: false, bucketPolicy: 'deny-insecure' });
     expect(summarizeIam(evaluate(explicit).output)).toBe('拒否されます（明示的な拒否）。SCP（アカウント）、リソースベースのポリシーに、当てはまる Deny があります');
-    expect(summarizeIam(iam({ action: 's3:PutObject' }).output)).toBe('拒否されます（暗黙の拒否）。許可するポリシーがありません');
-    expect(summarizeIam(iam({ action: 's3:PutObject', boundary: 'read' }).output)).toBe('拒否されます（暗黙の拒否）。許可するポリシーがありません。権限の境界に許可がありません');
+    expect(summarizeIam(iam({ action: 's3:PutObject' }).output)).toBe('拒否されます（暗黙の拒否）。アイデンティティベースのポリシーにもリソースベースのポリシーにも、このリクエストに当てはまる許可がありません');
+    expect(summarizeIam(iam({ action: 's3:PutObject', boundary: 'read' }).output)).toBe('拒否されます（暗黙の拒否）。アイデンティティベースのポリシーにもリソースベースのポリシーにも、このリクエストに当てはまる許可がありません。権限の境界に許可がありません');
   });
 
   it('同じアカウントの段を番号、印、状態とともに表示する', () => {
@@ -110,6 +110,19 @@ describe('IAM のポリシーの評価の結果', () => {
     ]);
   });
 
+  it('リソースベースのポリシーの許可は、Principal がルートユーザーの ARN のときだけアカウント全体への委任と書く', () => {
+    const delegated = buildPresetConfig({ crossAccount: true });
+    delegated.resourcePolicy = [{ effect: 'Allow', actions: ['s3:GetObject'], resources: [`${BUCKET}/*`],
+      principal: { arn: `arn:aws:iam::${ACCOUNT}:root` } }];
+    const { rerender } = render(<IamResult {...evaluate(delegated)} />);
+    const resourceStage = () => within(screen.getByRole('heading', { name: 'リソースのアカウントの評価' }).closest('section')!)
+      .getAllByRole('listitem')[1];
+    expect(resourceStage()).toHaveTextContent('Principal のルートユーザーの ARN で、アカウント全体に許可を委任しています。');
+    rerender(<IamResult {...iam({ crossAccount: true, bucketPolicy: 'allow-principal' })} />);
+    expect(resourceStage()).toHaveTextContent('許可を与えています。');
+    expect(resourceStage()).not.toHaveTextContent('委任');
+  });
+
   it.each([
     ['management', 'full', '－ 対象外（管理アカウント）'],
     ['member', 'full', '✓ 許可あり'],
@@ -124,7 +137,7 @@ describe('IAM のポリシーの評価の結果', () => {
 
   it('各段が結果にどう効くかを表示し、結果が変わると段を描き直す', () => {
     const { container, rerender } = render(<IamResult {...iam({ action: 's3:PutObject', boundary: 'read', bucketPolicy: 'allow-principal' })} />);
-    expect(screen.getAllByText('リソースベースのポリシーが IAM ユーザーを名指しで許可しているので、ここに許可がなくても結果は変わりません。')).toHaveLength(2);
+    expect(screen.getAllByText('同じアカウントのリソースベースのポリシーが、この IAM ユーザーの ARN を直接指定して許可しているので、ここに許可がなくても結果は変わりません。')).toHaveLength(2);
     const before = screen.getAllByRole('listitem')[0];
     rerender(<IamResult {...iam({ action: 's3:PutObject', boundary: 'read' })} />);
     expect(screen.getAllByRole('listitem')[0]).not.toBe(before);
@@ -132,6 +145,8 @@ describe('IAM のポリシーの評価の結果', () => {
     expect(boundary).toHaveStyle({ animationDelay: '480ms' });
     expect(boundary).toHaveClass('iam-stage-blocked');
     expect(boundary).toHaveTextContent('－ 許可なしここに許可がないので、拒否になります。');
+    expect(screen.getAllByRole('listitem')[3]).toHaveTextContent(
+      '－ 許可なしここにも、リソースベースのポリシーにも、このリクエストに当てはまる許可がないので、拒否になります。');
     rerender(<IamResult {...iam({ tls: false, bucketPolicy: 'deny-insecure' })} />);
     const deny = screen.getAllByRole('listitem')[0];
     expect(deny).toHaveClass('iam-stage-blocked');
@@ -167,7 +182,7 @@ describe('自由に試す', () => {
     expect(screen.getByRole('heading', { name: '自由に試す' })).toBeVisible();
     expect(screen.getByText(`IAM ユーザー hana（アカウント ${ACCOUNT}） ／ s3:GetObject（TLS あり） ／ ${RESOURCE}（アカウント ${ACCOUNT}）`)).toBeVisible();
     expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('許可されます');
-    await user.selectOptions(screen.getByLabelText('だれが'), 'root');
+    await user.selectOptions(screen.getByLabelText('プリンシパル'), 'root');
     for (const label of ['リソースのアカウント', 'アイデンティティベースのポリシー', '権限の境界', 'バケットポリシー']) {
       expect(screen.getByLabelText(label)).toBeDisabled();
     }
@@ -188,14 +203,14 @@ describe('自由に試す', () => {
     ] as const;
     for (const [label, value] of chosen) await user.selectOptions(screen.getByLabelText(label), value);
 
-    await user.selectOptions(screen.getByLabelText('だれが'), 'root');
+    await user.selectOptions(screen.getByLabelText('プリンシパル'), 'root');
     await user.selectOptions(screen.getByLabelText('組織での立場'), 'none');
     for (const [label, , used] of chosen) {
       expect(screen.getByLabelText(label)).toBeDisabled();
       expect(screen.getByLabelText(label)).toHaveValue(used);
     }
 
-    await user.selectOptions(screen.getByLabelText('だれが'), 'user');
+    await user.selectOptions(screen.getByLabelText('プリンシパル'), 'user');
     await user.selectOptions(screen.getByLabelText('組織での立場'), 'member');
     for (const [label, value] of chosen) expect(screen.getByLabelText(label)).toHaveValue(value);
   });

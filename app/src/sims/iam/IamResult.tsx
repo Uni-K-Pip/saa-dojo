@@ -14,7 +14,7 @@ const POLICIES: Record<Policy, string> = {
 };
 const MISSING: Record<Missing, string> = {
   scp: 'SCP に許可がありません',
-  'no-allow': '許可するポリシーがありません',
+  'no-allow': 'アイデンティティベースのポリシーにもリソースベースのポリシーにも、このリクエストに当てはまる許可がありません',
   boundary: '権限の境界に許可がありません',
   'identity-side': 'プリンシパルの側のアイデンティティベースのポリシーに許可がありません',
   'resource-side': 'リソースの側のリソースベースのポリシーに許可がありません',
@@ -36,9 +36,13 @@ const IMPACTS: Record<Stage['impact'], string> = {
   grants: '許可を与えています。',
   passes: '上限の範囲内です。',
   blocks: 'ここに許可がないので、拒否になります。',
-  bypassed: 'リソースベースのポリシーが IAM ユーザーを名指しで許可しているので、ここに許可がなくても結果は変わりません。',
+  bypassed: '同じアカウントのリソースベースのポリシーが、この IAM ユーザーの ARN を直接指定して許可しているので、ここに許可がなくても結果は変わりません。',
   unused: '',
 };
+// 同じアカウントのアイデンティティベースの段の「許可なし」は、リソースベースのポリシーにも許可がないときだけ拒否に効く
+const SAME_ACCOUNT_IDENTITY_BLOCKS = 'ここにも、リソースベースのポリシーにも、このリクエストに当てはまる許可がないので、拒否になります。';
+// Principal にルートユーザーの ARN を書いた Allow は、アカウント全体への委任
+const DELEGATES = 'Principal のルートユーザーの ARN で、アカウント全体に許可を委任しています。';
 const SIDES = {
   principal: 'プリンシパルのアカウントの評価', resource: 'リソースのアカウントの評価',
 } as const;
@@ -46,6 +50,15 @@ const SIDES = {
 type PolicyStatement = Statement | ResourceStatement;
 type PolicyStatements = Record<Policy, PolicyStatement[] | null>;
 type NumberedStage = { stage: Stage; number: number };
+
+function impactText(stage: Stage, policies: PolicyStatements) {
+  if (stage.impact === 'blocks' && stage.stage === 'identity' && !stage.side) return SAME_ACCOUNT_IDENTITY_BLOCKS;
+  if (stage.impact === 'grants' && stage.stage === 'resource' && stage.matched.some(({ policy, index }) => {
+    const principal = (policies[policy]?.[index] as ResourceStatement | undefined)?.principal;
+    return typeof principal === 'object' && principal.arn.endsWith(':root');
+  })) return DELEGATES;
+  return IMPACTS[stage.impact];
+}
 
 function principalText(principal: PolicyPrincipal) {
   return principal === '*' ? principal : principal.arn;
@@ -77,10 +90,10 @@ export function iamSettings({ principal, org, request, resource, scps, identityP
     `${SCP_LEVELS[at]}: ${statements.map((statement) => statementText(statement, true)).join('; ')}`).join(' ／ ');
   return [
     { key: 'op', label: '操作', value: 'ポリシーの評価' },
-    { key: 'principal', label: 'だれが', value: `${actor}（アカウント ${principal.account}）` },
+    { key: 'principal', label: 'プリンシパル', value: `${actor}（アカウント ${principal.account}）` },
     { key: 'org', label: '組織での立場', value: membership },
-    { key: 'request', label: '何を', value: `${request.action}（TLS ${request.tls ? 'あり' : 'なし'}）` },
-    { key: 'resource', label: 'どのリソースに', value: `${resource.arn}（アカウント ${resource.account}）` },
+    { key: 'request', label: 'リクエスト', value: `${request.action}（TLS ${request.tls ? 'あり' : 'なし'}）` },
+    { key: 'resource', label: 'リソース', value: `${resource.arn}（アカウント ${resource.account}）` },
     { key: 'scps', label: 'SCP', value: scpText || 'なし' },
     { key: 'identityPolicy', label: POLICIES.identity, value: policyText(identityPolicy) },
     { key: 'boundary', label: POLICIES.boundary, value: policyText(boundary) },
@@ -119,7 +132,7 @@ function StageList({ stages, policies }: { stages: NumberedStage[]; policies: Po
     <ol className="iam-stage-list" role="list" start={stages[0]?.number}>
       {stages.map(({ stage, number }) => {
         const [mark, state] = STATES[stage.state];
-        const impact = IMPACTS[stage.impact];
+        const impact = impactText(stage, policies);
         const matched = stage.matched.flatMap((match) => matchedText(match, policies)).join(' ／ ');
         const missingScps = stage.stage === 'scp' && stage.state === 'no-allow'
           ? (Object.keys(policies) as Policy[])
