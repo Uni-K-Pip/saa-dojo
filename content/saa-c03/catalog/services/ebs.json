@@ -337,9 +337,9 @@
     },
     {
       "id": "ebs.multi-attach-types",
-      "title": "Multi-Attach に対応するのは io1 と io2",
+      "title": "Multi-Attach に対応するのは io1、io2、io2a（単一 AZ のボリューム）",
       "kind": "constraint",
-      "text": "Multi-Attach に対応するボリュームタイプはプロビジョンド IOPS SSD の io1 と io2 だけである。gp2、gp3、st1、sc1 は非対応で、Windows インスタンスで使えるのは io2 のみである。",
+      "text": "Multi-Attach に対応する単一 AZ のボリュームタイプは、プロビジョンド IOPS SSD の io1 と io2、およびプロビジョンド IOPS アダプティブ SSD の io2a だけである。gp2、gp3、st1、sc1 は非対応で、Windows インスタンスで使えるのは io2 と io2a のみである。マルチ AZ ボリュームも Multi-Attach には対応しない。",
       "trap": "gp3 など汎用 SSD では Multi-Attach を有効にできない。",
       "depth": "core",
       "sources": [
@@ -352,7 +352,7 @@
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-06"
     },
     {
       "id": "ebs.multi-attach-instances",
@@ -695,6 +695,186 @@
         }
       ],
       "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.block-device",
+      "title": "EBS ボリュームはブロックデバイスとして使う",
+      "kind": "feature",
+      "text": "EBS はブロックストレージで、ボリュームを EC2 インスタンスにアタッチして使う。アタッチしたボリュームは、ハードドライブなどの物理デバイスに似たネイティブのブロックデバイスとして現れ、OS からは物理的なハードディスクドライブのように見える。ファイルシステム（たとえば Linux なら Ext4、Windows なら NTFS）でフォーマットして、アプリケーションをインストールできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Elastic Block Store?",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
+        },
+        {
+          "title": "Features and benefits of Amazon EBS volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/EBSFeatures.html"
+        },
+        {
+          "title": "Amazon EBS volume constraints",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/volume_constraints.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.general-purpose-use",
+      "title": "汎用 SSD（gp3・gp2）の用途",
+      "kind": "feature",
+      "text": "gp3 と gp2 は汎用 SSD（General Purpose SSD）ボリュームで、価格と性能のバランスを取り、幅広いトランザクション処理のワークロードに向く。ほとんどのワークロードに推奨されている。gp3 は、小さなボリューム、一時的なワークロード、起動ボリュームに使う。大きなボリュームや、ストレージの増え方が周期的または予測しにくい長期稼働のワークロードでは、gp3a を検討する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS General Purpose SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.gp2-throughput",
+      "title": "gp2 のスループットの上限",
+      "kind": "quota",
+      "text": "gp2 のスループットはボリュームサイズに応じて 128 MiB/s から 250 MiB/s の間になり、最大は 250 MiB/s である。170 GiB 以下は最大 128 MiB/s、170 GiB を超え 334 GiB 未満はバーストで最大 250 MiB/s、334 GiB 以上は 250 MiB/s を出せる。スループットは「IOPS × I/O サイズ（KiB）÷ 1,024」で求められ、上限は 250 MiB/s である。2018 年 12 月 3 日より前に作成され、作成後に変更していないボリュームは、変更しないと最大性能に達しないことがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS General Purpose SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.io1-use",
+      "title": "io1 の用途",
+      "kind": "feature",
+      "text": "io1 は、ストレージの性能と一貫性に敏感な I/O 集約型のワークロード、とくにデータベースのワークロード向けのプロビジョンド IOPS SSD である。持続的な IOPS 性能が必要なワークロードにも向く。ボリューム作成時に指定した一定の IOPS を、99.9% の時間で提供する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS Provisioned IOPS SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.io1-throughput",
+      "title": "io1 の最大スループット",
+      "kind": "quota",
+      "text": "io1 の最大スループットは 1,000 MiB/s で、達成するには 64,000 IOPS をプロビジョニングし、Nitro ベースのインスタンスに接続する必要がある。32,000 IOPS までは最大 I/O サイズが 256 KiB で、スループットは最大 500 MiB/s である。32,000 IOPS を超えると、プロビジョニングした IOPS 1 つあたり 16 KiB の割合でスループットが直線的に増える。Nitro ベースのインスタンスでだけ 64,000 IOPS に達し、それ以外のインスタンスでは最大 32,000 IOPS である。2017 年 12 月 6 日より前に作成され、作成後に変更していないボリュームは、変更しないと最大性能に達しないことがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS Provisioned IOPS SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.io2-use",
+      "title": "io2 の用途",
+      "kind": "feature",
+      "text": "単一 AZ の io2 ボリュームは、一貫したミリ秒未満のレイテンシー、持続的な IOPS 性能、80,000 IOPS を超える IOPS または 2,000 MiB/s を超えるスループットといった要件のワークロード向けである。Nitro ベースのインスタンスにアタッチした場合、16 KiB の I/O での平均レイテンシーが 500 マイクロ秒未満になるように設計されている。性能重視でミッションクリティカルな Oracle、SAP HANA、Microsoft SQL Server、SAS Analytics などの実行に適する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        },
+        {
+          "title": "Amazon EBS Provisioned IOPS SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.hdd-max-iops",
+      "title": "st1 と sc1 の最大 IOPS",
+      "kind": "quota",
+      "text": "ボリュームあたりの最大 IOPS は、st1 が 500、sc1 が 250 である（1 MiB の I/O での値）。st1 と sc1 は、性能を IOPS ではなくスループットで定義する HDD ボリュームである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        },
+        {
+          "title": "Amazon EBS Throughput Optimized HDD and Cold HDD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/hdd-vols.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.extend-file-system",
+      "title": "サイズ拡張後に行うパーティションとファイルシステムの拡張",
+      "kind": "constraint",
+      "text": "EBS ボリュームのサイズを増やしたあと、新しいサイズを使うには、必要に応じてパーティションとファイルシステムも新しいサイズまで拡張する。これはボリュームが optimizing 状態になった時点から行える。Linux では、パーティションがあり、そのサイズがボリュームより小さい場合は、ファイルシステムの前にパーティションを拡張する。XFS と Ext4 のファイルシステムは、ボリュームより小さい場合に拡張する。ほかのファイルシステムは、それぞれのドキュメントに従う。Linux インスタンスでボリューム上に論理ボリュームを使っている場合は、LVM で論理ボリュームも拡張する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Extend the file system after resizing an Amazon EBS volume",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/recognize-expanded-volume-linux.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.instance-bandwidth-limit",
+      "title": "EBS の性能の上限はインスタンス側でも決まる",
+      "kind": "constraint",
+      "text": "インスタンスの EBS 性能の上限は、インスタンスタイプの性能上限と、接続したボリュームの性能の合計のうち、小さいほうになる。EBS 最適化インスタンスには、インスタンスサイズごとに、EBS 専用の帯域幅、スループット、IOPS の上限が定められている。必要なスループットより EBS 専用のスループットが小さいインスタンスタイプでは、EBS と EC2 の間の接続が性能のボトルネックになりうる。st1 と sc1 のスループットは、ボリューム側の上限とインスタンス側のスループット上限のうち、小さいほうに制限される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS-optimized instance types",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimized.html"
+        },
+        {
+          "title": "Amazon EBS Throughput Optimized HDD and Cold HDD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/hdd-vols.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.single-instance-attach",
+      "title": "Multi-Attach を使わないボリュームは単一のインスタンスにアタッチ",
+      "kind": "constraint",
+      "text": "Multi-Attach を有効にした io1、io2、io2a のボリュームは、同じ AZ の複数の Nitro ベースのインスタンスにアタッチできる。Multi-Attach を使わない場合は、EBS ボリュームを単一のインスタンスにアタッチして使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Features and benefits of Amazon EBS volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/EBSFeatures.html"
+        },
+        {
+          "title": "Amazon EBS volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html"
+        },
+        {
+          "title": "Attach an EBS volume to multiple EC2 instances using Multi-Attach",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
     }
   ],
   "seeAlso": [
@@ -719,5 +899,5 @@
   ],
   "createdBy": "sc13",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-11-21"
+  "updatedAt": "2026-12-06"
 }

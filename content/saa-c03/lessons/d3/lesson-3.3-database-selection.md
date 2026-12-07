@@ -34,15 +34,15 @@ createdBy: w2a
 | リレーショナル | Amazon RDS、Amazon Aurora | テーブルと SQL、結合、トランザクション |
 | キーバリュー／ドキュメント | Amazon DynamoDB | キーによる単純な読み書きを大規模に。1 桁ミリ秒 |
 | データウェアハウス | Amazon Redshift | 大量データの集計・分析（列指向） |
-| インメモリ | Amazon ElastiCache | キャッシュ、セッション、ランキング |
+| インメモリ | Amazon ElastiCache | キャッシュ、セッション、ランキング（Valkey／Redis OSS のソート済みセットで作る） |
 | グラフ | Amazon Neptune | つながりをたどる検索 |
 | 時系列・ドキュメント・ワイドカラムなど | Timestream、DocumentDB、Keyspaces | 用途特化 |
 
 ### RDS と Aurora
 
 - **Amazon RDS**: MySQL、PostgreSQL、MariaDB、Oracle、SQL Server、Db2 のマネージドサービス。
-- **Amazon Aurora**: MySQL 互換と PostgreSQL 互換。ストレージが 3 つのアベイラビリティーゾーンに 6 つのコピーで保存され、自動で拡張される（エンジンのバージョンにより最大 256 TiB）。リードレプリカ（Aurora レプリカ）は最大 15 台で、同じストレージを共有するのでレプリカラグが小さい。
-- **Aurora Serverless v2**: 負荷に応じて Aurora キャパシティーユニット（ACU）が細かく自動で増減する。利用が変動するワークロード向け。
+- **Amazon Aurora**: MySQL 互換と PostgreSQL 互換。ストレージが 3 つのアベイラビリティーゾーンに 6 つのコピーで保存され、自動で拡張される（エンジンのバージョンにより最大 256 TiB）。リードレプリカ（Aurora レプリカ）は最大 15 台で、同じストレージを共有するので、レプリカラグは通常小さい。
+- **Aurora serverless（旧称 Aurora Serverless v2）**: 負荷に応じて Aurora キャパシティーユニット（ACU）が細かく自動で増減する。利用が変動するワークロード向け。
 
 ## 使い分け
 
@@ -51,29 +51,31 @@ createdBy: w2a
 | 状況 | 選択 |
 |---|---|
 | 既存のアプリケーションが MySQL／PostgreSQL | 同じ互換の RDS または Aurora（変更を最小限にできる） |
-| PostGIS などの拡張機能が必要 | PostgreSQL 互換（RDS／Aurora PostgreSQL） |
-| 商用エンジン（Oracle、SQL Server）のライセンス費用を減らしたい | Aurora などのオープンソース互換エンジンへ移行 |
-| 最高の性能・スケーラビリティを RDB で | Aurora |
+| PostGIS（PostgreSQL の空間データ用の拡張機能）が必要 | PostgreSQL 互換（RDS for PostgreSQL／Aurora PostgreSQL） |
+| 商用エンジン（Oracle、SQL Server）から、オープンソース互換のデータベースへ移りたい | Aurora（MySQL／PostgreSQL 互換）へ異種移行（SCT＋DMS）。Aurora は商用データベースの性能・可用性に、オープンソースの簡便さ・費用対効果を兼ね備える |
+| 高い性能とスケーラビリティが要る RDB | Aurora（最大 15 台のレプリカ、自動で拡張されるストレージ） |
 
 ### グローバルな配置
 
 | 要件 | 選択 |
 |---|---|
 | 複数のリージョンの両方で書き込み、低レイテンシー | DynamoDB グローバルテーブル（マルチリージョン、マルチアクティブ） |
-| 別のリージョンに読み取り用のコピー、災害対策（RDB） | Aurora Global Database（書き込みはプライマリリージョンのみ、数秒以内のレプリケーション） |
+| 別のリージョンに読み取り用のコピー、災害対策（RDB） | Aurora Global Database（書き込みはプライマリリージョンのみ、通常 1 秒未満のレプリケーション） |
 | リージョン内の可用性 | マルチ AZ |
+
+Aurora Global Database でプライマリを別のリージョンへ移す操作は、2 つに区別します。計画的な切り替え（リージョンのローテーションなど）は **Switchover** で、セカンダリが同期してから切り替えるので、データを失いません。リージョン障害からの復旧は **Failover** で、複製が非同期のため、一部の更新を失うことがあります。
 
 ### 異種間の移行
 
-エンジンが違う移行（例: Oracle → Aurora PostgreSQL）では、まず **AWS SCT**（または DMS Schema Conversion）でスキーマとコードを変換し、**AWS DMS** でデータを移行します。DMS の全ロードに加えて、変更データキャプチャ（CDC）で継続的に同期し、切り替え時の停止時間を最小限にします。同種の移行は、ネイティブのツールや DMS で行えます。
+エンジンが違う移行（例: Oracle → Aurora PostgreSQL）では、まずスキーマを移行先のエンジン用に変換します。変換の方法は 2 つあります。**DMS Schema Conversion** は、DMS コンソールから始めるフルマネージドの機能で、対応する変換経路なら、スキーマとストアドプロシージャなどのコードを変換します。もう 1 つの **AWS SCT** は、ソフトウェアをダウンロードして、手元の環境で同様の評価と変換を行う方法で、自動で変換できない部分は手作業で対応する手引きを示します。データは **AWS DMS** で移行します。DMS はフルロードに加えて、変更データキャプチャ（CDC）で継続的に同期し、切り替え時の停止時間を最小限にします。DMS は、対応するソースとターゲットの間なら、同じエンジンへの移行にも使えます。たとえば MySQL から Aurora MySQL への移行は、SCT を使わなくても、スキーマとデータを移行できます。
 
 ### 分析用のデータ連携（zero-ETL）
 
-Aurora や RDS のデータを Redshift で分析したいとき、ETL パイプラインを自分で作らなくても、**zero-ETL 統合**を使うと、ほぼリアルタイムにデータが Redshift へレプリケートされます。複数のクラスターのデータを 1 つの Redshift に集めて集計でき、トランザクション処理の性能にも影響しません。
+zero-ETL 統合に対応するエンジン・構成の Aurora や RDS なら、**zero-ETL 統合**で、ETL パイプラインを自分で保守せずに、データをほぼリアルタイムに Redshift へ複製できます。複数の Aurora クラスター（または複数の RDS データベース）を 1 つの Redshift に集められ、ソースでデータの更新やクエリを続けながら分析できます。
 
 ## 設計パターン
 
-- **変動が大きい負荷**: Aurora Serverless v2 や DynamoDB のオンデマンドモード。
+- **変動が大きい負荷**: Aurora serverless（旧称 Aurora Serverless v2）や DynamoDB のオンデマンドモード。
 - **分析用のデータ**: トランザクション用のデータベースから、Redshift（または S3＋Athena）へ移して分析クエリを分離する。
 - **グローバルなゲーム・アプリ**: プレイヤーのデータを DynamoDB グローバルテーブルで複数リージョンに持つ。
 
@@ -83,10 +85,10 @@ Aurora や RDS のデータを Redshift で分析したいとき、ETL パイプ
 > 「複数のリージョンで書き込み」は DynamoDB グローバルテーブル、「書き込みは 1 つのリージョン、ほかは読み取り・災害対策」は Aurora Global Database です。
 
 > **試験のポイント**
-> 「異なるエンジンへの移行」は SCT＋DMS です。
+> 「異なるエンジンへの移行」は SCT（または DMS Schema Conversion）＋DMS です。
 
 > **試験のポイント**
-> 「負荷の変動が大きく、MySQL 互換」は Aurora Serverless v2 です。
+> 「負荷の変動が大きく、MySQL 互換」は Aurora serverless（旧称 Aurora Serverless v2）です。
 
 ## ひっかけ注意
 
@@ -94,10 +96,10 @@ Aurora や RDS のデータを Redshift で分析したいとき、ETL パイプ
 > 分析クエリのために RDS のインスタンスを大きくし続けるのは根本的な解決になりません。分析にはデータウェアハウス（Redshift）を使います。
 
 > **ひっかけ注意**
-> Aurora Serverless v1 は提供を終了しています。サーバーレスの Aurora は v2 を選びます。
+> Aurora Serverless v1 は非推奨で、終了日は 2025 年 3 月 31 日と告知されており、2025 年 1 月 8 日以降は新しい v1 のクラスターを作成できません。名前が似ていても、現在の Aurora serverless（旧称 Aurora Serverless v2）とは別のアーキテクチャです。サーバーレスの Aurora が要件のときは、v1 ではなく Aurora serverless を選びます。
 
 > **ひっかけ注意**
-> DMS のデータ移行だけではストアドプロシージャなどのコードの変換はできません。異種間の移行では SCT か DMS Schema Conversion を使います。
+> 異なるエンジンへの移行では、DMS のデータ移行だけではストアドプロシージャなどのコードの変換はできません。異種間の移行では SCT か DMS Schema Conversion を使います。
 
 ## 確認問題
 

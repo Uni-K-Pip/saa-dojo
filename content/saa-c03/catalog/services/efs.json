@@ -321,6 +321,130 @@
         }
       ],
       "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "efs.general-purpose-default",
+      "title": "General Purpose は既定のパフォーマンスモード",
+      "kind": "feature",
+      "text": "Amazon EFS では、General Purpose がファイルシステムの既定のパフォーマンスモードである。コンソールの Customize で作成するときも General Purpose が既定で選ばれ、Max I/O にするには追加設定を開いて選ぶ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EFS performance specifications",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
+        },
+        {
+          "title": "Creating EFS file systems",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/creating-using-create-fs.html"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "recheck": "default-value"
+    },
+    {
+      "id": "efs.max-io-previous-generation",
+      "title": "Max I/O は旧世代で General Purpose よりレイテンシーが大きい",
+      "kind": "feature",
+      "text": "Amazon EFS の Max I/O は旧世代（previous generation）のパフォーマンスモードで、General Purpose よりも操作ごとのレイテンシーが大きい。高度に並列化されていて、General Purpose より高いレイテンシーを許容できるワークロード向けに設計されている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EFS performance specifications",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "efs.throughput-mode-5-percent",
+      "title": "平均対ピーク比が 5% 以下なら Elastic、5% 以上なら Provisioned",
+      "kind": "feature",
+      "text": "Amazon EFS では、ピークスループットに対する平均スループットの割合（平均対ピーク比）が 5% 以下のアプリケーションには Elastic が、5% 以上のアプリケーションには Provisioned が向く。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EFS performance specifications",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "efs.elastic-default-recommended",
+      "title": "Elastic は既定かつ推奨のスループットモード",
+      "kind": "feature",
+      "text": "Amazon EFS では、Elastic が既定のスループットモードであり、ほとんどのワークロードで推奨されている。コンソールの Customize で作成するときも、スループットモードは Elastic が既定で選ばれる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Elastic File System?",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
+        },
+        {
+          "title": "Amazon EFS performance specifications",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
+        },
+        {
+          "title": "Creating EFS file systems",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/creating-using-create-fs.html"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "recheck": "default-value"
+    },
+    {
+      "id": "efs.performance-throughput-settings",
+      "title": "パフォーマンスモードとスループットモードは別々の設定",
+      "kind": "feature",
+      "text": "Amazon EFS では、パフォーマンスモード（General Purpose か Max I/O）とスループットモード（Elastic、Provisioned、Bursting）は、ファイルシステムの別々の設定項目である。パフォーマンスモードは操作ごとのレイテンシーに関わり、スループットモードはファイルシステムが使えるスループットを決める。ただし、Max I/O は One Zone ファイルシステムと Elastic スループットのファイルシステムではサポートされない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EFS performance specifications",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
+        },
+        {
+          "title": "Creating EFS file systems",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/creating-using-create-fs.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "efs.regional-recommended",
+      "title": "ファイルシステムの種類では Regional が推奨される",
+      "kind": "feature",
+      "text": "Amazon EFS のファイルシステムの種類（Regional と One Zone）のうち、Regional が推奨されている。Regional は最も高い耐久性と可用性を必要とするデータ向け、One Zone は最も高い耐久性と可用性を必要としないデータ向けである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Elastic File System?",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
+        },
+        {
+          "title": "Features of Amazon EFS",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/features.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "efs.performance-mode-immutable",
+      "title": "パフォーマンスモードは利用可能になったあと変更できないが、スループットモードは変更できる",
+      "kind": "constraint",
+      "text": "Amazon EFS のパフォーマンスモードは、ファイルシステムが利用可能になったあとに変更できない。スループットモードは利用可能になったあとでも変更できるが、Provisioned に切り替えた場合や Provisioned のスループット量を変更した場合は、その後 24 時間、Provisioned から Elastic や Bursting への切り替えと、Provisioned のスループット量の引き下げができない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Creating EFS file systems",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/creating-using-create-fs.html"
+        },
+        {
+          "title": "Amazon EFS performance specifications",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
     }
   ],
   "seeAlso": [
@@ -343,5 +467,6 @@
     }
   ],
   "createdBy": "cx19",
-  "createdAt": "2026-11-16"
+  "createdAt": "2026-11-16",
+  "updatedAt": "2026-12-06"
 }
