@@ -254,6 +254,114 @@
         }
       ],
       "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "fsx.windows-ad-acl",
+      "title": "Windows 版のアクセス制御は Active Directory と Windows ACL",
+      "kind": "feature",
+      "text": "Amazon FSx for Windows File Server は、ファイルとフォルダのレベルのアクセス制御に Windows のアクセス制御リスト（ACL）を提供する。ファイルシステムは作成時に Microsoft Active Directory へ参加させ、ファイルシステムにアクセスするユーザーは Active Directory で認証される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is FSx for Windows File Server?",
+          "url": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/what-is.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "fsx.lustre-posix-linux",
+      "title": "Lustre は POSIX 準拠で Linux ベースの環境向け",
+      "kind": "feature",
+      "text": "Amazon FSx for Lustre は POSIX に準拠しているため、現在使っている Linux ベースのアプリケーションを変更せずに利用できる。ネイティブなファイルシステムのインターフェイスを持ち、Linux オペレーティングシステム上で通常のファイルシステムと同じように動作する。Amazon Linux 2023・Amazon Linux 2、Red Hat Enterprise Linux、CentOS、Ubuntu、SUSE Linux など、主要な Linux ベースの AMI と互換性がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon FSx for Lustre?",
+          "url": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "fsx.ontap-block-protocols",
+      "title": "ONTAP の iSCSI・NVMe/TCP ブロックストレージ対応",
+      "kind": "feature",
+      "text": "Amazon FSx for NetApp ONTAP は、NFS・SMB に加えて、iSCSI と NVMe over TCP（NVMe/TCP）のブロックストレージプロトコルに対応する。iSCSI は高可用性（HA）ペアが 6 以下のすべてのファイルシステムで、NVMe/TCP は HA ペアが 6 以下の第2世代・第3世代のファイルシステムで利用できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon FSx for NetApp ONTAP?",
+          "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/what-is-fsx-ontap.html"
+        },
+        {
+          "title": "Accessing your FSx for ONTAP data",
+          "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/supported-fsx-clients.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "fsx.ontap-netapp-migration",
+      "title": "ONTAP の SnapMirror・ONTAP CLI への対応とオンプレミスからの移行",
+      "kind": "feature",
+      "text": "Amazon FSx for NetApp ONTAP は、NetApp の SnapMirror レプリケーション機能に対応し、NetApp ONTAP CLI と REST API でもアクセス・管理できる。オンプレミスで NetApp ONTAP を使っている場合は、アプリケーションコードやデータの管理方法を変えずに、ファイルベースのアプリケーションを AWS へ移行・バックアップ・バーストさせる用途に向く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon FSx for NetApp ONTAP?",
+          "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/what-is-fsx-ontap.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "fsx.openzfs-snapshots-clones",
+      "title": "OpenZFS のスナップショットとクローン",
+      "kind": "feature",
+      "text": "Amazon FSx for OpenZFS は、OpenZFS のポイントインタイムのスナップショットとデータのクローンに対応する。スナップショットはボリュームのある時点の読み取り専用イメージで、スナップショットから書き込み可能なコピーであるクローンボリュームを作れる。クローンボリュームはほぼ即座に作成され、作成時点では追加のストレージ容量を消費しない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "What is Amazon FSx for OpenZFS?",
+          "url": "https://docs.aws.amazon.com/fsx/latest/OpenZFSGuide/what-is-fsx.html"
+        },
+        {
+          "title": "Protecting your data with snapshots",
+          "url": "https://docs.aws.amazon.com/fsx/latest/OpenZFSGuide/snapshots-openzfs.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "fsx.lustre-scratch-persistent",
+      "title": "Lustre のスクラッチとパーシステントの複製と用途",
+      "kind": "feature",
+      "text": "Amazon FSx for Lustre のスクラッチファイルシステムは、一時的な保存と短期のデータ処理向けで、データを複製しない。ファイルサーバーが故障しても置き換えられず、そのサーバー上のデータは残らない（ほかのサーバー上のファイルには引き続きアクセスできる）。パーシステントファイルシステムは長期のストレージ向けで、データを複製し、故障したファイルサーバーは自動で置き換えられる。複製は、SSD と HDD では同じ AZ 内で、Intelligent-Tiering では複数の AZ にまたがって行われる。",
+      "examPoint": "短期で処理負荷の高いワークロードでコストを最適化したいときはスクラッチ、長期のストレージにはパーシステントを使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Deployment and storage class options for FSx for Lustre file systems",
+          "url": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/using-fsx-lustre.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "fsx.lustre-s3-first-access-load",
+      "title": "Lustre は S3 のファイル内容を、最初のアクセスか事前読み込みで取り込む",
+      "kind": "integration",
+      "text": "Amazon FSx for Lustre を S3 のデータリポジトリにリンクすると、内容をまだ読み込んでいないファイルは、アプリケーションがファイルシステム上で最初にアクセスしたときに、S3 から自動で読み込まれる。この読み込みは FSx for Lustre が管理し、アプリケーションからは透過的に行われる。ファイルシステム全体やディレクトリを事前に読み込むこともできる。以降の読み取りはファイルシステムから直接提供される。S3 から取り込まれるのは、POSIX 準拠のオブジェクトキーを持つオブジェクトだけである。S3 Glacier Flexible Retrieval と S3 Glacier Deep Archive のオブジェクトは、ファイルシステムから読む前に S3 側で復元する必要がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Importing changes from your data repository",
+          "url": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/importing-files-dra.html"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [
@@ -274,5 +382,6 @@
     }
   ],
   "createdBy": "cx20",
-  "createdAt": "2026-11-16"
+  "createdAt": "2026-11-16",
+  "updatedAt": "2026-12-06"
 }
