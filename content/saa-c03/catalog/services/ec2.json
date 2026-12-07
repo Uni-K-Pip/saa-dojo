@@ -891,6 +891,68 @@
         }
       ],
       "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "ec2.virtual-servers",
+      "title": "EC2 のインスタンスは仮想サーバーで、ネットワークを構成しストレージを管理して使う",
+      "kind": "feature",
+      "text": "EC2 のインスタンスは、AWS クラウド上の仮想サーバーである。EC2 では、仮想サーバーを必要な数だけ起動し、セキュリティとネットワークを構成し、ストレージを管理できる。起動時に指定するインスタンスタイプが、インスタンスで使えるハードウェアを決める。OS と追加のソフトウェアは、インスタンスのための設定済みのテンプレートである AMI に含まれる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon EC2?",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ec2.family-name-examples",
+      "title": "インスタンスタイプの区分と、区分ごとのタイプの例",
+      "kind": "feature",
+      "text": "現行の世代のインスタンスタイプは、汎用、コンピューティング最適化、メモリ最適化、ストレージ最適化、高速コンピューティング、高性能コンピューティングの区分ごとに示されている。例として、汎用には M5 や T3、コンピューティング最適化には C5、メモリ最適化には R5 や X2idn、ストレージ最適化には D3 や I4i、高速コンピューティングには G5 や P5 がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 instance types",
+          "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/instance-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ec2.efa",
+      "title": "Elastic Fabric Adapter（EFA）は HPC のインスタンス間通信を速める",
+      "kind": "feature",
+      "text": "Elastic Fabric Adapter（EFA）は、EC2 インスタンスに付けて AI、ML、HPC のアプリケーションを高速にするネットワークデバイスで、対応するインスタンスで有効にできる任意のネットワーク機能である。OS バイパスの仕組みを持ち、MPI を使う HPC アプリケーションは Libfabric の API を通じて、OS のカーネルを経由せずに EFA デバイスとやり取りする。インスタンス間の通信のレイテンシーをより低く安定させ、スループットを高める。",
+      "examPoint": "MPI を使う密結合の HPC で、インスタンス間の低レイテンシーの通信が要るなら EFA。",
+      "trap": "EFA のトラフィックは AZ や VPC をまたげない（EFA インターフェイスの ENA デバイスによる通常の IP 通信は別）。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Elastic Fabric Adapter for AI/ML and HPC workloads on Amazon EC2",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html"
+        },
+        {
+          "title": "Elastic Fabric Adapter",
+          "url": "https://aws.amazon.com/hpc/efa/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ec2.efa-cluster-placement",
+      "title": "EFA を有効にしたインスタンスはクラスター配置グループでの起動が推奨される",
+      "kind": "feature",
+      "text": "EFA を有効にしたインスタンスをクラスター配置グループで起動することは、必須ではないが推奨される。クラスター配置グループで起動すると、インスタンスが 1 つのアベイラビリティーゾーン内の低レイテンシーのグループに置かれるためである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Get started with EFA and MPI for HPC workloads on Amazon EC2",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa-start.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
     }
   ],
   "references": [
@@ -909,5 +971,5 @@
   ],
   "createdBy": "sc7",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-02"
+  "updatedAt": "2026-12-06"
 }
