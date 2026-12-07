@@ -69,6 +69,12 @@ describe('図鑑のスキーマ', () => {
     expect(msgs.some((m) => m.includes('seeAlso'))).toBe(true);
   });
 
+  it('事実の件数は 100 件まで通り、101 件は拒む', () => {
+    const facts = (n) => Array.from({ length: n }, (_, i) => fact(`s3.f${i}`));
+    expect(issues(CatalogEntrySchema.safeParse(entry('s3', { facts: facts(100) })))).toEqual([]);
+    expect(CatalogEntrySchema.safeParse(entry('s3', { facts: facts(101) })).success).toBe(false);
+  });
+
   it('比較は rows と docRef のどちらか一方だけで、values は services の全員分', () => {
     expect(issues(CatalogComparisonSchema.safeParse(comparison({ docRef: 'cheatsheet-x1' }))).some((m) => m.includes('一方'))).toBe(true);
     expect(issues(CatalogComparisonSchema.safeParse(comparison({ rows: undefined }))).some((m) => m.includes('一方'))).toBe(true);
