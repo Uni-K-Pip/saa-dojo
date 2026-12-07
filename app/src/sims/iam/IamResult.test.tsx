@@ -117,7 +117,7 @@ describe('IAM のポリシーの評価の結果', () => {
     const { rerender } = render(<IamResult {...evaluate(delegated)} />);
     const resourceStage = () => within(screen.getByRole('heading', { name: 'リソースのアカウントの評価' }).closest('section')!)
       .getAllByRole('listitem')[1];
-    expect(resourceStage()).toHaveTextContent('Principal のルートユーザーの ARN で、アカウント全体に許可を委任しています。');
+    expect(resourceStage()).toHaveTextContent('Principal 要素でルートユーザーの ARN を指定しているため、アカウント全体への委任になります。');
     rerender(<IamResult {...iam({ crossAccount: true, bucketPolicy: 'allow-principal' })} />);
     expect(resourceStage()).toHaveTextContent('許可を与えています。');
     expect(resourceStage()).not.toHaveTextContent('委任');

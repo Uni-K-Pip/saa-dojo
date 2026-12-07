@@ -44,7 +44,7 @@ const BYPASSED_NOT_ALLOWED = '同じアカウントのリソースベースの�
 // 同じアカウントのアイデンティティベースの段の「許可なし」は、リソースベースのポリシーにも許可がないときだけ拒否に効く
 const SAME_ACCOUNT_IDENTITY_BLOCKS = 'ここにも、リソースベースのポリシーにも、このリクエストに当てはまる許可がないので、拒否になります。';
 // Principal にルートユーザーの ARN を書いた Allow は、アカウント全体への委任
-const DELEGATES = 'Principal のルートユーザーの ARN で、アカウント全体に許可を委任しています。';
+const DELEGATES = 'Principal 要素でルートユーザーの ARN を指定しているため、アカウント全体への委任になります。';
 const SIDES = {
   principal: 'プリンシパルのアカウントの評価', resource: 'リソースのアカウントの評価',
 } as const;
