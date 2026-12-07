@@ -575,6 +575,69 @@
         }
       ],
       "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "lambda.async-retry",
+      "title": "非同期呼び出しは、関数がエラーを返すと既定で 2 回再試行する",
+      "kind": "feature",
+      "text": "非同期呼び出しで関数がエラーを返すと、Lambda は既定でさらに 2 回、関数を実行しようとする。1 回目と 2 回目の間は 1 分、2 回目と 3 回目の間は 2 分待つ。エラーには、関数のコードが返すものと、タイムアウトなどランタイムが返すものが含まれる。関数がエラーを返したときの再試行の回数は、0〜2 回の範囲で設定できる。スロットリング（429）とシステムエラー（500 番台）の場合、Lambda はイベントをキューへ戻し、既定で最大 6 時間、再び関数を実行しようとする。",
+      "examPoint": "非同期呼び出しで関数がエラーを返すと、既定で追加 2 回（最初と合わせて 3 回）まで実行しようとする。",
+      "depth": "core",
+      "recheck": "default-value",
+      "sources": [
+        {
+          "title": "How Lambda handles errors and retries with asynchronous invocation",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html"
+        },
+        {
+          "title": "Configuring error handling settings for Lambda asynchronous invocations",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-configuring.html"
+        },
+        {
+          "title": "Understanding retry behavior in Lambda Event Functions",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-retries.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "lambda.async-failure-capture",
+      "title": "非同期呼び出しで破棄されるイベントは DLQ か失敗時の送信先に残せる",
+      "kind": "feature",
+      "text": "非同期呼び出しでは、すべての処理の試行に失敗したイベントと、キューで期限が切れたイベントを、Lambda は破棄する。破棄されたイベントは、関数に設定した DLQ（標準の SQS キューか標準の SNS トピック）で残せる。失敗した呼び出しの記録は、失敗時の送信先（標準の SQS キュー、標準の SNS トピック、S3、Lambda 関数、EventBridge）で受け取れ、DLQ と違って、リクエストと関数の応答の詳細を含む。DLQ にも送信先にも、FIFO の SQS キューと FIFO の SNS トピックは使えない。",
+      "examPoint": "非同期呼び出しで破棄されたイベントを残すには、DLQ か失敗時の送信先を設定する。関数の応答の詳細まで残すなら失敗時の送信先。",
+      "trap": "SQS をイベントソースにする場合、DLQ は Lambda 関数ではなく、SQS キュー自体に設定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Capturing records of Lambda asynchronous invocations",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html"
+        },
+        {
+          "title": "How Lambda handles errors and retries with asynchronous invocation",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html"
+        },
+        {
+          "title": "Understanding retry behavior in Lambda Event Functions",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-retries.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "lambda.async-duplicate-events",
+      "title": "非同期呼び出しでは同じイベントが複数回届くことがある",
+      "kind": "feature",
+      "text": "非同期呼び出しでは、関数がエラーを返さなくても、同じイベントが Lambda から関数に複数回届くことがある。Lambda が管理する非同期のイベントキュー自体が結果整合のためである。関数が追いつけないときは、イベントが関数に渡される前にキューから削除されることもある。関数のコードは重複したイベントを問題なく扱えるようにし、すべての呼び出しを処理できるだけの同時実行数を利用できるようにする。",
+      "examPoint": "Lambda の非同期呼び出しでは、同じイベントが複数回届くことがあるため、関数のコードで重複したイベントを問題なく扱えるようにする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How Lambda handles errors and retries with asynchronous invocation",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
     }
   ],
   "seeAlso": [
@@ -598,5 +661,5 @@
   ],
   "createdBy": "sc9",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-06"
+  "updatedAt": "2026-12-07"
 }
