@@ -748,6 +748,23 @@
         }
       ],
       "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "rds.db-subnet-group",
+      "title": "DB サブネットグループは DB インスタンス用のサブネットの集まり",
+      "kind": "feature",
+      "text": "DB サブネットグループは、VPC に作るサブネット（通常はプライベート）の集まりで、DB インスタンス用に指定する。DB サブネットグループには、1 つのリージョンの少なくとも 2 つの AZ のサブネットを含める（例外として、Local Zone の DB サブネットグループが持てるサブネットは 1 つだけ）。VPC に DB インスタンスを作るときは DB サブネットグループを選ぶことができ、RDS はそのグループの中からサブネットと IP アドレスを選んで DB インスタンスに割り当てる。DB インスタンスは、そのサブネットがある AZ を使う。DB サブネットグループが 1 つもない場合は、DB インスタンスの作成時に RDS が既定のサブネットグループを作る。",
+      "examPoint": "VPC の中の RDS で使う DB サブネットグループは、2 つ以上の AZ のサブネットをまとめたもの（Local Zone のグループは例外で、サブネット 1 つだけ）。",
+      "trap": "単一 AZ の配置でも、あとで Multi-AZ に変える場合に備えて、DB サブネットグループには 2 つ以上の AZ のサブネットを定義しておく（Local Zone のグループを除く）。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Working with a DB instance in a VPC - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html"
+        }
+      ],
+      "checkedAt": "2026-12-07",
+      "recheck": "default-value"
     }
   ],
   "references": [
@@ -762,5 +779,5 @@
   ],
   "createdBy": "sc4",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-06"
+  "updatedAt": "2026-12-07"
 }
