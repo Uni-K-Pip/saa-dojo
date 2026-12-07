@@ -6,6 +6,7 @@ export const LAB_SECTIONS = ['ゴール', '手順', '動作を確かめる', '�
 export const PATTERN_SECTIONS = ['解く課題', '構成', '選ばれる決め手', '制約が変わると', 'ひっかけ', '関連'];
 export const LAB_LIMITS = { steps: [5, 9], breaks: [2, 3], length: [1500, 5000] };
 export const PATTERN_LIMITS = { length: [600, 1500] };
+export const LESSON_LIMITS = { length: [2000, 5000] };
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 const HEADING = /^ {0,3}(#{1,6})[ \t]+(.*)$/;
@@ -82,7 +83,80 @@ function checkRange(warnings, code, label, count, unit, [min, max]) {
   }
 }
 
-const bodyLength = (body) => Array.from(body.replace(/\s/g, '')).length;
+const CODE_OPEN = /^[ \t]*(`{3,}(?=[^`]*$)|~{3,})/;
+const QUOTE_MARKS = /^(?:[ \t]*>)+/;
+const THEMATIC_BREAK = /^[ \t]*([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
+const TABLE_DELIMITER = /^(?=.*\|)[ \t]*\|?(?:[ \t]*:?-+:?[ \t]*\|)*(?:[ \t]*:?-+:?)?[ \t]*$/;
+
+/** 行の中の記法を外し、画面に出る文字だけにします。 */
+function inlineText(line) {
+  // コードの中の記号と、\ で打ち消した記号は文字なので、先に退避して最後に戻します。
+  const kept = [];
+  const keep = (text) => `\0${kept.push(text) - 1}\0`;
+  return line
+    .replace(/\\([!-/:-@[-`{-~])|(?<!`)(`+)(?!`)(.*?)(?<!`)\2(?!`)/g, (_, escaped, ticks, code) => keep(escaped ?? code))
+    .replace(/!\[(?:[^[\]]|\[[^[\]]*\])*\]\((?:[^()]|\([^()]*\))*\)/g, '')
+    .replace(/\[((?:[^[\]]|\[[^[\]]*\])*)\]\((?:[^()]|\([^()]*\))*\)/g, '$1')
+    .replace(/(\*\*|~~)(?=\S)(.*?\S)\1/g, '$2')
+    .replace(/\*(?=[^\s*])(.*?[^\s*])\*/g, '$1')
+    // 語の中の _ は名前の一部なので残します。
+    .replace(/(?<![\p{L}\p{N}_])(_{1,2})(?=\S)(.*?\S)\1(?![\p{L}\p{N}_])/gu, '$2')
+    .replace(/\0(\d+)\0/g, (_, index) => kept[index]);
+}
+
+/**
+ * 本文の字数。空白と Markdown の記法を除いた、読む文字だけを数えます（docs/content-guide.md 10 章）。
+ * レッスン・ミニラボ・設計パターンで同じ数え方です。
+ */
+export function bodyLength(body) {
+  const texts = [];
+  let fence = null;
+  let table = false;
+  const lines = body.split(/\r\n?|\n/);
+  for (const [index, raw] of lines.entries()) {
+    const quote = QUOTE_MARKS.exec(raw)?.[0] ?? '';
+    if (fence) {
+      // 引用の中のコードは、開きの行と同じ深さの引用の記号だけを外します。コードの中身はそのまま数えます。
+      const code = raw.replace(fence.quotes, '');
+      const end = CODE_OPEN.exec(code);
+      if (end && end[1][0] === fence.mark[0] && end[1].length >= fence.mark.length && !code.slice(end[0].length).trim()) fence = null;
+      else texts.push(code);
+      continue;
+    }
+    let line = raw.slice(quote.length);
+    const open = CODE_OPEN.exec(line);
+    if (open) {
+      fence = { mark: open[1], quotes: new RegExp(`^(?:[ \\t]*>){0,${quote.split('>').length - 1}}`) };
+      continue;
+    }
+    if (!line.trim()) table = false;
+    if (TABLE_DELIMITER.test(line)) {
+      table = true;
+      continue;
+    }
+    if (THEMATIC_BREAK.test(line)) continue;
+    const isRow = table || /^[ \t]*\|/.test(line) || TABLE_DELIMITER.test((lines[index + 1] ?? '').replace(QUOTE_MARKS, ''));
+    if (isRow) {
+      // 表の中の \| は、コードの中でも | の 1 文字です。
+      texts.push(...line.split(/(?<!\\)\|/).map((cell) => inlineText(cell.replaceAll('\\|', '|'))));
+      continue;
+    }
+    const heading = /^[ \t]*#{1,6}(?=[ \t]|$)/.exec(line);
+    // 見出しの番号（### 1. 題）は見出しの文字です。箇条書きや番号の行頭の記号とは扱いを分けます。
+    line = heading
+      ? line.slice(heading[0].length).replace(/[ \t]+#+[ \t]*$/, '')
+      : line.replace(/^[ \t]*(?:[-*+]|\d{1,9}[.)])(?=[ \t]|$)(?:[ \t]+\[[ xX]\](?=[ \t]|$))?/, '');
+    texts.push(inlineText(line));
+  }
+  return Array.from(texts.join('').replace(/\s/g, '')).length;
+}
+
+/** レッスンの本文の字数の警告。 */
+export function checkLessonLength(body) {
+  const warnings = [];
+  checkRange(warnings, 'lesson-length', '本文の字数', bodyLength(body), '字', LESSON_LIMITS.length);
+  return warnings;
+}
 
 export function checkLab({ data, body }, ctx) {
   const errors = [];
