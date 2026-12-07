@@ -672,16 +672,20 @@
     },
     {
       "id": "ecs.eventbridge-rule-target",
-      "title": "PutTargets の例は、リクエストの EventBusName を省き、既定のバスで ECS ターゲットを足す",
+      "title": "PutTargets で ECS のタスクをターゲットにでき、バスの指定を省くと既定のバスを使う",
       "kind": "integration",
-      "text": "EventBridge の PutTargets API は、指定したルールにターゲットを追加する（すでにあるターゲットなら更新する）。ターゲットは、ルールが発動したときに呼び出されるリソースである。PutTargets のリクエストで、ルールに関連付けるイベントバスの指定（EventBusName）を省くと、既定のイベントバスが使われる。API リファレンスの例では、EventBusName を指定せずに、ECS のクラスターをターゲットにして、タスク定義をもとに ECS のタスクを 3 つ作るターゲットをルールに追加している。この例のリクエストには EventBusName がないので、既定のイベントバスのルールへの追加として読める。この例では、タスク定義とクラスターを事前に ECS に作っておく必要がある。",
-      "examPoint": "PutTargets の例のように、リクエストで EventBusName を省いた（既定のイベントバスの）ルールに、ECS のタスクを作るターゲットを追加できる。",
-      "trap": "一致したイベントでルールが発動したとき、Input・InputPath・InputTransformer をどれも指定していなければ、ターゲットにはイベント全体が JSON で渡る。ただし、ターゲットが ECS のタスク（または EC2 Run Command）なら、イベントの内容は何も渡らない。",
+      "text": "EventBridge の PutTargets API は、指定したルールにターゲットを追加する（すでにそのルールに関連付けられていれば更新する）。ターゲットは、ルールが発動したときに呼び出されるリソースである。PutTargets のリクエストで、ルールが関連付いているイベントバスの指定（EventBusName）を省くと、既定のイベントバスが使われる。ターゲットには ECS のタスクを指定でき、その場合に使うタスク定義とタスク数は、ターゲットの EcsParameters に含める。",
+      "examPoint": "既定のイベントバスのルールのターゲットに、ECS のタスクを指定できる（PutTargets は、EventBusName を省くと既定のイベントバスを使う）。",
+      "trap": "一致したイベントでルールが発動したとき、Input・InputPath・InputTransformer をどれも指定していなければ、ターゲットにはイベント全体が JSON で渡る。ただし ECS のタスクか EC2 Run Command がターゲットなら、この場合はイベントの内容が何も渡らない。",
       "depth": "detail",
       "sources": [
         {
           "title": "PutTargets - Amazon EventBridge",
           "url": "https://docs.aws.amazon.com/eventbridge/latest/APIReference/API_PutTargets.html"
+        },
+        {
+          "title": "Target - Amazon EventBridge",
+          "url": "https://docs.aws.amazon.com/eventbridge/latest/APIReference/API_Target.html"
         }
       ],
       "checkedAt": "2026-12-07",
@@ -721,5 +725,5 @@
   ],
   "createdBy": "sc12",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-07"
+  "updatedAt": "2026-12-08"
 }
