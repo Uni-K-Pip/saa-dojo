@@ -28,7 +28,7 @@ export const RULES = {
     factRef: 'iam.policy-evaluation-allow-deny', evidence: ['どのポリシーでも明示的な拒否があれば、許可より優先して拒否される'],
   },
   'same-account-union': {
-    label: '同じアカウントでの許可', text: '同じアカウントでは、アイデンティティベースのポリシーとリソースベースのポリシーの許可の和集合が有効になり、どのポリシーでも明示的な拒否があれば、許可より優先して拒否されます',
+    label: '同じアカウントでの許可', text: 'このシナリオのように SCP も権限の境界もない同じアカウントのリクエストでは、アイデンティティベースのポリシーとリソースベースのポリシーの許可の和集合が有効になり、どのポリシーでも明示的な拒否があれば、許可より優先して拒否されます',
     factRef: 'iam.policy-evaluation-allow-deny', evidence: ['許可の和集合が有効になり', 'どのポリシーでも明示的な拒否があれば、許可より優先して拒否される'],
   },
   'identity-policy': {
@@ -371,8 +371,8 @@ function evaluate(config, actionWildcards) {
   else if (identity.deny.length || limit.deny.length || resource.deny.length) used.add('explicit-deny');
   if (resourcePolicy) {
     used.add('resource-policy-s3');
-    // 「どちらかが許可していれば許可される」は、許可の結果か、どちらの側にも許可がない拒否のときだけ並べる
-    if (!crossAccount && !denyIn.length && (decision === 'allow' || missing.includes('no-allow'))) used.add('same-account-union');
+    // 和集合の規則は、SCP も権限の境界もない同じアカウントの実行で、許可の結果か、どちらの側にも許可がない拒否のときだけ並べる
+    if (!crossAccount && !scps?.length && !boundary && !denyIn.length && (decision === 'allow' || missing.includes('no-allow'))) used.add('same-account-union');
   }
   if (directUser && !denyIn.length && (!identity.allow.length || limit.state === 'no-allow')) used.add('boundary-user-direct');
   else if (boundary) used.add('boundary-ceiling');

@@ -144,7 +144,7 @@
     "toggles": {
       "get-object": "リクエストのアクションを `s3:GetObject` に変えると、アイデンティティベースのポリシーの `s3:GetObject` の許可が当てはまります。このリクエストは許可されます。",
       "put-other-bucket": "追加した `s3:PutObject` の許可先は `example-logs` のオブジェクトです。リクエスト先の `example-reports` にはその許可が当てはまらず、このリクエストは引き続き暗黙に拒否されます。",
-      "bucket-policy": "バケットポリシーが `hana` の ARN を直接指定して `s3:PutObject` を許可します。ここでは、SCP も権限の境界もなく、同じアカウントの IAM ユーザー `hana` の ARN に直接許可を与えていて、どのポリシーにも明示的な拒否もないため、許可されます。"
+      "bucket-policy": "バケットポリシーが `hana` の ARN を直接指定して `s3:PutObject` を許可します。ここでは、SCP も権限の境界もなく、バケットポリシーが同じアカウントの IAM ユーザー `hana` の ARN に直接許可を与えています。適用されるポリシーに、このリクエストに当てはまる明示的な拒否がないため、許可されます。"
     }
   },
   "factRefs": [
@@ -153,7 +153,8 @@
     "iam.policy-resource-element",
     "iam.policy-evaluation-allow-deny",
     "iam.boundary-resource-policy",
-    "s3.bucket-policy"
+    "s3.bucket-policy",
+    "organizations.scp-permission-ceiling"
   ],
   "lessonRefs": [],
   "createdBy": "v8"
