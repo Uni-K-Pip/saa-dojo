@@ -713,6 +713,41 @@
       ],
       "checkedAt": "2026-12-06",
       "recheck": "default-value"
+    },
+    {
+      "id": "rds.relational-features",
+      "title": "リレーショナルデータベースの特徴（テーブル、SQL、結合、ACID）",
+      "kind": "feature",
+      "text": "リレーショナルデータベースは、データをテーブル、インデックス、ビューに整理し、SQL で作成・読み取り・更新・削除ができる。複数のテーブルを結合（join）でき、関係をまたぐ複雑なクエリを扱える。トランザクションは ACID（原子性、一貫性、分離性、永続性）を満たす。Amazon RDS は、リレーショナルデータベースの設定・運用・拡張を簡単にするマネージドサービス群で、Amazon Aurora は、MySQL と PostgreSQL に互換のリレーショナルデータベースエンジンとして挙げられている。",
+      "examPoint": "信頼性の高いトランザクションが要る用途では、リレーショナルデータベースが候補になる。関係をまたぐ複雑なクエリも扱える。",
+      "trap": "ACID を備えるのはリレーショナルデータベースだけとは限らず、最近の非リレーショナルデータベースにも ACID や強い整合性を備えるものがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is a Relational Database? - Amazon Web Services (AWS)",
+          "url": "https://aws.amazon.com/relational-database/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "rds.multi-az-instance-no-data-loss",
+      "title": "Multi-AZ DB インスタンスは自動フェイルオーバーでも更新が失われない",
+      "kind": "feature",
+      "text": "Multi-AZ DB インスタンス配置では、最新の更新を DB インスタンスの障害から守るため、更新が別の AZ のスタンバイへ同期的に複製される。たとえばプライマリのストレージボリュームが故障すると、RDS は自動でスタンバイへのフェイルオーバーを始め、切り替わった先にデータベースの更新がそのまま残る。AWS は、スタンバイ 1 台の Multi-AZ の自動フェイルオーバーが、手動の操作なしで、データ損失ゼロで完了すると説明している。単一 AZ の DB インスタンスで同じ障害が起きると、利用者が復元の操作をする必要があり、最新の復元可能な時刻（通常は直近 5 分以内）より後の更新は使えない。",
+      "examPoint": "プライマリのストレージ障害など、自動フェイルオーバーの対象となる障害で、手動操作なしに更新を失わずに切り替えるなら、Multi-AZ DB インスタンス配置。単一 AZ では利用者による復元が必要で、最新の復元可能な時刻より後の更新は使えない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon RDS Multi AZ Deployments | Cloud Relational Database | Amazon Web Services",
+          "url": "https://aws.amazon.com/rds/features/multi-az/"
+        },
+        {
+          "title": "Multi-AZ DB instance deployments for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
     }
   ],
   "references": [

@@ -151,7 +151,7 @@ describe('dg-vpc-three-tier', () => {
 
   it('部品には短い名前と分類の色が付く', () => {
     const node = (id) => scene.nodes.find((n) => n.id === id);
-    expect(node('alb-a')).toMatchObject({ short: 'ELB', label: 'ALB', category: 'network' });
+    expect(node('alb-a')).toMatchObject({ short: 'ELB', label: '同じ ALB', category: 'network' });
     expect(node('nat-a')).toMatchObject({ short: 'NAT', category: 'network' });
     expect(node('igw')).toMatchObject({ short: 'IGW', label: '出入り口', category: 'network' });
     expect(node('internet')).toMatchObject({ short: null, label: 'インターネット', category: 'other' });
