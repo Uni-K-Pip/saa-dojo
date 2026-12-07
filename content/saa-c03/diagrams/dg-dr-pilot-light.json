@@ -2,16 +2,20 @@
   "id": "dg-dr-pilot-light",
   "type": "architecture",
   "title": "パイロットライトでの切り替え",
-  "alt": "上の行に、利用者と Route 53（ラベル「切り替え」）が左右に並びます。その下に、「本番」と「復旧先」のラベルのリージョンの入れ物が左右に並び、どちらにも EC2（ラベル「アプリ」）と RDS が上下に並びます。RDS のラベルは、本番が「プライマリ」、復旧先が「レプリカ」です。利用者から Route 53 へ「名前解決」のラベルの実線の矢印があります。利用者から本番の EC2 と、利用者から復旧先の EC2 へ、それぞれ実線の矢印があります。本番の RDS から復旧先の RDS へ、「平常時の複製」のラベルの二重線の矢印があります。",
+  "alt": "上の行に、利用者と Route 53（ラベル「切り替え」）が左右に並びます。その下に、「本番」と「復旧先」のラベルのリージョンの入れ物が左右に並び、どちらにも EC2（ラベル「アプリ」）と RDS が上下に並びます。RDS のラベルは、本番が「プライマリ」、復旧先が「複製先」です。利用者から Route 53 へ「名前解決」のラベルの実線の矢印があります。利用者から本番のリージョンの入れ物と、利用者から復旧先のリージョンの入れ物へ、それぞれ実線の矢印があります。本番の EC2 から本番の RDS へ、復旧先の EC2 から復旧先の RDS へ、それぞれ実線の矢印があります。本番の RDS から復旧先の RDS へ、「平常時の複製」のラベルの二重線の矢印があります。",
   "lessonRefs": ["lesson-2.2-disaster-recovery"],
   "factRefs": [
     "rds.read-replica",
     "rds.read-replica-cross-region",
     "rds.read-replica-promotion",
+    "rds.read-replica-promotion-operation",
+    "rds.connect-instance-endpoint",
     "route53.failover-record-pair",
     "route53.failover-health-selection",
     "ec2-auto-scaling.capacity-bounds",
-    "elastic-disaster-recovery.dr-strategies-backup-pilot"
+    "elastic-disaster-recovery.dr-strategies-backup-pilot",
+    "elastic-disaster-recovery.pilot-light-ec2-ami",
+    "elastic-disaster-recovery.active-passive-traffic-switch"
   ],
   "createdBy": "v1",
   "root": {
@@ -44,7 +48,7 @@
             "dir": "col",
             "children": [
               { "id": "app-d", "node": "ec2", "label": "アプリ" },
-              { "id": "db-d", "node": "rds", "label": "レプリカ" }
+              { "id": "db-d", "node": "rds", "label": "複製先" }
             ]
           }
         ]
@@ -53,15 +57,17 @@
   },
   "edges": [
     { "id": "e1", "from": "users", "to": "dns", "label": "名前解決" },
-    { "id": "e2", "from": "users", "to": "app-p" },
+    { "id": "e2", "from": "users", "to": "region-p" },
+    { "id": "e3", "from": "app-p", "to": "db-p" },
     { "id": "e4", "from": "db-p", "to": "db-d", "kind": "data", "label": "平常時の複製" },
-    { "id": "e5", "from": "users", "to": "app-d", "fromSide": "right", "toSide": "left" }
+    { "id": "e5", "from": "users", "to": "region-d" },
+    { "id": "e6", "from": "app-d", "to": "db-d" }
   ],
   "steps": [
     {
-      "text": "平常時は、本番（主系）と復旧先（待機系）のフェイルオーバーレコードにそれぞれヘルスチェックを関連付けておき、主系が正常な間は、Route 53 が本番のリージョンの接続先を答えます。",
-      "focus": ["users", "dns", "app-p"],
-      "edges": ["e1", "e2"],
+      "text": "平常時は、本番（主系）と復旧先（待機系）のフェイルオーバーレコードにそれぞれヘルスチェックを関連付けておき、主系が正常な間は、Route 53 が本番のリージョンの接続先を答えます。利用者のトラフィックは、初めはすべて本番のリージョンへ向かいます。本番のアプリケーションサーバーは、本番の DB インスタンスのエンドポイントを指定して接続します。",
+      "focus": ["users", "dns", "app-p", "db-p"],
+      "edges": ["e1", "e2", "e3"],
       "marks": [{ "id": "app-d", "state": "standby" }]
     },
     {
@@ -80,20 +86,19 @@
       ]
     },
     {
-      "text": "復旧先でレプリカを昇格させ、Auto Scaling グループの希望容量を、最大台数の範囲内で必要な台数に指定して、アプリケーションのインスタンスを起動します。",
-      "focus": ["region-d"],
+      "text": "復旧先でリードレプリカを昇格させ、Auto Scaling グループの希望容量を、最小台数と最大台数の範囲内で必要な台数に指定して、アプリケーションサーバーを起動します。複製は非同期なので、昇格するレプリカのデータは、本番の最新の状態より少し古い場合があります。",
+      "focus": ["region-d", "app-d", "db-d"],
       "edges": [],
       "marks": [
         { "id": "region-p", "state": "down" },
-        { "id": "db-d", "state": "promoted" },
-        { "id": "app-d", "state": "new" }
+        { "id": "db-d", "state": "promoted" }
       ]
     },
     {
-      "text": "主系が異常で待機系が正常になると、Route 53 は復旧先のリージョンの接続先を答えるように切り替えます。",
-      "focus": ["users", "dns", "app-d"],
-      "edges": ["e1", "e5"],
-      "reveal": ["e5"],
+      "text": "主系のヘルスチェックが異常かつ待機系のヘルスチェックが正常な場合に、Route 53 は復旧先のリージョンの接続先を答えるように切り替えます。利用者のトラフィックは、復旧先のリージョンへ切り替わります。アプリケーションサーバーからのトラフィックは、昇格した DB インスタンス（それまでの複製先）へ向けます。",
+      "focus": ["users", "dns", "app-d", "db-d"],
+      "edges": ["e1", "e5", "e6"],
+      "reveal": ["e5", "e6"],
       "marks": [
         { "id": "region-p", "state": "down" },
         { "id": "db-d", "state": "promoted" }
