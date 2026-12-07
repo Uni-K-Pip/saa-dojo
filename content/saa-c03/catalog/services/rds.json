@@ -770,8 +770,8 @@
       "id": "rds.read-replica-max-mysql-mariadb",
       "title": "MySQL と MariaDB のリードレプリカは 1 つのソースから同じリージョンに最大 15 台",
       "kind": "quota",
-      "text": "RDS for MySQL と RDS for MariaDB では、1 つの DB インスタンスから、同じリージョン内に最大 15 台のリードレプリカを作れる。複製が効率よく動くよう、各リードレプリカには、ソースの DB インスタンスと同じ量のコンピューティングとストレージのリソースを持たせることが勧められ、ソースの DB インスタンスをスケールしたときは、リードレプリカもスケールすることが勧められる。",
-      "examPoint": "RDS for MySQL と RDS for MariaDB のリードレプリカは、1 つのソースから同じリージョン内に最大 15 台作れる。",
+      "text": "RDS for MySQL と RDS for MariaDB では、1 つの DB インスタンスから、同じリージョン内に最大 15 台のリードレプリカを作れる。DB インスタンスを複製元にする前に、その自動バックアップを有効にする（バックアップ保持期間を 0 以外にする）必要があり、別のリードレプリカの複製元になるリードレプリカも同じである。複製が効率よく動くよう、各リードレプリカには、ソースの DB インスタンスと同じ量のコンピューティングとストレージのリソースを持たせることが勧められ、ソースの DB インスタンスをスケールしたときは、リードレプリカもスケールすることが勧められる。",
+      "examPoint": "RDS for MySQL と RDS for MariaDB のリードレプリカは、自動バックアップを有効にしたソースから、同じリージョン内に最大 15 台作れる。",
       "depth": "detail",
       "sources": [
         {
@@ -783,8 +783,7 @@
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_MariaDB.Replication.ReadReplicas.html"
         }
       ],
-      "checkedAt": "2026-12-08",
-      "recheck": "default-value"
+      "checkedAt": "2026-12-08"
     }
   ],
   "references": [
