@@ -101,6 +101,25 @@
       "checkedAt": "2026-11-14"
     },
     {
+      "id": "sqs.fully-managed",
+      "title": "SQS はフルマネージドのメッセージキューイングサービス",
+      "kind": "feature",
+      "text": "SQS は、マイクロサービス、分散システム、サーバーレスアプリケーションを疎結合にしてスケールさせるための、フルマネージドのメッセージキューイングサービスである。用途として、複数のワーカーへの仕事の分配、下流のサービスが負荷の急増を吸収できるようにするためのリクエストのバッファリング、バックグラウンドジョブの受け渡しが挙げられている。",
+      "examPoint": "「フルマネージド」は SNS にも当てはまる。メッセージをためて、受け手が取り出して処理する（ポーリングする）キューの役割なら SQS。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon SQS FAQs",
+          "url": "https://aws.amazon.com/sqs/faqs/"
+        },
+        {
+          "title": "Fully Managed Message Queuing - Amazon Simple Queue Service - Amazon Web Services",
+          "url": "https://aws.amazon.com/sqs/"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
       "id": "sqs.standard-queue",
       "title": "標準キューは少なくとも 1 回の配信",
       "kind": "feature",
@@ -359,6 +378,31 @@
         }
       ],
       "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.dlq-redrive",
+      "title": "DLQ リドライブは DLQ のメッセージを元のキューなどへ移す操作で、リドライブポリシーとは別",
+      "kind": "feature",
+      "text": "DLQ リドライブは、DLQ にある未処理のメッセージを、処理のために別の宛先へ移す機能である。既定の宛先はソースキューで、同じ種類のキューであれば、ほかのキューも宛先に設定できる（DLQ が FIFO キューなら宛先も FIFO キュー）。移すときにメッセージの絞り込みや変更はできない。リドライブのタスクは保持期間をリセットし、移したメッセージは新しいメッセージとして扱われる。ソースキューから DLQ へ移す条件（maxReceiveCount）の設定は「リドライブポリシー」と呼び、DLQ リドライブとは別のものである。",
+      "examPoint": "コンシューマーを復旧したあとで、DLQ のメッセージを元のキューへ戻して処理し直すには、DLQ リドライブを使う。",
+      "trap": "リドライブポリシーはソースキューから DLQ へ移す側の設定で、DLQ リドライブは DLQ から戻す側の操作である。向きが逆である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Learn how to configure a dead-letter queue redrive in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-configure-dead-letter-queue-redrive.html"
+        },
+        {
+          "title": "Using dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        },
+        {
+          "title": "Amazon SQS FAQs",
+          "url": "https://aws.amazon.com/sqs/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-07",
+      "recheck": "default-value"
     },
     {
       "id": "sqs.inflight-limit",
@@ -621,5 +665,6 @@
     }
   ],
   "createdBy": "sc11",
-  "createdAt": "2026-11-14"
+  "createdAt": "2026-11-14",
+  "updatedAt": "2026-12-07"
 }

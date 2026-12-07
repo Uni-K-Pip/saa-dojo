@@ -162,7 +162,7 @@
       "title": "ヘルスチェックの種類",
       "kind": "feature",
       "text": "EC2 Auto Scaling は InService のインスタンスの健全性を、EC2 のステータスチェックとスケジュールされたイベント（既定で常に有効）、ELB、VPC Lattice、EBS、カスタムのヘルスチェックで判定できる。ELB・VPC Lattice・EBS のヘルスチェックは、グループで有効にして使う。",
-      "trap": "既定では EC2 のステータスチェックだけなので、アプリケーションが応答しなくてもインスタンスは正常と扱われる。",
+      "trap": "既定のヘルスチェックの種類は EC2 のステータスチェックとスケジュールされたイベントで、リクエストを処理できるかを確かめる ELB のヘルスチェックは、グループで有効にして初めて使われる。有効にしていなければ、ELB が Unhealthy と報告しても、その結果は無視される。",
       "depth": "core",
       "sources": [
         {
@@ -170,7 +170,7 @@
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-07",
       "recheck": "default-value"
     },
     {
@@ -694,5 +694,6 @@
     }
   ],
   "createdBy": "sc8",
-  "createdAt": "2026-11-14"
+  "createdAt": "2026-11-14",
+  "updatedAt": "2026-12-07"
 }

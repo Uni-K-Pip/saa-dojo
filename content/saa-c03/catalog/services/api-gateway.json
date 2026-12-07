@@ -532,6 +532,47 @@
       "checkedAt": "2026-11-14"
     },
     {
+      "id": "api-gateway.private-integration",
+      "title": "VPC リンクのプライベート統合で VPC 内の ALB などへつなぐ",
+      "kind": "integration",
+      "text": "プライベート統合は、VPC 内のプライベートなリソース（Application Load Balancer や Amazon ECS のコンテナベースのアプリケーションなど）を API のバックエンドにする。VPC リンク V2 を使う場合は、統合の前に VPC リンク V2 を作り、ALB または NLB へは、その VPC リンク V2 を指定した HTTP プロキシ統合でつなぐ。VPC リンク V2 は HTTP API と REST API の両方で使える。HTTP API では、ロードバランサーまたは AWS Cloud Map のサービス、VPC リンク、HTTP API のすべてが同じ AWS アカウントのものである必要がある。VPC の外のクライアントに、VPC 内のリソースを公開できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Create private integrations for HTTP APIs in API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-private.html"
+        },
+        {
+          "title": "Set up a private integration",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-private-integration.html"
+        },
+        {
+          "title": "Tutorial: Create a REST API with a private integration",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/getting-started-with-private-integration.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "api-gateway.aws-service-integration",
+      "title": "HTTP API は対応する AWS サービスの API を統合で呼べる（SQS など）",
+      "kind": "integration",
+      "text": "HTTP API は、AWS サービス統合（first-class integration）を使うと、ルートを AWS サービスの API につなげられる。クライアントがそのルートを呼ぶと、API Gateway がサービスの API を呼ぶ。たとえば SQS のキューへのメッセージ送信や、Step Functions のステートマシンの開始ができる。統合では SQS-SendMessage のような対応する操作を選び、リクエストパラメーターを設定する。統合を作る前に、その操作を呼ぶ権限を API Gateway に与える IAM ロールが要る。",
+      "examPoint": "SQS へのメッセージ送信など、対応する AWS サービスの操作は、HTTP API のルートから AWS サービス統合で呼び出せる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Create AWS service integrations for HTTP APIs in API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-aws-services.html"
+        },
+        {
+          "title": "Integration subtype reference",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-aws-services-reference.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
       "id": "api-gateway.waf-integration",
       "title": "REST API は AWS WAF と連携できる",
       "kind": "integration",
@@ -608,5 +649,5 @@
   ],
   "createdBy": "sc9",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-06"
+  "updatedAt": "2026-12-07"
 }
