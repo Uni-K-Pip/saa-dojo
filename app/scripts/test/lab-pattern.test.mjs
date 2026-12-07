@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { checkContent, loadContent } from '../../../scripts/validate.mjs';
 import * as schema from '../../../scripts/lib/schema.mjs';
 import { CourseSchema, courseItemKey } from '../../../scripts/lib/course.mjs';
-import { checkLab, checkPattern, LAB_SECTIONS, PATTERN_SECTIONS } from '../../../scripts/lib/lab-pattern.mjs';
+import { bodyLength, checkLab, checkLessonLength, checkPattern, LAB_SECTIONS, PATTERN_SECTIONS } from '../../../scripts/lib/lab-pattern.mjs';
 import { materialHash, materialHashInput } from '../../../scripts/lib/material-status.mjs';
 import { buildContent, parseContent, readContentFiles } from '../lib/content-build.mjs';
 import { architecture, diagramHash, lessonId } from './diagram-fixtures.mjs';
@@ -102,6 +102,38 @@ function fixture(extra = {}) {
   };
   return { validate, build, root, contentDir };
 }
+
+describe('本文の字数', () => {
+  // 期待値は、画面に出る文字を空白なしで並べたものです。
+  it.each([
+    ['空白と改行と全角の空白', 'あい う\r\n\r\n\tえ　お\n', 'あいうえお'],
+    ['見出し（番号は見出しの文字）', '## ゴール\n### 1. 部品を作る ###', 'ゴール1.部品を作る'],
+    ['箇条書きと番号', '- あ\n  * い\n+ う\n1. え\n  12) お', 'あいうえお'],
+    ['行の途中や、空白の続かない記号', '-1 度と 3.5 と #2', '-1度と3.5と#2'],
+    ['引用とその場の確認', '> **その場の確認**\n> 問い\n>\n> - [x] はい\n> - [ ] いいえ\n>\n> 理由', 'その場の確認問いはいいいえ理由'],
+    ['表の罫線と区切りの行', '| 名 | 値 |\n|---|:--:|\n| a \\| b | `c\\|d` |', '名値a|bc|d'],
+    ['行頭の | がない表と引用の中の表', '> 名 | 値\n> --- | ---\n> あ | い\n\nう|え', '名値あいう|え'],
+    ['画像（代替文も数えない）', '前\n\n![図の代替文](#/diagrams/dg-a?step=1)\n\n[![絵](a.png)](b)後', '前後'],
+    ['リンク先', '[文字](#/services/sqs?f=a)と[**太字**](https://example.com/a_(b))', '文字と太字'],
+    ['強調と取り消し線', '**太い** *斜め* __下線__ _別_ ~~消す~~ ***両方***', '太い斜め下線別消す両方'],
+    ['記号として残る * と _', 's3:* と a_b_c と 2 * 3 と \\*', 's3:*とa_b_cと2*3と*'],
+    ['文中のコード（中の記号は文字）', '`arn:*:**x**` と ``a`b``', 'arn:*:**x**とa`b'],
+    ['コードの囲みの行と中身', '```json\n{ "a": "**b**" }\n# c\n- d\n```\n後', '{"a":"**b**"}#c-d後'],
+    ['引用の中のコードと ~~~', '> ~~~~text\n> > x\n> ~~~\n> ~~~~\n- y', '>x~~~y'],
+    ['区切り線', 'あ\n\n---\n\n* * *\nい', 'あい'],
+  ])('%s を除いて数える', (_, body, text) => {
+    expect(bodyLength(body)).toBe(Array.from(text).length);
+  });
+
+  it('レッスンは 2,000〜5,000 字の外を警告にする', () => {
+    const codes = (n) => checkLessonLength(`## 基礎\n\n- ${'あ'.repeat(n - 2)}`).map(({ code }) => code);
+    expect([1999, 2000, 3500, 5000, 5001].map(codes)).toEqual([['lesson-length'], [], [], [], ['lesson-length']]);
+    const { validate } = fixture();
+    expect(validate()).toContainEqual(expect.objectContaining({
+      level: 'warning', code: 'lesson-length', message: '本文の字数は 900 字です（目安は 2000〜5000 字です）',
+    }));
+  });
+});
 
 describe('ミニラボと設計パターンの共通検査', () => {
   const inspect = (body, data = lab, context = ctx) => checkLab({ data, body }, context);
