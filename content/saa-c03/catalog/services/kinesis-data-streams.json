@@ -167,6 +167,43 @@
         }
       ],
       "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "kinesis-data-streams.retention-period",
+      "title": "データの保持期間は既定24時間、最大365日",
+      "kind": "quota",
+      "text": "Kinesis Data Streamsは、ストリームに書き込まれたレコードを既定で24時間保持する。保持期間は、コンソールか、IncreaseStreamRetentionPeriodとDecreaseStreamRetentionPeriodの操作で変更でき、最大8760時間（365日）まで延ばせて、最小の24時間まで縮められる。保持期間を過ぎたレコードは読み取れなくなる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Change the data retention period",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/kinesis-extended-retention.html"
+        }
+      ],
+      "checkedAt": "2026-12-07",
+      "recheck": "default-value"
+    },
+    {
+      "id": "kinesis-data-streams.shard-ordering",
+      "title": "順序はシャードの中で保たれる（ストリームを直接読む場合）",
+      "kind": "feature",
+      "text": "Kinesis Data Streamsは、パーティションキーをハッシュ化し、シャードのハッシュキーの範囲に基づいて、レコードを入れるシャードを決める。ストリームを直接読む1つのコンシューマーは、各シャードを一度に1つのインスタンスで読み、シャードの中のレコードの順序を保つ。同じパーティションキーのレコードを順番に処理したいときは、ストリームを直接読む。オンデマンドのストリームでは、キューを通して読むこともできる。キュー経由で読む場合は、キューがレコードを少なくとも1回配信し、順序はベストエフォートである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Kinesis Data Streams terminology and concepts",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html"
+        },
+        {
+          "title": "What is Amazon Kinesis Data Streams?",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html"
+        },
+        {
+          "title": "Amazon Kinesis Data Streams FAQs",
+          "url": "https://aws.amazon.com/kinesis/data-streams/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-07"
     }
   ],
   "seeAlso": [
@@ -189,5 +226,6 @@
     }
   ],
   "createdBy": "cx32",
-  "createdAt": "2026-11-16"
+  "createdAt": "2026-11-16",
+  "updatedAt": "2026-12-07"
 }

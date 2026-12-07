@@ -100,6 +100,26 @@
       "checkedAt": "2026-11-14"
     },
     {
+      "id": "ec2-auto-scaling.az-failure-compensate",
+      "title": "AZ が使えなくなったときの補いと、復旧後の再分散",
+      "kind": "feature",
+      "text": "複数の AZ を使うよう設定した Auto Scaling グループは、ある AZ が使えなくなると、別の AZ にインスタンスを起動して補える。ただし、起動に失敗した AZ から別の AZ へ移るかは、AZ の分散の戦略による。AZ が異常または使えなくなると、インスタンスの分布が AZ 間で偏ることがある。その AZ が復旧すると、インスタンスが最も少ない有効な AZ に新しいインスタンスを起動し、ほかの AZ のインスタンスを終了して、グループを自動で再分散する。",
+      "examPoint": "複数の AZ にまたがるグループは、AZ が使えなくなると別の AZ で補え（起動に失敗したときの動きは AZ の分散の戦略による）、復旧すると自動で再分散する。",
+      "trap": "起動に失敗した AZ から別の AZ へ移るかは、AZ の分散の戦略による。Balanced best effort は別の正常な AZ を試み、Balanced only は同じ AZ で試み続ける。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Auto Scaling benefits for application architecture",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html"
+        },
+        {
+          "title": "Auto Scaling group Availability Zone distribution",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-availability-zone-balanced.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
       "id": "ec2-auto-scaling.launch-template",
       "title": "起動テンプレート",
       "kind": "feature",
@@ -162,7 +182,7 @@
       "title": "ヘルスチェックの種類",
       "kind": "feature",
       "text": "EC2 Auto Scaling は InService のインスタンスの健全性を、EC2 のステータスチェックとスケジュールされたイベント（既定で常に有効）、ELB、VPC Lattice、EBS、カスタムのヘルスチェックで判定できる。ELB・VPC Lattice・EBS のヘルスチェックは、グループで有効にして使う。",
-      "trap": "既定では EC2 のステータスチェックだけなので、アプリケーションが応答しなくてもインスタンスは正常と扱われる。",
+      "trap": "既定のヘルスチェックの種類は EC2 のステータスチェックとスケジュールされたイベントで、リクエストを処理できるかを確かめる ELB のヘルスチェックは、グループで有効にして初めて使われる。有効にしていなければ、ELB が Unhealthy と報告しても、その結果は無視される。",
       "depth": "core",
       "sources": [
         {
@@ -170,7 +190,7 @@
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-07",
       "recheck": "default-value"
     },
     {
@@ -694,5 +714,6 @@
     }
   ],
   "createdBy": "sc8",
-  "createdAt": "2026-11-14"
+  "createdAt": "2026-11-14",
+  "updatedAt": "2026-12-07"
 }
