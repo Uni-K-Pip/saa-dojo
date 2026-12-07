@@ -405,6 +405,36 @@
         }
       ],
       "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "elastic-disaster-recovery.pilot-light-ec2-ami",
+      "title": "EC2 で組むパイロットライトでは、AMI を両方のリージョンへコピーできる",
+      "kind": "feature",
+      "text": "DR 全般の考え方として、パイロットライトでは、ワークロードのコアのインフラを、少ないか小さいリソースで縮小した版として DR のリージョンにデプロイしておく。EC2 のインスタンスでデプロイする場合、ハードウェアの構成やインストールしたソフトウェアなどの情報は AMI が持つ。Image Builder のパイプラインで必要な AMI を作り、プライマリとバックアップの両方のリージョンへコピーできる。EC2 のインスタンスは、プライマリのリージョンより少ない台数の、縮小した構成でデプロイする。",
+      "examPoint": "パイロットライトの DR のリージョンには、EC2 のインスタンスをプライマリより少ない台数で置く。AMI は両方のリージョンへコピーできる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "elastic-disaster-recovery.active-passive-traffic-switch",
+      "title": "アクティブ／パッシブの構成では、トラフィックがプライマリのリージョンから DR のリージョンへ切り替わる",
+      "kind": "feature",
+      "text": "DR 全般の考え方として、パイロットライトのようなアクティブ／パッシブの構成では、すべてのトラフィックは初めにプライマリのリージョンへ向かい、プライマリのリージョンが使えなくなると、DR のリージョンへ切り替わる。このフェイルオーバーは、自動でも手動でも始められる。1 つの方法として、Amazon Route 53 では、1 つ以上の AWS リージョンにある複数の IP エンドポイントをドメイン名に関連付け、そのドメイン名で適切なエンドポイントへトラフィックを送れる。フェイルオーバーでは、トラフィックをプライマリのエンドポイントから復旧用のエンドポイントへ切り替える。",
+      "examPoint": "パイロットライトでは、初めはすべてのトラフィックがプライマリのリージョンへ向かい、フェイルオーバーで DR のリージョンへ切り替わる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
     }
   ],
   "seeAlso": [

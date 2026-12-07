@@ -28,9 +28,11 @@ const BOX_LABEL_H = 15;
 const BOX_LABEL_FONT = 10;
 const BOX_LABEL_PAD = 12;
 const BOX_LABEL_X = 6; // ラベルの左端（入れ物の左の辺から）
+const BOX_TAG_INSET = 2; // 入れ物の状態の札の右端と、入れ物の右の辺の間（入れ物に入る線が札の左端に触れないよう、右に寄せる）
 
 // 並べ方の間隔
 const GAP_PLAIN = 6;
+const GAP_MARKED = 12; // 線のない隣どうしでも、札（段階の marks）を持つ部品の隣は、札が隣に触れないよう広く取る
 const GAP_LINKED = 20;
 const GAP_PER_EDGE = 5;
 const GAP_MAX = 40;
@@ -149,7 +151,7 @@ function subtreeIds(el, cache) {
 
 // ---------------------------------------------------------------- 間隔と大きさ
 
-function computeGaps(tree, edges) {
+function computeGaps(tree, edges, markedIds) {
   const cache = new Map();
   forEachEl(tree, (el) => {
     if (el.type === 'node') return;
@@ -162,7 +164,11 @@ function computeGaps(tree, edges) {
       if (a < 0 || b < 0 || a === b) continue;
       for (let i = Math.min(a, b); i < Math.max(a, b); i++) count[i]++;
     }
-    el.gaps = count.map((n) => (n === 0 ? GAP_PLAIN : Math.min(GAP_MAX, GAP_LINKED + GAP_PER_EDGE * (n - 1))));
+    const marked = (c) => c.type === 'node' && markedIds.has(c.id);
+    el.gaps = count.map((n, i) => {
+      if (n > 0) return Math.min(GAP_MAX, GAP_LINKED + GAP_PER_EDGE * (n - 1));
+      return marked(el.children[i]) || marked(el.children[i + 1]) ? GAP_MARKED : GAP_PLAIN;
+    });
   });
   // 同じ親の中の同じ種類の入れ物で、並べ方と子の数が同じなら、間隔をそろえる（2 つの AZ の中のサブネットの段をそろえる）
   forEachEl(tree, (el) => {
@@ -639,7 +645,7 @@ export const tagWidth = (state) => textWidth(MARK_LABELS[state], TAG_FONT, true)
 /** 入れ物の id → 状態の札の矩形（右上で上の辺をまたぐ） */
 function boxTagRects(scene, tagW) {
   const out = new Map();
-  for (const b of scene.boxes) if (tagW.has(b.id)) out.set(b.id, rect(b.x + b.w - tagW.get(b.id) - BOX_PAD, b.y - TAG_H / 2, tagW.get(b.id), TAG_H));
+  for (const b of scene.boxes) if (tagW.has(b.id)) out.set(b.id, rect(b.x + b.w - tagW.get(b.id) - BOX_TAG_INSET, b.y - TAG_H / 2, tagW.get(b.id), TAG_H));
   return out;
 }
 
@@ -1056,9 +1062,9 @@ export function layoutDiagramReport(diagram, { serviceIndex = null } = {}) {
   };
   const edges = diagram.edges ?? [];
   const tree = buildTree(diagram, serviceIndex);
-  computeGaps(tree, edges);
-  // 状態の札を出す入れ物は、ラベルと札が並ぶ幅を確保する
   const tagW = marksWidth(diagram);
+  computeGaps(tree, edges, new Set(tagW.keys()));
+  // 状態の札を出す入れ物は、ラベルと札が並ぶ幅を確保する
   forEachEl(tree, (el) => {
     if (el.type === 'box' && tagW.has(el.id)) el.minW = BOX_LABEL_X + textWidth(el.label, BOX_LABEL_FONT) + TAG_BOX_GAP + tagW.get(el.id) + BOX_PAD;
   });
