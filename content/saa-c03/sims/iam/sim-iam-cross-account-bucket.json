@@ -140,8 +140,8 @@
     "initial": "{{rule:cross-account-both}}。ロール側には許可があります。バケット側の許可がないため、読み取りは暗黙に拒否されます。",
     "toggles": {
       "allow-role": "バケットポリシーで `analytics-role` の ARN を指定して読み取りを許可すると、バケット側とロール側の両方に許可がそろい、読み取れます。",
-      "allow-org": "バケットポリシーに Principal が `*` で `aws:PrincipalOrgID` が `o-exampleorgid` に一致することを条件とした Allow を追加すると、`analytics-role` のリクエストはその条件を満たします。ロール側とバケット側の両方に許可がそろうため、読み取れます。",
-      "same-account": "バケットをロールと同じアカウント A に変えます。この設定では、ロール側のポリシーが `partner-data` のオブジェクトの読み取りを許可しているため、読み取れます。"
+      "allow-org": "バケットポリシーに Principal が `*` で `aws:PrincipalOrgID` が `o-exampleorgid` に一致することを条件とした Allow を追加すると、`analytics-role` のリクエストはその条件を満たします。ロール側とバケット側の両方に許可がそろうため、読み取れます。ただし、公開・匿名アクセスを意図しないなら、Principal に `*` を使わず、意図するプリンシパルを指定したうえで、Condition でさらに絞ることが強く勧められています。",
+      "same-account": "バケットをロールと同じアカウント A に変えます。同じアカウント内では、アイデンティティベースのポリシーとリソースベースのポリシーのどちらかが許可していれば許可されます。ロール側のポリシーが `partner-data` のオブジェクトの読み取りを許可し、明示的な拒否もないため、読み取れます。"
     }
   },
   "factRefs": [
@@ -151,7 +151,9 @@
     "iam.policy-resource-element",
     "s3.bucket-policy",
     "iam.principal-wildcard-orgid",
-    "iam.global-key-principalorgid"
+    "iam.global-key-principalorgid",
+    "iam.policy-evaluation-allow-deny",
+    "iam.boundary-resource-policy"
   ],
   "lessonRefs": [],
   "createdBy": "v8"

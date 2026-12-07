@@ -76,12 +76,12 @@ export const RULES = {
     factRef: 'iam.principal-wildcard-orgid', evidence: ['Principal に "*"（すべてのプリンシパル）を指定し'],
   },
   'principal-account': {
-    label: 'Principal のアカウント指定', text: 'Principal 要素でルートユーザーの ARN を指定すると、アカウント全体への委任になります',
+    label: 'Principal のアカウント指定', text: 'リソースベースのポリシーの Principal 要素でルートユーザーの ARN を指定すると、アカウント全体への委任になります',
     factRef: 'iam.global-key-principalarn', evidence: ['Principal 要素ではアカウント全体への委任になる'],
   },
   'principal-org': {
-    label: '組織に限った許可', text: 'リソースベースのポリシーで Principal を * にし、aws:PrincipalOrgID を StringEquals で比べると、許可の対象を指定した組織のメンバーのアカウントのプリンシパルに限れます',
-    factRef: 'iam.principal-wildcard-orgid', evidence: ['許可の対象を指定した組織のメンバーのアカウントのプリンシパルに限れる'],
+    label: '組織に限った許可', text: 'リソースベースのポリシーで Principal を * にし、aws:PrincipalOrgID を StringEquals で比べると、許可の対象を指定した組織のメンバーのアカウントのプリンシパルに限れます。ただし、公開・匿名アクセスを意図しないなら、Principal に * を使わず、意図するプリンシパルを指定したうえで、Condition でさらに絞ることが強く勧められています',
+    factRef: 'iam.principal-wildcard-orgid', evidence: ['許可の対象を指定した組織のメンバーのアカウントのプリンシパルに限れる', '公開・匿名アクセスを意図しないなら', 'Condition でさらに絞ることが強く勧められている'],
   },
   'cond-org-id': {
     label: '組織 ID の条件', text: 'aws:PrincipalOrgID は、組織に属するプリンシパルのリクエストにだけ含まれます',
