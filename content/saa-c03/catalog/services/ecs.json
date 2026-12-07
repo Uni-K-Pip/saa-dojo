@@ -705,6 +705,22 @@
         }
       ],
       "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "ecs.eventbridge-target-launch-type",
+      "title": "EventBridge の ECS タスクのターゲットは、起動タイプに FARGATE を指定できる",
+      "kind": "integration",
+      "text": "EventBridge のターゲットが ECS のタスクの場合に使う設定が EcsParameters である。その LaunchType はタスクを実行する起動タイプを指定し、値は EC2・FARGATE・EXTERNAL のいずれかである。指定する起動タイプは、対象のタスクの起動タイプの互換性の 1 つと一致していなければならない。FARGATE を指定してタスクを Fargate で実行できるのは、Amazon ECS で AWS Fargate がサポートされるリージョンだけである。LaunchType が FARGATE の場合は、Fargate のタスクに awsvpc ネットワークモードが必要なため、サブネットやセキュリティグループなどを指定する NetworkConfiguration が必須である。",
+      "examPoint": "ECS で Fargate がサポートされるリージョンでは、FARGATE に対応するタスクを、EventBridge の ECS ターゲットの LaunchType に FARGATE を指定して Fargate で実行できる（NetworkConfiguration が必須）。",
+      "trap": "EcsParameters でキャパシティプロバイダー戦略を指定する場合は、LaunchType を省かなければならない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "EcsParameters - Amazon EventBridge",
+          "url": "https://docs.aws.amazon.com/eventbridge/latest/APIReference/API_EcsParameters.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
     }
   ],
   "seeAlso": [
