@@ -822,6 +822,39 @@
         }
       ],
       "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "aurora.migrate-mysql-native",
+      "title": "RDS for MySQL から Aurora MySQL へはスナップショットかリードレプリカで移行できる",
+      "kind": "feature",
+      "text": "RDS for MySQL のデータを Aurora MySQL の DB クラスターへ移す方法には、RDS for MySQL の DB スナップショットから直接移行する方法と、RDS for MySQL の DB インスタンスから Aurora MySQL のリードレプリカを作る方法がある。後者は、レプリカラグが 0 になってから、クライアントを Aurora のリードレプリカからの読み取りに向け、レプリケーションを止めて、読み書きできるスタンドアロンの Aurora MySQL の DB クラスターにする。どちらも、データベースのファイルの物理コピーを使う物理移行である。",
+      "examPoint": "RDS for MySQL から Aurora MySQL へは、DB スナップショットからの移行か、Aurora のリードレプリカを使った移行ができる。",
+      "trap": "物理移行には innodb_page_size などのパラメータを既定値にしておく制限があり、一部の古い MySQL 8.0（8.0.11 など）からは Aurora MySQL 3.05 以降へ移行できない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Migrating data to an Amazon Aurora MySQL DB cluster - Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Migrating.html"
+        }
+      ],
+      "checkedAt": "2026-12-08",
+      "recheck": "default-value"
+    },
+    {
+      "id": "aurora.migrate-external-mysql-mysqldump",
+      "title": "RDS の外の MySQL から Aurora MySQL へは mysqldump で論理移行できる",
+      "kind": "feature",
+      "text": "Amazon RDS の外にある MySQL のデータベースは、mysqldump ユーティリティでデータのダンプを作り、既存の Aurora MySQL の DB クラスターに取り込んで移行できる。これは、挿入、更新、削除などの論理的な変更を適用して移す論理移行であり、論理移行は通常、物理移行より遅い。RDS の外の MySQL からのこの移行は、移行元のデータベースが InnoDB か MyISAM のテーブルスペースに対応している場合にだけサポートされる。",
+      "examPoint": "RDS の外の MySQL から Aurora MySQL への移行は、データベースのツールの mysqldump でダンプを作って取り込む方法でもできる。",
+      "trap": "Percona XtraBackup で作ったバックアップを Amazon S3 経由で復元する物理移行もあり、mysqldump で移すよりかなり速くできることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Migrating data to an Amazon Aurora MySQL DB cluster - Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Migrating.html"
+        }
+      ],
+      "checkedAt": "2026-12-08"
     }
   ],
   "seeAlso": [
@@ -845,5 +878,5 @@
   ],
   "createdBy": "sc10",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-06"
+  "updatedAt": "2026-12-08"
 }

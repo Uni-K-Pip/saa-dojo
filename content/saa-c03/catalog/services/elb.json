@@ -921,6 +921,35 @@
         }
       ],
       "checkedAt": "2026-11-20"
+    },
+    {
+      "id": "elb.alb-sg-recommended-rules",
+      "title": "インターネット向けの ALB のセキュリティグループの推奨のルール",
+      "kind": "feature",
+      "text": "ALB のセキュリティグループは、ロードバランサーに届く通信と、ロードバランサーから出る通信を制御する。インスタンスをターゲットにするインターネット向けの ALB では、次のルールが推奨されている。インバウンドは、0.0.0.0/0 からロードバランサーのリスナーのポートへの通信を許可する。アウトバウンドは、インスタンスのセキュリティグループを宛先に、インスタンスのリスナーのポートとヘルスチェックのポートへの通信を許可する。リスナーを足したときや、ロードバランサーがリクエストの転送に使うターゲットグループのヘルスチェックのポートを変えたときは、ロードバランサーのセキュリティグループが新しいポートの通信を両方向で許可しているかを確かめる。",
+      "examPoint": "インスタンスをターゲットにするインターネット向けの ALB では、インバウンドでリスナーのポートを 0.0.0.0/0 から許可し、アウトバウンドでインスタンスのセキュリティグループを宛先にインスタンスのリスナーのポートとヘルスチェックのポートを許可するルールが推奨される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Security groups for your Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-update-security-groups.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "elb.alb-listener-port-range",
+      "title": "ALB のリスナーのポートの範囲",
+      "kind": "constraint",
+      "text": "ALB のリスナーは、設定したプロトコルとポートで接続要求を待ち受けるプロセスである。リスナーのポートには 1〜65535 を使える。ロードバランサーにリスナーがないと、クライアントからの通信を受けられない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Listeners for your Application Load Balancers",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
     }
   ],
   "seeAlso": [
