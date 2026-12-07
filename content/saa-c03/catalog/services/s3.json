@@ -981,6 +981,157 @@
         }
       ],
       "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "s3.storage-capacity-unlimited",
+      "title": "S3 に保存できるデータ量とオブジェクト数",
+      "kind": "feature",
+      "text": "S3 に保存できるデータの総量とオブジェクトの数に上限はない（無制限）。1 つのバケットに保存できるオブジェクトの数にも制限がない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon S3 FAQs - Cloud Object Storage - AWS",
+          "url": "https://aws.amazon.com/s3/faqs/"
+        },
+        {
+          "title": "What is Amazon S3?",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.no-capacity-planning",
+      "title": "保存容量をあらかじめ購入しない料金の仕組み",
+      "kind": "pricing",
+      "text": "S3 の料金は、アプリケーションが必要とする保存容量をあらかじめ計画しなくてよいように設計されている。事前に決めた保存容量や転送容量を購入する必要はなく、実際に使った分だけが課金され、超過料金もかからない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon S3?",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.request-auto-scaling",
+      "title": "リクエストレートへの自動スケール",
+      "kind": "feature",
+      "text": "S3 は、トラフィックの増加に合わせて、より高いリクエストレートへ自動でスケールする。スケールの対象は高いリクエストレートを受けるプレフィックスで、トラフィックが増えると、S3 はそのプレフィックスに専用のパーティションを割り当てる。スケールは段階的に進み、即時には行われない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Best practices design patterns: optimizing Amazon S3 performance",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html"
+        },
+        {
+          "title": "Performance design patterns for Amazon S3",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-design-patterns.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.slowdown-503-cause",
+      "title": "HTTP 503（Slow Down）の意味",
+      "kind": "feature",
+      "text": "HTTP 503（Slow Down）は、S3 が新しい高いリクエストレートに合わせてスケールしている途中に返ることがある、一時的な応答である。以前ほとんどトラフィックのなかったプレフィックスのキーへ高いレートでリクエストを送ると、S3 がスケールするまで返ることがある。スケールが完了すると解消し、リクエストはスロットリングなしで処理される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Best practices design patterns: optimizing Amazon S3 performance",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html"
+        },
+        {
+          "title": "Performance design patterns for Amazon S3",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-design-patterns.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.slowdown-503-handling",
+      "title": "HTTP 503 への対処",
+      "kind": "feature",
+      "text": "HTTP 503 を受けたら、指数バックオフで再試行する。短い待ち時間から始め、再試行のたびに待ち時間を徐々に延ばす。AWS SDK は既定で指数バックオフによる再試行を自動で行い、SDK を使わない場合は 503 を受けたときの再試行のロジックを自分で実装する。新しいアプリケーションの公開やリクエストの大幅な増加では、いきなりピークのレートにせず、トラフィックを徐々に増やすと、S3 がスケールでき、スロットリングが起きにくくなる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Performance design patterns for Amazon S3",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-design-patterns.html"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "recheck": "default-value"
+    },
+    {
+      "id": "s3.transfer-acceleration-requirements",
+      "title": "Transfer Acceleration を使う汎用バケットの要件",
+      "kind": "constraint",
+      "text": "S3 Transfer Acceleration を使う汎用バケットの名前は、DNS 準拠で、ピリオド（.）を含んではならない。Transfer Acceleration は仮想ホスト形式のリクエストだけをサポートし、利用する汎用バケットで Transfer Acceleration を有効にしておく必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Configuring fast, secure file transfers using Amazon S3 Transfer Acceleration",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/transfer-acceleration.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.express-one-zone-colocation",
+      "title": "S3 Express One Zone の最高速度とコンピューティングの配置",
+      "kind": "feature",
+      "text": "S3 Express One Zone は、バケットを置く AZ を 1 つ選べ、ストレージをコンピューティングリソースと同じ場所に置く（co-locate する）と、最も高いアクセス速度が得られる。性能を最適にするため、Amazon EC2、Amazon EKS、Amazon ECS のコンピューティングインスタンスと同じリージョンと AZ を指定することが推奨されている。別の AZ からもアクセスできるが、レイテンシーは増える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "High performance workloads",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-bucket-high-performance.html"
+        },
+        {
+          "title": "Amazon S3 FAQs - Cloud Object Storage - AWS",
+          "url": "https://aws.amazon.com/s3/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.express-one-zone-object-model",
+      "title": "S3 Express One Zone のデータの扱い方",
+      "kind": "feature",
+      "text": "S3 Express One Zone は、オブジェクトを扱うクラウドオブジェクトストレージのクラスで、データへは Amazon S3 API でアクセスする。S3 コンソール、AWS CLI、AWS SDK、S3 REST API から使える。ディレクトリバケットは、汎用バケットのフラットな構造とは異なり、オブジェクトを階層的なディレクトリ（プレフィックス）に整理する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "High performance workloads",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-bucket-high-performance.html"
+        },
+        {
+          "title": "What is Amazon S3?",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.express-one-zone-fit",
+      "title": "S3 Express One Zone に適した用途",
+      "kind": "feature",
+      "text": "S3 Express One Zone は、オブジェクトへのアクセスのレイテンシーを最小にすることが重要なアプリケーション向けのストレージクラスである。人が操作する動画編集のようなワークフローや、同様に応答性が求められる分析・機械学習のワークロード（とくに、少量のデータへのアクセスやランダムアクセスを多数行う場合）に向く。頻繁にアクセスするミッションクリティカルな本番データの保存先として、S3 Standard とともに挙げられている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "High performance workloads",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-bucket-high-performance.html"
+        },
+        {
+          "title": "What is Amazon S3?",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
     }
   ],
   "references": [
@@ -991,5 +1142,5 @@
   ],
   "createdBy": "sc1",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-02"
+  "updatedAt": "2026-12-06"
 }
