@@ -839,6 +839,22 @@
       ],
       "checkedAt": "2026-12-08",
       "recheck": "default-value"
+    },
+    {
+      "id": "aurora.migrate-external-mysql-mysqldump",
+      "title": "RDS の外の MySQL から Aurora MySQL へは mysqldump で論理移行できる",
+      "kind": "feature",
+      "text": "Amazon RDS の外にある MySQL のデータベースは、mysqldump ユーティリティでデータのダンプを作り、既存の Aurora MySQL の DB クラスターに取り込んで移行できる。これは、挿入、更新、削除などの論理的な変更を適用して移す論理移行であり、論理移行は通常、物理移行より遅い。RDS の外の MySQL からのこの移行は、移行元のデータベースが InnoDB か MyISAM のテーブルスペースに対応している場合にだけサポートされる。",
+      "examPoint": "RDS の外の MySQL から Aurora MySQL への移行は、データベースのツールの mysqldump でダンプを作って取り込む方法でもできる。",
+      "trap": "Percona XtraBackup で作ったバックアップを Amazon S3 経由で復元する物理移行もあり、mysqldump で移すよりかなり速くできることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Migrating data to an Amazon Aurora MySQL DB cluster - Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Migrating.html"
+        }
+      ],
+      "checkedAt": "2026-12-08"
     }
   ],
   "seeAlso": [
