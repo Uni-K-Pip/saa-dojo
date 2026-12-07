@@ -672,6 +672,65 @@
         }
       ],
       "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2-auto-scaling.az-failure-compensate",
+      "title": "AZ が使えなくなったときの補いと、復旧後の再分散",
+      "kind": "feature",
+      "text": "複数の AZ を使うよう設定した Auto Scaling グループは、ある AZ が使えなくなると、別の AZ にインスタンスを起動して補える。ただし、起動に失敗した AZ から別の AZ へ移るかは、AZ の分散の戦略による。AZ が異常または使えなくなると、インスタンスの分布が AZ 間で偏ることがある。その AZ が復旧すると、インスタンスが最も少ない有効な AZ に新しいインスタンスを起動し、ほかの AZ のインスタンスを終了して、グループを自動で再分散しようとする。再分散では新しいインスタンスを先に起動しようとするので、指定した最大容量に達しているか近いと、再分散が妨げられたり、完全に止まったりすることがある。",
+      "examPoint": "複数の AZ にまたがるグループは、AZ が使えなくなると別の AZ で補え（起動に失敗したときの動きは AZ の分散の戦略による）、復旧すると自動で再分散を試みる（最大容量に達しているか近いと妨げられることがある）。",
+      "trap": "起動に失敗した AZ から別の AZ へ移るかは、AZ の分散の戦略による。Balanced best effort は別の正常な AZ を試み、Balanced only は同じ AZ で試み続ける。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Auto Scaling benefits for application architecture",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html"
+        },
+        {
+          "title": "Auto Scaling group Availability Zone distribution",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-availability-zone-balanced.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "ec2-auto-scaling.unhealthy-terminate-launch",
+      "title": "異常なインスタンスは終了し、新しいインスタンスを起動して置き換える",
+      "kind": "feature",
+      "text": "Amazon EC2 Auto Scaling は、インスタンスが異常になったことを検出すると、そのインスタンスを終了し、置き換えるインスタンスを起動できる。既定では、異常なインスタンスを終了するスケーリングアクティビティを作って終了させ、そのインスタンスが終了している間に、別のスケーリングアクティビティが新しいインスタンスを起動する。インスタンスメンテナンスポリシーを使うと、新しいインスタンスをできるだけ早く起動し始めるように変えられる。",
+      "examPoint": "Auto Scaling は、異常なインスタンスを終了し、新しいインスタンスを起動して置き換える。",
+      "depth": "core",
+      "recheck": "default-value",
+      "sources": [
+        {
+          "title": "Auto Scaling benefits for application architecture",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html"
+        },
+        {
+          "title": "View the reason for health check failures",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/replace-unhealthy-instance.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "ec2-auto-scaling.subnets-az",
+      "title": "グループに選んだサブネットの AZ にインスタンスが作られる",
+      "kind": "feature",
+      "text": "Auto Scaling グループを作るときは、グループを置く VPC とサブネットを選ぶ。Amazon EC2 Auto Scaling は、選んだサブネットにインスタンスを作るので、各インスタンスは Amazon EC2 Auto Scaling が選んだ特定の AZ に結び付く。各サブネットは 1 つの AZ の中に収まり、AZ をまたげない。インスタンスを起動するとき、Amazon EC2 Auto Scaling は、インスタンスを AZ 間で均等に分散しようとする。",
+      "examPoint": "Auto Scaling のインスタンスは、グループに選んだサブネットの中に作られ、そのサブネットの AZ に置かれる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Auto Scaling benefits for application architecture",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html"
+        },
+        {
+          "title": "Provide network connectivity for your Auto Scaling instances using Amazon VPC",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-in-vpc.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
     }
   ],
   "seeAlso": [
