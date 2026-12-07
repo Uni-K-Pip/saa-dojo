@@ -36,9 +36,11 @@ const IMPACTS: Record<Stage['impact'], string> = {
   grants: '許可を与えています。',
   passes: '上限の範囲内です。',
   blocks: 'ここに許可がないので、拒否になります。',
-  bypassed: '同じアカウントのリソースベースのポリシーが、この IAM ユーザーの ARN を直接指定して許可しているので、ここに許可がなくても結果は変わりません。',
+  bypassed: '同じアカウントのリソースベースのポリシーが、この IAM ユーザーの ARN を直接指定して許可しているので、ここに許可がなくても、このリクエストは許可されます。',
   unused: '',
 };
+// bypassed は IAM ユーザーの ARN への名指しの許可のときだけ出る。ほかの段（SCP など）で拒否された結果では「許可されます」と言わない
+const BYPASSED_NOT_ALLOWED = '同じアカウントのリソースベースのポリシーが、この IAM ユーザーの ARN を直接指定して許可しているので、ここに許可がないことは拒否の理由になりません。';
 // 同じアカウントのアイデンティティベースの段の「許可なし」は、リソースベースのポリシーにも許可がないときだけ拒否に効く
 const SAME_ACCOUNT_IDENTITY_BLOCKS = 'ここにも、リソースベースのポリシーにも、このリクエストに当てはまる許可がないので、拒否になります。';
 // Principal にルートユーザーの ARN を書いた Allow は、アカウント全体への委任
@@ -51,7 +53,8 @@ type PolicyStatement = Statement | ResourceStatement;
 type PolicyStatements = Record<Policy, PolicyStatement[] | null>;
 type NumberedStage = { stage: Stage; number: number };
 
-function impactText(stage: Stage, policies: PolicyStatements) {
+function impactText(stage: Stage, policies: PolicyStatements, allowed: boolean) {
+  if (stage.impact === 'bypassed' && !allowed) return BYPASSED_NOT_ALLOWED;
   if (stage.impact === 'blocks' && stage.stage === 'identity' && !stage.side) return SAME_ACCOUNT_IDENTITY_BLOCKS;
   if (stage.impact === 'grants' && stage.stage === 'resource' && stage.matched.some(({ policy, index }) => {
     const principal = (policies[policy]?.[index] as ResourceStatement | undefined)?.principal;
@@ -127,12 +130,12 @@ function matchedText({ policy, index }: Matched, policies: PolicyStatements) {
   return [`${scp ? `${POLICIES[policy]}: ` : ''}${statementText(statement, scp)}`];
 }
 
-function StageList({ stages, policies }: { stages: NumberedStage[]; policies: PolicyStatements }) {
+function StageList({ stages, policies, allowed }: { stages: NumberedStage[]; policies: PolicyStatements; allowed: boolean }) {
   return (
     <ol className="iam-stage-list" role="list" start={stages[0]?.number}>
       {stages.map(({ stage, number }) => {
         const [mark, state] = STATES[stage.state];
-        const impact = impactText(stage, policies);
+        const impact = impactText(stage, policies, allowed);
         const matched = stage.matched.flatMap((match) => matchedText(match, policies)).join(' ／ ');
         const missingScps = stage.stage === 'scp' && stage.state === 'no-allow'
           ? (Object.keys(policies) as Policy[])
@@ -209,9 +212,9 @@ export function IamResult({ config, output }: { config: Config; output: Output }
         {hasSides ? Object.entries(SIDES).map(([side, title]) => (
           <section key={side}>
             <h3>{title}</h3>
-            <StageList stages={stages.filter(({ stage }) => stage.side === side)} policies={policies} />
+            <StageList stages={stages.filter(({ stage }) => stage.side === side)} policies={policies} allowed={output.allowed} />
           </section>
-        )) : <StageList stages={stages} policies={policies} />}
+        )) : <StageList stages={stages} policies={policies} allowed={output.allowed} />}
       </div>
       <PolicyDetails policies={policies} stages={output.stages} />
     </div>

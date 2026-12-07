@@ -137,7 +137,7 @@ describe('IAM のポリシーの評価の結果', () => {
 
   it('各段が結果にどう効くかを表示し、結果が変わると段を描き直す', () => {
     const { container, rerender } = render(<IamResult {...iam({ action: 's3:PutObject', boundary: 'read', bucketPolicy: 'allow-principal' })} />);
-    expect(screen.getAllByText('同じアカウントのリソースベースのポリシーが、この IAM ユーザーの ARN を直接指定して許可しているので、ここに許可がなくても結果は変わりません。')).toHaveLength(2);
+    expect(screen.getAllByText('同じアカウントのリソースベースのポリシーが、この IAM ユーザーの ARN を直接指定して許可しているので、ここに許可がなくても、このリクエストは許可されます。')).toHaveLength(2);
     const before = screen.getAllByRole('listitem')[0];
     rerender(<IamResult {...iam({ action: 's3:PutObject', boundary: 'read' })} />);
     expect(screen.getAllByRole('listitem')[0]).not.toBe(before);
@@ -155,6 +155,15 @@ describe('IAM のポリシーの評価の結果', () => {
     expect(deny).not.toHaveTextContent('→');
     expect(deny).toHaveTextContent('ここで拒否に決まります。ほかのポリシーの許可は結果を変えません。');
     expect(container).not.toHaveTextContent(/評価が終わ|この先は見ません/);
+  });
+
+  it('名指しの許可で回避した段は、結果が許可のときだけ「許可されます」と書き、ロールの実行には出さない', () => {
+    const { rerender } = render(<IamResult {...iam({ action: 's3:PutObject', scp: 'ou-read-only', bucketPolicy: 'allow-principal' })} />);
+    expect(screen.getByText('拒否されます', { exact: false })).toBeVisible();
+    expect(screen.getByText('同じアカウントのリソースベースのポリシーが、この IAM ユーザーの ARN を直接指定して許可しているので、ここに許可がないことは拒否の理由になりません。')).toBeVisible();
+    expect(screen.queryByText(/このリクエストは許可されます/)).toBeNull();
+    rerender(<IamResult {...iam({ principal: 'role', action: 's3:PutObject', bucketPolicy: 'allow-principal' })} />);
+    expect(screen.queryByText(/この IAM ユーザーの ARN を直接指定して/)).toBeNull();
   });
 
   it('折りたたんだポリシーのうち、当てはまった文だけに札を付ける', async () => {
