@@ -9,11 +9,10 @@ export const NOT_COVERED = [
   '扱うリソースベースのポリシーは S3 のバケットポリシーだけです。ACL は扱いません。',
 ];
 
-export const NOT_COVERED_LINKS = {
-  [NOT_COVERED[0]]: { lessonRef: 'lesson-1.1-multi-account', label: '組織のポリシー' },
-  [NOT_COVERED[1]]: { lessonRef: 'lesson-1.1-roles-federation', label: 'ロールと信頼ポリシー' },
-  [NOT_COVERED[2]]: { lessonRef: 'lesson-1.3-encryption-and-keys', label: 'KMS のキーポリシー' },
-};
+// リンク先のレッスンの本文は、検証で確かめられない（lessonRefs に入れないと束に載らない）ので、今はどの行にもリンクを付けない。
+// リンク先のレッスンが検証済みになったら、付け直してよい。
+// 候補: 1 は lesson-1.1-multi-account（組織のポリシー）、2 は lesson-1.1-roles-federation（ロールと信頼ポリシー）、3 は lesson-1.3-encryption-and-keys（KMS のキーポリシー）
+export const NOT_COVERED_LINKS = {};
 
 export const RULES = {
   'default-deny': {
