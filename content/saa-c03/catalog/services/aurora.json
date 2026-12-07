@@ -822,6 +822,47 @@
         }
       ],
       "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "aurora.commercial-license-refactor",
+      "title": "Oracle や SQL Server から Aurora などへのリファクタリングはライセンス費用の削減につながる",
+      "kind": "pricing",
+      "text": "AWS の移行の手引きは、SQL Server のデータベースを Aurora PostgreSQL のようなオープンソースのデータベースへリファクタリングすると、Microsoft Windows と SQL Server のライセンス費用を節約できるとしている。Oracle については、オープンソースのデータベースへ移ると高価なライセンスを避けられ、費用が下がるとし、リファクタリングの移行先の例に Aurora PostgreSQL や Aurora MySQL を挙げる。ただし、Oracle のデータベースのリファクタリングは、ワークロードの複雑さによっては、手間と時間とリソースがかかる。",
+      "examPoint": "商用エンジン（Oracle、SQL Server）のライセンス費用を減らす要件では、Aurora などへのリファクタリング（異種移行）が候補になる。",
+      "trap": "リファクタリングは、通常はアプリケーションの変更を伴う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Modernize SQL Server databases - AWS Prescriptive Guidance",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/optimize-costs-microsoft-workloads/modernize-sql-server.html"
+        },
+        {
+          "title": "Oracle database migration strategies - AWS Prescriptive Guidance",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-oracle-database/strategies.html"
+        },
+        {
+          "title": "Migrating SQL Server - AWS Prescriptive Guidance",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-microsoft-workloads-aws/migrating-sql-server-workloads.html"
+        }
+      ],
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "aurora.migrate-mysql-native",
+      "title": "RDS for MySQL から Aurora MySQL へはスナップショットかリードレプリカで移行できる",
+      "kind": "feature",
+      "text": "RDS for MySQL のデータを Aurora MySQL の DB クラスターへ移す方法には、RDS for MySQL の DB スナップショットから直接移行する方法と、RDS for MySQL の DB インスタンスから Aurora MySQL のリードレプリカを作る方法がある。後者は、レプリカラグが 0 になってから、クライアントを Aurora のリードレプリカからの読み取りに向け、レプリケーションを止めて、読み書きできるスタンドアロンの Aurora MySQL の DB クラスターにする。どちらも、データベースのファイルの物理コピーを使う物理移行である。",
+      "examPoint": "RDS for MySQL から Aurora MySQL へは、DB スナップショットからの移行か、Aurora のリードレプリカを使った移行ができる。",
+      "trap": "物理移行には innodb_page_size などのパラメータを既定値にしておく制限があり、一部の古い MySQL 8.0（8.0.11 など）からは Aurora MySQL 3.05 以降へ移行できない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Migrating data to an Amazon Aurora MySQL DB cluster - Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Migrating.html"
+        }
+      ],
+      "checkedAt": "2026-12-08",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [
@@ -845,5 +886,5 @@
   ],
   "createdBy": "sc10",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-06"
+  "updatedAt": "2026-12-08"
 }
