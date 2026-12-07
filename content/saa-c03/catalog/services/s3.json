@@ -1132,6 +1132,439 @@
         }
       ],
       "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.default-storage-class",
+      "title": "ストレージクラスを指定しないときの既定のクラス",
+      "kind": "feature",
+      "text": "汎用バケットへ新しくオブジェクトを書き込むとき、x-amz-storage-class ヘッダーでストレージクラスを指定しないと、S3 は宛先バケットの既定のストレージクラスを使う（ヘッダーを省略したコピーも同じ）。汎用バケットの既定は、2026 年 12 月の時点で、変更しない場合は S3 Standard である。既定は S3 Intelligent-Tiering または S3 Standard に変更でき、変更後に書き込む新しいオブジェクトに適用される。リクエストで指定したクラスは既定より優先される。レプリケーションは宛先バケットの既定を使わず、開始済みのマルチパートアップロードは開始時のクラスを保つ。",
+      "depth": "detail",
+      "recheck": "default-value",
+      "sources": [
+        {
+          "title": "Setting the default storage class for a bucket",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-default-storage-class.html"
+        },
+        {
+          "title": "Setting the storage class of an object",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/sc-howtoset.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.pricing-components",
+      "title": "S3 の料金の構成要素",
+      "kind": "pricing",
+      "text": "S3 の料金は、ストレージ料金、リクエストとデータ取り出しの料金、データ転送と転送高速化（Transfer Acceleration）の料金、データ管理とインサイト機能の料金、レプリケーションの料金、変換とクエリ機能の料金で構成される。使った分だけを支払い、最低料金はない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "S3 Pricing",
+          "url": "https://aws.amazon.com/s3/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.request-charges",
+      "title": "S3 のリクエスト料金の仕組み",
+      "kind": "pricing",
+      "text": "S3 のリクエスト料金は、リクエストの種類に基づき、リクエストの回数に応じて課金される。S3 コンソールでストレージを閲覧するときに行われる GET や LIST などのリクエストにも、API や SDK からのリクエストと同じ料金がかかる。DELETE と CANCEL のリクエストは無料である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "S3 Pricing",
+          "url": "https://aws.amazon.com/s3/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.ia-retrieval-fee",
+      "title": "S3 Standard-IA と One Zone-IA の取り出し料金",
+      "kind": "pricing",
+      "text": "S3 Standard-IA と S3 One Zone-IA は、オブジェクトを取り出す（GET する）と、ギガバイト（GB）単位の取り出し料金がかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        },
+        {
+          "title": "S3 Pricing",
+          "url": "https://aws.amazon.com/s3/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.ia-millisecond-access",
+      "title": "S3 Standard-IA と S3 One Zone-IA のアクセス時間",
+      "kind": "feature",
+      "text": "S3 Standard-IA と S3 One Zone-IA のオブジェクトは、S3 Standard と同様にミリ秒でアクセスできる。どちらも、長期間保存し、アクセスが少ないデータ向けのクラスである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.class-durability",
+      "title": "ストレージクラスの設計上の耐久性",
+      "kind": "feature",
+      "text": "S3 Standard、S3 Intelligent-Tiering、S3 Standard-IA、S3 One Zone-IA、S3 Express One Zone、S3 Glacier Instant Retrieval、S3 Glacier Flexible Retrieval、S3 Glacier Deep Archive は、いずれも設計上の耐久性が 99.999999999%（9 が 11 個）である。Reduced Redundancy Storage の設計上の耐久性は 99.99% である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.class-az-count",
+      "title": "ストレージクラスごとの AZ の数",
+      "kind": "feature",
+      "text": "データを保存するアベイラビリティーゾーン（AZ）の数は、S3 Standard、S3 Intelligent-Tiering、S3 Standard-IA、S3 Glacier Instant Retrieval が 3 つ以上、S3 One Zone-IA が 1 つである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        },
+        {
+          "title": "Object Storage Classes - Amazon S3",
+          "url": "https://aws.amazon.com/s3/storage-classes/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.one-zone-ia-single-az",
+      "title": "S3 One Zone-IA の単一 AZ 保存と向く用途",
+      "kind": "constraint",
+      "text": "S3 One Zone-IA は、オブジェクトのデータを 1 つの AZ にだけ保存する。災害（地震や洪水など）による AZ の物理的な喪失に対して、データは耐性がなく、失われる可能性がある。S3 Standard-IA と同じ耐久性（設計値）だが、可用性とレジリエンスは低い。AZ の障害時にデータを再作成できる場合のデータや、S3 クロスリージョンレプリケーション（CRR）で作るオブジェクトのレプリカの保存先として推奨されている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        },
+        {
+          "title": "Object Storage Classes - Amazon S3",
+          "url": "https://aws.amazon.com/s3/storage-classes/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.one-zone-ia-cost",
+      "title": "S3 One Zone-IA と S3 Standard-IA のコストの比較",
+      "kind": "pricing",
+      "text": "S3 One Zone-IA は、データを 1 つの AZ にだけ保存するため、複数の AZ に保存する S3 Standard-IA より安価である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.standard-fit",
+      "title": "S3 Standard の想定用途",
+      "kind": "feature",
+      "text": "S3 Standard は、頻繁にアクセスするデータ（月に 1 回より多くアクセスするデータ）で、ミリ秒のアクセスが必要なパフォーマンス重視の用途向けのストレージクラスである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.standard-charges",
+      "title": "S3 Standard の最低保存期間と取り出し料金",
+      "kind": "pricing",
+      "text": "S3 Standard には、最低保存期間と最小課金オブジェクトサイズがなく、データを取り出すときの取り出し料金もかからない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        },
+        {
+          "title": "Amazon S3 FAQs - Cloud Object Storage - AWS",
+          "url": "https://aws.amazon.com/s3/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.standard-ia-fit",
+      "title": "S3 Standard-IA の想定用途",
+      "kind": "feature",
+      "text": "S3 Standard-IA は、長期間保存し、アクセスが少ない（月に 1 回）データで、必要なときにはミリ秒でアクセスしたい用途向けのストレージクラスである。バックアップの保存や、アクセスは少ないがミリ秒のアクセスが要る古いデータに使う。低頻度アクセス向けの S3 Standard-IA と S3 One Zone-IA から選ぶときは、再作成できないデータの主たるコピーまたは唯一のコピーには S3 Standard-IA が推奨される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.glacier-ir-vs-ia-cost",
+      "title": "S3 Glacier Instant Retrieval と Standard-IA のコストの比較",
+      "kind": "pricing",
+      "text": "S3 Glacier Instant Retrieval は、S3 Standard-IA と比べて、ストレージのコストが低く、データアクセスのコストが高い。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding S3 Glacier storage classes for long-term data storage",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/glacier-storage-classes.html"
+        },
+        {
+          "title": "Amazon S3 FAQs - Cloud Object Storage - AWS",
+          "url": "https://aws.amazon.com/s3/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.intelligent-tiering-tiers",
+      "title": "S3 Intelligent-Tiering の自動のアクセス階層",
+      "kind": "feature",
+      "text": "S3 Intelligent-Tiering は、128 KB 以上のオブジェクトについて、オブジェクトごとにアクセスを監視し、アクセスのないオブジェクトを低コストの階層へ自動で移す。作成または移行されたオブジェクトは、既定ではまず高頻度アクセス階層（Frequent Access）に置かれる。30 日連続でアクセスがないと低頻度アクセス階層（Infrequent Access）へ、90 日連続でアクセスがないとアーカイブインスタントアクセス階層（Archive Instant Access）へ移る（アーカイブアクセス階層を 90 日で有効にした場合は、この階層を経由しない）。この 3 つの階層はミリ秒で読め、低頻度アクセス階層とアーカイブインスタントアクセス階層のオブジェクトは、GetObject など階層を戻す対象の操作があると、高頻度アクセス階層へ戻る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How S3 Intelligent-Tiering works",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html"
+        },
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        },
+        {
+          "title": "Object Storage Classes - Amazon S3",
+          "url": "https://aws.amazon.com/s3/storage-classes/"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "recheck": "default-value"
+    },
+    {
+      "id": "s3.intelligent-tiering-archive-tiers",
+      "title": "S3 Intelligent-Tiering のオプションのアーカイブ階層",
+      "kind": "feature",
+      "text": "S3 Intelligent-Tiering では、非同期でアクセスできるデータ向けに、アーカイブアクセス階層（Archive Access）とディープアーカイブアクセス階層（Deep Archive Access）を任意で有効にできる。有効にすると、128 KB 以上のオブジェクトのうち、設定した日数（アーカイブアクセス階層は 90〜730 日、ディープアーカイブアクセス階層は 180〜730 日）連続でアクセスがないものを、自動でアーカイブする。この 2 つの階層のオブジェクトを読むには、先に RestoreObject で復元する必要がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How S3 Intelligent-Tiering works",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html"
+        },
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.intelligent-tiering-charges",
+      "title": "S3 Intelligent-Tiering の料金の仕組み",
+      "kind": "pricing",
+      "text": "S3 Intelligent-Tiering には、取り出し料金がかからない。ただし、アーカイブアクセス階層から迅速（Expedited）で取り出す場合は、リクエストと取り出しの料金がかかる。アクセス階層の間でオブジェクトを移すときにも、追加の階層化料金はかからない。代わりに、128 KB を超える保存オブジェクトごとに、アクセスの監視と階層間の移動のための月額の監視・自動化料金がかかり、128 KB 未満のオブジェクトにはかからない。最低保存期間はない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        },
+        {
+          "title": "S3 Pricing",
+          "url": "https://aws.amazon.com/s3/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.intelligent-tiering-small-objects",
+      "title": "S3 Intelligent-Tiering の 128 KB 未満のオブジェクト",
+      "kind": "feature",
+      "text": "S3 Intelligent-Tiering には 128 KB 未満のオブジェクトも保存できるが、そのオブジェクトはアクセスが監視されず、常に高頻度アクセス階層（Frequent Access）に保存される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How S3 Intelligent-Tiering works",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html"
+        },
+        {
+          "title": "S3 Pricing",
+          "url": "https://aws.amazon.com/s3/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.lifecycle-timing-and-filter",
+      "title": "ライフサイクルルールの実行時期と対象の絞り込み",
+      "kind": "feature",
+      "text": "S3 ライフサイクルの、現行オブジェクトの移行（Transition）と有効期限（Expiration）のアクションは、実行する時期を、オブジェクトの作成からの日数、または特定の日付で指定できる。ルールの対象は、フィルターで、キーのプレフィックス、オブジェクトのタグ、オブジェクトのサイズ（またはそれらの組み合わせ）に絞り込める。フィルターを空にすると、バケット内のすべてのオブジェクトが対象になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Lifecycle configuration elements",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.lifecycle-noncurrent-versions",
+      "title": "ライフサイクルでの非現行バージョンの移行と削除",
+      "kind": "feature",
+      "text": "バージョニングを有効（または停止）にしたバケットでは、ライフサイクルの Transition と Expiration のアクションは現行バージョンに適用される。最新ではなくなった（非現行の）バージョンは、NoncurrentVersionTransition アクションで別のストレージクラスへ移行し、NoncurrentVersionExpiration アクションで完全に削除できる（削除したものは復元できない）。時期は、バージョンが非現行になってからの日数で指定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Lifecycle configuration elements",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.lifecycle-supported-transitions",
+      "title": "ライフサイクルが対応するクラス間の移行",
+      "kind": "feature",
+      "text": "S3 ライフサイクルが対応するクラス間の移行は、ウォーターフォールモデルに従う（以下、クラス名の「S3」を省略）。Standard からは、Standard-IA・Intelligent-Tiering・One Zone-IA・Glacier Instant Retrieval（IR）・Glacier Flexible Retrieval（FR）・Glacier Deep Archive（DA）へ移行できる。Standard-IA からは、Intelligent-Tiering・One Zone-IA・IR・FR・DA へ、One Zone-IA と IR からは FR・DA へ、FR からは DA へ移行できる。Intelligent-Tiering を起点にする移行は、アクセス階層ごとに異なる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Transitioning objects using Amazon S3 Lifecycle",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.lifecycle-it-transitions",
+      "title": "ライフサイクルでの S3 Intelligent-Tiering を起点にした移行",
+      "kind": "feature",
+      "text": "S3 Intelligent-Tiering を起点にするライフサイクルの移行は、アクセス階層ごとに異なる。高頻度アクセス階層と低頻度アクセス階層からは、S3 One Zone-IA・S3 Glacier Instant Retrieval・S3 Glacier Flexible Retrieval・S3 Glacier Deep Archive へ移行できる。アーカイブインスタントアクセス階層からは Glacier Instant Retrieval・Flexible Retrieval・Deep Archive へ、アーカイブアクセス階層からは Flexible Retrieval・Deep Archive へ、ディープアーカイブアクセス階層からは Deep Archive へ移行できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Transitioning objects using Amazon S3 Lifecycle",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.change-class-copyobject",
+      "title": "既存のオブジェクトのストレージクラスの変更",
+      "kind": "feature",
+      "text": "汎用バケットに保存済みのオブジェクトのストレージクラスは、S3 コンソール、AWS SDK、AWS CLI で別のクラスに変更できる。API では、同じ場所へ新しいストレージクラスを指定して CopyObject でコピーすることで変更する。バケットに S3 ライフサイクル設定を追加して、ストレージクラスを自動で変更させることもできる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Setting the storage class of an object",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/sc-howtoset.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.lifecycle-small-objects-default",
+      "title": "128 KB 未満のオブジェクトを移行しない既定の動作",
+      "kind": "feature",
+      "text": "S3 ライフサイクルには、128 KB 未満のオブジェクトをどのストレージクラスへも移行しない既定の動作がある（2024 年 9 月からの既定の動作）。128 KB 未満のオブジェクトを移行させたいときは、移行ルールに、最小サイズ（ObjectSizeGreaterThan）または最大サイズ（ObjectSizeLessThan）を指定するオブジェクトサイズのフィルターを追加する方法がある。2024 年 9 月より前に作成した設定は、ルールを作成・編集・削除するまで以前の動作を保つ。",
+      "depth": "detail",
+      "recheck": "default-value",
+      "sources": [
+        {
+          "title": "Transitioning objects using Amazon S3 Lifecycle",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html"
+        },
+        {
+          "title": "Lifecycle configuration elements",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.lifecycle-transition-requests",
+      "title": "ライフサイクルの移行にかかるリクエスト料金",
+      "kind": "pricing",
+      "text": "ライフサイクルの移行では、データの取り出し料金はかからないが、移行するオブジェクトごとに、移行リクエスト（移行先のストレージクラスへ取り込むリクエスト）の料金がかかる。このため、128 KB 未満のような小さいオブジェクトでは、移行のコストが保存料金の節約を上回ることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Transitioning objects using Amazon S3 Lifecycle",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html"
+        },
+        {
+          "title": "Managing the lifecycle of objects",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.storage-class-analysis",
+      "title": "S3 ストレージクラス分析",
+      "kind": "feature",
+      "text": "S3 ストレージクラス分析（Storage Class Analysis）は、データのアクセスパターンを分析して、データを適切なストレージクラスへ移す時期の判断を助ける。S3 Standard の低頻度にアクセスされるデータを S3 Standard-IA へ移す時期を判断するための機能で、推奨の対象は Standard から Standard-IA に限られる。分析の結果は、ライフサイクル設定の改善に使える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon S3 analytics - Storage Class Analysis",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/analytics-storage-class.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.lifecycle-no-30-day-wait-ia",
+      "title": "Standard-IA と One Zone-IA への即日の移行",
+      "kind": "feature",
+      "text": "S3 ライフサイクルのルールで、オブジェクトを作成した当日（作成から 0 日後）から S3 Standard-IA と S3 One Zone-IA へ移行できる。2026 年 7 月 16 日の更新で、S3 Standard に 30 日間置いてからでないと移行できないという以前の制約がなくなった。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon S3 removes 30-day minimum for transitions to S3 Standard-IA and S3 One Zone-IA - AWS",
+          "url": "https://aws.amazon.com/about-aws/whats-new/2026/07/s3-removes-30-day-transitions-standard-ia-one-zone-ia/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.rrs-not-recommended",
+      "title": "Reduced Redundancy Storage は利用が推奨されない",
+      "kind": "constraint",
+      "text": "Reduced Redundancy Storage（RRS）は、S3 Standard より少ない冗長性で保存する、重要でない再作成可能なデータ向けのストレージクラスだが、AWS は利用を推奨していない。S3 Standard のほうが費用対効果が高い。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
     }
   ],
   "references": [
