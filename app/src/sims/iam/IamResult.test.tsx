@@ -35,7 +35,7 @@ describe('IAM のポリシーの評価の結果', () => {
       ['SCP', 'ルート: Allow * ／ OU: Allow * ／ アカウント: Allow *; Deny s3:DeleteObject'],
       ['アイデンティティベースのポリシー', `Allow s3:GetObject、s3:PutObject（Resource: ${BUCKET}/*）`],
       ['権限の境界', 'Allow s3:Get*（Resource: *）'],
-      ['リソースベースのポリシー', `Allow s3:GetObject、s3:PutObject（Resource: ${BUCKET}/*、Principal: arn:aws:iam::${ACCOUNT}:user/hana） ／ Deny s3:*（Resource: ${BUCKET}/*、Principal: *、Condition: aws:SecureTransport が false）`],
+      ['リソースベースのポリシー', `Allow s3:GetObject、s3:PutObject（Resource: ${BUCKET}/*、Principal: arn:aws:iam::${ACCOUNT}:user/hana） ／ Deny s3:*（Resource: ${BUCKET}/*、Principal: *、Condition: aws:SecureTransport が false に一致）`],
     ]);
   });
 
@@ -151,7 +151,7 @@ describe('IAM のポリシーの評価の結果', () => {
     const deny = screen.getAllByRole('listitem')[0];
     expect(deny).toHaveClass('iam-stage-blocked');
     expect(deny).toHaveTextContent('✕ 拒否あり');
-    expect(deny).toHaveTextContent(`当てはまった文: Deny s3:*（Resource: ${BUCKET}/*、Principal: *、Condition: aws:SecureTransport が false）`);
+    expect(deny).toHaveTextContent(`当てはまった文: Deny s3:*（Resource: ${BUCKET}/*、Principal: *、Condition: aws:SecureTransport が false に一致）`);
     expect(deny).not.toHaveTextContent('→');
     expect(deny).toHaveTextContent('ここで拒否に決まります。ほかのポリシーの許可は結果を変えません。');
     expect(container).not.toHaveTextContent(/評価が終わ|この先は見ません/);
@@ -180,7 +180,7 @@ describe('IAM のポリシーの評価の結果', () => {
     expect(resource.getByText('Allow').closest('.iam-statement')).toHaveTextContent('当てはまった文');
     expect(resource.getByText('Deny').closest('.iam-statement')).not.toHaveTextContent('当てはまった文');
     expect(resource.getByText('*', { selector: 'dd' })).toBeVisible();
-    expect(resource.getByText('aws:SecureTransport が false')).toBeVisible();
+    expect(resource.getByText('aws:SecureTransport が false に一致')).toBeVisible();
   });
 });
 

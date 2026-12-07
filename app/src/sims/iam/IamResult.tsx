@@ -68,7 +68,7 @@ function principalText(principal: PolicyPrincipal) {
 }
 
 function conditionText({ key, value }: Condition) {
-  return `${key} が ${value}`;
+  return `${key} が ${value} に一致`;
 }
 
 function statementText({ effect, actions, resources, principal, condition }: PolicyStatement, scp = false) {
