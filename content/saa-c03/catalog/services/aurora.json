@@ -733,6 +733,95 @@
         }
       ],
       "checkedAt": "2026-11-20"
+    },
+    {
+      "id": "aurora.postgis",
+      "title": "Aurora PostgreSQL は PostGIS 拡張で空間データを扱える",
+      "kind": "feature",
+      "text": "Aurora PostgreSQL の DB クラスターでも、PostgreSQL の拡張機能である PostGIS を使って、空間情報を保存・管理できる。PostgreSQL エンジンを新しいバージョンへ上げても PostGIS 拡張は自動では更新されないため、通常は、エンジンのアップグレードの前後に、利用者が PostGIS を更新する。",
+      "examPoint": "Aurora PostgreSQL で空間データを扱うには、拡張機能の PostGIS を使う。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managing spatial data with the PostGIS extension - Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Appendix.PostgreSQL.CommonDBATasks.PostGIS.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "aurora.zero-etl-redshift",
+      "title": "Aurora の zero-ETL 統合でデータをほぼリアルタイムに分析できる",
+      "kind": "integration",
+      "text": "Aurora では、DB クラスターをソース、Amazon Redshift または SageMaker AI のレイクハウスをターゲットに指定して zero-ETL 統合を作ると、データがソースからターゲットへ複製され、ほぼリアルタイムの分析や機械学習に使える。フルマネージドで、トランザクションのデータは Aurora の DB クラスターに書き込まれたあとに分析先で使えるようになる。複数の Aurora DB クラスターを 1 つのターゲットに統合できる。",
+      "examPoint": "Aurora のトランザクションデータを Redshift でほぼリアルタイムに分析するには、zero-ETL 統合を使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Aurora zero-ETL integrations - Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/zero-etl.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "aurora.serverless-renamed",
+      "title": "Aurora Serverless v2 は Aurora serverless に改称された",
+      "kind": "feature",
+      "text": "2026 年 4 月に、Aurora Serverless v2 は Aurora serverless に改称された。利用者に必要な対応はないとされる。旧称の Aurora Serverless v2 は現在の Aurora serverless を指し、アーキテクチャが異なる非推奨のプロダクトである Aurora Serverless v1 とは別のものである。",
+      "examPoint": "旧称 Aurora Serverless v2 ＝ 現在の Aurora serverless。Aurora Serverless v1 とは別のプロダクトである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Read Scalability with Amazon Aurora Serverless v2 | AWS Database Blog",
+          "url": "https://aws.amazon.com/blogs/database/read-scalability-with-amazon-aurora-serverless-v2/"
+        },
+        {
+          "title": "Evaluating the right fit for your Amazon Aurora workloads: provisioned or Serverless v2 | AWS Database Blog",
+          "url": "https://aws.amazon.com/blogs/database/evaluating-the-right-fit-for-your-amazon-aurora-workloads-provisioned-or-serverless-v2/"
+        },
+        {
+          "title": "How Aurora serverless works - Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.how-it-works.html"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "recheck": "end-of-life"
+    },
+    {
+      "id": "aurora.vs-commercial-databases",
+      "title": "Aurora は商用データベースの性能・可用性とオープンソースの簡便さ・費用対効果を兼ね備える",
+      "kind": "feature",
+      "text": "Aurora は、MySQL・PostgreSQL と互換のあるリレーショナルデータベースで、高級な商用データベースの性能と可用性に、オープンソースのデータベースの簡便さと費用対効果を組み合わせたものとされる。商用データベースのワークロードの移行先として向いており、機能が商用のエンジンに近く、多くの企業向けのワークロードが求めるエンタープライズ級の性能・耐久性・可用性を備える。移行は AWS DMS で加速でき、DMS Schema Conversion がスキーマとソースのオブジェクトを自動で評価・変換する。",
+      "examPoint": "商用データベースからの移行先として Aurora を選べ、移行は AWS DMS で支援される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Aurora? - Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html"
+        },
+        {
+          "title": "Relational Database - Amazon Aurora MySQL PostgreSQL Features - AWS",
+          "url": "https://aws.amazon.com/rds/aurora/features/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "aurora.custom-endpoint-use",
+      "title": "カスタムエンドポイントは用途ごとのインスタンスの集合へ接続を振り分ける",
+      "kind": "feature",
+      "text": "Aurora のカスタムエンドポイントは、利用者が選んだ DB インスタンスの集合を表し、接続すると Aurora がその中の 1 台へ接続を振り分ける。インスタンスクラスや DB パラメーターグループのように、読み取り専用か読み書き可能かとは別の基準で集合を作れ、たとえば社内のレポートや臨時のクエリは容量の小さいインスタンスへ、本番のトラフィックは容量の大きいインスタンスへ向けられる。集合の中のインスタンスは、性能やメモリ容量が似たものにそろえることが推奨される。",
+      "examPoint": "容量や設定の違うインスタンスの集合ごとに接続を分けたいときは、カスタムエンドポイントを使う。",
+      "trap": "集合のインスタンスの性能や容量がそろっていないと、接続先によって得られる性能が変わることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Custom endpoints for Amazon Aurora - Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Endpoints.Custom.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
     }
   ],
   "seeAlso": [
@@ -756,5 +845,5 @@
   ],
   "createdBy": "sc10",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-11-21"
+  "updatedAt": "2026-12-06"
 }
