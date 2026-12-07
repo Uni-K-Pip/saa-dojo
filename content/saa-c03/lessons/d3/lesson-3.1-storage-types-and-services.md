@@ -136,10 +136,13 @@ Transfer Acceleration は、バケット単位で有効にして専用のエン�
 > インスタンスストアは I/O 性能が高くても永続的ではありません。停止・終了で消えるので、永続データには不向きです。
 
 > **ひっかけ注意**
-> EBS のサイズは、利用者が Elastic Volumes で変更して増やします。容量を事前に決めたくないなら、自動で増減する EFS か、容量に上限がない S3 です。Multi-Attach に対応するのは単一 AZ の io1/io2/io2a ボリュームだけで、接続できるのは同じ AZ の Nitro System ベースのインスタンスです。Windows で使えるのは io2 と io2a です。
+> EBS のサイズは、利用者が Elastic Volumes で変更して増やします。容量を事前に決めたくないなら、自動で増減する EFS か、容量に上限がない S3 です。
 
 > **ひっかけ注意**
-> EFS のパフォーマンスモードとスループットモードは別の設定です。EFS は NFS なので、Windows には FSx for Windows File Server を使います。
+> Multi-Attach に対応するのは単一 AZ の io1/io2/io2a ボリュームだけです。接続できるのは同じ AZ の Nitro System ベースのインスタンスで、Windows インスタンスで使えるのは io2 と io2a です。
+
+> **ひっかけ注意**
+> EFS のパフォーマンスモードとスループットモードは別の設定です。EFS は NFS のファイルシステムで、Windows ベースの EC2 インスタンスでは使えません。Windows の共有には FSx for Windows File Server を使います。
 
 > **ひっかけ注意**
 > S3 Express One Zone は 1 つの AZ のオブジェクトストレージで、S3 API でアクセスします。ファイルシステムが必要なら EFS や FSx です。
