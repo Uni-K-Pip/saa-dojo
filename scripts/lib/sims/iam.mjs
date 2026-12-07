@@ -80,8 +80,8 @@ export const RULES = {
     factRef: 'iam.global-key-principalarn', evidence: ['Principal 要素ではアカウント全体への委任になる'],
   },
   'principal-org': {
-    label: '組織に限った許可', text: 'リソースベースのポリシーで Principal を * にし、aws:PrincipalOrgID を StringEquals で比べると、許可の対象を指定した組織のメンバーのアカウントのプリンシパルに限れます。ただし、公開・匿名アクセスを意図しないなら、Allow の Principal に * を使わず、意図するプリンシパルを指定したうえで、Condition でさらに絞ることが強く勧められています',
-    factRef: 'iam.principal-wildcard-orgid', evidence: ['許可の対象を指定した組織のメンバーのアカウントのプリンシパルに限れる', '公開・匿名アクセスを意図しないなら', 'Allow の Principal に "*" を使わず', 'Condition でさらに絞ることが強く勧められている'],
+    label: '組織に限った許可', text: 'リソースベースのポリシーで Allow 文の Principal に * を指定し、Condition で aws:PrincipalOrgID を組織 ID と StringEquals で比べると、許可の対象を指定した組織のメンバーのアカウントのプリンシパルに限れます。ただし、公開・匿名アクセスを意図しないなら、Allow の Principal に * を使わず、意図するプリンシパルを指定したうえで、Condition でさらに絞ることが強く勧められています',
+    factRef: 'iam.principal-wildcard-orgid', evidence: ['Condition で aws:PrincipalOrgID を組織 ID と StringEquals で比べると', '許可の対象を指定した組織のメンバーのアカウントのプリンシパルに限れる', '公開・匿名アクセスを意図しないなら', 'Allow の Principal に "*" を使わず', 'Condition でさらに絞ることが強く勧められている'],
   },
   'cond-org-id': {
     label: '組織 ID の条件', text: 'aws:PrincipalOrgID は、組織に属するプリンシパルのリクエストにだけ含まれます',
