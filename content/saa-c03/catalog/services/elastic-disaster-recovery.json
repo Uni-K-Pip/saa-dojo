@@ -328,6 +328,47 @@
       "checkedAt": "2026-12-02"
     },
     {
+      "id": "elastic-disaster-recovery.dr-strategies-cost-order",
+      "title": "DR の 4 つの戦略の、費用・複雑さと RTO・RPO の並び",
+      "kind": "feature",
+      "text": "複数リージョンの DR の戦略は、バックアップと復元、パイロットライト、ウォームスタンバイ、マルチサイトのアクティブ／アクティブの順に、費用と複雑さが増し、RTO と RPO は小さくなる。バックアップと復元は、実装が最も複雑でないが、復元に時間と手間がかかり、RTO と RPO は大きくなる。パイロットライトは、稼働させるリソースを最小にして、DR の継続的な費用を抑える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "REL13-BP02 Use defined recovery strategies to meet the recovery objectives - Reliability Pillar",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_disaster_recovery.html"
+        },
+        {
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "elastic-disaster-recovery.rpo-rto-cost-tradeoff",
+      "title": "RTO と RPO を小さくすることと、費用・複雑さのトレードオフ",
+      "kind": "feature",
+      "text": "DR 全般の考え方として、DR の戦略の選択は、ダウンタイムとデータの損失を減らす（RTO と RPO を小さくする）ことと、戦略を実装する費用と複雑さの、トレードオフである。実際の事業の目標より厳しい復旧の目標を選ぶと、ワークロードに必要な以上に、費用が高く複雑な復旧の実装を強いられる。必要以上に厳しい戦略は、不要な費用を招くので避ける。復旧の戦略の費用が障害や損失の費用より高いときは、規制などの別の動機がないかぎり、その復旧の選択肢は導入すべきでない。",
+      "examPoint": "要件の RTO・RPO と、復旧にかけられる費用の両方を見て戦略を選ぶ。必要以上に厳しい戦略は、不要な費用を招く。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "REL13-BP02 Use defined recovery strategies to meet the recovery objectives - Reliability Pillar",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_disaster_recovery.html"
+        },
+        {
+          "title": "REL13-BP01 Define recovery objectives for downtime and data loss - Reliability Pillar",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html"
+        },
+        {
+          "title": "Business Continuity Plan (BCP) - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/business-continuity-plan-bcp.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
       "id": "elastic-disaster-recovery.replication-propagates-damage",
       "title": "レプリケーションは削除や破損も複製先へ伝わりうる",
       "kind": "feature",
@@ -368,5 +409,6 @@
     }
   ],
   "createdBy": "sc36",
-  "createdAt": "2026-11-21"
+  "createdAt": "2026-11-21",
+  "updatedAt": "2026-12-07"
 }
