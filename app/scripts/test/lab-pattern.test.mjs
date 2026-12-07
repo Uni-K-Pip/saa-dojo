@@ -127,7 +127,7 @@ describe('本文の字数', () => {
 
   it('レッスンは 2,000〜5,000 字の外を警告にする', () => {
     const codes = (n) => checkLessonLength(`## 基礎\n\n- ${'あ'.repeat(n - 2)}`).map(({ code }) => code);
-    expect([1999, 2000, 5000, 5001].map(codes)).toEqual([['lesson-length'], [], [], ['lesson-length']]);
+    expect([1999, 2000, 3500, 5000, 5001].map(codes)).toEqual([['lesson-length'], [], [], [], ['lesson-length']]);
     const { validate } = fixture();
     expect(validate()).toContainEqual(expect.objectContaining({
       level: 'warning', code: 'lesson-length', message: '本文の字数は 900 字です（目安は 2000〜5000 字です）',
