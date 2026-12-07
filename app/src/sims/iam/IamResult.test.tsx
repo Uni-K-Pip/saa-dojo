@@ -68,13 +68,13 @@ describe('IAM のポリシーの評価の結果', () => {
     expect(screen.getByText('許可されます')).toBeVisible();
     const stages = screen.getAllByRole('listitem');
     expect(stages.map((item) => item.firstElementChild?.textContent)).toEqual([
-      '1明示的な拒否✓ 拒否なし', '2SCP✓ 許可あり', '3リソースベースのポリシー－ ポリシーなし',
+      '1明示的な拒否✓ 拒否なし', '2SCP✓ 上限の範囲内', '3リソースベースのポリシー－ ポリシーなし',
       '4アイデンティティベースのポリシー✓ 許可あり', '5権限の境界－ ポリシーなし',
     ]);
     expect(within(stages[0]).getByText('✓')).toHaveAttribute('aria-hidden', 'true');
     expect(stages[1]).toHaveTextContent('当てはまった文: SCP（ルート）: Allow * ／ SCP（OU）: Allow * ／ SCP（アカウント）: Allow *');
-    expect(stages[1]).toHaveTextContent('上限の範囲内です。');
-    expect(screen.queryByText(/^Allow がない階層:/)).not.toBeInTheDocument();
+    expect(stages[1]).toHaveTextContent('SCP 自体は権限を付与しません。');
+    expect(screen.queryByText(/Allow がない階層:/)).not.toBeInTheDocument();
     expect(stages[2]).toHaveClass('iam-stage-muted');
     expect(stages[3]).toHaveTextContent('許可を与えています。');
   });
@@ -85,7 +85,7 @@ describe('IAM のポリシーの評価の結果', () => {
     expect(Array.from(scp.children).map((row) => row.textContent)).toEqual([
       '2SCP－ 許可なし',
       '当てはまった文: SCP（ルート）: Allow * ／ SCP（アカウント）: Allow *',
-      'Allow がない階層: SCP（OU）',
+      'この操作を許可する Allow がない階層: SCP（OU）',
       'ここに許可がないので、拒否になります。',
     ]);
   });
@@ -96,7 +96,15 @@ describe('IAM のポリシーの評価の結果', () => {
       at, statements: [{ effect: 'Allow', actions: ['s3:GetObject'], resources: ['*'] }],
     })) ?? null;
     render(<IamResult {...evaluate(config)} />);
-    expect(screen.getByText('Allow がない階層: SCP（ルート）、SCP（アカウント）')).toBeVisible();
+    expect(screen.getByText('この操作を許可する Allow がない階層: SCP（ルート）、SCP（アカウント）')).toBeVisible();
+  });
+
+  it('権限の境界の Allow が当てはまった段は、許可ありではなく上限の範囲内と書き、権限を付与しないと添える', () => {
+    render(<IamResult {...iam({ boundary: 'read' })} />);
+    const boundary = screen.getAllByRole('listitem')[4];
+    expect(boundary.firstElementChild?.textContent).toBe('5権限の境界✓ 上限の範囲内');
+    expect(boundary).toHaveTextContent('境界自体は権限を付与しません。');
+    expect(screen.getAllByRole('listitem')[3].firstElementChild?.textContent).toBe('4アイデンティティベースのポリシー✓ 許可あり');
   });
 
   it('別アカウントの段を 2 つに分け、通し番号を付ける', () => {
@@ -125,7 +133,7 @@ describe('IAM のポリシーの評価の結果', () => {
 
   it.each([
     ['management', 'full', '－ 対象外（管理アカウント）'],
-    ['member', 'full', '✓ 許可あり'],
+    ['member', 'full', '✓ 上限の範囲内'],
     ['none', 'none', '－ ポリシーなし'],
   ] as const)('ルートユーザーには所属 %s でも同じ説明と 2 段を出す', (membership, scp, state) => {
     render(<IamResult {...iam({ principal: 'root', membership, scp })} />);

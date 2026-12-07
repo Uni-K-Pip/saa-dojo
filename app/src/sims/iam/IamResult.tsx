@@ -31,10 +31,13 @@ const STATES: Record<Stage['state'], readonly [mark: string, label: string]> = {
   none: ['－', 'ポリシーなし'],
   exempt: ['－', '対象外（管理アカウント）'],
 };
+// SCP と権限の境界は上限を定めるだけで、権限を付与しない。Allow が当てはまっても「許可あり」とは書かない
+const CEILING_ALLOW = ['✓', '上限の範囲内'] as const;
+const CEILING_PASSES = { scp: 'SCP 自体は権限を付与しません。', boundary: '境界自体は権限を付与しません。' } as const;
 const IMPACTS: Record<Stage['impact'], string> = {
   'decides-deny': 'ここで拒否に決まります。ほかのポリシーの許可は結果を変えません。',
   grants: '許可を与えています。',
-  passes: '上限の範囲内です。',
+  passes: '',
   blocks: 'ここに許可がないので、拒否になります。',
   bypassed: '同じアカウントのリソースベースのポリシーが、この IAM ユーザーの ARN を直接指定して許可しているので、ここに許可がなくても、このリクエストは許可されます。',
   unused: '',
@@ -54,6 +57,7 @@ type PolicyStatements = Record<Policy, PolicyStatement[] | null>;
 type NumberedStage = { stage: Stage; number: number };
 
 function impactText(stage: Stage, policies: PolicyStatements, allowed: boolean) {
+  if (stage.impact === 'passes' && (stage.stage === 'scp' || stage.stage === 'boundary')) return CEILING_PASSES[stage.stage];
   if (stage.impact === 'bypassed' && !allowed) return BYPASSED_NOT_ALLOWED;
   if (stage.impact === 'blocks' && stage.stage === 'identity' && !stage.side) return SAME_ACCOUNT_IDENTITY_BLOCKS;
   if (stage.impact === 'grants' && stage.stage === 'resource' && stage.matched.some(({ policy, index }) => {
@@ -134,7 +138,8 @@ function StageList({ stages, policies, allowed }: { stages: NumberedStage[]; pol
   return (
     <ol className="iam-stage-list" role="list" start={stages[0]?.number}>
       {stages.map(({ stage, number }) => {
-        const [mark, state] = STATES[stage.state];
+        const [mark, state] = stage.state === 'allow' && (stage.stage === 'scp' || stage.stage === 'boundary')
+          ? CEILING_ALLOW : STATES[stage.state];
         const impact = impactText(stage, policies, allowed);
         const matched = stage.matched.flatMap((match) => matchedText(match, policies)).join(' ／ ');
         const missingScps = stage.stage === 'scp' && stage.state === 'no-allow'
@@ -154,7 +159,7 @@ function StageList({ stages, policies, allowed }: { stages: NumberedStage[]; pol
               <strong className={`iam-state-${stage.state}`}><span aria-hidden="true">{mark} </span>{state}</strong>
             </p>
             {matched && <p>当てはまった文: {matched}</p>}
-            {missingScps && <p>Allow がない階層: {missingScps}</p>}
+            {missingScps && <p>この操作を許可する Allow がない階層: {missingScps}</p>}
             {impact && <p>{impact}</p>}
           </li>
         );
