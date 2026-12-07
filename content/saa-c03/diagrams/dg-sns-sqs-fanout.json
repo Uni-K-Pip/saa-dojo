@@ -2,9 +2,9 @@
   "id": "dg-sns-sqs-fanout",
   "type": "architecture",
   "title": "SNS と SQS のファンアウト",
-  "alt": "注文のシステムが、注文の情報を SNS のトピックに発行します。在庫、配送、分析の 3 つのシステムは、それぞれ自分用の SQS キューでトピックを購読し、自分のキューからメッセージを取り出して処理します。1 つのシステムが止まっても、メッセージはそのキューに残り、ほかのシステムは処理を続けます。",
+  "alt": "左から、「注文」のラベルの部品、SNS（ラベル「トピック」）が並び、その右に「在庫」「配送」「分析」の 3 つのグループが上下に並びます。どのグループにも、SQS（ラベル「キュー」）と「処理」のラベルの部品が左右に並びます。注文からトピックへ「発行」のラベルの実線の矢印があります。トピックから 3 つのキューへ、それぞれ二重線の矢印があります。各グループの中で、キューから処理へ二重線の矢印があります。",
   "lessonRefs": ["lesson-2.1-decoupling-and-messaging"],
-  "factRefs": [],
+  "factRefs": ["sns.fanout", "sns.filter-policy", "sqs.sns-fanout", "sns.sqs-durable-fanout", "sqs.retention-period"],
   "createdBy": "v1",
   "root": {
     "dir": "row",
@@ -50,12 +50,12 @@
   },
   "edges": [
     { "id": "e1", "from": "order", "to": "topic", "label": "発行" },
-    { "id": "e2", "from": "topic", "to": "q-stock" },
-    { "id": "e3", "from": "topic", "to": "q-ship" },
-    { "id": "e4", "from": "topic", "to": "q-stats" },
-    { "id": "e5", "from": "q-stock", "to": "c-stock" },
-    { "id": "e6", "from": "q-ship", "to": "c-ship" },
-    { "id": "e7", "from": "q-stats", "to": "c-stats" }
+    { "id": "e2", "from": "topic", "to": "q-stock", "kind": "data" },
+    { "id": "e3", "from": "topic", "to": "q-ship", "kind": "data" },
+    { "id": "e4", "from": "topic", "to": "q-stats", "kind": "data" },
+    { "id": "e5", "from": "q-stock", "to": "c-stock", "kind": "data" },
+    { "id": "e6", "from": "q-ship", "to": "c-ship", "kind": "data" },
+    { "id": "e7", "from": "q-stats", "to": "c-stats", "kind": "data" }
   ],
   "steps": [
     {
@@ -64,7 +64,7 @@
       "edges": ["e1"]
     },
     {
-      "text": "トピックは、購読している 3 つの SQS キューすべてに同じメッセージを配ります。",
+      "text": "この例ではどの購読にもフィルターポリシーを付けていないので、トピックは、購読している 3 つの SQS キューすべてに同じメッセージを配ります。",
       "focus": ["topic", "q-stock", "q-ship", "q-stats"],
       "edges": ["e2", "e3", "e4"]
     },
@@ -74,7 +74,7 @@
       "edges": ["e5", "e6", "e7"]
     },
     {
-      "text": "配送のシステムが止まっても、メッセージは配送のキューに残ります。在庫と分析は処理を続け、発行する側は何も変えません。",
+      "text": "配送のシステムが止まっても、メッセージは配送のキューに残り、保持期間内なら再開後に取り出せます。在庫と分析は、それぞれ自分のキューから処理を続け、発行する側には停止が伝わりません。",
       "focus": ["q-ship", "c-ship", "g-stock", "g-stats"],
       "edges": ["e5", "e7"],
       "marks": [{ "id": "c-ship", "state": "down" }]
