@@ -95,7 +95,7 @@ S3 ライフサイクルルールは、オブジェクトの作成からの日�
 
 ### 設計するときの注意点
 
-- ライフサイクルルールで移せる方向は決まっていて、S3 Standard を起点に、IA 系、S3 Intelligent-Tiering、Glacier 系へと「下る」方向（ウォーターフォール）だけです。S3 Standard に戻すにはオブジェクトをコピーし直します（S3 Glacier Flexible Retrieval と S3 Glacier Deep Archive は、先に復元が必要です）。
+- ライフサイクルルールで移せる方向は決まっていて、「下る」方向（ウォーターフォール）だけです。S3 Standard からは、S3 Standard-IA、S3 Intelligent-Tiering、S3 One Zone-IA、S3 Glacier Instant Retrieval、S3 Glacier Flexible Retrieval、S3 Glacier Deep Archive のどれへも移せますが、そのほかのクラスから移せる先は、移行元のクラスごとに決まっています。例えば、S3 One Zone-IA と S3 Glacier Instant Retrieval からは S3 Glacier Flexible Retrieval と S3 Glacier Deep Archive へ、S3 Glacier Flexible Retrieval からは S3 Glacier Deep Archive へ移せます。S3 Intelligent-Tiering を起点にする移行は、アクセス階層ごとに移せる先が違います。S3 Standard に戻すにはオブジェクトをコピーし直します（S3 Glacier Flexible Retrieval と S3 Glacier Deep Archive は、先に復元が必要です）。
 - 小さいオブジェクトは、移行のリクエスト料金のほうが節約できる額より大きくなることがあります。そのため、128 KB 未満のオブジェクトは既定では移行されません（オブジェクトのサイズの条件を指定すれば移行できます。2024 年 9 月より前に作成した設定は、ルールを作成・編集・削除するまで以前の動作のままです）。
 - S3 Standard のデータを S3 Standard-IA へ移す時期に迷うときは、S3 のストレージクラス分析でアクセスの傾向を調べてからルールを決められます。アクセスの傾向が分からないデータは、最初から S3 Intelligent-Tiering に置く方法もあります。
 
@@ -119,7 +119,7 @@ S3 ライフサイクルルールは、オブジェクトの作成からの日�
 > S3 One Zone-IA は安価ですが、1 つの AZ にしか保存しません。「AZ が失われてもデータを失わない」と書かれていたら選べません。「再作成できないデータの唯一のコピー」と書かれていたら、S3 One Zone-IA ではなく S3 Standard-IA などを選びます。
 
 > **ひっかけ注意**
-> 最低保存期間より前に削除すると、残りの日数分の料金がかかります。数日で消す一時ファイルを S3 Standard-IA や Glacier 系のクラスに置くと、かえって高くつきます。
+> 最低保存期間より前に削除すると、残りの日数分の料金がかかります。数日で消す一時ファイルを S3 Standard-IA、S3 Glacier Flexible Retrieval、S3 Glacier Deep Archive に置くと、数日しか置かなくても、最低保存期間（S3 Standard-IA は 30 日、S3 Glacier Flexible Retrieval は 90 日、S3 Glacier Deep Archive は 180 日）の残りの日数分の保存料金が追加でかかります。最低保存期間のない S3 Standard なら、この追加の料金はかかりません。
 
 > **ひっかけ注意**
 > 小さいオブジェクトが大量にある場合は要注意です。S3 Standard-IA などでは 128 KB 未満でも 128 KB として課金され、S3 Glacier Flexible Retrieval と S3 Glacier Deep Archive ではオブジェクトごとに 40 KB のメタデータ分が追加で課金されます。小さいファイルはまとめてから保存します。
