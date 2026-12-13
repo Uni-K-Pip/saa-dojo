@@ -119,13 +119,13 @@ S3 ライフサイクルルールは、オブジェクトの作成からの日�
 > S3 One Zone-IA は安価ですが、1 つの AZ にしか保存しません。「AZ が失われてもデータを失わない」と書かれていたら選べません。「再作成できないデータの唯一のコピー」と書かれていたら、S3 One Zone-IA ではなく S3 Standard-IA などを選びます。
 
 > **ひっかけ注意**
-> 最低保存期間より前に削除すると、残りの日数分の料金がかかります。数日で消す一時ファイルを S3 Standard-IA、S3 Glacier Instant Retrieval、S3 Glacier Flexible Retrieval、S3 Glacier Deep Archive に置くと、数日しか置かなくても、最低保存期間（S3 Standard-IA は 30 日、S3 Glacier Instant Retrieval と S3 Glacier Flexible Retrieval は 90 日、S3 Glacier Deep Archive は 180 日）の残りの日数分の保存料金が追加でかかります。最低保存期間のない S3 Standard なら、この追加の料金はかかりません。
+> 最低保存期間（S3 Standard-IA と S3 One Zone-IA は 30 日、S3 Glacier Instant Retrieval と S3 Glacier Flexible Retrieval は 90 日、S3 Glacier Deep Archive は 180 日）より前に削除すると、残りの日数分の料金がかかります。数日で消す一時ファイルをこれらのクラスに置くと、残りの日数分の保存料金が追加でかかります。最低保存期間のない S3 Standard なら、この追加の料金はかかりません。
 
 > **ひっかけ注意**
 > 小さいオブジェクトが大量にある場合は要注意です。S3 Standard-IA などでは 128 KB 未満でも 128 KB として課金され、S3 Glacier Flexible Retrieval と S3 Glacier Deep Archive ではオブジェクトごとに 40 KB のメタデータ分が追加で課金されます。小さいファイルはまとめてから保存します。
 
 > **ひっかけ注意**
-> 以前は、ライフサイクルルールで S3 Standard-IA や S3 One Zone-IA へは、作成から 30 日経たないと移行できませんでしたが、この制約は 2026 年 7 月になくなりました。30 日の最低保存期間（その分の料金）は変わりません。
+> 以前は、ライフサイクルルールで S3 Standard-IA や S3 One Zone-IA へ移行する前に、S3 Standard に 30 日間置く必要がありましたが、この制約は 2026 年 7 月になくなりました。30 日の最低保存期間（その分の料金）は変わりません。
 
 > **ひっかけ注意**
 > ボールト（vault）を使う独立したサービスの Amazon Glacier は、新規の受け付けを終了しています。新しく設計するときは、S3 バケットのまま使える S3 Glacier 系のストレージクラスを選びます。

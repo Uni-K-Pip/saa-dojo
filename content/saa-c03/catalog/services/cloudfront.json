@@ -698,6 +698,86 @@
         }
       ],
       "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "cloudfront.pop-network",
+      "title": "エッジロケーションのネットワークはリージョンとは別にある",
+      "kind": "feature",
+      "text": "AWS は、リージョンとアベイラビリティーゾーンとは別に、世界に分散した PoP（ポイントオブプレゼンス）のネットワークを運用し、多くの都市に配置している。コンテンツ配信ネットワーク（CDN）の Amazon CloudFront はこの PoP で動き、エッジロケーションは AWS のネットワークバックボーンでリージョンにつながる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Points of presence - AWS Fault Isolation Boundaries",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/points-of-presence.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "cloudfront.http-websocket",
+      "title": "HTTP と WebSocket のコンテンツに対応する",
+      "kind": "feature",
+      "text": "CloudFront は、HTTP または WebSocket のプロトコルで送れるコンテンツに対応する。WebSocket はクライアントとサーバーの間で長く保つ双方向の接続に使い、どのディストリビューションでも自動的に有効になる。使うときは、キャッシュビヘイビアで必要なリクエストヘッダーをオリジンへ転送するように設定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "FAQs | What is Amazon CloudFront CDN?",
+          "url": "https://aws.amazon.com/cloudfront/faqs/"
+        },
+        {
+          "title": "Use WebSockets with CloudFront distributions - Amazon CloudFront",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-working-with.websockets.html"
+        }
+      ],
+      "checkedAt": "2026-12-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "cloudfront.dynamic-content",
+      "title": "動的コンテンツの性能も改善する",
+      "kind": "feature",
+      "text": "CloudFront は、画像や動画のようにキャッシュできるコンテンツだけでなく、動的コンテンツの性能も改善する（API の高速化や動的サイトの配信など）。また、エッジロケーションとリージョナルエッジキャッシュにキャッシュされていないファイルは、オリジンとの持続的な接続を保って、できるだけ速く取得する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Global Accelerator FAQs - Amazon Web Services",
+          "url": "https://aws.amazon.com/global-accelerator/faqs/"
+        },
+        {
+          "title": "FAQs | What is Amazon CloudFront CDN?",
+          "url": "https://aws.amazon.com/cloudfront/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "cloudfront.distribution-domain-name",
+      "title": "ディストリビューションにはドメイン名が割り当てられる",
+      "kind": "feature",
+      "text": "CloudFront はディストリビューションにドメイン名（例 d111111abcdef8.cloudfront.net）を割り当て、利用者はその名前の URL でコンテンツにアクセスできる。代わりに独自のドメイン名を使うように設定することもできる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "What is Amazon CloudFront? - Amazon CloudFront",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "cloudfront.cache-behavior-path-pattern",
+      "title": "キャッシュビヘイビアで、パスパターンごとにオリジンとキャッシュの設定を分ける",
+      "kind": "feature",
+      "text": "キャッシュビヘイビアでは、ファイルの URL のパスパターン（例: images/*.jpg）ごとに CloudFront の動作を設定する。複数のオリジンがあるディストリビューションではリクエストの転送先のオリジンを指定でき、ファイルをキャッシュにとどめる最小の時間なども指定できる。リクエストのパスは一覧の順にパスパターンと照合され、最初に一致したキャッシュビヘイビアが使われる。既定のキャッシュビヘイビアは最後に処理される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Cache behavior settings - Amazon CloudFront",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesCacheBehavior.html"
+        }
+      ],
+      "checkedAt": "2026-12-14",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [
@@ -715,5 +795,5 @@
   ],
   "createdBy": "sc6",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-07"
+  "updatedAt": "2026-12-14"
 }
