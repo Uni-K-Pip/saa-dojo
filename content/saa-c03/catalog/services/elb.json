@@ -965,6 +965,90 @@
       ],
       "checkedAt": "2026-12-07",
       "recheck": "default-value"
+    },
+    {
+      "id": "elb.targets-and-auto-scaling",
+      "title": "複数のターゲットへ分散し、ロードバランサーの容量を自動でスケールする",
+      "kind": "feature",
+      "text": "Elastic Load Balancing は、受け取った通信を、1 つ以上のアベイラビリティーゾーンにある EC2 インスタンス、コンテナ、IP アドレスなどの複数のターゲットに自動で分散する。ロードバランサーの容量は、流入する通信の変化に応じて自動でスケールする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Elastic Load Balancing? - Elastic Load Balancing",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "elb.alb-http2-websocket",
+      "title": "ALB は HTTP/2 と WebSocket に対応する",
+      "kind": "feature",
+      "text": "ALB は HTTPS リスナーで HTTP/2 にネイティブに対応する。WebSocket にもネイティブに対応し、HTTP と HTTPS のどちらのリスナーでも使える。ただし、ターゲットオプティマイザーを有効にしたターゲットグループへ振り分けるリクエストでは WebSocket を使えない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Listeners for your Application Load Balancers - Elastic Load Balancing",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "elb.alb-microservices",
+      "title": "ALB はマイクロサービスやコンテナの構成に向く",
+      "kind": "feature",
+      "text": "ALB は HTTP と HTTPS の通信の高度な負荷分散に向き、マイクロサービスやコンテナを使うアプリケーションを含む、最新のアプリケーション構成に向けた高度なリクエストのルーティングを提供する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Application Load Balancer | Elastic Load Balancing | Amazon Web Services",
+          "url": "https://aws.amazon.com/elasticloadbalancing/application-load-balancer/"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "elb.nlb-low-latency",
+      "title": "NLB は低いレイテンシーを保ち、急な通信の変動にも対応する",
+      "kind": "feature",
+      "text": "NLB は、非常に低いレイテンシーを保ちながら毎秒数百万のリクエストを処理できる。急で変動の大きい通信パターンを扱えるように最適化されている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Network Load Balancer | Elastic Load Balancing | Amazon Web Services",
+          "url": "https://aws.amazon.com/elasticloadbalancing/network-load-balancer/"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "elb.gwlb-third-party-appliances",
+      "title": "GWLB はサードパーティの仮想アプライアンスの展開と管理を容易にする",
+      "kind": "feature",
+      "text": "GWLB は、サードパーティの仮想アプライアンスの展開、スケーリング、管理を容易にする。Auto Scaling グループと組み合わせて目標の使用率を設定すると、通信が増えたときはアプライアンスのインスタンスが追加され、平常の量に戻ると追加分が終了する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Gateway Load Balancer (GWLB) - Amazon Web Services",
+          "url": "https://aws.amazon.com/elasticloadbalancing/gateway-load-balancer/"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "elb.clb-listener-layers",
+      "title": "CLB はレイヤー 4 とレイヤー 7 のリスナーを持つ",
+      "kind": "feature",
+      "text": "Classic Load Balancer のリスナーは、TCP、SSL（セキュア TCP）、HTTP、HTTPS のプロトコルに対応する。このうち TCP はレイヤー 4、HTTP と HTTPS はレイヤー 7 にあたる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Listeners for your Classic Load Balancer - Elastic Load Balancing",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-listener-config.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
     }
   ],
   "seeAlso": [
@@ -988,5 +1072,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-02"
+  "updatedAt": "2026-12-13"
 }
