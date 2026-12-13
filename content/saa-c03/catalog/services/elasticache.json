@@ -496,6 +496,81 @@
         }
       ],
       "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "elasticache.lazy-loading-tradeoffs",
+      "title": "遅延読み込みは、空の新しいノードに置き換わってもアプリケーションが動き続けるが、古い値が残りうる",
+      "kind": "feature",
+      "text": "遅延読み込み（lazy loading）は、必要になったときにだけデータをキャッシュに読み込む戦略である。ノードが故障して、空の新しいノードに置き換わっても、レイテンシーは増えるが、アプリケーションは動き続ける。一方、キャッシュミスのたびに、キャッシュへの最初の要求、データベースへの問い合わせ、キャッシュへの書き込みの 3 回のやり取りが要る。また、キャッシュミスのときにだけキャッシュへ書き込む場合、データベースのデータが変わってもキャッシュは更新されず、古い値になりうる。",
+      "examPoint": "遅延読み込みで古い値が残る問題には、書き込みスルーと TTL の戦略を使って対処できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Caching strategies for Memcached",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "elasticache.write-through",
+      "title": "書き込みスルーはキャッシュを最新に保つが、読まれないデータも入る",
+      "kind": "feature",
+      "text": "書き込みスルー（write-through）は、データベースにデータを書き込むたびに、キャッシュのデータを追加または更新する戦略である。キャッシュのデータは常に最新になる。代わりに、書き込みのたびにキャッシュとデータベースへの 2 回のやり取りが要り、その分レイテンシーが増える。ほとんどのデータは読まれないため、リソースの無駄になる（TTL を付けると、キャッシュの領域の無駄を最小限にできる）。故障やスケールアウトで新しいノードを起動すると、新しいノードのキャッシュにはデータの欠けがあり、欠けたデータは、データベースで追加または更新されるまでキャッシュに入らない（遅延読み込みと組み合わせると、この欠けを最小限にできる）。",
+      "examPoint": "データベースに書き込むたびにキャッシュも追加・更新し、キャッシュのデータを最新に保つには、書き込みスルーを使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Caching strategies for Memcached",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "elasticache.ttl-with-strategies",
+      "title": "書き込みごとに TTL を付けると、遅延読み込みと書き込みスルーのそれぞれの利点を得られる",
+      "kind": "feature",
+      "text": "TTL（有効期限）は、キーが期限切れになるまでの時間を指定する整数の値である。遅延読み込みは古いデータが残りうるが、空のノードでも失敗しない。書き込みスルーはデータが常に新しいが、空のノードでは失敗することがあり、余分なデータがキャッシュに入りうる。書き込みごとに TTL を付けると、それぞれの戦略の利点を得ながら、余分なデータでキャッシュが散らかるのをおおむね避けられる。値が古くないことは保証しないが、データが古くなりすぎるのを防ぐ。",
+      "examPoint": "キャッシュに余分なデータがたまるのをおおむね避け、データが古くなりすぎるのを防ぐには、書き込みごとに TTL を付ける。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Caching strategies for Memcached",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "elasticache.engine-choice",
+      "title": "ノードベースのエンジンの選び分け（単純な Memcached、複製と複雑なデータ型の Valkey・Redis OSS）",
+      "kind": "feature",
+      "text": "ElastiCache のノードベースのクラスターで、できるだけ単純なモデルが要る、複数のコアやスレッドを持つ大きなノードを動かす、需要に応じてノードを足し引きする、オブジェクトをキャッシュする、という要件に当てはまるなら、Memcached を選ぶ。ノードベースのクラスターでは、Memcached は単純なデータ型を扱い、レプリケーションによる高可用性と自動フェイルオーバーはないが、Valkey と Redis OSS は複雑なデータ型を扱え、レプリケーションによる高可用性と自動フェイルオーバーに対応する。",
+      "examPoint": "ノードベースのクラスターで、できるだけ単純なモデルが必要なら Memcached を検討する。ノードベースのクラスターで、レプリケーション、自動フェイルオーバー、複雑なデータ型に対応するのは Valkey と Redis OSS である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Comparing node-based Valkey, Memcached, and Redis OSS clusters",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/SelectEngine.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "elasticache.stateless-session-offload",
+      "title": "セッションのデータを ElastiCache などの共有のストアに移し、水平にスケールできるようにする",
+      "kind": "integration",
+      "text": "リクエストをまたいで保持するセッションのデータを、ノードのローカルディスクやメモリに残さず、どのノードからも届く共有のストアに移すと、水平スケーリングとノード単位の耐障害性が可能になる。移し先に使える AWS のサービスの例は、Amazon ElastiCache、Amazon DynamoDB、Amazon Elastic File System、Amazon MemoryDB である。レイテンシーと整合性が、セッションのアクセスパターンに合うストアを選ぶ。",
+      "examPoint": "リクエストをまたいで保持するセッションのデータを、ノードに残さず、ElastiCache や DynamoDB などの共有のストアに移すと、水平にスケールできるようになる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "REL05-BP06 Make systems stateless where possible",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp06.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
     }
   ],
   "seeAlso": [

@@ -353,6 +353,36 @@
         }
       ],
       "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "eks.horizontal-pod-autoscaler",
+      "title": "Horizontal Pod Autoscaler で Pod の数を増減する",
+      "kind": "feature",
+      "text": "Kubernetes の Horizontal Pod Autoscaler は、Deployment、ReplicationController、ReplicaSet の Pod の数を、そのリソースの CPU 使用率に基づいて自動で増減する。目標の CPU 使用率を設定すると、その目標に合うように、アプリケーションをスケールアウト・スケールインしようとする。Kubernetes の標準の API リソースで、EKS クラスターに Kubernetes メトリクスサーバーなどのメトリクスの提供元を入れておけば動き、Horizontal Pod Autoscaler 自体をデプロイしたりインストールしたりする必要はない。",
+      "examPoint": "EKS で、CPU 使用率に応じて Pod の数を自動で増減するには、Horizontal Pod Autoscaler を使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Scale pod deployments with Horizontal Pod Autoscaler",
+          "url": "https://docs.aws.amazon.com/eks/latest/userguide/horizontal-pod-autoscaler.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "eks.node-autoscaling",
+      "title": "ノードを自動で増減する手段の EKS Auto Mode、Karpenter、Cluster Autoscaler",
+      "kind": "feature",
+      "text": "EKS Auto Mode は、クラスターのコンピューティングリソースを自動で増減し、Pod が既存のノードに収まらなければ新しいノードを作る。EKS は、ほかに Karpenter と Cluster Autoscaler もサポートする。Karpenter は、アプリケーションの負荷の変化に応じて、適切な大きさのコンピューティングリソース（EC2 インスタンスなど）を起動する。オープンソースのソフトウェアで、クラスターへの導入、設定、管理は利用者が担う。Kubernetes の Cluster Autoscaler は、Pod が失敗したときや、ほかのノードに再スケジュールされるときに、クラスターのノードの数を自動で調整し、Auto Scaling グループを使う。",
+      "examPoint": "EKS のクラスターのノードを自動で増減する手段として、EKS Auto Mode、Karpenter、Cluster Autoscaler を使える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Scale cluster compute with Karpenter and Cluster Autoscaler",
+          "url": "https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
     }
   ],
   "seeAlso": [
@@ -373,5 +403,5 @@
   ],
   "createdBy": "sc12",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-06"
+  "updatedAt": "2026-12-14"
 }

@@ -731,6 +731,56 @@
         }
       ],
       "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "ec2-auto-scaling.horizontal-vs-vertical",
+      "title": "インスタンスを足す水平スケーリングと、大きなインスタンスタイプを使う垂直スケーリング",
+      "kind": "feature",
+      "text": "Auto Scaling グループの大きさを変えてアプリケーションにインスタンスを自動で足すのが水平スケーリングで、より大きな EC2 インスタンスタイプを使うのが垂直スケーリングである。AWS Well-Architected の信頼性の設計原則は、1 つの大きなリソースを複数の小さなリソースに置き換えて水平にスケールし、1 つの障害がワークロード全体に与える影響を減らすことを挙げている。リクエストを複数の小さなリソースに分散し、リソースどうしが共通の障害点を持たないようにする。",
+      "examPoint": "1 つの障害がワークロード全体に与える影響を減らすには、1 つの大きなリソースではなく、複数の小さなリソースで水平にスケールする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 with Auto Scaling (BP7)",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-best-practices-ddos-resiliency/amazon-ec2-with-auto-scaling-bp7.html"
+        },
+        {
+          "title": "Design principles - AWS Well-Architected Framework",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel-design-principles.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "ec2-auto-scaling.predictive-scaling-when",
+      "title": "予測スケーリングが向く場面（周期的な負荷、繰り返しのオン・オフ、遅い初期化でスケールアウトに遅れが目立つとき）",
+      "kind": "feature",
+      "text": "予測スケーリングが向くのは、営業時間中は使用量が多く夜間と週末は少ないといった周期的なトラフィック、バッチ処理やテスト、定期的なデータ分析のような繰り返しのオン・オフがある負荷、初期化に時間がかかり、スケールアウトのときにアプリケーションの性能に目立つ遅れが出るアプリケーションである。負荷に反応して動く動的スケーリングだけを使う場合と比べ、予測した負荷より前に容量を起動することで、より速くスケールできる場合がある。",
+      "examPoint": "トラフィックの増加に規則的なパターンがあり、アプリケーションの初期化に時間がかかるなら、予測スケーリングを検討する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Predictive scaling for Amazon EC2 Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "ec2-auto-scaling.instance-refresh-rolling-default",
+      "title": "インスタンスリフレッシュは、既定ではローリングの方式でインスタンスを入れ替える",
+      "kind": "feature",
+      "text": "インスタンスリフレッシュでインスタンスを更新する方式には、ローリングと、ルートボリュームの置き換えの 2 つがある。既定はローリングで、正常なインスタンスの最小と最大の割合に基づき、バッチごとにインスタンスを終了して新しいインスタンスを起動する。最小の割合を 100% にすると、古いインスタンスを終了する前に新しいインスタンスを起動し、容量が希望する容量を下回らないようにする。ただし、インスタンスの重みが希望する容量以上の混合インスタンスグループでは、InService 状態のインスタンスをすべて一度に置き換えることがある。",
+      "examPoint": "インスタンスリフレッシュの既定の方式はローリングである。ローリングの方式では、正常なインスタンスの最小の割合を 100% にすると、古いインスタンスを終了する前に新しいインスタンスを起動する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How an instance refresh works in an Auto Scaling group",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-overview.html"
+        }
+      ],
+      "checkedAt": "2026-12-14",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [
@@ -754,5 +804,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-07"
+  "updatedAt": "2026-12-14"
 }
