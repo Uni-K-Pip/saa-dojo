@@ -251,6 +251,102 @@
         }
       ],
       "checkedAt": "2026-11-20"
+    },
+    {
+      "id": "backup.service-purpose",
+      "title": "AWS Backup は複数のサービスのデータ保護を一元化する",
+      "kind": "feature",
+      "text": "AWS Backup は、AWS の各サービス、クラウド、オンプレミスにわたるデータ保護を、一元化して自動化しやすくするフルマネージドサービスである。バックアップの方針の設定と、AWS リソースのアクティビティの監視を 1 か所で行え、以前はサービスごとに行っていたバックアップの作業をまとめて自動化できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is AWS Backup?",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "backup.supported-resources",
+      "title": "AWS Backup が対応するリソースの例",
+      "kind": "feature",
+      "text": "AWS Backup が対応するリソースには、Amazon EC2 の EBS-backed（EBS ボリュームを基盤とする）インスタンス、Amazon EBS のボリューム、Amazon S3 のデータ、Amazon DynamoDB のテーブル、Amazon RDS の DB インスタンス（すべての DB エンジン）と Multi-AZ クラスター、Amazon Aurora のクラスター、Amazon EFS のファイルシステムなどがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is AWS Backup?",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "backup.backup-vault",
+      "title": "バックアップボールトはバックアップを保管する入れ物",
+      "kind": "feature",
+      "text": "AWS Backup のバックアップボールトは、バックアップを保管して整理する入れ物である。ボールトは、バックアップを元のインスタンスから安全に分離する。たとえば、元の Amazon EC2 インスタンスや Amazon EBS ボリュームを削除しても、ボールトはそれらのバックアップを、選んだライフサイクルの方針に従って保持する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Backup vaults",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vaults.html"
+        },
+        {
+          "title": "What is AWS Backup?",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "backup.resource-assignment",
+      "title": "バックアッププランの対象の指定方法",
+      "kind": "feature",
+      "text": "AWS Backup のコンソールでは、バックアッププランの対象を、AWS Backup が対応するすべてのリソースタイプを含める方法か、特定のリソースタイプを選ぶ方法で指定する。選んだリソースタイプでは、個別のリソースを選んだり、リソース ID を指定して除外したりできる。どちらの方法でも、タグで対象をさらに絞り込める。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Assign resources using the AWS Backup console",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/assigning-resources-console.html"
+        },
+        {
+          "title": "Select AWS services to backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/assigning-resources.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "backup.cross-account-protection",
+      "title": "別アカウントへのコピーは侵害や誤削除への備えになる",
+      "kind": "integration",
+      "text": "AWS Backup では、対応するリソースのバックアップを、対応するリージョンで、AWS Organizations の同じ組織の別アカウントへコピーできる。オンデマンドでも、スケジュールしたバックアッププランの一部として自動でも実行できる。事前に、管理アカウントでクロスアカウントバックアップを有効にし、コピー先のボールトのアクセスポリシーでコピーを許可する必要がある。このコピーは、内部の脅威やアカウントの侵害を含む災害からの保護に役立ち、元のバックアップが誤って削除された場合は、コピー先から元のアカウントへコピーしてから復元を始められる。ただし、コールド階層のストレージについては、AWS Backup はアカウント間のコピーに対応していない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Disaster recovery options in the cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        },
+        {
+          "title": "Creating backup copies across AWS accounts",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "backup.continuous-pitr",
+      "title": "継続的なバックアップとポイントインタイムリカバリ",
+      "kind": "feature",
+      "text": "AWS Backup では、一部のリソースで、スナップショットのバックアップに加えて、継続的なバックアップとポイントインタイムリカバリ（PITR）を利用できる。PITR では、最大 35 日の保持期間内で、復元可能な時点を 1 秒の精度で指定できる。復元できる最も新しい時点は、サービスによって異なる。オンデマンドバックアップは取得した時点の状態を保持するもので、PITR には使えない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Continuous backups and point-in-time recovery (PITR)",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/point-in-time-recovery.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
     }
   ],
   "references": [
@@ -269,5 +365,5 @@
   ],
   "createdBy": "cx21",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-11-20"
+  "updatedAt": "2026-12-13"
 }

@@ -777,6 +777,20 @@
       "checkedAt": "2026-11-24"
     },
     {
+      "id": "iam.cross-account-resource-policy-principal",
+      "title": "別のアカウントのプリンシパルをリソースベースのポリシーで指定する",
+      "kind": "feature",
+      "text": "リソースベースのポリシーで別のアカウントのプリンシパルにアクセスを許可するには、共有するリソースにそのポリシーを付け、アクセスできる相手のアカウントのプリンシパルを指定する。指定できる相手は、アカウント全体、またはそのアカウントの IAM ユーザー、AWS STS のフェデレーティッドユーザーのプリンシパル、IAM ロール、引き受けたロールのセッションで、AWS のサービスもプリンシパルとして指定できる。たとえば、S3 のバケットポリシーの Principal に別のアカウントの IAM ロールの ARN を指定し、バケットポリシーとそのロールのアイデンティティベースのポリシーの両方が要求された操作を許可し、ロールのアカウントとバケットのアカウントの両方の評価が許可になれば、そのロールはバケットのオブジェクトにアクセスできる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Cross-account policy evaluation logic - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
       "id": "iam.resource-policy-service-scope",
       "title": "リソースベースポリシーが使えるサービス",
       "kind": "feature",
@@ -994,6 +1008,80 @@
         }
       ],
       "checkedAt": "2026-11-30"
+    },
+    {
+      "id": "iam.s3-object-policy-actions",
+      "title": "S3 のオブジェクトの操作と、ポリシーに書くアクション",
+      "kind": "feature",
+      "text": "S3 の汎用バケットのオブジェクトの操作を許可するには、操作に対応するアクションをポリシーの Action に指定する。オブジェクトを置くには s3:PutObject が要る。バージョン ID を指定しないとき、取得には s3:GetObject、削除には s3:DeleteObject が要る。指定するときは、取得には s3:GetObjectVersion、削除には s3:DeleteObjectVersion が要る。特定のバケットのオブジェクトの読み取りと書き込みを許可するポリシーの例には、Action が s3:*Object、Resource が arn:aws:s3:::bucket-name/* の文がある。この文は、s3:GetObject、s3:PutObject、s3:DeleteObject など、名前が Object で終わる S3 のアクションを許可する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Required permissions for Amazon S3 API operations - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html"
+        },
+        {
+          "title": "Grant read and write access to Amazon S3 bucket objects - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_s3_rw-bucket.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam.boundary-policy-example",
+      "title": "権限の境界に使うポリシーの例",
+      "kind": "feature",
+      "text": "権限の境界の例では、Effect が Allow、Action が s3:*、cloudwatch:*、ec2:*、Resource が * のポリシーを、IAM ユーザーの権限の境界に設定している。このポリシーは、そのユーザーの最大の権限を S3、CloudWatch、EC2 のすべての操作に定めるが、それ自体は権限を付与しない。同じユーザーにアイデンティティベースのポリシーで iam:CreateUser を許可しても、境界がこの操作を許可していないため、このユーザーによる IAM ユーザーの作成は失敗する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Permissions boundaries for IAM entities - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam.policy-notaction-element",
+      "title": "NotAction は、指定したアクション以外に一致する",
+      "kind": "feature",
+      "text": "NotAction は、指定したアクションの一覧を除くすべてに一致するポリシーの要素である。Resource と組み合わせると、対象は、指定したリソースに対して実行できるアクションの範囲に限られる。その範囲で一覧にないアクションは、Effect が Allow の文なら許可され、Deny の文なら拒否される。一覧に指定したアクションは、その文の Allow や Deny の影響を受けない。Deny の文で使っても一覧のアクションは許可されないので、許可したいアクションは別に許可する必要がある。Allow の文で使うと、意図したより多くの権限をユーザーに与えるおそれがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "IAM JSON policy elements: NotAction - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_notaction.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam.policy-resource-all",
+      "title": "ユーザーに付けるポリシーの例で、Resource の * は「すべてのリソース」を意味する",
+      "kind": "feature",
+      "text": "ユーザーに付けるポリシーの例では、iam:ChangePassword を許可する文と、s3:ListAllMyBuckets を許可する文で、Resource に * を指定している。この * は「すべてのリソース」を意味する。ただし実際には、iam:ChangePassword の文が影響するのはリクエストしたユーザー自身のパスワードだけである。s3:ListAllMyBuckets の文で一覧できるのも、自分の AWS アカウントのバケットだけである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Policies and permissions in AWS Identity and Access Management - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam.policy-action-api-operation",
+      "title": "ポリシーのアクションは、通常、同じ名前の API 操作に対応する",
+      "kind": "feature",
+      "text": "ポリシーにアクションを指定すると、通常は、同じ名前の API 操作か CLI コマンドへのアクセスを許可または拒否する。ただし、1 つのアクションが複数の操作へのアクセスを制御する場合や、1 つの操作に複数の異なるアクションが要る場合もある。たとえば、Amazon DynamoDB の dynamodb:CreateTable は、アカウントに新しいテーブルを追加する CreateTable 操作の権限を与えるアクションである。API 操作とアクションの対応表では、CreateTable 操作に、dynamodb:TagResource などほかのアクションも対応づけられている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Actions, resources, and condition keys for Amazon DynamoDB - Service Authorization Reference",
+          "url": "https://docs.aws.amazon.com/service-authorization/latest/reference/list_dynamodb.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
     }
   ],
   "seeAlso": [
@@ -1018,5 +1106,5 @@
   ],
   "createdBy": "sc3",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-11-25"
+  "updatedAt": "2026-12-14"
 }
