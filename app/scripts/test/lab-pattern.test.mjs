@@ -142,7 +142,17 @@ describe('本文の字数', () => {
     const codes = (body) => fixture({ [`lessons/d4/${lessonId}.md`]: markdown(data, body) }).validate()
       .filter(({ file }) => file.endsWith(`${lessonId}.md`)).map(({ code }) => code);
     expect(codes('短い本文です。\n')).toEqual(['lesson-length']);
-    expect(codes('\n')).toContain('empty-body');
+    expect(codes('\n')).toEqual(['empty-body', 'lesson-length']);
+  });
+
+  it('短い早見表とガイドには body-short の警告が出る', () => {
+    const data = { title: '保存先の要点', order: 10, taskStatements: [], services: [], createdBy: 't' };
+    const docs = { 'cheatsheets/cheatsheet-test.md': 'cheatsheet-test', 'guides/guide-test.md': 'guide-test' };
+    const files = Object.fromEntries(Object.entries(docs).map(([rel, id]) => [rel, markdown({ id, ...data }, '短い本文です。\n')]));
+    const issues = fixture(files).validate();
+    for (const rel of Object.keys(docs)) {
+      expect(issues.filter(({ file }) => file.endsWith(rel)).map(({ code }) => code)).toEqual(['body-short']);
+    }
   });
 });
 
