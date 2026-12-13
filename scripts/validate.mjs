@@ -40,7 +40,7 @@ import { checkDiagram, checkDiagramRefs, diagramRefIndex, parseMaterialRefs } fr
 import { parseInlineChecks, suspectMarkdownFences } from './lib/inline-check.mjs';
 import { MATERIAL_STATUS_FILE, checkMaterialStatus, existingMaterialItems, unverifiedRefMessage } from './lib/material-status.mjs';
 import { CourseSchema, WARN_UNITS_WITHOUT_LAB, checkCourse as checkCourseData, courseMaterialContext } from './lib/course.mjs';
-import { checkLab, checkPattern, labPatternContext, labPatternPathMessage, labPatternTexts } from './lib/lab-pattern.mjs';
+import { checkLab, checkLessonLength, checkPattern, labPatternContext, labPatternPathMessage, labPatternTexts } from './lib/lab-pattern.mjs';
 import { COVERAGE_LISTS_FILE, CoverageListsSchema, checkCoverageLists } from './lib/coverage-lists.mjs';
 
 export const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,7 +48,6 @@ export const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.
 // ---------- 閾値 ----------
 const STEM_MIN = 150;
 const STEM_MAX = 350;
-const LESSON_BODY_MIN = 200;
 const DOC_BODY_MIN = 100;
 const NEAR_DUPLICATE_THRESHOLD = 0.6; // 文字 3-gram の Jaccard 係数
 const LONGEST_CORRECT_LIMIT = 0.4; // 択一問題で正解が最長になる割合の上限
@@ -807,10 +806,12 @@ function checkLesson(content, { rel, data: l, body }) {
     if (bad.length) report.error('unknown-item', rel, `knowledgeRefs が blueprint にありません: ${bad.join(', ')}`);
   }
   checkServiceNames(content, rel, l.services, 'services');
-  checkBody(report, rel, body, LESSON_BODY_MIN);
+  // レッスンの短さは lesson-length が本文の字数で見るので、ここでは空の本文だけを止めます。
+  checkBody(report, rel, body);
+  for (const { code, message } of checkLessonLength(body)) report.warn(code, rel, message);
 }
 
-function checkBody(report, rel, body, min) {
+function checkBody(report, rel, body, min = 0) {
   const n = chars(body.trim());
   if (n === 0) report.error('empty-body', rel, '本文が空です');
   else if (n < min) report.warn('body-short', rel, `本文が ${n} 文字と短いです（${min} 文字未満）`);
@@ -1361,6 +1362,7 @@ const CODE_LABELS = {
   'lab-steps': 'ミニラボの手順数が目安の外',
   'lab-breaks': '壊してみる節の確認数が目安の外',
   'lab-step-diagram': '段階を指定した図がない手順',
+  'lesson-length': 'レッスンの字数が目安の外',
   'lab-length': 'ミニラボの字数が目安の外',
   'pattern-length': '設計パターンの字数が目安の外',
   'material-status-key': 'material-status の不明な id',

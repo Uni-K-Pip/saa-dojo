@@ -90,7 +90,8 @@ const diagramFile = (d) => [`diagrams/${d.id}.json`, d];
 const verifiedFile = (...ds) => ['material-status.json', {
   diagrams: Object.fromEntries(ds.map((d) => [d.id, { status: 'verified', checkedAt: '2026-11-23', hash: diagramHash(d) }])),
 }];
-const issues = (files) => checkContent(loadContent({ root: fixture(files).root })).issues;
+// このテストはレッスンの長さを見ていないので、仕込みの短いレッスンに出る lesson-length は除いて比べます。
+const issues = (files) => checkContent(loadContent({ root: fixture(files).root })).issues.filter(({ code }) => code !== 'lesson-length');
 
 it('図への参照を画像・リンクから読み取り、正しい形だけ id と step を得ます', () => {
   expect(parseDiagramRefs('[図](#/diagrams/dg-test-architecture) ![図](#/diagrams/dg-test-position?step=0) [誤り](#/diagrams/dg-test-position?step=-1)')).toEqual([

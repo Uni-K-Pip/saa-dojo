@@ -176,6 +176,55 @@
         }
       ],
       "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "dms.homogeneous-native-tools",
+      "title": "DMS の同種データ移行はデータベースのネイティブのツールを使う",
+      "kind": "feature",
+      "text": "AWS DMS の同種データ移行（homogeneous data migrations）は、セルフマネージドのオンプレミスのデータベースを、対応する Amazon RDS の同等のエンジンへ移す作業を簡単にする。たとえば、オンプレミスの PostgreSQL を RDS for PostgreSQL や Aurora PostgreSQL へ移せる。同種データ移行では、DMS がデータベースのネイティブのツールを使う。サーバーレスで、移行に必要なリソースは DMS が自動でスケールする。",
+      "examPoint": "対応する同じ種類のデータベースを Amazon RDS や Aurora へ移すときは、DMS の同種データ移行を使うと、データベースのネイティブのツールで移行できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Migrating databases to their Amazon RDS equivalents with AWS DMS - AWS Database Migration Service",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/data-migrations.html"
+        }
+      ],
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "dms.homogeneous-mysql-to-aurora",
+      "title": "DMS の同種データ移行で、セルフマネージドの MySQL を Aurora MySQL へ移せる",
+      "kind": "feature",
+      "text": "AWS DMS の同種データ移行（homogeneous data migrations）を使うと、セルフマネージドの MySQL データベースを、RDS for MySQL や Aurora MySQL へ移行できる。",
+      "examPoint": "セルフマネージドの MySQL データベースは、AWS DMS の同種データ移行で Aurora MySQL へ移せる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Migrating data from MySQL databases with homogeneous data migrations in AWS DMS - AWS Database Migration Service",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/dm-migrating-data-mysql.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "dms.sqlserver-to-aurora-sct-dms",
+      "title": "RDS 以外の SQL Server から Aurora へは、SCT で変換し DMS で移せる",
+      "kind": "feature",
+      "text": "AWS SCT は、SQL Server のスキーマ、データベースのコードオブジェクト、アプリケーションコードを、Aurora MySQL 互換エディションや Aurora PostgreSQL 互換エディションなどを移行先として変換できる。ただし、AWS SCT は Amazon RDS for SQL Server をソースにすることはサポートしていない。AWS の手引きは、SQL Server の近代化で、スキーマを移行したあと AWS DMS でデータを移行できるとしている。",
+      "examPoint": "RDS for SQL Server ではない SQL Server から Aurora へ移すときは、AWS SCT でスキーマを変換し、AWS DMS でデータを移す組み合わせが候補になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Connect Microsoft SQL Servers with AWS Schema Conversion Tool - AWS Schema Conversion Tool",
+          "url": "https://docs.aws.amazon.com/SchemaConversionTool/latest/userguide/CHAP_Source.SQLServer.html"
+        },
+        {
+          "title": "Modernize SQL Server databases - AWS Prescriptive Guidance",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/optimize-costs-microsoft-workloads/modernize-sql-server.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
     }
   ],
   "references": [

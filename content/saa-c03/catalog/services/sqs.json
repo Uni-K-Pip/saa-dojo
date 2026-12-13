@@ -643,6 +643,21 @@
         }
       ],
       "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.idempotency-token",
+      "title": "重複して届くメッセージは、冪等性トークンで見分けて同じ処理を繰り返さない",
+      "kind": "feature",
+      "text": "SQS などのメッセージキューを使うイベント駆動のアーキテクチャでは、1 回だけ発行したメッセージが、誤って複数回届くことがある。発行側がメッセージに冪等性トークン（一意な識別子）を含めると、受け取り側は、受け取ったトークンを記録し、重複したトークンのメッセージを無視できる。処理の前に、そのトークンがすでに処理済みかを確かめ、処理済みなら操作を繰り返さない。トークンと処理の状態は、データベースやキャッシュなどの永続的なストアに保存して管理できる。",
+      "examPoint": "重複して届くメッセージには、メッセージに一意な識別子（冪等性トークン）を含め、処理の前に処理済みかを確かめて、同じ処理を繰り返さないようにする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "REL04-BP04 Make mutating operations idempotent - Reliability Pillar",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_idempotent.html"
+        }
+      ],
+      "checkedAt": "2026-12-08"
     }
   ],
   "seeAlso": [
@@ -666,5 +681,5 @@
   ],
   "createdBy": "sc11",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-07"
+  "updatedAt": "2026-12-08"
 }

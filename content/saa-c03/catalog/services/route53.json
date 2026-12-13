@@ -211,9 +211,9 @@
     },
     {
       "id": "route53.endpoint-health-check",
-      "title": "エンドポイントのヘルスチェックはインターネット経由で行う",
+      "title": "パブリックなエンドポイントのヘルスチェックは、インターネット経由で行う",
       "kind": "feature",
-      "text": "Route 53 のエンドポイントを監視するヘルスチェックは、指定した IP アドレスまたはドメイン名のリソースに、インターネット経由で定期的にリクエストを送る。対象が到達可能で、利用可能かつ機能しているかを確かめる。",
+      "text": "Route 53 のパブリックなエンドポイントを監視するヘルスチェックは、指定した IP アドレスまたはドメイン名のリソースに、インターネット経由で定期的にリクエストを送る。対象が到達可能で、利用可能かつ機能しているかを確かめる。",
       "depth": "core",
       "sources": [
         {
@@ -221,7 +221,7 @@
           "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-types.html"
         }
       ],
-      "checkedAt": "2026-11-16"
+      "checkedAt": "2026-12-14"
     },
     {
       "id": "route53.cloudwatch-alarm-health",
@@ -421,6 +421,54 @@
         }
       ],
       "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "route53.active-active-failover",
+      "title": "フェイルオーバー以外のポリシーでアクティブ／アクティブにする",
+      "kind": "feature",
+      "text": "Route 53 のアクティブ／アクティブのフェイルオーバーは、ヘルスチェックを使い、フェイルオーバー以外のルーティングポリシー（またはその組み合わせ）で構成する。同じ名前、タイプ（A や AAAA など）、ルーティングポリシー（加重やレイテンシーなど）のレコードは、Route 53 が異常と見なさない限りすべてアクティブで、正常なレコードのどれでも応答に使える。リソースが使えなくなると、Route 53 は異常を検出して応答から外せる。アクティブ／パッシブは、主系のリソースがすべて異常になったときに、正常な待機系のリソースだけを応答に含め始める点が異なる。主系と待機系のレコードが 1 つずつのアクティブ／パッシブは、フェイルオーバールーティングポリシーでレコードを作る。",
+      "examPoint": "すべてのリソースをアクティブにし、異常と判定したものを応答から外せるようにするなら、フェイルオーバー以外のポリシー。主系と待機系のレコードが 1 つずつのアクティブ／パッシブは、フェイルオーバールーティングポリシーで作る。",
+      "trap": "加重レコードでもアクティブ／パッシブを作れるが、重みが 0 でないレコードがすべて異常になるまで、重み 0 のレコードは応答に使われない。最後に残った正常なリソースが全トラフィックを処理しきれないと、信頼性が下がることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Active-active and active-passive failover - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "route53.dns-query-answer",
+      "title": "DNS の問い合わせには、通常、IP アドレスが返る",
+      "kind": "feature",
+      "text": "DNS クエリは、端末がドメイン名に対応するリソースを DNS に問い合わせるリクエストで、応答は通常、そのリソースの IP アドレスである。端末は、受け取った IP アドレスを使ってリソースと通信する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Route 53 concepts - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/route-53-concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "route53.private-endpoint-health-check",
+      "title": "VPC から届くプライベートなエンドポイントもヘルスチェックできる",
+      "kind": "feature",
+      "text": "Route 53 のプライベートエンドポイントのヘルスチェックは、VPC に作るヘルスチェックソースから、特定のプライベート IP アドレスやドメイン名を HTTP、HTTPS、TCP で確かめる。エンドポイントをインターネットに公開しなくてよい。プライベートサブネットのリソースのほか、AWS Direct Connect や VPN で届くオンプレミスのリソースも対象にできる。このヘルスチェックは、計算されたヘルスチェックから参照できない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Private endpoint health checks - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-private-endpoints.html"
+        },
+        {
+          "title": "Types of Amazon Route 53 health checks - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
     }
   ],
   "references": [
@@ -439,5 +487,5 @@
   ],
   "createdBy": "cx4",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-07"
+  "updatedAt": "2026-12-14"
 }

@@ -79,7 +79,8 @@ function fixture({ artifacts = [], status, body = '', raw = {} } = {}) {
   }
   return { root, contentDir, outDir };
 }
-const issues = (opts) => checkContent(loadContent({ root: fixture(opts).root })).issues;
+// このテストはレッスンの長さを見ていないので、仕込みの短いレッスンに出る lesson-length は除いて比べます。
+const issues = (opts) => checkContent(loadContent({ root: fixture(opts).root })).issues.filter(({ code }) => code !== 'lesson-length');
 const codes = (opts) => issues(opts).map((i) => `${i.level}:${i.code}`);
 
 describe('スキーマ', () => {

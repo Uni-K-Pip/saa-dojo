@@ -112,6 +112,22 @@ describe.each(SAMPLES)('%s', (id) => {
     for (const x of items) expect(contains({ x: 0, y: 0, w: scene.width, h: scene.height }, x.r), x.what).toBe(true);
   });
 
+  it('状態の札が、ほかの部品の矩形と線の区間から 2px 以上離れる（交わらないだけでなく、触れない）', () => {
+    const gap = (a, b) =>
+      Math.hypot(Math.max(0, b.x - (a.x + a.w), a.x - (b.x + b.w)), Math.max(0, b.y - (a.y + a.h), a.y - (b.y + b.h)));
+    const segment = ([x1, y1], [x2, y2]) => ({ x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1) });
+    for (const t of [...scene.boxes, ...scene.nodes].filter((x) => x.tag)) {
+      for (const n of scene.nodes) {
+        if (n.id !== t.id) expect(gap(t.tag, n), `${t.id} の札と部品 ${n.id}`).toBeGreaterThanOrEqual(2);
+      }
+      for (const e of scene.edges) {
+        for (let i = 1; i < e.points.length; i++) {
+          expect(gap(t.tag, segment(e.points[i - 1], e.points[i])), `${t.id} の札と線 ${e.id} の区間 ${i}`).toBeGreaterThanOrEqual(2);
+        }
+      }
+    }
+  });
+
   it('レイアウトの警告がない', () => {
     expect(layoutDiagramReport(diagram, { serviceIndex }).warnings).toEqual([]);
   });

@@ -541,6 +541,9 @@ function checkReading(output, config) {
   const startsLeaving = (array) => {
     const head = gates(array).slice(0, leaveGates.length);
     assert.deepEqual(head, leaveGates.slice(0, head.length));
+    // 先頭の段で止まったら、その段が並びの最後（止まったあとに段を並べない）
+    const stopped = array.slice(0, leaveGates.length).findIndex(({ verdict }) => verdict === 'stop');
+    if (stopped >= 0) assert.equal(array.length, stopped + 1, gates(array).join(' '));
   };
   // VPC の外から入る通信: ゲートウェイの段から。ゲートウェイを通ったときだけ、次は最初に入るサブネットのネットワーク ACL
   const startsEntering = (array, first) => {
