@@ -254,7 +254,7 @@
   "explain": {
     "initial": "{{rule:scp-ceiling}}。{{rule:scp-every-level}}。OU の SCP に `dynamodb:CreateTable` の許可がないため、ユーザー側に許可があっても、このリクエストは暗黙に拒否されます。",
     "toggles": {
-      "ou-allow-all": "OU の SCP で Allow の Action を `*` に変えると、3 つの階層にテーブル作成の許可がそろい、SCP の上限の範囲内になります。アイデンティティベースのポリシーにも許可があり、明示的な拒否もないため、このリクエストは許可されます。",
+      "ou-allow-all": "OU の SCP で Allow の Action を `*` に変えると、3 つの階層にテーブル作成に当てはまる Allow がそろい、SCP の上限の範囲内になります。アイデンティティベースのポリシーが許可していて、明示的な拒否もないため、このリクエストは許可されます。",
       "deny-at-root": "組織のルートの SCP に `dynamodb:CreateTable` の Deny を加えます。{{rule:scp-deny}}。アカウントの SCP に Allow があっても上位の Deny を上書きできないため、このリクエストは明示的に拒否されます。",
       "management-account": "{{rule:scp-management}}。アカウント A が管理アカウントだったとすると、`admin-aki` には SCP が適用されないため、SCP に許可がなくても影響を受けません。明示的な拒否もなく、アイデンティティベースのポリシーが許可しているので、このリクエストは許可されます。"
     }
