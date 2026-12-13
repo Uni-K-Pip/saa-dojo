@@ -18,7 +18,8 @@
     "プライベートホストゾーン",
     "CloudWatch Synthetics",
     "アラームベースのヘルスチェック",
-    "フェイルオーバー"
+    "フェイルオーバー",
+    "プライベートエンドポイントのヘルスチェック"
   ],
   "difficulty": 3,
   "type": "single",
@@ -27,9 +28,9 @@
   "options": [
     {
       "id": "a",
-      "text": "プライマリのインスタンスのプライベート IP アドレスを指定して、Route 53 の HTTP エンドポイントヘルスチェックを作成し、プライマリレコードに関連付ける。",
+      "text": "VPC にヘルスチェックソースを作成し、プライマリのインスタンスのプライベート IP アドレスへの TCP 接続を確認する Route 53 のプライベートエンドポイントのヘルスチェックを作成して、プライマリレコードに関連付ける。",
       "correct": false,
-      "rationale": "Route 53 のヘルスチェッカーは VPC の外にあり、プライベートな範囲の IP アドレスのエンドポイントはチェックできません。プライベート IP だけのインスタンスの死活は検知できません。"
+      "rationale": "プライベートエンドポイントのヘルスチェックはプライベート IP アドレスを確認できますが、TCP の場合は接続を確立できれば正常と判定します。接続を受け付けたまま HTTP 500 を返し続ける障害は検知できません。"
     },
     {
       "id": "b",
@@ -45,26 +46,30 @@
     },
     {
       "id": "d",
-      "text": "インスタンスにパブリック IP アドレスを付けてセキュリティグループで全インターネットからのアクセスを許可し、Route 53 の HTTP エンドポイントヘルスチェックを作成する。",
+      "text": "インスタンスにパブリック IP アドレスを付けてセキュリティグループで全インターネットからのアクセスを許可し、Route 53 のパブリックエンドポイントの HTTP ヘルスチェックを作成する。",
       "correct": false,
       "rationale": "Route 53 のヘルスチェックは動作しますが、インスタンスをインターネットに公開しないという要件に反します。社内向けのシステムを不必要に公開する設計は避けます。"
     }
   ],
-  "explanation": "Route 53 のエンドポイントヘルスチェックは、世界各地の Route 53 のヘルスチェッカーがインターネット側から対象に接続して判定します。そのため、VPC 内でプライベート IP アドレスだけを持つリソースは直接チェックできません。公式ドキュメントでは、そのようなリソースには、CloudWatch のメトリクスにアラームを付け、そのデータストリームに基づくヘルスチェック（アラームベースのヘルスチェック）を使う方法が示されています。\n\n何を監視するかも設計の要点です。StatusCheckFailed はホストやインスタンスの健全性しか表さないため、アプリケーションの応答異常は検知できません。VPC 内で動かした CloudWatch Synthetics のカナリアでアプリケーションの URL を定期的に呼び出し、結果の成功率メトリクスにアラームを付ければ、アプリケーションレベルの障害を非公開のまま検知できます。そのアラームに基づく Route 53 ヘルスチェックを、フェイルオーバーのプライマリレコードに関連付けます。\n\nなお、Route 53 のアラームベースのヘルスチェックには、メトリクス演算を使うアラームや「M out of N」のアラームを使えないといった制約があります。アラームは標準解像度のメトリクスと単純な統計で作ります。",
+  "explanation": "Route 53 のエンドポイントのヘルスチェックには、パブリックエンドポイント向けとプライベートエンドポイント向けがあります。パブリックエンドポイントのヘルスチェックは、Route 53 のヘルスチェッカーがインターネット経由で確認するため、プライベート IP アドレスだけを持つリソースは確認できません。プライベートエンドポイントのヘルスチェックは、VPC に作るヘルスチェックソースから、対象をインターネットに公開せずに確認します。ほかに、CloudWatch のメトリクスにアラームを付け、そのデータストリームに基づくヘルスチェック（アラームベースのヘルスチェック）を使う方法もあります。\n\n何を監視するかも設計の要点です。StatusCheckFailed はホストやインスタンスの健全性しか表さないため、アプリケーションの応答異常は検知できません。VPC 内で動かした CloudWatch Synthetics のカナリアでアプリケーションの URL を定期的に呼び出し、結果の成功率メトリクスにアラームを付ければ、アプリケーションレベルの障害を非公開のまま検知できます。そのアラームに基づく Route 53 ヘルスチェックを、フェイルオーバーのプライマリレコードに関連付けます。選択肢にはありませんが、プライベートエンドポイントのヘルスチェックを HTTP で作成する方法でも、カナリアを用意せずに、応答が 2xx か 3xx でないときに異常と判定できます。TCP の場合は接続を確立できれば正常と判定するため、HTTP 500 は検知できません。\n\nなお、Route 53 のアラームベースのヘルスチェックには、メトリクス演算を使うアラームや「M out of N」のアラームを使えないといった制約があります。アラームは標準解像度のメトリクスと単純な統計で作ります。",
   "keyPoints": [
-    "Route 53 のヘルスチェッカーは VPC の外にある。プライベート IP のリソースは CloudWatch アラームベースのヘルスチェックで監視する",
-    "ヘルスチェックの対象は、何の障害を検知したいかで決める。ホストの状態とアプリケーションの応答は別",
+    "パブリックエンドポイントのヘルスチェックはプライベート IP を確認できない。非公開のリソースは、プライベートエンドポイントのヘルスチェックか、CloudWatch アラームに基づくヘルスチェックで確認する",
+    "ヘルスチェックの対象と方式は、何の障害を検知したいかで決める。ホストの状態、TCP の接続、HTTP の応答は別",
     "VPC 内の CloudWatch Synthetics カナリアで、非公開のエンドポイントをアプリケーションレベルで監視できる",
     "アラームベースのヘルスチェックは、メトリクス演算や M out of N のアラームに非対応"
   ],
   "references": [
     {
-      "title": "Configuring failover in a private hosted zone - Amazon Route 53",
-      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-private-hosted-zones.html"
+      "title": "Types of Amazon Route 53 health checks - Amazon Route 53",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-types.html"
     },
     {
-      "title": "Values that you specify when you create or update health checks - Amazon Route 53",
-      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-creating-values.html"
+      "title": "Private endpoint health checks - Amazon Route 53",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-private-endpoints.html"
+    },
+    {
+      "title": "How Amazon Route 53 determines whether a health check is healthy - Amazon Route 53",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html"
     },
     {
       "title": "Running a canary on a VPC - Amazon CloudWatch",
@@ -72,6 +77,11 @@
     }
   ],
   "lessonRefs": [],
+  "factRefs": [
+    "route53.private-endpoint-health-check",
+    "route53.endpoint-health-check",
+    "route53.cloudwatch-alarm-health"
+  ],
   "pool": "practice",
   "needsSourceCheck": false,
   "createdBy": "w2c",
