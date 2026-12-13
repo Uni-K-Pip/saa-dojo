@@ -211,9 +211,9 @@
     },
     {
       "id": "route53.endpoint-health-check",
-      "title": "エンドポイントのヘルスチェックはインターネット経由で行う",
+      "title": "パブリックなエンドポイントのヘルスチェックは、インターネット経由で行う",
       "kind": "feature",
-      "text": "Route 53 のエンドポイントを監視するヘルスチェックは、指定した IP アドレスまたはドメイン名のリソースに、インターネット経由で定期的にリクエストを送る。対象が到達可能で、利用可能かつ機能しているかを確かめる。",
+      "text": "Route 53 のパブリックなエンドポイントを監視するヘルスチェックは、指定した IP アドレスまたはドメイン名のリソースに、インターネット経由で定期的にリクエストを送る。対象が到達可能で、利用可能かつ機能しているかを確かめる。",
       "depth": "core",
       "sources": [
         {
@@ -451,6 +451,24 @@
         }
       ],
       "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "route53.private-endpoint-health-check",
+      "title": "VPC から届くプライベートなエンドポイントもヘルスチェックできる",
+      "kind": "feature",
+      "text": "Route 53 のプライベートエンドポイントのヘルスチェックは、VPC に作るヘルスチェックソースから、特定のプライベート IP アドレスやドメイン名を HTTP、HTTPS、TCP で確かめる。エンドポイントをインターネットに公開しなくてよい。プライベートサブネットのリソースのほか、AWS Direct Connect や VPN で届くオンプレミスのリソースも対象にできる。このヘルスチェックは、計算されたヘルスチェックから参照できない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Private endpoint health checks - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-private-endpoints.html"
+        },
+        {
+          "title": "Types of Amazon Route 53 health checks - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
     }
   ],
   "references": [
@@ -469,5 +487,5 @@
   ],
   "createdBy": "cx4",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-13"
+  "updatedAt": "2026-12-14"
 }
