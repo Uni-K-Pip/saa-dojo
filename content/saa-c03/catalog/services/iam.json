@@ -1054,6 +1054,34 @@
         }
       ],
       "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam.policy-resource-all",
+      "title": "ユーザーに付けるポリシーの例で、Resource の * は「すべてのリソース」を意味する",
+      "kind": "feature",
+      "text": "ユーザーに付けるポリシーの例では、iam:ChangePassword を許可する文と、s3:ListAllMyBuckets を許可する文で、Resource に * を指定している。この * は「すべてのリソース」を意味する。ただし実際には、iam:ChangePassword の文が影響するのはリクエストしたユーザー自身のパスワードだけである。s3:ListAllMyBuckets の文で一覧できるのも、自分の AWS アカウントのバケットだけである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Policies and permissions in AWS Identity and Access Management - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam.policy-action-api-operation",
+      "title": "ポリシーのアクションは、通常、同じ名前の API 操作に対応する",
+      "kind": "feature",
+      "text": "ポリシーにアクションを指定すると、通常は、同じ名前の API 操作か CLI コマンドへのアクセスを許可または拒否する。ただし、1 つのアクションが複数の操作へのアクセスを制御する場合や、1 つの操作に複数の異なるアクションが要る場合もある。たとえば、Amazon DynamoDB の dynamodb:CreateTable は、アカウントに新しいテーブルを追加する CreateTable 操作の権限を与えるアクションである。API 操作とアクションの対応表では、CreateTable 操作に、dynamodb:TagResource などほかのアクションも対応づけられている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Actions, resources, and condition keys for Amazon DynamoDB - Service Authorization Reference",
+          "url": "https://docs.aws.amazon.com/service-authorization/latest/reference/list_dynamodb.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
     }
   ],
   "seeAlso": [
