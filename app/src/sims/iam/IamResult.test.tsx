@@ -68,7 +68,7 @@ describe('IAM のポリシーの評価の結果', () => {
     expect(screen.getByText('許可されます')).toBeVisible();
     const stages = screen.getAllByRole('listitem');
     expect(stages.map((item) => item.firstElementChild?.textContent)).toEqual([
-      '1明示的な拒否✓ 拒否なし', '2SCP✓ 上限の範囲内', '3リソースベースのポリシー－ ポリシーなし',
+      '1明示的な拒否✓ 拒否なし', '2SCP✓ Allow あり', '3リソースベースのポリシー－ ポリシーなし',
       '4アイデンティティベースのポリシー✓ 許可あり', '5権限の境界－ ポリシーなし',
     ]);
     expect(within(stages[0]).getByText('✓')).toHaveAttribute('aria-hidden', 'true');
@@ -83,7 +83,7 @@ describe('IAM のポリシーの評価の結果', () => {
     render(<IamResult {...iam({ action: 's3:PutObject', scp: 'ou-read-only', identity: 'all' })} />);
     const scp = screen.getAllByRole('listitem')[1];
     expect(Array.from(scp.children).map((row) => row.textContent)).toEqual([
-      '2SCP－ 許可なし',
+      '2SCP－ Allow なし',
       '当てはまった文: SCP（ルート）: Allow * ／ SCP（アカウント）: Allow *',
       'この操作を許可する Allow がない階層: SCP（OU）',
       'ここに許可がないので、拒否になります。',
@@ -99,12 +99,30 @@ describe('IAM のポリシーの評価の結果', () => {
     expect(screen.getByText('この操作を許可する Allow がない階層: SCP（ルート）、SCP（アカウント）')).toBeVisible();
   });
 
-  it('権限の境界の Allow が当てはまった段は、許可ありではなく上限の範囲内と書き、権限を付与しないと添える', () => {
+  it('権限の境界の Allow が当てはまった段は、許可ありではなく Allow ありと書き、権限を付与しないと添える', () => {
     render(<IamResult {...iam({ boundary: 'read' })} />);
     const boundary = screen.getAllByRole('listitem')[4];
-    expect(boundary.firstElementChild?.textContent).toBe('5権限の境界✓ 上限の範囲内');
+    expect(boundary.firstElementChild?.textContent).toBe('5権限の境界✓ Allow あり');
     expect(boundary).toHaveTextContent('境界自体は権限を付与しません。');
     expect(screen.getAllByRole('listitem')[3].firstElementChild?.textContent).toBe('4アイデンティティベースのポリシー✓ 許可あり');
+  });
+
+  it('同じアカウントで結果が許可でないときは、許可を与えているとは書かず、該当する Allow 文があることだけを書く', () => {
+    const { rerender } = render(<IamResult {...iam({ scp: 'ou-read-only', action: 's3:PutObject', identity: 'all', bucketPolicy: 'allow-principal' })} />);
+    const [, , resource, identity] = screen.getAllByRole('listitem');
+    expect(resource).toHaveTextContent('✓ 許可あり');
+    expect(resource).toHaveTextContent('このポリシーに該当する Allow 文があります。');
+    expect(identity).toHaveTextContent('✓ 許可あり');
+    expect(identity).toHaveTextContent('このポリシーに該当する Allow 文があります。');
+    expect(screen.queryByText('許可を与えています。')).toBeNull();
+    rerender(<IamResult {...iam({ scp: 'full', action: 's3:PutObject', identity: 'all' })} />);
+    expect(screen.getAllByRole('listitem')[3]).toHaveTextContent('許可を与えています。');
+    expect(screen.queryByText('このポリシーに該当する Allow 文があります。')).toBeNull();
+    // 別のアカウントでは、片方の評価が許可していることを、そのまま書く
+    rerender(<IamResult {...iam({ crossAccount: true })} />);
+    expect(screen.getByText('拒否されます', { exact: false })).toBeVisible();
+    expect(screen.getAllByRole('listitem')[2]).toHaveTextContent('許可を与えています。');
+    expect(screen.queryByText('このポリシーに該当する Allow 文があります。')).toBeNull();
   });
 
   it('別アカウントの段を 2 つに分け、通し番号を付ける', () => {
@@ -133,7 +151,7 @@ describe('IAM のポリシーの評価の結果', () => {
 
   it.each([
     ['management', 'full', '－ 対象外（管理アカウント）'],
-    ['member', 'full', '✓ 上限の範囲内'],
+    ['member', 'full', '✓ Allow あり'],
     ['none', 'none', '－ ポリシーなし'],
   ] as const)('ルートユーザーには所属 %s でも同じ説明と 2 段を出す', (membership, scp, state) => {
     render(<IamResult {...iam({ principal: 'root', membership, scp })} />);
@@ -152,7 +170,7 @@ describe('IAM のポリシーの評価の結果', () => {
     const boundary = screen.getAllByRole('listitem')[4];
     expect(boundary).toHaveStyle({ animationDelay: '480ms' });
     expect(boundary).toHaveClass('iam-stage-blocked');
-    expect(boundary).toHaveTextContent('－ 許可なしここに許可がないので、拒否になります。');
+    expect(boundary).toHaveTextContent('－ Allow なしここに許可がないので、拒否になります。');
     expect(screen.getAllByRole('listitem')[3]).toHaveTextContent(
       '－ 許可なしここにも、リソースベースのポリシーにも、このリクエストに当てはまる許可がないので、拒否になります。');
     rerender(<IamResult {...iam({ tls: false, bucketPolicy: 'deny-insecure' })} />);

@@ -31,8 +31,11 @@ const STATES: Record<Stage['state'], readonly [mark: string, label: string]> = {
   none: ['－', 'ポリシーなし'],
   exempt: ['－', '対象外（管理アカウント）'],
 };
-// SCP と権限の境界は上限を定めるだけで、権限を付与しない。Allow が当てはまっても「許可あり」とは書かない
-const CEILING_ALLOW = ['✓', '上限の範囲内'] as const;
+// SCP と権限の境界は上限を定めるだけで、権限を付与しない。「許可あり」「許可なし」ではなく、当てはまる Allow があるかどうかを書く
+const CEILING_STATES: Partial<Record<Stage['state'], readonly [mark: string, label: string]>> = {
+  allow: ['✓', 'Allow あり'],
+  'no-allow': ['－', 'Allow なし'],
+};
 const CEILING_PASSES = { scp: 'SCP 自体は権限を付与しません。', boundary: '境界自体は権限を付与しません。' } as const;
 const IMPACTS: Record<Stage['impact'], string> = {
   'decides-deny': 'ここで拒否に決まります。ほかのポリシーの許可は結果を変えません。',
@@ -44,6 +47,8 @@ const IMPACTS: Record<Stage['impact'], string> = {
 };
 // bypassed は IAM ユーザーの ARN への名指しの許可のときだけ出る。ほかの段（SCP など）で拒否された結果では「許可されます」と言わない
 const BYPASSED_NOT_ALLOWED = '同じアカウントのリソースベースのポリシーが、この IAM ユーザーの ARN を直接指定して許可しているので、ここに許可がないことは拒否の理由になりません。';
+// 同じアカウントの評価で、結果が許可でないときは、ポリシーに Allow があることだけを書く（許可されたとは読ませない）
+const GRANTS_NOT_ALLOWED = 'このポリシーに該当する Allow 文があります。';
 // 同じアカウントのアイデンティティベースの段の「許可なし」は、リソースベースのポリシーにも許可がないときだけ拒否に効く
 const SAME_ACCOUNT_IDENTITY_BLOCKS = 'ここにも、リソースベースのポリシーにも、このリクエストに当てはまる許可がないので、拒否になります。';
 // Principal にルートユーザーの ARN を書いた Allow は、アカウント全体への委任
@@ -64,6 +69,7 @@ function impactText(stage: Stage, policies: PolicyStatements, allowed: boolean) 
     const principal = (policies[policy]?.[index] as ResourceStatement | undefined)?.principal;
     return typeof principal === 'object' && principal.arn.endsWith(':root');
   })) return DELEGATES;
+  if (stage.impact === 'grants' && !stage.side && !allowed) return GRANTS_NOT_ALLOWED;
   return IMPACTS[stage.impact];
 }
 
@@ -138,8 +144,8 @@ function StageList({ stages, policies, allowed }: { stages: NumberedStage[]; pol
   return (
     <ol className="iam-stage-list" role="list" start={stages[0]?.number}>
       {stages.map(({ stage, number }) => {
-        const [mark, state] = stage.state === 'allow' && (stage.stage === 'scp' || stage.stage === 'boundary')
-          ? CEILING_ALLOW : STATES[stage.state];
+        const [mark, state] = ((stage.stage === 'scp' || stage.stage === 'boundary') && CEILING_STATES[stage.state])
+          || STATES[stage.state];
         const impact = impactText(stage, policies, allowed);
         const matched = stage.matched.flatMap((match) => matchedText(match, policies)).join(' ／ ');
         const missingScps = stage.stage === 'scp' && stage.state === 'no-allow'
