@@ -1565,6 +1565,80 @@
         }
       ],
       "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "s3.mfa-delete",
+      "title": "MFA 削除で完全な削除とバージョニングの変更を保護する",
+      "kind": "feature",
+      "text": "S3 バージョニングを使うバケットで MFA 削除を有効にすると、オブジェクトバージョンの完全な削除と、バケットのバージョニングの状態の変更に、追加の認証（MFA）が必要になる。有効にできるのはバケット所有者（ルートアカウント）だけで、コンソールではできず、AWS CLI か API を使う。また、MFA 削除はライフサイクル設定と併用できない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Configuring MFA delete",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/MultiFactorAuthenticationDelete.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "s3.object-lock-protection-end",
+      "title": "Object Lock の保護が終わる条件",
+      "kind": "feature",
+      "text": "Object Lock の保持期間が終わったオブジェクトバージョンは、リーガルホールドがなければ上書きや削除ができるようになる。リーガルホールドは保持期間と同じ保護を与えるが有効期限がなく、明示的に外すまで残る。保持期間とは独立していて、s3:PutObjectLegalHold 権限を持つユーザーが付けたり外したりできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Locking objects with Object Lock",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "s3.object-lock-lifecycle",
+      "title": "Object Lock で保護されたバージョンとライフサイクル",
+      "kind": "feature",
+      "text": "Object Lock で保護されたオブジェクトでも、ライフサイクル設定は、削除マーカーの追加を含めて通常どおり動作する。ただし、ロックされたオブジェクトバージョンは、S3 ライフサイクルの有効期限のポリシーでは削除できない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Object Lock considerations",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-managing.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "s3.lifecycle-expiration-delete-marker",
+      "title": "バージョニングが有効なバケットでの有効期限の動作",
+      "kind": "feature",
+      "text": "バージョニングを有効にしたバケットでは、ライフサイクルの有効期限（Expiration）のアクションは、現行バージョンが削除マーカーでなければ削除マーカーを追加する。削除マーカーが現行バージョンになり、それまでの現行バージョンは非現行バージョンとして残る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Lifecycle configuration elements",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "s3.object-lock-retention-duration",
+      "title": "Object Lock のデフォルトの保持期間の単位と、保持期間の上限",
+      "kind": "quota",
+      "text": "S3 Object Lock では、バケットにデフォルトの保持期間を設定するとき、期間を日数か年数のどちらかで指定する。Object Lock の保持期間の上限は 100 年である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Locking objects with Object Lock",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+        },
+        {
+          "title": "Object Lock considerations",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-managing.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
     }
   ],
   "references": [
@@ -1575,5 +1649,5 @@
   ],
   "createdBy": "sc1",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-06"
+  "updatedAt": "2026-12-14"
 }
