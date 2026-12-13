@@ -137,7 +137,7 @@ S3 に置いた静的ファイルも API も、パスで分けて 1 つの Cloud
 > 「予測できない負荷への自動対応」は、ALB と複数 AZ の Auto Scaling グループ（ターゲット追跡）。「毎日同じ時刻の急増」は、スケジュールか予測（「予測とスケール」モード）です。
 
 > **試験のポイント**
-> 「リクエスト数と実行時間で課金」「実行時間が短い」は Lambda。「サーバーレスでコンテナを何時間も動かす」は Fargate です。既存の Kubernetes 資産があれば EKS、Kubernetes を使わないなら ECS です。
+> 「リクエスト数と実行時間（GB 秒）で課金」「実行時間が短い」は Lambda（Lambda Managed Instances はインスタンス単位の課金）。「サーバーレスでコンテナを何時間も動かす」は Fargate です。既存の Kubernetes 資産があれば EKS、Kubernetes を使わないなら ECS です。
 
 > **試験のポイント**
 > 「重い読み取りを本番から切り離す」はリードレプリカ。「繰り返し読まれるデータを高速に」は ElastiCache（DynamoDB の結果整合性の読み取りなら DAX）。「世界中で静的ファイルを近くから」は CloudFront、「遠方から S3 へのアップロード」は S3 Transfer Acceleration です。
