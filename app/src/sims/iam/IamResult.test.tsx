@@ -155,7 +155,7 @@ describe('IAM のポリシーの評価の結果', () => {
     ['none', 'none', '－ ポリシーなし'],
   ] as const)('ルートユーザーには所属 %s でも同じ説明と 2 段を出す', (membership, scp, state) => {
     render(<IamResult {...iam({ principal: 'root', membership, scp })} />);
-    expect(screen.getByText('このシミュレーターでは、ルートユーザーの実行は「明示的な拒否」と「SCP」の段だけを表示します。')).toBeVisible();
+    expect(screen.getByText('ルートユーザーの場合、このシミュレーターは「明示的な拒否」と「SCP」の段だけを表示します。')).toBeVisible();
     expect(screen.getAllByRole('listitem').map((item) => item.firstElementChild?.textContent)).toEqual([
       '1明示的な拒否✓ 拒否なし', `2SCP${state}`,
     ]);

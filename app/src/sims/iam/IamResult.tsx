@@ -217,7 +217,7 @@ export function IamResult({ config, output }: { config: Config; output: Output }
   return (
     <div className="iam-result">
       <p className="iam-summary"><strong>{summarizeIam(output)}</strong></p>
-      {config.principal.kind === 'root' && <p>このシミュレーターでは、ルートユーザーの実行は「明示的な拒否」と「SCP」の段だけを表示します。</p>}
+      {config.principal.kind === 'root' && <p>ルートユーザーの場合、このシミュレーターは「明示的な拒否」と「SCP」の段だけを表示します。</p>}
       {hasSides && <p>別のアカウントのリソースなので、両方の評価が許可して初めて通ります。</p>}
       <div className="iam-stage-groups" key={JSON.stringify([config, output])}>
         {hasSides ? Object.entries(SIDES).map(([side, title]) => (
