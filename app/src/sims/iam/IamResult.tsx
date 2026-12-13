@@ -13,9 +13,9 @@ const POLICIES: Record<Policy, string> = {
   'resource-policy': 'リソースベースのポリシー',
 };
 const MISSING: Record<Missing, string> = {
-  scp: 'SCP に許可がありません',
+  scp: 'SCP に、この操作を許可する Allow がない階層があります',
   'no-allow': 'アイデンティティベースのポリシーにもリソースベースのポリシーにも、このリクエストに当てはまる許可がありません',
-  boundary: '権限の境界に許可がありません',
+  boundary: '権限の境界に、このリクエストに該当する Allow がありません',
   'identity-side': 'プリンシパルの側のアイデンティティベースのポリシーに許可がありません',
   'resource-side': 'リソースの側のリソースベースのポリシーに許可がありません',
 };
@@ -32,10 +32,13 @@ const STATES: Record<Stage['state'], readonly [mark: string, label: string]> = {
   exempt: ['－', '対象外（管理アカウント）'],
 };
 // SCP と権限の境界は上限を定めるだけで、権限を付与しない。「許可あり」「許可なし」ではなく、当てはまる Allow があるかどうかを書く
-const CEILING_STATES: Partial<Record<Stage['state'], readonly [mark: string, label: string]>> = {
-  allow: ['✓', 'Allow あり'],
-  'no-allow': ['－', 'Allow なし'],
+const CEILING_STATES: Record<'scp' | 'boundary', Partial<Record<Stage['state'], readonly [mark: string, label: string]>>> = {
+  scp: { allow: ['✓', 'Allow あり'], 'no-allow': ['－', '該当する Allow がない階層あり'] },
+  boundary: { allow: ['✓', 'Allow あり'], 'no-allow': ['－', '該当する Allow なし'] },
 };
+const CEILING_BLOCKS = {
+  scp: '該当する Allow がない階層があるので、拒否になります。', boundary: 'ここに該当する Allow がないので、拒否になります。',
+} as const;
 const CEILING_PASSES = { scp: 'SCP 自体は権限を付与しません。', boundary: '境界自体は権限を付与しません。' } as const;
 const IMPACTS: Record<Stage['impact'], string> = {
   'decides-deny': 'ここで拒否に決まります。ほかのポリシーの許可は結果を変えません。',
@@ -63,6 +66,7 @@ type NumberedStage = { stage: Stage; number: number };
 
 function impactText(stage: Stage, policies: PolicyStatements, allowed: boolean) {
   if (stage.impact === 'passes' && (stage.stage === 'scp' || stage.stage === 'boundary')) return CEILING_PASSES[stage.stage];
+  if (stage.impact === 'blocks' && (stage.stage === 'scp' || stage.stage === 'boundary')) return CEILING_BLOCKS[stage.stage];
   if (stage.impact === 'bypassed' && !allowed) return BYPASSED_NOT_ALLOWED;
   if (stage.impact === 'blocks' && stage.stage === 'identity' && !stage.side) return SAME_ACCOUNT_IDENTITY_BLOCKS;
   if (stage.impact === 'grants' && stage.stage === 'resource' && stage.matched.some(({ policy, index }) => {
@@ -144,7 +148,7 @@ function StageList({ stages, policies, allowed }: { stages: NumberedStage[]; pol
   return (
     <ol className="iam-stage-list" role="list" start={stages[0]?.number}>
       {stages.map(({ stage, number }) => {
-        const [mark, state] = ((stage.stage === 'scp' || stage.stage === 'boundary') && CEILING_STATES[stage.state])
+        const [mark, state] = ((stage.stage === 'scp' || stage.stage === 'boundary') && CEILING_STATES[stage.stage][stage.state])
           || STATES[stage.state];
         const impact = impactText(stage, policies, allowed);
         const matched = stage.matched.flatMap((match) => matchedText(match, policies)).join(' ／ ');

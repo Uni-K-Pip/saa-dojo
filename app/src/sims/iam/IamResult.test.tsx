@@ -58,9 +58,10 @@ describe('IAM のポリシーの評価の結果', () => {
   it('許可、明示的な拒否、暗黙の拒否と決め手を要約する', () => {
     expect(summarizeIam(iam().output)).toBe('許可されます');
     const explicit = buildPresetConfig({ action: 's3:DeleteObject', scp: 'deny-delete', tls: false, bucketPolicy: 'deny-insecure' });
+    expect(summarizeIam(iam({ action: 's3:PutObject', scp: 'ou-read-only', identity: 'all' }).output)).toBe('拒否されます（暗黙の拒否）。SCP に、この操作を許可する Allow がない階層があります');
     expect(summarizeIam(evaluate(explicit).output)).toBe('拒否されます（明示的な拒否）。SCP（アカウント）、リソースベースのポリシーに、当てはまる Deny があります');
     expect(summarizeIam(iam({ action: 's3:PutObject' }).output)).toBe('拒否されます（暗黙の拒否）。アイデンティティベースのポリシーにもリソースベースのポリシーにも、このリクエストに当てはまる許可がありません');
-    expect(summarizeIam(iam({ action: 's3:PutObject', boundary: 'read' }).output)).toBe('拒否されます（暗黙の拒否）。アイデンティティベースのポリシーにもリソースベースのポリシーにも、このリクエストに当てはまる許可がありません。権限の境界に許可がありません');
+    expect(summarizeIam(iam({ action: 's3:PutObject', boundary: 'read' }).output)).toBe('拒否されます（暗黙の拒否）。アイデンティティベースのポリシーにもリソースベースのポリシーにも、このリクエストに当てはまる許可がありません。権限の境界に、このリクエストに該当する Allow がありません');
   });
 
   it('同じアカウントの段を番号、印、状態とともに表示する', () => {
@@ -83,10 +84,10 @@ describe('IAM のポリシーの評価の結果', () => {
     render(<IamResult {...iam({ action: 's3:PutObject', scp: 'ou-read-only', identity: 'all' })} />);
     const scp = screen.getAllByRole('listitem')[1];
     expect(Array.from(scp.children).map((row) => row.textContent)).toEqual([
-      '2SCP－ Allow なし',
+      '2SCP－ 該当する Allow がない階層あり',
       '当てはまった文: SCP（ルート）: Allow * ／ SCP（アカウント）: Allow *',
       'この操作を許可する Allow がない階層: SCP（OU）',
-      'ここに許可がないので、拒否になります。',
+      '該当する Allow がない階層があるので、拒否になります。',
     ]);
   });
 
@@ -170,7 +171,7 @@ describe('IAM のポリシーの評価の結果', () => {
     const boundary = screen.getAllByRole('listitem')[4];
     expect(boundary).toHaveStyle({ animationDelay: '480ms' });
     expect(boundary).toHaveClass('iam-stage-blocked');
-    expect(boundary).toHaveTextContent('－ Allow なしここに許可がないので、拒否になります。');
+    expect(boundary).toHaveTextContent('－ 該当する Allow なしここに該当する Allow がないので、拒否になります。');
     expect(screen.getAllByRole('listitem')[3]).toHaveTextContent(
       '－ 許可なしここにも、リソースベースのポリシーにも、このリクエストに当てはまる許可がないので、拒否になります。');
     rerender(<IamResult {...iam({ tls: false, bucketPolicy: 'deny-insecure' })} />);
