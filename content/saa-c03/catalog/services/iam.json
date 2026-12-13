@@ -1008,6 +1008,38 @@
         }
       ],
       "checkedAt": "2026-11-30"
+    },
+    {
+      "id": "iam.s3-object-policy-actions",
+      "title": "S3 のオブジェクトの操作と、ポリシーに書くアクション",
+      "kind": "feature",
+      "text": "S3 の汎用バケットのオブジェクトの操作を許可するには、操作に対応するアクションをポリシーの Action に指定する。オブジェクトを置くには s3:PutObject が要る。バージョン ID を指定しないとき、取得には s3:GetObject、削除には s3:DeleteObject が要る。指定するときは、取得には s3:GetObjectVersion、削除には s3:DeleteObjectVersion が要る。特定のバケットのオブジェクトの読み取りと書き込みを許可するポリシーの例には、Action が s3:*Object、Resource が arn:aws:s3:::bucket-name/* の文がある。この文は、s3:GetObject、s3:PutObject、s3:DeleteObject など、名前が Object で終わる S3 のアクションを許可する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Required permissions for Amazon S3 API operations - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html"
+        },
+        {
+          "title": "Grant read and write access to Amazon S3 bucket objects - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_s3_rw-bucket.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam.boundary-policy-example",
+      "title": "権限の境界に使うポリシーの例",
+      "kind": "feature",
+      "text": "権限の境界の例では、Effect が Allow、Action が s3:*、cloudwatch:*、ec2:*、Resource が * のポリシーを、IAM ユーザーの権限の境界に設定している。このポリシーは、そのユーザーの最大の権限を S3、CloudWatch、EC2 のすべての操作に定めるが、それ自体は権限を付与しない。同じユーザーにアイデンティティベースのポリシーで iam:CreateUser を許可しても、境界がこの操作を許可していないため、このユーザーによる IAM ユーザーの作成は失敗する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Permissions boundaries for IAM entities - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
     }
   ],
   "seeAlso": [
@@ -1032,5 +1064,5 @@
   ],
   "createdBy": "sc3",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-11-25"
+  "updatedAt": "2026-12-14"
 }
