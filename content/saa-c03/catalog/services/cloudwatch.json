@@ -360,6 +360,60 @@
         }
       ],
       "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "cloudwatch.ec2-memory-needs-agent",
+      "title": "Auto Scaling のインスタンスのメモリ使用量などには CloudWatch エージェントが必要",
+      "kind": "constraint",
+      "text": "EC2 Auto Scaling のインスタンスで、利用可能なメモリや使用中のメモリのような、オペレーティングシステムのレベルのメトリクスを収集するには、CloudWatch エージェントをインストールする必要がある。EC2 インスタンスにインストールしたエージェントが収集するメトリクスは、EC2 インスタンスで既定で有効なメトリクスに加わる。",
+      "examPoint": "Auto Scaling のインスタンスのメモリ使用量を CloudWatch で見るには、CloudWatch エージェントをインストールして収集する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Configure monitoring for Auto Scaling instances",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/enable-as-instance-metrics.html"
+        },
+        {
+          "title": "Metrics collected by the CloudWatch agent",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/metrics-collected-by-CloudWatch-agent.html"
+        }
+      ],
+      "recheck": "default-value",
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "cloudwatch.agent-metrics-billing",
+      "title": "CloudWatch エージェントが収集するメトリクスはカスタムメトリクスとして課金される",
+      "kind": "pricing",
+      "text": "CloudWatch エージェントが収集するメトリクスは、カスタムメトリクスとして課金される。CloudWatch エージェントでメモリなどの追加のメトリクスを収集する場合は、追加料金がかかることがある。",
+      "examPoint": "CloudWatch エージェントで収集するメトリクスは、カスタムメトリクスとして料金がかかる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using the resource health view in the CloudWatch console",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/servicelens_resource_health.html"
+        },
+        {
+          "title": "Configure monitoring for Auto Scaling instances",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/enable-as-instance-metrics.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "cloudwatch.agent-mem-used-percent",
+      "title": "CloudWatch エージェントはメモリの使用率を収集できる",
+      "kind": "feature",
+      "text": "CloudWatch エージェントは、Linux と macOS のサーバーで、使用中のメモリの割合を示す mem_used_percent(単位はパーセント)を収集できる。使用中のメモリの量は mem_used(単位はバイト)で表される。",
+      "examPoint": "Linux の EC2 インスタンスのメモリ使用率を CloudWatch で見るには、CloudWatch エージェントで mem_used_percent を収集する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Metrics collected by the CloudWatch agent",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/metrics-collected-by-CloudWatch-agent.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
     }
   ],
   "seeAlso": [
@@ -386,7 +440,7 @@
       "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html"
     }
   ],
-  "updatedAt": "2026-11-21",
+  "updatedAt": "2026-12-14",
   "createdBy": "cx5",
   "createdAt": "2026-11-16"
 }
