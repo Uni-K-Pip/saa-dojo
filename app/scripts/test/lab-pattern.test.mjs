@@ -133,6 +133,27 @@ describe('本文の字数', () => {
       level: 'warning', code: 'lesson-length', message: '本文の字数は 900 字です（目安は 2000〜5000 字です）',
     }));
   });
+
+  it('短いレッスンの警告は lesson-length だけで、空の本文はエラーにする', () => {
+    const data = {
+      id: lessonId, title: '保存先の基礎', domain: 4, taskStatement: '4.1', order: 1,
+      knowledgeRefs: ['4.1-K1'], services: [], estimatedMinutes: 5, createdBy: 't',
+    };
+    const codes = (body) => fixture({ [`lessons/d4/${lessonId}.md`]: markdown(data, body) }).validate()
+      .filter(({ file }) => file.endsWith(`${lessonId}.md`)).map(({ code }) => code);
+    expect(codes('短い本文です。\n')).toEqual(['lesson-length']);
+    expect(codes('\n')).toEqual(['empty-body', 'lesson-length']);
+  });
+
+  it('短い早見表とガイドには body-short の警告が出る', () => {
+    const data = { title: '保存先の要点', order: 10, taskStatements: [], services: [], createdBy: 't' };
+    const docs = { 'cheatsheets/cheatsheet-test.md': 'cheatsheet-test', 'guides/guide-test.md': 'guide-test' };
+    const files = Object.fromEntries(Object.entries(docs).map(([rel, id]) => [rel, markdown({ id, ...data }, '短い本文です。\n')]));
+    const issues = fixture(files).validate();
+    for (const rel of Object.keys(docs)) {
+      expect(issues.filter(({ file }) => file.endsWith(rel)).map(({ code }) => code)).toEqual(['body-short']);
+    }
+  });
 });
 
 describe('ミニラボと設計パターンの共通検査', () => {

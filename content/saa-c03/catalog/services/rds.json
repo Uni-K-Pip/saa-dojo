@@ -784,6 +784,86 @@
         }
       ],
       "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "rds.read-replica-max-postgresql",
+      "title": "PostgreSQL のリードレプリカは 1 つのソースから同じリージョンに最大 15 台",
+      "kind": "quota",
+      "text": "RDS for PostgreSQL では、1 つのソース DB インスタンスから、同じリージョン内に最大 15 台のリードレプリカを作れる。ソースの DB インスタンスには、自動バックアップを構成する（バックアップ保持期間を 0 以外にする）必要がある。複製が効率よく動くよう、各リードレプリカには、ソースの DB インスタンスと同じ量のコンピューティングとストレージのリソースを持たせるべきで、ソースの DB インスタンスをスケールしたときは、利用者はリードレプリカもスケールするようにする。",
+      "examPoint": "RDS for PostgreSQL のリードレプリカは、自動バックアップを構成した 1 つのソース DB インスタンスから、同じリージョン内に最大 15 台作れる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Read replica configuration with PostgreSQL - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PostgreSQL.Replication.ReadReplicas.Configuration.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "rds.read-replica-max-sqlserver",
+      "title": "SQL Server のリードレプリカは Enterprise Edition 専用で、ソースあたり最大 15 台",
+      "kind": "quota",
+      "text": "RDS for SQL Server のリードレプリカは、Enterprise Edition のエンジンでだけ使える。対応するバージョンは SQL Server 2016〜2025 で、DB インスタンスクラスは vCPU が 4 つ以上のものに限られる。1 つのソース DB インスタンスから最大 15 台作れるが、ソースの DB インスタンスのリードレプリカが 5 台を超えると、複製が遅れることがある。DB インスタンスを複製元にする前に、その自動バックアップを有効にする（バックアップ保持期間を 0 以外にする）必要がある。",
+      "examPoint": "RDS for SQL Server のリードレプリカは Enterprise Edition だけで使え、1 つのソース DB インスタンスから最大 15 台作れる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Working with read replicas for Microsoft SQL Server in Amazon RDS - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/SQLServer.ReadReplicas.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "rds.read-replica-quota-adjustable",
+      "title": "RDS のプライマリあたりのリードレプリカ数のクォータは調整できる（Aurora は調整できない）",
+      "kind": "quota",
+      "text": "Amazon RDS のクォータの一覧では、プライマリ DB インスタンス 1 つあたりのリードレプリカの最大数は、2026 年 12 月の時点で、サポートされるどのリージョンでも既定値が 15 で、調整できるクォータとされている。このクォータは、Amazon Aurora では調整できない。",
+      "examPoint": "Amazon RDS のクォータの一覧では、「プライマリあたりのリードレプリカ数」は調整できるクォータだが、Amazon Aurora では調整できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Quotas and constraints for Amazon RDS - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html"
+        }
+      ],
+      "checkedAt": "2026-12-13",
+      "recheck": "default-value"
+    },
+    {
+      "id": "rds.backup-retention-period",
+      "title": "DB インスタンスの自動バックアップの保持期間は最大 35 日",
+      "kind": "quota",
+      "text": "RDS の DB インスタンスの自動バックアップの保持期間は 0〜35 日で設定でき、0 にすると自動バックアップが無効になる。ただし、リードレプリカが 1 つ以上ある DB インスタンスは、保持期間を 0 にできない。Multi-AZ DB クラスターの保持期間は 1〜35 日で、自動バックアップは無効にできない。",
+      "examPoint": "RDS の DB インスタンスの自動バックアップの保持期間は最大 35 日で、リードレプリカがない DB インスタンスは、0 にすると自動バックアップが無効になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Backup retention period - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "rds.manual-snapshot",
+      "title": "手動の DB スナップショットはバックアップの保持期間の対象外で、期限切れにならない",
+      "kind": "feature",
+      "text": "RDS の手動の DB スナップショットは、自動バックアップと違い、バックアップの保持期間の対象ではなく、期限切れにならない。DB スナップショットから復元すると新しい DB インスタンスが作られ、既存の DB インスタンスへは復元できない。",
+      "examPoint": "手動の DB スナップショットは、バックアップの保持期間の対象ではなく、期限切れにならない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Creating a DB snapshot for a Single-AZ DB instance for Amazon RDS - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_CreateSnapshot.html"
+        },
+        {
+          "title": "Restoring to a DB instance - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_RestoreFromSnapshot.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
     }
   ],
   "references": [
@@ -798,5 +878,5 @@
   ],
   "createdBy": "sc4",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-08"
+  "updatedAt": "2026-12-14"
 }
