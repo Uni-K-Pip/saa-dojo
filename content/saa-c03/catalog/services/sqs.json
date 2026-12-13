@@ -658,6 +658,69 @@
         }
       ],
       "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "sqs.point-to-point",
+      "title": "SQS の point-to-point の利用は、ほかの受け手が同じデータを必要としないときに向く",
+      "kind": "feature",
+      "text": "SQS は、リクエストのバッファリング、サービスの分離、バックグラウンドジョブのような、アプリケーションのコンポーネント間の point-to-point のメッセージングに、ほかの受け手アプリケーションが同じデータを必要としないときに向く。受け手がメッセージを処理したあとにキューから削除するのは、可視性タイムアウトが切れたときに、そのメッセージが再び受信されて処理されるのを防ぐためである。より広く配るときは、SQS を SNS と組み合わせると、ファンアウトの形にできる。",
+      "examPoint": "ほかの受け手アプリケーションも同じデータを必要とするなら、1 つの SQS キューで point-to-point に受け渡す形は向かない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon SQS FAQs",
+          "url": "https://aws.amazon.com/sqs/faqs/"
+        },
+        {
+          "title": "What is Amazon Simple Queue Service?",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "sqs.loosely-coupled-dependencies",
+      "title": "キューなどの永続的な中間の層を通すと疎結合にできる",
+      "kind": "feature",
+      "text": "疎結合は、ある構成要素の振る舞いを、それに依存するほかの構成要素から切り離す。キューイングのシステムやロードバランサーは、そのための中間の層の例である。キューは生産側と消費側を切り離し、消費側が忙しいときは処理待ちをためる。すぐに応答が要らず、依頼が受け付けられたことが分かれば足りるやり取りは非同期に向き、Amazon SQS などのキュー、ストリーム、ワークフローのような永続的な中間の層を通して連携する。",
+      "examPoint": "すぐに応答が要らず受付の確認で足りるやり取りは、SQS のキューなどの永続的な中間の層を挟んで非同期にし、呼び出し先と切り離す。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "REL04-BP02 Implement loosely coupled dependencies",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel04-bp02.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "sqs.visible-messages-metric",
+      "title": "ApproximateNumberOfMessagesVisible は取り出せるメッセージの数",
+      "kind": "feature",
+      "text": "Amazon SQS の CloudWatch メトリクス ApproximateNumberOfMessagesVisible は、いま取り出して処理できるメッセージの数(概数)を表し、キューにたまっている処理待ちの量を反映する。キューがアクティブなときに報告される。値が高いままの状態は、消費側の能力が足りないか、処理が止まっている可能性を示す。",
+      "examPoint": "キューにたまった処理待ちの量は、ApproximateNumberOfMessagesVisible で把握する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Available CloudWatch metrics for Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-available-cloudwatch-metrics.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "sqs.dlq-debugging",
+      "title": "DLQ は、処理が成功しなかった理由を調べるのに役立つ",
+      "kind": "feature",
+      "text": "デッドレターキュー（DLQ）は、処理に成功しなかったメッセージを隔離して、成功しなかった理由を調べられるので、アプリケーションのデバッグに役立つ。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
     }
   ],
   "seeAlso": [
@@ -681,5 +744,5 @@
   ],
   "createdBy": "sc11",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-08"
+  "updatedAt": "2026-12-14"
 }
