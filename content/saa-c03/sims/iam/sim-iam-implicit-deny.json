@@ -1,9 +1,9 @@
 {
   "id": "sim-iam-implicit-deny",
   "title": "許可していない操作はどうなるか",
-  "intro": "アカウント A の IAM ユーザー `hana` が、同じアカウントの S3 バケット `example-reports` に `2026/q1.csv` を書き込もうとします。アイデンティティベースのポリシーは、このバケット内のオブジェクトに対する `s3:GetObject` だけを許可しています。バケットポリシーはありません。",
+  "intro": "アカウント A の IAM ユーザー `hana` が、同じアカウントの S3 バケット `example-reports` の `2026/q1.csv` に対して `s3:PutObject` を実行しようとします。アイデンティティベースのポリシーは、このバケット内のオブジェクトに対する `s3:GetObject` だけを許可しています。バケットポリシーはありません。",
   "predict": {
-    "text": "この書き込みリクエストはどうなりますか。",
+    "text": "この `s3:PutObject` のリクエストはどうなりますか。",
     "key": "decision",
     "choices": [
       {
@@ -56,7 +56,7 @@
   "toggles": [
     {
       "id": "get-object",
-      "label": "読み取りに変える",
+      "label": "アクションを s3:GetObject に変える",
       "set": {
         "request": {
           "action": "s3:GetObject",
@@ -66,7 +66,7 @@
     },
     {
       "id": "put-other-bucket",
-      "label": "別のバケットへの書き込みを許可する",
+      "label": "別のバケットへの s3:PutObject の許可を足す",
       "set": {
         "identityPolicy": [
           {
@@ -92,7 +92,7 @@
     },
     {
       "id": "bucket-policy",
-      "label": "バケット側で書き込みを許可する",
+      "label": "バケット側で s3:PutObject を許可する",
       "set": {
         "resourcePolicy": [
           {
@@ -140,11 +140,11 @@
     }
   },
   "explain": {
-    "initial": "{{rule:default-deny}}。この書き込みに必要な `s3:PutObject` の許可がないため、暗黙に拒否されます。暗黙の拒否は、ポリシーの Deny による明示的な拒否とは別のものです。",
+    "initial": "{{rule:default-deny}}。このリクエストに当てはまる `s3:PutObject` の許可がないため、暗黙に拒否されます。暗黙の拒否は、ポリシーの Deny による明示的な拒否とは別のものです。",
     "toggles": {
-      "get-object": "同じオブジェクトの読み取りに変えると、アイデンティティベースのポリシーの `s3:GetObject` の許可が当てはまります。このリクエストは許可されます。",
-      "put-other-bucket": "追加した `s3:PutObject` の許可先は `example-logs` のオブジェクトです。リクエスト先の `example-reports` にはその許可が当てはまらず、書き込みは引き続き暗黙に拒否されます。",
-      "bucket-policy": "バケットポリシーが `hana` の ARN を指定して書き込みを許可します。{{rule:same-account-union}}。"
+      "get-object": "リクエストのアクションを `s3:GetObject` に変えると、アイデンティティベースのポリシーの `s3:GetObject` の許可が当てはまります。このリクエストは許可されます。",
+      "put-other-bucket": "追加した `s3:PutObject` の許可先は `example-logs` のオブジェクトです。リクエスト先の `example-reports` にはその許可が当てはまらず、このリクエストは引き続き暗黙に拒否されます。",
+      "bucket-policy": "バケットポリシーが `hana` の ARN を直接指定して `s3:PutObject` を許可します。`hana` は同じアカウントの IAM ユーザーなので、ARN に直接与えたこの許可は、アイデンティティベースのポリシーの暗黙の拒否では制限されません。ここでは SCP がなく、適用されるポリシーにこのリクエストに当てはまる明示的な拒否もないため、許可されます。"
     }
   },
   "factRefs": [
@@ -153,7 +153,8 @@
     "iam.policy-resource-element",
     "iam.policy-evaluation-allow-deny",
     "iam.boundary-resource-policy",
-    "s3.bucket-policy"
+    "s3.bucket-policy",
+    "organizations.scp-permission-ceiling"
   ],
   "lessonRefs": [],
   "createdBy": "v8"

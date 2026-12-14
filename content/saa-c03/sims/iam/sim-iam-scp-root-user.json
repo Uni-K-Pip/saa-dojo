@@ -1,7 +1,7 @@
 {
   "id": "sim-iam-scp-root-user",
   "title": "ルートユーザーなら SCP を越えられるか",
-  "intro": "組織のメンバーであるアカウント A のルートユーザーが、同じアカウントの CloudTrail の証跡 `org-audit` のログ記録を停止しようとします。組織のルート、組織単位（OU）、アカウントの SCP には、Action と Resource に `*` を指定した Allow があります。OU の SCP には、`cloudtrail:StopLogging` と `cloudtrail:DeleteTrail` を拒否する Deny もあります。",
+  "intro": "組織のメンバーであるアカウント A のルートユーザーが、同じアカウントの CloudTrail の証跡 `org-audit` に対して `cloudtrail:StopLogging` を実行しようとします。組織のルート、組織単位（OU）、アカウントの SCP には、Action と Resource に `*` を指定した Allow があります。OU の SCP には、`cloudtrail:StopLogging` と `cloudtrail:DeleteTrail` を拒否する Deny もあります。",
   "predict": {
     "text": "ルートユーザーのこのリクエストはどうなりますか。",
     "key": "decision",
@@ -99,7 +99,7 @@
   "toggles": [
     {
       "id": "get-status",
-      "label": "証跡の状態を確認する",
+      "label": "cloudtrail:GetTrailStatus にする",
       "set": {
         "request": {
           "action": "cloudtrail:GetTrailStatus",
@@ -120,7 +120,7 @@
     },
     {
       "id": "management-account",
-      "label": "管理アカウントに変える",
+      "label": "アカウント A が管理アカウントだったとする",
       "set": {
         "org": {
           "membership": "management",
@@ -163,20 +163,24 @@
   "explain": {
     "initial": "{{rule:scp-root-user}}。OU の SCP の Deny が `cloudtrail:StopLogging` に当てはまるため、ルートユーザーでも明示的に拒否されます。",
     "toggles": {
-      "get-status": "証跡の状態を確認する `cloudtrail:GetTrailStatus` に変えると、OU の Deny は当てはまりません。{{rule:root-full-access}}。すべての階層の SCP に許可があるため、ルートユーザーは証跡の状態を確認できます。",
-      "iam-user": "リクエストする人を同じメンバーアカウントの IAM ユーザー `admin-aki` に変えても、OU の SCP の Deny がログ記録の停止に当てはまるため、明示的な拒否のままです。",
-      "management-account": "{{rule:scp-management}}。アカウント A を管理アカウントに変えると、OU の SCP の Deny に制限されず、ルートユーザーはログ記録を停止できます。"
+      "get-status": "アクションを `cloudtrail:GetTrailStatus` に変えると、OU の Deny は当てはまりません。すべての階層の SCP の Allow にこのアクションが当てはまり、SCP の上限に収まります。{{rule:root-full-access}}。このため、このリクエストは許可されます。",
+      "iam-user": "リクエストする人を同じメンバーアカウントの IAM ユーザー `admin-aki` に変えても、OU の SCP の Deny が `cloudtrail:StopLogging` に当てはまるため、明示的な拒否のままです。",
+      "management-account": "{{rule:scp-management}}。アカウント A が管理アカウントだったとすると、管理アカウントが行うすべての操作は SCP で制限できないので、ルートユーザーが行うこのリクエストも OU の SCP の Deny に制限されません。{{rule:root-full-access}}。このため、このリクエストは許可されます。"
     }
   },
   "factRefs": [
     "iam.implicit-deny",
+    "iam.policy-evaluation-allow-deny",
     "organizations.scp-allow-at-every-level",
     "organizations.scp-deny-inheritance",
     "organizations.scp-member-root",
     "iam.policy-resource-element",
     "iam.identity-policy-types",
     "organizations.scp-permission-ceiling",
-    "organizations.scp-management-exemption"
+    "organizations.scp-management-exemption",
+    "organizations.scp-management-all-actions",
+    "s3.bucket-policy",
+    "iam.policy-notaction-element"
   ],
   "lessonRefs": [],
   "createdBy": "v8"

@@ -1,24 +1,23 @@
-export const DESCRIPTION = 'だれが・何を・どのリソースに、を決めて、関係するポリシーから、リクエストが許可されるか拒否されるかを確かめます。';
+export const DESCRIPTION = 'だれが、どのリソースに、何をするかを決めて、関係するポリシーから、そのリクエストが許可されるか拒否されるかを確かめます。';
 
 export const NOT_COVERED = [
-  'リソースコントロールポリシー（RCP）は扱いません。このシミュレーターが扱う組織のポリシーは SCP だけです。',
-  'ロールを引き受ける操作（sts:AssumeRole）と信頼ポリシーは扱いません。',
+  'このシミュレーターが扱う組織のポリシーは SCP だけです。',
+  'ロールを引き受ける操作と信頼ポリシーは扱いません。',
   'KMS のキーとキーポリシーは扱いません。',
   'セッションポリシー、フェデレーションのセッション、匿名のリクエストは扱いません。',
   'NotAction などの否定の要素とポリシー変数は扱いません。扱う条件キーは 2 種類だけです。',
-  '扱うリソースベースのポリシーは S3 のバケットポリシーだけです。ACL などの例外は扱いません。',
+  '扱うリソースベースのポリシーは S3 のバケットポリシーだけです。ACL は扱いません。',
 ];
 
-export const NOT_COVERED_LINKS = {
-  [NOT_COVERED[0]]: { lessonRef: 'lesson-1.1-multi-account', label: '組織のポリシー' },
-  [NOT_COVERED[1]]: { lessonRef: 'lesson-1.1-roles-federation', label: 'ロールと信頼ポリシー' },
-  [NOT_COVERED[2]]: { lessonRef: 'lesson-1.3-encryption-and-keys', label: 'KMS のキーポリシー' },
-};
+// リンク先のレッスンの本文は、検証で確かめられない（lessonRefs に入れないと束に載らない）ので、今はどの行にもリンクを付けない。
+// リンク先のレッスンが検証済みになったら、付け直してよい。
+// 候補: 1 は lesson-1.1-multi-account（組織のポリシー）、2 は lesson-1.1-roles-federation（ロールと信頼ポリシー）、3 は lesson-1.3-encryption-and-keys（KMS のキーポリシー）
+export const NOT_COVERED_LINKS = {};
 
 export const RULES = {
   'default-deny': {
-    label: '暗黙の拒否', text: 'IAM ユーザーやロールのリクエストは、ポリシーで明示的に許可されていなければ暗黙に拒否されます',
-    factRef: 'iam.implicit-deny', evidence: ['既定ではすべてのリクエストが暗黙に拒否される', 'ポリシーで明示的に許可されている必要がある'],
+    label: '暗黙の拒否', text: 'IAM ユーザーやロールのリクエストは、Deny 文による明示的な拒否がなく、ポリシーで明示的に許可もされていなければ、暗黙に拒否されます',
+    factRef: 'iam.implicit-deny', evidence: ['既定ではすべてのリクエストが暗黙に拒否される', 'ポリシーで明示的に許可されている必要がある', '暗黙の拒否は、ポリシーの Deny 文による明示的な拒否とは別のものである'],
   },
   'root-full-access': {
     label: 'ルートユーザーの権限', text: 'ルートユーザーは、暗黙の拒否の既定に対する例外で、完全なアクセス権を持ちます',
@@ -29,8 +28,8 @@ export const RULES = {
     factRef: 'iam.policy-evaluation-allow-deny', evidence: ['どのポリシーでも明示的な拒否があれば、許可より優先して拒否される'],
   },
   'same-account-union': {
-    label: '同じアカウントでの許可', text: '同じアカウントでは、アイデンティティベースとリソースベースのポリシーのどちらかが許可していれば許可され、どのポリシーでも明示的な拒否があれば、許可より優先して拒否されます',
-    factRef: 'iam.policy-evaluation-allow-deny', evidence: ['どちらかが許可していれば許可される', 'どのポリシーでも明示的な拒否があれば、許可より優先して拒否される'],
+    label: '同じアカウントでの許可', text: 'このシナリオのように SCP も権限の境界もない同じアカウントのリクエストでは、アイデンティティベースのポリシーとリソースベースのポリシーの許可の和集合が有効になり、どのポリシーでも明示的な拒否があれば、許可より優先して拒否されます',
+    factRef: 'iam.policy-evaluation-allow-deny', evidence: ['許可の和集合が有効になり', 'どのポリシーでも明示的な拒否があれば、許可より優先して拒否される'],
   },
   'identity-policy': {
     label: 'アイデンティティベースのポリシー', text: 'アイデンティティベースのポリシーは、IAM ユーザーやロールが何をどのリソースにどんな条件で実行できるかを決めます',
@@ -49,7 +48,7 @@ export const RULES = {
     factRef: 'iam.boundary-resource-policy', evidence: ['IAM ロールの ARN への許可は、境界の暗黙の拒否で制限される'],
   },
   'scp-ceiling': {
-    label: 'SCP による上限', text: 'SCP は組織内の IAM ユーザーやロールが使える権限の上限を定め、実際の許可には IAM ポリシーなどが必要です',
+    label: 'SCP による上限', text: 'SCP は、メンバーアカウントの IAM ユーザーやロールが使える権限の上限を定め、実際の許可には IAM ポリシーなどが必要です',
     factRef: 'organizations.scp-permission-ceiling', evidence: ['権限の上限を定める', 'SCP 自体は権限を付与せず'],
   },
   'scp-every-level': {
@@ -57,7 +56,7 @@ export const RULES = {
     factRef: 'organizations.scp-allow-at-every-level', evidence: ['経路にある各 OU と対象アカウント自身を含め', 'すべての階層でその操作を許可する Allow が必要'],
   },
   'scp-deny': {
-    label: 'SCP の明示的な拒否', text: '組織のルート、対象アカウントへ至る OU、対象アカウント自身のいずれかに付いた SCP が操作を明示的に拒否すると、その操作は拒否されます',
+    label: 'SCP の明示的な拒否', text: 'メンバーアカウントでは、組織のルート、対象アカウントへ至る OU、対象アカウント自身のいずれかに付いた SCP が操作を明示的に拒否すると、その操作は拒否されます',
     factRef: 'organizations.scp-deny-inheritance', evidence: ['組織のルート、対象アカウントへ至る OU、対象アカウント自身', 'いずれかに付いた SCP が操作を明示的に拒否すると、その操作は拒否される'],
   },
   'scp-root-user': {
@@ -65,7 +64,7 @@ export const RULES = {
     factRef: 'organizations.scp-member-root', evidence: ['メンバーアカウントのルートユーザーが行う操作にも制限を適用する'],
   },
   'scp-management': {
-    label: '管理アカウントの SCP', text: '管理アカウントの操作を SCP で制限することはできません',
+    label: '管理アカウントの SCP', text: 'SCP は管理アカウントのユーザーやロールには適用されず、組織のルートに付けた SCP でも、管理アカウントの操作を制限することはできません',
     factRef: 'organizations.scp-management-exemption', evidence: ['管理アカウントの操作をその SCP で制限できない'],
   },
   'cross-account-both': {
@@ -77,12 +76,12 @@ export const RULES = {
     factRef: 'iam.principal-wildcard-orgid', evidence: ['Principal に "*"（すべてのプリンシパル）を指定し'],
   },
   'principal-account': {
-    label: 'Principal のアカウント指定', text: 'Principal 要素でルートユーザーの ARN を指定すると、アカウント全体への委任になります',
+    label: 'Principal のアカウント指定', text: 'リソースベースのポリシーの Principal 要素でルートユーザーの ARN を指定すると、アカウント全体への委任になります',
     factRef: 'iam.global-key-principalarn', evidence: ['Principal 要素ではアカウント全体への委任になる'],
   },
   'principal-org': {
-    label: '組織に限った許可', text: 'リソースベースのポリシーで Principal を * にし、aws:PrincipalOrgID を StringEquals で比べると、許可の対象を指定した組織のメンバーのアカウントのプリンシパルに限れます',
-    factRef: 'iam.principal-wildcard-orgid', evidence: ['許可の対象を指定した組織のメンバーのアカウントのプリンシパルに限れる'],
+    label: '組織に限った許可', text: 'リソースベースのポリシーで Allow 文の Principal に * を指定し、Condition で aws:PrincipalOrgID を組織 ID と StringEquals で比べると、許可の対象を指定した組織のメンバーのアカウントのプリンシパルに限れます。ただし、公開・匿名アクセスを意図しないなら、Allow の Principal に * を使わず、意図するプリンシパルを指定したうえで、Condition でさらに絞ることが強く勧められています',
+    factRef: 'iam.principal-wildcard-orgid', evidence: ['Condition で aws:PrincipalOrgID を組織 ID と StringEquals で比べると', '許可の対象を指定した組織のメンバーのアカウントのプリンシパルに限れる', '公開・匿名アクセスを意図しないなら', 'Allow の Principal に "*" を使わず', 'Condition でさらに絞ることが強く勧められている'],
   },
   'cond-org-id': {
     label: '組織 ID の条件', text: 'aws:PrincipalOrgID は、組織に属するプリンシパルのリクエストにだけ含まれます',
@@ -97,8 +96,8 @@ export const RULES = {
     factRef: 's3.bucket-policy', evidence: ['アクセスを許可・拒否する JSON 形式のリソースベースポリシー'],
   },
   wildcard: {
-    label: 'ワイルドカード', text: 'Resource の ARN の区画内では * が任意の文字列に一致し、Action でも複数の文字に一致する * を使えます',
-    factRef: 'iam.policy-resource-element', evidence: ['* が任意の文字列に', '複数の文字に一致する *'],
+    label: 'ワイルドカード', text: 'Resource の ARN の区画内では * が任意の文字列に一致し（サービスの区画には使えず、区画末尾の * はコロンを越えて一致しうる）、Action でも複数の文字に一致する * を使えます',
+    factRef: 'iam.policy-resource-element', evidence: ['* が任意の文字列に', 'サービスの区画には使えず、区画末尾の * はコロンを越えて一致しうる', '複数の文字に一致する *'],
   },
 };
 
@@ -372,8 +371,8 @@ function evaluate(config, actionWildcards) {
   else if (identity.deny.length || limit.deny.length || resource.deny.length) used.add('explicit-deny');
   if (resourcePolicy) {
     used.add('resource-policy-s3');
-    // 「どちらかが許可していれば許可される」は、許可の結果か、どちらの側にも許可がない拒否のときだけ並べる
-    if (!crossAccount && !denyIn.length && (decision === 'allow' || missing.includes('no-allow'))) used.add('same-account-union');
+    // 和集合の規則は、SCP も権限の境界もない同じアカウントの実行で、許可の結果か、どちらの側にも許可がない拒否のときだけ並べる
+    if (!crossAccount && !scps?.length && !boundary && !denyIn.length && (decision === 'allow' || missing.includes('no-allow'))) used.add('same-account-union');
   }
   if (directUser && !denyIn.length && (!identity.allow.length || limit.state === 'no-allow')) used.add('boundary-user-direct');
   else if (boundary) used.add('boundary-ceiling');

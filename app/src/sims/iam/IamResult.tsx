@@ -13,9 +13,9 @@ const POLICIES: Record<Policy, string> = {
   'resource-policy': 'リソースベースのポリシー',
 };
 const MISSING: Record<Missing, string> = {
-  scp: 'SCP に許可がありません',
-  'no-allow': '許可するポリシーがありません',
-  boundary: '権限の境界に許可がありません',
+  scp: 'SCP に、この操作を許可する Allow がない階層があります',
+  'no-allow': 'アイデンティティベースのポリシーにもリソースベースのポリシーにも、このリクエストに当てはまる許可がありません',
+  boundary: '権限の境界に、このリクエストに該当する Allow がありません',
   'identity-side': 'プリンシパルの側のアイデンティティベースのポリシーに許可がありません',
   'resource-side': 'リソースの側のリソースベースのポリシーに許可がありません',
 };
@@ -31,14 +31,31 @@ const STATES: Record<Stage['state'], readonly [mark: string, label: string]> = {
   none: ['－', 'ポリシーなし'],
   exempt: ['－', '対象外（管理アカウント）'],
 };
+// SCP と権限の境界は上限を定めるだけで、権限を付与しない。「許可あり」「許可なし」ではなく、当てはまる Allow があるかどうかを書く
+const CEILING_STATES: Record<'scp' | 'boundary', Partial<Record<Stage['state'], readonly [mark: string, label: string]>>> = {
+  scp: { allow: ['✓', 'Allow あり'], 'no-allow': ['－', '該当する Allow がない階層あり'] },
+  boundary: { allow: ['✓', 'Allow あり'], 'no-allow': ['－', '該当する Allow なし'] },
+};
+const CEILING_BLOCKS = {
+  scp: '該当する Allow がない階層があるので、拒否になります。', boundary: 'ここに該当する Allow がないので、拒否になります。',
+} as const;
+const CEILING_PASSES = { scp: 'SCP 自体は権限を付与しません。', boundary: '境界自体は権限を付与しません。' } as const;
 const IMPACTS: Record<Stage['impact'], string> = {
   'decides-deny': 'ここで拒否に決まります。ほかのポリシーの許可は結果を変えません。',
   grants: '許可を与えています。',
-  passes: '上限の範囲内です。',
+  passes: '',
   blocks: 'ここに許可がないので、拒否になります。',
-  bypassed: 'リソースベースのポリシーが IAM ユーザーを名指しで許可しているので、ここに許可がなくても結果は変わりません。',
+  bypassed: '同じアカウントのリソースベースのポリシーが、この IAM ユーザーの ARN を直接指定して許可しているので、ここに許可がなくても、このリクエストは許可されます。',
   unused: '',
 };
+// bypassed は IAM ユーザーの ARN への名指しの許可のときだけ出る。ほかの段（SCP など）で拒否された結果では「許可されます」と言わない
+const BYPASSED_NOT_ALLOWED = '同じアカウントのリソースベースのポリシーが、この IAM ユーザーの ARN を直接指定して許可しているので、ここに許可がないことは拒否の理由になりません。';
+// 同じアカウントの評価で、結果が許可でないときは、ポリシーに Allow があることだけを書く（許可されたとは読ませない）
+const GRANTS_NOT_ALLOWED = 'このポリシーに該当する Allow 文があります。';
+// 同じアカウントのアイデンティティベースの段の「許可なし」は、リソースベースのポリシーにも許可がないときだけ拒否に効く
+const SAME_ACCOUNT_IDENTITY_BLOCKS = 'ここにも、リソースベースのポリシーにも、このリクエストに当てはまる許可がないので、拒否になります。';
+// Principal にルートユーザーの ARN を書いた Allow は、アカウント全体への委任
+const DELEGATES = 'Principal 要素でルートユーザーの ARN を指定しているため、アカウント全体への委任になります。';
 const SIDES = {
   principal: 'プリンシパルのアカウントの評価', resource: 'リソースのアカウントの評価',
 } as const;
@@ -47,12 +64,25 @@ type PolicyStatement = Statement | ResourceStatement;
 type PolicyStatements = Record<Policy, PolicyStatement[] | null>;
 type NumberedStage = { stage: Stage; number: number };
 
+function impactText(stage: Stage, policies: PolicyStatements, allowed: boolean) {
+  if (stage.impact === 'passes' && (stage.stage === 'scp' || stage.stage === 'boundary')) return CEILING_PASSES[stage.stage];
+  if (stage.impact === 'blocks' && (stage.stage === 'scp' || stage.stage === 'boundary')) return CEILING_BLOCKS[stage.stage];
+  if (stage.impact === 'bypassed' && !allowed) return BYPASSED_NOT_ALLOWED;
+  if (stage.impact === 'blocks' && stage.stage === 'identity' && !stage.side) return SAME_ACCOUNT_IDENTITY_BLOCKS;
+  if (stage.impact === 'grants' && stage.stage === 'resource' && stage.matched.some(({ policy, index }) => {
+    const principal = (policies[policy]?.[index] as ResourceStatement | undefined)?.principal;
+    return typeof principal === 'object' && principal.arn.endsWith(':root');
+  })) return DELEGATES;
+  if (stage.impact === 'grants' && !stage.side && !allowed) return GRANTS_NOT_ALLOWED;
+  return IMPACTS[stage.impact];
+}
+
 function principalText(principal: PolicyPrincipal) {
   return principal === '*' ? principal : principal.arn;
 }
 
 function conditionText({ key, value }: Condition) {
-  return `${key} が ${value}`;
+  return `${key} が ${value} に一致`;
 }
 
 function statementText({ effect, actions, resources, principal, condition }: PolicyStatement, scp = false) {
@@ -77,10 +107,10 @@ export function iamSettings({ principal, org, request, resource, scps, identityP
     `${SCP_LEVELS[at]}: ${statements.map((statement) => statementText(statement, true)).join('; ')}`).join(' ／ ');
   return [
     { key: 'op', label: '操作', value: 'ポリシーの評価' },
-    { key: 'principal', label: 'だれが', value: `${actor}（アカウント ${principal.account}）` },
+    { key: 'principal', label: 'プリンシパル', value: `${actor}（アカウント ${principal.account}）` },
     { key: 'org', label: '組織での立場', value: membership },
-    { key: 'request', label: '何を', value: `${request.action}（TLS ${request.tls ? 'あり' : 'なし'}）` },
-    { key: 'resource', label: 'どのリソースに', value: `${resource.arn}（アカウント ${resource.account}）` },
+    { key: 'request', label: 'リクエスト', value: `${request.action}（TLS ${request.tls ? 'あり' : 'なし'}）` },
+    { key: 'resource', label: 'リソース', value: `${resource.arn}（アカウント ${resource.account}）` },
     { key: 'scps', label: 'SCP', value: scpText || 'なし' },
     { key: 'identityPolicy', label: POLICIES.identity, value: policyText(identityPolicy) },
     { key: 'boundary', label: POLICIES.boundary, value: policyText(boundary) },
@@ -114,12 +144,13 @@ function matchedText({ policy, index }: Matched, policies: PolicyStatements) {
   return [`${scp ? `${POLICIES[policy]}: ` : ''}${statementText(statement, scp)}`];
 }
 
-function StageList({ stages, policies }: { stages: NumberedStage[]; policies: PolicyStatements }) {
+function StageList({ stages, policies, allowed }: { stages: NumberedStage[]; policies: PolicyStatements; allowed: boolean }) {
   return (
     <ol className="iam-stage-list" role="list" start={stages[0]?.number}>
       {stages.map(({ stage, number }) => {
-        const [mark, state] = STATES[stage.state];
-        const impact = IMPACTS[stage.impact];
+        const [mark, state] = ((stage.stage === 'scp' || stage.stage === 'boundary') && CEILING_STATES[stage.stage][stage.state])
+          || STATES[stage.state];
+        const impact = impactText(stage, policies, allowed);
         const matched = stage.matched.flatMap((match) => matchedText(match, policies)).join(' ／ ');
         const missingScps = stage.stage === 'scp' && stage.state === 'no-allow'
           ? (Object.keys(policies) as Policy[])
@@ -138,7 +169,7 @@ function StageList({ stages, policies }: { stages: NumberedStage[]; policies: Po
               <strong className={`iam-state-${stage.state}`}><span aria-hidden="true">{mark} </span>{state}</strong>
             </p>
             {matched && <p>当てはまった文: {matched}</p>}
-            {missingScps && <p>Allow がない階層: {missingScps}</p>}
+            {missingScps && <p>この操作を許可する Allow がない階層: {missingScps}</p>}
             {impact && <p>{impact}</p>}
           </li>
         );
@@ -190,15 +221,15 @@ export function IamResult({ config, output }: { config: Config; output: Output }
   return (
     <div className="iam-result">
       <p className="iam-summary"><strong>{summarizeIam(output)}</strong></p>
-      {config.principal.kind === 'root' && <p>このシミュレーターでは、ルートユーザーの実行は「明示的な拒否」と「SCP」の段だけを表示します。</p>}
+      {config.principal.kind === 'root' && <p>ルートユーザーの場合、このシミュレーターは「明示的な拒否」と「SCP」の段だけを表示します。</p>}
       {hasSides && <p>別のアカウントのリソースなので、両方の評価が許可して初めて通ります。</p>}
       <div className="iam-stage-groups" key={JSON.stringify([config, output])}>
         {hasSides ? Object.entries(SIDES).map(([side, title]) => (
           <section key={side}>
             <h3>{title}</h3>
-            <StageList stages={stages.filter(({ stage }) => stage.side === side)} policies={policies} />
+            <StageList stages={stages.filter(({ stage }) => stage.side === side)} policies={policies} allowed={output.allowed} />
           </section>
-        )) : <StageList stages={stages} policies={policies} />}
+        )) : <StageList stages={stages} policies={policies} allowed={output.allowed} />}
       </div>
       <PolicyDetails policies={policies} stages={output.stages} />
     </div>

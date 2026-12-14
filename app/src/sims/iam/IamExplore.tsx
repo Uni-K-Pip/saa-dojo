@@ -39,9 +39,9 @@ export function IamExplore() {
     <section className="card iam-explore" aria-labelledby="iam-explore-title">
       <h2 id="iam-explore-title">自由に試す</h2>
       <div className="iam-fields">
-        <IamSelect label="だれが" value={config.principal.kind} onChange={choose('principal')}
+        <IamSelect label="プリンシパル" value={config.principal.kind} onChange={choose('principal')}
           options={[[ 'user', 'IAM ユーザー'], ['role', 'ロール'], ['root', 'ルートユーザー']]} />
-        <IamSelect label="何を" value={switches.action ?? 's3:GetObject'} onChange={choose('action')}
+        <IamSelect label="アクション" value={switches.action ?? 's3:GetObject'} onChange={choose('action')}
           options={ACTIONS.map((action) => [action, action])} />
         {/* 選べない欄は、残っている選択ではなく、評価に使った値を表示する（選択は残し、選べるようになったら戻る） */}
         <IamSelect label="リソースのアカウント" value={!root && (switches.crossAccount ?? false)} onChange={choose('crossAccount')} disabled={root}
