@@ -66,7 +66,7 @@ ELB は、1 つ以上の AZ にあるターゲット（EC2 インスタンスや
 |---|---|---|---|
 | Application Load Balancer（ALB） | レイヤー 7 | パス、ホスト名、HTTP ヘッダーなどで振り分ける。HTTP/2 と gRPC（HTTPS リスナー）、WebSocket に対応（ターゲットオプティマイザーを有効にしたターゲットグループでは WebSocket を使えない）。AWS Lambda 関数もターゲットにできる（gRPC のターゲットグループを除く） | Web アプリケーション、マイクロサービス |
 | Network Load Balancer（NLB） | レイヤー 4 | TCP・UDP・TLS を扱い、低いレイテンシーで毎秒数百万のリクエストを処理できる。インターネット向きなら AZ ごとに Elastic IP アドレスを割り当てられる | HTTP 以外の TCP・UDP の通信、固定 IP が必要な通信、AWS PrivateLink のエンドポイントサービス |
-| Gateway Load Balancer（GWLB） | レイヤー 3 | すべての IP パケットを受け、GENEVE プロトコルで仮想アプライアンスとやり取りして、透過的に振り分ける | サードパーティ製のファイアウォール、侵入検知・防御 |
+| Gateway Load Balancer（GWLB） | レイヤー 3 | すべての IP パケットを受け、GENEVE でカプセル化して、仮想アプライアンスに透過的に振り分ける | サードパーティ製のファイアウォール、侵入検知・防御 |
 | Classic Load Balancer | レイヤー 4・7 | 旧世代のロードバランサー | 新しい構成では選ばない |
 
 ### Amazon Route 53 のルーティングポリシー
