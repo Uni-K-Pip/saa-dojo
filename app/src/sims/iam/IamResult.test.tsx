@@ -119,11 +119,26 @@ describe('IAM のポリシーの評価の結果', () => {
     rerender(<IamResult {...iam({ scp: 'full', action: 's3:PutObject', identity: 'all' })} />);
     expect(screen.getAllByRole('listitem')[3]).toHaveTextContent('許可を与えています。');
     expect(screen.queryByText('このポリシーに該当する Allow 文があります。')).toBeNull();
-    // 別のアカウントでは、片方の評価が許可していることを、そのまま書く
+    // 別のアカウントでは、足りないのがリソースの側だけのとき、片方の評価が許可していることを、そのまま書く
     rerender(<IamResult {...iam({ crossAccount: true })} />);
     expect(screen.getByText('拒否されます', { exact: false })).toBeVisible();
     expect(screen.getAllByRole('listitem')[2]).toHaveTextContent('許可を与えています。');
     expect(screen.queryByText('このポリシーに該当する Allow 文があります。')).toBeNull();
+  });
+
+  it.each([
+    ['権限の境界', { boundary: 'read' }],
+    ['SCP', { scp: 'ou-read-only' }],
+  ] as const)('別のアカウントで、プリンシパルの側の%sが拒否を決めるときも、アイデンティティベースの段に許可を与えているとは書かない', (_, switches) => {
+    render(<IamResult {...iam({ crossAccount: true, action: 's3:PutObject', identity: 'read-write', bucketPolicy: 'allow-principal', ...switches })} />);
+    const stage = (side: string, name: string) => within(screen.getByRole('heading', { name: side }).closest('section')!)
+      .getAllByRole('listitem').find((item) => item.firstElementChild?.textContent?.includes(name));
+    const identity = stage('プリンシパルのアカウントの評価', 'アイデンティティベースのポリシー');
+    expect(identity).toHaveTextContent('✓ 許可あり');
+    expect(identity).toHaveTextContent('このポリシーに該当する Allow 文があります。');
+    expect(identity).not.toHaveTextContent('許可を与えています。');
+    // リソースの側には上限の段がないので、その側の許可をそのまま書く
+    expect(stage('リソースのアカウントの評価', 'リソースベースのポリシー')).toHaveTextContent('許可を与えています。');
   });
 
   it('別アカウントの段を 2 つに分け、通し番号を付ける', () => {
@@ -225,6 +240,17 @@ describe('自由に試す', () => {
     expect(screen.getByLabelText('SCP')).toBeEnabled();
     await user.selectOptions(screen.getByLabelText('組織での立場'), 'none');
     expect(screen.getByLabelText('SCP')).toBeDisabled();
+  });
+
+  it('アクションを選ぶと、そのアクションで評価し直す', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<IamExplore />);
+    const action = screen.getByLabelText('アクション');
+    expect(action).toHaveValue('s3:GetObject');
+    await user.selectOptions(action, 's3:PutObject');
+    expect(action).toHaveValue('s3:PutObject');
+    expect(screen.getByText(`IAM ユーザー hana（アカウント ${ACCOUNT}） ／ s3:PutObject（TLS あり） ／ ${RESOURCE}（アカウント ${ACCOUNT}）`)).toBeVisible();
+    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('拒否されます（暗黙の拒否）');
   });
 
   it('選べない欄には評価に使った値を表示し、選べるようになったら元の選択に戻す', async () => {

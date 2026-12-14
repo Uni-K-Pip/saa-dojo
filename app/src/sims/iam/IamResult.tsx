@@ -50,7 +50,7 @@ const IMPACTS: Record<Stage['impact'], string> = {
 };
 // bypassed は IAM ユーザーの ARN への名指しの許可のときだけ出る。ほかの段（SCP など）で拒否された結果では「許可されます」と言わない
 const BYPASSED_NOT_ALLOWED = '同じアカウントのリソースベースのポリシーが、この IAM ユーザーの ARN を直接指定して許可しているので、ここに許可がないことは拒否の理由になりません。';
-// 同じアカウントの評価で、結果が許可でないときは、ポリシーに Allow があることだけを書く（許可されたとは読ませない）
+// 結果が許可でないとき、同じアカウントの評価と、同じ側の SCP か権限の境界が拒否を決める別のアカウントの評価では、ポリシーに Allow があることだけを書く（許可されたとは読ませない）
 const GRANTS_NOT_ALLOWED = 'このポリシーに該当する Allow 文があります。';
 // 同じアカウントのアイデンティティベースの段の「許可なし」は、リソースベースのポリシーにも許可がないときだけ拒否に効く
 const SAME_ACCOUNT_IDENTITY_BLOCKS = 'ここにも、リソースベースのポリシーにも、このリクエストに当てはまる許可がないので、拒否になります。';
@@ -64,7 +64,7 @@ type PolicyStatement = Statement | ResourceStatement;
 type PolicyStatements = Record<Policy, PolicyStatement[] | null>;
 type NumberedStage = { stage: Stage; number: number };
 
-function impactText(stage: Stage, policies: PolicyStatements, allowed: boolean) {
+function impactText(stage: Stage, policies: PolicyStatements, allowed: boolean, ceilingBlocks: boolean) {
   if (stage.impact === 'passes' && (stage.stage === 'scp' || stage.stage === 'boundary')) return CEILING_PASSES[stage.stage];
   if (stage.impact === 'blocks' && (stage.stage === 'scp' || stage.stage === 'boundary')) return CEILING_BLOCKS[stage.stage];
   if (stage.impact === 'bypassed' && !allowed) return BYPASSED_NOT_ALLOWED;
@@ -73,7 +73,7 @@ function impactText(stage: Stage, policies: PolicyStatements, allowed: boolean) 
     const principal = (policies[policy]?.[index] as ResourceStatement | undefined)?.principal;
     return typeof principal === 'object' && principal.arn.endsWith(':root');
   })) return DELEGATES;
-  if (stage.impact === 'grants' && !stage.side && !allowed) return GRANTS_NOT_ALLOWED;
+  if (stage.impact === 'grants' && !allowed && (!stage.side || ceilingBlocks)) return GRANTS_NOT_ALLOWED;
   return IMPACTS[stage.impact];
 }
 
@@ -145,12 +145,14 @@ function matchedText({ policy, index }: Matched, policies: PolicyStatements) {
 }
 
 function StageList({ stages, policies, allowed }: { stages: NumberedStage[]; policies: PolicyStatements; allowed: boolean }) {
+  // 別のアカウントでは、stages は片方の側の段だけ
+  const ceilingBlocks = stages.some(({ stage }) => stage.impact === 'blocks' && (stage.stage === 'scp' || stage.stage === 'boundary'));
   return (
     <ol className="iam-stage-list" role="list" start={stages[0]?.number}>
       {stages.map(({ stage, number }) => {
         const [mark, state] = ((stage.stage === 'scp' || stage.stage === 'boundary') && CEILING_STATES[stage.stage][stage.state])
           || STATES[stage.state];
-        const impact = impactText(stage, policies, allowed);
+        const impact = impactText(stage, policies, allowed, ceilingBlocks);
         const matched = stage.matched.flatMap((match) => matchedText(match, policies)).join(' ／ ');
         const missingScps = stage.stage === 'scp' && stage.state === 'no-allow'
           ? (Object.keys(policies) as Policy[])
