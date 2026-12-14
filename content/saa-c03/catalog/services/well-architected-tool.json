@@ -130,6 +130,35 @@
         }
       ],
       "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "well-architected-tool.retry-backoff-jitter",
+      "title": "再試行には、指数バックオフ、ジッター、回数か経過時間の上限を付けることが勧められる",
+      "kind": "feature",
+      "text": "再試行は、まれな失敗や一時的な失敗のときに役立つが、制御しない再試行は、小さな不調を大きな不調に変える。AWS Well-Architected Framework は、再試行で解消できるエラーだけを再試行し、指数バックオフで再試行の間隔を少しずつ延ばし、ジッターで間隔をばらつかせ、試行の回数か経過時間に上限を付けることを勧める。ジッターは、多くのクライアントが足並みをそろえて再試行するのを防ぐ。飽和したシステムへの再試行は、飽和しているリソースにさらに負荷をかける。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "REL05-BP03 Control and limit retry calls",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp03.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "well-architected-tool.sdk-retry-default",
+      "title": "いくつかの AWS SDK は、バックオフとジッターを既定で実装している",
+      "kind": "feature",
+      "text": "いくつかの AWS SDK は、再試行のバックオフとジッターを既定で実装している。AWS Well-Architected Framework は、再試行の仕組みを自作するより、実績のある実装を、使える場面で使うことを勧める。使うときは、既定の設定を見直さずに受け入れるのではなく、既定の設定を理解し、タイムアウトと試行の回数の上限を用途に合わせて調整することも勧める。",
+      "depth": "detail",
+      "recheck": "default-value",
+      "sources": [
+        {
+          "title": "REL05-BP03 Control and limit retry calls",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp03.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
     }
   ],
   "seeAlso": [
