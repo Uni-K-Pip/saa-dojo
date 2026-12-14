@@ -1,17 +1,17 @@
 {
   "id": "sim-iam-boundary-ceiling",
   "title": "権限の境界は何を決めるか",
-  "intro": "アカウント A の IAM ユーザー `dev-taro` が、同じアカウントの S3 バケット `example-reports` の `2026/q1.csv` を削除しようとします。アイデンティティベースのポリシーは、このバケット内のオブジェクトの読み取りと削除を許可しています。権限の境界の Allow は、アクションに `s3:GetObject` と `s3:PutObject`、リソースに `*` を指定しています。",
+  "intro": "アカウント A の IAM ユーザー `dev-taro` が、同じアカウントの S3 の汎用バケット `example-reports` の `2026/q1.csv` を、バージョン ID を指定せずに削除しようとします。アイデンティティベースのポリシーは、このバケット内のオブジェクトの読み取りと削除（バージョン ID を指定しない操作）を許可しています。権限の境界の Allow は、アクションに `s3:GetObject` と `s3:PutObject`、リソースに `*` を指定しています。",
   "predict": {
     "text": "この削除リクエストの結果と理由はどれですか。",
     "key": "blocker",
     "choices": [
       {
-        "text": "許可される",
+        "text": "許可される（アイデンティティベースのポリシーで、この削除が許可されている）",
         "value": "none"
       },
       {
-        "text": "拒否される（権限の境界に許可がない）",
+        "text": "拒否される（権限の境界に、このリクエストに該当する Allow がない）",
         "value": "boundary"
       },
       {
@@ -125,16 +125,22 @@
   "explain": {
     "initial": "{{rule:boundary-ceiling}}。アイデンティティベースのポリシーには削除の許可があります。権限の境界に削除の許可がないため、このリクエストは暗黙に拒否されます。",
     "toggles": {
-      "get-object": "読み取りに変えると、アイデンティティベースのポリシーと権限の境界の両方が `s3:GetObject` を許可しているため、読み取れます。",
-      "put-object": "書き込みに変えると、権限の境界の Allow が当てはまります。境界自体は権限を付与しないため、アイデンティティベースのポリシーに書き込みの許可がないこのリクエストは暗黙に拒否されます。",
-      "remove-boundary": "権限の境界を外すと、アイデンティティベースのポリシーにある `s3:DeleteObject` の許可でオブジェクトを削除できます。"
+      "get-object": "読み取りに変えると、アイデンティティベースのポリシーと権限の境界の両方が `s3:GetObject` を許可していて、明示的な拒否もないため、読み取れます。",
+      "put-object": "書き込みに変えると、権限の境界の Allow が当てはまりますが、境界自体は権限を付与しません。この設定では、アイデンティティベースのポリシーにもバケットポリシーにも書き込みの許可がないため、このリクエストは暗黙に拒否されます。",
+      "remove-boundary": "権限の境界を外すと、明示的な拒否もないため、アイデンティティベースのポリシーにある `s3:DeleteObject` の許可でオブジェクトを削除できます。"
     }
   },
   "factRefs": [
     "iam.implicit-deny",
     "iam.identity-policy-types",
     "iam.boundary-basics",
-    "iam.policy-resource-element"
+    "iam.policy-resource-element",
+    "iam.policy-evaluation-allow-deny",
+    "iam.s3-object-policy-actions",
+    "iam.boundary-policy-example",
+    "s3.bucket-policy",
+    "iam.policy-notaction-element",
+    "iam.policy-resource-all"
   ],
   "lessonRefs": [],
   "createdBy": "v8"

@@ -273,7 +273,8 @@ describe('評価の段と使われる規則', () => {
       stage('identity', 'none', 'bypassed'),
       stage('boundary', 'no-allow', 'bypassed'),
     ]);
-    expect(rules).toEqual(['default-deny', 'same-account-union', 'identity-policy', 'boundary-user-direct',
+    // SCP や権限の境界がある実行には、和集合の規則を並べない
+    expect(rules).toEqual(['default-deny', 'identity-policy', 'boundary-user-direct',
       'scp-ceiling', 'scp-every-level', 'cond-secure-transport', 'resource-policy-s3', 'wildcard']);
     value.identityPolicy = [allow(GET, object)];
     value.boundary = null;
@@ -300,7 +301,7 @@ describe('評価の段と使われる規則', () => {
     value.boundary.push(allow(GET, object));
     const allowed = check(value, permitted);
     expect(allowed.output.stages.at(-1)).toEqual(stage('boundary', 'allow', 'passes', [seen('boundary', 1)]));
-    expect(allowed.rules).toContain('same-account-union');
+    expect(allowed.rules).not.toContain('same-account-union');
   });
 
   it('同じアカウントの IAM ロールは、名指しの許可があれば境界もアイデンティティベースもなしで許可される', () => {
