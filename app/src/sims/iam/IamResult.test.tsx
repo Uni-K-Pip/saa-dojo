@@ -119,7 +119,7 @@ describe('IAM のポリシーの評価の結果', () => {
     rerender(<IamResult {...iam({ scp: 'full', action: 's3:PutObject', identity: 'all' })} />);
     expect(screen.getAllByRole('listitem')[3]).toHaveTextContent('許可を与えています。');
     expect(screen.queryByText('このポリシーに該当する Allow 文があります。')).toBeNull();
-    // 別のアカウントでは、片方の評価が許可していることを、そのまま書く
+    // 別のアカウントでは、足りないのがリソースの側だけのとき、片方の評価が許可していることを、そのまま書く
     rerender(<IamResult {...iam({ crossAccount: true })} />);
     expect(screen.getByText('拒否されます', { exact: false })).toBeVisible();
     expect(screen.getAllByRole('listitem')[2]).toHaveTextContent('許可を与えています。');
