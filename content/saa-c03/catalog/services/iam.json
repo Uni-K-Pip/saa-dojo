@@ -1082,6 +1082,38 @@
         }
       ],
       "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam.condition-key-requested-region",
+      "title": "呼び出すリージョンを条件にする",
+      "kind": "feature",
+      "text": "グローバル条件キー aws:RequestedRegion は、リクエストで呼び出された AWS リージョンを、ポリシーに指定したリージョンと比べるもので、呼び出せるリージョンの制御に使える。SCP でも、リクエストするリージョンなどを条件にできる。このキーは、操作の影響がほかのリージョンに及ぶことまでは制御しない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS global condition context keys",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        },
+        {
+          "title": "Terminology and concepts for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam.requested-region-global-services",
+      "title": "リージョン制限とグローバルサービス",
+      "kind": "constraint",
+      "text": "グローバルサービスのうち CloudFront、IAM、Route 53、AWS Support は、us-east-1 にある単一のエンドポイントを使う。aws:RequestedRegion で指定のリージョン以外を拒否するポリシーでは、指定に us-east-1 を含めない場合、これらの操作を NotAction で拒否の対象から外さないと、リクエストが拒否される。このポリシーだけでは操作は許可されず、別の許可のポリシーが要る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS: Denies access to AWS based on the requested Region",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_aws_deny-requested-region.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
     }
   ],
   "seeAlso": [

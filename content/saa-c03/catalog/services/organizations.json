@@ -345,6 +345,103 @@
         }
       ],
       "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.management-and-member-accounts",
+      "title": "管理アカウントとメンバーアカウント",
+      "kind": "feature",
+      "text": "管理アカウントは、組織の作成に使った AWS アカウントで、組織に 1 つある。管理アカウント以外の、組織に参加しているアカウントがメンバーアカウントである。メンバーアカウントの作成と既存アカウントの招待は、管理アカウントからだけできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Terminology and concepts for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "organizations.account-move-ou-policies",
+      "title": "OU に入れたアカウントに効くポリシー",
+      "kind": "feature",
+      "text": "メンバーアカウントを OU に入れると、そのアカウントは、入れた先の OU と、ルートまでの上位の OU に付けたポリシーの対象になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Moving accounts to an organizational unit (OU) or between the root and OUs with AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/move_account_to_ou.html"
+        },
+        {
+          "title": "Terminology and concepts for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "organizations.policy-management-delegation",
+      "title": "組織ポリシーの操作の委任",
+      "kind": "constraint",
+      "text": "組織ポリシーを操作する権限の一部は、既定では管理アカウントだけが持つ。管理アカウントは、委任ポリシーで指定したメンバーアカウントに、SCP を含むポリシーの操作を委任できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Delegated administrator for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_delegate_policies.html"
+        },
+        {
+          "title": "Resource-based policy examples for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/security_iam_resource-based-policy-examples.html"
+        }
+      ],
+      "checkedAt": "2026-12-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "organizations.rcp-excluded-resources-and-calls",
+      "title": "RCP が効かないもの",
+      "kind": "constraint",
+      "text": "RCP は、組織のメンバーアカウントのリソースにだけ作用し、管理アカウントのリソースには効果がない。サービスリンクロールによる呼び出しにも適用されない。AWS KMS の AWS マネージドキーにも適用されない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Resource control policies (RCPs)",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "organizations.multi-account-impact-isolation",
+      "title": "アカウントを分けて影響の範囲を限る",
+      "kind": "feature",
+      "text": "AWS アカウントを分けると、アカウントが持つ分離によって、1 つのアカウントで起きたアプリケーションの問題、設定の誤り、悪意のある操作の影響を、そのアカウントの中に封じ込めやすくなる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Benefits of using multiple AWS accounts - Organizing Your AWS Environment Using Multiple Accounts",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/benefits-of-using-multiple-aws-accounts.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "organizations.policy-attach-detach-callers",
+      "title": "ポリシーの付け外しができるアカウント",
+      "kind": "constraint",
+      "text": "SCP などの組織ポリシーをルート、OU、アカウントにアタッチする操作と、デタッチする操作は、管理アカウントか、委任された管理者であるメンバーアカウントからだけ実行できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AttachPolicy - AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/APIReference/API_AttachPolicy.html"
+        },
+        {
+          "title": "DetachPolicy - AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/APIReference/API_DetachPolicy.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
     }
   ],
   "seeAlso": [
