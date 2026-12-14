@@ -4,9 +4,11 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { materialHash, materialHashInput, materialStatuses } from '../../../scripts/lib/material-status.mjs';
+import { MaterialStatusSchema } from '../../../scripts/lib/schema.mjs';
 import { checkSimFiles, simContext } from '../../../scripts/lib/sim.mjs';
 import { SIMULATORS } from '../../../scripts/lib/sims/index.mjs';
 import { loadContent } from '../../../scripts/validate.mjs';
+import { computeMaterialCoverage } from '../../../scripts/coverage.mjs';
 
 const root = path.resolve(import.meta.dirname, '../../..');
 const content = loadContent({ root });
@@ -14,6 +16,34 @@ const ctx = simContext({
   lessons: content.lessons,
   catalogEntries: content.catalog.entries,
   catalogStatus: content.catalog.status.data,
+});
+
+describe('読み方の検証状態', () => {
+  const [item] = content.simreads;
+  const record = { status: 'verified', checkedAt: '2026-01-01', hash: materialHash('simreads', item.data) };
+
+  it('読み方の id だけを simreads の記録の鍵として受け付ける', () => {
+    expect(MaterialStatusSchema.safeParse({ simreads: { [item.data.id]: record } }).success).toBe(true);
+    const invalid = MaterialStatusSchema.safeParse({ simreads: { 'sim-trace-public-route': record } });
+    expect(invalid.error.issues[0].message).toBe('シミュレーターの読み方の id ではない');
+  });
+
+  it('読み方の文と裏づけの変更を、それぞれ読み方のハッシュに反映する', () => {
+    const records = { ...statusFile, simreads: { [item.data.id]: record } };
+    const readingState = (data) => materialStatuses(records, 'simreads', [{ ...item, data }]).get(data.id);
+    expect(readingState(item.data)).toMatchObject({ status: 'verified', stale: false });
+    for (const field of ['lines', 'factRefs', 'lessonRefs']) {
+      expect(readingState({ ...item.data, [field]: [...item.data[field], '変更'] })).toMatchObject({ status: 'pending', stale: true });
+    }
+  });
+
+  it('coverage は読み方の検証状態を独立して数える', () => {
+    const current = computeMaterialCoverage(content).status.find(({ section }) => section === 'simreads');
+    expect(current).toMatchObject({ label: 'シミュレーターの読み方', total: 1 });
+    const reviewed = { ...content, materialStatus: { data: { ...statusFile, simreads: { [item.data.id]: record } } } };
+    expect(computeMaterialCoverage(reviewed).status.find(({ section }) => section === 'simreads'))
+      .toMatchObject({ total: 1, verified: 1, pending: 0, unrecorded: 0, stale: 0 });
+  });
 });
 const check = () => checkSimFiles(content.sims, ctx).items;
 

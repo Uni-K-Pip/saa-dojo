@@ -22,6 +22,11 @@ export const READING = [
   '「構成を見る」では、サブネットの種類の札を、サブネットごとに 1 つだけ出します。ルートテーブルにインターネットゲートウェイへの直接のルートがあれば「パブリック」、ローカルルートだけなら「分離」、それ以外なら「プライベート」と表示します。',
 ];
 
+export const READING_REFS = {
+  lessonRefs: ['lesson-1.2-vpc-network-security'],
+  factRefs: ['vpc.subnet-types', 'vpc.route-table-local', 'vpc.route-priority', 'nat-gateway.source-translation', 'vpc-endpoints.gateway-route-association'],
+};
+
 export const NOT_COVERED_LINKS = {
   [NOT_COVERED[3]]: { lessonRef: 'lesson-1.2-vpc-network-security', label: 'NAT ゲートウェイの種類' },
 };

@@ -1,7 +1,7 @@
 // シナリオの検査と、アプリで使うデータの組み立て。
 import { effectiveStatus } from '../../../scripts/lib/catalog.mjs';
-import { materialStatuses, selectMaterials } from '../../../scripts/lib/material-status.mjs';
-import { checkSimFiles, simContext } from '../../../scripts/lib/sim.mjs';
+import { isShown, materialStatuses, selectMaterials } from '../../../scripts/lib/material-status.mjs';
+import { checkSimFiles, checkSimReadings, simContext } from '../../../scripts/lib/sim.mjs';
 import { SIMULATORS } from '../../../scripts/lib/sims/index.mjs';
 import { existingStatuses } from './material-build.mjs';
 
@@ -28,23 +28,25 @@ function visibleFacts(parsed) {
 export function checkSimsForBuild(parsed) {
   if (!parsed.sims?.length) return { items: [], issues: [], facts: new Map() };
   const facts = visibleFacts(parsed);
-  const { items, issues } = checkSimFiles(parsed.sims ?? [], {
-    ...simContext(parsed),
+  const ctx = simContext(parsed);
+  const { items, issues } = checkSimFiles(parsed.sims, {
+    ...ctx,
     factHref: (id) => facts.get(id)?.href,
   });
-  return { items, issues, facts };
+  return { items, issues: [...issues, ...checkSimReadings(parsed.simreads, parsed.sims, ctx)], facts };
 }
 
 export function buildSimOutputs(parsed, { includeUnverified = false } = {}) {
   const { items: checked, facts } = parsed.checkedSims ?? checkSimsForBuild(parsed);
   const { shown, excluded } = selectMaterials(materialStatuses(parsed.materialStatus, 'sims', checked), checked, includeUnverified);
-  const details = new Map(checked.map((item) => [item.data.id, item]));
+  const readings = materialStatuses(parsed.materialStatus, 'simreads', parsed.simreads);
+  const readingStatus = new Map(parsed.simreads.map(({ sim, data }) => [sim, readings.get(data.id).status]));
+  const available = shown.filter(({ sim }) => !readingStatus.has(sim) || isShown(readingStatus.get(sim), includeUnverified));
   const lessonTitles = new Map(parsed.lessons.map(({ data }) => [data.id, data.title]));
   // 「裏づけ」には検証済みのレッスンだけを出す（未検証のレッスンは、検証済みの事実と並べると裏づけに見えるため）。
   // 未検証のシナリオも出すビルドでも同じにする（検証の画像は、そのビルドで描く）
   const lessonStatus = existingStatuses(parsed).lessons;
-  const items = shown.map(({ data, status }) => {
-    const { sim, texts } = details.get(data.id);
+  const items = available.map(({ data, status, sim, texts }) => {
     return {
       id: data.id,
       sim,
@@ -66,8 +68,8 @@ export function buildSimOutputs(parsed, { includeUnverified = false } = {}) {
   const index = SIMULATORS.map(({ id, name, description, engine }) => {
     const scenarios = items.filter(({ sim }) => sim === id).map(({ id, title, status }) => ({ id, title, status }));
     return scenarios.length
-      ? { id, name, description, notCovered: engine.NOT_COVERED, scenarios }
+      ? { id, name, description, notCovered: engine.NOT_COVERED, scenarios, ...(readingStatus.has(id) && { readingStatus: readingStatus.get(id) }) }
       : { id, name, description: '', notCovered: [], scenarios };
   });
-  return { items, index, excluded };
+  return { items, index, excluded: { ...excluded, reading: shown.length - available.length } };
 }

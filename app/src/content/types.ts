@@ -204,7 +204,7 @@ export interface Manifest {
     artifacts?: number;
     artifactsExcluded?: { pending: number; 'needs-fix': number; rejected: number };
     sims?: number;
-    simsExcluded?: { pending: number; 'needs-fix': number; rejected: number };
+    simsExcluded?: { pending: number; 'needs-fix': number; rejected: number; reading: number };
     labs?: number;
     labsExcluded?: { pending: number; 'needs-fix': number; rejected: number; diagram?: number };
     patterns?: number;
@@ -555,6 +555,7 @@ export interface SimIndexEntry {
   description: string;
   notCovered: string[];
   scenarios: SimScenarioMeta[];
+  readingStatus?: 'verified' | 'pending';
 }
 
 export interface SimToggle {

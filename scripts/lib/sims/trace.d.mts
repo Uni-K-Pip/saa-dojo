@@ -75,6 +75,7 @@ export type PresetSwitches = {
 export const DESCRIPTION: string;
 export const NOT_COVERED: string[];
 export const READING: string[];
+export const READING_REFS: { lessonRefs: string[]; factRefs: string[] };
 export const NOT_COVERED_LINKS: Record<string, { lessonRef: string; label: string }>;
 export const RULES: Record<string, Rule>;
 export const OUTPUT_KEYS: Record<Config['op'], Record<keyof Output, OutputKeyKind>>;

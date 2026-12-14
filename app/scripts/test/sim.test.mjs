@@ -2,9 +2,10 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import * as cidr from '../../../scripts/lib/sims/cidr.mjs';
+import * as trace from '../../../scripts/lib/sims/trace.mjs';
 import { catalogHash } from '../../../scripts/lib/catalog.mjs';
 import { materialHash } from '../../../scripts/lib/material-status.mjs';
-import { checkSimFiles, checkSimRules, checkSimScenario, resolveSimText, simContext, simHashSubject } from '../../../scripts/lib/sim.mjs';
+import { checkSimFiles, checkSimReadings, checkSimRules, checkSimScenario, resolveSimText, simContext, simHashSubject, simReadingItems } from '../../../scripts/lib/sim.mjs';
 
 const read = (rel) => JSON.parse(fs.readFileSync(new URL(`../../../content/saa-c03/${rel}`, import.meta.url), 'utf8'));
 const scenario = () => read('sims/cidr/sim-cidr-reserved-addresses.json');
@@ -244,12 +245,11 @@ describe('検証ハッシュ', () => {
     expect(hash(scenario(), { ...cidr, NOT_COVERED_LINKS: links })).not.toBe(hash());
   });
 
-  it('読み方を持つエンジンだけ、説明と読み方をハッシュに含める', () => {
-    expect(simHashSubject(scenario(), cidr).engine.description).toBe(cidr.DESCRIPTION);
-    const withReading = { ...cidr, READING: ['段の並べ方の文です。'] };
-    expect(simHashSubject(scenario(), withReading).engine.description).toEqual({ 説明: cidr.DESCRIPTION, 読み方: ['段の並べ方の文です。'] });
-    expect(hash(scenario(), withReading)).not.toBe(hash());
-    expect(hash(scenario(), { ...cidr, READING: ['別の文です。'] })).not.toBe(hash(scenario(), withReading));
+  it('読み方はシナリオのハッシュに入らない', () => {
+    const value = read('sims/trace/sim-trace-public-route.json');
+    expect(simHashSubject(value, trace).engine.description).toBe(trace.DESCRIPTION);
+    expect(hash(value, { ...trace, READING: ['別の文です。'], READING_REFS: {} })).toBe(hash(value, trace));
+    expect(hash(value, { ...trace, DESCRIPTION: '別の説明です。' })).not.toBe(hash(value, trace));
   });
 
   it('読み方を持たないシミュレーターの検証済みのシナリオは、記録したハッシュのまま', async () => {
@@ -281,5 +281,60 @@ describe('検証ハッシュ', () => {
     const value = { ...base, explain: { ...base.explain, initial: `${base.explain.initial}{{rule:alb-subnet}}` } };
     const RULES = { ...cidr.RULES, 'alb-subnet': { ...cidr.RULES['alb-subnet'], text: '別の文' } };
     expect(hash(value, { ...cidr, RULES })).not.toBe(hash(value));
+  });
+});
+
+describe('読み方の教材', () => {
+  const fact = ctx.facts.get('vpc.subnet-reserved-ips');
+  const lesson = lessons[0].data.id;
+  const [reading] = simReadingItems([{ id: 'test', name: 'テスト', engine: { READING: ['十'.repeat(10), '三'.repeat(300)] } }]);
+  const check = (fields, context = ctx) => checkSimReadings([{ ...reading, data: { ...reading.data, lessonRefs: [lesson], ...fields } }], [{ sim: 'test' }], context);
+
+  it('読み方を持つエンジンから本文と参照先を独立した項目にする', () => {
+    expect(simReadingItems()).toEqual([{
+      rel: 'scripts/lib/sims/trace.mjs', sim: 'trace', data: {
+        id: 'simread-trace', title: '「VPC の通信の追跡」の読み方', sim: 'trace', lines: trace.READING,
+        lessonRefs: ['lesson-1.2-vpc-network-security'],
+        factRefs: ['vpc.subnet-types', 'vpc.route-table-local', 'vpc.route-priority', 'nat-gateway.source-translation', 'vpc-endpoints.gateway-route-association'],
+      },
+    }]);
+    expect(Object.keys(reading.data)).toEqual(['id', 'title', 'sim', 'lines', 'lessonRefs', 'factRefs']);
+    expect(reading.data).toMatchObject({ title: '「テスト」の読み方', lessonRefs: [], factRefs: [] });
+    expect(simReadingItems()[0].data.lines).not.toBe(trace.READING);
+  });
+
+  it('シナリオのないシミュレーターの読み方は検査しない', () => {
+    expect(checkSimReadings([reading], [{ sim: 'other' }], ctx)).toEqual([]);
+    expect(checkSimReadings([reading], [{ sim: 'test' }], ctx)).toMatchObject([{ code: 'sim-reading' }]);
+  });
+
+  it('段落の個数と字数の境界を受け付け、片方だけの参照でも通す', () => {
+    expect(check({ lines: ['あ'.repeat(10)] })).toEqual([]);
+    expect(check({ lines: Array.from({ length: 10 }, (_, i) => `${i}${'あ'.repeat(299)}`), lessonRefs: [], factRefs: [fact.id] })).toEqual([]);
+  });
+
+  it.each([
+    [{ lines: [] }, '1〜10 個'],
+    [{ lines: Array.from({ length: 11 }, (_, i) => `${i}${'あ'.repeat(10)}`) }, '1〜10 個'],
+    [{ lines: ['あ'.repeat(9)] }, '10〜300 字'],
+    [{ lines: ['あ'.repeat(301)] }, '10〜300 字'],
+    [{ lines: ['あ'.repeat(10), 'あ'.repeat(10)] }, '段落 が重複'],
+    [{ lessonRefs: [lesson, lesson] }, 'lessonRefs が重複'],
+    [{ factRefs: [fact.id, fact.id] }, 'factRefs が重複'],
+    [{ lessonRefs: ['lesson-not-found'] }, 'レッスン lesson-not-found がありません'],
+    [{ factRefs: ['vpc.not-found'] }, '事実 vpc.not-found がありません'],
+    [{ lessonRefs: [], factRefs: [] }, '裏づけを指定'],
+  ])('不正な段落または参照をエラーにする %#', (fields, message) => {
+    expect(check(fields)).toEqual([{
+      level: 'error', code: 'sim-reading', rel: reading.rel, message: expect.stringContaining(message),
+    }]);
+  });
+
+  it('記録なしと古い記録の事実を警告にする', () => {
+    for (const catalogStatus of [{}, { [fact.id]: { status: 'verified', hash: catalogHash('fact', { ...fact, title: '前の題' }) } }]) {
+      expect(check({ factRefs: [fact.id] }, { ...ctx, catalogStatus })).toEqual([{
+        level: 'warning', code: 'sim-rule-fact-unverified', rel: reading.rel, message: expect.stringContaining(fact.id),
+      }]);
+    }
   });
 });

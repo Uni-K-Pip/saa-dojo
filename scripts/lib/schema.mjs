@@ -858,6 +858,7 @@ export const MaterialStatusSchema = z
     diagrams: z.record(z.string().regex(DIAGRAM_ID, { message: '図の id ではない' }), MaterialStatusRecordSchema).optional(),
     artifacts: z.record(z.string().regex(ARTIFACT_ID, { message: '実物の id ではない' }), MaterialStatusRecordSchema).optional(),
     sims: z.record(z.string().regex(SIM_SCENARIO_ID, { message: 'シナリオの id ではない' }), MaterialStatusRecordSchema).optional(),
+    simreads: z.record(z.string().regex(/^simread-[a-z0-9-]+$/, { message: 'シミュレーターの読み方の id ではない' }), MaterialStatusRecordSchema).optional(),
     labs: z.record(z.string().regex(LAB_ID, { message: 'ミニラボの id ではない' }), MaterialStatusRecordSchema).optional(),
     patterns: z.record(z.string().regex(PATTERN_ID, { message: '設計パターンの id ではない' }), MaterialStatusRecordSchema).optional(),
     // 既存の教材。鍵はレッスン・文書・カードの id と、用語（term）

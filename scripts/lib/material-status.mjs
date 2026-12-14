@@ -27,6 +27,7 @@ export const MATERIAL_SECTIONS = {
   diagrams: { label: '図', kind: 'diagram', omit: ['createdBy'], subject: ({ data }, ctx) => diagramHashSubject(data, ctx) },
   artifacts: { label: '実物', kind: 'artifact', omit: ['createdBy'] },
   sims: { label: 'シナリオ', kind: 'sim', omit: ['createdBy'], refs: false, subject: simSubject },
+  simreads: { label: 'シミュレーターの読み方', kind: 'simread', omit: [], refs: false },
   labs: { label: 'ミニラボ', kind: 'lab', omit: ['createdBy'], body: true, refs: false },
   patterns: { label: '設計パターン', kind: 'pattern', omit: ['createdBy'], body: true, refs: false },
   lessons: { label: 'レッスン', kind: 'lesson', omit: ['createdBy'], body: true, refs: false, existing: 'notice' },

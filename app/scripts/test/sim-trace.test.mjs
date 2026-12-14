@@ -532,7 +532,7 @@ const choices = {
 const combinations = Object.entries(choices).reduce((configs, [key, values]) =>
   configs.flatMap((config) => values.map((value) => ({ ...config, [key]: value }))), [{}]);
 
-// 読み方（READING）の 1〜4 行目が述べる段の並びを、実行の段と突き合わせます。
+// 段の組み立て（docs/sim-trace-design.md の 4.3）が述べる段の並びを、実行の段と突き合わせます。
 const leaveGates = ['sg-out', 'nacl-out', 'route'];
 function checkReading(output, config) {
   const isHost = (id) => config.hosts.some((host) => host.id === id);

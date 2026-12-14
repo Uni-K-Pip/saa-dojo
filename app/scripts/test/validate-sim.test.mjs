@@ -9,6 +9,7 @@ import { catalogHash } from '../../../scripts/lib/catalog.mjs';
 import { existingMaterialItems, materialHash, materialHashInput } from '../../../scripts/lib/material-status.mjs';
 import { simHashSubject } from '../../../scripts/lib/sim.mjs';
 import * as cidr from '../../../scripts/lib/sims/cidr.mjs';
+import * as trace from '../../../scripts/lib/sims/trace.mjs';
 import { SIMULATORS } from '../../../scripts/lib/sims/index.mjs';
 import { buildContent } from '../lib/content-build.mjs';
 
@@ -16,6 +17,9 @@ const appDir = fileURLToPath(new URL('../../', import.meta.url));
 const source = fileURLToPath(new URL('../../../content/saa-c03/', import.meta.url));
 const id = 'sim-cidr-reserved-addresses';
 const rel = `sims/cidr/${id}.json`;
+const traceId = 'sim-trace-public-route';
+const traceRel = `sims/trace/${traceId}.json`;
+const readingId = 'simread-trace';
 const fixtures = [];
 const readSource = (rel) => JSON.parse(fs.readFileSync(path.join(source, rel), 'utf8'));
 
@@ -23,9 +27,13 @@ const scenarios = ['alb-subnet', 'peering-overlap', 'reserved-addresses', 'three
   const file = `sims/cidr/sim-cidr-${name}.json`;
   return [file, readSource(file)];
 });
-const factIds = new Set(scenarios.flatMap(([, value]) => value.factRefs));
-const lessonIds = new Set(scenarios.flatMap(([, value]) => value.lessonRefs));
-const catalog = ['elb', 'vpc'].map((id) => {
+const factIds = new Set([
+  ...scenarios.flatMap(([, value]) => value.factRefs),
+  ...trace.READING_REFS.factRefs,
+  ...Object.values(trace.RULES).flatMap(({ factRef }) => factRef ? [factRef] : []),
+]);
+const lessonIds = new Set([...scenarios.flatMap(([, value]) => value.lessonRefs), ...trace.READING_REFS.lessonRefs]);
+const catalog = [...new Set([...factIds].map((fact) => fact.split('.')[0]))].map((id) => {
   const file = `catalog/services/${id}.json`;
   const { chooseWhen, avoidWhen, seeAlso, lessonRefs, docRefs, ...entry } = readSource(file);
   return [file, { ...entry, facts: entry.facts.filter(({ id }) => factIds.has(id)) }];
@@ -35,12 +43,14 @@ const catalogStatus = Object.fromEntries(Object.entries(readSource('catalog-stat
 function lessonFiles() {
   return [...lessonIds].map((id) => {
     const basics = id.startsWith('lesson-basics-');
-    const folder = basics ? 'basics' : 'd3';
+    const task = basics ? 'basics' : id.split('-')[1];
+    const domain = basics ? 0 : Number(task[0]);
+    const folder = basics ? 'basics' : `d${domain}`;
     return [`lessons/${folder}/${id}.md`, `---
 id: ${id}
 title: VPC とサブネット
-domain: ${basics ? 0 : 3}
-taskStatement: '${basics ? 'basics' : '3.4'}'
+domain: ${domain}
+taskStatement: '${task}'
 order: 1
 knowledgeRefs: []
 services: []
@@ -59,6 +69,92 @@ afterEach(() => {
       fs.rmSync(root, { recursive: true, force: true });
     }
   }
+});
+
+describe('読み方の検証とシナリオの出力', () => {
+  const readingFile = 'scripts/lib/sims/trace.mjs';
+  const warning = (issues) => issues.filter(({ code }) => code === 'sim-reading-unverified');
+
+  it('有効な追跡シナリオがある場合だけ、読み方のソースに未検証の警告を付ける', () => {
+    const { write, issues } = fixture();
+    expect(warning(issues())).toEqual([]);
+    const scenario = readSource(traceRel);
+    write(traceRel, { ...scenario, expect: { ...scenario.expect, initial: { stop: '不正な期待値' } } });
+    expect(warning(issues())).toEqual([]);
+    write(traceRel, scenario);
+    expect(warning(issues())).toEqual([{
+      level: 'warning', code: 'sim-reading-unverified', file: readingFile,
+      message: 'simread-trace が検証済みではありません（未検証）。検証済みになるまで、既定のビルドでは、このシミュレーターのシナリオを出しません',
+    }]);
+  });
+
+  it('読み方の参照切れがあると validate とビルドでエラーにする', () => {
+    const { read, write, issues, build, outDir } = fixture();
+    write(traceRel, readSource(traceRel));
+    const rel = 'catalog/services/nat-gateway.json';
+    const entry = read(rel);
+    const factId = 'nat-gateway.source-translation';
+    write(rel, { ...entry, facts: entry.facts.filter(({ id }) => id !== factId) });
+    const statuses = read('catalog-status.json');
+    delete statuses[factId];
+    write('catalog-status.json', statuses);
+    const message = `${readingId}: factRefs の事実 ${factId} がありません`;
+    expect(issues()).toContainEqual({ level: 'error', code: 'sim-reading', file: readingFile, message });
+    expect(build(true)).toMatchObject({ ok: false, errors: expect.arrayContaining([`${readingFile}: ${message}`]) });
+    expect(fs.existsSync(outDir)).toBe(false);
+  });
+
+  it.each([
+    ['記録なし', undefined, false, 'pending', '未検証'],
+    ['内容が変わった', 'stale', false, 'pending', '未検証'],
+    ['検証済み', 'verified', true, 'verified', null],
+    ['要修正', 'needs-fix', false, null, '要修正'],
+    ['却下', 'rejected', false, null, '却下'],
+  ])('読み方が %s のとき、出力・索引・除外数を揃える', (_label, status, normalShown, devReadingStatus, warningLabel) => {
+    const { root, write, issues, build, output } = fixture();
+    const scenario = readSource(traceRel);
+    write(traceRel, scenario);
+    const [reading] = loadContent({ root }).simreads;
+    const statusFile = { sims: { [traceId]: { status: 'verified', checkedAt: '2026-11-23', hash: materialHash('sims', simHashSubject(scenario, trace)) } } };
+    if (status) {
+      const hash = status === 'stale' ? '0123456789ab' : materialHash('simreads', reading.data);
+      statusFile.simreads = { [readingId]: { status: status === 'stale' ? 'verified' : status, checkedAt: '2026-11-23', hash } };
+    }
+    write('material-status.json', statusFile);
+    expect(warning(issues())).toEqual(warningLabel ? [expect.objectContaining({ message: expect.stringContaining(`（${warningLabel}）`) })] : []);
+
+    for (const includeUnverified of [false, true]) {
+      const readingStatus = includeUnverified ? devReadingStatus : normalShown ? 'verified' : null;
+      const built = build(includeUnverified);
+      expect(built.errors).toEqual([]);
+      const { manifest } = built;
+      expect(manifest.counts.simsExcluded).toEqual({ pending: includeUnverified ? 0 : 5, 'needs-fix': 0, rejected: 0, reading: readingStatus ? 0 : 1 });
+      const index = output(manifest, 'sim-index');
+      const entry = index.find(({ id }) => id === 'trace');
+      expect(index.find(({ id }) => id === 'cidr')).not.toHaveProperty('readingStatus');
+      if (readingStatus) {
+        expect(entry).toMatchObject({ readingStatus, scenarios: [{ id: traceId, status: 'verified' }] });
+        expect(output(manifest, `sim:${traceId}`).status).toBe('verified');
+      } else {
+        expect(entry).toEqual({ id: 'trace', name: 'VPC の通信の追跡', description: '', notCovered: [], scenarios: [] });
+        expect(manifest.files).not.toHaveProperty(`sim:${traceId}`);
+      }
+    }
+  });
+
+  it('読み方が検証済みでもシナリオ自体が未検証なら既定では出さない', () => {
+    const { root, write, build, output } = fixture();
+    write(traceRel, readSource(traceRel));
+    const [reading] = loadContent({ root }).simreads;
+    write('material-status.json', { simreads: { [readingId]: {
+      status: 'verified', checkedAt: '2026-11-23', hash: materialHash('simreads', reading.data),
+    } } });
+    expect(build().manifest.counts.simsExcluded).toEqual({ pending: 6, 'needs-fix': 0, rejected: 0, reading: 0 });
+    const { manifest } = build(true);
+    expect(output(manifest, 'sim-index').find(({ id }) => id === 'trace')).toMatchObject({
+      readingStatus: 'verified', scenarios: [{ id: traceId, status: 'pending' }],
+    });
+  });
 });
 
 function fixture() {

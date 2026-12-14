@@ -21,6 +21,50 @@ export function simContext({ lessons, catalogEntries, catalogStatus }) {
   };
 }
 
+// 画面に出す読み方（エンジンの READING）を、シナリオとは別の教材（区分 simreads）として返す
+export function simReadingItems(simulators = SIMULATORS) {
+  return simulators.filter(({ engine }) => engine.READING !== undefined).map(({ id: sim, name, engine }) => ({
+    rel: `scripts/lib/sims/${sim}.mjs`,
+    sim,
+    data: {
+      id: `simread-${sim}`,
+      title: `「${name}」の読み方`,
+      sim,
+      lines: [...engine.READING],
+      lessonRefs: [...(engine.READING_REFS?.lessonRefs ?? [])],
+      factRefs: [...(engine.READING_REFS?.factRefs ?? [])],
+    },
+  }));
+}
+
+// 読み方の形と裏づけの検査。規則の表と同じく、シナリオのあるシミュレーターだけを見る
+export function checkSimReadings(items, sims, ctx) {
+  const issues = [];
+  const used = new Set(sims.map(({ sim }) => sim));
+  for (const { rel, data: { id, lines, lessonRefs, factRefs } } of items.filter(({ sim }) => used.has(sim))) {
+    const add = (message, level = 'error', code = 'sim-reading') => issues.push({ level, code, rel, message: `${id}: ${message}` });
+    if (lines.length < 1 || lines.length > 10) add('段落は 1〜10 個にしてください');
+    for (const [index, line] of lines.entries()) {
+      if (typeof line !== 'string' || line.length < 10 || line.length > 300) add(`段落 ${index + 1} は 10〜300 字にしてください`);
+    }
+    for (const [label, values] of [['段落', lines], ['factRefs', factRefs], ['lessonRefs', lessonRefs]]) {
+      if (new Set(values).size !== values.length) add(`${label} が重複しています`);
+    }
+    if (!factRefs.length && !lessonRefs.length) add('factRefs か lessonRefs に裏づけを指定してください');
+    for (const ref of new Set(factRefs)) {
+      const fact = ctx.facts.get(ref);
+      if (!fact) add(`factRefs の事実 ${ref} がありません`);
+      else if (effectiveStatus(ctx.catalogStatus, ref, 'fact', fact).status !== 'verified') {
+        add(`事実 ${ref} は検証済みではありません`, 'warning', 'sim-rule-fact-unverified');
+      }
+    }
+    for (const ref of new Set(lessonRefs)) {
+      if (!ctx.lessonIds.has(ref)) add(`lessonRefs のレッスン ${ref} がありません`);
+    }
+  }
+  return issues;
+}
+
 export function checkSimRules(engine, ctx) {
   const issues = [];
   // 扱わないことのリンク: 鍵が今の文にあり、リンク先のレッスンがあること
@@ -238,10 +282,7 @@ export function simHashSubject({ createdBy, ...scenario }, engine, runs) {
     for (const [, id] of String(text ?? '').matchAll(/\{\{rule:([a-zA-Z0-9-]+)\}\}/g)) if (Object.hasOwn(engine.RULES, id)) used.add(id);
   }
   const rules = Object.fromEntries([...used].map((id) => [id, engine.RULES[id]]));
-  // 読み方（段の並べ方や表示の決まり）を持つエンジンだけ、説明と合わせてハッシュと検証の束に入れる。
-  // 持たないエンジンは今までどおりの値なので、そのシナリオのハッシュは変わらない
-  const description = engine.READING ? { 説明: engine.DESCRIPTION, 読み方: engine.READING } : engine.DESCRIPTION;
-  return { ...scenario, engine: { description, runs: results, rules, notCovered: engine.NOT_COVERED, notCoveredLinks: engine.NOT_COVERED_LINKS ?? {} } };
+  return { ...scenario, engine: { description: engine.DESCRIPTION, runs: results, rules, notCovered: engine.NOT_COVERED, notCoveredLinks: engine.NOT_COVERED_LINKS ?? {} } };
 }
 
 // 検証状態に渡すデータは、シナリオと全実行の結果を合わせたものです。
