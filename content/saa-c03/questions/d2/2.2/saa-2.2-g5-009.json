@@ -54,7 +54,7 @@
   "keyPoints": [
     "Lambda から RDS・Aurora への接続数の急増 → RDS Proxy で接続をプールする",
     "RDS Proxy はアイドル状態の接続を切らずに新しい DB インスタンスにつなぎ直し、フェイルオーバーを速くする（トランザクションや SQL 文を実行中の接続は取り消される）",
-    "Aurora のリーダーエンドポイントは読み取り専用で、書き込みには使えない",
+    "Aurora レプリカがあるクラスターでは、リーダーエンドポイントの接続は読み取り専用になる（レプリカがなければライターにつながる）",
     "予約済み同時実行数で接続数を絞ると、超えた呼び出しはスロットリングされる"
   ],
   "references": [
@@ -69,6 +69,10 @@
     {
       "title": "Amazon RDS Proxy FAQs",
       "url": "https://aws.amazon.com/rds/proxy/faqs/"
+    },
+    {
+      "title": "Reader endpoints for Amazon Aurora - Amazon Aurora",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Endpoints.Reader.html"
     }
   ],
   "lessonRefs": [
