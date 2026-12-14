@@ -111,6 +111,7 @@ export function SimFlow<C extends object, O extends object>({ entry, scenario, r
         {reading && (
           <details>
             <summary>このシミュレーターの読み方</summary>
+            {entry.readingStatus === 'pending' && <span className="badge pending">未検証</span>}
             {reading}
           </details>
         )}

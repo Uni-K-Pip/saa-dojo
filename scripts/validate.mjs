@@ -33,12 +33,12 @@ import {
   PatternFrontSchema,
 } from './lib/schema.mjs';
 import { checkArtifact, checkArtifactRefs } from './lib/artifact.mjs';
-import { checkSimFiles, simContext } from './lib/sim.mjs';
+import { checkSimFiles, checkSimReadings, simContext, simReadingItems } from './lib/sim.mjs';
 import { buildServiceIndex, normName } from './lib/service-registry.mjs';
 import { CATALOG_NEEDS_FILE, CATALOG_STATUS_FILE, buildCatalogModel, checkCatalog } from './lib/catalog.mjs';
 import { checkDiagram, checkDiagramRefs, diagramRefIndex, parseMaterialRefs } from './lib/diagram.mjs';
 import { parseInlineChecks, suspectMarkdownFences } from './lib/inline-check.mjs';
-import { MATERIAL_STATUS_FILE, checkMaterialStatus, existingMaterialItems, unverifiedRefMessage } from './lib/material-status.mjs';
+import { MATERIAL_STATUS_FILE, STATUS_LABELS, checkMaterialStatus, existingMaterialItems, unverifiedRefMessage } from './lib/material-status.mjs';
 import { CourseSchema, WARN_UNITS_WITHOUT_LAB, checkCourse as checkCourseData, courseMaterialContext } from './lib/course.mjs';
 import { checkLab, checkLessonLength, checkPattern, labPatternContext, labPatternPathMessage, labPatternTexts } from './lib/lab-pattern.mjs';
 import { COVERAGE_LISTS_FILE, CoverageListsSchema, checkCoverageLists } from './lib/coverage-lists.mjs';
@@ -315,6 +315,7 @@ export function loadContent({ root = DEFAULT_ROOT } = {}) {
     artifacts: [], // { rel, data }（スキーマに通ったものだけ）
     artifactStems: new Set(), // 実物のファイル名（スキーマに通らなかったものを含む）
     sims: [],
+    simreads: simReadingItems(),
     simStems: new Set(),
     simFiles: 0,
     labs: [],
@@ -1103,6 +1104,14 @@ function checkMaterialStatusFile(content, sims) {
   });
   for (const i of issues) report[i.level === 'error' ? 'error' : 'warn'](i.code, i.rel, i.message);
   for (const ref of unverifiedRefs) report.warn(`${ref.kind}-ref-unverified`, ref.rel, unverifiedRefMessage(ref));
+  const simsWithScenarios = new Set(sims.map(({ sim }) => sim));
+  for (const { rel, sim, data: { id } } of content.simreads) {
+    const { status } = statuses.simreads.get(id);
+    if (status !== 'verified' && simsWithScenarios.has(sim)) {
+      report.warn('sim-reading-unverified', rel,
+        `${id} が検証済みではありません（${STATUS_LABELS[status]}）。検証済みになるまで、既定のビルドでは、このシミュレーターのシナリオを出しません`, { file: rel });
+    }
+  }
   return statuses;
 }
 
@@ -1234,12 +1243,16 @@ export function checkContent(content) {
   checkCatalogModel(content);
   checkDiagrams(content);
   checkArtifacts(content);
-  const sims = checkSimFiles(content.sims, simContext({
+  const simCtx = simContext({
     lessons: content.lessons,
     catalogEntries: content.catalog.entries,
     catalogStatus: content.catalog.status.data,
-  }));
+  });
+  const sims = checkSimFiles(content.sims, simCtx);
   for (const i of sims.issues) content.report[i.level === 'error' ? 'error' : 'warn'](i.code, i.rel, i.message);
+  for (const i of checkSimReadings(content.simreads, content.sims, simCtx)) {
+    content.report[i.level === 'error' ? 'error' : 'warn'](i.code, i.rel, i.message, { file: i.rel });
+  }
   content.simCount = sims.items.length;
   checkLabsAndPatterns(content);
   const materialStatuses = checkMaterialStatusFile(content, sims.items);
@@ -1352,7 +1365,9 @@ const CODE_LABELS = {
   'sim-insert': 'シナリオの差し込みの誤り',
   'sim-rule-ref': 'シナリオの裏づけの誤り',
   'sim-rule-fact': 'シミュレーターの規則と図鑑の不整合',
-  'sim-rule-fact-unverified': 'シミュレーターの規則を裏づける事実が未検証',
+  'sim-rule-fact-unverified': 'シミュレーターの規則・読み方を裏づける事実が未検証',
+  'sim-reading': 'シミュレーターの読み方の不整合',
+  'sim-reading-unverified': 'シミュレーターの読み方が未検証',
   'artifact-ref': '実物の参照の誤り',
   'artifact-ref-unverified': '本文が検証済みでない実物を指す',
   'artifact-unreferenced': 'どこからも参照されていない検証済みの実物',

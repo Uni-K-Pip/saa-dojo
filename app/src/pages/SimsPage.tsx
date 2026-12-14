@@ -112,6 +112,7 @@ export function SimulatorPage() {
       {Reading && (
         <section className="card">
           <h2>このシミュレーターの読み方</h2>
+          {entry.readingStatus === 'pending' && <span className="badge pending">未検証</span>}
           <Reading />
         </section>
       )}

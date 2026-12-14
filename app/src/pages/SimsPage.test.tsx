@@ -255,6 +255,27 @@ describe('シミュレーターの画面', () => {
     expect(await getAllEvents()).toEqual([]);
   });
 
+  it.each(['pending', 'verified'] as const)('trace の読み方のカードに検証状態を反映する（%s）', async (readingStatus) => {
+    useFakeContent(files([{ ...traceEntry, readingStatus }]));
+    renderApp('/sims/trace');
+    const heading = await screen.findByRole('heading', { name: 'このシミュレーターの読み方' });
+    const badge = within(heading.closest('section')!).queryByText('未検証', { selector: '.badge.pending' });
+    if (readingStatus === 'pending') expect(badge).toBeVisible();
+    else expect(badge).toBeNull();
+  });
+
+  it.each(['pending', 'verified'] as const)('trace のシナリオの読み方に検証状態を反映する（%s）', async (readingStatus) => {
+    useFakeContent(files([{ ...traceEntry, readingStatus }]));
+    renderApp(`/sims/trace/${traceId}`);
+    const summary = await screen.findByText('このシミュレーターの読み方', { selector: 'summary' });
+    const badge = within(summary.closest('details')!).queryByText('未検証', { selector: '.badge.pending' });
+    if (readingStatus === 'pending') {
+      expect(badge).not.toBeVisible();
+      await userEvent.click(summary);
+      expect(badge).toBeVisible();
+    } else expect(badge).toBeNull();
+  });
+
   it('自由に試すで 3 つの操作と入力エラーを表示し、記録しない', async () => {
     const user = userEvent.setup();
     useFakeContent(files());

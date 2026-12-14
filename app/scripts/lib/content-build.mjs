@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import YAML from 'yaml';
 import { buildServiceIndex, normName, registrySummary } from '../../../scripts/lib/service-registry.mjs';
 import { existingMaterialItems, isExistingShown, materialKeyOf } from '../../../scripts/lib/material-status.mjs';
+import { simReadingItems } from '../../../scripts/lib/sim.mjs';
 import { buildCatalogOutputs, checkCatalogForBuild } from './catalog-build.mjs';
 import { buildDiagramOutputs, checkDiagramsForBuild } from './diagram-build.mjs';
 import { buildArtifactOutputs, checkArtifactsForBuild } from './artifact-build.mjs';
@@ -131,6 +132,7 @@ export function parseContent(files, schema) {
     labs: [],
     patterns: [],
     sims: [],
+    simreads: simReadingItems(),
     // 区分ごとのファイル名（スキーマに通らなかったものを含む。検証状態の記録の検査で使う）
     materialStems: {
       diagrams: new Set(), artifacts: new Set(), labs: new Set(), patterns: new Set(), sims: new Set(),
