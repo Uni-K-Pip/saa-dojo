@@ -364,7 +364,7 @@ A にし、B はあとの候補にします（`Diagram.tsx` に強調の入口�
 
 - 状況: アプリのサーバーから S3 へ 443 で接続する。アプリのサブネットのルートテーブルには、0.0.0.0/0 → NAT ゲートウェイと、S3 のプレフィックスリスト → ゲートウェイエンドポイントの 2 つがある。セキュリティグループのアウトバウンドは既定のまま（すべて許可）。
 - 予想: 「S3 への通信は、どこを通るか」（`routeTarget`。NAT ゲートウェイ ／ ゲートウェイエンドポイント ／ インターネットゲートウェイ）。答えは「ゲートウェイエンドポイント」（`vpce`。`delivered` 真）。
-- 変えられる設定: `エンドポイントのルートを消す`（`routeTarget` `nat`、`none`。NAT を通って届く）、`アウトバウンドを VPC の中だけにする`（セキュリティグループのアウトバウンドを TCP すべて 10.0.0.0/16 へ。`forward-sg-out`、`sg-no-match`）、`ネットワーク ACL で 0.0.0.0/0 を拒否`（アプリのサブネットのアウトバウンドをルール 100 で 0.0.0.0/0 を拒否。`forward-nacl-out`、`nacl-deny`）
+- 変えられる設定: `アプリのルートテーブルとエンドポイントの関連付けを外す`（`routeTarget` `nat`、`none`。NAT を通って届く）、`アウトバウンドを VPC の中だけにする`（セキュリティグループのアウトバウンドを TCP すべて 10.0.0.0/16 へ。`forward-sg-out`、`sg-no-match`）、`ネットワーク ACL で 0.0.0.0/0 を拒否`（アプリのサブネットのアウトバウンドをルール 100 で 0.0.0.0/0 を拒否。`forward-nacl-out`、`nacl-deny`）
 - 理由で触れること: エンドポイントの経路は 0.0.0.0/0 より優先される。エンドポイントを通っても、セキュリティグループとネットワーク ACL は S3 との通信を許可している必要がある。ネットワーク ACL はプレフィックスリストを書けない
 - 裏づけ: 事実 `vpc.gateway-endpoint-services`、`vpc-endpoints.gateway-route-precedence`、`vpc-endpoints.gateway-sg-nacl`、`vpc.nacl-no-prefix-list`、`vpc.route-priority`、`vpc.route-table-local`。レッスン `lesson-1.2-private-connectivity`（ゲートウェイ型とインターフェイス型の表）
 - 使う規則: `sg-eni`、`sg-allow-only`、`sg-stateful`、`nacl-subnet`、`nacl-order`、`nacl-stateless`、`nacl-default`、`nacl-no-prefix-list`、`route-table`、`route-longest`、`subnet-kind`、`igw-requirements`、`nat-outbound`、`nat-route-igw`、`nat-eip`、`nat-no-sg`、`nat-translate`、`vpce-gateway`、`route-prefix-list`、`s3-public-endpoint`、`vpce-sg-nacl`、`address-match`
