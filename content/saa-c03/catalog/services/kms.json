@@ -331,6 +331,270 @@
         }
       ],
       "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "kms.hsm-fips-140-3",
+      "title": "AWS KMS の HSM は FIPS 140-3 レベル 3 の検証を受けている（中国リージョンを除く）",
+      "kind": "feature",
+      "text": "AWS KMS が KMS キーの鍵の素材を生成する場合（既定）は、FIPS 140-3 セキュリティレベル 3 の検証を受けた HSM で生成して守る（中国リージョンの HSM は中国の規制に準拠するが、この検証は受けていない）。AWS KMS が生成した鍵の素材は、非対称キーの公開鍵を除き、暗号化されていない状態で KMS の HSM の境界の外に出ることはない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Data protection in AWS Key Management Service",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/data-protection.html"
+        }
+      ],
+      "checkedAt": "2026-12-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "kms.standard-hsm-fleet",
+      "title": "KMS の標準の HSM は特定の利用者専用ではない",
+      "kind": "feature",
+      "text": "AWS KMS の標準の HSM は、テナントを限らない（tenant-agnostic な）HSM の集まりと考えることができる。AWS は、単一テナントの HSM か、AWS の外で自分が管理する HSM で鍵の素材を保護することを規制が明示的に求める場合にだけ、カスタムキーストアを検討するよう勧めている。その場合も、作るのは、要件を満たせないリスクが、追加の費用、運用の複雑さ、性能の低下を上回るときに限るよう勧めている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Key stores",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-store-overview.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.encrypt-size-limit",
+      "title": "Encrypt で直接暗号化できる平文の大きさ",
+      "kind": "quota",
+      "text": "KMS の Encrypt 操作は、KeyUsage が ENCRYPT_DECRYPT の KMS キーを使い、最大 4,096 バイトまでの平文を暗号化する。上限はキーの種類と暗号化アルゴリズムで変わり、対称暗号 KMS キー（アルゴリズムは SYMMETRIC_DEFAULT）では 4,096 バイト、RSA キーではキーの大きさとアルゴリズムに応じてこれより小さい。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Encrypt",
+          "url": "https://docs.aws.amazon.com/kms/latest/APIReference/API_Encrypt.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.data-key-usage",
+      "title": "データキーで暗号化・復号する手順",
+      "kind": "feature",
+      "text": "AWS KMS の外で、平文のデータキーを使ってデータを暗号化したら、平文のデータキーはできるだけ早くメモリから消す。暗号化されたデータキーは、暗号化したデータと一緒に安全に保存できる。復号するときは、暗号化されたデータキーを KMS の Decrypt 操作に渡して平文のデータキーを受け取り、そのキーでデータを復号したら、平文のデータキーをできるだけ早くメモリから消す。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Generate data keys",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/data-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.ebs-envelope",
+      "title": "EBS の暗号化に使うデータキーは KMS キーで暗号化される",
+      "kind": "integration",
+      "text": "Amazon EBS の暗号化は、データキーでボリュームを暗号化する。データキーは AWS KMS が生成して KMS キーで暗号化し、暗号化されたデータキーがボリュームの情報と一緒に保存される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How Amazon EBS encryption works",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/how-ebs-encryption-works.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.client-side-encryption",
+      "title": "S3 のクライアント側の暗号化",
+      "kind": "feature",
+      "text": "クライアント側の暗号化では、データを利用者の側で暗号化してから、暗号化したデータを Amazon S3 にアップロードする。この場合、暗号化の処理、暗号化の鍵、関連するツールは、利用者が管理する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Protecting data with encryption",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.sse-kms-permissions",
+      "title": "SSE-KMS の読み書きに必要な KMS の権限",
+      "kind": "constraint",
+      "text": "KMS キーで暗号化するオブジェクトを S3 に PutObject するには、そのキーに対する kms:GenerateDataKey の権限が必要で、KMS キーで暗号化されたオブジェクトをダウンロードするには、そのキーに対する kms:Decrypt の権限が必要である。KMS キーで暗号化するオブジェクトのマルチパートアップロードには、この 2 つの両方が必要である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using server-side encryption with AWS KMS keys (SSE-KMS)",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.s3-bucket-key",
+      "title": "S3 バケットキーは SSE-KMS の KMS へのリクエストを減らす",
+      "kind": "pricing",
+      "text": "SSE-KMS で S3 バケットキーを使うと、S3 から AWS KMS へのリクエストが減り、KMS のリクエスト料金を最大 99% 下げられる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Reducing the cost of SSE-KMS with Amazon S3 Bucket Keys",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.s3-dsse",
+      "title": "DSSE-KMS は 2 層の暗号化を適用する",
+      "kind": "feature",
+      "text": "DSSE-KMS は、S3 にアップロードするオブジェクトに、独立した 2 層の AES-256 暗号化を適用する方式で、1 層目は AWS KMS が生成するデータキー、2 層目は S3 が管理する別の鍵を使う。データに多層の暗号化を求めるコンプライアンスの基準を満たすのに役立つ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using dual-layer server-side encryption with AWS KMS keys (DSSE-KMS)",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingDSSEncryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.automatic-rotation-period",
+      "title": "自動ローテーションの間隔",
+      "kind": "quota",
+      "text": "AWS KMS が生成した鍵の素材を持つ対称暗号のカスタマーマネージドキーで自動ローテーションを有効にする場合、間隔は 90〜2,560 日で指定でき、指定しなければ 365 日である。無効化中や削除待ちのキーではこの設定を変更できず、マルチリージョンキーではプライマリキーで設定する。",
+      "depth": "detail",
+      "recheck": "default-value",
+      "sources": [
+        {
+          "title": "Enable automatic key rotation",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotating-keys-enable.html"
+        },
+        {
+          "title": "Rotate AWS KMS keys",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.rotation-keeps-key",
+      "title": "鍵の素材をローテーションしても KMS キーは変わらず、復号には暗号化に使った素材が自動で選ばれる",
+      "kind": "feature",
+      "text": "鍵の素材を何回ローテーションしても、KMS キーは同じ論理リソースで、KMS キーの属性は変わらない。キーが使える状態であれば、復号するときに AWS KMS は暗号化に使った鍵の素材を自動で選ぶので、アプリケーションや AWS サービスはコードを変えずに使い続けられる。鍵の素材をインポートした対称暗号キーは、いずれかの鍵の素材が失効または削除されると使えなくなる。新しい KMS キーに置き換える手動のローテーションは、これとは別である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Rotate AWS KMS keys",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.deletion-waiting-period",
+      "title": "単一リージョンの対称暗号キーの削除は待機期間のあとに実行され、元に戻せない",
+      "kind": "constraint",
+      "text": "単一リージョンの対称暗号のカスタマーマネージドキーの削除は、7〜30 日（既定は 30 日）の待機期間を指定して予約する。実際の削除は、指定した期間より最大 24 時間遅れることがある。待機期間中は削除を取り消せるが、削除されたあとは取り消せず、そのキーで暗号化したデータは復号できなくなる。使う必要がなくなったと確信できないときは、削除ではなく無効化を検討する。",
+      "depth": "core",
+      "recheck": "default-value",
+      "sources": [
+        {
+          "title": "Delete an AWS KMS key",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.aws-managed-key-lifecycle",
+      "title": "AWS マネージドキーは利用者が変更もローテーションもできない",
+      "kind": "constraint",
+      "text": "AWS マネージドキーは、利用者が属性を変更することも、ローテーションすることも、削除を予約することもできない。AWS KMS が毎年自動でローテーションし、この間隔は変更できない。利用者は、キーポリシーの閲覧と、CloudTrail での使用の監査ができる。",
+      "depth": "core",
+      "recheck": "default-value",
+      "sources": [
+        {
+          "title": "AWS KMS keys",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.aws-owned-key-management",
+      "title": "AWS 所有のキーは利用者が管理できない",
+      "kind": "constraint",
+      "text": "AWS 所有のキーは利用者の AWS アカウントになく、利用者はキーの情報の閲覧や管理ができない。キーやキーポリシーを作成・保守する必要はなく、ローテーションの方法は、キーを所有する AWS サービスが決める。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS KMS keys",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.s3-bucket-key-scope",
+      "title": "S3 バケットキーが使われないもの",
+      "kind": "constraint",
+      "text": "S3 バケットキーをバケットに設定しても、すでにバケットにあるオブジェクトには使われない（既存のオブジェクトには CopyObject で設定できる）。また、2 層のサーバー側の暗号化（DSSE-KMS）は、S3 バケットキーに対応していない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Reducing the cost of SSE-KMS with Amazon S3 Bucket Keys",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.on-demand-rotation",
+      "title": "オンデマンドのローテーション",
+      "kind": "feature",
+      "text": "オンデマンドのローテーションは、自動ローテーションを有効にしているかどうかにかかわらず、鍵の素材のローテーションをすぐに開始する操作である。カスタマーマネージドの対称暗号キーのうち、鍵の素材を AWS KMS が生成したものと、インポートしたもので使える（非対称キー、HMAC キー、カスタムキーストアのキーでは使えない）。マルチリージョンキーではプライマリキーで開始する（インポートしたキーでは、先にプライマリキーと各レプリカキーに新しい鍵の素材をインポートする）。新しい鍵の素材が AWS KMS 全体で使えるようになるまで、少し遅れることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Enable automatic key rotation",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotating-keys-enable.html"
+        },
+        {
+          "title": "Rotate AWS KMS keys",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.managed-owned-enable-disable",
+      "title": "AWS マネージドキーと AWS 所有のキーは有効化や無効化ができない",
+      "kind": "constraint",
+      "text": "AWS マネージドキーと AWS 所有のキーは、利用者が有効化したり無効化したりすることはできない。AWS マネージドキーは、AWS KMS を使うサービスが利用できるように常に有効になっている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Enable and disable keys",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/enabling-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.sse-s3-managed-keys",
+      "title": "SSE-S3 は Amazon S3 が管理する鍵で暗号化する",
+      "kind": "feature",
+      "text": "SSE-S3 は、Amazon S3 が管理する鍵（Amazon S3 マネージドキー）でオブジェクトを暗号化する、サーバー側の暗号化の方式である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Protecting data with encryption",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
     }
   ],
   "seeAlso": [
