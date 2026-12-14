@@ -101,11 +101,11 @@ export const RULES = {
     factRef: 'nat-gateway.outbound-connections', evidence: ['外部サービスから、そのインスタンスへの接続を開始することはできない'],
   },
   'nat-route-igw': {
-    label: 'NAT ゲートウェイから先のルート', text: 'パブリックのゾーン NAT ゲートウェイでプライベートサブネットからインターネットへ接続するには、NAT ゲートウェイから VPC のインターネットゲートウェイへ通信をルーティングします',
+    label: 'NAT ゲートウェイから先のルート', text: 'パブリック NAT ゲートウェイでプライベートサブネットからインターネットへ接続するには、NAT ゲートウェイから VPC のインターネットゲートウェイへ通信をルーティングします',
     factRef: 'nat-gateway.public-internet-route', evidence: ['インターネットゲートウェイへトラフィックをルーティング'],
   },
   'nat-eip': {
-    label: 'NAT ゲートウェイの Elastic IP アドレス', text: 'パブリックのゾーン NAT ゲートウェイを作成するときは、Elastic IP アドレスを関連付ける必要があります',
+    label: 'NAT ゲートウェイの Elastic IP アドレス', text: 'ゾーン型のパブリック NAT ゲートウェイを作成するときは、Elastic IP アドレスを関連付ける必要があります',
     factRef: 'nat-gateway.public-elastic-ip', evidence: ['Elastic IP アドレスを関連付ける必要'],
   },
   'nat-no-sg': {
@@ -117,7 +117,7 @@ export const RULES = {
     factRef: 'nat-gateway.source-translation', evidence: ['NAT ゲートウェイのプライベート IPv4 アドレスに対応付ける', '関連付けられた Elastic IP アドレスに対応付ける', '元の送信元 IP アドレスに戻す'],
   },
   'vpce-gateway': {
-    label: 'ゲートウェイエンドポイント', text: 'ゲートウェイエンドポイントは、ルートテーブルのプレフィックスリストへのルートで、インターネットゲートウェイや NAT デバイスなしで S3 に接続します',
+    label: 'ゲートウェイエンドポイント', text: 'S3 用のゲートウェイエンドポイントに関連付けたルートテーブルには、S3 のプレフィックスリストを宛先とするルートが追加され、そのルートで、インターネットゲートウェイや NAT デバイスを通さずに S3 に接続できます',
     factRef: 'vpc.gateway-endpoint-services', evidence: ['インターネットゲートウェイや NAT デバイスなしで接続', 'プレフィックスリストへのルート'],
   },
   'vpce-precedence': {
@@ -516,7 +516,10 @@ export function run(config) {
     use('nat-outbound', 'nat-no-sg');
     if (!peer) return stage('nat', host.id, 'no-sg', {}, 'nat-inbound');
     use('nat-translate');
-    return stage('nat', host.id, 'no-sg', translate(phase === 'forward', peer));
+    // インターネットゲートウェイへの直接のルートがないサブネットに置いた NAT ゲートウェイが行きの通信を通すのは、
+    // 置き場所とルートの関係を確かめるための、このシミュレーターの表し方なので印を付ける
+    const model = phase === 'forward' && !routesFor(host).some(({ target }) => target === 'igw');
+    return stage('nat', host.id, 'no-sg', { ...translate(phase === 'forward', peer), ...(model && { model: true }) });
   }
 
   function vpce() {

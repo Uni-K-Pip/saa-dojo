@@ -230,7 +230,10 @@ describe('行きと戻りの段', () => {
     const { output, rules } = run(buildPresetConfig({ from: 'app', to: 'update', natSubnet: 'data' }));
     expect(output).toMatchObject({ stop: 'forward-route', stopAt: 'data', reason: 'no-route', routeTarget: 'nat', return: [] });
     expect(output.forward.some(({ gate, verdict }) => gate === 'nat' && verdict === 'pass')).toBe(true);
+    // ルートのないサブネットの NAT が通すのは表し方なので、NAT の段に印を付ける
+    expect(output.forward.find(({ gate }) => gate === 'nat')).toHaveProperty('model', true);
     expect(rules).toContain('nat-route-igw');
+    expect(rules).toContain('nat-translate');
   });
 
   it('NAT のサブネットに合うルートがなければ、そこで止まります', () => {
