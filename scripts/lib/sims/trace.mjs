@@ -101,7 +101,7 @@ export const RULES = {
     factRef: 'nat-gateway.outbound-connections', evidence: ['外部サービスから、そのインスタンスへの接続を開始することはできない'],
   },
   'nat-route-igw': {
-    label: 'NAT ゲートウェイから先のルート', text: 'ゾーン型のパブリック NAT ゲートウェイでプライベートサブネットからインターネットへ接続するには、NAT ゲートウェイから VPC のインターネットゲートウェイへ通信をルーティングします',
+    label: 'NAT ゲートウェイから先のルート', text: 'パブリック NAT ゲートウェイでプライベートサブネットからインターネットへ接続するには、NAT ゲートウェイから VPC のインターネットゲートウェイへ通信をルーティングします',
     factRef: 'nat-gateway.public-internet-route', evidence: ['インターネットゲートウェイへトラフィックをルーティング'],
   },
   'nat-eip': {
@@ -117,7 +117,7 @@ export const RULES = {
     factRef: 'nat-gateway.source-translation', evidence: ['NAT ゲートウェイのプライベート IPv4 アドレスに対応付ける', '関連付けられた Elastic IP アドレスに対応付ける', '元の送信元 IP アドレスに戻す'],
   },
   'vpce-gateway': {
-    label: 'ゲートウェイエンドポイント', text: 'ルートテーブルに追加される、S3 のプレフィックスリストを宛先とし、ゲートウェイエンドポイントをターゲットとするルートを使うと、インターネットゲートウェイや NAT デバイスを通さずに S3 に接続できます',
+    label: 'ゲートウェイエンドポイント', text: 'ゲートウェイエンドポイントでは、ルートテーブルに S3 のプレフィックスリストを宛先とするルートが追加され、インターネットゲートウェイや NAT デバイスを通さずに S3 に接続できます',
     factRef: 'vpc.gateway-endpoint-services', evidence: ['インターネットゲートウェイや NAT デバイスなしで接続', 'プレフィックスリストへのルート'],
   },
   'vpce-precedence': {
