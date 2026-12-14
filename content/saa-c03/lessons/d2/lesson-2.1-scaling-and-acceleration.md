@@ -106,7 +106,7 @@ AWS Lambda は、同時に処理するリクエストごとに実行環境を使
 | サービス | 何を速くするか | 要点 |
 |---|---|---|
 | Amazon CloudFront | 静的・動的コンテンツの配信 | 世界のエッジロケーションにキャッシュ。オリジンは S3、ALB、独自の HTTP サーバーなど |
-| AWS Global Accelerator | TCP/UDP のアプリへの接続 | 固定のエニーキャスト IP（IPv4 は 2 つ）で受け、エッジで中継。標準アクセラレーターは、正常性や場所に応じた最適なエンドポイントへ送る |
+| AWS Global Accelerator | TCP/UDP のアプリへの接続 | 固定のエニーキャスト IP（IPv4 は 2 つ）で受け、エッジで中継し、AWS のグローバルネットワーク経由で転送。標準アクセラレーターは、正常性や場所に応じた最適なエンドポイントへ送る |
 | S3 Transfer Acceleration | 遠方から S3 バケットへのアップロード | バケットで有効にし、専用エンドポイントに送ると、エッジ経由で S3 へ |
 | Amazon ElastiCache | データベースの読み取りやセッション、ランキング | インメモリのキャッシュ。Valkey、Redis OSS、Memcached。サーバーレスもある |
 | DynamoDB Accelerator（DAX） | DynamoDB の読み取り | DynamoDB 用のインメモリキャッシュ。結果整合性の読み取りが対象 |
@@ -151,7 +151,7 @@ S3 に置いた静的ファイルも API も、パスで分けて 1 つの Cloud
 > リードレプリカで増やせるのは読み取りだけで、書き込みの増加には効きません。RDS のリードレプリカは自動で増減せず、Aurora のレプリカは Aurora Auto Scaling で増減できます。
 
 > **ひっかけ注意**
-> キャッシュして配信するのは CloudFront、エッジで中継してエンドポイントへ届けるのは Global Accelerator です。標準アクセラレーターに登録できるのは ALB、NLB、EC2 インスタンス、Elastic IP アドレスで、S3 はこの中にありません。
+> CloudFront はキャッシュして配信し、Global Accelerator はエッジで中継して、AWS のグローバルネットワーク経由でエンドポイントへ届けます。標準アクセラレーターに登録できるのは ALB、NLB、EC2 インスタンス、Elastic IP アドレスで、S3 はこの中にありません。
 
 > **ひっかけ注意**
 > 固定 IP アドレスは、Global Accelerator だけのものではありません。1 つのリージョンの中なら NLB も使えます。CloudFront でも、申請すれば、アカウント専用の [Anycast 静的 IP アドレス](#/services/cloudfront?f=anycast-static-ip)を使えます。ディストリビューションの価格クラスを、すべてのエッジロケーションにする必要があります。
