@@ -153,7 +153,7 @@ function stageDetail(config: Config, stage: Stage, direction: Direction) {
   }
   if (route) return routeText(config, route);
   if (gate === 'arrive') return '宛先に届きました。';
-  if (gate === 'vpce') return direction === 'forward' ? 'S3 へ運びます。' : 'S3 からの応答を VPC へ戻します。';
+  if (gate === 'vpce') return direction === 'forward' ? 'S3 へ運びます。' : 'このシミュレーターでは、S3 からの応答を VPC へ戻す段として並べます。';
   if (basis !== 'rule') return BASES[basis];
 
   const dir = gate.endsWith('-in') ? 'inbound' : 'outbound';

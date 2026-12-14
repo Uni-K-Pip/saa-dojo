@@ -41,6 +41,8 @@ describe('読み方と通信の追跡の全状態', () => {
       for (const stage of [...forward, ...back]) if (stage.gate === 'route' && stage.verdict === 'pass') delete stage.route;
     }],
     [6, ({ forward, return: back }) => { for (const stage of [...forward, ...back]) delete stage.model; }],
+    [6, ({ forward }) => { for (const stage of forward) if (stage.gate === 'nat') delete stage.model; }],
+    [6, ({ forward }) => { for (const stage of forward) if (stage.gate === 'nat' && stage.translate) stage.model = true; }],
     [7, ({ subnetKinds }) => { subnetKinds.pop(); }],
   ])('段落 %i の食い違いをシナリオの状態とともに報告する', (line, change) => {
     const result = checkTraceReading({ engine: fakeEngine(change), scenarios });

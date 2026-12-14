@@ -85,7 +85,10 @@ export function checkTraceReading({ engine, scenarios }) {
           counts.markIgw++;
           expect(6, model === true, `${at} の NAT ゲートウェイ宛ての付け替えに「表し方」の印がありません`);
         }
-        if (phase === 'forward' && gate === 'nat' && translate && !natHasIgwRoute && model) counts.markNat++;
+        if (phase === 'forward' && gate === 'nat' && translate && !natHasIgwRoute) {
+          counts.markNat++;
+          expect(6, model === true, `${at} の、インターネットゲートウェイへのルートがないサブネットでの付け替えに「表し方」の印がありません`);
+        } else if (!toNat) expect(6, !model, `${at} の、事実で裏づけた付け替えに「表し方」の印があります`);
       }
     }
 
