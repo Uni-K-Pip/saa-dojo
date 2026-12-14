@@ -995,6 +995,64 @@
         }
       ],
       "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ec2.status-check-system",
+      "title": "システムステータスチェックは、AWS の側の基盤の問題を検出する",
+      "kind": "feature",
+      "text": "システムステータスチェックは、インスタンスが動く AWS のシステムを監視し、直すのに AWS の関与が必要な問題を検出する。ネットワーク接続や電源の喪失、物理ホストのソフトウェアの問題、ネットワークの到達性に影響する物理ホストのハードウェアの問題などが例である。失敗は StatusCheckFailed_System メトリクスに反映される。AWS の修復を待つことも、利用者が自分で解消することもできる。EBS バックドのインスタンスは、停止して開始すると多くの場合、新しいホストへ移る。ただし、停止するとインスタンスストアボリュームのデータはすべて失われる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Status checks for Amazon EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/monitoring-system-instance-status-check.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "ec2.status-check-instance",
+      "title": "インスタンスステータスチェックは、利用者の対応が必要な問題を検出する",
+      "kind": "feature",
+      "text": "インスタンスステータスチェックは、個々のインスタンスのソフトウェアとネットワーク接続を監視し、直すのに利用者の対応が必要な問題を検出する。失敗の原因の例は、ネットワークや起動の設定の誤り、メモリの枯渇、ファイルシステムの破損などで、システムステータスチェックの失敗も原因になる。失敗は StatusCheckFailed_Instance メトリクスに反映される。通常は、インスタンスの再起動や設定の変更などで、利用者が自分で対処する必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Status checks for Amazon EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/monitoring-system-instance-status-check.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "ec2.status-check-application",
+      "title": "アプリケーションステータスチェックは、HTTP・HTTPS の応答を監視する",
+      "kind": "feature",
+      "text": "アプリケーションステータスチェックは、利用者が任意で作成してインスタンスに関連付けるチェックで、インスタンス上のアプリケーションの HTTP や HTTPS の応答を監視する。チェックごとに、アプリケーションのエンドポイントでリクエスト先にする HTTP のパスと、正常とみなすレスポンスコードを設定する。失敗は StatusCheckFailed_Application メトリクスに反映される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Status checks for Amazon EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/monitoring-system-instance-status-check.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "ec2.auto-recovery",
+      "title": "システムステータスチェックが失敗したインスタンスの自動復旧",
+      "kind": "feature",
+      "text": "基盤のハードウェアやソフトウェアの問題でシステムステータスチェックが失敗すると、自動復旧はインスタンスを別のホストへ移そうとする。仕組みは簡易自動復旧と CloudWatch アラームのアクションによる復旧の 2 つで、どちらも対応するインスタンスでだけ使え、失敗の前に設定されている必要がある。簡易自動復旧は起動時に既定で有効になり、CloudWatch アラームによる復旧は手動で設定する。復旧したインスタンスは、インスタンス ID、IP アドレス、アタッチした EBS ボリュームなどを保つが、揮発性メモリ（RAM）のデータは失われ、CloudWatch アラームによる復旧ではインスタンスストアのデータも失われる。簡易自動復旧は、起動時にインスタンスストアボリュームを接続したインスタンスには対応しない。インスタンスステータスチェックだけの失敗では、自動復旧は動かない。",
+      "examPoint": "1 台のインスタンスを基盤の問題から自動で復旧させるには、対応するインスタンスで、システムステータスチェックが失敗する前に自動復旧が設定されている必要がある。別のホストへの移動が試みられ、復旧できればインスタンス ID と IP アドレスは保たれる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Automatic instance recovery",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-recover.html"
+        }
+      ],
+      "checkedAt": "2026-12-14",
+      "recheck": "default-value"
     }
   ],
   "references": [
@@ -1013,5 +1071,5 @@
   ],
   "createdBy": "sc7",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-06"
+  "updatedAt": "2026-12-14"
 }
