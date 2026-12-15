@@ -191,6 +191,64 @@
         }
       ],
       "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "transfer-family.server-storage",
+      "title": "SFTP・FTPS・FTP サーバーのストレージ",
+      "kind": "integration",
+      "text": "AWS Transfer Family で SFTP、FTPS、FTP のいずれかを単独で使うサーバーを作る場合、ファイルの保存先に Amazon S3 または Amazon EFS を選べる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Create an SFTP-enabled server - AWS Transfer Family",
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/create-server-sftp.html"
+        },
+        {
+          "title": "Create an FTPS-enabled server - AWS Transfer Family",
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/create-server-ftps.html"
+        },
+        {
+          "title": "Create an FTP-enabled server - AWS Transfer Family",
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/create-server-ftp.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "transfer-family.as2-storage",
+      "title": "AS2 サーバーのエンドポイントとストレージ",
+      "kind": "constraint",
+      "text": "AWS Transfer Family のサーバーで使うプロトコルに AS2 が含まれる場合、エンドポイントの種類は VPC、ストレージは Amazon S3 に限られる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CreateServer - AWS Transfer Family",
+          "url": "https://docs.aws.amazon.com/transfer/latest/APIReference/API_CreateServer.html"
+        },
+        {
+          "title": "Create an AS2 server - AWS Transfer Family",
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/create-as2-transfer-server.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "transfer-family.sftp-connector",
+      "title": "SFTP コネクタによるファイルの送受信",
+      "kind": "feature",
+      "text": "AWS Transfer Family の SFTP コネクタは、Amazon S3 からコネクタに関連付けたリモート SFTP サーバーへの送信と、そのサーバーから S3 への取得に対応する。StartFileTransfer でコネクタ ID と転送元のファイルパスを指定し、取得時には S3 の保存先ディレクトリも指定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using SFTP connectors - AWS Transfer Family",
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/transfer-sftp-connectors.html"
+        },
+        {
+          "title": "StartFileTransfer - AWS Transfer Family",
+          "url": "https://docs.aws.amazon.com/transfer/latest/APIReference/API_StartFileTransfer.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
     }
   ],
   "references": [
