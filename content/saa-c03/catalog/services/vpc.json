@@ -677,7 +677,7 @@
       "id": "vpc.interface-endpoint-central",
       "title": "インターフェイスエンドポイントの集約",
       "kind": "integration",
-      "text": "インターフェイスエンドポイントを共有サービス用の VPC に集約し、各 VPC からトランジットゲートウェイ経由で使える。自動作成のプライベート DNS はその VPC でしか効かないため無効にし、Route 53 のプライベートホストゾーンを手動で作って各 VPC に関連付ける。",
+      "text": "インターフェイスエンドポイントを中央の VPC に集約し、他の VPC からトランジットゲートウェイ経由で使える。AWS の構成例では、エンドポイントのプライベート DNS を無効にし、サービスのエンドポイント名に合わせて Route 53 のプライベートホストゾーンを手動で作る。集約したエンドポイントを指すエイリアスレコードを追加し、そのゾーンを利用側の VPC にも関連付ける。",
       "depth": "detail",
       "sources": [
         {
@@ -685,7 +685,7 @@
           "url": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/centralized-access-to-vpc-private-endpoints.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-15"
     },
     {
       "id": "vpc.dns-resolver-address",
