@@ -340,6 +340,81 @@
         }
       ],
       "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "vpc-endpoints.public-and-private-paths",
+      "title": "AWS サービスのパブリックな接続先と PrivateLink の経路",
+      "kind": "feature",
+      "text": "AWS の構成例では、プライベートサブネットのインスタンスから AWS サービスのパブリックなエンドポイントへの通信は、NAT ゲートウェイ、インターネットゲートウェイの順に通る。この場合も通信は AWS ネットワーク内にとどまる。対応サービスに AWS PrivateLink で接続すると、インターネットゲートウェイを使わずに済む。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Access AWS services through AWS PrivateLink - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "vpc-endpoints.private-dns-existing-clients",
+      "title": "VPC 内の既存アプリケーションでプライベート DNS を使う",
+      "kind": "feature",
+      "text": "VPC の DNS ホスト名と DNS 解決を有効にし、インターフェイスエンドポイントのプライベート DNS を VPC 内で使うと、サービスの既定の DNS 名がエンドポイントのネットワークインターフェイスのプライベート IP アドレスに解決される。VPC 内で既定のパブリックなリージョンエンドポイントにリクエストするアプリケーションは、変更せずにインターフェイスエンドポイントを経由できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Access AWS services through AWS PrivateLink - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "vpc-endpoints.gateway-policy-buckets",
+      "title": "ゲートウェイエンドポイント経由でアクセスできるバケットを絞る",
+      "kind": "feature",
+      "text": "Amazon S3 用のゲートウェイエンドポイントにカスタムエンドポイントポリシーを設定すると、そのエンドポイント経由でのアクセスを特定の S3 バケットだけに絞れる。例えば、対象のバケットとオブジェクトを指定し、バケット内のオブジェクトの一覧取得と読み書きを許可する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Gateway endpoints for Amazon S3 - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "vpc-endpoints.s3-on-premises-interface",
+      "title": "オンプレミスから S3 のインターフェイスエンドポイントへ接続する",
+      "kind": "integration",
+      "text": "VPC に作った Amazon S3 のインターフェイスエンドポイントには、オンプレミスのアプリケーションから AWS Direct Connect または AWS Site-to-Site VPN を経由して接続できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS PrivateLink for Amazon S3 - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/privatelink-interface-endpoints.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "vpc-endpoints.service-endpoint-url",
+      "title": "AWS サービスの接続先と VPC エンドポイント",
+      "kind": "feature",
+      "text": "AWS サービスのエンドポイントはサービスに接続するための URL である。AWS SDK は通常、指定したリージョンのサービスの既定のエンドポイントを自動的に使う。AWS PrivateLink に対応するサービスには、VPC エンドポイントを使ってプライベートに接続できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS service endpoints - AWS General Reference",
+          "url": "https://docs.aws.amazon.com/general/latest/gr/rande.html"
+        },
+        {
+          "title": "Access AWS services through AWS PrivateLink - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html"
+        }
+      ],
+      "checkedAt": "2026-12-15",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [
