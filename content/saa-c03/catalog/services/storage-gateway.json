@@ -324,6 +324,34 @@
       ],
       "checkedAt": "2026-11-21",
       "recheck": "end-of-life"
+    },
+    {
+      "id": "storage-gateway.stored-volume-iscsi",
+      "title": "保管型ボリュームの接続と書き込み先",
+      "kind": "feature",
+      "text": "Volume Gateway の保管型ボリュームは、オンプレミスの DAS または SAN のディスクに対応付け、オンプレミスのアプリケーションサーバーから iSCSI デバイスとしてマウントする。書き込み先はオンプレミスのストレージで、ゲートウェイは AWS への転送に備えて書き込みデータをアップロードバッファーにも一時保存する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How Volume Gateway works - AWS Storage Gateway",
+          "url": "https://docs.aws.amazon.com/storagegateway/latest/vgw/StorageGatewayConcepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "storage-gateway.volume-pass-through",
+      "title": "アップロードバッファーが満杯で Pass Through になったときの動作",
+      "kind": "constraint",
+      "text": "Volume Gateway のアップロードバッファーの空きがなくなると、ボリュームが Pass Through 状態になることがある。この間も読み書きはできる。移行前の書き込みの転送は続くが、新たな書き込みはこの間バッファーにも記録されず、AWS にも送られない。保留中や予定されたスナップショットは失敗する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Understanding Volume Statuses and Transitions - AWS Storage Gateway",
+          "url": "https://docs.aws.amazon.com/storagegateway/latest/vgw/StorageVolumeStatuses.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
     }
   ],
   "seeAlso": [
