@@ -176,6 +176,103 @@
       ],
       "checkedAt": "2026-12-07",
       "recheck": "default-value"
+    },
+    {
+      "id": "site-to-site-vpn.tunnel-endpoints",
+      "title": "VPN トンネルの両端",
+      "kind": "feature",
+      "text": "Site-to-Site VPN の AWS 側では、VPC にアタッチした仮想プライベートゲートウェイや、トランジットゲートウェイを使う。拠点側のカスタマーゲートウェイデバイスは物理装置またはソフトウェアで、AWS に作るカスタマーゲートウェイはそのデバイスを表すリソースである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How AWS Site-to-Site VPN works - AWS Site-to-Site VPN",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/how_it_works.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "site-to-site-vpn.internet-performance",
+      "title": "インターネット経由の VPN の性能",
+      "kind": "constraint",
+      "text": "既存のインターネット接続を使って Site-to-Site VPN で拠点と VPC をつなげる。この構成では、ネットワークの遅延、性能の変動、可用性がインターネットの状況に左右される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Network-to-Amazon VPC connectivity options - Amazon Virtual Private Cloud Connectivity Options",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-vpc-connectivity-options/network-to-amazon-vpc-connectivity-options.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "site-to-site-vpn.interim-connection",
+      "title": "専用接続の開通前に VPN を使う",
+      "kind": "feature",
+      "text": "インターネット経由の Site-to-Site VPN は短期間で導入できる。必要なスループットや遅延の変動に関する要件を満たせるかを確認し、専用接続の開通までの一時利用や、費用が決め手になる場合に検討する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "PERF04-BP03 Choose appropriate dedicated connectivity or VPN for your workload - AWS Well-Architected Framework",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf04-bp03.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "site-to-site-vpn.direct-connect-backup",
+      "title": "Direct Connect の予備経路に VPN を使う",
+      "kind": "integration",
+      "text": "拠点から Transit Gateway を介して VPC に接続する構成では、Direct Connect を主経路とし、Site-to-Site VPN を予備経路にできる。拠点側で Direct Connect の経路を優先し、Direct Connect の障害時には VPN 経由で Transit Gateway へ転送する構成例がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Direct Connect as Primary and AWS Site-to-Site VPN as Backup - Hybrid Connectivity to AWS Transit Gateway",
+          "url": "https://docs.aws.amazon.com/reference-architecture-diagrams/latest/hybrid-connectivity-transit-gateway/hybrid-dx-primary-vpn-backup.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "site-to-site-vpn.tunnel-update-routing",
+      "title": "VPN トンネルの切り替えと更新時の拠点側の経路設定",
+      "kind": "feature",
+      "text": "AWS 側の障害時に、AWS から拠点への通信はもう一方のトンネルに自動で切り替わることがある。冗長化のため、拠点側では利用者またはネットワーク管理者が両トンネルを使えるようにカスタマーゲートウェイデバイスを設定する。一方のトンネルのエンドポイントを更新する際、AWS はもう一方のトンネルの送信 MED 値を低く設定する。更新中に MED 値の低い稼働中のトンネルを優先させるには、MED より優先度の高い Weight と Local Preference の値をそれぞれ両トンネルでそろえる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Routing during VPN tunnel endpoint updates - AWS Site-to-Site VPN",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/routing-vpn-tunnel-updates.html"
+        },
+        {
+          "title": "Tunnel options for your AWS Site-to-Site VPN connection - AWS Site-to-Site VPN",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPNTunnels.html"
+        },
+        {
+          "title": "AWS Site-to-Site VPN customer gateway devices - AWS Site-to-Site VPN",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/your-cgw.html"
+        }
+      ],
+      "checkedAt": "2026-12-15",
+      "recheck": "default-value"
+    },
+    {
+      "id": "site-to-site-vpn.gateway-vpc-count",
+      "title": "Site-to-Site VPN の AWS 側の接続先と構成例",
+      "kind": "feature",
+      "text": "IPv4 のみを使う Site-to-Site VPN で拠点と 1 つの VPC をつなぐ場合は、仮想プライベートゲートウェイをその VPC にアタッチして AWS 側の接続先にできる。複数の VPC で 1 つの VPN 接続を共有する場合は、トランジットゲートウェイを AWS 側の接続先にできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How AWS Site-to-Site VPN works - AWS Site-to-Site VPN",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/how_it_works.html"
+        },
+        {
+          "title": "Network-to-Amazon VPC connectivity options - Amazon Virtual Private Cloud Connectivity Options",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-vpc-connectivity-options/network-to-amazon-vpc-connectivity-options.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
     }
   ],
   "seeAlso": [
