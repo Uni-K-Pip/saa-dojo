@@ -26,10 +26,10 @@ createdBy: w2c
 
 ### まず2つの目的を分ける
 
-- **使い続ける**。アプリケーションがこれまでと同じ方法でファイル共有、ブロックボリューム、テープを使うなら、AWS Storage Gateway を検討します。
-- **運ぶ**。既存のファイルをまとめてコピーし、切り替えまで毎晩差分を同期するなら AWS DataSync です。取引先の SFTP クライアントからファイルを受け取るなら AWS Transfer Family です。
+- **使い続ける**。ファイル共有、ブロックボリューム、テープを従来の方法で使うなら AWS Storage Gateway です。
+- **運ぶ**。一括移行や定期同期には AWS DataSync、取引先の SFTP クライアントからの受け取りには AWS Transfer Family が候補です。
 
-接続方法も手がかりです。たとえば Linux から Amazon EFS をマウントするときは NFS、Windows アプリケーションから Amazon FSx for Windows File Server の共有を使うときは SMB を使えます。iSCSI で接続する例には、ブロックボリュームと仮想テープライブラリがあります。
+接続例は、Linux から Amazon EFS へは NFS、Windows から Amazon FSx for Windows File Server へは SMB、ブロックボリュームや仮想テープライブラリへは iSCSI です。
 
 ### AWS Storage Gateway
 
@@ -60,9 +60,9 @@ DataSync はファイルやオブジェクトをネットワーク経由で転�
 
 ### AWS Transfer Family
 
-取引先が使う対応プロトコルを Transfer Family のサーバーで有効にすれば、既存のクライアントを使いながら、サーバー基盤の運用を AWS に任せられます。[SFTP、FTPS、FTP のいずれかを単独で使うサーバー](#/services/transfer-family?f=server-storage)では、保存先に S3 または Amazon EFS を選べます。平文の FTP は VPC ホスト型の内部アクセスで使います。AS2 を含む場合は VPC ホスト型で、保存先は S3 です。
+対応プロトコルを有効にして接続条件を満たせば、既存のクライアントや設定を維持し、サーバー基盤の運用を AWS に任せられます。SFTP、FTPS、FTP のいずれか単独なら保存先は S3 または Amazon EFS です。FTP と FTPS は VPC ホスト型で、[認証方式に制限があります](#/services/transfer-family?f=ftp-ftps-setup)。FTPS は AWS Certificate Manager（ACM）の証明書、平文の FTP は内部アクセスが必要です。AS2 を含む場合は VPC ホスト型で、保存先は S3 です。
 
-相手側の SFTP サーバーを SFTP コネクタに関連付けると、そのサーバーから S3 へファイルを取得したり、S3 からそのサーバーへ送信したりできます。
+SFTP コネクタは関連付けた相手のサーバーと S3 の間で送受信できます。
 
 ### Amazon FSx for NetApp ONTAP
 
@@ -83,16 +83,16 @@ AWS Snowball Edge は、オンライン転送に使える帯域が足りない�
 | iSCSI でブロックボリュームを使い続け、ローカル容量の増設を抑えたい | Volume Gateway（キャッシュ型） |
 | iSCSI のテープライブラリに対応した既存のバックアップソフトウェアを使い続け、保管先を AWS に | Tape Gateway |
 | 大量のファイルを移行し、スケジュール、帯域制限、検証が必要 | DataSync |
-| 取引先が SFTP や FTPS で送信。平文の FTP は VPC ホスト型の内部アクセスに限る | Transfer Family |
+| 取引先から SFTP、FTPS、FTP で受信。FTPS と FTP は VPC ホスト型で認証方式に制限あり。FTPS は ACM 証明書、FTP は内部アクセスが必要 | Transfer Family |
 | NetApp の運用（SnapMirror、ONTAP CLI）と NFS、SMB の利用を引き継ぐ | FSx for NetApp ONTAP |
 
-迷ったら、「運ぶか、使い続けるか」「アプリケーションの接続方法は何か」「S3 のオブジェクトとして読みたいか」「全データをローカルに置く必要があるか」の順に確認します。
+目的、接続方法、S3 オブジェクトとして読むか、全データをローカルに置くかの順に確認します。
 
 ## 設計パターン
 
 ### NAS の容量不足を S3 で解消する
 
-NAS の NFS 共有が満杯に近い場合は、S3 File Gateway を用意して、アプリケーションの保存先をゲートウェイの共有に変えます。キャッシュにあるファイルはローカルから読めます。新しい書き込みやキャッシュのためのローカルディスクは必要です。
+NAS の既存ファイルを残して DataSync でコピーしても、NAS の空きは増えません。アプリケーションが NAS に書き込み続ける構成なら、保存先を S3 File Gateway の NFS 共有に変えます。キャッシュにあるファイルはローカルから読めます。書き込みやキャッシュ用のローカルディスクは必要です。
 
 ### 既存データの一括移行と、切り替えまでの差分同期
 
@@ -122,13 +122,13 @@ DataSync で[変更されたデータだけを転送する設定](#/services/dat
 ## ひっかけ注意
 
 > **ひっかけ注意**
-> キャッシュ型ボリュームの主データが S3 にあっても、S3 の API で直接読む要件には合いません。NFS／SMB の共有に書いたファイルを S3 のオブジェクトとして直接読みたいなら S3 File Gateway を選びます。
+> キャッシュ型の主データを S3 API で直接読むことはできません。NFS／SMB の共有に書いたファイルを S3 オブジェクトとして読むなら S3 File Gateway です。
 
 > **ひっかけ注意**
-> DataSync で既存ファイルをコピーする計画では、新しいファイルをどこに書くかも確認します。NFS で S3 に保存し、ローカルキャッシュも使う要件には S3 File Gateway が合います。
+> 既存ファイルを NAS に残してコピーするだけでは空きは増えません。NFS とローカルキャッシュで S3 に保存するなら S3 File Gateway です。
 
 > **ひっかけ注意**
-> AWS Snowball Edge と Amazon FSx File Gateway は新規の利用者には提供されていません。ネットワーク経由でデータを移行するなら DataSync、オンプレミスから FSx for Windows File Server の共有を使い続けるなら Direct Connect または Site-to-Site VPN で VPC に接続する方法を検討します。
+> Snowball Edge と FSx File Gateway は新規の利用者には提供されていません。オンライン移行には DataSync、FSx for Windows File Server の共有にはDirect Connect や Site-to-Site VPN での VPC 接続を検討します。
 
 ## 確認問題
 
