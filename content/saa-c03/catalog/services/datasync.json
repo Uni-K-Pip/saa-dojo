@@ -251,6 +251,98 @@
         }
       ],
       "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "datasync.agent-requirements",
+      "title": "エージェントが必要な場合と不要な場合",
+      "kind": "feature",
+      "text": "AWS DataSync でオンプレミスのストレージと AWS のストレージサービスの間でデータを転送するときは、ストレージ環境に仮想マシンのエージェントを配置する。同じ AWS アカウントで、対応する AWS のストレージサービス間でデータを転送する場合は、同じリージョン内でもリージョンをまたぐ場合でもエージェントは不要である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Do I need an AWS DataSync agent? - AWS DataSync",
+          "url": "https://docs.aws.amazon.com/datasync/latest/userguide/do-i-need-datasync-agent.html"
+        }
+      ],
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "id": "datasync.task-locations-filters",
+      "title": "タスクの転送元・転送先とフィルター",
+      "kind": "feature",
+      "text": "AWS DataSync のタスクでは、転送元と転送先のストレージをそれぞれロケーションとして指定する。転送元ロケーションのパスを基準に、転送に含めるデータと除外するデータをフィルターで指定できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Creating a task for transferring your data - AWS DataSync",
+          "url": "https://docs.aws.amazon.com/datasync/latest/userguide/create-task-how-to.html"
+        },
+        {
+          "title": "Transferring specific files, objects, and folders by using filters - AWS DataSync",
+          "url": "https://docs.aws.amazon.com/datasync/latest/userguide/filtering.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "datasync.checksum-verification",
+      "title": "転送中と転送後の整合性の検証",
+      "kind": "feature",
+      "text": "AWS DataSync は転送中にチェックサムでデータの整合性を検証する。さらに、転送したデータ（メタデータを含む）について、転送元と転送先のチェックサムを転送の最後に照合する設定も選べる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Configuring how AWS DataSync verifies data integrity - AWS DataSync",
+          "url": "https://docs.aws.amazon.com/datasync/latest/userguide/configure-data-verification-options.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "datasync.network-paths",
+      "title": "インターネットと Direct Connect を使う転送経路の例",
+      "kind": "integration",
+      "text": "AWS DataSync のエージェントは、インターネットを通って DataSync のパブリックサービスエンドポイントに接続できる。AWS Direct Connect を使うと、公衆インターネットを通らずに VPC へデータを転送する経路を構成できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Connecting your network for AWS DataSync transfers - AWS DataSync",
+          "url": "https://docs.aws.amazon.com/datasync/latest/userguide/networking-datasync.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "datasync.direct-connect-migration",
+      "title": "大規模なデータ移行での Direct Connect との併用",
+      "kind": "integration",
+      "text": "ネットワークの帯域が足りないときは、AWS DataSync と AWS Direct Connect のホスト型接続を組み合わせる方法がある。DataSync と Direct Connect の併用で、大規模なデータ移行の信頼性を高め、転送を速められる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Snowball Edge availability change - AWS Snowball Edge Developer Guide",
+          "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html"
+        }
+      ],
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "id": "datasync.schedule-without-scripts",
+      "title": "自作スクリプトなしで転送タスクを定期実行",
+      "kind": "feature",
+      "text": "AWS DataSync では、コンソールや AWS CLI からタスクのスケジュールを設定できる。転送の繰り返しを管理するスクリプトを自分で作成して実行する必要はない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Scheduling when your AWS DataSync task runs - AWS DataSync",
+          "url": "https://docs.aws.amazon.com/datasync/latest/userguide/task-scheduling.html"
+        },
+        {
+          "title": "AWS DataSync FAQs | Amazon Web Services",
+          "url": "https://aws.amazon.com/datasync/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-15"
     }
   ],
   "references": [

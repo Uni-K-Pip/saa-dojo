@@ -85,16 +85,21 @@
     {
       "id": "storage-gateway.deployment",
       "title": "ゲートウェイの配置先",
-      "kind": "feature",
-      "text": "ゲートウェイは、オンプレミスの VMware ESXi・KVM・Microsoft Hyper-V・Nutanix AHV 上の仮想マシン、ハードウェアアプライアンス、または AWS 上の Amazon EC2 インスタンスとして配置できる。",
+      "kind": "constraint",
+      "text": "ゲートウェイは、オンプレミスの VMware ESXi・KVM・Microsoft Hyper-V・Nutanix AHV 上の仮想マシン、または AWS 上の Amazon EC2 インスタンスとして配置できる。提供が終了したハードウェアアプライアンスは新規には選ばない。",
       "depth": "detail",
       "sources": [
         {
           "title": "What is Tape Gateway?",
           "url": "https://docs.aws.amazon.com/storagegateway/latest/tgw/WhatIsStorageGateway.html"
+        },
+        {
+          "title": "Using the AWS Storage Gateway Hardware Appliance - AWS Storage Gateway",
+          "url": "https://docs.aws.amazon.com/filegateway/latest/files3/hardware-appliance.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-16",
+      "recheck": "end-of-life"
     },
     {
       "id": "storage-gateway.s3-file-gateway",
@@ -215,6 +220,20 @@
       "checkedAt": "2026-11-21"
     },
     {
+      "id": "storage-gateway.volume-read-path",
+      "title": "保管型とキャッシュ型の読み書き先",
+      "kind": "feature",
+      "text": "Volume Gateway の保管型では、ボリュームに割り当てたオンプレミスのディスクでデータを読み書きする。キャッシュ型では、書き込んだデータをまずオンプレミスのキャッシュに保存し、次に Amazon S3 にアップロードする。読み出すときはキャッシュを先に確認し、そこにないデータは Amazon S3 から取得する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How Volume Gateway works - AWS Storage Gateway",
+          "url": "https://docs.aws.amazon.com/storagegateway/latest/vgw/StorageGatewayConcepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-16"
+    },
+    {
       "id": "storage-gateway.volume-snapshots",
       "title": "Volume Gateway のスナップショットは EBS スナップショット",
       "kind": "feature",
@@ -324,6 +343,81 @@
       ],
       "checkedAt": "2026-11-21",
       "recheck": "end-of-life"
+    },
+    {
+      "id": "storage-gateway.stored-volume-iscsi",
+      "title": "保管型ボリュームの接続と書き込み先",
+      "kind": "feature",
+      "text": "Volume Gateway の保管型ボリュームは、オンプレミスの DAS または SAN のディスクに対応付け、オンプレミスのアプリケーションサーバーから iSCSI デバイスとしてマウントする。書き込み先はオンプレミスのストレージで、ゲートウェイは AWS への転送に備えて書き込みデータをアップロードバッファーにも一時保存する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How Volume Gateway works - AWS Storage Gateway",
+          "url": "https://docs.aws.amazon.com/storagegateway/latest/vgw/StorageGatewayConcepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "storage-gateway.volume-pass-through",
+      "title": "アップロードバッファーが満杯で Pass Through になったときの動作",
+      "kind": "constraint",
+      "text": "Volume Gateway のアップロードバッファーの空きがなくなると、ボリュームは Pass Through 状態になる。この状態でも読み書きはできるが、保留中や予定されたスナップショットは失敗する。Pass Through に入る前に書き込んだデータの転送は続く。Pass Through の間に書き込んだデータはキャッシュに残り、アップロードバッファーには記録されず、AWS にも送られない。Bootstrapping 状態に入ると、このデータの AWS へのアップロードが始まる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Understanding Volume Statuses and Transitions - AWS Storage Gateway",
+          "url": "https://docs.aws.amazon.com/storagegateway/latest/vgw/StorageVolumeStatuses.html"
+        }
+      ],
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "id": "storage-gateway.tape-pool-selection",
+      "title": "仮想テープの取り出し頻度とアーカイブプール",
+      "kind": "feature",
+      "text": "Tape Gateway で仮想テープを作成するときは、アーカイブ後の取り出し頻度に合わせてプールを選ぶ。定期的に取り出すテープには Glacier Pool、ほとんど取り出さず低コストで長期保存したいテープには Deep Archive Pool が向く。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Archiving Virtual Tapes - AWS Storage Gateway",
+          "url": "https://docs.aws.amazon.com/storagegateway/latest/tgw/archiving-tapes-vtl.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "storage-gateway.fsx-file-share-connection",
+      "title": "FSx File Gateway からファイル共有への接続",
+      "kind": "integration",
+      "text": "オンプレミスの Amazon FSx File Gateway から Amazon FSx for Windows File Server のファイル共有に SMB でアクセスするには、Direct Connect または VPN が必要になる。FSx File Gateway は 2024 年 10 月 28 日から新規の利用者には提供されていない。既存の利用者は引き続き利用できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "What is Amazon FSx File Gateway - AWS Storage Gateway",
+          "url": "https://docs.aws.amazon.com/filegateway/latest/filefsxw/what-is-file-fsxw.html"
+        },
+        {
+          "title": "Document history for the Amazon FSx File Gateway User Guide - AWS Storage Gateway",
+          "url": "https://docs.aws.amazon.com/filegateway/latest/filefsxw/DocumentHistory.html"
+        }
+      ],
+      "checkedAt": "2026-12-15",
+      "recheck": "end-of-life"
+    },
+    {
+      "id": "storage-gateway.volume-block-storage",
+      "title": "Volume Gateway のブロックストレージ接続",
+      "kind": "feature",
+      "text": "Volume Gateway は iSCSI ターゲットを提供する。オンプレミスや Amazon EC2 のアプリケーションサーバーから、ブロックストレージのボリュームを iSCSI デバイスとしてマウントできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Storage Gateway FAQs | Amazon Web Services",
+          "url": "https://aws.amazon.com/storagegateway/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-15"
     }
   ],
   "seeAlso": [

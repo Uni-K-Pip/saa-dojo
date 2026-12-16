@@ -178,6 +178,67 @@
         }
       ],
       "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "emr.terminate-after-steps",
+      "title": "最後のステップ完了後にクラスターを終了",
+      "kind": "feature",
+      "text": "Amazon EMR で最後のステップが終わると終了する一時的なクラスターを transient cluster と呼ぶ。定期的なバッチ処理では、最後のステップ完了後にクラスターの EC2 インスタンスを終了する設定で処理後の稼働時間を抑えられる。複数のプライマリノードがあると、終了保護が自動で有効になり、作成時のステップ完了後の終了設定より優先される。終了には起動後に保護を解除する必要がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Configuring an Amazon EMR cluster to continue or terminate after step execution - Amazon EMR",
+          "url": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-longrunning-transient.html"
+        }
+      ],
+      "checkedAt": "2026-12-16",
+      "recheck": "default-value"
+    },
+    {
+      "id": "emr.hdfs-lifetime",
+      "title": "クラスター終了時の HDFS のデータ",
+      "kind": "constraint",
+      "text": "Amazon EMR のクラスター内の分散ファイルシステム HDFS は一時的なストレージで、クラスターの終了時に領域が回収され、そこだけに保存したデータは残らない。中間ステップの処理結果のキャッシュに向く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Working with storage and file systems with Amazon EMR - Amazon EMR",
+          "url": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-file-systems.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "emr.task-node-spot",
+      "title": "タスクノードにスポットインスタンスを使う構成",
+      "kind": "feature",
+      "text": "Amazon EMR で費用を抑えて処理能力を増やす一例は、プライマリノードとコアノードにオンデマンドインスタンスを使い、タスクノードにスポットインスタンスを使う構成である。コアノードが終了すると HDFS のデータの一部を失うおそれがある。タスクノードは処理を担当し、HDFS の永続データを保持しない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Configuring Amazon EMR cluster instance types and best practices for Spot instances - Amazon EMR",
+          "url": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-instances-guidelines.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "emr.application-configurations",
+      "title": "Hadoop や Spark の設定の変更",
+      "kind": "feature",
+      "text": "Amazon EMR では、設定オブジェクトでアプリケーションの既定の設定を上書きできる。例えば Hadoop の hadoop-env 内の export で環境変数を、Spark の spark-defaults で spark-defaults.conf の値を指定できる。使える設定分類は EMR のリリースによって異なる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Configure applications - Amazon EMR",
+          "url": "https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-configure-apps.html"
+        },
+        {
+          "title": "Configure Spark - Amazon EMR",
+          "url": "https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-spark-configure.html"
+        }
+      ],
+      "checkedAt": "2026-12-15"
     }
   ],
   "references": [
