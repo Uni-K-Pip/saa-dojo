@@ -187,8 +187,6 @@ toggle は最上位の項目を 1 つ変えるので、変えたい単位を最�
 
 「答え」と「結果」は、エンジンが出すはずの値で、`expect` に書く値です。アカウントは A（`111122223333`）と B（`444455556666`）、組織は `o-exampleorgid`。toggle は最上位の項目を 1 つだけ変えるので、リクエストを変える toggle は、同じサービスの別の操作にします（別のサービスにするには `request` と `resource` の両方を変える必要があるため）。
 
-IAM の予想の選択肢は、同じ問いの中で文の形をそろえます。結果と理由を問う場合は、たとえばどれも「結果（理由）」の形にします。字数をそろえる必要はありません。予想を選ぶ前の画面を検証画像と同じ幅で表示し、正解だけがほかの選択肢より行数が少ない、または多い状態にならないようにします。
-
 1. `sim-iam-implicit-deny`: IAM ユーザーに `s3:GetObject`（`example-reports/*`）の Allow だけがある。リクエストは `s3:PutObject` → `implicit-deny`・`no-allow`。変えられる設定: リクエストを GetObject に（許可）／アイデンティティベースに、別のバケットへの PutObject の Allow を足す（暗黙の拒否のまま。アクションは当たるが、リソースが当たらない）／バケットポリシーでこのユーザーの ARN に PutObject を Allow（許可。同じアカウントではどちらかで足りる）。裏づけ: `iam.implicit-deny`、`iam.policy-evaluation-allow-deny`、`iam.identity-policy-types`、`iam.boundary-resource-policy`、`s3.bucket-policy`
 2. `sim-iam-explicit-deny`: アイデンティティベースで Get と Put を Allow。バケットポリシーに、TLS でないリクエストの Deny。TLS なしで GetObject → `explicit-deny`（`denyIn` はリソースベース）。変えられる設定: TLS にする（許可）／アイデンティティベースをすべて Allow に（拒否のまま）／Deny の文を外す（許可）。裏づけ: `iam.policy-evaluation-allow-deny`、`iam.global-key-securetransport`、`s3.bucket-policy`
 3. `sim-iam-boundary-ceiling`: アイデンティティベースは `s3:GetObject` と `s3:DeleteObject`、境界は `s3:GetObject` と `s3:PutObject`。リクエストは `s3:DeleteObject` → `implicit-deny`・`boundary`。変えられる設定: リクエストを GetObject に（許可。両方が許可）／リクエストを PutObject に（`no-allow`。境界は許可しているが、境界は権限を与えない）／境界を外す（許可）。裏づけ: `iam.boundary-basics`、`iam.implicit-deny`
@@ -198,6 +196,8 @@ IAM の予想の選択肢は、同じ問いの中で文の形をそろえます�
 7. `sim-iam-cross-account-identity`: アカウント B のバケットポリシーが、アカウント A の IAM ユーザーの ARN を Allow。ユーザーの側のポリシーは自分のバケットだけ → `implicit-deny`・`identity-side`。変えられる設定: アイデンティティベースに足す（許可）／同じアカウントのバケットにする（許可。名指しの許可だけで足りる）／Principal をアカウント A のルートユーザーの ARN にする（暗黙の拒否のまま）。裏づけ: `iam.cross-account-both-policies`、`iam.boundary-resource-policy`、`iam.global-key-principalarn`
 
 どのシナリオも、`*` を含む文を使うので、`wildcard` の裏づけを参照に含めます。
+
+IAM の予想の選択肢は、同じ問いの中で文の形をそろえます。結果と理由を問う場合は、たとえばどれも「結果（理由）」の形にします。字数をそろえる必要はありません。予想を選ぶ前の画面を検証画像と同じ幅（360px と 768px）の両方で表示し、正解だけがほかの選択肢より行数が少ない、または多い状態にならないようにします。
 
 ## 10. エンジンの単体テスト
 
