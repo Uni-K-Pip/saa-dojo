@@ -85,16 +85,21 @@
     {
       "id": "storage-gateway.deployment",
       "title": "ゲートウェイの配置先",
-      "kind": "feature",
-      "text": "ゲートウェイは、オンプレミスの VMware ESXi・KVM・Microsoft Hyper-V・Nutanix AHV 上の仮想マシン、ハードウェアアプライアンス、または AWS 上の Amazon EC2 インスタンスとして配置できる。",
+      "kind": "constraint",
+      "text": "ゲートウェイは、オンプレミスの VMware ESXi・KVM・Microsoft Hyper-V・Nutanix AHV 上の仮想マシン、または AWS 上の Amazon EC2 インスタンスとして配置できる。提供が終了したハードウェアアプライアンスは新規には選ばない。",
       "depth": "detail",
       "sources": [
         {
           "title": "What is Tape Gateway?",
           "url": "https://docs.aws.amazon.com/storagegateway/latest/tgw/WhatIsStorageGateway.html"
+        },
+        {
+          "title": "Using the AWS Storage Gateway Hardware Appliance - AWS Storage Gateway",
+          "url": "https://docs.aws.amazon.com/filegateway/latest/files3/hardware-appliance.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-16",
+      "recheck": "end-of-life"
     },
     {
       "id": "storage-gateway.s3-file-gateway",
@@ -213,6 +218,20 @@
         }
       ],
       "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "storage-gateway.volume-read-path",
+      "title": "保管型とキャッシュ型の読み書き先",
+      "kind": "feature",
+      "text": "Volume Gateway の保管型では、ボリュームに割り当てたオンプレミスのディスクでデータを読み書きする。キャッシュ型では、書き込んだデータをまずオンプレミスのキャッシュに保存し、次に Amazon S3 にアップロードする。読み出すときはキャッシュを先に確認し、そこにないデータは Amazon S3 から取得する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How Volume Gateway works - AWS Storage Gateway",
+          "url": "https://docs.aws.amazon.com/storagegateway/latest/vgw/StorageGatewayConcepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-16"
     },
     {
       "id": "storage-gateway.volume-snapshots",
@@ -343,7 +362,7 @@
       "id": "storage-gateway.volume-pass-through",
       "title": "アップロードバッファーが満杯で Pass Through になったときの動作",
       "kind": "constraint",
-      "text": "Volume Gateway のアップロードバッファーの空きがなくなると、ボリュームが Pass Through 状態になることがある。この間も読み書きはできる。移行前の書き込みの転送は続くが、新たな書き込みはこの間バッファーにも記録されず、AWS にも送られない。保留中や予定されたスナップショットは失敗する。",
+      "text": "Volume Gateway のアップロードバッファーの空きがなくなると、ボリュームは Pass Through 状態になる。この状態でも読み書きはできるが、保留中や予定されたスナップショットは失敗する。Pass Through に入る前に書き込んだデータの転送は続く。Pass Through の間に書き込んだデータはキャッシュに残り、アップロードバッファーには記録されず、AWS にも送られない。Bootstrapping 状態に入ると、このデータの AWS へのアップロードが始まる。",
       "depth": "detail",
       "sources": [
         {
@@ -351,7 +370,7 @@
           "url": "https://docs.aws.amazon.com/storagegateway/latest/vgw/StorageVolumeStatuses.html"
         }
       ],
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-16"
     },
     {
       "id": "storage-gateway.tape-pool-selection",
