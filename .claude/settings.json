@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "ask": [
+      "Edit(/.github/**)",
+      "Edit(/.codex/**)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/package.json)",
+      "Edit(/scripts/check.mjs)",
+      "Edit(/scripts/stop-check.mjs)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/stop-check.mjs"],
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}

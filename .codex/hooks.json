@@ -1,0 +1,16 @@
+{
+  "description": "作業の終わりに npm run check と同じ検査を走らせ、失敗したら続行させる。git の別名は、どのシェルから呼ばれてもリポジトリの最上位でスクリプトを実行するために使っている。",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "git -c alias.stop-check=\"!node scripts/stop-check.mjs\" stop-check",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}
