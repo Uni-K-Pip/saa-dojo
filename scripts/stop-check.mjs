@@ -7,9 +7,13 @@
 //   - 1 つのセッションで差し戻すのは続けて 5 回まで。
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { ROOT, inspect } from './check.mjs';
+
+// Codex の登録は git の別名を通すので、呼んだ側のリポジトリの指定が環境に残る。どのツリーかは、場所だけで決める。
+for (const name of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_PREFIX']) delete process.env[name];
 
 const MAX_BLOCKS = 5;
 
@@ -42,11 +46,60 @@ function fingerprint(files) {
   return hash.digest('hex');
 }
 
+// Claude Code Desktop の worktree セッションでは、本体のチェックアウトにある hook が本体で動き、
+// 作業中のツリーは入力の cwd だけで分かる。ROOT だけを見ると、worktree の失敗を見逃す。
+// 同じリポジトリの別のツリーで作業しているときは、そのツリーのパスを返す。
+function otherTree(cwd) {
+  if (typeof cwd !== 'string' || !existsSync(cwd)) return '';
+  const inTree = (dir, args) => {
+    const r = spawnSync('git', ['rev-parse', ...args], { cwd: dir, encoding: 'utf8' });
+    return r.status === 0 ? resolve(dir, r.stdout.trim()) : '';
+  };
+  // native は、ドライブ名の揺れを直した実際のパスを返す。名前の大文字と小文字だけが違う別のツリーは区別する。
+  const same = (a, b) => a && b && realpathSync.native(a) === realpathSync.native(b);
+  const tree = inTree(cwd, ['--show-toplevel']);
+  if (!tree || same(tree, ROOT)) return '';
+  return same(inTree(cwd, ['--git-common-dir']), inTree(ROOT, ['--git-common-dir'])) ? tree : '';
+}
+
+// 手元の PC の Claude Code に共通の検査(~/.agents/harness)が登録されていれば、そちらが同じ check を走らせる。
+// Codex では、共通の hook が信頼済みかをここから確かめられないので、こちらも走らせる。
+function sharedGate() {
+  if (process.env.CLAUDE_CODE_REMOTE === 'true' || !process.env.CLAUDE_PROJECT_DIR) return false;
+  const script = join(homedir(), '.agents', 'harness', 'stop-gate.mjs');
+  const settings = readJson(() => readFileSync(join(homedir(), '.claude', 'settings.json'), 'utf8'));
+  return existsSync(script) && /harness\/stop-gate\.mjs/.test(JSON.stringify(settings.hooks?.Stop ?? ''));
+}
+
 const tail = (text, max = 4000) => (text.length > max ? `(前略)\n${text.slice(-max)}` : text);
 const warn = (message) => console.log(JSON.stringify({ systemMessage: message }));
 
 function main() {
-  const input = readJson(() => readFileSync(0, 'utf8'));
+  const raw = readFileSync(0, 'utf8');
+  const input = readJson(() => raw);
+
+  if (sharedGate()) return 0;
+
+  const tree = otherTree(input.cwd);
+  if (tree) {
+    const script = join(tree, 'scripts', 'stop-check.mjs');
+    if (!existsSync(script)) {
+      // この仕組みより前に作ったブランチには、検査が無い。消した場合は CI の「合格基準の保護」が止める。
+      warn(`${tree} には scripts/stop-check.mjs が無いので、終了時の検査をしていません。`);
+      return 0;
+    }
+    const run = spawnSync(process.execPath, [script], { cwd: tree, input: raw, stdio: ['pipe', 'inherit', 'inherit'], timeout: 280_000 });
+    if (run.status === 0 || run.status === 2) return run.status;
+    // 0 と 2 のほかは、検査の結果ではなく故障。続行中なら止めずに知らせる。
+    const failure = `${tree} の検査が最後まで動きませんでした(${run.error?.code ?? run.signal ?? run.status})。npm run check を実行し、結果を最終報告に書いてください。`;
+    if (input.stop_hook_active === true) {
+      warn(failure);
+      return 0;
+    }
+    console.error(failure);
+    return 2;
+  }
+
   // 続行中(この hook が一度止めた後)かどうか。Claude Code と Codex の両方が渡す。
   const again = input.stop_hook_active === true;
   const session = typeof input.session_id === 'string' ? input.session_id : '';
