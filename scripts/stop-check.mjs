@@ -12,6 +12,9 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { ROOT, inspect } from './check.mjs';
 
+// Codex の登録は git の別名を通すので、呼んだ側のリポジトリの指定が環境に残る。どのツリーかは、場所だけで決める。
+for (const name of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_PREFIX']) delete process.env[name];
+
 const MAX_BLOCKS = 5;
 
 function readJson(read) {
@@ -59,6 +62,15 @@ function otherTree(cwd) {
   return same(inTree(cwd, ['--git-common-dir']), inTree(ROOT, ['--git-common-dir'])) ? tree : '';
 }
 
+// 手元の PC の Claude Code に共通の検査(~/.agents/harness)が登録されていれば、そちらが同じ check を走らせる。
+// Codex では、共通の hook が信頼済みかをここから確かめられないので、こちらも走らせる。
+function sharedGate() {
+  if (process.env.CLAUDE_CODE_REMOTE === 'true' || !process.env.CLAUDE_PROJECT_DIR) return false;
+  const script = join(homedir(), '.agents', 'harness', 'stop-gate.mjs');
+  const settings = readJson(() => readFileSync(join(homedir(), '.claude', 'settings.json'), 'utf8'));
+  return existsSync(script) && /harness\/stop-gate\.mjs/.test(JSON.stringify(settings.hooks?.Stop ?? ''));
+}
+
 const tail = (text, max = 4000) => (text.length > max ? `(前略)\n${text.slice(-max)}` : text);
 const warn = (message) => console.log(JSON.stringify({ systemMessage: message }));
 
@@ -66,9 +78,7 @@ function main() {
   const raw = readFileSync(0, 'utf8');
   const input = readJson(() => raw);
 
-  // 手元の PC に共通の検査(~/.agents/harness)があれば、そちらが同じ check を走らせるので、二重に走らせない。
-  const shared = join(homedir(), '.agents', 'harness', 'stop-gate.mjs');
-  if (process.env.CLAUDE_CODE_REMOTE !== 'true' && existsSync(shared)) return 0;
+  if (sharedGate()) return 0;
 
   const tree = otherTree(input.cwd);
   if (tree) {
@@ -79,9 +89,14 @@ function main() {
       return 0;
     }
     const run = spawnSync(process.execPath, [script], { cwd: tree, input: raw, stdio: ['pipe', 'inherit', 'inherit'], timeout: 280_000 });
-    if (run.status !== null) return run.status;
-    if (input.stop_hook_active === true) return 0;
-    console.error(`${tree} の検査が最後まで動きませんでした(${run.error?.code ?? run.signal})。npm run check を実行し、結果を最終報告に書いてください。`);
+    if (run.status === 0 || run.status === 2) return run.status;
+    // 0 と 2 のほかは、検査の結果ではなく故障。続行中なら止めずに知らせる。
+    const failure = `${tree} の検査が最後まで動きませんでした(${run.error?.code ?? run.signal ?? run.status})。npm run check を実行し、結果を最終報告に書いてください。`;
+    if (input.stop_hook_active === true) {
+      warn(failure);
+      return 0;
+    }
+    console.error(failure);
     return 2;
   }
 
