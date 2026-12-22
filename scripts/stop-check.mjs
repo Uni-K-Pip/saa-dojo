@@ -52,7 +52,8 @@ function otherTree(cwd) {
     const r = spawnSync('git', ['rev-parse', ...args], { cwd: dir, encoding: 'utf8' });
     return r.status === 0 ? resolve(dir, r.stdout.trim()) : '';
   };
-  const same = (a, b) => a && b && realpathSync(a).toLowerCase() === realpathSync(b).toLowerCase();
+  // native は、ドライブ名の揺れを直した実際のパスを返す。名前の大文字と小文字だけが違う別のツリーは区別する。
+  const same = (a, b) => a && b && realpathSync.native(a) === realpathSync.native(b);
   const tree = inTree(cwd, ['--show-toplevel']);
   if (!tree || same(tree, ROOT)) return '';
   return same(inTree(cwd, ['--git-common-dir']), inTree(ROOT, ['--git-common-dir'])) ? tree : '';
@@ -72,9 +73,16 @@ function main() {
   const tree = otherTree(input.cwd);
   if (tree) {
     const script = join(tree, 'scripts', 'stop-check.mjs');
-    if (!existsSync(script)) return 0;
+    if (!existsSync(script)) {
+      // この仕組みより前に作ったブランチには、検査が無い。消した場合は CI の「合格基準の保護」が止める。
+      warn(`${tree} には scripts/stop-check.mjs が無いので、終了時の検査をしていません。`);
+      return 0;
+    }
     const run = spawnSync(process.execPath, [script], { cwd: tree, input: raw, stdio: ['pipe', 'inherit', 'inherit'], timeout: 280_000 });
-    return run.status ?? 0;
+    if (run.status !== null) return run.status;
+    if (input.stop_hook_active === true) return 0;
+    console.error(`${tree} の検査が最後まで動きませんでした(${run.error?.code ?? run.signal})。npm run check を実行し、結果を最終報告に書いてください。`);
+    return 2;
   }
 
   // 続行中(この hook が一度止めた後)かどうか。Claude Code と Codex の両方が渡す。
