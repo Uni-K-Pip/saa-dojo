@@ -7,8 +7,9 @@
 //   - 1 つのセッションで差し戻すのは続けて 5 回まで。
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { ROOT, inspect } from './check.mjs';
 
 const MAX_BLOCKS = 5;
@@ -42,11 +43,40 @@ function fingerprint(files) {
   return hash.digest('hex');
 }
 
+// Claude Code Desktop の worktree セッションでは、本体のチェックアウトにある hook が本体で動き、
+// 作業中のツリーは入力の cwd だけで分かる。ROOT だけを見ると、worktree の失敗を見逃す。
+// 同じリポジトリの別のツリーで作業しているときは、そのツリーのパスを返す。
+function otherTree(cwd) {
+  if (typeof cwd !== 'string' || !existsSync(cwd)) return '';
+  const inTree = (dir, args) => {
+    const r = spawnSync('git', ['rev-parse', ...args], { cwd: dir, encoding: 'utf8' });
+    return r.status === 0 ? resolve(dir, r.stdout.trim()) : '';
+  };
+  const same = (a, b) => a && b && realpathSync(a).toLowerCase() === realpathSync(b).toLowerCase();
+  const tree = inTree(cwd, ['--show-toplevel']);
+  if (!tree || same(tree, ROOT)) return '';
+  return same(inTree(cwd, ['--git-common-dir']), inTree(ROOT, ['--git-common-dir'])) ? tree : '';
+}
+
 const tail = (text, max = 4000) => (text.length > max ? `(前略)\n${text.slice(-max)}` : text);
 const warn = (message) => console.log(JSON.stringify({ systemMessage: message }));
 
 function main() {
-  const input = readJson(() => readFileSync(0, 'utf8'));
+  const raw = readFileSync(0, 'utf8');
+  const input = readJson(() => raw);
+
+  // 手元の PC に共通の検査(~/.agents/harness)があれば、そちらが同じ check を走らせるので、二重に走らせない。
+  const shared = join(homedir(), '.agents', 'harness', 'stop-gate.mjs');
+  if (process.env.CLAUDE_CODE_REMOTE !== 'true' && existsSync(shared)) return 0;
+
+  const tree = otherTree(input.cwd);
+  if (tree) {
+    const script = join(tree, 'scripts', 'stop-check.mjs');
+    if (!existsSync(script)) return 0;
+    const run = spawnSync(process.execPath, [script], { cwd: tree, input: raw, stdio: ['pipe', 'inherit', 'inherit'], timeout: 280_000 });
+    return run.status ?? 0;
+  }
+
   // 続行中(この hook が一度止めた後)かどうか。Claude Code と Codex の両方が渡す。
   const again = input.stop_hook_active === true;
   const session = typeof input.session_id === 'string' ? input.session_id : '';
