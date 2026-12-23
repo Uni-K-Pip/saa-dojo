@@ -1053,6 +1053,172 @@
       ],
       "checkedAt": "2026-12-14",
       "recheck": "default-value"
+    },
+    {
+      "id": "ec2.on-demand-use",
+      "title": "オンデマンドインスタンスが向くワークロード",
+      "kind": "feature",
+      "text": "オンデマンドインスタンスは、中断できず、短期・負荷の急増・予測困難のいずれかに当てはまるワークロード、EC2 上で初めて開発またはテストされるアプリケーション、前払いや長期の約束を避けつつ EC2 の低いコストと柔軟性を重視する利用者に向く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Compute",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/compute-services.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.spot-max-discount",
+      "title": "スポットインスタンスの割引の上限",
+      "kind": "pricing",
+      "text": "スポットインスタンスの料金は、オンデマンドインスタンスの料金と比べて、最大 90% の割引になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Compute",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/compute-services.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.spot-workload-fit",
+      "title": "スポットインスタンスに向く処理と向かない処理",
+      "kind": "feature",
+      "text": "スポットインスタンスは、ステートレスで耐障害性があり柔軟なアプリケーションに向く。ビッグデータ、コンテナのワークロード、CI/CD、HPC、レンダリングなどが例である。柔軟性がない、状態を持つ、障害に耐えられない、ノード間が密結合のワークロードには向かない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Best practices for Amazon EC2 Spot",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.spot-capacity-flexibility",
+      "title": "スポットはインスタンスタイプと AZ を広く指定する",
+      "kind": "feature",
+      "text": "スポットの容量プールは、同じインスタンスタイプと AZ の使われていないインスタンスの集まりである。要求するインスタンスタイプと AZ を複数にすると、必要な容量を見つけて割り当てられる可能性が高くなる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Best practices for Amazon EC2 Spot",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.burstable-t",
+      "title": "T 系のバーストパフォーマンス",
+      "kind": "feature",
+      "text": "T 系はバーストパフォーマンスの汎用インスタンスで、ベースラインの CPU 性能を持ち、必要なときはそれを超えて使える。CPU 使用率が低〜中程度の汎用のアプリケーションに向く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Burstable performance instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.family-workloads",
+      "title": "汎用、コンピューティング最適化、メモリ最適化が向く処理",
+      "kind": "feature",
+      "text": "汎用インスタンスはコンピューティング、メモリ、ネットワークのバランスがよく、これらを同じくらいの割合で使うウェブサーバーやコードリポジトリなどに向く。コンピューティング最適化はバッチ処理、メディアのトランスコード（変換）、科学モデリングなど計算の多い処理に、メモリ最適化は大きなデータセットをメモリで扱う処理に向く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Specifications for Amazon EC2 general purpose instances",
+          "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/gp.html"
+        },
+        {
+          "title": "Specifications for Amazon EC2 compute optimized instances",
+          "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/co.html"
+        },
+        {
+          "title": "Specifications for Amazon EC2 memory optimized instances",
+          "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/mo.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.region-price",
+      "title": "料金の違いを踏まえたリージョンの選び方",
+      "kind": "pricing",
+      "text": "リソースの料金はリージョンによって異なる。レイテンシー、データの所在地、データ主権、規制の要件を満たす範囲で料金の低いリージョンを使うと、費用を下げられる。ただし、データ転送料金がリージョン間の料金の差を上回ることがある。また、必要なサービスが使えないリージョンは選べない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "COST07-BP02 Choose Regions based on cost",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost07-bp02.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.family-workloads-storage-accelerated",
+      "title": "ストレージ最適化と高速コンピューティングが向く処理",
+      "kind": "feature",
+      "text": "ストレージ最適化インスタンスは、ローカルストレージの非常に大きなデータを、高い性能で順次に読み書きする必要がある処理や、低レイテンシーのランダム I/O が多い処理に向く。高速コンピューティングはハードウェアアクセラレーターを使い、浮動小数点演算、グラフィックス処理、データのパターン照合などを CPU 上のソフトウェアより効率よく実行する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Specifications for Amazon EC2 storage optimized instances",
+          "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/so.html"
+        },
+        {
+          "title": "Specifications for Amazon EC2 accelerated computing instances",
+          "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/ac.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.rightsize-before-commit",
+      "title": "長期契約の前にインスタンスのサイズを見直す",
+      "kind": "feature",
+      "text": "リザーブドインスタンスや Savings Plans を購入する前に、AWS Compute Optimizer でインスタンスのサイズが適切かを確かめるとよい。大きすぎるインスタンスは、どの購入モデルを選んでも費用の無駄になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Choosing a purchasing option for Amazon EC2",
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.spot-no-commitment",
+      "title": "スポットとオンデマンドは期間の約束がない",
+      "kind": "pricing",
+      "text": "スポットインスタンスとオンデマンドインスタンスは、契約期間の約束も前払いもなく、使った分を支払う。スポットは、中断されることがある代わりに、大きな割引を受けられる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Choosing a purchasing option for Amazon EC2",
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.memory-optimized-in-memory",
+      "title": "メモリ最適化はインメモリの処理に向く",
+      "kind": "feature",
+      "text": "メモリ最適化インスタンスは、大きなデータセットをメモリで処理するワークロードで高速な性能を出すように設計されている。インメモリデータベース、データ分析、エンタープライズアプリケーションなどに向く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Memory Optimized EC2 Instance Types - AWS",
+          "url": "https://aws.amazon.com/ec2/instance-types/memory-optimized/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "references": [
