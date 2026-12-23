@@ -830,6 +830,70 @@
       "checkedAt": "2026-12-14"
     },
     {
+      "id": "dynamodb.reserved-capacity",
+      "title": "予約キャパシティは Standard のプロビジョンドだけで使える",
+      "kind": "pricing",
+      "text": "DynamoDB の予約キャパシティは、Standard テーブルクラスを使うプロビジョンドキャパシティのテーブルで購入できる。1 年か、一部のリージョンでは 3 年の約束と引き換えに、割引料金が適用される。約束した容量の分は、実際の使用量にかかわらず支払う。Standard-IA テーブルクラスのテーブルと、オンデマンドキャパシティモードでは使えない。複製された書き込みキャパシティユニット（rWCU）の予約キャパシティは購入できない。",
+      "examPoint": "プロビジョンドは予約キャパシティで割引を受けられるが、約束した分は使わなくても支払う。オンデマンドと Standard-IA では使えない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "DynamoDB reserved capacity - Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/reserved-capacity.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "dynamodb.capacity-mode-cost",
+      "title": "キャパシティモードの費用は使用率で変わる",
+      "kind": "pricing",
+      "text": "費用の面でプロビジョンドキャパシティモードに適しているのは、より安定して予測できる使い方のワークロードである。プロビジョニングした容量の平均の使用率が 35% より低いワークロードでは、オンデマンドモードのほうが費用が少ない。使用率が 35% より高くても、多くの場合、オンデマンドモードのほうが費用を抑えられることがあり、特に、活動の少ない期間にときどきピークが混じるワークロードがそうである。予約キャパシティを使う場合は、その割引で、この比較の結果が変わることがある。",
+      "examPoint": "安定して予測できる使い方はプロビジョンドに向く。使用率が低い場合や、普段の負荷が低く、時折ピークがある場合は、オンデマンドが有利になることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Evaluate your DynamoDB table's capacity mode - Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/CostOptimization_TableCapacityMode.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "dynamodb.table-class-pricing",
+      "title": "Standard と Standard-IA の料金の違い",
+      "kind": "pricing",
+      "text": "Standard-IA テーブルクラスは、Standard より保存の料金が低く、読み取りと書き込みの料金はやや高い。テーブルの月の費用のうち、保存の料金がおよそ 50% 以上を占めるテーブルに向く。予約キャパシティ付きの Standard テーブルから、予約キャパシティのない Standard-IA に移行しても、費用が下がらないことがある。",
+      "examPoint": "アクセスが少なく、保存の料金が月の費用のおよそ半分以上を占めるテーブルには Standard-IA が向く。読み書きの料金はやや高く、予約キャパシティ付きの Standard から移行すると費用が下がらないこともある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "DynamoDB table classes - Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.TableClasses.html"
+        },
+        {
+          "title": "Evaluate your DynamoDB table class selection - Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/CostOptimization_TableClass.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "dynamodb.table-class-default",
+      "title": "テーブルクラスの既定は Standard",
+      "kind": "feature",
+      "text": "DynamoDB のテーブルの既定のテーブルクラスは Standard で、ほとんどのワークロードに推奨される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "DynamoDB table classes - Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.TableClasses.html"
+        }
+      ],
+      "checkedAt": "2026-12-23",
+      "recheck": "default-value"
+    },
+    {
       "id": "dynamodb.ttl-global-tables",
       "title": "グローバルテーブル（バージョン 2019.11.21）は、複製先で TTL の削除に料金がかかる",
       "kind": "pricing",
@@ -840,6 +904,21 @@
         {
           "title": "Using time to live (TTL) in DynamoDB - Amazon DynamoDB",
           "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "dynamodb.hot-partition-term",
+      "title": "処理の上限を超えるアクセスが集中するパーティションは、ホットパーティションと呼ばれる",
+      "kind": "feature",
+      "text": "DynamoDB は、テーブルとグローバルセカンダリインデックスのパーティション単位で、スループットの上限を設けている。集中したアクセスがこの上限を超えたパーティションは、スロットリングされる。こうした状態のパーティションは「ホットパーティション」と呼ばれる。",
+      "examPoint": "アクセスが集中してパーティション単位のスループット上限を超えたパーティションを、ホットパーティションと呼ぶ。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "1- Key range throughput exceeded (hot partitions) - Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/throttling-key-range-limit-exceeded-mitigation.html"
         }
       ],
       "checkedAt": "2026-12-23"

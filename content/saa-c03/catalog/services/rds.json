@@ -866,6 +866,25 @@
       "checkedAt": "2026-12-14"
     },
     {
+      "id": "rds.instance-hours-billing",
+      "title": "RDS はインスタンスが稼働時間、ストレージが確保した容量で課金される（オンデマンド）",
+      "kind": "pricing",
+      "text": "Amazon RDS の料金は、複数の要素で決まる。オンデマンドの DB インスタンス時間の分は、DB インスタンスクラスに応じ、インスタンスが利用可能な状態で稼働している時間に対して請求される。端数の時間は秒単位で請求され、作成、起動、DB インスタンスクラスの変更など、課金対象となる状態の変更の後は、最低 10 分の分が請求される。追加の DB インスタンス時間の計上を避けるには、インスタンスの停止か削除が必要である。ストレージの分は、DB インスタンスにプロビジョニングした容量に対して、GiB と月の単位で請求される。ほかに、バックアップストレージやデータ転送などの料金もある。",
+      "examPoint": "オンデマンドの RDS の DB インスタンスは、使っていなくても、利用可能な状態で稼働している間は時間の料金がかかる。ストレージは確保した容量で課金される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "DB instance billing for Amazon RDS - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/User_DBInstanceBilling.html"
+        },
+        {
+          "title": "Amazon RDS FAQs | Cloud Relational Database | Amazon Web Services",
+          "url": "https://aws.amazon.com/rds/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
       "id": "rds.max-connections-by-class-memory",
       "title": "エンジンによっては、接続数の上限の既定値がインスタンスクラスのメモリで変わる",
       "kind": "quota",
@@ -896,6 +915,35 @@
         {
           "title": "Retaining automated backups - Amazon Relational Database Service",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.Retaining.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "rds.oltp-fit",
+      "title": "取引処理（OLTP）にはリレーショナルやキーバリューのデータストアが向く",
+      "kind": "feature",
+      "text": "小さく整合性のある読み書きを数多く行う OLTP（オンライントランザクション処理）には、リレーショナルのデータストアとキーバリューのデータストアが向く。AWS は、リレーショナルのサービスの例に、Amazon Aurora や Amazon RDS を挙げている。",
+      "examPoint": "小さな読み書きを数多く行う OLTP には、Amazon RDS や Aurora などのリレーショナルのデータストアが向く（キーバリューのデータストアも向く）。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "PERF03-BP01 Use a purpose-built data store that best supports your data access and storage requirements - AWS Well-Architected Framework",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf03-bp01.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "rds.increase-io-capacity",
+      "title": "RDS の DB インスタンスの I/O の能力を増やす方法",
+      "kind": "feature",
+      "text": "RDS の DB インスタンスの I/O の能力を増やすには、次のいずれか、または複数を行う。I/O の能力が高い別の DB インスタンスクラスへ移る。必要な増加の大きさに応じて、汎用 SSD から Provisioned IOPS SSD のストレージへ変える（その場合は、Provisioned IOPS に最適化された DB インスタンスクラスも使う）。すでに Provisioned IOPS のストレージを使っているなら、スループットの能力を追加で確保する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Best practices for Amazon RDS - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.html"
         }
       ],
       "checkedAt": "2026-12-23"

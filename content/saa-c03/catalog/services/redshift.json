@@ -121,15 +121,19 @@
       "id": "redshift.serverless-compute-billing",
       "title": "Serverless のコンピューティング課金",
       "kind": "pricing",
-      "text": "Amazon Redshift Serverless のコンピューティング料金は、使用した処理能力を RPU 時間として計測し、秒単位で課金する仕組みである。最低課金時間があり、処理を行わないアイドル期間のコンピューティング料金は発生しない。",
+      "text": "Amazon Redshift Serverless のオンデマンドのコンピューティング料金は、使用した処理能力を RPU 時間として計測し、秒単位で課金する。最低課金時間があり、クエリを実行していない間のコンピューティング料金は発生しない。",
       "depth": "core",
       "sources": [
         {
           "title": "Amazon Redshift pricing",
           "url": "https://aws.amazon.com/redshift/pricing/"
+        },
+        {
+          "title": "Billing for on-demand compute capacity - Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/mgmt/serverless-billing-on-demand.html"
         }
       ],
-      "checkedAt": "2026-11-16"
+      "checkedAt": "2026-12-23"
     },
     {
       "id": "redshift.spectrum-s3",
@@ -506,6 +510,59 @@
         {
           "title": "Compressing your data files",
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_best-practices-compress-data-files.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "redshift.row-vs-column-storage",
+      "title": "行ごとの保存と列ごとの保存が適する用途",
+      "kind": "feature",
+      "text": "行ごとにデータを保存する方式は、1 行のほとんどの列を少数の行について頻繁に読み書きする OLTP のデータベースに適している。列ごとに保存する方式は、少数の列を非常に多くの行から読むデータウェアハウスのクエリに適している。列ごとに保存すると、列のデータ型に合わせた圧縮方式を選べるので、ディスク容量と I/O をさらに減らせる。",
+      "examPoint": "少数の行の大半の列を頻繁に読み書きする OLTP には行指向が適する。多数の行から一部の列を読む分析には、Amazon Redshift が採用する列指向が適する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Columnar storage - Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_columnar_storage_disk_mem_mgmnt.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "redshift.reserved-nodes-discount",
+      "title": "リザーブドノードは割引された時間料金になる",
+      "kind": "pricing",
+      "text": "Amazon Redshift のリザーブドノードは、オンデマンドより安い料金の選択肢である。予約が有効になると、予約と同じリージョン・ノードタイプのノードに、予約した数を上限として、予約の期間のあいだ割引された時間料金が適用される。",
+      "examPoint": "クラスターを長期間にわたって連続稼働させる予定なら、リザーブドノードの購入を検討する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Reserved nodes - Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/mgmt/purchase-reserved-node-instance.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "redshift.analytics-price-performance",
+      "title": "分析ワークロードと列指向のデータウェアハウス",
+      "kind": "feature",
+      "text": "AWS は、規模を問わず、複雑な BI や分析のワークロードで高い価格性能（価格に対する性能）が必要な場合に、Amazon Redshift を有力な選択肢として挙げている。大量のスキャンと集計を行う OLAP（オンライン分析処理）には、列指向のストアやデータウェアハウスが適している。列指向のデータベースは、行指向のデータベースより効率よくデータを圧縮できる。",
+      "examPoint": "大量のスキャンと集計を行う分析（OLAP）には、列指向のデータウェアハウスが向く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Redshift FAQs - Cloud Data Warehouse - Amazon Web Services",
+          "url": "https://aws.amazon.com/redshift/faqs/"
+        },
+        {
+          "title": "PERF03-BP01 Use a purpose-built data store that best supports your data access and storage requirements - AWS Well-Architected Framework",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf03-bp01.html"
+        },
+        {
+          "title": "What is a Columnar Database? - Columnar Databases Explained - AWS",
+          "url": "https://aws.amazon.com/what-is/columnar-database/"
         }
       ],
       "checkedAt": "2026-12-23"
