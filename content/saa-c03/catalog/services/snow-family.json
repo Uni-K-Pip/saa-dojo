@@ -1,25 +1,27 @@
 {
   "id": "snow-family",
   "tier": 2,
-  "summary": "AWS Snow Family は、ストレージとコンピューティングを備えた堅牢な物理デバイスを配送し、オフラインで大容量のデータを AWS へ運んだり、エッジで処理したりするサービス。このエントリは AWS Snowball Edge を扱う。新規の利用者には提供されておらず、商用リージョンでは 2026 年 12 月 31 日にサポートが終了する。",
+  "summary": "AWS Snowball は、ストレージとコンピューティングを備えた堅牢な物理デバイスを配送し、オフラインで大容量のデータを AWS へ運んだり、エッジで処理したりするサービス。このエントリは AWS Snowball Edge を扱う。そのデバイスは新規の利用者には提供されておらず、商用リージョンでのサポートは 2026 年 12 月 31 日まで。",
   "chooseWhen": [
     {
-      "text": "既存の利用者が、高速なオンライン転送を使えない帯域の環境から、数十テラバイト以上のデータを物理デバイスで運ぶ",
+      "text": "既存の利用者が、高速なオンライン転送を使える帯域がない環境から、Storage Optimized のデバイスで数十テラバイトからペタバイトのデータを AWS へ運ぶ（商用リージョンでのサポートは 2026 年 12 月 31 日まで）",
       "factRefs": [
         "snow-family.large-transfer-low-bandwidth",
-        "snow-family.job-types"
+        "snow-family.job-types",
+        "snow-family.end-of-support"
       ]
     },
     {
-      "text": "既存の利用者が、接続が限られた場所で、デバイス上の EC2 や Lambda を使ってデータをローカルで処理する",
+      "text": "既存の利用者が、接続が限られた場所で、デバイス上の EC2 や Lambda（Lambda は使えるリージョンに限る）でデータをローカルで処理する（商用リージョンでのサポートは 2026 年 12 月 31 日まで）",
       "factRefs": [
-        "snow-family.local-compute"
+        "snow-family.local-compute",
+        "snow-family.end-of-support"
       ]
     }
   ],
   "avoidWhen": [
     {
-      "text": "新しい設計で Snowball Edge を選ばない。新規の利用者には提供されていない。オンライン転送は DataSync を使う",
+      "text": "新規の利用者は Snowball Edge を選べない。代わりに、オンライン転送には DataSync、物理的な転送には AWS Data Transfer Terminal、ほかにパートナーのソリューションが案内されている",
       "factRefs": [
         "snow-family.snowball-edge-not-for-new",
         "snow-family.end-of-support"
@@ -29,7 +31,7 @@
       ]
     },
     {
-      "text": "エッジのコンピューティングが要る新しい設計では、Snowball Edge ではなく Outposts を検討する",
+      "text": "エッジのコンピューティングが要る新規の利用者には、Snowball Edge ではなく AWS Outposts が案内されている",
       "factRefs": [
         "snow-family.snowball-edge-not-for-new"
       ],
@@ -38,7 +40,7 @@
       ]
     },
     {
-      "text": "AWS リージョン間のデータ移行には使えない。S3 クロスリージョンレプリケーションを使う",
+      "text": "AWS リージョン間のデータ移行には使えない。代わりに S3 クロスリージョンレプリケーションが推奨されている",
       "factRefs": [
         "snow-family.same-region-only"
       ],
@@ -70,9 +72,9 @@
     },
     {
       "id": "snow-family.end-of-support",
-      "title": "Snowball デバイスのサポートは 2026 年 12 月 31 日に終了",
+      "title": "商用リージョンの Snowball デバイスのサポートは 2026 年 12 月 31 日まで",
       "kind": "constraint",
-      "text": "AWS は 2026 年 12 月 31 日に、すべての AWS 商用リージョンで AWS Snowball デバイス（Snowball Edge の Storage Optimized と Compute Optimized の両方）のサポートを終了する。この日以降は AWS Snow コンソールと Snowball のリソースにアクセスできなくなる。GovCloud と ADC リージョンで、現在有効な Snow ジョブがあるお客様は、この変更の影響を受けない。",
+      "text": "すべての AWS 商用リージョンで、AWS Snowball デバイス（Snowball Edge の Storage Optimized と Compute Optimized の両方）のサポートは 2026 年 12 月 31 日まで。2027 年 1 月 1 日からは、AWS Snow コンソールと Snowball のリソースにアクセスできない。公式の案内の時点で有効な Snow ジョブがある GovCloud と ADC リージョンの利用者は、この変更の影響を受けない。",
       "depth": "core",
       "sources": [
         {
@@ -80,7 +82,7 @@
           "url": "https://aws.amazon.com/snowball/"
         }
       ],
-      "checkedAt": "2026-11-21",
+      "checkedAt": "2026-12-23",
       "recheck": "end-of-life"
     },
     {

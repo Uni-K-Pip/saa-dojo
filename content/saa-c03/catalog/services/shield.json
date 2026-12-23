@@ -1,7 +1,7 @@
 {
   "id": "shield",
   "tier": 2,
-  "summary": "DDoS 攻撃から AWS のリソースを守るマネージドな脅威対策サービス。Shield Standard はすべての利用者に自動で無料で提供され、有料の Shield Advanced は保護の拡張、専門チームの支援、コスト保護を加える。",
+  "summary": "DDoS 攻撃から AWS のリソースを守るマネージドサービス。Shield Standard はすべての利用者に自動で無料で提供される。有料の Shield Advanced は、指定したリソースに、保護の拡張、アプリケーションの可用性に影響する DDoS 攻撃の最中の SRT の支援（対象のサポートプランも必要）、DDoS 攻撃で急増した料金への一定の保護（1 年の契約の履行が条件）を加える。",
   "chooseWhen": [
     {
       "text": "追加料金なしで、一般的なネットワーク層とトランスポート層の DDoS 攻撃から自動で守りたい",
@@ -11,20 +11,21 @@
       ]
     },
     {
-      "text": "DDoS 攻撃の最中に、専門の対応チーム（SRT）に支援してもらいたい",
+      "text": "Shield Advanced で、アプリケーションの可用性に影響する DDoS 攻撃の最中に、専門の対応チーム（SRT）に支援してもらいたい（対象の AWS サポートプランへの加入も必要）",
       "factRefs": [
         "shield.srt-support",
         "shield.srt-support-plan"
       ]
     },
     {
-      "text": "DDoS 攻撃による AWS の料金の急増に備えて、コスト保護を受けたい",
+      "text": "Shield Advanced で、保護対象のリソースへの DDoS 攻撃による料金の急増に備えて、ある程度のコスト保護を受けたい（1 年の契約の履行が条件）",
       "factRefs": [
-        "shield.cost-protection"
+        "shield.cost-protection",
+        "shield.advanced-pricing"
       ]
     },
     {
-      "text": "CloudFront、Route 53、Global Accelerator、Elastic IP アドレス、ロードバランサーを拡張して保護したい",
+      "text": "Shield Advanced で、CloudFront ディストリビューション、Route 53 ホストゾーン、ALB、Elastic IP（EC2 インスタンスや NLB に関連付ける）などの対応するリソースを守りたい",
       "factRefs": [
         "shield.protected-resources"
       ]
@@ -34,29 +35,21 @@
     {
       "text": "HTTP リクエストを検査するルールで、アプリケーション層の攻撃を防ぎたい（Shield Advanced も AWS WAF のルールを使う）",
       "factRefs": [
-        "shield.waf-integration"
+        "shield.waf-integration",
+        "waf.application-layer-web-exploits"
       ],
       "alternatives": [
         "waf"
       ]
     },
     {
-      "text": "複数のアカウントの Shield Advanced の保護を、ポリシーで一括して適用したい",
-      "factRefs": [
-        "firewall-manager.shield-policy"
-      ],
-      "alternatives": [
-        "firewall-manager"
-      ]
-    },
-    {
-      "text": "Shield Advanced の保護を、リソースを指定せずに自動で適用したい",
+      "text": "Shield Advanced を契約するだけで、対象を指定せずにリソースを自動で保護したい",
       "factRefs": [
         "shield.explicit-protection"
       ]
     },
     {
-      "text": "ビジネスまたはエンタープライズのサポートプランなしで、SRT の支援を受けたい",
+      "text": "対象の AWS サポートプランなしで、SRT の支援を受けたい",
       "factRefs": [
         "shield.srt-support-plan"
       ]
@@ -151,7 +144,7 @@
       "id": "shield.srt-support-plan",
       "title": "SRT の利用には、対象の AWS サポートプランへの加入が必要",
       "kind": "constraint",
-      "text": "Shield Response Team（SRT）のサービスを利用するには、Shield Advanced のサブスクリプションに加えて、対象の AWS サポートプランへの加入が必要。Shield の公式ドキュメントは、対象としてビジネスサポートプランとエンタープライズサポートプランを挙げている。AWS は、ビジネスサポートプランの利用者に、後継の AWS Business Support+ への移行を案内している。",
+      "text": "Shield Response Team（SRT）のサービスを利用するには、Shield Advanced のサブスクリプションに加えて、対象の AWS サポートプランへの加入が必要。Shield の開発者ガイドはビジネスサポートプランとエンタープライズサポートプランを、AWS の DDoS 対策のホワイトペーパーは AWS Business Support+ と AWS Enterprise Support を挙げている。このうち従来のビジネスサポートプランは、AWS GovCloud (US) リージョンを除き、2027 年 1 月 1 日からは提供されない。",
       "depth": "core",
       "sources": [
         {
@@ -159,12 +152,12 @@
           "url": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-capabilities.html"
         },
         {
-          "title": "AWS Support Plans",
-          "url": "https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+          "title": "Mitigation techniques - AWS Best Practices for DDoS Resiliency",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-best-practices-ddos-resiliency/mitigation-techniques.html"
         },
         {
-          "title": "AWS Premium Support FAQs",
-          "url": "https://aws.amazon.com/premiumsupport/faqs/"
+          "title": "AWS Support Plans",
+          "url": "https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
         }
       ],
       "checkedAt": "2026-12-23",
@@ -288,6 +281,10 @@
     {
       "title": "How AWS Shield and Shield Advanced work",
       "url": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-overview.html"
+    },
+    {
+      "title": "How AWS WAF works",
+      "url": "https://docs.aws.amazon.com/waf/latest/developerguide/how-aws-waf-works.html"
     },
     {
       "title": "AWS Shield Advanced overview",
