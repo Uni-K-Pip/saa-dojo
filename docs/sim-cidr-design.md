@@ -32,7 +32,7 @@
 | `within-vpc` | サブネットの CIDR は、VPC の CIDR の範囲の中から取る | 事実 `vpc.subnet-cidr-subset` | `VPC の CIDR ブロックの一部（サブセット）` |
 | `subnet-one-az` | サブネットは 1 つの AZ に収まる。複数の AZ に置くには、AZ ごとにサブネットを作る | 事実 `vpc.regional-subnet-az` | `1 つのアベイラビリティーゾーン` |
 | `overlap-math` | 2 つの CIDR は、「同じ」「片方がもう片方を含む」「離れている」のどれかになる（一部だけ重なることはない）。同じか含むときに重なる | レッスン `lesson-3.4-vpc-design`（重複させない）。計算の性質で、図鑑に事実はない（7 章） | — |
-| `peering-overlap` | CIDR が一致または重複する VPC どうしでは、VPC ピアリング接続を作れない | 事実 `vpc.peering-overlap` | `一致または重複` |
+| `peering-overlap` | IPv4 または IPv6 の CIDR ブロックが一致または重複する VPC どうしでは、ピアリング接続を作れない。複数の CIDR を持つ VPC では、使わない CIDR だけが重なっていても接続を作れない | 事実 `vpc.peering-overlap` | `IPv4 または IPv6 の CIDR ブロック`、`一致または重複`、`使わない CIDR だけが重なっていても` |
 | `alb-subnet` | ALB が適切にスケールするには、AZ ごとのサブネットが /27 か、それより大きい範囲で、空きのアドレスが 8 個以上要る | 事実 `elb.alb-subnet-capacity` | `/27`、`8 個以上` |
 
 - 規則の数値（16、28、4 と 1、27、8）は、`RULES` の `value` にだけ書きます。計算の関数は `RULES.<id>.value` を読みます。シナリオの文は `{{rule:size-range}}` のように差し込みます。
@@ -138,7 +138,7 @@
 - IPv6 の CIDR と、IPv6 のサブネット（設計書 10.2）
 - セカンダリ CIDR の追加と、追加できる範囲の制限（レッスン `lesson-3.4-vpc-design` に例がある。分割の操作は、VPC に CIDR が 1 つだけの前提）
 - VPC に使える範囲かどうか（プライベートアドレスの範囲か、使えない範囲か）の判定
-- 複数の CIDR を持つ VPC のピアリング（使わない CIDR だけが重なる場合。事実 `vpc.peering-overlap` の後半）
+- 複数の CIDR を持つ VPC のピアリングの計算（使わない CIDR だけが重なる場合も接続を作れないことは、規則 `peering-overlap` の文で書く）
 - 層ごとに違う大きさのサブネット、隙間を空けた割り当て、IPAM
 - VPC・サブネットの数の上限（クォータ）、ENI やほかのサービスが実際に使うアドレスの数（ALB の `inUse` は入力した値だけ）
 - サブネットの種類を決めるルート（種類の語は層の名前として描くだけ。ルートは Sim2）

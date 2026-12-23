@@ -33,8 +33,9 @@ export const RULES = {
     label: 'CIDR の範囲の関係', text: 'この画面では、2 つの範囲に同じアドレスが 1 つでもあれば「重なる」とします', lessonRef: 'lesson-3.4-vpc-design',
   },
   'peering-overlap': {
-    label: 'VPC ピアリングと CIDR の重なり', text: 'CIDR が一致または重複する VPC どうしではピアリング接続を作れません',
-    factRef: 'vpc.peering-overlap', evidence: ['一致または重複'],
+    label: 'VPC ピアリングと CIDR の重なり',
+    text: 'IPv4 または IPv6 の CIDR ブロックが一致または重複する VPC どうしでは、ピアリング接続を作れません。複数の CIDR を持つ VPC では、使わない CIDR だけが重なっていても接続を作れません',
+    factRef: 'vpc.peering-overlap', evidence: ['IPv4 または IPv6 の CIDR ブロック', '一致または重複', '使わない CIDR だけが重なっていても'],
   },
   'alb-subnet': {
     label: 'ALB が適切にスケールするための条件', value: { maxPrefix: 27, minFree: 8 },
