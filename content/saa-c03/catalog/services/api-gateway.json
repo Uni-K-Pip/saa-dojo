@@ -632,6 +632,38 @@
         }
       ],
       "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "api-gateway.throttling-protects-backend",
+      "title": "スロットリングで超えた分を拒否して処理能力を守る",
+      "kind": "feature",
+      "text": "スロットリングは、定めたレートまでのリクエストを受け付け、超えた分は、制限されたことが分かる応答で拒否して、ワークロードの処理能力を守る。API Gateway では、拒否の応答は 429 Too Many Requests である。API Gateway のスロットリングは、バックエンドが急な通信の増加に耐えられるように、通信量を管理するのに役立つ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "REL05-BP02 Throttle requests - AWS Well-Architected Framework",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp02.html"
+        },
+        {
+          "title": "Amazon API Gateway FAQs | API Management | Amazon Web Services",
+          "url": "https://aws.amazon.com/api-gateway/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "api-gateway.usage-plan-best-effort",
+      "title": "使用量プランの制限はベストエフォート",
+      "kind": "constraint",
+      "text": "API Gateway の使用量プランのスロットリングとクォータは厳密な上限ではなく、ベストエフォートで適用される。設定したクォータを、クライアントが超える場合もある。費用の管理や API へのアクセスの遮断を、使用量プランのクォータやスロットリングに頼らない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Usage plans and API keys for REST APIs in API Gateway - Amazon API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "seeAlso": [
@@ -649,5 +681,5 @@
   ],
   "createdBy": "sc9",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-07"
+  "updatedAt": "2026-12-23"
 }
