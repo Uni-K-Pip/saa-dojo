@@ -365,6 +365,98 @@
         }
       ],
       "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "direct-connect.resiliency-models",
+      "title": "高い回復性と最大の回復性の構成",
+      "kind": "feature",
+      "text": "Direct Connect の回復性のモデルでは、重要なワークロードに向けて 2 つの構成が示されている。高い回復性（High Resiliency）は、複数のロケーションに接続を 1 本ずつ置く構成（Multi-Site Non-Redundant）である。最大の回復性（Maximum Resiliency）は、別々の装置に終端する別々の接続を複数のロケーションに置く、冗長な構成（Multi-Site Redundant）である。Direct Connect Resiliency Toolkit では、高い回復性で 99.9%、最大の回復性で 99.99% の SLA を目標にした専用接続を注文できる。SLA を得るには、SLA に定められた要件をすべて満たす必要がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Direct Connect | Create resilient hybrid networks | AWS",
+          "url": "https://aws.amazon.com/directconnect/resiliency-recommendation/"
+        },
+        {
+          "title": "AWS Direct Connect Resiliency Toolkit - AWS Direct Connect",
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "direct-connect.network-cost",
+      "title": "インターネット経由と比べたネットワークの費用",
+      "kind": "pricing",
+      "text": "AWS Direct Connect は、インターネット経由の接続と比べて、ネットワークの費用を下げられる場合がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Direct Connect - Amazon Virtual Private Cloud Connectivity Options",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-vpc-connectivity-options/aws-direct-connect.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "direct-connect.large-datasets",
+      "title": "大量のデータを安定して転送する用途",
+      "kind": "feature",
+      "text": "AWS Direct Connect は、リアルタイム分析、迅速なデータのバックアップ、放送メディアの処理で、大規模なデータを滞りなく確実に転送する用途に使える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Dedicated Network Connections - AWS Direct Connect - AWS",
+          "url": "https://aws.amazon.com/directconnect/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "direct-connect.connection-speeds",
+      "title": "専用接続とホスト型接続で選べる速度",
+      "kind": "quota",
+      "text": "Direct Connect の専用接続のポート速度は、1 Gbps、10 Gbps、100 Gbps、400 Gbps から選ぶ。ホスト型接続の速度は、50 Mbps から 25 Gbps までの決まった値から選ぶ。ホスト型接続の 1 Gbps、2 Gbps、5 Gbps、10 Gbps、25 Gbps は、特定の要件を満たした Direct Connect パートナーだけが作れる。25 Gbps は、100 Gbps のポート速度を使える Direct Connect ロケーションだけで利用できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Dedicated Direct Connect connections - AWS Direct Connect",
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/dedicated_connection.html"
+        },
+        {
+          "title": "Hosted Direct Connect connections - AWS Direct Connect",
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/hosted_connection.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "direct-connect.low-data-transfer-out-rates",
+      "title": "AWS から送るデータの転送料金が低い",
+      "kind": "pricing",
+      "text": "AWS Direct Connect は、AWS から外へ送るデータの転送料金が低く、ほかの AWS のサービスと比べて、ネットワークの費用を下げられる場合がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Direct Connect",
+          "url": "https://aws.amazon.com/directconnect/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "direct-connect.sla-deployment-connections",
+      "title": "Multi-Site の SLA の構成ごとの接続の本数",
+      "kind": "constraint",
+      "text": "Direct Connect の SLA のうち、Multi-Site の 2 つの構成では、接続の本数と配置の要件は次のとおりである（このほかに、Enterprise Support などの要件がある）。接続は利用者の AWS アカウントの専用接続を指し、LAG にまとめたポートは 1 本と数える。どちらの構成も、各接続が同じエンドポイントにアクセスするように構成する。Multi-Site Non-Redundant の構成は、2 つ以上の Direct Connect ロケーションにわたる 2 本以上の接続で作る。Multi-Site Redundant の構成は、2 つ以上のロケーションにわたる 4 本以上の接続で作り、2 つのロケーションのそれぞれに 2 本以上を置き、各接続は、それぞれ異なる AWS の装置に収容する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS Direct Connect Service Level Agreement",
+          "url": "https://aws.amazon.com/directconnect/sla/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "seeAlso": [
