@@ -41,7 +41,7 @@ createdBy: w2a
 ### RDS と Aurora
 
 - **Amazon RDS**: MySQL、PostgreSQL、MariaDB、Oracle、SQL Server、Db2 のマネージドサービス。
-- **Amazon Aurora**: MySQL 互換と PostgreSQL 互換。ストレージが 3 つのアベイラビリティーゾーンに 6 つのコピーで保存され、自動で拡張される（エンジンのバージョンにより最大 256 TiB）。リードレプリカ（Aurora レプリカ）は最大 15 台で、同じストレージを共有するので、レプリカラグは通常小さい。
+- **Amazon Aurora**: MySQL 互換と PostgreSQL 互換。ストレージが 3 つのアベイラビリティーゾーンに 6 つのコピーで保存され、自動で拡張される（エンジンのバージョンにより最大 256 TiB）。リードレプリカ（Aurora レプリカ）は通常の DB クラスターで最大 15 台（Aurora Global Database のセカンダリクラスターでは最大 16 台のリーダー）で、同じストレージを共有するので、レプリカラグは通常小さい。
 - **Aurora serverless（Aurora Serverless v2 とも呼びます）**: 負荷に応じて Aurora キャパシティーユニット（ACU）が細かく自動で増減する。利用が変動するワークロード向け。
 
 ## 使い分け
@@ -85,7 +85,7 @@ zero-ETL 統合に対応するエンジン・構成の Aurora や RDS なら、*
 > 「複数のリージョンで書き込み」は DynamoDB グローバルテーブル、「書き込みは 1 つのリージョン、ほかは読み取り・災害対策」は Aurora Global Database です。
 
 > **試験のポイント**
-> 「異なるエンジンへの移行」は SCT（または DMS Schema Conversion）＋DMS です。
+> 「異なるエンジンへの移行」は、移行元と移行先の組み合わせが対応していれば、SCT（または DMS Schema Conversion）でスキーマを変換し、DMS でデータを移行します。
 
 > **試験のポイント**
 > 「負荷の変動が大きく、MySQL 互換」は Aurora serverless（Aurora Serverless v2 とも呼びます）です。
@@ -99,7 +99,7 @@ zero-ETL 統合に対応するエンジン・構成の Aurora や RDS なら、*
 > Aurora Serverless v1 は非推奨で、終了日は 2025 年 3 月 31 日と告知されており、2025 年 1 月 8 日以降は新しい v1 のクラスターを作成できません。名前が似ていても、現在の Aurora serverless（Aurora Serverless v2 とも呼びます）とは別のアーキテクチャです。サーバーレスの Aurora が要件のときは、v1 ではなく Aurora serverless を選びます。
 
 > **ひっかけ注意**
-> 異なるエンジンへの移行では、DMS のデータ移行だけではストアドプロシージャなどのコードの変換はできません。異種間の移行では SCT か DMS Schema Conversion を使います。
+> 異なるエンジンへの移行では、DMS のデータ移行だけではストアドプロシージャなどのコードの変換はできません。異種間の移行では、移行元と移行先に対応する SCT か DMS Schema Conversion を使います。
 
 ## 確認問題
 
