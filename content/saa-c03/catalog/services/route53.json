@@ -469,6 +469,52 @@
         }
       ],
       "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "route53.resolver-rule-sharing",
+      "title": "転送ルールをほかのアカウントと共有する",
+      "kind": "integration",
+      "text": "Route 53 VPC Resolver で作った転送ルールは、AWS Resource Access Manager（AWS RAM）を使って、ほかの AWS アカウントと共有できる。共有されたアカウントは、自分で作ったルールと同じ方法で、そのルールを VPC に関連付けられる。共有されたアカウントは、そのルールを変更も削除もできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Managing forwarding rules - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-rules-managing.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "route53.resolver-outbound-multi-vpc",
+      "title": "1 つのアウトバウンドエンドポイントを複数の VPC で使う",
+      "kind": "integration",
+      "text": "Route 53 VPC Resolver では、あるリージョンの VPC を複数の AWS アカウントで作っている場合、そのリージョンにアウトバウンドエンドポイントを 1 つ作り、1 つのアカウントで作った転送ルールを、VPC を作ったすべてのアカウントと共有する方法がとれる。ルールを共有すると、ルールで指定したアウトバウンドエンドポイントも間接的に共有される。アウトバウンドエンドポイントを作る VPC と自社のネットワークは、AWS Direct Connect、VPN、NAT ゲートウェイのいずれかで接続する必要がある。この接続があり、各アカウントがルールを自分の VPC に関連付ければ、別々のアカウントで作った同じリージョンの複数の VPC から、ルールで指定したドメイン名の DNS クエリを、1 つのアウトバウンドエンドポイント経由で自社のネットワークへ転送できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Considerations when creating inbound and outbound endpoints - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-choose-vpc.html"
+        },
+        {
+          "title": "Managing forwarding rules - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-rules-managing.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "route53.cname-not-at-zone-apex",
+      "title": "CNAME レコードはゾーンの頂点に作れない",
+      "kind": "constraint",
+      "text": "CNAME レコードは、ホストゾーンと同じ名前（ゾーンの頂点）には作れない。ドメイン名のホストゾーンでも、サブドメインのホストゾーンでも同じである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Choosing between alias and non-alias records - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "references": [
@@ -487,5 +533,5 @@
   ],
   "createdBy": "cx4",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-14"
+  "updatedAt": "2026-12-23"
 }
