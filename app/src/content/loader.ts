@@ -28,24 +28,39 @@ import type { Course } from './course-types';
 
 export type Fetcher = (path: string) => Promise<unknown>;
 
+const MANIFEST = 'manifest.json';
+
 const defaultFetcher: Fetcher = async (path) => {
-  const res = await fetch(`${import.meta.env.BASE_URL}data/${path}`);
+  // 一覧だけは名前が変わらないので、毎回サーバーに確かめる（公開の直後に、古い一覧がもうないファイルを指さないように）
+  const res = await fetch(`${import.meta.env.BASE_URL}data/${path}`, path === MANIFEST ? { cache: 'no-cache' } : undefined);
   if (!res.ok) throw new Error(`データを読み込めませんでした（${path}: HTTP ${res.status}）`);
   return res.json();
 };
 
 let fetcher: Fetcher = defaultFetcher;
 const cache = new Map<string, Promise<unknown>>();
+// 失敗した読み込みも残す（消すと、use() の描き直しのたびに要求を出し直し、誤りの画面に届かない）。
+// 画面を移ったとき（dropFailedContent）と「再試行」（clearContentCache）で消して、取り直せるようにする。
+const failed = new Set<string>();
+let visit = 0;
 
 /** テスト用: 読み込み元を差し替え、キャッシュを消す */
 export function setContentFetcher(f: Fetcher | null): void {
   fetcher = f ?? defaultFetcher;
-  cache.clear();
+  clearContentCache();
 }
 
 /** 読み込みに失敗したあとに再試行できるよう、キャッシュを消す */
 export function clearContentCache(): void {
   cache.clear();
+  failed.clear();
+}
+
+/** 画面を移ったあとに呼ぶ。失敗した読み込みだけを忘れ、次に使うときに取り直す */
+export function dropFailedContent(): void {
+  visit += 1;
+  for (const key of failed) cache.delete(key);
+  failed.clear();
 }
 
 function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
@@ -53,15 +68,21 @@ function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
   if (!p) {
     p = load();
     cache.set(key, p);
+    const startedIn = visit;
     p.catch(() => {
-      if (cache.get(key) === p) cache.delete(key);
+      if (cache.get(key) !== p) return;
+      // 移る前に始めた読み込みの失敗は残さない
+      if (startedIn === visit) failed.add(key);
+      else cache.delete(key);
+      // 一覧が古いせいかもしれないので、次は一覧から取り直す
+      if (key !== MANIFEST) cache.delete(MANIFEST);
     });
   }
   return p;
 }
 
 export function loadManifest(): Promise<Manifest> {
-  return cached('manifest.json', async () => (await fetcher('manifest.json')) as Manifest);
+  return cached(MANIFEST, async () => (await fetcher(MANIFEST)) as Manifest);
 }
 
 function loadKey<T>(key: string, fallback: T): Promise<T> {

@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { clearContentCache } from '../content/loader';
+import { clearContentCache, dropFailedContent } from '../content/loader';
 
 interface Props {
   children: ReactNode;
@@ -18,7 +18,9 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   override componentDidUpdate(prev: Props): void {
-    if (prev.resetKey !== this.props.resetKey && this.state.error) this.setState({ error: null });
+    if (prev.resetKey === this.props.resetKey) return;
+    dropFailedContent();
+    if (this.state.error) this.setState({ error: null });
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo): void {
