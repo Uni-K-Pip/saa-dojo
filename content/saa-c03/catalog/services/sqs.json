@@ -646,18 +646,22 @@
     },
     {
       "id": "sqs.idempotency-token",
-      "title": "重複して届くメッセージは、冪等性トークンで見分けて同じ処理を繰り返さない",
+      "title": "重複して届くメッセージは、冪等性トークンで見分けて同じ操作を繰り返さない",
       "kind": "feature",
-      "text": "SQS などのメッセージキューを使うイベント駆動のアーキテクチャでは、1 回だけ発行したメッセージが、誤って複数回届くことがある。発行側がメッセージに冪等性トークン（一意な識別子）を含めると、受け取り側は、受け取ったトークンを記録し、重複したトークンのメッセージを無視できる。処理の前に、そのトークンがすでに処理済みかを確かめ、処理済みなら操作を繰り返さない。トークンと処理の状態は、データベースやキャッシュなどの永続的なストアに保存して管理できる。",
-      "examPoint": "重複して届くメッセージには、メッセージに一意な識別子（冪等性トークン）を含め、処理の前に処理済みかを確かめて、同じ処理を繰り返さないようにする。",
+      "text": "メッセージキューやストリームを使うイベント駆動のアーキテクチャでは、1 回発行したメッセージが複数回届くことがある。SQS の標準キューでも、同じメッセージが複数回届くことがある。発行側が各メッセージに冪等性トークン（一意な識別子）を含めると、受け取り側は、受け取ったトークンを記録し、処理済みのトークンを持つメッセージを無視できる。トークンの記録と、状態を変える操作の実行は、ロックやトランザクションなどで不可分にして、競合を防ぐ。冪等性は、作成、更新、削除のように状態を変える操作に適用する。読み取り専用の操作では、副作用がなければ、必要になることはまれである。トークンと処理の状態の保存先は、データ量、レイテンシー、耐久性などに応じて選ぶ。",
+      "examPoint": "重複して届くメッセージで、状態を変える操作が二重に実行されるのを防ぐには、メッセージに一意な識別子（冪等性トークン）を含め、受け取り側が処理の前に処理済みかを確かめて、同じ操作を繰り返さないようにする。",
       "depth": "core",
       "sources": [
         {
-          "title": "REL04-BP04 Make mutating operations idempotent - Reliability Pillar",
-          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_idempotent.html"
+          "title": "REL04-BP04 Make mutating operations idempotent - AWS Well-Architected Framework",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel04-bp04.html"
+        },
+        {
+          "title": "Amazon SQS standard queues",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html"
         }
       ],
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-23"
     },
     {
       "id": "sqs.point-to-point",
