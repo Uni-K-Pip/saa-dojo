@@ -864,6 +864,22 @@
         }
       ],
       "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "rds.max-connections-by-class-memory",
+      "title": "エンジンによっては、接続数の上限の既定値がインスタンスクラスのメモリで変わる",
+      "kind": "quota",
+      "text": "RDS for MySQL、RDS for MariaDB、RDS for PostgreSQL では、同時接続数の上限の既定値が、DB インスタンスクラスに割り当てられるメモリで変わる。上限は通常、DB インスタンスのパラメータグループで設定する。RDS for Db2 の上限は 64000 で固定である。RDS for SQL Server の上限は、SQL Server Management Studio で DB インスタンスのサーバーのプロパティに設定し、既定値は 0（無制限）である。データベースの接続はメモリを消費する。接続の開閉が頻繁なアプリケーションや、長時間の接続を多く保つアプリケーションには、接続をプールする RDS Proxy が勧められる。",
+      "examPoint": "エンジンによっては、接続数の上限の既定値がインスタンスクラスのメモリで変わる。接続の開閉が頻繁なら、RDS Proxy の接続プールを検討する。",
+      "depth": "detail",
+      "recheck": "default-value",
+      "sources": [
+        {
+          "title": "Quotas and constraints for Amazon RDS - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "references": [
@@ -878,5 +894,5 @@
   ],
   "createdBy": "sc4",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-14"
+  "updatedAt": "2026-12-23"
 }
