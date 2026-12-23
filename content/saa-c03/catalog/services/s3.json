@@ -11,28 +11,33 @@
       ]
     },
     {
-      "text": "アクセス頻度が変わる・不明なデータのコストを、運用の手間なしに下げたい（Intelligent-Tiering・ライフサイクル）",
+      "text": "アクセス頻度が変わる、または分からないデータの保存コストを、運用の手間をかけずに自動の階層化で下げたい（Intelligent-Tiering。128 KB 未満のオブジェクトは自動階層化の対象外）",
       "factRefs": [
-        "s3.storage-classes",
+        "s3.storage-classes"
+      ]
+    },
+    {
+      "text": "決めたルールで、別のストレージクラスへの移行や削除を自動にしたい（S3 ライフサイクル）",
+      "factRefs": [
         "s3.lifecycle"
       ]
     },
     {
-      "text": "コンプライアンスモードの Object Lock で、ルートユーザーを含め保持期間中の削除・上書きを禁止する WORM 保存が必要",
+      "text": "保持期間中のオブジェクトバージョンの上書きや削除を、ルートユーザーを含むどのユーザーからも防ぐ WORM 保存が必要（Object Lock のコンプライアンスモード。関連付けられた AWS アカウント自体の削除は例外）",
       "factRefs": [
         "s3.object-lock",
         "s3.object-lock-modes"
       ]
     },
     {
-      "text": "別リージョンへ自動で複製したい、または複数リージョンのバケットを単一のエンドポイントで使いたい",
+      "text": "設定後に書き込む新規・更新のオブジェクトを別リージョンへ自動で複製したい、または複数リージョンのバケットを単一のエンドポイントで使いたい（S3 レプリケーション、Multi-Region Access Points）",
       "factRefs": [
         "s3.replication",
         "s3.multi-region-access-points"
       ]
     },
     {
-      "text": "共有データセットへのアクセスを、チームやアプリごとの名前とポリシーで分けて管理したい",
+      "text": "共有データセットへのアクセスを、アクセスポイントごとの名前とポリシーで分けて管理したい",
       "factRefs": [
         "s3.access-points"
       ]
@@ -40,10 +45,15 @@
   ],
   "avoidWhen": [
     {
-      "text": "1 桁ミリ秒のレイテンシーが必要な場合は、S3 Express One Zone を使うか、CloudFront・ElastiCache でキャッシュする",
+      "text": "性能を重視するアプリケーションで、データを単一の AZ のディレクトリバケットに置き、PUT と GET の 1 桁ミリ秒のレイテンシーを活かしたい場合は、S3 Express One Zone を検討する",
       "factRefs": [
-        "s3.small-object-latency",
         "s3.express-one-zone"
+      ]
+    },
+    {
+      "text": "S3 のデータをキャッシュして 1 桁ミリ秒のレイテンシーを得たい場合は、アプリケーションの構成に応じて、CloudFront や ElastiCache を S3 と組み合わせる",
+      "factRefs": [
+        "s3.small-object-latency"
       ],
       "alternatives": [
         "cloudfront",
@@ -51,16 +61,16 @@
       ]
     },
     {
-      "text": "SFTP・FTPS・FTP でファイルを受け付けたい場合は、S3 の前に AWS Transfer Family を置く",
+      "text": "S3 を保存先にして、SFTP・FTPS・FTP でファイルを受け付けたい場合は、S3 の前に AWS Transfer Family を置く",
       "factRefs": [
-        "s3.transfer-family-sftp"
+        "transfer-family.server-storage"
       ],
       "alternatives": [
         "transfer-family"
       ]
     },
     {
-      "text": "複数のキーをまたぐアトミックな更新が必要な用途（S3 の更新はキー単位）",
+      "text": "複数のキーをまたぐ更新を、S3 の機能だけでアトミックに行いたい用途（S3 の更新はキー単位）",
       "factRefs": [
         "s3.multi-key-atomicity"
       ]
@@ -656,23 +666,6 @@
         {
           "title": "How to prevent object overwrites with conditional writes",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html"
-        }
-      ],
-      "checkedAt": "2026-11-14"
-    },
-    {
-      "id": "s3.transfer-family-sftp",
-      "title": "AWS Transfer Family による SFTP・FTPS・FTP",
-      "kind": "integration",
-      "text": "AWS Transfer Family は、SFTP、FTPS、FTP を使った Amazon S3 や Amazon EFS への、またそこからのファイル転送を、フルマネージドで提供する。S3 のバケットでこれらのプロトコルのファイルを受け付けたいときは、Transfer Family を使う。",
-      "services": [
-        "AWS Transfer Family"
-      ],
-      "depth": "core",
-      "sources": [
-        {
-          "title": "What is Amazon S3? - Amazon Simple Storage Service",
-          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
         }
       ],
       "checkedAt": "2026-11-14"
@@ -1663,6 +1656,14 @@
     {
       "title": "What is Amazon S3? - Amazon Simple Storage Service",
       "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    },
+    {
+      "title": "Understanding and managing Amazon S3 storage classes",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+    },
+    {
+      "title": "What is AWS Transfer Family? - AWS Transfer Family",
+      "url": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html"
     }
   ],
   "createdBy": "sc1",
