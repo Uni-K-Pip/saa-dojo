@@ -1261,6 +1261,34 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.stop-loses-ram",
+      "title": "通常の停止ではメモリの内容が消える",
+      "kind": "constraint",
+      "text": "EBS をルートボリュームとするインスタンスを通常の方法で停止すると、メモリ（RAM）の内容は消去される。インスタンスを休止状態にすると、RAM の内容は EBS のルートボリュームに保存される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 instance state changes",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.availability-per-workload",
+      "title": "可用性の目標はワークロードごとに決めることが望ましい",
+      "kind": "feature",
+      "text": "AWS は、可用性の目標をすべてのワークロードに 1 つ当てはめるのではなく、ワークロードごとに決め、重要なコンポーネントと重要でないコンポーネントを分けることを推奨している。より厳しい高可用性の目標には、より大きな投資が必要になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Multi-Region fundamental 1: Understanding the requirements",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/aws-multi-region-fundamentals/fundamental-1.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "references": [
