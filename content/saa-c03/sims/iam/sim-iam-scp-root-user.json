@@ -7,7 +7,7 @@
     "key": "decision",
     "choices": [
       {
-        "text": "許可される（許可の文があるため）",
+        "text": "許可される（ルートユーザーのため）",
         "value": "allow"
       },
       {
@@ -164,7 +164,7 @@
     "initial": "{{rule:scp-root-user}}。OU の SCP の Deny が `cloudtrail:StopLogging` に当てはまるため、ルートユーザーでも明示的に拒否されます。",
     "toggles": {
       "get-status": "アクションを `cloudtrail:GetTrailStatus` に変えると、OU の Deny は当てはまりません。すべての階層の SCP の Allow にこのアクションが当てはまり、SCP の上限に収まります。{{rule:root-full-access}}。このため、このリクエストは許可されます。",
-      "iam-user": "リクエストする人を同じメンバーアカウントの IAM ユーザー `admin-aki` に変えても、OU の SCP の Deny が `cloudtrail:StopLogging` に当てはまるため、明示的な拒否のままです。",
+      "iam-user": "リクエストする人を同じメンバーアカウントの IAM ユーザー `admin-aki` に変えても、OU の SCP の Deny が `cloudtrail:StopLogging` に当てはまるため、明示的な拒否のままです。また、この設定には `admin-aki` を許可するアイデンティティベースのポリシーもリソースベースのポリシーもないため、OU の SCP の Deny がなくても暗黙の拒否になります。",
       "management-account": "{{rule:scp-management}}。アカウント A が管理アカウントだったとすると、管理アカウントが行うすべての操作は SCP で制限できないので、ルートユーザーが行うこのリクエストも OU の SCP の Deny に制限されません。{{rule:root-full-access}}。このため、このリクエストは許可されます。"
     }
   },
