@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { clearContentCache, dropFailedContent } from '../content/loader';
+import { clearContentCache, dropFailedContent } from '../content/cache';
 
 interface Props {
   children: ReactNode;

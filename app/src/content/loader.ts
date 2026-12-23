@@ -25,10 +25,11 @@ import type {
   SimScenario,
 } from './types';
 import type { Course } from './course-types';
+import { MANIFEST, cached, clearContentCache, keepOnlyManifest } from './cache';
+
+export { clearContentCache };
 
 export type Fetcher = (path: string) => Promise<unknown>;
-
-const MANIFEST = 'manifest.json';
 
 const defaultFetcher: Fetcher = async (path) => {
   // 一覧だけは名前が変わらないので、毎回サーバーに確かめる（公開の直後に、古い一覧がもうないファイルを指さないように）
@@ -38,11 +39,6 @@ const defaultFetcher: Fetcher = async (path) => {
 };
 
 let fetcher: Fetcher = defaultFetcher;
-const cache = new Map<string, Promise<unknown>>();
-// 失敗した読み込みも残す（消すと、use() の描き直しのたびに要求を出し直し、誤りの画面に届かない）。
-// 画面を移ったとき（dropFailedContent）と「再試行」（clearContentCache）で消して、取り直せるようにする。
-const failed = new Set<string>();
-let visit = 0;
 let version: string | undefined;
 
 /** テスト用: 読み込み元を差し替え、キャッシュを消す */
@@ -51,42 +47,11 @@ export function setContentFetcher(f: Fetcher | null): void {
   clearContentCache();
 }
 
-/** 読み込みに失敗したあとに再試行できるよう、キャッシュを消す */
-export function clearContentCache(): void {
-  cache.clear();
-  failed.clear();
-}
-
-/** 画面を移ったあとと、失敗を画面の一部に閉じ込めたあとに呼ぶ。失敗した読み込みだけを忘れ、次に使うときに取り直す */
-export function dropFailedContent(): void {
-  visit += 1;
-  for (const key of failed) cache.delete(key);
-  failed.clear();
-}
-
-function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
-  let p = cache.get(key) as Promise<T> | undefined;
-  if (!p) {
-    p = load();
-    cache.set(key, p);
-    const startedIn = visit;
-    p.catch(() => {
-      if (cache.get(key) !== p) return;
-      // 移る前に始めた読み込みの失敗は残さない
-      if (startedIn === visit) failed.add(key);
-      else cache.delete(key);
-      // 一覧が古いせいかもしれないので、次は一覧から取り直す
-      if (key !== MANIFEST) cache.delete(MANIFEST);
-    });
-  }
-  return p;
-}
-
 export function loadManifest(): Promise<Manifest> {
   return cached(MANIFEST, async () => {
     const m = (await fetcher(MANIFEST)) as Manifest;
     // 取り直した一覧の版が変わっていたら、前の版で読んだものを捨てる（版の違う索引と本文を混ぜない）
-    if (version !== undefined && m.contentHash !== version) for (const key of cache.keys()) if (key !== MANIFEST) cache.delete(key);
+    if (version !== undefined && m.contentHash !== version) keepOnlyManifest();
     version = m.contentHash;
     return m;
   });

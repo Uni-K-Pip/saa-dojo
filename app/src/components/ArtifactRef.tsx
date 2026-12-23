@@ -1,6 +1,7 @@
 // 本文の中の実物（Markdown の `![キャプション](#/artifacts/<id>)`）。実物が読めない・出力から除かれたときは何も出さず、本文は残す（設計書 1.2 の 5）。
 import { Component, lazy, Suspense, use, type ReactNode } from 'react';
-import { dropFailedContent, loadArtifact } from '../content/loader';
+import { dropFailedContent } from '../content/cache';
+import { loadArtifact } from '../content/loader';
 
 const ArtifactView = lazy(() => import('./ArtifactView'));
 type Props = { id: string; caption?: string };

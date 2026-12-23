@@ -1,6 +1,7 @@
 // 本文の中の図（Markdown の `![キャプション](#/diagrams/<id>)`）。図が読めないときは何も出さず、本文は残す（設計書 1.2 の 5）。
 import { Component, lazy, Suspense, use, useId, type ReactNode } from 'react';
-import { dropFailedContent, loadDiagram } from '../content/loader';
+import { dropFailedContent } from '../content/cache';
+import { loadDiagram } from '../content/loader';
 
 const DiagramView = lazy(() => import('./DiagramView'));
 type Props = { id: string; step?: number; caption?: string };
