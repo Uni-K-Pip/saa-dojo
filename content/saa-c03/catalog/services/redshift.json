@@ -441,9 +441,9 @@
     },
     {
       "id": "redshift.copy-split-files",
-      "title": "COPY が自動で分割して並列に読むファイル",
+      "title": "S3 からの COPY が自動で分割して並列に読むファイル",
       "kind": "feature",
-      "text": "Amazon Redshift の COPY は、圧縮していない CSV ファイルと、列指向の Parquet や ORC のファイルを読み込むとき、128MB 以上のファイルを自動で分割し、スライスで並列に読み込む。",
+      "text": "Amazon Redshift の COPY は、Amazon S3 の圧縮していない CSV ファイルと、列指向の Parquet や ORC のファイルを読み込むとき、128MB 以上のファイルを自動で分割し、スライスで並列に読み込む。",
       "depth": "detail",
       "sources": [
         {
@@ -455,10 +455,10 @@
     },
     {
       "id": "redshift.copy-unsplittable-files",
-      "title": "分割できないファイルは複数に分けて渡す",
+      "title": "S3 からの COPY で自動分割されないファイルは事前に分ける",
       "kind": "feature",
-      "text": "JSON や、GZIP などで圧縮した CSV は、COPY が自動では分割しない。こうしたファイルは、圧縮後で 1MB〜1GB の、大きさの近い複数のファイルに分け、ファイル数をクラスターのスライス数の倍数にすることが勧められる。",
-      "examPoint": "大きな gzip ファイル 1 つの COPY が遅いときは、同じくらいの大きさの複数のファイルに分ける。",
+      "text": "Amazon S3 からの COPY では、GZIP で圧縮した CSV などのファイルは自動で分割されない。こうしたファイルは、圧縮後で 1MB〜1GB の、大きさの近い複数のファイルに分け、ファイル数をクラスターのスライス数の倍数にすることが勧められる。",
+      "examPoint": "大きな gzip 圧縮の CSV ファイル 1 つの COPY が遅いときは、同じくらいの大きさの複数のファイルに分ける。",
       "depth": "detail",
       "sources": [
         {
