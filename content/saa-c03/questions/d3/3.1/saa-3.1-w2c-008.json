@@ -22,7 +22,7 @@
       "id": "b",
       "text": "Amazon FSx for NetApp ONTAP のファイルシステムを作成し、同じボリュームを NFS と SMB の両方で公開する。",
       "correct": true,
-      "rationale": "FSx for NetApp ONTAP は、同じデータに NFS・SMB・iSCSI でアクセスでき、SnapMirror による複製と ONTAP の CLI・REST API による管理に対応します。アクセス頻度の低いデータはキャパシティプールに自動で階層化でき、完全マネージドです。"
+      "rationale": "FSx for NetApp ONTAP は、同じデータに NFS・SMB・iSCSI でアクセスでき、SnapMirror による複製と ONTAP の CLI・REST API による管理に対応します。アクセス頻度の低いデータは容量プール層に自動で階層化でき、完全マネージドです。"
     },
     {
       "id": "c",
@@ -37,7 +37,7 @@
       "rationale": "EFS は NFS 専用で、SMB を提供するには EC2 上に Samba サーバーを自前で構築して保守する必要があります。ファイルサーバーの構築や保守を避ける条件を満たさず、SnapMirror や ONTAP ツールも使えません。"
     }
   ],
-  "explanation": "Amazon FSx for NetApp ONTAP は、NetApp ONTAP ファイルシステムを完全マネージドで提供するサービスです。NFS、SMB、iSCSI（および NVMe）で同じデータにマルチプロトコルでアクセスでき、スナップショットやクローン、SnapMirror によるレプリケーション、ONTAP の CLI・REST API による管理に対応します。アクセス頻度の低いデータは、低コストのキャパシティプールに自動で階層化できます。オンプレミスで NetApp ONTAP を使っている環境を、アプリケーションや運用の方法を変えずに AWS へ移行・バックアップ・バーストする用途に向いています。\n\nFSx for Windows File Server は SMB 専用、EFS は NFS 専用です。FSx for OpenZFS は NFS 向けの高性能なファイルシステムで、ZFS のスナップショットやクローンを備えますが、ONTAP 固有の SnapMirror や管理ツールは使えません。「NFS と SMB の両方」「既存の NetApp の複製と運用を維持」「自動階層化」の 3 点がそろえば、FSx for NetApp ONTAP が答えです。",
+  "explanation": "Amazon FSx for NetApp ONTAP は、NetApp ONTAP ファイルシステムを完全マネージドで提供するサービスです。NFS、SMB、iSCSI（および NVMe）で同じデータにマルチプロトコルでアクセスでき、スナップショットやクローン、SnapMirror によるレプリケーション、ONTAP の CLI・REST API による管理に対応します。アクセス頻度の低いデータは、低コストの容量プール層に自動で階層化できます。オンプレミスで NetApp ONTAP を使っている環境を、アプリケーションや運用の方法を変えずに AWS へ移行・バックアップ・バーストする用途に向いています。\n\nFSx for Windows File Server は SMB 専用、EFS は NFS 専用です。FSx for OpenZFS は NFS 向けの高性能なファイルシステムで、ZFS のスナップショットやクローンを備えますが、ONTAP 固有の SnapMirror や管理ツールは使えません。「NFS と SMB の両方」「既存の NetApp の複製と運用を維持」「自動階層化」の 3 点がそろえば、FSx for NetApp ONTAP が答えです。",
   "keyPoints": [
     "オンプレミスの NetApp ONTAP の運用（SnapMirror、ONTAP CLI）をそのまま AWS へ → FSx for NetApp ONTAP",
     "同じデータに NFS と SMB（さらに iSCSI）で同時にアクセス → FSx for NetApp ONTAP。Windows File Server は SMB 専用、EFS は NFS 専用",
