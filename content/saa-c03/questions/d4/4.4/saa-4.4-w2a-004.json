@@ -10,11 +10,11 @@
   "difficulty": 2,
   "type": "single",
   "selectCount": 1,
-  "stem": "ある会社は、オンプレミスと AWS を 1 本の AWS Direct Connect 接続で結んでいます。この接続が切れたときに備え、バックアップの経路を用意することになりました。通常時の通信は Direct Connect を使い、障害時はバックアップの経路に自動で切り替えます。バックアップの経路の通信量は少なく、帯域の低下は許容できます。コストを最小に抑えたいと考えています。最も適切な方法はどれですか。",
+  "stem": "ある会社は、オンプレミスと AWS を 1 本の AWS Direct Connect 専用接続（従量課金）で結んでいます。この接続が切れたときに備え、バックアップの経路を用意することになりました。通常時の通信は Direct Connect を使い、障害時はバックアップの経路に自動で切り替えます。バックアップの経路の通信量は少なく、帯域の低下は許容できます。コストを最小に抑えたいと考えています。最も適切な方法はどれですか。",
   "options": [
     {
       "id": "a",
-      "text": "別のロケーションに 2 本目の Direct Connect 接続を追加する。",
+      "text": "別のロケーションに、従量課金の 2 本目の Direct Connect 接続を追加する。",
       "correct": false,
       "rationale": "耐障害性は高くなりますが、2 本目の専用接続には、ポート料金と回線の費用がかかります。通信量が少なく、帯域の低下も許容できるバックアップの経路としては、コストが過剰です。"
     },
@@ -37,13 +37,14 @@
       "rationale": "プライベートな通信をインターネットの公開エンドポイントに変える大きな変更となり、セキュリティも低下します。自動で切り替える仕組みにもなりません。"
     }
   ],
-  "explanation": "ハイブリッド接続の可用性を高めるには、経路を冗長化します。冗長化の方法とコストは次のとおりです。\n\n・Direct Connect を 2 本（別のロケーションに 1 本ずつ）: 高い回復性の構成で、専用接続なら SLA の目標は 99.9%。ただし、ポート料金と回線の費用が 2 本分かかる。さらに上の最大の回復性（SLA の目標は 99.99%）は、少なくとも 2 つのロケーションに、それぞれ 2 本以上（合計 4 本以上）の接続を置き、すべて別々の装置に終端させる。SLA を得るには、サポートプランなどの SLA の要件をすべて満たす必要がある。\n・Direct Connect＋Site-to-Site VPN: Direct Connect が主、VPN が予備。VPN は低コストで、すぐに作れる。BGP で経路の優先度を調整し、Direct Connect を優先する。\n\nバックアップの経路に求める帯域が小さく、帯域の低下を許容できるなら、VPN をバックアップにする構成が、コスト面で最も効率的です。重要な通信で帯域の低下も許されない場合は、Direct Connect を 2 本にします。",
+  "explanation": "ハイブリッド接続の可用性を高めるには、経路を冗長化します。冗長化の方法とコストは次のとおりです。\n\n・Direct Connect を 2 本（別のロケーションに 1 本ずつ）: 高い回復性の構成で、専用接続なら SLA の目標は 99.9%。ただし、従量課金では、ポート料金と回線の費用が 2 本分かかる（定額課金のポートペアでは、2 つ目のポートに追加の料金はかからない）。さらに上の最大の回復性（SLA の目標は 99.99%）は、少なくとも 2 つのロケーションに、それぞれ 2 本以上（合計 4 本以上）の接続を置き、すべて別々の装置に終端させる。SLA を得るには、サポートプランなどの SLA の要件をすべて満たす必要がある。\n・Direct Connect＋Site-to-Site VPN: Direct Connect が主、VPN が予備。VPN は低コストで、すぐに作れる。BGP で経路の優先度を調整し、Direct Connect を優先する。\n\nバックアップの経路に求める帯域が小さく、帯域の低下を許容できるなら、VPN をバックアップにする構成が、コスト面で最も効率的です。重要な通信で帯域の低下も許されない場合は、Direct Connect を 2 本にします。",
   "keyPoints": [
     "Direct Connect のコスト効率のよいバックアップ → Site-to-Site VPN（BGP で Direct Connect を優先）",
     "帯域の低下も許されない重要な通信 → Direct Connect を別ロケーションに 1 本ずつ（高い回復性）",
     "専用接続の申し込みには数週間以上かかる場合があるため、障害後に手配する方法は不可"
   ],
   "references": [
+    { "title": "Flat-rate billing for dedicated connections - AWS Direct Connect", "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/flat-rate-connections.html" },
     { "title": "AWS Direct Connect Service Level Agreement", "url": "https://aws.amazon.com/directconnect/sla/" },
     {
       "title": "Resiliency recommendations - AWS Direct Connect",
