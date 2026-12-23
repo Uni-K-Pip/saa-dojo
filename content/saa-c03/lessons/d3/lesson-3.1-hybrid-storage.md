@@ -65,7 +65,7 @@ AWS Transfer Family はファイル転送サーバーの運用を AWS に任せ�
 - **保存先**。AS2 を含めなければ S3 か Amazon EFS です。
 - **FTPS と FTP**。VPC ホスト型で、[認証方式に制限があります](#/services/transfer-family?f=ftp-ftps-setup)。FTPS は AWS Certificate Manager（ACM）の証明書も必要です。
 - **平文の FTP**。内部アクセス構成で使い、インターネット向けは不可です。
-- **AS2**。含むと VPC ホスト型で、保存先は S3 です。
+- **AS2**。サーバーのプロトコルに含める場合は VPC ホスト型で、保存先は S3 です。
 
 SFTP コネクタは相手の SFTP サーバーに接続を確立し、そのサーバーと S3 の間で送受信します。取引先が接続してくる Transfer Family のサーバーとは、接続の向きが逆です。
 
