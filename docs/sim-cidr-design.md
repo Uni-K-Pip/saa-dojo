@@ -184,7 +184,7 @@
 - 最初の設定: `{ op: size, role: vpc, cidr: 10.0.0.0/12 }`
 - 変えられる設定: `/16 にする`（`allowed` 真、`total` 65,536）、`/28 にする`（`allowed` 真、`total` 16）、`/29 にする`（`sizeIssue` `too-small`）
 - 理由で触れること: 大きさはあとで変えられず、足りなくなったらセカンダリ CIDR を足す
-- 裏づけ: 事実 `vpc.cidr-size`、`vpc.cidr-secondary`、`vpc.private-ipv4-ranges`、`vpc.subnet-types`。レッスン `lesson-3.4-vpc-design`
+- 裏づけ: 事実 `vpc.cidr-size`、`vpc.cidr-secondary`、`vpc.cidr-association-restrictions`、`vpc.private-ipv4-ranges`、`vpc.subnet-types`。レッスン `lesson-3.4-vpc-design`
 - 使う規則: `address-math`、`size-range`
 
 ### 8.3 `sim-cidr-peering-overlap`: 2 つの VPC をピアリングでつなげるか
@@ -193,7 +193,7 @@
 - 予想: 「ピアリング接続を作れるか」（`peering`。作れる ／ 作れない ／ 作れるが、重なる範囲の通信だけ届かない）。答えは「作れない」。3 つめの選択肢は、どの設定でも出ない値（よくある誤解）。
 - 最初の設定: `{ op: overlap, context: peering, a: 10.0.0.0/16, b: 10.0.128.0/17 }`（`relation` `a-contains-b`、`sharedCount` 32,768）
 - 変えられる設定: `相手を 10.1.0.0/16 にする`（`disjoint`、`can`）、`相手を 10.0.0.0/16 にする`（`same`、`cannot`）、`自分を 10.0.0.0/17 にする`（`disjoint`、`can`。隣り合うが重ならない）
-- 裏づけ: 事実 `vpc.peering-overlap`、`vpc.cidr-size`、`vpc.private-ipv4-ranges`、`vpc.subnet-types`。レッスン `lesson-3.4-hybrid-and-multi-vpc`、`lesson-3.4-vpc-design`
+- 裏づけ: 事実 `vpc.peering-overlap`、`vpc.cidr-size`、`vpc.subnet-split-example`、`vpc.private-ipv4-ranges`、`vpc.subnet-types`。レッスン `lesson-3.4-hybrid-and-multi-vpc`、`lesson-3.4-vpc-design`
 - 使う規則: `address-math`、`size-range`、`overlap-math`、`peering-overlap`
 
 ### 8.4 `sim-cidr-three-tier-split`: 2 つの AZ と 3 つの層に分けられるか
@@ -209,7 +209,7 @@
 ### 8.5 `sim-cidr-alb-subnet`: ALB がスケールするための空きは足りているか
 
 - 状況: ALB を置くサブネットは 10.0.1.0/27 で、ほかのリソースがすでに 20 個のアドレスを使っている。
-- 予想: 「このサブネットはプライベート IPv4 アドレスの範囲である。ALB が適切にスケールするための条件を満たすか」（`albIssue`。満たす ／ 範囲が小さいので満たさない ／ 空きのアドレスが少ないので満たさない）。答えは「空きのアドレスが少ないので満たさない」（使える 27 個のうち空きは 7 個）。
+- 予想: 「このサブネットの CIDR は、プライベート IPv4 アドレスの範囲に含まれる。サブネットの大きさと空きのアドレスの数は、ALB が適切にスケールするための条件を満たすか」（`albIssue`。満たす（範囲と空きが十分なため） ／ 満たさない（範囲が小さいため） ／ 満たさない（空きが少ないため））。答えは「満たさない（空きが少ないため）」（使える 27 個のうち空きは 7 個）。
 - 最初の設定: `{ op: size, role: subnet, purpose: alb, cidr: 10.0.1.0/27, inUse: 20 }`
 - 変えられる設定: `使用中を 19 にする`（`free` 8、`none`。境目）、`使用中を 10 にする`（`free` 17、`none`）、`/26 にする`（`usable` 59、`free` 39、`none`）
 - 理由で触れること: 空きが足りないと、スケールの試みが止まり、5xx エラーやタイムアウトにつながることがある（事実の本文の言い方のまま）
