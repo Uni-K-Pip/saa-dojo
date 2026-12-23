@@ -60,10 +60,10 @@
   "facts": [
     {
       "id": "ebs.volume-az-scope",
-      "title": "ボリュームと接続先は同じ AZ",
+      "title": "単一 AZ のボリュームと接続先は同じ AZ",
       "kind": "constraint",
-      "text": "EBS ボリュームと、それを接続するインスタンスは同じ Availability Zone にある必要がある。1 つのインスタンスには複数のボリュームを接続できる。ボリュームはインスタンスの稼働期間とは独立して存続する。",
-      "trap": "ボリュームを別の AZ のインスタンスに直接つなぐことはできない。",
+      "text": "EBS ボリュームは、既定ではデータを 1 つの Availability Zone に保存する。この単一 AZ のボリュームと、それを接続するインスタンスは同じ Availability Zone にある必要がある。1 つのインスタンスには複数のボリュームを接続できる。ボリュームはインスタンスの稼働期間とは独立して存続する。",
+      "trap": "単一 AZ のボリュームを、別の AZ のインスタンスに直接つなぐことはできない。",
       "depth": "core",
       "sources": [
         {
@@ -71,13 +71,14 @@
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-23",
+      "recheck": "default-value"
     },
     {
       "id": "ebs.az-replication",
-      "title": "ボリュームのデータは AZ 内で自動複製",
+      "title": "単一 AZ のボリュームのデータは AZ 内で自動複製",
       "kind": "feature",
-      "text": "EBS ボリュームのデータは、1 つのコンポーネントの故障によるデータ損失を防ぐため、同じ Availability Zone 内の複数のサーバーに自動で複製される。複製は AZ の内側であり、AZ をまたぐ冗長化ではない。",
+      "text": "単一 AZ の EBS ボリュームのデータは、1 つのコンポーネントの故障によるデータ損失を防ぐため、同じ Availability Zone 内の複数のサーバーに自動で複製される。単一 AZ のボリュームは、データを 1 つの AZ に保存する。2 つ目の AZ に同期の複製を持つのはマルチ AZ ボリュームである。",
       "depth": "core",
       "sources": [
         {
@@ -87,9 +88,13 @@
         {
           "title": "Amazon EBS FAQs",
           "url": "https://aws.amazon.com/ebs/faqs/"
+        },
+        {
+          "title": "Amazon EBS volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-23"
     },
     {
       "id": "ebs.durability",
@@ -894,6 +899,40 @@
         }
       ],
       "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "ebs.multi-az-volume",
+      "title": "マルチ AZ ボリュームは 2 つの AZ に複製する",
+      "kind": "feature",
+      "text": "マルチ AZ ボリュームは、同じリージョンの 2 つの Availability Zone にデータを同期して複製する EBS ボリュームである。有効側の AZ の複製と、待機側の AZ の複製からなる。インスタンスは有効側の複製を読み書きする。待機側の複製は、フェイルオーバーするまで I/O を受け付けない。EBS は自動ではフェイルオーバーしない。汎用 SSD の gp3 と、プロビジョンド IOPS SSD の io2 で使える。",
+      "trap": "マルチ AZ ボリュームでも、有効側と待機側の 2 つの AZ で同時に読み書きすることはできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS Multi-AZ volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-multi-az-volumes.html"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-23",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ebs.multi-az-failover",
+      "title": "マルチ AZ ボリュームの切り替えと待機側のアタッチ",
+      "kind": "feature",
+      "text": "マルチ AZ ボリュームは、有効側のインスタンスに加えて、待機側の AZ で実行中または停止中の、対応する Nitro ベースのインスタンスにも、同じボリューム ID であらかじめアタッチしておける（任意）。フェイルオーバーするまで、待機側の複製は読むことも、直接書き込むことも、ファイルシステムをマウントすることもできない。利用者は FailoverVolumes API を呼んでフェイルオーバーを始める。EBS は呼び出し時に準備状態を確認し、待機側の複製が引き継げなければ要求を拒否する。フェイルオーバーが完了すると、有効側と待機側の AZ が入れ替わる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS Multi-AZ volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-multi-az-volumes.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "seeAlso": [
@@ -918,5 +957,5 @@
   ],
   "createdBy": "sc13",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-07"
+  "updatedAt": "2026-12-23"
 }
