@@ -121,15 +121,19 @@
       "id": "redshift.serverless-compute-billing",
       "title": "Serverless のコンピューティング課金",
       "kind": "pricing",
-      "text": "Amazon Redshift Serverless のコンピューティング料金は、使用した処理能力を RPU 時間として計測し、秒単位で課金する仕組みである。最低課金時間があり、処理を行わないアイドル期間のコンピューティング料金は発生しない。",
+      "text": "Amazon Redshift Serverless のオンデマンドのコンピューティング料金は、使用した処理能力を RPU 時間として計測し、秒単位で課金する。最低課金時間があり、クエリを実行していない間のコンピューティング料金は発生しない。",
       "depth": "core",
       "sources": [
         {
           "title": "Amazon Redshift pricing",
           "url": "https://aws.amazon.com/redshift/pricing/"
+        },
+        {
+          "title": "Billing for on-demand compute capacity - Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/mgmt/serverless-billing-on-demand.html"
         }
       ],
-      "checkedAt": "2026-11-16"
+      "checkedAt": "2026-12-23"
     },
     {
       "id": "redshift.spectrum-s3",
@@ -506,6 +510,21 @@
         {
           "title": "Compressing your data files",
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_best-practices-compress-data-files.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "redshift.row-vs-column-storage",
+      "title": "行ごとの保存と列ごとの保存が適する用途",
+      "kind": "feature",
+      "text": "行ごとにデータを保存する方式は、1 行のほとんどの列を少数の行について頻繁に読み書きする OLTP のデータベースに適している。列ごとに保存する方式は、少数の列を非常に多くの行から読むデータウェアハウスのクエリに適している。列ごとに保存すると、列のデータ型に合わせた圧縮方式を選べるので、ディスク容量と I/O をさらに減らせる。",
+      "examPoint": "少数の行の大半の列を頻繁に読み書きする OLTP には行指向が適する。多数の行から一部の列を読む分析には、Amazon Redshift が採用する列指向が適する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Columnar storage - Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_columnar_storage_disk_mem_mgmnt.html"
         }
       ],
       "checkedAt": "2026-12-23"
