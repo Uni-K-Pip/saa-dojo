@@ -401,8 +401,8 @@
       "id": "vpc-endpoints.service-endpoint-url",
       "title": "AWS サービスの接続先と VPC エンドポイント",
       "kind": "feature",
-      "text": "AWS サービスのエンドポイントはサービスに接続するための URL である。AWS SDK は通常、指定したリージョンのサービスの既定のエンドポイントを自動的に使う。AWS PrivateLink に対応するサービスには、VPC エンドポイントを使ってプライベートに接続できる。",
-      "depth": "core",
+      "text": "AWS サービスのエンドポイントは、プログラムからサービスに接続するときの入り口となる URL である。AWS SDK は通常、指定したリージョンのサービスの既定のエンドポイントを自動的に使う。AWS PrivateLink に対応するサービスには、VPC エンドポイントを使ってプライベートに接続できる。",
+      "depth": "detail",
       "sources": [
         {
           "title": "AWS service endpoints - AWS General Reference",
@@ -413,7 +413,7 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html"
         }
       ],
-      "checkedAt": "2026-12-15",
+      "checkedAt": "2026-12-23",
       "recheck": "default-value"
     },
     {
@@ -429,6 +429,21 @@
         }
       ],
       "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "vpc-endpoints.policy-support",
+      "title": "エンドポイントポリシーを使えるエンドポイントとサービス",
+      "kind": "constraint",
+      "recheck": "default-value",
+      "text": "AWS サービス向けのインターフェイスエンドポイントとゲートウェイエンドポイントには、作成時にエンドポイントポリシーを 1 つアタッチでき、後から更新もできる。ただし、すべての AWS サービスがエンドポイントポリシーに対応しているわけではなく、対応しないサービスでは、そのサービス用のどのエンドポイントでも、エンドポイントへの全アクセスが許可される。なお、エンドポイントポリシーは、アイデンティティベースのポリシーやリソースベースのポリシーを上書きも置き換えもしない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Control access to VPC endpoints using endpoint policies",
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "seeAlso": [
@@ -460,5 +475,5 @@
   ],
   "createdBy": "sc35",
   "createdAt": "2026-11-21",
-  "updatedAt": "2026-12-14"
+  "updatedAt": "2026-12-23"
 }
