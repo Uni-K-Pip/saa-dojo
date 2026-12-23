@@ -39,7 +39,7 @@ export const RULES = {
   },
   'alb-subnet': {
     label: 'ALB が適切にスケールするための条件', value: { maxPrefix: 27, minFree: 8 },
-    text: '各 AZ のサブネットが /27 か、それより大きい範囲で、空きのアドレスが 8 個以上',
+    text: '各 AZ で ALB を置くサブネットが /27 か、それより大きい範囲で、空きのアドレスが 8 個以上',
     factRef: 'elb.alb-subnet-capacity', evidence: ['/27', '8 個以上'],
   },
 };
