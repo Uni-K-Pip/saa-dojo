@@ -32,14 +32,14 @@ const SPLIT_LABEL: Record<SplitOutput['issue'], string> = {
 };
 
 function sizeCounts(output: SizeOutput) {
-  return `全部 ${number(output.total)} 個${output.usable === undefined ? '' : ` ／ 使える ${number(output.usable)} 個`}`;
+  return `アドレスの数：全部 ${number(output.total)} 個${output.usable === undefined ? '' : ` ／ 予約を除いて使える ${number(output.usable)} 個`}`;
 }
 
 export function summarizeCidr(output: Output): string {
-  if ('allowed' in output) return output.allowed ? sizeCounts(output) : `作れない大きさです。全部 ${number(output.total)} 個。`;
+  if ('allowed' in output) return output.allowed ? sizeCounts(output) : `作れない大きさです。アドレスの数は全部で ${number(output.total)} 個。`;
   if ('relation' in output) {
     const size = output.sizeIssueA !== 'none' || output.sizeIssueB !== 'none' ? '作れない大きさの範囲があります。' : '';
-    return `${size}${RELATION_LABEL[output.relation]}。重なりは ${number(output.sharedCount)} 個。`;
+    return `${size}${RELATION_LABEL[output.relation]}。重なるアドレスは ${number(output.sharedCount)} 個。`;
   }
   return `${SPLIT_LABEL[output.issue]}。サブネットに必要なアドレス ${number(output.needed)} 個、VPC の範囲 ${number(output.available)} 個。`;
 }
@@ -89,13 +89,16 @@ function SizeResult({ config, output }: { config: SizeConfig; output: SizeOutput
       </div>
       {reserved && <p className="cidr-caption">帯の幅は、アドレスの数の割合どおりではありません。予約の {reserved.length} 個が読める幅で描いています。</p>}
       {!reserved && <p className="cidr-caption">帯は範囲の最初と最後のアドレスを示します。帯の長さは、アドレスの数を表しません。</p>}
-      {config.role === 'vpc' && allowed && <p><strong>作れる大きさ</strong>（範囲は {RULES['size-range'].text}）</p>}
-      {!allowed && sizeIssue !== 'none' && <p><strong>作れない大きさ</strong>（{SIZE_ISSUE_LABEL[sizeIssue]}。範囲は {RULES['size-range'].text}）</p>}
+      {config.role === 'vpc' && allowed && <p><strong>作れる大きさ</strong>（指定できる大きさは {RULES['size-range'].text}）</p>}
+      {!allowed && sizeIssue !== 'none' && <p><strong>作れない大きさ</strong>（{SIZE_ISSUE_LABEL[sizeIssue]}。指定できる大きさは {RULES['size-range'].text}）</p>}
       <p>{sizeCounts(output)}</p>
       {reserved && (
-        <ol className="cidr-reservation-list">
-          {reserved.map(({ address, use }) => <li key={address}>{address}：{use}</li>)}
-        </ol>
+        <>
+          <p><strong>予約されるアドレス</strong></p>
+          <ol className="cidr-reservation-list">
+            {reserved.map(({ address, use }) => <li key={address}>{address}：{use}</li>)}
+          </ol>
+        </>
       )}
       {albIssue !== undefined && (
         <>
@@ -145,10 +148,10 @@ function OverlapResult({ config, output }: { config: OverlapConfig; output: Over
       ))}
       {Math.min(percent(a.total), percent(b.total)) < 3 && <p className="cidr-caption">狭いほうの帯を実際の幅より広く描いています。</p>}
       <p><strong>{RELATION_LABEL[output.relation]}。</strong><br />
-        重なり：{number(output.sharedCount)} 個{output.overlaps && '（斜線）'}
+        重なるアドレス：{number(output.sharedCount)} 個{output.overlaps && '（斜線）'}
       </p>
       {verdict === 'size' && (
-        <p><strong>作れない大きさ</strong>（{sizeIssues.join('、')}。範囲は {RULES['size-range'].text}）</p>
+        <p><strong>作れない大きさ</strong>（{sizeIssues.join('、')}。指定できる大きさは {RULES['size-range'].text}）</p>
       )}
       <p>{CONTEXT_LABEL[config.context]}：{{
         size: config.context === 'peering' ? 'この大きさの VPC は作れません' : 'この大きさのサブネットは作れません',
@@ -180,7 +183,7 @@ function SplitResult({ config, output }: { config: SplitConfig; output: SplitOut
         {unused > 0 && <div className="cidr-split-unused" style={{ flexGrow: unused }} />}
       </div>
       {output.issue === 'not-enough' && <p className="cidr-no-fit">入らない：{count - subnets.length} 個のサブネット</p>}
-      {remaining !== undefined && <p>サブネットに使わない残り {number(remaining)} 個 ／ 全サブネットでリソースに割り当てられる {number(usableTotal ?? 0)} 個</p>}
+      {remaining !== undefined && <p>サブネットに使わない残り {number(remaining)} 個 ／ 全サブネットで使えるアドレスの合計 {number(usableTotal ?? 0)} 個</p>}
       {subnets.length > 0 && (
         <ol className="cidr-subnet-list">
           {subnets.map(({ cidr, az, tier, usable }, index) => (

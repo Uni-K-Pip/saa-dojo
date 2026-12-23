@@ -9,7 +9,7 @@ export const RULES = {
     label: 'アドレスの数と範囲', text: 'プレフィックス長が 1 増えるとアドレスの数は半分になります', lessonRef: BASICS,
   },
   'size-range': {
-    label: 'VPC とサブネットの大きさ', value: { min: 16, max: 28 }, text: '/16〜/28',
+    label: 'VPC とサブネットの IPv4 CIDR の大きさ', value: { min: 16, max: 28 }, text: '/16〜/28',
     factRef: 'vpc.cidr-size', evidence: ['/16', '/28'],
   },
   reserved: {
@@ -46,15 +46,15 @@ export const RULES = {
 export const NOT_COVERED = [
   'IPv6 の CIDR と、IPv6 のサブネットは扱いません。',
   'セカンダリ CIDR を足したあとの計算と、足せる範囲の制限は扱いません。',
-  'その範囲が、VPC に推奨されるプライベート IPv4 アドレスの範囲かは確かめません。',
-  'サブネットの種類はルートで決まります。ここでは層の名前として扱うだけです。',
+  '設定した CIDR が、VPC に推奨されるプライベート IPv4 アドレスの範囲に含まれるかは確かめません。',
+  'サブネットの種類（パブリック、プライベートなど）はルートで決まります。このシミュレーターは種類を判定しません。',
   'VPC とサブネットの数の上限は扱いません。',
   'AWS 上で実際に使用中のアドレスの数は確認しません。',
 ];
 
 // 扱わないことの文に付けるレッスンへのリンク（文そのものを鍵にする。文を変えたら鍵も合わせる）
 export const NOT_COVERED_LINKS = {
-  'その範囲が、VPC に推奨されるプライベート IPv4 アドレスの範囲かは確かめません。': { lessonRef: BASICS, label: 'プライベート IP アドレスの範囲' },
+  '設定した CIDR が、VPC に推奨されるプライベート IPv4 アドレスの範囲に含まれるかは確かめません。': { lessonRef: BASICS, label: 'プライベート IP アドレスの範囲' },
 };
 
 export const OUTPUT_KEYS = {

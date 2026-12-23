@@ -126,7 +126,7 @@
 
 ```js
 export const RULES = {
-  'size-range': { label: 'VPC とサブネットの大きさ', value: { min: 16, max: 28 }, text: '/16〜/28', factRef: 'vpc.cidr-size', evidence: ['/16', '/28'] },
+  'size-range': { label: 'VPC とサブネットの IPv4 CIDR の大きさ', value: { min: 16, max: 28 }, text: '/16〜/28', factRef: 'vpc.cidr-size', evidence: ['/16', '/28'] },
   reserved: { label: 'サブネットで予約されるアドレス', value: { head: 4, tail: 1 }, text: '先頭の 4 つと最後の 1 つ（合わせて 5 つ）', factRef: 'vpc.subnet-reserved-ips', evidence: ['先頭の 4 つと最後の 1 つ', '5 つ'] },
   'address-math': { label: 'アドレスの数の計算', lessonRef: 'lesson-basics-ip-subnet-routing' },
 };
