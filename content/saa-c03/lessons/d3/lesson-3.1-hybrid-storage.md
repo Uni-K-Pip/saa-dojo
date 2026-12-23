@@ -60,7 +60,12 @@ DataSync はファイルやオブジェクトをネットワーク経由で転�
 
 ### AWS Transfer Family
 
-AWS Transfer Family はファイル転送サーバーの運用を AWS に任せるサービスです。対応プロトコルを有効にして接続条件を満たせば、既存のクライアントや設定を維持できます。プロトコルは SFTP、FTPS、FTP、AS2 です。AS2 を含めない場合、保存先は S3 または Amazon EFS です。FTP と FTPS は VPC ホスト型で、[認証方式に制限があります](#/services/transfer-family?f=ftp-ftps-setup)。FTPS は AWS Certificate Manager（ACM）の証明書が必要です。平文の FTP は内部アクセスの構成で使い、インターネット向けにはできません。AS2 を含む場合は VPC ホスト型で、保存先は S3 です。
+AWS Transfer Family はファイル転送サーバーの運用を AWS に任せるサービスです。対応プロトコルを有効にして接続条件を満たせば、既存のクライアントや設定を維持できます。サーバーで使えるプロトコルは SFTP、FTPS、FTP、AS2 です。
+
+- **保存先**。AS2 を含めなければ S3 か Amazon EFS です。
+- **FTPS と FTP**。VPC ホスト型で、[認証方式に制限があります](#/services/transfer-family?f=ftp-ftps-setup)。FTPS は AWS Certificate Manager（ACM）の証明書も必要です。
+- **平文の FTP**。内部アクセス構成で使い、インターネット向けは不可です。
+- **AS2**。含むと VPC ホスト型で、保存先は S3 です。
 
 SFTP コネクタは相手の SFTP サーバーに接続を確立し、そのサーバーと S3 の間で送受信します。取引先が接続してくる Transfer Family のサーバーとは、接続の向きが逆です。
 
