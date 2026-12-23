@@ -880,6 +880,25 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "rds.automated-backup-expiry",
+      "title": "自動バックアップは保持期間に従って保存され、いずれ期限切れになる",
+      "kind": "constraint",
+      "text": "Amazon RDS は、指定したバックアップ保持期間に従って自動バックアップを保存する。DB インスタンスの削除時に保持した自動バックアップのシステムスナップショットとトランザクションログは、元の DB インスタンスの場合と同じように期限切れになり、削除した時点の保持期間の設定に応じた期間だけ残る。最終スナップショットは期限切れにならない。",
+      "examPoint": "DB インスタンスの削除時に自動バックアップを保持しても、いずれ期限切れになる。AWS は、期限切れにならない最終スナップショットを取得することを強く勧めている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Introduction to backups - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html"
+        },
+        {
+          "title": "Retaining automated backups - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.Retaining.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "references": [
