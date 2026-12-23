@@ -14,7 +14,7 @@ export const RULES = {
   },
   reserved: {
     label: 'サブネットで予約されるアドレス', value: { head: 4, tail: 1 },
-    text: '先頭の 4 つと最後の 1 つ（合わせて 5 つ）',
+    text: '各 IPv4 サブネットの先頭の 4 つと最後の 1 つ（合わせて 5 つ。BYOIP で AWS に持ち込んだ範囲は除く）',
     factRef: 'vpc.subnet-reserved-ips', evidence: ['先頭の 4 つと最後の 1 つ', '5 つ'],
   },
   'no-overlap-in-vpc': {
@@ -38,7 +38,7 @@ export const RULES = {
   },
   'alb-subnet': {
     label: 'ALB が適切にスケールするための条件', value: { maxPrefix: 27, minFree: 8 },
-    text: '/27 か、それより大きい範囲で、空きのアドレスが 8 個以上',
+    text: '各 AZ のサブネットが /27 か、それより大きい範囲で、空きのアドレスが 8 個以上',
     factRef: 'elb.alb-subnet-capacity', evidence: ['/27', '8 個以上'],
   },
 };
@@ -119,7 +119,7 @@ function size(config, block) {
   const { head, tail } = RULES.reserved.value;
   output.reserved = [
     ...Array.from({ length: head }, (_, i) => ({ address: formatIpv4(start + i), use: reservedUses[i] ?? '予約' })),
-    ...Array.from({ length: tail }, (_, i) => ({ address: formatIpv4(end - tail + i + 1), use: 'ブロードキャスト用' })),
+    ...Array.from({ length: tail }, (_, i) => ({ address: formatIpv4(end - tail + i + 1), use: 'ブロードキャストアドレス（VPC は非対応のため予約）' })),
   ];
   output.usable = total - reservedCount();
   rules.push('reserved');

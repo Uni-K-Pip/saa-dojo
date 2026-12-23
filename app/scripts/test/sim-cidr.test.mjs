@@ -95,7 +95,7 @@ describe('大きさ', () => {
         { address: '10.0.0.1', use: 'VPC ルーター' },
         { address: '10.0.0.2', use: 'AWS が予約' },
         { address: '10.0.0.3', use: '将来用' },
-        { address: '10.0.0.15', use: 'ブロードキャスト用' },
+        { address: '10.0.0.15', use: 'ブロードキャストアドレス（VPC は非対応のため予約）' },
       ] },
       rules: ['address-math', 'size-range', 'reserved'],
     });

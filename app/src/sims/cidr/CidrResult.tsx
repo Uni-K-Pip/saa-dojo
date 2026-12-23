@@ -100,7 +100,7 @@ function SizeResult({ output }: { output: SizeOutput }) {
           <p><strong>ALB が適切にスケールするための条件</strong></p>
           <p>空きのアドレス：{number(free ?? 0)} 個</p>
           <p>{{
-            none: '条件を満たす',
+            none: 'このサブネットは条件を満たす',
             prefix: `範囲が小さい（/${maxPrefix} か、それより大きい範囲が要る）`,
             free: `空きのアドレスが少ない（${minFree} 個以上が要る）`,
           }[albIssue]}</p>

@@ -27,7 +27,7 @@
 |---|---|---|---|
 | `address-math` | IPv4 の CIDR `a.b.c.d/n` は、2 の (32 − n) 乗個のアドレスを表す。範囲は、ネットワークアドレスから、それに個数 − 1 を足したアドレスまで。ネットワークアドレスは、先頭の n ビットを残して残りを 0 にしたもの | レッスン `lesson-basics-ip-subnet-routing`（CIDR 表記の節） | — |
 | `size-range` | VPC とサブネットの IPv4 CIDR の大きさは /16 から /28 まで。範囲の外は作れない | 事実 `vpc.cidr-size` | `/16`、`/28` |
-| `reserved` | サブネットでは、先頭の 4 つと最後の 1 つのアドレスを AWS が予約する（先頭から順に、ネットワークアドレス、VPC ルーター、AWS の予約、将来用。最後はブロードキャスト用。3 つ目は、VPC の範囲の先頭のサブネットでは DNS サーバーのアドレスに当たるが、ほかのサブネットでは予約されるだけなので、画面では「AWS が予約」と出す）。使えるアドレスの数は、全体から 5 を引いた数 | 事実 `vpc.subnet-reserved-ips` | `先頭の 4 つと最後の 1 つ`、`5 つ` |
+| `reserved` | サブネットでは、先頭の 4 つと最後の 1 つのアドレスを AWS が予約する（先頭から順に、ネットワークアドレス、VPC ルーター、AWS の予約、将来用。最後はブロードキャストアドレスで、VPC はブロードキャストに対応しないため予約する。3 つ目は、VPC の範囲の先頭のサブネットでは DNS サーバーのアドレスに当たるが、ほかのサブネットでは予約されるだけなので、画面では「AWS が予約」と出す）。使えるアドレスの数は、全体から 5 を引いた数 | 事実 `vpc.subnet-reserved-ips` | `先頭の 4 つと最後の 1 つ`、`5 つ` |
 | `no-overlap-in-vpc` | 同じ VPC のサブネットどうしの CIDR は重ねられない | 事実 `vpc.cidr-size` | `重ねられない` |
 | `within-vpc` | サブネットの CIDR は、VPC の CIDR の範囲の中から取る | 事実 `vpc.subnet-cidr-subset` | `VPC の CIDR ブロックの一部（サブセット）` |
 | `subnet-one-az` | サブネットは 1 つの AZ に収まる。複数の AZ に置くには、AZ ごとにサブネットを作る | 事実 `vpc.regional-subnet-az` | `1 つのアベイラビリティーゾーン` |
@@ -174,7 +174,7 @@
 - 予想: 「サーバーに割り当てられるアドレスはいくつか」（`usable`。16 個 ／ 15 個 ／ 11 個 ／ 14 個）。答えは 11 個。
 - 最初の設定: `{ op: size, role: subnet, cidr: 10.0.0.0/28 }`
 - 変えられる設定: `/27 にする`（`total` 32、`usable` 27）、`/24 にする`（`total` 256、`usable` 251）、`/29 にする`（`allowed` 偽、`sizeIssue` `too-small`）
-- 裏づけ: 事実 `vpc.subnet-reserved-ips`、`vpc.cidr-size`。レッスン `lesson-basics-ip-subnet-routing`
+- 裏づけ: 事実 `vpc.subnet-reserved-ips`、`vpc.cidr-size`、`vpc.subnet-types`。レッスン `lesson-basics-ip-subnet-routing`
 - 使う規則: `address-math`、`size-range`、`reserved`
 
 ### 8.2 `sim-cidr-vpc-size-limits`: どこまで大きな VPC を作れるか
@@ -208,12 +208,12 @@
 
 ### 8.5 `sim-cidr-alb-subnet`: ALB がスケールするための空きは足りているか
 
-- 状況: ALB を置くパブリックサブネットは 10.0.1.0/27 で、ほかのリソースがすでに 20 個のアドレスを使っている。
+- 状況: ALB を置くサブネットは 10.0.1.0/27 で、ほかのリソースがすでに 20 個のアドレスを使っている。
 - 予想: 「このサブネットは、ALB が適切にスケールするための条件を満たすか」（`albIssue`。満たす ／ 範囲が小さいので満たさない ／ 空きのアドレスが少ないので満たさない）。答えは「空きのアドレスが少ないので満たさない」（使える 27 個のうち空きは 7 個）。
 - 最初の設定: `{ op: size, role: subnet, purpose: alb, cidr: 10.0.1.0/27, inUse: 20 }`
 - 変えられる設定: `使用中を 19 にする`（`free` 8、`none`。境目）、`使用中を 10 にする`（`free` 17、`none`）、`/26 にする`（`usable` 59、`free` 39、`none`）
 - 理由で触れること: 空きが足りないと、スケールの試みが止まり、5xx エラーやタイムアウトにつながることがある（事実の本文の言い方のまま）
-- 裏づけ: 事実 `elb.alb-subnet-capacity`、`vpc.subnet-reserved-ips`。レッスン `lesson-3.4-edge-and-load-balancing`（実装のときに、本文がこのシナリオの裏づけになるかを確かめ、ならなければ事実だけにする）
+- 裏づけ: 事実 `elb.alb-subnet-capacity`、`vpc.subnet-reserved-ips`、`vpc.subnet-types`。レッスン `lesson-3.4-edge-and-load-balancing`（実装のときに、本文がこのシナリオの裏づけになるかを確かめ、ならなければ事実だけにする）
 - 使う規則: `address-math`、`size-range`、`reserved`、`alb-subnet`
 
 ## 9. エンジンの単体テスト
