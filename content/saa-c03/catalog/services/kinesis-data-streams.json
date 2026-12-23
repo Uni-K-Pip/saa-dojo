@@ -316,12 +316,59 @@
       "id": "kinesis-data-streams.hot-shard-term",
       "title": "ホットシャードという呼び方",
       "kind": "feature",
-      "text": "Kinesis Data Streams では、想定よりずっと多くのデータを受け取っているシャードをホットシャードと呼ぶ。ホットシャードを選んで分割すると、そのシャードに向かうハッシュキーの容量を増やせる。",
+      "text": "Kinesis Data Streams では、想定よりずっと多くのデータを受け取っているシャードをホットシャードと呼ぶ。ほかのパーティションキーが上限に達していなくても、特定のパーティションキーだけがサービスの上限に当たることがある。",
       "depth": "detail",
       "sources": [
         {
           "title": "Decide on a strategy for resharding",
           "url": "https://docs.aws.amazon.com/streams/latest/dev/kinesis-using-sdk-java-resharding-strategies.html"
+        },
+        {
+          "title": "Troubleshoot Amazon Kinesis Data Streams producers",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/troubleshooting-producers.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.shard-unit",
+      "title": "シャードは容量の基本単位",
+      "kind": "feature",
+      "text": "シャードは、ストリーム内のデータレコードの並びを持つ、Kinesis データストリームの容量の基本単位である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon Kinesis Data Streams FAQs",
+          "url": "https://aws.amazon.com/kinesis/data-streams/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.partition-key-count",
+      "title": "パーティションキーの値の数",
+      "kind": "feature",
+      "text": "パーティションキーは、レコードを入れるシャードを決めるために使われる。そのため、パーティションキーの値の数は、通常、シャードの数よりずっと多くするべきである。十分な数のパーティションキーがあると、データをストリームのシャード全体に均等に分散できる。",
+      "examPoint": "パーティションキーの値の数は、通常、シャードの数よりずっと多いことが望ましい。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Write data to Amazon Kinesis Data Streams",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/building-producers.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.write-rejected",
+      "title": "プロビジョンドモードで上限を超えた書き込みは拒まれる",
+      "kind": "constraint",
+      "text": "Kinesis Data Streams のプロビジョンドモードでは、1 秒あたりの書き込みデータ量または書き込みレコード数が容量の上限を超えている間、書き込みの呼び出しは ProvisionedThroughputExceeded の例外で拒まれる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon Kinesis Data Streams FAQs",
+          "url": "https://aws.amazon.com/kinesis/data-streams/faqs/"
         }
       ],
       "checkedAt": "2026-12-23"
