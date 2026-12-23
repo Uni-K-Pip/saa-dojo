@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { NOT_COVERED, run, type SizeConfig, type SplitConfig } from '../../../scripts/lib/sims/cidr.mjs';
 import { buildPresetConfig, DESCRIPTION as TRACE_DESCRIPTION, NOT_COVERED as TRACE_NOT_COVERED } from '../../../scripts/lib/sims/trace.mjs';
-import { CidrResult } from '../sims/cidr/CidrResult';
+import { CidrResult, summarizeCidr } from '../sims/cidr/CidrResult';
 import type { SimIndexEntry, SimScenario } from '../content/types';
 import { appendEvent, getAllEvents, mergeEvents } from '../db/repo';
 import { makeBackup, parseBackup } from '../domain/backup';
@@ -373,6 +373,20 @@ describe('シミュレーターの画面', () => {
     const subnet = show({ op: 'size', role: 'subnet', cidr: '10.0.0.0/28' });
     expect(subnet.queryByText('作れる大きさ')).toBeNull();
     expect(subnet.queryByText(bandNote)).toBeNull();
+  });
+
+  it('大きさの結果の読み上げは、VPC の大きさと ALB の条件の判定も伝える', () => {
+    const read = (config: SizeConfig) => {
+      const result = run(config);
+      if (!result.ok) throw new Error(result.error.message);
+      return summarizeCidr(result.output);
+    };
+    expect(read({ op: 'size', role: 'vpc', cidr: '10.0.0.0/16' })).toBe('作れる大きさです。アドレスの数：全部 65,536 個。');
+    expect(read({ op: 'size', role: 'vpc', cidr: '10.0.0.0/12' })).toBe('作れない大きさです。アドレスの数は全部で 1,048,576 個。');
+    expect(read({ op: 'size', role: 'subnet', cidr: '10.0.0.0/28' })).toBe('アドレスの数：全部 16 個 ／ 予約を除いて使える 11 個。');
+    const alb = { op: 'size', role: 'subnet', purpose: 'alb', cidr: '10.0.1.0/27' } as const;
+    expect(read({ ...alb, inUse: 20 })).toMatch(/空きのアドレスは 7 個。.*空きのアドレスが少ない（8 個以上が要る）。$/);
+    expect(read({ ...alb, inUse: 19 })).toMatch(/空きのアドレスは 8 個。.*このサブネットは条件を満たす。$/);
   });
 
   it('書き出し・読み込み・同期で実行記録が残り、問題の履歴には入らない', async () => {
