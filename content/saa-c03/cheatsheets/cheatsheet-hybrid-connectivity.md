@@ -29,7 +29,7 @@ createdBy: x
 | 準備の時間 | すぐに作れる | 回線の手配に時間がかかる |
 | 冗長性 | 1 つの接続に 2 本のトンネルがある | 1 本の回線は単一障害点。複数の回線・複数のロケーションで冗長化する |
 | コスト | 安い | 高いが、AWS からのデータ送信の単価は低い |
-| AWS 側の接続先 | 仮想プライベートゲートウェイか、AWS Transit Gateway | 仮想インターフェイスを通して、仮想プライベートゲートウェイ、Direct Connect ゲートウェイ、Transit Gateway へ |
+| AWS 側の接続先 | 仮想プライベートゲートウェイ、AWS Transit Gateway、AWS Cloud WAN のいずれか | 仮想インターフェイスを通して、仮想プライベートゲートウェイ、Direct Connect ゲートウェイ、Transit Gateway へ |
 
 Direct Connect の仮想インターフェイスには、VPC に接続するプライベート仮想インターフェイス、Transit Gateway に接続するトランジット仮想インターフェイス、Amazon S3 などの AWS のパブリックなサービスに接続するパブリック仮想インターフェイスがあります。
 
