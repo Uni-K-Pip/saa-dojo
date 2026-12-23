@@ -30,7 +30,7 @@ export const RULES = {
     factRef: 'vpc.regional-subnet-az', evidence: ['1 つのアベイラビリティーゾーン'],
   },
   'overlap-math': {
-    label: 'CIDR の範囲の関係', text: '範囲が同じか、片方がもう片方を含むときに重なります', lessonRef: 'lesson-3.4-vpc-design',
+    label: 'CIDR の範囲の関係', text: 'この画面では、2 つの範囲に同じアドレスが 1 つでもあれば「重なる」とします', lessonRef: 'lesson-3.4-vpc-design',
   },
   'peering-overlap': {
     label: 'VPC ピアリングと CIDR の重なり', text: 'CIDR が一致または重複する VPC どうしではピアリング接続を作れません',
@@ -44,12 +44,12 @@ export const RULES = {
 };
 
 export const NOT_COVERED = [
-  'IPv6 の CIDR とサブネットは扱いません。',
+  'IPv6 の CIDR と、IPv6 のサブネットは扱いません。',
   'セカンダリ CIDR を足したあとの計算と、足せる範囲の制限は扱いません。',
   'その範囲が、VPC に推奨されるプライベート IPv4 アドレスの範囲かは確かめません。',
   'サブネットの種類はルートで決まります。ここでは層の名前として扱うだけです。',
   'VPC とサブネットの数の上限は扱いません。',
-  '使っているアドレスの数は、入力した値だけで数えます。',
+  'AWS 上で実際に使用中のアドレスの数は確認しません。',
 ];
 
 // 扱わないことの文に付けるレッスンへのリンク（文そのものを鍵にする。文を変えたら鍵も合わせる）

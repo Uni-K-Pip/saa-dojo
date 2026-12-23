@@ -1,6 +1,6 @@
 import {
   formatIpv4, parseCidr, RULES, type Config, type Output, type OverlapConfig, type OverlapOutput,
-  type SizeOutput, type SplitConfig, type SplitOutput, type TierKind,
+  type SizeConfig, type SizeOutput, type SplitConfig, type SplitOutput, type TierKind,
 } from '../../../../scripts/lib/sims/cidr.mjs';
 import type { SettingRow } from '../SimFlow';
 
@@ -41,7 +41,7 @@ export function summarizeCidr(output: Output): string {
     const size = output.sizeIssueA !== 'none' || output.sizeIssueB !== 'none' ? '作れない大きさの範囲があります。' : '';
     return `${size}${RELATION_LABEL[output.relation]}。重なりは ${number(output.sharedCount)} 個。`;
   }
-  return `${SPLIT_LABEL[output.issue]}。必要 ${number(output.needed)} 個、VPC の範囲 ${number(output.available)} 個。`;
+  return `${SPLIT_LABEL[output.issue]}。サブネットに必要なアドレス ${number(output.needed)} 個、VPC の範囲 ${number(output.available)} 個。`;
 }
 
 export function cidrSettings(config: Config): SettingRow[] {
@@ -75,7 +75,7 @@ function ScaleLabels({ start, end }: { start: string; end: string }) {
   return <div className="cidr-scale"><span>{start}</span><span>{end}</span></div>;
 }
 
-function SizeResult({ output }: { output: SizeOutput }) {
+function SizeResult({ config, output }: { config: SizeConfig; output: SizeOutput }) {
   const { first, last, reserved, free, albIssue, allowed, sizeIssue } = output;
   const { maxPrefix, minFree } = RULES['alb-subnet'].value;
   const headCount = RULES.reserved.value.head;
@@ -88,6 +88,8 @@ function SizeResult({ output }: { output: SizeOutput }) {
         {reserved?.slice(headCount).map(({ address }, index) => <span className="cidr-reserved" key={address}>予約 {headCount + index + 1}</span>)}
       </div>
       {reserved && <p className="cidr-caption">帯の幅は、アドレスの数の割合どおりではありません。予約の {reserved.length} 個が読める幅で描いています。</p>}
+      {!reserved && <p className="cidr-caption">帯は範囲の最初と最後のアドレスを示します。帯の長さは、アドレスの数を表しません。</p>}
+      {config.role === 'vpc' && allowed && <p><strong>作れる大きさ</strong>（範囲は {RULES['size-range'].text}）</p>}
       {!allowed && sizeIssue !== 'none' && <p><strong>作れない大きさ</strong>（{SIZE_ISSUE_LABEL[sizeIssue]}。範囲は {RULES['size-range'].text}）</p>}
       <p>{sizeCounts(output)}</p>
       {reserved && (
@@ -166,7 +168,7 @@ function SplitResult({ config, output }: { config: SplitConfig; output: SplitOut
   return (
     <div>
       <p><strong>{SPLIT_LABEL[output.issue]}。</strong></p>
-      <p>必要 {number(needed)} 個 ／ VPC の範囲 {number(available)} 個</p>
+      <p>サブネットに必要なアドレス {number(needed)} 個 ／ VPC の範囲 {number(available)} 個</p>
       {vpc.ok && <ScaleLabels start={formatIpv4(vpc.start)} end={formatIpv4(vpc.end)} />}
       <div className="cidr-split-band" aria-hidden="true">
         {subnets.map(({ cidr, az, tier }, index) => (
@@ -178,7 +180,7 @@ function SplitResult({ config, output }: { config: SplitConfig; output: SplitOut
         {unused > 0 && <div className="cidr-split-unused" style={{ flexGrow: unused }} />}
       </div>
       {output.issue === 'not-enough' && <p className="cidr-no-fit">入らない：{count - subnets.length} 個のサブネット</p>}
-      {remaining !== undefined && <p>残り {number(remaining)} 個 ／ 全サブネットで使える {number(usableTotal ?? 0)} 個</p>}
+      {remaining !== undefined && <p>サブネットに使わない残り {number(remaining)} 個 ／ 全サブネットでリソースに割り当てられる {number(usableTotal ?? 0)} 個</p>}
       {subnets.length > 0 && (
         <ol className="cidr-subnet-list">
           {subnets.map(({ cidr, az, tier, usable }, index) => (
@@ -194,7 +196,7 @@ function SplitResult({ config, output }: { config: SplitConfig; output: SplitOut
 }
 
 export function CidrResult({ config, output }: { config: Config; output: Output }) {
-  if (config.op === 'size' && 'allowed' in output) return <SizeResult output={output} />;
+  if (config.op === 'size' && 'allowed' in output) return <SizeResult config={config} output={output} />;
   if (config.op === 'overlap' && 'relation' in output) return <OverlapResult config={config} output={output} />;
   if (config.op === 'split' && 'fits' in output) return <SplitResult config={config} output={output} />;
   return null;

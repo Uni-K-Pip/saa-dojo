@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { NOT_COVERED, run, type SplitConfig } from '../../../scripts/lib/sims/cidr.mjs';
+import { NOT_COVERED, run, type SizeConfig, type SplitConfig } from '../../../scripts/lib/sims/cidr.mjs';
 import { buildPresetConfig, DESCRIPTION as TRACE_DESCRIPTION, NOT_COVERED as TRACE_NOT_COVERED } from '../../../scripts/lib/sims/trace.mjs';
 import { CidrResult } from '../sims/cidr/CidrResult';
 import type { SimIndexEntry, SimScenario } from '../content/types';
@@ -294,7 +294,7 @@ describe('シミュレーターの画面', () => {
     await user.click(controls.getByRole('button', { name: /直した値を入れる/ }));
     expect(input).toHaveValue('10.0.0.0/24');
     fireEvent.change(input, { target: { value: '2001:db8::/32' } });
-    expect(controls.getByText('IPv6 の CIDR とサブネットは扱いません。')).toBeVisible();
+    expect(controls.getByText('IPv6 の CIDR と、IPv6 のサブネットは扱いません。')).toBeVisible();
 
     await user.click(controls.getByRole('button', { name: '重なり' }));
     expect(controls.getByText('範囲 A が範囲 B を含みます。')).toBeVisible();
@@ -353,6 +353,26 @@ describe('シミュレーターの画面', () => {
     const tooLarge = show({ op: 'split', vpc: '10.0.0.0/8', azs: 2, tiers, prefix: 24 });
     expect(tooLarge.getByText('VPC を作れない大きさです。')).toBeVisible();
     expect(tooLarge.queryByText(/入らない/)).toBeNull();
+  });
+
+  it('大きさの結果: VPC は作れる大きさも文字で出し、予約の印がない帯には読み方を添える', () => {
+    const show = (config: SizeConfig) => {
+      const result = run(config);
+      if (!result.ok) throw new Error(result.error.message);
+      return render(<CidrResult config={config} output={result.output} />);
+    };
+    const bandNote = '帯は範囲の最初と最後のアドレスを示します。帯の長さは、アドレスの数を表しません。';
+    const vpc = show({ op: 'size', role: 'vpc', cidr: '10.0.0.0/16' });
+    expect(vpc.getByText('作れる大きさ')).toBeVisible();
+    expect(vpc.getByText(bandNote)).toBeVisible();
+    vpc.unmount();
+    const tooLarge = show({ op: 'size', role: 'vpc', cidr: '10.0.0.0/12' });
+    expect(tooLarge.getByText('作れない大きさ')).toBeVisible();
+    expect(tooLarge.queryByText('作れる大きさ')).toBeNull();
+    tooLarge.unmount();
+    const subnet = show({ op: 'size', role: 'subnet', cidr: '10.0.0.0/28' });
+    expect(subnet.queryByText('作れる大きさ')).toBeNull();
+    expect(subnet.queryByText(bandNote)).toBeNull();
   });
 
   it('書き出し・読み込み・同期で実行記録が残り、問題の履歴には入らない', async () => {
