@@ -65,7 +65,7 @@ createdBy: g2
 
 AWS WAF は、HTTP リクエストのヘッダーや本文などをルールで検査して、許可・ブロック・カウントなどを決める Web アプリケーションファイアウォールです。ルールをまとめた「ウェブ ACL」を、Amazon CloudFront、Application Load Balancer、Amazon API Gateway の REST API、AWS AppSync の GraphQL API、Amazon Cognito ユーザープールなどに関連付けて使います。
 
-AWS Shield Advanced は有料の DDoS 対策で、保護対象のリソースについて、アプリケーションの可用性に影響する DDoS 攻撃の最中の Shield Response Team（SRT）の支援、DDoS 攻撃による料金の急増に対する、サービスクレジットの形のある程度の補填（コスト保護）などを追加します。SRT の利用には、対象の AWS サポートプランの契約も必要です（Shield の公式ドキュメントは、ビジネスサポートとエンタープライズサポートを挙げています。ビジネスサポートは、後継の Business Support+ への移行が案内されています）。
+AWS Shield Advanced は有料の DDoS 対策で、保護対象のリソースについて、アプリケーションの可用性に影響する DDoS 攻撃の最中の Shield Response Team（SRT）の支援、DDoS 攻撃による料金の急増に対する、サービスクレジットの形のある程度の補填（コスト保護）などを追加します。SRT の利用には、対象の AWS サポートプランの契約も必要です（公式の文書は、Business Support+、ビジネスサポート、エンタープライズサポートを挙げています。このうちビジネスサポートは、AWS GovCloud (US) リージョンを除き、2027 年 1 月 1 日からは提供されません）。
 
 ### 異常に気づくサービス
 
