@@ -337,7 +337,7 @@ A にし、B はあとの候補にします（`Diagram.tsx` に強調の入口�
 ### 8.2 `sim-trace-sg-stateful`: アウトバウンドを空にしたら応答は返るか
 
 - 状況: 8.1 の Web サーバーで、ルートは IGW へ向いている。セキュリティグループのインバウンドは 443 を 0.0.0.0/0 から許可し、アウトバウンドのルールはすべて消した。
-- 予想: 「クライアントへの応答は返るか」（`stop`。返る ／ 戻りのセキュリティグループで止まる ／ 戻りのネットワーク ACL で止まる）。答えは「返る」（`none`）。
+- 予想: 「クライアントへの応答は返るか」（`stop`。返る（許可した通信への応答のため） ／ 止まる（アウトバウンドが空のため） ／ 止まる（ネットワーク ACL が拒むため））。答えは「返る（許可した通信への応答のため）」（`none`）。
 - 変えられる設定: `インバウンドの 443 を消す`（`forward-sg-in`、`sg-no-match`）、`宛先のポートを 80 にする`（`forward-sg-in`）、`ネットワーク ACL を 443 だけ許可にする`（カスタムの ACL で、インバウンド・アウトバウンドとも 443 だけ。`return-nacl-out`、`nacl-no-match`）
 - 理由で触れること: セキュリティグループはステートフルで、応答は逆方向のルールに関係なく通る。ネットワーク ACL はステートレスなので、同じ形のルールでも戻りで止まる（3 つ目の toggle で対比）
 - 裏づけ: 事実 `vpc.sg-stateful-allow-only`、`vpc.nacl-stateless`、`vpc.nacl-custom-default-deny`、`vpc.igw-requirements`、`vpc.route-table-local`、`vpc.nacl-default-allow`。レッスン `lesson-1.2-vpc-network-security`

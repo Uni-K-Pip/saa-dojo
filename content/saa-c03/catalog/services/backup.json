@@ -347,6 +347,37 @@
         }
       ],
       "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "backup.lifecycle-expiration",
+      "title": "保持期間が終わったバックアップを自動で削除する",
+      "kind": "feature",
+      "text": "AWS Backup では、バックアッププランを作るときにライフサイクルを設定すると、不要になったバックアップを自動で削除できる。たとえば、復旧ポイントを 1 年間保持するように設定すると、AWS Backup は1 年の保持期間が満了した後に、その復旧ポイントを自動で削除する。ただし、削除に必要な権限がないなどの理由で自動で削除できなかった復旧ポイントは、EXPIRED の状態になり、アカウントに保存されたまま残る。",
+      "examPoint": "期限切れのバックアップの削除まで自動化するなら、AWS Backup のライフサイクルを設定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Backup deletion - AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/deleting-backups.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "backup.retention-range",
+      "title": "バックアップルールで、スナップショットは長期、継続的バックアップは 35 日まで保持する",
+      "kind": "quota",
+      "text": "クラウドのボールトに保存するバックアップでは、バックアップルールのライフサイクルで、スナップショットのバックアップの保持期間を 1 日から 100 年まで指定でき、指定しないと無期限になる。継続的バックアップの保持期間は 1〜35 日である。",
+      "examPoint": "クラウドのボールトに 35 日を超えて保持するには、継続的バックアップではなく、スナップショットのバックアップを使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Backup plan options and configuration - AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/plan-options-and-configuration.html"
+        }
+      ],
+      "checkedAt": "2026-12-23",
+      "recheck": "default-value"
     }
   ],
   "references": [
@@ -365,5 +396,5 @@
   ],
   "createdBy": "cx21",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-13"
+  "updatedAt": "2026-12-23"
 }

@@ -25,43 +25,36 @@ import type {
   SimScenario,
 } from './types';
 import type { Course } from './course-types';
+import { MANIFEST, cached, clearContentCache, keepOnlyManifest } from './cache';
+
+export { clearContentCache };
 
 export type Fetcher = (path: string) => Promise<unknown>;
 
 const defaultFetcher: Fetcher = async (path) => {
-  const res = await fetch(`${import.meta.env.BASE_URL}data/${path}`);
+  // 一覧だけは名前が変わらないので、毎回サーバーに確かめる（公開の直後に、古い一覧がもうないファイルを指さないように）
+  const res = await fetch(`${import.meta.env.BASE_URL}data/${path}`, path === MANIFEST ? { cache: 'no-cache' } : undefined);
   if (!res.ok) throw new Error(`データを読み込めませんでした（${path}: HTTP ${res.status}）`);
   return res.json();
 };
 
 let fetcher: Fetcher = defaultFetcher;
-const cache = new Map<string, Promise<unknown>>();
+let version: string | undefined;
 
 /** テスト用: 読み込み元を差し替え、キャッシュを消す */
 export function setContentFetcher(f: Fetcher | null): void {
   fetcher = f ?? defaultFetcher;
-  cache.clear();
-}
-
-/** 読み込みに失敗したあとに再試行できるよう、キャッシュを消す */
-export function clearContentCache(): void {
-  cache.clear();
-}
-
-function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
-  let p = cache.get(key) as Promise<T> | undefined;
-  if (!p) {
-    p = load();
-    cache.set(key, p);
-    p.catch(() => {
-      if (cache.get(key) === p) cache.delete(key);
-    });
-  }
-  return p;
+  clearContentCache();
 }
 
 export function loadManifest(): Promise<Manifest> {
-  return cached('manifest.json', async () => (await fetcher('manifest.json')) as Manifest);
+  return cached(MANIFEST, async () => {
+    const m = (await fetcher(MANIFEST)) as Manifest;
+    // 取り直した一覧の版が変わっていたら、前の版で読んだものを捨てる（版の違う索引と本文を混ぜない）
+    if (version !== undefined && m.contentHash !== version) keepOnlyManifest();
+    version = m.contentHash;
+    return m;
+  });
 }
 
 function loadKey<T>(key: string, fallback: T): Promise<T> {
