@@ -33,22 +33,22 @@ createdBy: w2c
 
 ### AWS Storage Gateway
 
-AWS Storage Gateway は、NFS、SMB、iSCSI などの標準プロトコルで、既存のアプリケーションを変更せずに AWS のストレージを使えるサービスです。新規に配置する場合の候補は、オンプレミスの仮想マシンと AWS 上の Amazon EC2 インスタンスです。まず、アプリケーションからの見え方と、主データを置く場所を確認します。
+AWS Storage Gateway は、NFS、SMB、iSCSI などの標準プロトコルで、既存のアプリケーションを変更せずに AWS のストレージを使えるサービスです。ゲートウェイを新しく置く場所の候補は、オンプレミスの仮想マシンと AWS 上の Amazon EC2 インスタンスです。まず、アプリケーションからの見え方と、主データを置く場所を確認します。
 
 | ゲートウェイ | アプリケーションからの見え方 | データの置き場所 |
 |---|---|---|
 | S3 File Gateway | NFS または SMB のファイル共有 | Amazon S3 のオブジェクト。ファイルとオブジェクトは 1 対 1 |
 | Volume Gateway（キャッシュ型） | iSCSI のブロックボリューム | 主データは S3。よく使うデータをローカルにキャッシュ |
 | Volume Gateway（保管型） | iSCSI のブロックボリューム | 主データはオンプレミス。AWS へ非同期にバックアップ |
-| Tape Gateway | iSCSI の仮想テープライブラリ | 仮想テープ。アーカイブ先は S3 Glacier Flexible Retrieval または S3 Glacier Deep Archive |
+| Tape Gateway | iSCSI の仮想テープライブラリ | 仮想テープは S3 に保存。アーカイブ先は S3 Glacier Flexible Retrieval または S3 Glacier Deep Archive |
 
-**S3 File Gateway** は、[書き込みを先にローカルのディスクに保存](#/services/storage-gateway?f=local-cache)し、非同期に S3 に送ります。ローカルキャッシュにあれば低レイテンシーで読め、なければ S3 から取得します。S3 に保存されたデータは AWS 上の分析サービスからも直接読めます。バケットのライフサイクルポリシーやバージョニングも利用できます。
+**S3 File Gateway** は、[書き込みを先にローカルのディスクに保存](#/services/storage-gateway?f=local-cache)し、非同期に S3 に送ります。ローカルキャッシュにあれば低レイテンシーで読め、なければ S3 から取得します。S3 に保存されたデータは AWS 上の分析サービスからも直接読めます。バケットのライフサイクルポリシーやバージョニングも利用できます。ただし、ライフサイクルで S3 Glacier Flexible Retrieval に移したファイルが、キャッシュ経由でファイル共有のクライアントに見えている場合は、更新すると I/O エラーになります。S3 で復元すると更新できます。
 
 **Volume Gateway** は、どちらの型でも増分スナップショットを Amazon EBS のスナップショットとして保存できます。キャッシュ型の主データは S3 にありますが、S3 の API やコンソールから直接は見えません。
 
 **Tape Gateway** は既存のバックアップソフトウェアから仮想テープを扱えるようにします。アーカイブしたテープから復元するときは、先に仮想テープライブラリへ取り出します。
 
-> **FSx File Gateway について**　Amazon FSx File Gateway は 2024 年 10 月 28 日から新規の利用者には提供されていません。既存の利用者は引き続き使えます。オンプレミスのゲートウェイから FSx for Windows File Server の共有への SMB 接続には Direct Connect または VPN が必要です。新しい設計では、[Direct Connect や Site-to-Site VPN で VPC に接続](#/services/fsx?f=windows-on-premises-access)し、オンプレミスからファイルシステムにアクセスする方法があります。
+> **FSx File Gateway について**　Amazon FSx File Gateway は 2024 年 10 月 28 日から新規の利用者には提供されていません。既存の利用者は引き続き使えます。オンプレミスの FSx File Gateway から FSx for Windows File Server の共有への SMB 接続には Direct Connect または VPN が必要です。新しい設計では、[Direct Connect や Site-to-Site VPN で VPC に接続](#/services/fsx?f=windows-on-premises-access)し、オンプレミスからファイルシステムにアクセスする方法があります。
 
 ### AWS DataSync
 
@@ -60,9 +60,14 @@ DataSync はファイルやオブジェクトをネットワーク経由で転�
 
 ### AWS Transfer Family
 
-AWS Transfer Family はファイル転送サーバーの運用を AWS に任せるサービスです。対応プロトコルを有効にして接続条件を満たせば、既存のクライアントや設定を維持できます。SFTP、FTPS、FTP から選び、AS2 を含めない場合、保存先は S3 または Amazon EFS です。FTP と FTPS は VPC ホスト型で、[認証方式に制限があります](#/services/transfer-family?f=ftp-ftps-setup)。FTPS は AWS Certificate Manager（ACM）の証明書、平文の FTP は内部アクセスが必要です。AS2 を含む場合は VPC ホスト型で、保存先は S3 です。
+AWS Transfer Family はファイル転送サーバーの運用を AWS に任せるサービスです。対応プロトコルを有効にして接続条件を満たせば、既存のクライアントや設定を維持できます。サーバーで使えるプロトコルは SFTP、FTPS、FTP、AS2 です。
 
-SFTP コネクタは関連付けた相手のサーバーと S3 の間で送受信できます。
+- **保存先**。AS2 を含めなければ S3 か Amazon EFS です。
+- **FTPS と FTP**。VPC ホスト型で、[認証方式に制限があります](#/services/transfer-family?f=ftp-ftps-setup)。FTPS は AWS Certificate Manager（ACM）の証明書も必要です。
+- **平文の FTP**。内部アクセス構成で使い、インターネット向けは不可です。
+- **AS2**。含むと VPC ホスト型で、保存先は S3 です。
+
+SFTP コネクタは相手の SFTP サーバーに接続を確立し、そのサーバーと S3 の間で送受信します。取引先が接続してくる Transfer Family のサーバーとは、接続の向きが逆です。
 
 ### Amazon FSx for NetApp ONTAP
 
@@ -116,10 +121,10 @@ AWS への回線が止まっても、データベースの全データを手元�
 > 「NFS／SMB の共有を通じて S3 を使う」は S3 File Gateway、「大量データの移行、定期同期、帯域制限、整合性の検証」は DataSync です。
 
 > **試験のポイント**
-> iSCSI のブロックボリュームが必要な場合、「AWS への回線停止に備えて全データの読み書き先を手元に置きたい」「全データにローカルで低レイテンシーにアクセスし、AWS にもバックアップしたい」なら Volume Gateway の保管型、ローカル容量の増設を抑えるならキャッシュ型です。
+> オンプレミスのアプリケーションが iSCSI のブロックボリュームを使い続ける場合、「AWS への回線停止に備えて全データの読み書き先を手元に置きたい」または「全データにローカルで低レイテンシーにアクセスし、AWS にもバックアップしたい」なら Volume Gateway の保管型、ローカル容量の増設を抑えるならキャッシュ型です。
 
 > **試験のポイント**
-> 「NFS と SMB の両方で同じデータに同時アクセス」「SnapMirror」はそれぞれ FSx for NetApp ONTAP の手がかりです。「取引先が SFTP で送る」は Transfer Family です。
+> 「NFS と SMB の両方で同じデータに同時アクセス」「SnapMirror」はどちらも FSx for NetApp ONTAP の手がかりです。「取引先が SFTP で送る」は Transfer Family です。
 
 ## ひっかけ注意
 
