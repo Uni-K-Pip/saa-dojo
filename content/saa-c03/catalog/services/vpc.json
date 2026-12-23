@@ -1039,6 +1039,85 @@
         }
       ],
       "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "vpc.data-transfer-cross-az",
+      "title": "EC2 などの AZ をまたぐ転送は入りと出の両方に料金がかかる",
+      "kind": "pricing",
+      "text": "同じリージョンでも、EC2、RDS、Redshift、DAX、ElastiCache のインスタンスとネットワークインターフェイスで、アベイラビリティーゾーンをまたぐデータ転送には、入る向きと出る向きのそれぞれに料金がかかる。ただし、同じ VPC 内で、EC2 インスタンスと Classic Load Balancer や Application Load Balancer の間をプライベート IP アドレスで転送する分は無料である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 On-Demand Pricing",
+          "url": "https://aws.amazon.com/ec2/pricing/on-demand/"
+        },
+        {
+          "title": "Understanding data transfer charges",
+          "url": "https://docs.aws.amazon.com/cur/latest/userguide/cur-data-transfers-charges.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "vpc.data-transfer-region-internet",
+      "title": "リージョン間とインターネットの転送の料金",
+      "kind": "pricing",
+      "text": "リージョン間のデータ転送は、送信元のリージョンから出るデータに料金がかかり、宛先のリージョンに入るデータには料金がかからない。インターネットから AWS への受信には料金がかからない。AWS からインターネットへの送信には料金がかかる。ただし、毎月 100 GB（中国と GovCloud を除く全サービス・全リージョンの合計）までは無料で、AWS や特定のサービスからすべてのデータを移す対象の利用者には、無料の転送もある。転送の料金は、使うサービスや送信元のリージョンによって異なることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding data transfer charges",
+          "url": "https://docs.aws.amazon.com/cur/latest/userguide/cur-data-transfers-charges.html"
+        },
+        {
+          "title": "Amazon EC2 On-Demand Pricing",
+          "url": "https://aws.amazon.com/ec2/pricing/on-demand/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "vpc.data-transfer-same-region-services",
+      "title": "同じリージョンの S3・DynamoDB・SQS・Kinesis と EC2 の直接の転送",
+      "kind": "pricing",
+      "text": "同じリージョンの Amazon S3、DynamoDB、SQS、Kinesis と EC2 インスタンスの間で直接転送するデータは無料である。通信の経路に PrivateLink のエンドポイント、NAT ゲートウェイ、Transit Gateway などがある場合は、それらのデータ処理料金がかかる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EC2 On-Demand Pricing",
+          "url": "https://aws.amazon.com/ec2/pricing/on-demand/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "vpc.flow-log-record-fields",
+      "title": "フローログのレコードで分かること",
+      "kind": "feature",
+      "text": "VPC フローログのデフォルト形式のレコードには、通信の送信元アドレス（srcaddr）、宛先アドレス（dstaddr）、転送したパケット数とバイト数が含まれる。外向きの通信の srcaddr と、内向きの通信の dstaddr には、記録対象のネットワークインターフェイスの IP アドレスが入り、IPv4 ではプライベート IPv4 アドレスになる（リージョン NAT ゲートウェイの通信では、パケットの IP アドレスが入る）。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Flow log records - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html"
+        }
+      ],
+      "checkedAt": "2026-12-23",
+      "recheck": "default-value"
+    },
+    {
+      "id": "vpc.data-transfer-internet-tiers",
+      "title": "インターネットへの送信には量に応じた料金の区分がある",
+      "kind": "pricing",
+      "text": "インターネットへの送信の料金には、月の量に応じた区分がある。どの区分になるかは、EC2、S3、RDS などの対象サービスからインターネットへ送る量の合計で決まる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "EC2 On-Demand Instance Pricing",
+          "url": "https://aws.amazon.com/ec2/pricing/on-demand/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "seeAlso": [
@@ -1057,5 +1136,5 @@
   ],
   "createdBy": "sc5",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-11-30"
+  "updatedAt": "2026-12-23"
 }
