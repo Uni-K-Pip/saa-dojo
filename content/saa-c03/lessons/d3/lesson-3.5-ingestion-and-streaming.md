@@ -37,11 +37,11 @@ createdBy: w2a
 | サービス | 役割 |
 |---|---|
 | Kinesis Data Streams | ストリームにデータを保持し、複数のコンシューマーが独自のコードで読み出す。データはシャード単位で管理する |
-| Amazon Data Firehose（旧称 Amazon Kinesis Data Firehose） | 受け取ったデータを S3、Amazon Redshift、Amazon OpenSearch Service などへ自動で届ける（通常はバッファにためてから配信する）。コンシューマーのコードが要らない |
+| Amazon Data Firehose（旧称 Amazon Kinesis Data Firehose） | 受け取ったデータを S3、Amazon Redshift、Amazon OpenSearch Service などへ自動で届ける（通常はバッファにためてから配信する）。コンシューマーのコードもリソースの管理も要らない |
 | Amazon Managed Service for Apache Flink（旧称 Amazon Kinesis Data Analytics for Apache Flink） | ストリームのデータをリアルタイムに処理し、時間のウィンドウで集計する |
 | Kinesis Video Streams | 動画を取り込み、ライブでも録画でも再生できる |
 
-> なお、SQL でストリームを処理していた Amazon Kinesis Data Analytics for SQL Applications は提供の終了が決まったサービスです。AWS の計画では、2025 年 10 月 15 日から新しいアプリケーションを作成できません。AWS は既存のアプリケーションについて、2025 年 10 月 15 日より前に Amazon Managed Service for Apache Flink や Flink Studio へ移行するよう推奨していました。
+> なお、SQL でストリームを処理していた Amazon Kinesis Data Analytics for SQL Applications は提供の終了が決まったサービスです。AWS の計画では、2025 年 10 月 15 日から新しいアプリケーションを作成できません。AWS は既存のアプリケーションについて、2025 年 10 月 15 日より前に Amazon Managed Service for Apache Flink や Amazon Managed Service for Apache Flink Studio へ移行するよう推奨していました。
 
 ## 使い分け
 
