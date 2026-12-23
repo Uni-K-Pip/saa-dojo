@@ -170,11 +170,11 @@
 
 ### 8.1 `sim-cidr-reserved-addresses`: 小さなサブネットに何台置けるか
 
-- 状況: 管理用のサーバーを置くために、10.0.0.0/28 のサブネットを作る。サーバーは 1 台ごとにアドレスを 1 つ使う。
+- 状況: 管理用のサーバーを置くために、10.0.0.0/28 のサブネットを作る。この例では、サーバー 1 台にプライベート IPv4 アドレスを 1 つずつ割り当てる。
 - 予想: 「サーバーに割り当てられるアドレスはいくつか」（`usable`。16 個 ／ 15 個 ／ 11 個 ／ 14 個）。答えは 11 個。
 - 最初の設定: `{ op: size, role: subnet, cidr: 10.0.0.0/28 }`
 - 変えられる設定: `/27 にする`（`total` 32、`usable` 27）、`/24 にする`（`total` 256、`usable` 251）、`/29 にする`（`allowed` 偽、`sizeIssue` `too-small`）
-- 裏づけ: 事実 `vpc.subnet-reserved-ips`、`vpc.cidr-size`、`vpc.subnet-types`。レッスン `lesson-basics-ip-subnet-routing`
+- 裏づけ: 事実 `vpc.subnet-reserved-ips`、`vpc.cidr-size`、`vpc.subnet-types`、`vpc.private-ipv4-ranges`、`vpc.byoip-public-ranges`。レッスン `lesson-basics-ip-subnet-routing`
 - 使う規則: `address-math`、`size-range`、`reserved`
 
 ### 8.2 `sim-cidr-vpc-size-limits`: どこまで大きな VPC を作れるか
@@ -203,17 +203,17 @@
 - 最初の設定: `{ op: split, vpc: 10.0.0.0/24, azs: 2, tiers: [パブリック public, アプリ private, データ isolated], prefix: 26 }`
 - 変えられる設定: `サブネットを /27 にする`（`fits` 真、`remaining` 64）、`VPC を /23 にする`（`fits` 真、`remaining` 128）、`層を 2 つにする`（`fits` 真、`remaining` 0）
 - 理由で触れること: 層ごとに AZ の数だけサブネットが要る（サブネットは 1 つの AZ に収まるため）
-- 裏づけ: 事実 `vpc.regional-subnet-az`、`vpc.cidr-size`、`vpc.subnet-reserved-ips`、`vpc.subnet-cidr-subset`。レッスン `lesson-3.4-vpc-design`、`lesson-basics-ip-subnet-routing`
+- 裏づけ: 事実 `vpc.regional-subnet-az`、`vpc.cidr-size`、`vpc.subnet-reserved-ips`、`vpc.subnet-cidr-subset`、`vpc.private-ipv4-ranges`、`vpc.byoip-public-ranges`。レッスン `lesson-3.4-vpc-design`、`lesson-basics-ip-subnet-routing`
 - 使う規則: `address-math`、`size-range`、`within-vpc`、`no-overlap-in-vpc`、`subnet-one-az`、`reserved`
 
 ### 8.5 `sim-cidr-alb-subnet`: ALB がスケールするための空きは足りているか
 
 - 状況: ALB を置くサブネットは 10.0.1.0/27 で、ほかのリソースがすでに 20 個のアドレスを使っている。
-- 予想: 「このサブネットは、ALB が適切にスケールするための条件を満たすか」（`albIssue`。満たす ／ 範囲が小さいので満たさない ／ 空きのアドレスが少ないので満たさない）。答えは「空きのアドレスが少ないので満たさない」（使える 27 個のうち空きは 7 個）。
+- 予想: 「このサブネットはプライベート IPv4 アドレスの範囲である。ALB が適切にスケールするための条件を満たすか」（`albIssue`。満たす ／ 範囲が小さいので満たさない ／ 空きのアドレスが少ないので満たさない）。答えは「空きのアドレスが少ないので満たさない」（使える 27 個のうち空きは 7 個）。
 - 最初の設定: `{ op: size, role: subnet, purpose: alb, cidr: 10.0.1.0/27, inUse: 20 }`
 - 変えられる設定: `使用中を 19 にする`（`free` 8、`none`。境目）、`使用中を 10 にする`（`free` 17、`none`）、`/26 にする`（`usable` 59、`free` 39、`none`）
 - 理由で触れること: 空きが足りないと、スケールの試みが止まり、5xx エラーやタイムアウトにつながることがある（事実の本文の言い方のまま）
-- 裏づけ: 事実 `elb.alb-subnet-capacity`、`vpc.subnet-reserved-ips`、`vpc.subnet-types`。レッスン `lesson-3.4-edge-and-load-balancing`（実装のときに、本文がこのシナリオの裏づけになるかを確かめ、ならなければ事実だけにする）
+- 裏づけ: 事実 `elb.alb-subnet-capacity`、`vpc.subnet-reserved-ips`、`vpc.subnet-types`、`vpc.private-ipv4-ranges`、`vpc.byoip-public-ranges`。レッスン `lesson-3.4-edge-and-load-balancing`（実装のときに、本文がこのシナリオの裏づけになるかを確かめ、ならなければ事実だけにする）
 - 使う規則: `address-math`、`size-range`、`reserved`、`alb-subnet`
 
 ## 9. エンジンの単体テスト

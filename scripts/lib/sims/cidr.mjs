@@ -14,7 +14,7 @@ export const RULES = {
   },
   reserved: {
     label: 'サブネットで予約されるアドレス', value: { head: 4, tail: 1 },
-    text: '各 IPv4 サブネットの先頭の 4 つと最後の 1 つ（合わせて 5 つ。BYOIP で AWS に持ち込んだ範囲は除く）',
+    text: 'この例の IPv4 サブネットの先頭の 4 つと最後の 1 つ（合わせて 5 つ。BYOIP で AWS に持ち込んだパブリックの範囲には、この予約がない）',
     factRef: 'vpc.subnet-reserved-ips', evidence: ['先頭の 4 つと最後の 1 つ', '5 つ'],
   },
   'no-overlap-in-vpc': {

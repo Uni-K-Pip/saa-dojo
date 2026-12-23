@@ -3,7 +3,7 @@
   "title": "ALB がスケールするための空きは足りているか",
   "intro": "ALB を置くサブネットは 10.0.1.0/27 です。ほかのリソースがすでに 20 個のアドレスを使っています。",
   "predict": {
-    "text": "このサブネットは、ALB が適切にスケールするための条件を満たしますか。",
+    "text": "このサブネットはプライベート IPv4 アドレスの範囲です。ALB が適切にスケールするための条件を満たしますか。",
     "key": "albIssue",
     "choices": [
       {
@@ -73,18 +73,20 @@
     }
   },
   "explain": {
-    "initial": "ALB が適切にスケールするための条件は、{{rule:alb-subnet}}であることです。このサブネットは、使える {{out:usable}} 個のうち、空きが {{out:free}} 個です。空きが足りないと、スケールの試みが止まり、5xx エラーやタイムアウトにつながることがあります。",
+    "initial": "ALB が適切にスケールするための条件は、{{rule:alb-subnet}}であることです。AWS は{{rule:reserved}}を予約します。このサブネットで使えるのは {{out:usable}} 個で、そのうち空きは {{out:free}} 個です。空きが足りないと、スケールの試みが止まり、5xx エラーやタイムアウトにつながることがあります。",
     "toggles": {
       "use-19": "空きが {{out:free}} 個になりました。このサブネットは、範囲と空きの数の条件を満たします。ALB が適切にスケールするための条件は、{{rule:alb-subnet}}であることです。",
       "use-10": "使用中の数を減らすと、空きは {{out:free}} 個になります。このサブネットは、ALB が適切にスケールするために必要な範囲と空きの数の条件を満たします。",
-      "prefix-26": "範囲が /26 の場合、使えるアドレスは {{out:usable}} 個です。使用中の数が同じなら、空きは {{out:free}} 個です。このサブネットは、ALB が適切にスケールするために必要な範囲と空きの数の条件を満たします。"
+      "prefix-26": "この例の範囲が /26 の場合、使えるアドレスは {{out:usable}} 個です。使用中の数が同じなら、空きは {{out:free}} 個です。このサブネットは、ALB が適切にスケールするために必要な範囲と空きの数の条件を満たします。"
     }
   },
   "factRefs": [
     "elb.alb-subnet-capacity",
     "vpc.subnet-reserved-ips",
     "vpc.cidr-size",
-    "vpc.subnet-types"
+    "vpc.subnet-types",
+    "vpc.private-ipv4-ranges",
+    "vpc.byoip-public-ranges"
   ],
   "lessonRefs": [
     "lesson-basics-ip-subnet-routing"
