@@ -36,7 +36,7 @@
 | `alb-subnet` | ALB が適切にスケールするには、AZ ごとのサブネットが /27 か、それより大きい範囲で、空きのアドレスが 8 個以上要る | 事実 `elb.alb-subnet-capacity` | `/27`、`8 個以上` |
 
 - 規則の数値（16、28、4 と 1、27、8）は、`RULES` の `value` にだけ書きます。計算の関数は `RULES.<id>.value` を読みます。シナリオの文は `{{rule:size-range}}` のように差し込みます。
-- `alb-subnet` の「/27 以上のビットマスク」（事実の文）は、「/27 か、それより大きい範囲」と読みます（プレフィックス長が 27 以下）。公式の資料の原文（at least a /27 bitmask、例 10.0.0.0/27）と合っています。シナリオの文と画面でも「/27 か、それより大きい範囲」と書きます（規則の `text` と画面の語をそろえる）。
+- `alb-subnet` は、事実の本文と同じく「/27 か、それより大きい範囲」と書きます（プレフィックス長が 27 以下）。公式の資料の原文は at least a /27 bitmask（例 10.0.0.0/27）です。シナリオの文、規則の `text`、画面の語をそろえます。
 - `alb-subnet` は、事実の本文のとおり「ALB が適切にスケールするための条件」です。予想の問い、選択肢、`albIssue` の画面の文は「スケールするための条件を満たすか」の形にし、「置けない」「作れない」とは書きません（`size-range` の「作れない」とは別の強さ）。
 
 ## 4. 操作ごとの入力と出力
@@ -77,7 +77,7 @@
 | `reserved` | `[{ address, use }]` | `subnet` で `allowed` のときだけ。予約される 5 つのアドレスと用途 | `reserved` |
 | `usable` | 数 | `subnet` で `allowed` のときだけ。`total` − 5 | `reserved` |
 | `free` | 数 | `purpose: "alb"` のときだけ。`usable` − `inUse` | `reserved` |
-| `albIssue` | `none`・`prefix`・`free` | `purpose: "alb"` のときだけ。ALB が適切にスケールするための条件のうち、満たさないもの（両方なら `prefix`）。画面の語は「条件を満たす」「範囲が小さい（/27 か、それより大きい範囲が要る）」「空きのアドレスが少ない（8 個以上が要る）」で、どれも「スケールするための条件」の見出しの下に出す | `alb-subnet` |
+| `albIssue` | `none`・`prefix`・`free` | `purpose: "alb"` のときだけ。ALB が適切にスケールするための条件のうち、満たさないもの（両方なら `prefix`）。画面の語は「このサブネットは条件を満たす」「範囲が小さい（/27 か、それより大きい範囲が要る）」「空きのアドレスが少ない（8 個以上が要る）」で、どれも「スケールするための条件」の見出しの下に出す | `alb-subnet` |
 
 `role: "vpc"` では予約を計算しません（予約はサブネットごとのため）。範囲の外（`allowed` が偽）では、予約と使える数を出しません。
 
@@ -105,7 +105,7 @@
 
 作れない大きさの範囲（/8 の VPC など）を「重なりを理由に作れなくなることはありません」と見せないため、重なりの操作でも大きさを見ます。画面は、作れない大きさのときは「作れない大きさ（範囲 A は大きすぎる。指定できる大きさは /16〜/28）」と「この大きさの VPC は作れません」を出し、重なりの関係と数は、そのうえで出します。作れる大きさで重ならないときの語は「重なりを理由に作れなくなることはありません」です（ほかの条件は確かめていないので、「作れます」とは言い切りません）。
 
-画面: 2 本の帯を同じ目盛りの上に縦に重ねて描き、重なる部分に斜線と「重なり」の文字を付けます。目盛りは 2 つの範囲を合わせた範囲の最初と最後です（広さが大きく違うときは、狭いほうの帯を最小の幅で描き、「実際の幅より広く描いています」と添える）。
+画面: 2 本の帯を同じ目盛りの上に縦に重ねて描き、重なる部分に斜線を付け、帯の下に「重なるアドレス：N 個（斜線）」と書きます。目盛りは 2 つの範囲を合わせた範囲の最初と最後です（広さが大きく違うときは、狭いほうの帯を最小の幅で描き、「実際の幅より広く描いています」と添える）。
 
 ### 4.3 分割（`op: "split"`）: VPC を AZ と層に分ける
 
@@ -131,7 +131,7 @@
 | `subnets` | `[{ cidr, az, tier, usable }]` | 割り当てたサブネット（`fits` が偽のときは、入った分だけ） | `no-overlap-in-vpc`、`subnet-one-az`、`reserved` |
 | `usableTotal` | 数 | `fits` のときだけ。全部のサブネットの使えるアドレスの合計 | `reserved` |
 
-画面: VPC を 1 本の帯にして、割り当てたサブネットを層の色で塗り分けます（どの塊にも「層の名前・AZ 番号」の文字を出す。幅が足りない塊は番号だけにして、下の一覧に対応を出す）。入らなかったサブネットは、帯の外に破線で「入らない」と描きます。下に、サブネットの一覧（CIDR、AZ、層、使える数）。
+画面: VPC を 1 本の帯にして、割り当てたサブネットを層の色で塗り分けます（どの塊にも「層の名前・AZ 番号」の文字を出す。幅が足りない塊は番号だけにして、下の一覧に対応を出す）。入らなかったサブネットは、帯の外に破線で「入らない」と描きます。帯の上に「全サブネットに必要なアドレス N 個 ／ VPC の範囲 M 個」、帯の下に「サブネットに使わない残り N 個 ／ 全サブネットで使えるアドレスの合計（予約を除く）M 個」（全部入ったときだけ）と、サブネットの一覧（CIDR、AZ、層、使える数）。
 
 ## 5. 省くこと
 
@@ -147,8 +147,8 @@
 
 1. IPv6 の CIDR と、IPv6 のサブネットは扱いません。
 2. セカンダリ CIDR を足したあとの計算と、足せる範囲の制限は扱いません。
-3. 設定した CIDR が、VPC に推奨されるプライベート IPv4 アドレスの範囲に含まれるかは確かめません。
-4. サブネットの種類（パブリック、プライベートなど）はルートで決まります。このシミュレーターは種類を判定しません。
+3. VPC に指定できるかは、CIDR の大きさだけで判定します。推奨されるプライベート IPv4 アドレスの範囲に含まれるかは判定しません。
+4. サブネットの種類（パブリック、プライベートなど）はルートで決まります。サブネットがどの種類かは判定しません。
 5. VPC とサブネットの数の上限は扱いません。
 6. AWS 上で実際に使用中のアドレスの数は確認しません。
 
@@ -184,16 +184,16 @@
 - 最初の設定: `{ op: size, role: vpc, cidr: 10.0.0.0/12 }`
 - 変えられる設定: `/16 にする`（`allowed` 真、`total` 65,536）、`/28 にする`（`allowed` 真、`total` 16）、`/29 にする`（`sizeIssue` `too-small`）
 - 理由で触れること: 大きさはあとで変えられず、足りなくなったらセカンダリ CIDR を足す
-- 裏づけ: 事実 `vpc.cidr-size`、`vpc.cidr-secondary`、`vpc.cidr-association-restrictions`、`vpc.private-ipv4-ranges`、`vpc.subnet-types`。レッスン `lesson-3.4-vpc-design`
+- 裏づけ: 事実 `vpc.cidr-size`、`vpc.cidr-secondary`、`vpc.cidr-association-restrictions`、`vpc.private-ipv4-ranges`、`vpc.subnet-types`。レッスン `lesson-3.4-vpc-design`、`lesson-basics-ip-subnet-routing`
 - 使う規則: `address-math`、`size-range`
 
 ### 8.3 `sim-cidr-peering-overlap`: 2 つの VPC をピアリングでつなげるか
 
-- 状況: 自分のチームは 10.0.0.0/16（範囲 A）、別のチームは 10.0.128.0/17（範囲 B）の VPC を作る予定で、VPC ピアリングでつなぎたい。どちらの VPC も、CIDR は 1 つだけ。
+- 状況: 自分のチームは 10.0.0.0/16（範囲 A）、別のチームは 10.0.128.0/17（範囲 B）の VPC を作る予定で、VPC ピアリングでつなぎたい。どちらの VPC も、CIDR はそれぞれ 1 つだけ。
 - 予想: 「ピアリング接続を作れるか」（`peering`。作れる ／ 作れない ／ 作れるが、重なる範囲の通信だけ届かない）。答えは「作れない」。3 つめの選択肢は、どの設定でも出ない値（よくある誤解）。
 - 最初の設定: `{ op: overlap, context: peering, a: 10.0.0.0/16, b: 10.0.128.0/17 }`（`relation` `a-contains-b`、`sharedCount` 32,768）
 - 変えられる設定: `相手を 10.1.0.0/16 にする`（`disjoint`、`can`）、`相手を 10.0.0.0/16 にする`（`same`、`cannot`）、`自分を 10.0.0.0/17 にする`（`disjoint`、`can`。隣り合うが重ならない）
-- 裏づけ: 事実 `vpc.peering-overlap`、`vpc.cidr-size`、`vpc.subnet-split-example`、`vpc.private-ipv4-ranges`、`vpc.subnet-types`。レッスン `lesson-3.4-hybrid-and-multi-vpc`、`lesson-3.4-vpc-design`
+- 裏づけ: 事実 `vpc.peering-overlap`、`vpc.cidr-size`、`vpc.subnet-split-example`、`vpc.private-ipv4-ranges`、`vpc.subnet-types`。レッスン `lesson-3.4-hybrid-and-multi-vpc`、`lesson-3.4-vpc-design`、`lesson-basics-ip-subnet-routing`
 - 使う規則: `address-math`、`size-range`、`overlap-math`、`peering-overlap`
 
 ### 8.4 `sim-cidr-three-tier-split`: 2 つの AZ にそれぞれ 3 層のサブネットを置けるか
@@ -206,14 +206,14 @@
 - 裏づけ: 事実 `vpc.regional-subnet-az`、`vpc.cidr-size`、`vpc.cidr-secondary`、`vpc.subnet-reserved-ips`、`vpc.subnet-cidr-subset`、`vpc.private-ipv4-ranges`、`vpc.byoip-public-ranges`。レッスン `lesson-3.4-vpc-design`、`lesson-basics-ip-subnet-routing`
 - 使う規則: `address-math`、`size-range`、`within-vpc`、`no-overlap-in-vpc`、`subnet-one-az`、`reserved`
 
-### 8.5 `sim-cidr-alb-subnet`: サブネットは、ALB がスケールするための条件を満たすか
+### 8.5 `sim-cidr-alb-subnet`: サブネットは、ALB が適切にスケールするための条件を満たすか
 
-- 状況: ALB を置くサブネットは 10.0.1.0/27 で、ほかのリソースがすでに 20 個のアドレスを使っている。
-- 予想: 「このサブネットの CIDR は、プライベート IPv4 アドレスの範囲に含まれる。このサブネットの大きさと空きのアドレスの数は、ALB が適切にスケールするための条件を満たすか」（`albIssue`。満たす（範囲と空きが十分なため） ／ 満たさない（範囲が小さいため） ／ 満たさない（空きが少ないため））。答えは「満たさない（空きが少ないため）」（使える 27 個のうち空きは 7 個）。
+- 状況: ALB を置くサブネットの CIDR は 10.0.1.0/27 で、プライベート IPv4 アドレスの範囲に含まれる（予約の 5 個が当てはまる前提）。このサブネットでは、ほかのリソースがすでに 20 個のアドレスを使っている。
+- 予想: 「このサブネットの範囲の大きさと、空きのアドレスの数は、ALB が適切にスケールするための条件を満たすか」（`albIssue`。満たす（範囲と空きが十分なため） ／ 満たさない（範囲が小さいため） ／ 満たさない（空きが少ないため））。答えは「満たさない（空きが少ないため）」（使える 27 個のうち空きは 7 個）。
 - 最初の設定: `{ op: size, role: subnet, purpose: alb, cidr: 10.0.1.0/27, inUse: 20 }`
 - 変えられる設定: `使用中を 19 にする`（`free` 8、`none`。境目）、`使用中を 10 にする`（`free` 17、`none`）、`/26 にする`（`usable` 59、`free` 39、`none`）
 - 理由で触れること: 空きが足りないと、スケールの試みが止まり、5xx エラーやタイムアウトにつながることがある（事実の本文の言い方のまま）
-- 裏づけ: 事実 `elb.alb-subnet-capacity`、`vpc.subnet-reserved-ips`、`vpc.subnet-types`、`vpc.private-ipv4-ranges`、`vpc.byoip-public-ranges`。レッスン `lesson-3.4-edge-and-load-balancing`（実装のときに、本文がこのシナリオの裏づけになるかを確かめ、ならなければ事実だけにする）
+- 裏づけ: 事実 `elb.alb-subnet-capacity`、`vpc.subnet-reserved-ips`、`vpc.cidr-size`、`vpc.subnet-types`、`vpc.private-ipv4-ranges`、`vpc.byoip-public-ranges`。レッスン `lesson-basics-ip-subnet-routing`
 - 使う規則: `address-math`、`size-range`、`reserved`、`alb-subnet`
 
 ## 9. エンジンの単体テスト
@@ -237,4 +237,3 @@
 - ネットワークアドレスでない入力は直さずに入力のエラーにする（4.0）。
 - ALB の条件を大きさの操作に入れ、シナリオを 1 件作る（設計書 10.2 の行にはないが、`elb.alb-subnet-capacity` が予約の数と結びつく試験の論点のため）。
 - 数値のない計算の規則は、図鑑の事実ではなくレッスンで裏づける（7 章）。`within-vpc` は、図鑑に事実 `vpc.subnet-cidr-subset` が入ったので、その事実で裏づける。
-- 事実 `elb.alb-subnet-capacity` の「/27 以上のビットマスク」の言い回しは、図鑑では変えず、見直しの候補にする。
