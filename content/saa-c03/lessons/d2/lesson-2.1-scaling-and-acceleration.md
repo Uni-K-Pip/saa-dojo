@@ -153,7 +153,7 @@ S3 に置いた静的ファイルも API も、パスで分けて 1 つの Cloud
 > CloudFront はエッジにキャッシュして配信し、Global Accelerator は TCP/UDP の通信をエッジで中継します。標準アクセラレーターに登録できるのは ALB、NLB、EC2 インスタンス、Elastic IP アドレスで、S3 はこの中にありません。
 
 > **ひっかけ注意**
-> 固定 IP は Global Accelerator だけのものではありません。1 つのリージョン内なら NLB も使えます。CloudFront でも申請すれば、アカウント専用の [Anycast 静的 IP アドレス](#/services/cloudfront?f=anycast-static-ip)を、許可リストへの登録などに使えます（価格クラスは「すべてのエッジロケーション」が必須）。
+> 固定 IP アドレスは Global Accelerator だけのものではありません。1 つのリージョン内なら NLB も使えます。CloudFront でも申請すれば、アカウント専用の [Anycast 静的 IP アドレス](#/services/cloudfront?f=anycast-static-ip)を、許可リストへの登録などに使えます（価格クラスは「すべてのエッジロケーション」が必須）。
 
 > **ひっかけ注意**
 > Lambda の「予約された同時実行」は確保と上限、「プロビジョニングされた同時実行」はコールドスタートの遅延の削減です。
