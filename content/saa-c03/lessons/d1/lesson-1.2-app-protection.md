@@ -65,7 +65,7 @@ createdBy: g2
 
 AWS WAF は、HTTP リクエストのヘッダーや本文などをルールで検査して、許可・ブロック・カウントなどを決める Web アプリケーションファイアウォールです。ルールをまとめた「ウェブ ACL」を、Amazon CloudFront、Application Load Balancer、Amazon API Gateway の REST API、AWS AppSync の GraphQL API、Amazon Cognito ユーザープールなどに関連付けて使います。
 
-AWS Shield Advanced は有料の DDoS 対策で、保護対象のリソースについて、アプリケーションの可用性に影響する DDoS 攻撃の最中の Shield Response Team（SRT）の支援、DDoS 攻撃による料金の急増に対する、サービスクレジットの形のある程度の補填（コスト保護）などを追加します。SRT の利用にはビジネスサポートかエンタープライズサポートの契約が必要です。
+AWS Shield Advanced は有料の DDoS 対策で、保護対象のリソースについて、アプリケーションの可用性に影響する DDoS 攻撃の最中の Shield Response Team（SRT）の支援、DDoS 攻撃による料金の急増に対する、サービスクレジットの形のある程度の補填（コスト保護）などを追加します。SRT の利用にはビジネスサポートかエンタープライズサポートの契約が必要です。ビジネスサポートは、AWS GovCloud (US) リージョンを除き、2027 年 1 月 1 日に提供が終了すると告知されています。
 
 ### 異常に気づくサービス
 
@@ -79,7 +79,7 @@ AWS Shield Advanced は有料の DDoS 対策で、保護対象のリソースに
 
 ## 使い分け
 
-- 「シークレットを自動でローテーションする」→ Secrets Manager。「設定値を安く一元管理する」→ Parameter Store
+- 「シークレットを自動でローテーションする」→ Secrets Manager。「設定値を安く一元管理する」→ Parameter Store（追加料金がないのは標準ティアで、高度ティアは有料）
 - 「認証の処理をアプリケーションに持たせずにサインインを必須にする」→ ALB の認証アクション（HTTPS リスナーで使う）。「モバイルアプリから S3 に直接アクセスさせる」→ Cognito ID プール
 - 「SQL インジェクションを防ぐ」「特定の送信元からの大量のリクエストを止める」→ AWS WAF
 - 「DDoS で可用性に影響が出ているときの専門チームの支援」（ビジネスかエンタープライズのサポート契約も必要）、「保護対象のリソースで DDoS により料金が急増したときの、サービスクレジットの形のある程度の補填」→ Shield Advanced
