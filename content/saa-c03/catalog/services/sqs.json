@@ -739,21 +739,21 @@
     },
     {
       "id": "sqs.regional-endpoint-name",
-      "title": "インターフェイスエンドポイントを経由して SQS に送るときの接続先",
+      "title": "プライベート DNS で SQS のリージョン別の接続先を使う",
       "kind": "feature",
-      "text": "Amazon SQS にインターフェイス VPC エンドポイント経由でメッセージを送る場合は、プライベート DNS を有効にし、対応する形式のエンドポイントを HTTPS で使う。例えば、米国東部（オハイオ）では sqs.us-east-2.amazonaws.com を指定できる。",
-      "depth": "core",
+      "text": "SQS の公開のリージョン別の接続先名を使って、インターフェイス VPC エンドポイント経由でメッセージを送る場合は、VPC の DNS ホスト名と DNS 解決、およびエンドポイントのプライベート DNS を有効にする。FIPS もデュアルスタックも使わないときは、接続先名に sqs.<リージョン>.amazonaws.com の形式を指定する。VPC から使えるのは、HTTPS の SQS 接続先だけである。プライベート DNS は、queue.amazonaws.com などの旧形式の接続先に対応しない。",
+      "depth": "detail",
       "sources": [
         {
           "title": "Internetwork traffic privacy in Amazon SQS - Amazon Simple Queue Service",
           "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-internetwork-traffic-privacy.html"
         },
         {
-          "title": "Amazon Simple Queue Service endpoints and quotas - AWS General Reference",
-          "url": "https://docs.aws.amazon.com/general/latest/gr/sqs-service.html"
+          "title": "Access AWS services through AWS PrivateLink - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html"
         }
       ],
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-23"
     }
   ],
   "seeAlso": [
@@ -777,5 +777,5 @@
   ],
   "createdBy": "sc11",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-14"
+  "updatedAt": "2026-12-23"
 }
