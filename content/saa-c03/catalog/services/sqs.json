@@ -758,6 +758,25 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "sqs.lambda-visibility-timeout",
+      "title": "Event Function で処理するキューの可視性タイムアウトは、関数のタイムアウトの 6 倍以上が推奨",
+      "kind": "integration",
+      "text": "SQS のキューを Lambda Event Function のイベントソースにするときは、各バッチを処理する時間を確保するため、可視性タイムアウトは関数のタイムアウトの 6 倍以上が推奨される。前のバッチの処理中に関数がスロットリングされた場合に、Lambda が再試行する時間にもなる。バッチウィンドウが 0 秒を超えるなら、増える処理時間を可視性タイムアウトに見込む必要があり、関数のタイムアウトの 6 倍にその秒数を足した長さが推奨される。関数のタイムアウトは可視性タイムアウト以下でなければならず、Lambda はイベントソースマッピングの作成時と更新時に確かめ、超えていればエラーを返すが、関数のタイムアウトの変更時には確かめない。関数のタイムアウトを可視性タイムアウトより長く延ばすと、処理中のメッセージが再び見え、2 回以上処理されることがあるため、先に可視性タイムアウトを延ばす。",
+      "examPoint": "Lambda Event Function で処理する SQS のキューでは、可視性タイムアウトを関数のタイムアウトの 6 倍以上にするのが推奨。バッチウィンドウが 0 秒を超えるなら、関数のタイムアウトの 6 倍にその秒数を足した長さが推奨。",
+      "trap": "可視性タイムアウトが関数のタイムアウト以上であることは、満たさなければならない最低限の条件で、推奨の長さではない。",
+      "depth": "core",
+      "services": [
+        "AWS Lambda"
+      ],
+      "sources": [
+        {
+          "title": "Creating and configuring an Amazon SQS event source mapping",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "seeAlso": [
