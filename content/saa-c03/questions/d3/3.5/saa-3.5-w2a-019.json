@@ -37,7 +37,7 @@
       "rationale": "DataSync は自社のストレージのデータ転送のためのサービスで、取引先にエージェントの導入を求めることになり、取引先の運用を変えられないという要件に反します。"
     }
   ],
-  "explanation": "ファイル転送のサービスは、プロトコルと使う側の制約で選びます。\n\n・AWS Transfer Family: SFTP、FTPS、FTP、AS2 のプロトコルで、S3 や EFS にファイルを転送する。マネージドなので、サーバーの管理が不要。既存のクライアントやパートナーの運用をそのまま使える。認証は、サービス管理のユーザー、AWS Directory Service、独自の ID プロバイダーなどに対応する。\n・AWS DataSync: 自社のストレージ間の大量データの転送、移行。\n・AWS Storage Gateway: オンプレミスのアプリケーションが AWS のストレージを使い続ける。\n\n外部のパートナーが SFTP などの標準プロトコルで S3 にファイルを送る要件では、Transfer Family が最も運用負荷の低い選択肢です。取り込み口のセキュリティは、ユーザーごとに IAM ロールで S3 のアクセス範囲（ホームディレクトリ）を制限して守ります。",
+  "explanation": "ファイル転送のサービスは、プロトコルと使う側の制約で選びます。\n\n・AWS Transfer Family: SFTP、FTPS、FTP では S3 や EFS に、AS2 では S3 にファイルを転送する。マネージドなので、サーバーの管理が不要。既存のクライアントやパートナーの運用をそのまま使える。認証は、サービス管理のユーザー、AWS Directory Service、独自の ID プロバイダーなどに対応する。\n・AWS DataSync: 自社のストレージ間の大量データの転送、移行。\n・AWS Storage Gateway: オンプレミスのアプリケーションが AWS のストレージを使い続ける。\n\n外部のパートナーが SFTP などの標準プロトコルで S3 にファイルを送る要件では、Transfer Family が最も運用負荷の低い選択肢です。取り込み口のセキュリティは、ユーザーごとに IAM ロールで S3 のアクセス範囲（ホームディレクトリ）を制限して守ります。",
   "keyPoints": [
     "パートナーが SFTP／FTPS／FTP で S3 にファイルを送る、サーバー管理なし → AWS Transfer Family",
     "自社ストレージ間の大量データの転送・移行 → DataSync",
@@ -54,6 +54,11 @@
     }
   ],
   "lessonRefs": ["lesson-3.5-transfer-and-transform"],
+  "factRefs": [
+    "transfer-family.existing-clients",
+    "transfer-family.sftp-s3-storage",
+    "transfer-family.server-storage"
+  ],
   "pool": "practice",
   "needsSourceCheck": false,
   "createdBy": "w2a",
