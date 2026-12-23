@@ -77,7 +77,7 @@ SFTP コネクタは相手の SFTP サーバーに接続を確立し、そのサ
 
 ### AWS Snowball Edge
 
-AWS Snowball Edge は、オンライン転送に使える帯域が足りないときに、物理デバイスで大量のデータを運ぶ手段です。新規の利用者には提供されていません。すべての AWS 商用リージョンでのサポートは 2026 年 12 月 31 日で終了です。AWS は新規の利用者に対して、オンライン転送には DataSync、物理的な転送には AWS Data Transfer Terminal やパートナーのソリューション、エッジでの計算には AWS Outposts を案内しています。
+AWS Snowball Edge は、オンライン転送に使える帯域が足りないときに、物理デバイスで大量のデータを運ぶ手段です。新規の利用者には提供されていません。すべての AWS 商用リージョンでのサポートは 2026 年 12 月 31 日までです。AWS は新規の利用者に対して、オンライン転送には DataSync、物理的な転送には AWS Data Transfer Terminal やパートナーのソリューション、エッジでの計算には AWS Outposts を案内しています。
 
 ## 使い分け
 
@@ -138,7 +138,7 @@ AWS への回線が止まっても、データベースの全データを手元�
 > FSx File Gateway は新規受付を停止し、既存の利用者は引き続き使えます。FSx for Windows File Server の共有には Direct Connect や Site-to-Site VPN での VPC 接続を検討します。
 
 > **ひっかけ注意**
-> Snowball Edge は新規受付を停止し、全 AWS 商用リージョンでのサポートは 2026 年 12 月 31 日で終了です。オンライン移行には DataSync を使い、必要なら Direct Connect と組み合わせます。
+> Snowball Edge は新規受付を停止し、全 AWS 商用リージョンでのサポートは 2026 年 12 月 31 日までです。オンライン移行には DataSync を使い、必要なら Direct Connect と組み合わせます。
 
 ## 確認問題
 
