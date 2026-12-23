@@ -284,6 +284,64 @@
         }
       ],
       "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "firehose.auto-scaling",
+      "title": "データ量に合わせて自動でスケールする",
+      "kind": "feature",
+      "text": "Amazon Data Firehose は、データのスループットに合わせて自動でスケールするフルマネージドのサービスで、継続的な管理が要らない。",
+      "examPoint": "データ量の増減に合わせて、利用者が手を加えなくても弾力的にスケールする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Data Firehose FAQs",
+          "url": "https://aws.amazon.com/firehose/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "firehose.zero-buffering",
+      "title": "バッファ間隔を 0 秒にするゼロバッファリング",
+      "kind": "feature",
+      "text": "Amazon Data Firehose は、バッファ間隔を 0 秒にすると、データをためずに数秒以内で配信する。このゼロバッファリングを使えるのはアプリケーションの宛先だけで、S3 へのバックアップ配信では使えない。動的パーティションでも使えない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Configure backup settings",
+          "url": "https://docs.aws.amazon.com/firehose/latest/dev/create-configure-backup.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "firehose.s3-delivery-retry",
+      "title": "S3 への配信に失敗したときの再試行の期間",
+      "kind": "quota",
+      "text": "Amazon Data Firehose は、S3 バケットへの配信に失敗すると再試行を続ける。送信元が Direct PUT の場合は最大 24 時間で、24 時間を超えて失敗が続くとデータは失われる。Kinesis データストリームや Amazon MSK が送信元の場合は、ストリームに設定した保持期間まで再試行する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Handle data delivery failures",
+          "url": "https://docs.aws.amazon.com/firehose/latest/dev/retry.html"
+        }
+      ],
+      "checkedAt": "2026-12-23",
+      "recheck": "default-value"
+    },
+    {
+      "id": "firehose.encryption",
+      "title": "転送中と一時保存の暗号化、サーバー側の暗号化",
+      "kind": "feature",
+      "text": "Amazon Data Firehose は、転送中のすべてのデータを TLS で暗号化し、処理中に一時保存するデータは AWS KMS を使って暗号化する。PutRecord などで直接書き込むストリームでは、サーバー側の暗号化を有効にできる。Kinesis データストリームを送信元とし、サーバー側の暗号化を使う場合は、データストリーム側で有効にする。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Data protection in Amazon Data Firehose",
+          "url": "https://docs.aws.amazon.com/firehose/latest/dev/encryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "seeAlso": [

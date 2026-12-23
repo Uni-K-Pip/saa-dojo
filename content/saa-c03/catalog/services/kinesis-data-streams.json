@@ -204,6 +204,99 @@
         }
       ],
       "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "kinesis-data-streams.shard-limits",
+      "title": "シャードの上限と偏ったパーティションキー",
+      "kind": "quota",
+      "text": "Kinesis Data Streams の 1 シャードのデータ量の上限は、書き込みが毎秒 1 MB（パーティションキーを含む）または 1,000 レコードである。読み取りは、同じシャードを直接読む共有スループット（拡張ファンアウトを使わない）のコンシューマーが合計で毎秒 2 MB を共有する。キーが偏り、あるシャードのレコードが上限を超えると、例外が出ることがある。プロビジョンドではそのシャードを分割して対処する。オンデマンドは偏りに自動で適応するが、1 つのキーが上限を超える場合や偏りが非常に大きい場合は、例外が出ることがある。",
+      "examPoint": "あるシャードで書き込みスループットの例外が出る場合、パーティションキーの偏りが原因の 1 つになりうる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Kinesis Data Streams terminology and concepts",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html"
+        },
+        {
+          "title": "Choose the right mode to stream in",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/how-do-i-size-a-stream.html"
+        },
+        {
+          "title": "Develop enhanced fan-out consumers with dedicated throughput",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.interface-endpoint",
+      "title": "インターフェイス VPC エンドポイントでプライベートに接続する",
+      "kind": "integration",
+      "text": "Kinesis Data Streams には、AWS PrivateLink を使うインターフェイス VPC エンドポイントで接続できる。インターネットゲートウェイ、NAT デバイス、VPN 接続、Direct Connect は不要で、VPC と Kinesis Data Streams の間の通信は Amazon のネットワークから出ない。ストリーム、プロデューサー、コンシューマーの設定を変えずに使い始められる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Use Amazon Kinesis Data Streams with interface VPC endpoints",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/vpc.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.propagation-delay",
+      "title": "書き込みから読み取りまでの遅れ",
+      "kind": "feature",
+      "text": "Kinesis Data Streams で書き込んだレコードがコンシューマーに届くまでの遅れは、拡張ファンアウトを使わない共有スループットのコンシューマーでは、コンシューマーが 1 つなら平均約 200 ミリ秒、5 つなら平均約 1,000 ミリ秒になる。拡張ファンアウトでは、コンシューマーの数が 1 つでも 5 つでも、平均は通常約 70 ミリ秒である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Develop enhanced fan-out consumers with dedicated throughput",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.lambda-tumbling-window",
+      "title": "Lambda のタンブリングウィンドウはシャードごとの状態を持つ",
+      "kind": "integration",
+      "text": "Kinesis Data Streams を読む AWS Lambda 関数は、タンブリングウィンドウ（重ならない一定の時間枠）を使うと、同じウィンドウの中の複数回の呼び出しにわたって集計の状態を引き継げる。ウィンドウの終わりに集計結果を処理する最終呼び出しがあり、その呼び出しが完了したあとに状態が破棄される。状態はシャードごとに最大 1 MB で、超えるとウィンドウは早く打ち切られる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Implementing stateful Kinesis Data Streams processing in Lambda",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-kinesis-windows.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.https-endpoints",
+      "title": "HTTPS の SSL エンドポイントで読み書きする",
+      "kind": "feature",
+      "text": "Kinesis Data Streams では、HTTPS プロトコルを使う SSL のエンドポイントを通じて、データを安全に書き込み、読み取ることができる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managed Streaming Data Service - Amazon Kinesis Data Streams FAQs - AWS",
+          "url": "https://aws.amazon.com/kinesis/data-streams/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.iam-write-actions",
+      "title": "データストリームへの書き込みを許可する IAM アクション",
+      "kind": "feature",
+      "text": "Kinesis Data Streams へレコードを書き込む PutRecord と PutRecords の操作には、IAM のアクション kinesis:PutRecord と kinesis:PutRecords が対応する。IAM ポリシーでは、これらのアクションを許可し、対象のデータストリームをリソースの ARN で指定できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Controlling access to Amazon Kinesis Data Streams resources using IAM",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/controlling-access.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "seeAlso": [
@@ -227,5 +320,5 @@
   ],
   "createdBy": "cx32",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-07"
+  "updatedAt": "2026-12-23"
 }
