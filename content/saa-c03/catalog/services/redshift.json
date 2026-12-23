@@ -438,6 +438,49 @@
         }
       ],
       "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "redshift.copy-split-files",
+      "title": "COPY が自動で分割して並列に読むファイル",
+      "kind": "feature",
+      "text": "Amazon Redshift の COPY は、圧縮していない CSV ファイルと、列指向の Parquet や ORC のファイルを読み込むとき、128MB 以上のファイルを自動で分割し、スライスで並列に読み込む。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Loading data files",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_best-practices-use-multiple-files.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "redshift.copy-unsplittable-files",
+      "title": "分割できないファイルは複数に分けて渡す",
+      "kind": "feature",
+      "text": "JSON や、GZIP などで圧縮した CSV は、COPY が自動では分割しない。こうしたファイルは、圧縮後で 1MB〜1GB の、大きさの近い複数のファイルに分け、ファイル数をクラスターのスライス数の倍数にすることが勧められる。",
+      "examPoint": "大きな gzip ファイル 1 つの COPY が遅いときは、同じくらいの大きさの複数のファイルに分ける。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Loading data files",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_best-practices-use-multiple-files.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "redshift.copy-over-insert",
+      "title": "大量の取り込みは INSERT より COPY",
+      "kind": "feature",
+      "text": "Amazon Redshift の COPY コマンドは、Amazon S3 などからデータを並列に読み込み、大量のデータを INSERT 文よりずっと効率よく取り込む。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Use a COPY command to load data",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_best-practices-use-copy.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "references": [
@@ -456,5 +499,5 @@
   ],
   "createdBy": "cx12",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-06"
+  "updatedAt": "2026-12-23"
 }
