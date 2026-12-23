@@ -438,6 +438,77 @@
         }
       ],
       "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "redshift.copy-split-files",
+      "title": "S3 からの COPY が自動で分割して並列に読むファイル",
+      "kind": "feature",
+      "text": "Amazon Redshift の COPY は、Amazon S3 の圧縮していない CSV ファイルと、列指向の Parquet や ORC のファイルを読み込むとき、128MB 以上のファイルを自動で分割し、スライスで並列に読み込む。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Loading data files",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_best-practices-use-multiple-files.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "redshift.copy-unsplittable-files",
+      "title": "S3 からの COPY では GZIP 圧縮した CSV などの事前分割を推奨",
+      "kind": "feature",
+      "text": "Amazon S3 からの COPY では、GZIP で圧縮した CSV などのファイルは自動で分割されない。こうしたファイルは、圧縮後で 1MB〜1GB の、大きさの近い複数のファイルに分け、ファイル数をクラスターのスライス数の倍数にすることが勧められる。",
+      "examPoint": "大きな GZIP 圧縮の CSV ファイル 1 つの COPY が遅いときは、同じくらいの大きさの複数のファイルに分ける。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Loading data files",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_best-practices-use-multiple-files.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "redshift.copy-over-insert",
+      "title": "大量の取り込みは INSERT より COPY",
+      "kind": "feature",
+      "text": "Amazon Redshift の COPY コマンドは、Amazon S3 などからデータを並列に読み込み、大量のデータを INSERT 文よりずっと効率よく取り込む。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Use a COPY command to load data",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_best-practices-use-copy.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "redshift.spectrum-join",
+      "title": "Redshift Spectrum のテーブルは結合できる",
+      "kind": "feature",
+      "text": "Amazon Redshift Spectrum のテーブルは、定義したあとは、ほかの Amazon Redshift のテーブルと同じようにクエリでき、結合もできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Redshift Spectrum overview",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c-spectrum-overview.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "redshift.copy-compress-split",
+      "title": "大きな読み込みファイルを圧縮するときの形式と分割",
+      "kind": "feature",
+      "text": "Amazon Redshift の COPY で読み込む大きなファイルを圧縮するときは、gzip、lzop、bzip2、Zstandard のいずれかで圧縮し、データを複数の小さいファイルに分けることが勧められる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Compressing your data files",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_best-practices-compress-data-files.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "references": [
@@ -456,5 +527,5 @@
   ],
   "createdBy": "cx12",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-06"
+  "updatedAt": "2026-12-23"
 }
