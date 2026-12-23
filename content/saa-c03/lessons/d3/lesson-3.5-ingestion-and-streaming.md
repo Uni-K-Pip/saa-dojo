@@ -38,7 +38,7 @@ createdBy: w2a
 |---|---|
 | Amazon Kinesis Data Streams | ストリームにデータを保持し、複数のコンシューマーが独自のコードで読み出す。データはシャード単位で管理する |
 | Amazon Data Firehose（旧称 Amazon Kinesis Data Firehose） | 受け取ったデータを S3、Amazon Redshift、Amazon OpenSearch Service などへ自動で届ける（通常はバッファにためてから配信する）。サーバーレスでコンシューマーのコードが要らない |
-| Amazon Managed Service for Apache Flink（旧称 Amazon Kinesis Data Analytics for Apache Flink） | ストリームのデータをリアルタイムに集計・変換する |
+| Amazon Managed Service for Apache Flink（旧称 Amazon Kinesis Data Analytics for Apache Flink） | ストリームのデータをリアルタイムに処理し、時間のウィンドウで集計する |
 | Amazon Kinesis Video Streams | 動画を取り込み、ライブでも録画でも再生できる |
 
 > なお、SQL でストリームを処理していた Amazon Kinesis Data Analytics for SQL Applications は提供の終了が決まったサービスです。AWS の計画では、2025 年 10 月 15 日から新しいアプリケーションを作成できません。AWS は既存のアプリケーションについて、2025 年 10 月 15 日より前に Amazon Managed Service for Apache Flink や Flink Studio へ移行するよう推奨していました。
@@ -71,7 +71,7 @@ Apache Kafka を使っている既存のアプリケーションや、Kafka の�
 
 ### 容量モードとホットシャード
 
-Data Streams の容量は、プロビジョニング済みかオンデマンドで管理します。**プロビジョニング済みモード**はシャード数を自分で決め（1 シャードの書き込みは毎秒 1 MB または 1,000 レコードまで）、負荷の量を予測しやすいときに向く方式です。**オンデマンドモード**は容量が自動で増減し、シャードの計画が不要です。予測できない急な増加や、運用を減らしたいときに向きます。
+Data Streams の容量は、プロビジョニング済みかオンデマンドで管理します。**プロビジョニング済みモード**はシャード数を自分で決め（1 シャードの書き込みは毎秒 1 MB かつ 1,000 レコードまで）、負荷の量を予測しやすいときに向く方式です。**オンデマンドモード**は容量が自動で増減し、シャードの計画が不要です。予測できない急な増加や、運用を減らしたいときに向きます。
 
 特定のシャードだけが上限に達するのは**ホットシャード**です。パーティションキーの値が少ない、偏っている場合に起きます。対策は、値の種類が多いキー（デバイス ID など）への変更、ホットなシャードの分割、オンデマンドモードへの変更です。ただし、1 つのキーだけでシャードの書き込み上限を超える場合は、オンデマンドでも解消しないので、キーを分散させます。保持期間や拡張ファンアウト（読み取り側）は、書き込みの上限とは無関係です。
 

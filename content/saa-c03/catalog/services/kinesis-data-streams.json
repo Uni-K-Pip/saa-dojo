@@ -207,19 +207,14 @@
     },
     {
       "id": "kinesis-data-streams.shard-limits",
-      "title": "シャードの上限と偏ったパーティションキー",
+      "title": "1 シャードの書き込みと読み取りの上限",
       "kind": "quota",
-      "text": "Kinesis Data Streams の 1 シャードのデータ量の上限は、書き込みが毎秒 1 MB（パーティションキーを含む）または 1,000 レコードである。読み取りは、同じシャードを直接読む共有スループット（拡張ファンアウトを使わない）のコンシューマーが合計で毎秒 2 MB を共有する。キーが偏り、あるシャードのレコードが上限を超えると、例外が出ることがある。プロビジョンドではそのシャードを分割して対処する。オンデマンドは偏りに自動で適応するが、1 つのキーが上限を超える場合や偏りが非常に大きい場合は、例外が出ることがある。",
-      "examPoint": "あるシャードで書き込みスループットの例外が出る場合、パーティションキーの偏りが原因の 1 つになりうる。",
+      "text": "Kinesis Data Streams の 1 シャードへの書き込みは、毎秒 1 MB（パーティションキーを含む）かつ 1,000 レコードまでである。読み取りは、同じシャードを直接読む共有スループット（拡張ファンアウトを使わない）のコンシューマーが、合計で毎秒 2 MB を共有する。",
       "depth": "core",
       "sources": [
         {
           "title": "Amazon Kinesis Data Streams terminology and concepts",
           "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html"
-        },
-        {
-          "title": "Choose the right mode to stream in",
-          "url": "https://docs.aws.amazon.com/streams/latest/dev/how-do-i-size-a-stream.html"
         },
         {
           "title": "Develop enhanced fan-out consumers with dedicated throughput",
@@ -294,6 +289,25 @@
         {
           "title": "Controlling access to Amazon Kinesis Data Streams resources using IAM",
           "url": "https://docs.aws.amazon.com/streams/latest/dev/controlling-access.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.hot-shard",
+      "title": "偏ったパーティションキーでシャードの上限を超えたときの対処",
+      "kind": "feature",
+      "text": "Kinesis Data Streams では、パーティションキーが偏り、あるシャードのレコードが上限を超えると、例外が出ることがある。キーは、書き込みがシャード全体に均等に分散するものを選ぶ。プロビジョンドでは、そのシャードを特定して分割する。オンデマンドは偏りに自動で適応するが、1 つのキーがシャードの書き込み上限を超える場合は吸収できず、偏りが非常に大きいと書き込みの例外が続くことがある。",
+      "examPoint": "あるシャードで書き込みスループットの例外が出る場合、パーティションキーの偏りが原因の 1 つになりうる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Choose the right mode to stream in",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/how-do-i-size-a-stream.html"
+        },
+        {
+          "title": "Troubleshoot Amazon Kinesis Data Streams producers",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/troubleshooting-producers.html"
         }
       ],
       "checkedAt": "2026-12-23"
