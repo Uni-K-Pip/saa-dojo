@@ -273,6 +273,96 @@
         }
       ],
       "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "site-to-site-vpn.tunnel-bandwidth",
+      "title": "VPN トンネル 1 本の帯域",
+      "kind": "quota",
+      "text": "Site-to-Site VPN の標準のトンネルの帯域は、1 本あたり最大 1.25 Gbps で、これが既定である。一部のリージョンを除き、1 本あたり最大 5 Gbps の大帯域トンネル（Large Bandwidth Tunnel）も使える。大帯域トンネルを使えるのは、トランジットゲートウェイか AWS Cloud WAN にアタッチした VPN 接続だけである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Tunnel options for your AWS Site-to-Site VPN connection - AWS Site-to-Site VPN",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPNTunnels.html"
+        },
+        {
+          "title": "AWS Site-to-Site VPN quotas - AWS Site-to-Site VPN",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html"
+        }
+      ],
+      "checkedAt": "2026-12-23",
+      "recheck": "default-value"
+    },
+    {
+      "id": "site-to-site-vpn.vgw-no-ecmp",
+      "title": "仮想プライベートゲートウェイを接続先とする VPN 接続は ECMP に対応しない",
+      "kind": "constraint",
+      "text": "仮想プライベートゲートウェイを接続先にする Site-to-Site VPN 接続は、ECMP（Equal Cost Multipath）に対応しない。AWS から拠点へ通信を送るときは、そのゲートウェイのすべての Site-to-Site VPN 接続の中から、主な送信経路となるトンネルが 1 本選ばれる。この選択は変わることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Route tables and AWS Site-to-Site VPN route priority - AWS Site-to-Site VPN",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-route-priority.html"
+        }
+      ],
+      "checkedAt": "2026-12-23",
+      "recheck": "default-value"
+    },
+    {
+      "id": "site-to-site-vpn.dynamic-routing-bgp",
+      "title": "動的ルーティングは BGP を使う",
+      "kind": "feature",
+      "text": "Site-to-Site VPN 接続で選ぶルーティングは、拠点のカスタマーゲートウェイデバイスの機種によって変わることがある。デバイスが BGP（Border Gateway Protocol）に対応していれば動的ルーティングを指定し、対応していなければ静的ルーティングを指定する。Site-to-Site VPN Concentrator を使う VPN 接続は BGP だけに対応し、静的ルーティングは使えない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Static and dynamic routing in AWS Site-to-Site VPN - AWS Site-to-Site VPN",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-static-dynamic.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "site-to-site-vpn.cost-effective-backup",
+      "title": "Direct Connect の費用対効果のよい予備経路",
+      "kind": "integration",
+      "text": "公開インターネット経由の Site-to-Site VPN は、Direct Connect などの専用接続と比べて費用が低く、早く用意できる。ただし、スループットと遅延はインターネットの状況に左右される。主となる Direct Connect 接続の予備経路として、Site-to-Site VPN は費用対効果のよい選択肢である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "REL02-BP02 Provision redundant connectivity between private networks in the cloud and on-premises environments - AWS Well-Architected Framework",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel02-bp02.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "site-to-site-vpn.bgp-automatic-failover",
+      "title": "BGP を使うと障害時に経路が自動で切り替わる",
+      "kind": "feature",
+      "text": "クラウドとオンプレミスの接続で BGP の動的ルーティングを使うと、経路に障害が起きたとき、ネットワークが障害を検知し、設定したルーティングポリシーに従って、通信を残っている経路へ数秒で自動的に移す。主経路と予備経路の優先は、ルーティングポリシーで表す。動的ルーティングがないと、運用者が手動で経路を変えるまで、予備の回線は使われない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "REL02-BP02 Provision redundant connectivity between private networks in the cloud and on-premises environments - AWS Well-Architected Framework",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel02-bp02.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "site-to-site-vpn.small-environment-fit",
+      "title": "小規模な環境や予備の経路に向くことが多い",
+      "kind": "feature",
+      "text": "Site-to-Site VPN は、Direct Connect より短い期間で構成でき、小規模な環境や予備の経路に向くことが多い。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "FND07-BP01 Define your network and connectivity strategy and centralized resources - AWS Well-Architected Framework",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd07-bp01.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "seeAlso": [

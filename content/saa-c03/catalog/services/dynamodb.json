@@ -892,6 +892,21 @@
       ],
       "checkedAt": "2026-12-23",
       "recheck": "default-value"
+    },
+    {
+      "id": "dynamodb.ttl-global-tables",
+      "title": "グローバルテーブル（バージョン 2019.11.21）は、複製先で TTL の削除に料金がかかる",
+      "kind": "pricing",
+      "text": "グローバルテーブルのバージョン 2019.11.21（現行）で TTL を使うと、TTL による削除はすべてのレプリカテーブルに複製される。期限切れが起きたリージョンでの最初の削除は書き込みキャパシティを消費しないが、複製先の各リージョンでは、複製された削除が、プロビジョンドではレプリケートされた書き込みキャパシティユニット、オンデマンドではレプリケートされた書き込みユニットを消費し、料金がかかる。",
+      "examPoint": "グローバルテーブル（バージョン 2019.11.21）では、期限切れが起きたリージョンでの最初の TTL 削除は書き込みキャパシティユニットを消費しないが、複製された削除には複製先の各リージョンで料金がかかる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using time to live (TTL) in DynamoDB - Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "seeAlso": [

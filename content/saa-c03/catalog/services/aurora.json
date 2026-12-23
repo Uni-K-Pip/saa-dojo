@@ -897,6 +897,70 @@
         }
       ],
       "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "aurora.automated-backup-retention",
+      "title": "自動バックアップの保持期間は 1〜35 日",
+      "kind": "quota",
+      "text": "Aurora の自動バックアップの保持期間は 1〜35 日で指定し、自動バックアップは無効にできない。保持期間を超えてデータを残したい場合は、クラスターボリュームのスナップショットを取得する。Aurora の DB クラスタースナップショットは期限切れにならない。",
+      "examPoint": "Aurora で 35 日を超えて残すには、自動バックアップではなく DB クラスタースナップショットなどを使う。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Overview of backing up and restoring an Aurora DB cluster - Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Managing.Backups.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "aurora.babelfish-sqlserver-clients",
+      "title": "Babelfish で SQL Server のアプリケーションを少ない変更で移せる",
+      "kind": "feature",
+      "text": "Babelfish for Aurora PostgreSQL は、SQL Server の通信プロトコル（TDS）と、よく使われる SQL Server の文を理解するエンドポイントを Aurora PostgreSQL の DB クラスターに追加する。SQL Server 向けに作られたアプリケーションを、データベースドライバーを変えず、少ないコード変更で Aurora PostgreSQL につなげられる。ただし、一部の T-SQL の機能には対応していない。",
+      "examPoint": "SQL Server から、T-SQL のアプリケーションを少ない変更で Aurora PostgreSQL へ移すなら Babelfish。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using Babelfish for Aurora PostgreSQL - Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/babelfish.html"
+        },
+        {
+          "title": "Modernize SQL Server databases - AWS Prescriptive Guidance",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/optimize-costs-microsoft-workloads/modernize-sql-server.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "aurora.oracle-open-source-license",
+      "title": "オンプレミスの Oracle からオープンソースへの移行は、高価なライセンスを避けられる",
+      "kind": "pricing",
+      "text": "オンプレミスの Oracle データベースを AWS クラウドへ移すとき、オープンソースのデータベースエンジンへ異種移行すると、高価なライセンスを避けてライセンス費用を抑えられる。",
+      "examPoint": "オンプレミスの Oracle を AWS へ移し、ライセンス費用を抑える要件では、オープンソースのデータベースへの異種移行が候補になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Oracle database migration strategies - AWS Prescriptive Guidance",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-oracle-database/strategies.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "aurora.sqlserver-tsql-rewrite-effort",
+      "title": "SQL Server から別のエンジンへ移すとき、T-SQL を使うアプリケーションの修正には手間と時間がかかる",
+      "kind": "constraint",
+      "text": "別のエンジンへ移すために、データベースのコードを T-SQL（SQL Server 独自の SQL 方言）で書いた SQL Server のアプリケーションを修正するには、手間と時間がかかる。Babelfish for Aurora PostgreSQL を使うと、この作業は簡単になる。",
+      "examPoint": "SQL Server から別のエンジンへ移すときの T-SQL アプリケーションの修正には手間と時間がかかるが、Aurora PostgreSQL へ移すなら Babelfish で減らせる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Tools for heterogeneous database migrations - AWS Prescriptive Guidance",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-sql-server/heterogeneous-migration-tools.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
     }
   ],
   "seeAlso": [
