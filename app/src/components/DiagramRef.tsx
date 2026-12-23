@@ -1,6 +1,6 @@
 // 本文の中の図（Markdown の `![キャプション](#/diagrams/<id>)`）。図が読めないときは何も出さず、本文は残す（設計書 1.2 の 5）。
 import { Component, lazy, Suspense, use, useId, type ReactNode } from 'react';
-import { loadDiagram } from '../content/loader';
+import { dropFailedContent, loadDiagram } from '../content/loader';
 
 const DiagramView = lazy(() => import('./DiagramView'));
 type Props = { id: string; step?: number; caption?: string };
@@ -10,6 +10,10 @@ class DiagramBoundary extends Component<{ children: ReactNode }, { failed: boole
   override state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  // 次の画面が同じものを使うときに取り直せるよう、失敗を忘れる（ここでは描き直さないので、要求は続かない）
+  override componentDidCatch() {
+    dropFailedContent();
   }
   override render() {
     return this.state.failed ? null : this.props.children;

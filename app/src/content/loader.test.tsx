@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import { DiagramRef } from '../components/DiagramRef';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import { makeContentFiles, makeQuestion } from '../test/fixtures';
 import { renderApp, resetDb } from '../test/render';
-import { loadGlossary, loadManifest, setContentFetcher } from './loader';
+import { clearContentCache, loadDocs, loadGlossary, loadManifest, setContentFetcher } from './loader';
 import type { DocEntry, GlossaryEntry } from './types';
 
 const GLOSSARY: GlossaryEntry[] = [
@@ -132,6 +134,38 @@ describe('コンテンツの読み込みの失敗', () => {
     expect(await early).toBe('failed');
     publish('glossary.new.json', 'glossary', GLOSSARY);
     await expect(loadGlossary()).resolves.toHaveLength(1);
+  });
+
+  it('同じ図を使う別の画面へ直接移っても、図を取り直す', async () => {
+    const page = (id: string) => (
+      <ErrorBoundary resetKey={id}>
+        <DiagramRef key={id} id="dg-test" />
+      </ErrorBoundary>
+    );
+    publish('dg-test.old.json', 'diagram:dg-test', undefined);
+    const { rerender } = render(page('a'));
+    await wait(100);
+    expect(count('dg-test.old.json')).toBeGreaterThanOrEqual(1);
+    publish('dg-test.new.json', 'diagram:dg-test', null);
+    rerender(page('b'));
+    await wait(100);
+    expect(count('dg-test.new.json')).toBe(1);
+  });
+
+  it('取り直した一覧の版が変わっていたら、前の版で読んだものも取り直す', async () => {
+    publish('docs.old.json', 'docs', doc('前の版'));
+    publish('glossary.old.json', 'glossary', undefined);
+    clearContentCache();
+    expect((await loadDocs())[0]?.body).toBe('前の版');
+    await expect(loadGlossary()).rejects.toThrow();
+    publish('docs.new.json', 'docs', doc('次の版'));
+    publish('glossary.new.json', 'glossary', GLOSSARY);
+    files['manifest.json'] = { ...(files['manifest.json'] as object), contentHash: 'next' };
+    await loadManifest();
+    expect((await loadDocs())[0]?.body).toBe('次の版');
+    const before = requests.length;
+    await loadDocs();
+    expect(requests.length).toBe(before);
   });
 
   it('一覧が一度読めなくても、画面を移れば読める', async () => {

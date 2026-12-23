@@ -1,6 +1,6 @@
 // 本文の中の実物（Markdown の `![キャプション](#/artifacts/<id>)`）。実物が読めない・出力から除かれたときは何も出さず、本文は残す（設計書 1.2 の 5）。
 import { Component, lazy, Suspense, use, type ReactNode } from 'react';
-import { loadArtifact } from '../content/loader';
+import { dropFailedContent, loadArtifact } from '../content/loader';
 
 const ArtifactView = lazy(() => import('./ArtifactView'));
 type Props = { id: string; caption?: string };
@@ -10,6 +10,10 @@ class ArtifactBoundary extends Component<{ children: ReactNode }, { failed: bool
   override state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  // 次の画面が同じものを使うときに取り直せるよう、失敗を忘れる（ここでは描き直さないので、要求は続かない）
+  override componentDidCatch() {
+    dropFailedContent();
   }
   override render() {
     return this.state.failed ? null : this.props.children;

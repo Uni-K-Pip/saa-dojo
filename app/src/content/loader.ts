@@ -43,6 +43,7 @@ const cache = new Map<string, Promise<unknown>>();
 // 画面を移ったとき（dropFailedContent）と「再試行」（clearContentCache）で消して、取り直せるようにする。
 const failed = new Set<string>();
 let visit = 0;
+let version: string | undefined;
 
 /** テスト用: 読み込み元を差し替え、キャッシュを消す */
 export function setContentFetcher(f: Fetcher | null): void {
@@ -56,7 +57,7 @@ export function clearContentCache(): void {
   failed.clear();
 }
 
-/** 画面を移ったあとに呼ぶ。失敗した読み込みだけを忘れ、次に使うときに取り直す */
+/** 画面を移ったあとと、失敗を画面の一部に閉じ込めたあとに呼ぶ。失敗した読み込みだけを忘れ、次に使うときに取り直す */
 export function dropFailedContent(): void {
   visit += 1;
   for (const key of failed) cache.delete(key);
@@ -82,7 +83,13 @@ function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
 }
 
 export function loadManifest(): Promise<Manifest> {
-  return cached(MANIFEST, async () => (await fetcher(MANIFEST)) as Manifest);
+  return cached(MANIFEST, async () => {
+    const m = (await fetcher(MANIFEST)) as Manifest;
+    // 取り直した一覧の版が変わっていたら、前の版で読んだものを捨てる（版の違う索引と本文を混ぜない）
+    if (version !== undefined && m.contentHash !== version) for (const key of cache.keys()) if (key !== MANIFEST) cache.delete(key);
+    version = m.contentHash;
+    return m;
+  });
 }
 
 function loadKey<T>(key: string, fallback: T): Promise<T> {
