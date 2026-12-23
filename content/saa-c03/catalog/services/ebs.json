@@ -1,29 +1,32 @@
 {
   "id": "ebs",
   "tier": 1,
-  "summary": "EC2 インスタンスに接続して使う、永続的なブロックストレージ。ボリュームは 1 つの AZ に置かれ、SSD と HDD の複数のタイプ、稼働中の変更、スナップショットによるバックアップ、暗号化を備える。",
+  "summary": "EC2 インスタンスに接続して使う、永続的なブロックストレージ。ボリュームは既定で 1 つの AZ に置かれ、SSD と HDD の複数のタイプ、対応する構成での稼働中の変更、スナップショットによるバックアップ、暗号化を備える。",
   "chooseWhen": [
     {
       "text": "EC2 の起動ディスクや、1 台のサーバーで動くデータベースのブロックストレージが必要",
       "factRefs": [
         "ebs.volume-az-scope",
-        "ebs.gp3-baseline"
+        "ebs.gp3-baseline",
+        "ebs.general-purpose-use",
+        "ebs.io1-use"
       ]
     },
     {
-      "text": "一貫した低レイテンシーと高い IOPS が必要で、io2 Block Express を使う",
+      "text": "Nitro ベースの EC2 で、一貫したミリ秒未満のレイテンシーと持続的な IOPS が必要（単一 AZ の io2）",
       "factRefs": [
-        "ebs.io2-performance"
+        "ebs.io2-performance",
+        "ebs.io2-use"
       ]
     },
     {
-      "text": "サービスを止めずに容量や性能を変更したい",
+      "text": "対応するボリュームとインスタンスの組み合わせで、サービスを止めずに容量の拡張や性能の変更をしたい",
       "factRefs": [
         "ebs.elastic-volumes-online"
       ]
     },
     {
-      "text": "スナップショットで増分バックアップし、別リージョンへのコピーで備えたい",
+      "text": "リージョンにあるスナップショットで増分バックアップし、別リージョンへのコピーで備えたい",
       "factRefs": [
         "ebs.snapshot-incremental",
         "ebs.snapshot-copy-region-account"
@@ -32,28 +35,26 @@
   ],
   "avoidWhen": [
     {
-      "text": "複数の AZ のサーバーから同じファイルを共有したい",
+      "text": "同じリージョンの複数の AZ の Linux サーバーから、同じファイルを共有したい",
       "factRefs": [
         "ebs.volume-az-scope",
-        "ebs.multi-attach-clustered-fs"
+        "ebs.multi-attach-clustered-fs",
+        "ebs.multi-attach-instances",
+        "ebs.multi-az-volume",
+        "efs.concurrent-access"
       ],
       "alternatives": [
         "efs"
       ]
     },
     {
-      "text": "インスタンスをまたいで汎用のファイル共有（NFS など）をしたい",
+      "text": "同じリージョンの複数の Linux インスタンスで、汎用のファイル共有をしたい",
       "factRefs": [
-        "ebs.multi-attach-clustered-fs"
+        "ebs.multi-attach-clustered-fs",
+        "efs.concurrent-access"
       ],
       "alternatives": [
         "efs"
-      ]
-    },
-    {
-      "text": "小さなランダム I/O が中心のワークロードに HDD（st1、sc1）を使う",
-      "factRefs": [
-        "ebs.hdd-sequential-io"
       ]
     }
   ],
@@ -98,9 +99,9 @@
     },
     {
       "id": "ebs.durability",
-      "title": "ボリュームタイプごとの耐久性",
+      "title": "単一 AZ のボリュームタイプごとの耐久性",
       "kind": "feature",
-      "text": "io2 Block Express は 99.999% の耐久性（年間故障率 0.001%）で設計されている。それ以外のボリュームタイプは 99.8% から 99.9%（年間故障率 0.1% から 0.2%）である。",
+      "text": "単一 AZ の io2 Block Express と io2a は 99.999% の耐久性（年間故障率は 0.001% 以下）で設計されている。単一 AZ の io1、gp2、gp3、gp3a、st1、sc1 は 99.8% から 99.9% の耐久性（年間故障率は 0.2% 以下）で設計されている。",
       "depth": "core",
       "sources": [
         {
@@ -110,9 +111,13 @@
         {
           "title": "Amazon EBS volume types",
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        },
+        {
+          "title": "Amazon EBS Provisioned IOPS SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-23"
     },
     {
       "id": "ebs.snapshot-not-automatic",
@@ -861,9 +866,9 @@
     },
     {
       "id": "ebs.single-instance-attach",
-      "title": "Multi-Attach を使わないボリュームは単一のインスタンスにアタッチ",
+      "title": "Multi-Attach を使わない単一 AZ のボリュームは単一のインスタンスにアタッチ",
       "kind": "constraint",
-      "text": "Multi-Attach を有効にした io1、io2、io2a のボリュームは、同じ AZ の複数の Nitro ベースのインスタンスにアタッチできる。Multi-Attach を使わない場合は、EBS ボリュームを単一のインスタンスにアタッチして使う。",
+      "text": "Multi-Attach を有効にした io1、io2、io2a のボリュームは、同じ AZ の複数の Nitro ベースのインスタンスにアタッチできる。Windows インスタンスで Multi-Attach を使えるボリュームタイプは、io2 と io2a だけである。Multi-Attach を使わない単一 AZ のボリュームは、単一のインスタンスにアタッチして使う。",
       "depth": "core",
       "sources": [
         {
@@ -879,7 +884,7 @@
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html"
         }
       ],
-      "checkedAt": "2026-12-06"
+      "checkedAt": "2026-12-23"
     },
     {
       "id": "ebs.charged-while-instance-stopped",
@@ -951,8 +956,8 @@
       "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
     },
     {
-      "title": "Amazon EBS FAQs",
-      "url": "https://aws.amazon.com/ebs/faqs/"
+      "title": "How Amazon EFS works",
+      "url": "https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html"
     }
   ],
   "createdBy": "sc13",
