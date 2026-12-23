@@ -14,7 +14,7 @@ export const RULES = {
   },
   reserved: {
     label: 'サブネットで予約されるアドレス', value: { head: 4, tail: 1 },
-    text: 'この例の IPv4 サブネットの先頭の 4 つと最後の 1 つ（合わせて 5 つ。BYOIP で AWS に持ち込んだパブリックの範囲には、この予約がない）',
+    text: 'この例の IPv4 サブネットの先頭の 4 つと最後の 1 つ（合わせて 5 つ）',
     factRef: 'vpc.subnet-reserved-ips', evidence: ['先頭の 4 つと最後の 1 つ', '5 つ'],
   },
   'no-overlap-in-vpc': {
@@ -46,7 +46,7 @@ export const RULES = {
 export const NOT_COVERED = [
   'IPv6 の CIDR とサブネットは扱いません。',
   'セカンダリ CIDR を足したあとの計算と、足せる範囲の制限は扱いません。',
-  'その範囲を VPC に使えるか（プライベートアドレスの範囲かなど）は確かめません。',
+  'その範囲が、VPC に推奨されるプライベート IPv4 アドレスの範囲かは確かめません。',
   'サブネットの種類はルートで決まります。ここでは層の名前として扱うだけです。',
   'VPC とサブネットの数の上限は扱いません。',
   '使っているアドレスの数は、入力した値だけで数えます。',
@@ -54,7 +54,7 @@ export const NOT_COVERED = [
 
 // 扱わないことの文に付けるレッスンへのリンク（文そのものを鍵にする。文を変えたら鍵も合わせる）
 export const NOT_COVERED_LINKS = {
-  'その範囲を VPC に使えるか（プライベートアドレスの範囲かなど）は確かめません。': { lessonRef: BASICS, label: 'プライベート IP アドレスの範囲' },
+  'その範囲が、VPC に推奨されるプライベート IPv4 アドレスの範囲かは確かめません。': { lessonRef: BASICS, label: 'プライベート IP アドレスの範囲' },
 };
 
 export const OUTPUT_KEYS = {

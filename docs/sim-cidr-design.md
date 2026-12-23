@@ -147,7 +147,7 @@
 
 1. IPv6 の CIDR とサブネットは扱いません。
 2. セカンダリ CIDR を足したあとの計算と、足せる範囲の制限は扱いません。
-3. その範囲を VPC に使えるか（プライベートアドレスの範囲かなど）は確かめません。
+3. その範囲が、VPC に推奨されるプライベート IPv4 アドレスの範囲かは確かめません。
 4. サブネットの種類はルートで決まります。ここでは層の名前として扱うだけです。
 5. VPC とサブネットの数の上限は扱いません。
 6. 使っているアドレスの数は、入力した値だけで数えます。
@@ -184,7 +184,7 @@
 - 最初の設定: `{ op: size, role: vpc, cidr: 10.0.0.0/12 }`
 - 変えられる設定: `/16 にする`（`allowed` 真、`total` 65,536）、`/28 にする`（`allowed` 真、`total` 16）、`/29 にする`（`sizeIssue` `too-small`）
 - 理由で触れること: 大きさはあとで変えられず、足りなくなったらセカンダリ CIDR を足す
-- 裏づけ: 事実 `vpc.cidr-size`、`vpc.cidr-secondary`。レッスン `lesson-3.4-vpc-design`
+- 裏づけ: 事実 `vpc.cidr-size`、`vpc.cidr-secondary`、`vpc.private-ipv4-ranges`、`vpc.subnet-types`。レッスン `lesson-3.4-vpc-design`
 - 使う規則: `address-math`、`size-range`
 
 ### 8.3 `sim-cidr-peering-overlap`: 2 つの VPC をピアリングでつなげるか
@@ -193,7 +193,7 @@
 - 予想: 「ピアリング接続を作れるか」（`peering`。作れる ／ 作れない ／ 作れるが、重なる範囲の通信だけ届かない）。答えは「作れない」。3 つめの選択肢は、どの設定でも出ない値（よくある誤解）。
 - 最初の設定: `{ op: overlap, context: peering, a: 10.0.0.0/16, b: 10.0.128.0/17 }`（`relation` `a-contains-b`、`sharedCount` 32,768）
 - 変えられる設定: `相手を 10.1.0.0/16 にする`（`disjoint`、`can`）、`相手を 10.0.0.0/16 にする`（`same`、`cannot`）、`自分を 10.0.0.0/17 にする`（`disjoint`、`can`。隣り合うが重ならない）
-- 裏づけ: 事実 `vpc.peering-overlap`、`vpc.cidr-size`。レッスン `lesson-3.4-hybrid-and-multi-vpc`、`lesson-3.4-vpc-design`
+- 裏づけ: 事実 `vpc.peering-overlap`、`vpc.cidr-size`、`vpc.private-ipv4-ranges`、`vpc.subnet-types`。レッスン `lesson-3.4-hybrid-and-multi-vpc`、`lesson-3.4-vpc-design`
 - 使う規則: `address-math`、`size-range`、`overlap-math`、`peering-overlap`
 
 ### 8.4 `sim-cidr-three-tier-split`: 2 つの AZ と 3 つの層に分けられるか
