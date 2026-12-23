@@ -11,7 +11,7 @@
       ]
     },
     {
-      "text": "アクセス頻度が変わる、または分からないデータの保存コストを、自動の階層化で下げたい（Intelligent-Tiering。128 KB 未満のオブジェクトは自動階層化の対象外）",
+      "text": "アクセス頻度が変わる、または分からないデータの保存コストを、運用の手間をかけずに自動の階層化で下げたい（Intelligent-Tiering。128 KB 未満のオブジェクトは自動階層化の対象外）",
       "factRefs": [
         "s3.storage-classes"
       ]
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "text": "保持期間中のオブジェクトバージョンの上書きや削除を、ルートユーザーを含むどのユーザーからも防ぐ WORM 保存が必要（Object Lock のコンプライアンスモード）",
+      "text": "保持期間中のオブジェクトバージョンの上書きや削除を、ルートユーザーを含むどのユーザーからも防ぐ WORM 保存が必要（Object Lock のコンプライアンスモード。関連付けられた AWS アカウント自体の削除は例外）",
       "factRefs": [
         "s3.object-lock",
         "s3.object-lock-modes"
@@ -45,10 +45,15 @@
   ],
   "avoidWhen": [
     {
-      "text": "PUT や GET の 1 桁ミリ秒のレイテンシーが役立つ場合は、S3 Express One Zone（単一 AZ）を検討する。構成によっては、CloudFront や ElastiCache のキャッシュでレイテンシーを下げる方法もある",
+      "text": "性能を重視するアプリケーションで、データを単一の AZ のディレクトリバケットに置き、PUT と GET の 1 桁ミリ秒のレイテンシーを活かしたい場合は、S3 Express One Zone を検討する",
       "factRefs": [
-        "s3.small-object-latency",
         "s3.express-one-zone"
+      ]
+    },
+    {
+      "text": "S3 のデータをキャッシュして 1 桁ミリ秒のレイテンシーを得たい場合は、アプリケーションの構成に応じて、CloudFront や ElastiCache を S3 と組み合わせる",
+      "factRefs": [
+        "s3.small-object-latency"
       ],
       "alternatives": [
         "cloudfront",
