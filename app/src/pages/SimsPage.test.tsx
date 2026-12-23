@@ -387,6 +387,7 @@ describe('シミュレーターの画面', () => {
     const alb = { op: 'size', role: 'subnet', purpose: 'alb', cidr: '10.0.1.0/27' } as const;
     expect(read({ ...alb, inUse: 20 })).toMatch(/空きのアドレスは 7 個。.*空きのアドレスが少ない（8 個以上が要る）。$/);
     expect(read({ ...alb, inUse: 19 })).toMatch(/空きのアドレスは 8 個。.*このサブネットは条件を満たす。$/);
+    expect(read({ ...alb, cidr: '10.0.1.0/28', inUse: 0 })).toMatch(/空きのアドレスは 11 個。.*範囲が小さい（\/27 か、それより大きい範囲が要る）。$/);
   });
 
   it('書き出し・読み込み・同期で実行記録が残り、問題の履歴には入らない', async () => {
