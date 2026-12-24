@@ -1,9 +1,50 @@
 // Service Worker の登録と、更新・オフライン準備完了のトースト
+import { useCallback, useRef } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 
 const CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
+// 画面の下の操作の帯（.sticky-actions）に重なるときは、知らせを帯のすぐ上へ上げる。
+// 帯は sticky で、画面を送る位置・文字の大きさ・幅で場所と高さが変わるので、その都度測る
+function useAboveActions() {
+  const cleanup = useRef<() => void>(() => undefined);
+  return useCallback((toast: HTMLDivElement | null) => {
+    cleanup.current();
+    cleanup.current = () => undefined;
+    if (!toast) return;
+    let frame = 0;
+    const place = () => {
+      frame = 0;
+      toast.style.bottom = ''; // まず、いつもの位置（CSS の指定）で測る
+      const bar = document.querySelector('.sticky-actions')?.getBoundingClientRect();
+      if (!bar) return;
+      const box = toast.getBoundingClientRect();
+      if (bar.top < box.bottom && bar.bottom > box.top) toast.style.bottom = `${window.innerHeight - bar.top + 8}px`;
+    };
+    const schedule = () => {
+      frame ||= requestAnimationFrame(place);
+    };
+    place();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    // 画面の切り替えや回答で帯が現れる・動くのは中身の変化、文字の大きさの設定は大きさの変化として届く
+    const mutations = new MutationObserver(schedule);
+    mutations.observe(document.body, { childList: true, subtree: true });
+    const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
+    sizes?.observe(document.body);
+    sizes?.observe(toast);
+    cleanup.current = () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      mutations.disconnect();
+      sizes?.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+}
+
 export function UpdateToast() {
+  const toastRef = useAboveActions();
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     offlineReady: [offlineReady, setOfflineReady],
@@ -16,7 +57,7 @@ export function UpdateToast() {
   });
   if (needRefresh) {
     return (
-      <div className="toast" role="status">
+      <div ref={toastRef} className="toast" role="status">
         <span>新しいバージョンがあります。</span>
         {/* 2 つのボタンは、狭い画面でも同じ段に並べる */}
         <div className="toast-actions">
@@ -32,7 +73,7 @@ export function UpdateToast() {
   }
   if (offlineReady) {
     return (
-      <div className="toast" role="status">
+      <div ref={toastRef} className="toast" role="status">
         <span>オフラインでも使えるようになりました。</span>
         <button type="button" className="btn small" onClick={() => setOfflineReady(false)}>
           閉じる
