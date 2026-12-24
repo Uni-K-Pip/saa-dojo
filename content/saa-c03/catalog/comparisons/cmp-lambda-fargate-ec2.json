@@ -7,7 +7,7 @@
     "ec2"
   ],
   "decide": [
-    "イベントや API 呼び出しに応じて、サーバーを管理せずにコードを実行したいなら Lambda",
+    "イベントや API 呼び出しをきっかけに、サーバーを管理せずに関数を実行したいなら Lambda",
     "サーバーや EC2 インスタンスのクラスターを管理せずに、コンテナを実行したいなら Fargate",
     "仮想サーバーを自分で起動・管理したいなら EC2"
   ],
@@ -15,7 +15,7 @@
     {
       "axis": "実行単位",
       "values": {
-        "lambda": "関数",
+        "lambda": "イベントや API 呼び出しで動く関数",
         "fargate": "ECS のタスク、EKS の Pod",
         "ec2": "仮想サーバー（EC2 インスタンス）"
       },
@@ -26,11 +26,11 @@
       ]
     },
     {
-      "axis": "計算資源の決まり方",
+      "axis": "CPU とメモリの決まり方",
       "values": {
         "lambda": "関数のメモリの設定で決まり、CPU の能力はメモリの設定量に比例する（Lambda Event Functions の既定のコンピューティングタイプの場合）",
-        "fargate": "タスクレベルの CPU とメモリの指定で決まる（CPU ごとに許される組み合わせから選ぶ）",
-        "ec2": "インスタンスタイプで決まる（CPU、メモリ、ストレージ、ネットワークの容量の組み合わせ）"
+        "fargate": "CPU とメモリの、決められた組み合わせから選ぶ（ECS では、タスク定義でタスクごとに指定する）",
+        "ec2": "選んだインスタンスタイプで決まる"
       },
       "factRefs": [
         "lambda.memory-cpu",
@@ -54,9 +54,9 @@
     {
       "axis": "料金のかかり方",
       "values": {
-        "lambda": "リクエストの回数と、実行時間とメモリの量を掛けた量で決まる（Lambda Event Functions の既定のコンピューティングタイプの場合）",
-        "fargate": "使った vCPU やメモリなどのリソースと時間で決まる（秒単位で、最低 1 分。Windows のコンテナは最低 5 分）",
-        "ec2": "オンデマンドインスタンスを使った時間で決まる（Linux や Windows などは秒単位で最小 60 秒、SUSE Linux Enterprise Server は 1 時間単位）"
+        "lambda": "リクエストの回数と、初期化を含む実行時間×メモリの量で決まる（既定のコンピューティングタイプの場合。プロビジョニングされた同時実行は、確保している間の別料金がかかる）",
+        "fargate": "指定した vCPU やメモリなどのリソースと、タスクや Pod を動かした時間で決まる",
+        "ec2": "オンデマンドの使用料は、インスタンスを動かしている時間で決まる（処理をしていなくてもかかる。休止へ移る間も含む）"
       },
       "factRefs": [
         "lambda.pricing-model",
@@ -72,8 +72,8 @@
       "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"
     },
     {
-      "title": "Architect for AWS Fargate for Amazon ECS - Amazon Elastic Container Service",
-      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html"
+      "title": "AWS Fargate",
+      "url": "https://aws.amazon.com/fargate/"
     },
     {
       "title": "What is Amazon EC2? - Amazon Elastic Compute Cloud",
