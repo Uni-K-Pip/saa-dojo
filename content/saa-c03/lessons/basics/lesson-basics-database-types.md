@@ -32,9 +32,9 @@ createdBy: f
 - 表どうしを共通の項目で結び付け（結合、JOIN）、SQL という言語で複雑な検索や集計ができます。
 - 「注文を登録したら在庫も必ず減らす」のように、複数の処理を「全部成功するか、全部取り消すか」でまとめて実行できます（トランザクション）。
 - 表の形（スキーマ）を先に決めて使います。
-- 書き込みの性能を上げるには、主にサーバーを大きくします（スケールアップ）。読み取りは、読み取り専用のコピー（リードレプリカ）に分散できます。
+- 書き込みの性能を上げるには、主にサーバーを大きくします（スケールアップ）。読み取りは、読み取り専用のコピー（リードレプリカ）に分散できます。なお、Multi-AZ DB インスタンス配置の待機レプリカは障害に備えるためのもので、読み取りには使えません。
 
-AWS では、MySQL、PostgreSQL、MariaDB、Oracle、Microsoft SQL Server、Db2 を使える **Amazon RDS** と、MySQL・PostgreSQL と互換性があり AWS が独自に作った **Amazon Aurora** があります。どちらもハードウェアの用意、パッチの適用、バックアップなどを AWS が行うマネージドサービスです。
+AWS では、MySQL、PostgreSQL、MariaDB、Oracle、Microsoft SQL Server、Db2 を使える **Amazon RDS** と、MySQL・PostgreSQL と互換性があり AWS が独自に作った **Amazon Aurora**（Amazon RDS の一部です）があります。どちらもハードウェアの用意、パッチの適用、バックアップなどを AWS が行うマネージドサービスです。
 
 ### キーバリュー型データベース（NoSQL）
 
@@ -51,7 +51,7 @@ AWS では、MySQL、PostgreSQL、MariaDB、Oracle、Microsoft SQL Server、Db2 
 インメモリデータベースは、データをディスクではなくメモリ（RAM）に置きます。メモリはディスクより桁違いに速いので、マイクロ秒単位で応答できます。よく使うデータの一時的な置き場所（キャッシュ）として、データベースの前に置くのが典型的な使い方です。
 
 - **Amazon ElastiCache**: Valkey、Redis OSS、Memcached を使えるインメモリのデータストア・キャッシュです。サーバーレスで使う方法と、ノード（サーバー）の数や種類を選ぶ方法があります。
-- **Amazon DynamoDB Accelerator（DAX）**: DynamoDB 専用のインメモリキャッシュです。
+- **Amazon DynamoDB Accelerator（DAX）**: DynamoDB 専用のインメモリキャッシュです。結果整合性の読み取り（直前の更新がまだ反映されていないことがある読み方）を、ミリ秒からマイクロ秒に速くします。
 
 ### データウェアハウス
 
@@ -71,7 +71,7 @@ AWS では、MySQL、PostgreSQL、MariaDB、Oracle、Microsoft SQL Server、Db2 
 | 要件 | 選ぶもの |
 |---|---|
 | 複数の表をまたぐ検索やトランザクションが必要。既存の MySQL や PostgreSQL などのアプリケーションを移したい | Amazon RDS、Amazon Aurora |
-| アクセスが急に増えても一定の速さで、キーで読み書きしたい。サーバーを管理したくない | Amazon DynamoDB |
+| どんな規模でも 1 桁ミリ秒の速さで、キーで読み書きしたい。サーバーを管理したくない | Amazon DynamoDB |
 | データベースの読み取りを速くし、負荷を減らしたい。ログイン中の利用者の情報（セッション）を置きたい | Amazon ElastiCache |
 | 大量のデータを集計して分析したい | Amazon Redshift |
 
@@ -84,6 +84,8 @@ AWS では、MySQL、PostgreSQL、MariaDB、Oracle、Microsoft SQL Server、Db2 
 | ワイドカラム | Amazon Keyspaces（Apache Cassandra 互換） | Cassandra のアプリケーションの移行 |
 | 時系列 | Amazon Timestream | センサーの計測値、サーバーの監視データ |
 
+Timestream を新しく使うときは、Timestream for InfluxDB を選びます。もう一方の Timestream for LiveAnalytics は、新規の利用者の受付を終了しています。
+
 ## 設計パターン
 
 ### データベースの前にキャッシュを置く
@@ -92,7 +94,7 @@ AWS では、MySQL、PostgreSQL、MariaDB、Oracle、Microsoft SQL Server、Db2 
 2. あればそれを返す（速い）
 3. なければデータベースから読み、結果を ElastiCache に保存してから返す
 
-同じデータを何度も読むアプリケーションでは、データベースへの問い合わせが減り、応答も速くなります。
+同じデータを何度も読むアプリケーションでは、データベースへの問い合わせが減り、応答も速くなります。ただし、データベースを更新してもキャッシュがそのままだと、古い値を返すことがあります。
 
 ### 分析は本番のデータベースと分ける
 
@@ -101,7 +103,7 @@ AWS では、MySQL、PostgreSQL、MariaDB、Oracle、Microsoft SQL Server、Db2 
 ## 試験のポイント
 
 > **試験のポイント**
-> 問題文のキーワードでデータベースを絞り込みます。「SQL」「結合」「トランザクション」「既存のリレーショナルデータベース」なら RDS か Aurora、「サーバーレス」「どんな規模でも 1 桁ミリ秒」「キーバリュー」なら DynamoDB、「マイクロ秒」「キャッシュ」「セッション」なら ElastiCache（DynamoDB の読み取りを速くするなら DAX）、「ペタバイト規模の分析」「BI」なら Redshift です。
+> 問題文のキーワードでデータベースを絞り込みます。「SQL」「結合」「トランザクション」「既存のリレーショナルデータベース」なら RDS か Aurora、「サーバーレスの NoSQL」「どんな規模でも 1 桁ミリ秒」「キーバリュー」なら DynamoDB、「マイクロ秒」「キャッシュ」「セッション」なら ElastiCache（DynamoDB の結果整合性の読み取りを速くするなら DAX）、「ペタバイト規模の分析」「BI」なら Redshift です。
 
 ## ひっかけ注意
 
