@@ -9,7 +9,7 @@ import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import * as schema from '../../../scripts/lib/schema.mjs';
-import { buildOutputs, buildPacks, classify, parseContent, readContentFiles, writeOutputs } from '../lib/content-build.mjs';
+import { buildOutputs, buildPacks, classify, PACK_MIN_FILES, parseContent, readContentFiles, writeOutputs } from '../lib/content-build.mjs';
 import { PRECACHE_MAX_BYTES } from '../lib/precache-limit.mjs';
 import { catalogHash } from '../../../scripts/lib/catalog.mjs';
 import { remarkInlineChecks } from '../../src/components/markdown-plugins.ts';
@@ -277,11 +277,15 @@ describe('コンテンツのビルド', () => {
     expect(packs.map((f) => f.rel.split('.')[0])).toEqual(['packs/under']);
   });
 
-  it('いまの教材では、4 つのフォルダーのまとめた写しがそろう（上限を超えて減ったら、ここで気づく）', () => {
+  it('いまの教材では、ファイルの多いフォルダーの全部に、まとめた写しがある（上限を超えて写しが作られなくなったら、ここで気づく）', () => {
     const parsed = parseContent(readContentFiles(contentDir), schema);
     expect(parsed.errors).toEqual([]);
-    const packs = buildOutputs(parsed, schema).files.filter((f) => f.rel.startsWith('packs/'));
-    expect(packs.map((f) => f.rel.split('.')[0]).sort()).toEqual(['packs/catalog', 'packs/diagrams', 'packs/lessons', 'packs/sims']);
+    const rels = buildOutputs(parsed, schema).files.map((f) => f.rel);
+    const counts = new Map();
+    for (const dir of rels.map((rel) => path.posix.dirname(rel))) counts.set(dir, (counts.get(dir) ?? 0) + 1);
+    const large = [...counts].filter(([dir, n]) => dir !== '.' && dir !== 'packs' && n >= PACK_MIN_FILES).map(([dir]) => `packs/${dir}`);
+    expect(large.length).toBeGreaterThan(0);
+    expect(rels.filter((rel) => rel.startsWith('packs/')).map((rel) => rel.split('.')[0]).sort()).toEqual(large.sort());
   });
 
   it('出力先に見知らぬファイルがあるときは消さない', () => {

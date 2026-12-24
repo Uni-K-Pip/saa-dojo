@@ -657,7 +657,7 @@ export function buildOutputs(parsed, schema, { includeUnverified = false } = {})
 
 // オフライン用の準備で、小さいファイルを 1 個ずつ取らずに済むように、ファイルの多いフォルダーを 1 つにまとめた写しを作る。
 // 使うのは Service Worker だけ（src/sw/fetch-ahead.ts）。画面は 1 件ずつのファイルを読むので、manifest には載せない。
-const PACK_MIN_FILES = 10;
+export const PACK_MIN_FILES = 10;
 export function buildPacks(files) {
   const dirs = new Map();
   for (const { rel, text } of files) {
