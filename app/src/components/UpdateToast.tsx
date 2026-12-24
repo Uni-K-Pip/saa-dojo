@@ -14,12 +14,18 @@ function useAboveActions() {
     if (!toast) return;
     let frame = 0;
     let sizes: ResizeObserver | null = null;
+    let watched: Element | null = null; // 大きさを見張っている帯
     const place = () => {
       frame = 0;
       toast.style.bottom = ''; // まず、いつもの位置（CSS の指定）で測る
       const actions = document.querySelector('.sticky-actions');
+      // 中身が画面より短いと、帯の高さが変わっても body の大きさは変わらないので、帯も見張る（替わったときだけ付け替える）
+      if (actions !== watched) {
+        if (watched) sizes?.unobserve(watched);
+        if (actions) sizes?.observe(actions);
+        watched = actions;
+      }
       if (!actions) return;
-      sizes?.observe(actions); // 中身が画面より短いと、帯の高さが変わっても body の大きさは変わらない
       const bar = actions.getBoundingClientRect();
       const box = toast.getBoundingClientRect();
       if (bar.top < box.bottom && bar.bottom > box.top) toast.style.bottom = `${window.innerHeight - bar.top + 8}px`;
