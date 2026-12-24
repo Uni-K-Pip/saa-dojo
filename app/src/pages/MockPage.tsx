@@ -179,33 +179,34 @@ export default function MockPage() {
         ) : (
           <div className="history-wrap">
             <TableWrap>
-              <table className="data dense">
-                <thead>
-                  <tr>
-                    <th>日時</th>
-                    <th>種類</th>
-                    <th className="num">正答率</th>
-                    <th className="num">時間</th>
-                    <th />
+              {/* 狭い画面では段に並べる（styles.css の .history-wrap）。display を変えると表の意味が落ちるので、role を書いて残す */}
+              <table className="data dense" role="table">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th role="columnheader">日時</th>
+                    <th role="columnheader">種類</th>
+                    <th role="columnheader" className="num">正答率</th>
+                    <th role="columnheader" className="num">時間</th>
+                    <th role="columnheader" />
                   </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                   {results.slice(0, 20).map((r) => (
-                    <tr key={r.eventId}>
-                      <td>
+                    <tr key={r.eventId} role="row">
+                      <td role="cell">
                         <When at={r.at} />
                       </td>
-                      <td>
+                      <td role="cell">
                         <Keep parts={mockKindParts(r.kind)} />
                         <span className="keep">
                           （<span className="digits">{r.total}</span> 問）
                         </span>
                       </td>
-                      <td className="num wraps">
+                      <td role="cell" className="num wraps">
                         <Keep parts={[`${Math.round((r.correct / Math.max(1, r.total)) * 100)}%`, `（${r.correct}/${r.total}）`]} />
                       </td>
-                      <td className="num">{formatDuration(r.elapsedMs)}</td>
-                      <td>
+                      <td role="cell" className="num">{formatDuration(r.elapsedMs)}</td>
+                      <td role="cell">
                         <Link to={`/mock/result/${r.sessionId}`}>
                           <Keep parts={['結果と', '解説']} />
                         </Link>

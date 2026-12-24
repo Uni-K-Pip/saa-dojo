@@ -525,10 +525,10 @@ table.data td > a:not(:has(.keep)) {
   white-space: nowrap;
 }
 
-/* 模擬試験の履歴は 5 列ある。枠が狭いときにまとまりを保つと右端のリンクが画面の外に出るので、まとまりの中でも折る。
-   数と件数は、途中で割ると読み違えるので、いつも保つ。
-   18.3em は、いまの列の中身（日付、「（65 問）」、「1:58:30」）で測った、まとまりを保てる枠の幅（文字の大きさの設定に合わせて変わる）。
-   @container を知らないブラウザーでは、折れる形のままにする */
+/* 模擬試験の履歴は 5 列ある。枠が狭いと表では言葉の途中で折れるので、1 回分を 2〜3 行に並べる（段）。
+   標準と「小」の文字は枠が 18.3em より狭いとき、「大」「特大」は、かなの幅が広い字体（Noto Sans JP、Meiryo など）でも
+   右端のリンクが画面に残るように、20em より狭いとき。
+   @container を知らないブラウザーでは、表のまま、まとまりの中でも折る。数と件数は、途中で割ると読み違えるので、いつも保つ */
 .history-wrap {
   container-type: inline-size;
 }
@@ -542,17 +542,74 @@ table.data td > a:not(:has(.keep)) {
   white-space: nowrap;
 }
 
-/* 文字が「大」「特大」では、かなの幅が広い字体（Noto Sans JP、Meiryo など）でも右端のリンクが画面に残るように、20em を境にする。
-   :where は、印刷の指定が勝てるように詳しさを増やさないため */
-@container (min-width: 18.3em) {
-  :where(:root:not([data-font='large'], [data-font='xlarge'])) .history-wrap .keep {
+/* @container が使えれば、表でも段でもまとまりを保つ */
+@container (min-width: 0px) {
+  .history-wrap .keep {
     white-space: nowrap;
   }
 }
 
-@container (min-width: 20em) {
-  .history-wrap .keep {
+@container not (min-width: 18.3em) {
+  :root:not([data-font='large'], [data-font='xlarge']) .history-wrap table.data,
+  :root:not([data-font='large'], [data-font='xlarge']) .history-wrap table.data tbody,
+  :root:not([data-font='large'], [data-font='xlarge']) .history-wrap table.data td {
+    display: block;
+  }
+
+  /* 見出しの行は、画面読み上げのために残して、目には見えなくする */
+  :root:not([data-font='large'], [data-font='xlarge']) .history-wrap table.data thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
     white-space: nowrap;
+  }
+
+  :root:not([data-font='large'], [data-font='xlarge']) .history-wrap table.data tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  :root:not([data-font='large'], [data-font='xlarge']) .history-wrap table.data tbody td {
+    padding: 0;
+    border: none;
+    text-align: left;
+  }
+}
+
+@container not (min-width: 20em) {
+  :root:is([data-font='large'], [data-font='xlarge']) .history-wrap table.data,
+  :root:is([data-font='large'], [data-font='xlarge']) .history-wrap table.data tbody,
+  :root:is([data-font='large'], [data-font='xlarge']) .history-wrap table.data td {
+    display: block;
+  }
+
+  /* 見出しの行は、画面読み上げのために残して、目には見えなくする */
+  :root:is([data-font='large'], [data-font='xlarge']) .history-wrap table.data thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  :root:is([data-font='large'], [data-font='xlarge']) .history-wrap table.data tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  :root:is([data-font='large'], [data-font='xlarge']) .history-wrap table.data tbody td {
+    padding: 0;
+    border: none;
+    text-align: left;
   }
 }
 
