@@ -550,6 +550,11 @@ table.data td > a:not(:has(.keep)) {
 }
 
 @container not (min-width: 18.3em) {
+  /* 段は折り返して横にはみ出さない。枠で切ると、行の先頭のリンクのフォーカスの線が欠ける */
+  :root:not([data-font='large'], [data-font='xlarge']) .history-wrap .table-wrap {
+    overflow: visible;
+  }
+
   :root:not([data-font='large'], [data-font='xlarge']) .history-wrap table.data,
   :root:not([data-font='large'], [data-font='xlarge']) .history-wrap table.data tbody,
   :root:not([data-font='large'], [data-font='xlarge']) .history-wrap table.data td {
@@ -583,6 +588,11 @@ table.data td > a:not(:has(.keep)) {
 }
 
 @container not (min-width: 20em) {
+  /* 段は折り返して横にはみ出さない。枠で切ると、行の先頭のリンクのフォーカスの線が欠ける */
+  :root:is([data-font='large'], [data-font='xlarge']) .history-wrap .table-wrap {
+    overflow: visible;
+  }
+
   :root:is([data-font='large'], [data-font='xlarge']) .history-wrap table.data,
   :root:is([data-font='large'], [data-font='xlarge']) .history-wrap table.data tbody,
   :root:is([data-font='large'], [data-font='xlarge']) .history-wrap table.data td {
