@@ -62,7 +62,7 @@ createdBy: x
 | Oracle や SQL Server をそのまま移したい | Amazon RDS（同じエンジン） |
 | MySQL・PostgreSQL で、高い性能と可用性、自動で増えるストレージが必要 | Amazon Aurora |
 | 負荷が予測できない・断続的な、MySQL・PostgreSQL 互換のリレーショナルのワークロード | Aurora serverless |
-| 複数のリージョンにまたがる災害対策（RPO・RTO が小さい） | リレーショナルなら Aurora Global Database（複製は非同期。フェイルオーバーの RPO は通常は数秒で、RTO は分単位になり得る）、キーで読み書きするなら DynamoDB のグローバルテーブル（既定の MREC は RPO が 0 より大きい。RPO 0 が必要なら強整合性の MRSC で、リージョン間の遅延が増える） |
+| 複数のリージョンにまたがる災害対策（RPO・RTO が小さい） | リレーショナルなら Aurora Global Database（複製は非同期。フェイルオーバーの RPO は通常は数秒で、RTO は分単位になり得る）、キーで読み書きするなら DynamoDB のグローバルテーブル（整合性モードは MREC（既定）と MRSC） |
 | キーで読み書きする大量のアクセス、スキーマが柔軟、運用負荷を最小に | Amazon DynamoDB |
 | DynamoDB の読み取りをマイクロ秒にしたい（結果整合性でよい） | DynamoDB Accelerator（DAX） |
 | 読み取りの多いリレーショナルデータベースの負荷を下げたい | ElastiCache（キャッシュ）か、リードレプリカ |
