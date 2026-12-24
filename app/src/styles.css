@@ -505,6 +505,64 @@ table.data th.num {
   overflow-x: auto;
 }
 
+/* 学習の記録の表の、途中で折らないまとまり（折るのは、まとまりの間） */
+.keep {
+  white-space: nowrap;
+}
+
+/* 第 1 列の見出し（「ドメイン」「サービス」など）は短いので、1 字ずつに割らない */
+table.data thead th:first-child {
+  white-space: nowrap;
+}
+
+table.data td.name {
+  white-space: normal;
+  min-width: 5em;
+}
+
+/* 「演習」「図鑑」が 1 字ずつに割れないようにする */
+table.data td > a:not(:has(.keep)) {
+  white-space: nowrap;
+}
+
+/* 模擬試験の履歴は 5 列ある。枠が狭いときにまとまりを保つと右端のリンクが画面の外に出るので、まとまりの中でも折る。
+   数と件数は、途中で割ると読み違えるので、いつも保つ。
+   18.3em は、いまの列の中身（日付、「（65 問）」、「1:58:30」）で測った、まとまりを保てる枠の幅（文字の大きさの設定に合わせて変わる）。
+   @container を知らないブラウザーでは、折れる形のままにする */
+.history-wrap {
+  container-type: inline-size;
+}
+
+.history-wrap .keep {
+  white-space: normal;
+}
+
+.history-wrap .num .keep,
+.history-wrap .digits {
+  white-space: nowrap;
+}
+
+/* 文字が「大」「特大」では、かなの幅が広い字体（Noto Sans JP、Meiryo など）でも右端のリンクが画面に残るように、20em を境にする。
+   :where は、印刷の指定が勝てるように詳しさを増やさないため */
+@container (min-width: 18.3em) {
+  :where(:root:not([data-font='large'], [data-font='xlarge'])) .history-wrap .keep {
+    white-space: nowrap;
+  }
+}
+
+@container (min-width: 20em) {
+  .history-wrap .keep {
+    white-space: nowrap;
+  }
+}
+
+/* 幅 600px 以上では 2 段にしない（<wbr> は nowrap の中でも折れるので、消す） */
+@media (min-width: 600px) {
+  table.data .num wbr {
+    display: none;
+  }
+}
+
 /* ---------- フォーム ---------- */
 fieldset {
   border: none;
@@ -827,6 +885,21 @@ td {
     min-width: 36px;
   }
 
+  /* 数と件数は「72%」「（47/65）」の 2 段にできるようにする。列の多い表は、本文の表と同じく文字を小さくする */
+  table.data td.num.wraps,
+  table.data th.num.wraps {
+    white-space: normal;
+  }
+
+  table.data.dense {
+    font-size: 0.8rem;
+  }
+
+  /* 数の列は折らないので、左右の余白を詰めて、ほかの列に幅を回す */
+  .history-wrap table.data :is(th, td).num {
+    padding-inline: 2px;
+  }
+
   /* 文字が「大」「特大」では、名前を割らないことより、右端のリンクが初めから見えることを優先する */
   :root:is([data-font='large'], [data-font='xlarge']) table.data :is(th, td) {
     overflow-wrap: anywhere;
@@ -837,6 +910,12 @@ td {
 @media (max-width: 359px) {
   table.data :is(th, td) {
     overflow-wrap: anywhere;
+  }
+
+  /* 文字が「大」「特大」では、第 1 列の見出し（「サービス」など）も折れるようにする。
+     かなの幅が広い字体（Noto Sans JP、Meiryo など）では、見出しを 1 行に保つと右端のリンクが画面の外に出る */
+  :root:is([data-font='large'], [data-font='xlarge']) table.data thead th:first-child {
+    white-space: normal;
   }
 }
 
@@ -961,8 +1040,12 @@ td {
   transform: translateX(-50%);
   z-index: 50;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  /* left: 50% だけだと使える幅が画面の半分になるので、中身の幅を使う。入りきらないときは、ボタンを次の段へ送る */
+  width: max-content;
   max-width: calc(100% - 32px);
   padding: 10px 14px;
   border-radius: var(--radius);
@@ -971,8 +1054,29 @@ td {
   box-shadow: var(--shadow);
 }
 
+/* 背の低い画面（横向きのスマホ）では、帯の上へ上げた知らせがヘッダーにかからないように低くする */
+@media (max-height: 400px) {
+  .toast {
+    padding-block: 4px;
+    row-gap: 4px;
+  }
+}
+
+/* 2 段になったとき、文は左、ボタンは右 */
+.toast > span {
+  flex: 1 1 auto;
+}
+
+.toast-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
 .toast .btn {
   min-height: 36px;
+  white-space: nowrap;
 }
 
 @media (min-width: 900px) {
@@ -1563,6 +1667,21 @@ details.fact.is-target {
   }
 
   .markdown .table-wrap > table:has(th:nth-child(4)) :is(th, td) {
+    min-width: 0;
+  }
+
+  .keep,
+  .history-wrap .keep,
+  table.data thead th:first-child {
+    white-space: normal;
+  }
+
+  /* :has() を知らないブラウザーで、上の指定まで無効にならないように分ける */
+  table.data td > a:not(:has(.keep)) {
+    white-space: normal;
+  }
+
+  table.data td.name {
     min-width: 0;
   }
 }

@@ -6,6 +6,8 @@
 
 - Vite + React + TypeScript（strict）。React Router は HashRouter（GitHub Pages のサブパス `/saa-dojo/` で動かすため。`vite.config` の `base` も `/saa-dojo/`）
 - IndexedDB は Dexie。オフライン対応は vite-plugin-pwa（アプリ本体と全コンテンツデータを事前キャッシュ、更新があればトーストで再読み込みを促す）
+  - Service Worker は `src/sw/sw.ts`（`injectManifest`）。準備のときに `src/sw/fetch-ahead.ts` が、足りないファイルを同時に取って控えへ入れ、そのあと Workbox が全部そろったかを確かめる。1 個でも取れなければ新しい版を捨て、前の版を使い続ける
+  - Chromium は、準備中の Service Worker の取得を同時に 3 個までに絞る。そのため、ファイルの多いフォルダーは、まとめた写し（`data/packs/`）で取り、控えには 1 件ずつに分けて入れる。足りない教材が 10 件より少ない更新では、1 件ずつ取る
 - Markdown 表示は生の HTML を許さない安全な描画（例 react-markdown + remark-gfm、rehype-raw は使わない）
 - 間隔反復は ts-fsrs
 - テストは Vitest + Testing Library、E2E は Playwright
@@ -28,6 +30,7 @@
 10. ミニラボ（`labs/*.md`）と設計パターン（`patterns/*.md`）を検査し（validate と同じ `scripts/lib/lab-pattern.mjs`。front matter のスキーマ、固定の見出しと順、手順の番号、`diagram` の図）、本文の図・実物の参照とその場の確認にはレッスンと同じ検査と突き合わせをかける。見出しは、行単位の検査の読み方と、表示と同じ remark の解析の読み方を突き合わせ、ずれがあれば文書名と行を出してビルドを止める。検証状態での絞り込みは図と同じ（区分 `labs`・`patterns`。既定は検証済みだけ、`--include-unverified` で未検証も「未検証」バッジつき、`needs-fix`・`rejected` は出さない）。一覧を `lab-index`・`pattern-index`（題、ユニットかタスク、サービス、判断軸、`diagram`、状態、本文が挙げる出題できる問題の ID）に、本文を 1 件ずつ `labs/<id>`・`patterns/<id>`（manifest のキーは `lab:<id>`・`pattern:<id>`）に書く。`manifest.json` の件数は `counts.labs`・`counts.labsExcluded`・`counts.patterns`・`counts.patternsExcluded`。既定のビルドでは、`diagram` の図が出力に入らないミニラボ・設計パターンも出さない（件数の行に「図が未検証 N」、manifest の `labsExcluded.diagram`・`patternsExcluded.diagram`）。学習コースのユニットの項目からは、そのビルドで出さないミニラボ・設計パターンを省く
 11. シミュレーターのシナリオ（`sims/<シミュレーター>/*.json`）を検査し（validate と同じ `scripts/lib/sim.mjs`。各シナリオの最初の設定と全部の toggle をエンジン（`scripts/lib/sims/<シミュレーター>.mjs`）で実行し、`expect` と食い違えばビルドを止める。除くシナリオにも検査はすべてかける）、文の差し込み（`{{rule:…}}`・`{{out:…}}`）を済ませたものを 1 件ずつ `sims/<id>`（manifest のキーは `sim:<id>`）に、一覧を `sim-index`（シミュレーターごとの名前・説明・扱わないこと・シナリオの id と題と状態。出すシナリオが 0 件のシミュレーターも、シナリオ 0 件で載せる。そのあいだは名前だけを書き、説明と扱わないことは空にする（どちらもシナリオの検証で確かめる文なので、検証の済んだシナリオが出てから書く）。画面は、シミュレーターの名前と説明をこの一覧から取り、自分では持たない。名前の正本は `scripts/lib/sims/index.mjs`）に書く。検証状態での絞り込みは図・実物と同じ（ハッシュの作り方だけ違う。`content-guide.md` 21 章）。読み方（エンジンの `READING`）を持つシミュレーターでは、読み方が検証済みでなければ、既定のビルドはそのシナリオを 1 件も出さない（件数は `counts.simsExcluded.reading`）。一覧には読み方の状態（`readingStatus`）を書く。`manifest.json` の件数は `counts.sims`・`counts.simsExcluded`。結果はビルドの出力に入れず、アプリがエンジンで計算する
 12. `manifest.json` の `includeUnverified` に、未検証の教材を含めて書き出したかを記録する。`vite build` は、これが `true` の出力のままでは止まる（`npm run dev` のあとに直接ビルドして、未検証の教材が `dist` に入らないように。含めてビルドするときは環境変数 `SAA_ALLOW_UNVERIFIED_BUILD=1`。未検証の教材の画像を出す道具のように、JS API の `vite.build()` でビルドする道具もこの環境変数を付ける。`publicDir` を差し替えても、その下の `data/manifest.json` を見る）。`npm run build` は先に既定の書き出しをするので止まらない
+13. ファイルが 10 個以上あるフォルダー（図鑑、レッスン、図、シナリオ）は、まとめた写しも `packs/<フォルダー>.<ハッシュ>.json` に書く（中身は「ファイルの場所 → 本文」）。使うのは Service Worker だけで、画面は 1 件ずつのファイルを読む。`manifest.json` には載せない
 
 ## 3. 画面
 
