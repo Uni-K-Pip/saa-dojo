@@ -40,7 +40,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "実行時間が上限を超えるとき（通常 30 分。Amazon MQ・DocumentDB のイベントソース経由は 14 分。Lambda Managed Instances の非同期と、ほかのイベントソース経由は 90 分）",
+      "text": "1 回の実行が上限を超えるとき（通常 30 分。Amazon MQ・DocumentDB のイベントソースマッピングは 14 分。Lambda Managed Instances は非同期とほかのイベントソースマッピングに限り 90 分）",
       "factRefs": [
         "lambda.timeout-max",
         "batch.timeout-default",
@@ -83,9 +83,9 @@
     },
     {
       "id": "lambda.timeout-max",
-      "title": "Event Function のタイムアウトの上限は通常 30 分",
+      "title": "Lambda Event Function のタイムアウトの上限は通常 30 分",
       "kind": "quota",
-      "text": "Lambda の Event Function のタイムアウトの上限は 1,800 秒（30 分）である。ただし、Amazon DocumentDB と Amazon MQ（ActiveMQ と RabbitMQ）のイベントソースマッピングは、タイムアウトが 14 分までの関数だけに対応する。Lambda Managed Instances を使う関数では、非同期呼び出しと、この 2 つ以外のイベントソースマッピング経由の呼び出しに限り、最大 5,400 秒（90 分）まで設定できる。",
+      "text": "Lambda の Event Function のタイムアウトの上限は通常 1,800 秒（30 分）である。ただし、Amazon DocumentDB と Amazon MQ（ActiveMQ と RabbitMQ）のイベントソースマッピングは、タイムアウトが 14 分までの関数だけに対応する。Lambda Managed Instances を使う関数では、非同期呼び出しと、Amazon DocumentDB と Amazon MQ 以外のイベントソースマッピング経由の呼び出しに限り、最大 5,400 秒（90 分）まで設定できる。",
       "examPoint": "30 分（Lambda Managed Instances の一部の呼び出しは 90 分）を超える処理は、Event Function の 1 回の呼び出しでは収まらない。",
       "depth": "core",
       "sources": [
