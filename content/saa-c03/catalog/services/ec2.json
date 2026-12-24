@@ -1443,6 +1443,79 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ec2.region-overview",
+      "title": "リージョンは AZ の集まりで、原則としてほかのリージョンから分離されている",
+      "kind": "feature",
+      "text": "リージョンは、AWS がデータセンターを集めて配置している、世界の地理的な場所で、独立して物理的に離れた複数の AZ で構成される。物理インフラとサービスは、一部の例外を除き、ほかのリージョンから分離されている。利用者がサービスの複製やコピーの機能を使うか自分で複製しない限り、あるリージョンで作ったリソースとデータはほかのリージョンに存在しない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Regions - AWS Fault Isolation Boundaries",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/regions.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ec2.az-design",
+      "title": "AZ 間の同期レプリケーションと、障害を同時に受けない設計",
+      "kind": "feature",
+      "text": "リージョン内の AZ は、高帯域・低遅延の専用の回線で結ばれ、ネットワークの性能は AZ 間の同期レプリケーションに十分である。AZ は、電力、水の供給、地震、火災、洪水などの影響を同時に受けないように設計されている。1 つの AZ が使えなくなってもアプリケーションが使えるように、複数の AZ に配置するのがベストプラクティスである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Global Infrastructure Regions & AZs",
+          "url": "https://aws.amazon.com/about-aws/global-infrastructure/regions_az/"
+        },
+        {
+          "title": "Availability Zones - AWS Fault Isolation Boundaries",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html"
+        },
+        {
+          "title": "AWS Regions and Availability Zones",
+          "url": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions-availability-zones.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ec2.service-scopes",
+      "title": "グローバル・リージョン・AZ のサービスの範囲",
+      "kind": "feature",
+      "text": "IAM、Route 53、CloudFront などはグローバルサービスに分類され、多くはコントロールプレーンが 1 つのリージョンにあり、データプレーンは世界に分散している。リージョンのサービスは複数の AZ の上に作られ、S3 は既定でリクエストとデータを複数の AZ に分散する。EC2 と EBS は AZ のサービス（ゾーンサービス）で、利用者が指定した AZ にリソースを作成して運用できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Global services - AWS Fault Isolation Boundaries",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html"
+        },
+        {
+          "title": "Regional services - AWS Fault Isolation Boundaries",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/regional-services.html"
+        },
+        {
+          "title": "Zonal services - AWS Fault Isolation Boundaries",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/zonal-services.html"
+        }
+      ],
+      "checkedAt": "2026-12-24",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ec2.resource-locations",
+      "title": "EC2 のリソースを置ける場所",
+      "kind": "feature",
+      "text": "EC2 は世界の複数の場所でホストされていて、その場所は、リージョン、アベイラビリティーゾーン、Local Zone、Outposts、Wavelength Zone で構成される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Regions and Zones - Amazon Elastic Compute Cloud",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
     }
   ],
   "references": [
