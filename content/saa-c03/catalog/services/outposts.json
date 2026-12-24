@@ -18,7 +18,7 @@
       ]
     },
     {
-      "text": "既存の VPC を拡張し、オンプレミスのネットワークと直接通信するリソースを置きたい",
+      "text": "既存の VPC を Outpost のサブネットまで広げ、ラックのローカルゲートウェイを通してオンプレミスのネットワークと通信するリソースを置きたい",
       "factRefs": [
         "outposts.vpc-subnet",
         "outposts.local-gateway"
@@ -27,7 +27,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "Outposts サーバーは販売が終了しているので、新しい構成ではサーバーを選ばず、ラックを検討する。現地で動かせるサービスも、サーバー（EC2・ECS・IoT Greengrass など）はラックより少ない",
+      "text": "Outposts を新しく購入するなら、販売が終了したサーバーではなくラックを検討する。現地で動かせるサービスも、サーバー（EC2・ECS・IoT Greengrass など）はラックより少ない",
       "factRefs": [
         "outposts.servers-end-of-sale",
         "outposts.local-services"
@@ -209,7 +209,7 @@
       "id": "outposts.local-network-interface",
       "title": "サーバーのローカルネットワークインターフェイス",
       "kind": "constraint",
-      "text": "Outposts サーバーは、ローカルゲートウェイではなくローカルネットワークインターフェイスでオンプレミスのネットワークとつながる。このインターフェイスは、Outpost のサブネットで動く Outposts サーバーでだけ使え、Outposts ラックのインスタンスやリージョンのインスタンスからは使えない。ただし、AWS は Outposts サーバーの販売を終了している。",
+      "text": "Outposts サーバーは、ローカルゲートウェイではなくローカルネットワークインターフェイスでオンプレミスのネットワークとつながる。このインターフェイスは、Outpost のサブネットで動く Outposts サーバーでだけ使え、Outposts ラック上やリージョン内の EC2 インスタンスからは使えない。ただし、AWS は Outposts サーバーの販売を終了している。",
       "depth": "detail",
       "sources": [
         {

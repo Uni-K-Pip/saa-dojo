@@ -1,10 +1,10 @@
 {
   "id": "snow-family",
   "tier": 2,
-  "summary": "AWS Snowball は、ストレージとコンピューティングを備えた堅牢な物理デバイスを配送し、オフラインで大容量のデータを AWS へ運んだり、エッジで処理したりするサービス。このエントリは AWS Snowball Edge を扱う。そのデバイスは新規の利用者には提供されておらず、商用リージョンで使えるのは 2026 年 12 月 31 日まで。",
+  "summary": "AWS Snowball は、ストレージとコンピューティングを備えた堅牢な物理デバイスを配送し、オフラインで大容量のデータを AWS へ運んだり、エッジで処理したりするサービス。このエントリは AWS Snowball Edge を扱う。そのデバイスは新規の利用者には提供されておらず、商用リージョンでのデバイスのサポートは 2026 年 12 月 31 日まで。",
   "chooseWhen": [
     {
-      "text": "帯域が足りず、数十テラバイトからペタバイトのデータを物理デバイスで運ぶ（商用リージョンで使えるのは 2026 年 12 月 31 日まで。新しい設計では選ばない）",
+      "text": "帯域が足りず、数十テラバイトからペタバイトのデータを物理デバイスで運ぶ（新規の利用者には提供されず、商用リージョンのサポートは 2026 年 12 月 31 日まで）",
       "factRefs": [
         "snow-family.large-transfer-low-bandwidth",
         "snow-family.job-types",
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "text": "接続がほとんどない環境で、デバイス上の EC2 や Lambda（Lambda は使えるリージョンに限る）を使い、データをローカルで処理する（商用リージョンで使えるのは 2026 年 12 月 31 日まで。新しい設計では選ばない）",
+      "text": "接続がほとんどない環境で、デバイス上の EC2 や Lambda（Lambda は使えるリージョンに限る）でデータをローカルで処理する（新規には提供されず、商用リージョンのサポートは 2026 年 12 月 31 日まで）",
       "factRefs": [
         "snow-family.local-compute",
         "snow-family.end-of-support",
@@ -23,7 +23,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "新規の利用者は選べず、新しい設計では使わない。オンラインは DataSync、物理的な転送は Data Transfer Terminal（現時点では Enterprise Support 向け）かパートナーが案内されている",
+      "text": "新規の利用者は選べない。商用リージョンのサポートは 2026 年末で終わる。新規には DataSync、Data Transfer Terminal（現時点では Enterprise Support 向け）、パートナーが案内されている",
       "factRefs": [
         "snow-family.snowball-edge-not-for-new",
         "snow-family.end-of-support"
@@ -95,7 +95,7 @@
       "id": "snow-family.device-configurations",
       "title": "Snowball Edge のデバイスの構成",
       "kind": "feature",
-      "text": "Snowball Edge のデバイスの構成は 2 つある。Storage Optimized 210 TB は使える容量が 210 TB で、データ転送向け。Compute Optimized（AMD EPYC Gen2）は、コンピューティングインスタンス用の 28 TB の専用 NVMe SSD を持つ。比較表では、どちらの構成も 104 vCPU、使えるメモリは 416 GB である。どちらも、デバイス上の S3 互換ストレージを使う場合は、使える容量が変わる。どちらも新規の利用者には提供されておらず、商用リージョンで使えるのは 2026 年 12 月 31 日までである。",
+      "text": "Snowball Edge のデバイスの構成は 2 つある。Storage Optimized 210 TB は使える容量が 210 TB で、データ転送向け。Compute Optimized（AMD EPYC Gen2）は、コンピューティングインスタンス用の 28 TB の専用 NVMe SSD を持つ。比較表では、どちらの構成も 104 vCPU、使えるメモリは 416 GB である。どちらも、デバイス上の S3 互換ストレージを使う場合は、使える容量が変わる。どちらも新規の利用者には提供されておらず、商用リージョンでは両方のデバイスのサポートが 2026 年 12 月 31 日で終了する。",
       "depth": "core",
       "sources": [
         {
@@ -116,9 +116,9 @@
     },
     {
       "id": "snow-family.large-transfer-low-bandwidth",
-      "title": "帯域がないときの大容量データの転送",
+      "title": "帯域が足りないときの大容量データの転送",
       "kind": "feature",
-      "text": "Snowball Edge は、DataSync のような高速なオンライン転送サービスを使える帯域がないときの、大規模なデータ転送や移行の手段である。Storage Optimized は、数十テラバイトからペタバイトのデータを AWS へ安全かつ速く転送する用途に向く。ただし新規の利用者には提供されておらず、商用リージョンで使えるのは 2026 年 12 月 31 日までである。",
+      "text": "Snowball Edge は、DataSync のような高速なオンライン転送サービスを使える帯域がないときの、大規模なデータ転送や移行の手段である。Storage Optimized は、数十テラバイトからペタバイトのデータを AWS へ安全かつ速く転送する用途に向く。ただし新規の利用者には提供されていない。商用リージョンでは、デバイスのサポートが 2026 年 12 月 31 日で終わり、その日を過ぎると AWS Snow コンソールと Snowball のリソースにアクセスできなくなる。",
       "depth": "core",
       "sources": [
         {
@@ -169,7 +169,7 @@
       "id": "snow-family.local-compute",
       "title": "デバイス上でのローカルのコンピューティング",
       "kind": "feature",
-      "text": "Snowball Edge は、オンボードのストレージとコンピューティングを備える。接続がほとんどない環境でも、デバイス上で Amazon EC2 の AMI を実行し、AWS Lambda のコードをデプロイして（Lambda は使えるリージョンに限る）、データをローカルで処理できる。ただし新規の利用者には提供されておらず、商用リージョンで使えるのは 2026 年 12 月 31 日までである。",
+      "text": "Snowball Edge は、オンボードのストレージとコンピューティングを備える。接続がほとんどない環境でも、デバイス上で Amazon EC2 の AMI を実行し、AWS Lambda のコードをデプロイして（Lambda は使えるリージョンに限る）、データをローカルで処理できる。ただし新規の利用者には提供されておらず、商用リージョンでのデバイスのサポートは 2026 年 12 月 31 日までである。",
       "depth": "core",
       "sources": [
         {
