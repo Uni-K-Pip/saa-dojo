@@ -20,9 +20,9 @@ createdBy: x
 
 | サービス | 種類 | 一言でいうと | 同時に使えるもの |
 |---|---|---|---|
-| インスタンスストア | ブロック | EC2 のホストに物理的についた一時的なディスク | その 1 台だけ |
+| インスタンスストア | ブロック | EC2 のホストに物理的についた一時的なディスク | 接続先のインスタンス 1 台だけ |
 | Amazon EBS | ブロック | EC2 インスタンスにつないで使い、停止してもデータが残るディスク | 原則 1 台（単一 AZ のボリュームは、同じ AZ のインスタンスだけ） |
-| Amazon EFS | ファイル | Linux 向けの、容量が自動で増減する NFS のファイルシステム | 多数の EC2、コンテナ、イベントで動く Lambda の関数（同じリージョンの複数の AZ から） |
+| Amazon EFS | ファイル | Linux 向けの、容量が自動で増減する NFS のファイルシステム | 同じリージョンの複数の AZ にある、複数の EC2、コンテナ、イベントで動く Lambda の関数 |
 | Amazon FSx | ファイル | Windows File Server、Lustre、NetApp ONTAP、OpenZFS のマネージドなファイルシステム | 複数のクライアント |
 | Amazon S3 | オブジェクト | 容量の上限を気にせず使えるオブジェクトストレージ | 権限と接続元の条件を満たすクライアント（HTTP の API） |
 
@@ -62,6 +62,8 @@ FSx for NetApp ONTAP の iSCSI は、高可用性（HA）ペアが 6 以下の�
 | Windows のサーバーで共有フォルダーを使いたい（SMB、Active Directory） | Amazon FSx for Windows File Server |
 | HPC で、S3 にあるデータを高速に処理したい | Amazon FSx for Lustre（S3 のバケットをリンクして使う。読み込めるオブジェクトには条件がある） |
 | 画像や動画、バックアップなどのファイルを、容量の上限を気にせず保存し、あまり読まない物は安く置きたい | Amazon S3（アクセスの頻度に合うストレージクラスを選ぶ） |
+
+FSx for Lustre が S3 から取り込むのは、POSIX 準拠のオブジェクトキーを持つオブジェクトだけです。S3 Glacier Flexible Retrieval と S3 Glacier Deep Archive のオブジェクトは、ファイルシステムから読む前に S3 側で復元します。
 
 > **試験のポイント**
 > 「複数の EC2 インスタンスから同時に読み書きする共有ファイルシステム」は、特別な要件がなければ、Linux なら Amazon EFS、Windows なら Amazon FSx for Windows File Server です。EBS はふつう 1 台にしかつなげません。
