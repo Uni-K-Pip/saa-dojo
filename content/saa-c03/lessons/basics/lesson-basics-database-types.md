@@ -34,15 +34,15 @@ createdBy: f
 - 表の形（スキーマ）を先に決めて使います。
 - 書き込みの性能を上げる方法には、サーバーを大きくする（スケールアップ）方法があります。読み取りは、読み取り専用のコピー（リードレプリカ）に分散できます。なお、障害に備えて別の AZ に待機用のコピーを置く構成（Multi-AZ DB インスタンス配置）もありますが、この待機用のコピー（待機レプリカ）は読み取りには使えません。
 
-AWS では、MySQL、PostgreSQL、MariaDB、Oracle、Microsoft SQL Server、Db2 を使える **Amazon RDS** と、MySQL・PostgreSQL と互換性があり AWS の **Amazon Aurora**（Amazon RDS の一部です）があります。どちらも、パッチの適用やバックアップなどを AWS が行うマネージドサービスです。
+AWS では、MySQL、PostgreSQL、MariaDB、Oracle、Microsoft SQL Server、Db2 を使える **Amazon RDS** と、MySQL・PostgreSQL と互換性のある **Amazon Aurora**（Amazon RDS の一部です）があります。どちらも、パッチの適用やバックアップなどを AWS が行うマネージドサービスです。
 
 ### キーバリュー型データベース（NoSQL）
 
 キーバリュー型は、「キー（名前）」と「値（データ）」の組でデータを保存し、キーを指定して読み書きします。リレーショナル以外のデータベースをまとめて NoSQL と呼びます。
 
 - DynamoDB では、キーのほかは、表の形を先に決めなくてよく、項目（表の 1 行にあたるデータ）ごとに、持つ属性（列にあたるもの）が違ってもかまいません。
-- サーバーを横に増やす形で規模を広げられ、DynamoDB はほぼどんな大きさのテーブルにも対応します。
-- その代わり、複雑な検索は苦手で、DynamoDB は複数の表の結合（JOIN）ができません。
+- DynamoDB は、分散した多くのハードウェアを使って横に広げる（スケールアウトする）設計で、ほぼどんな大きさのテーブルにも対応します。
+- その代わり、DynamoDB は複数の表の結合（JOIN）ができないので、表を組み合わせる検索には向きません。
 
 **Amazon DynamoDB** は、サーバーレスでフルマネージドの NoSQL データベースです。どんな規模でも 1 桁ミリ秒の応答を安定して返します。サーバーの用意やパッチの適用は不要で、データは既定で、1 つのリージョン内の 3 つの AZ に自動で複製されます。複数の項目の更新を「全部成功か、全部取り消し」にするトランザクションも使えます。
 
@@ -84,7 +84,7 @@ AWS では、MySQL、PostgreSQL、MariaDB、Oracle、Microsoft SQL Server、Db2 
 | ワイドカラム | Amazon Keyspaces（Apache Cassandra 互換） | Cassandra のアプリケーションの移行（対応する CQL の操作を使うもの） |
 | 時系列 | Amazon Timestream | センサーの計測値、サーバーの監視データ |
 
-Timestream を新しく使うときは、Timestream for InfluxDB を選びます。もう一方の Timestream for LiveAnalytics は、新規の顧客の受付を終了しています（すでに使っている顧客には影響しません）。
+Timestream を新しく使うときは、Timestream for InfluxDB を選びます。もう一方の Timestream for LiveAnalytics は、新規の顧客の受付を終了しています（すでに動いている顧客のワークロードには影響しません）。
 
 ## 設計パターン
 
