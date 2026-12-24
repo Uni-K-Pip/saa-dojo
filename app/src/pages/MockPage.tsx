@@ -19,8 +19,11 @@ import type { MockKind } from '../domain/events';
 import { activeSessions, createMockSession } from '../state/sessions';
 import { useStudy } from '../state/study';
 import { TableWrap } from '../components/TableWrap';
+import { Keep } from '../components/Keep';
 
 const KIND_LABELS: Record<MockKind, string> = { random: 'ランダム模試', mockA: '保留模試 A', mockB: '保留模試 B' };
+// 履歴の表で、狭いときに折ってよい所
+const KIND_PARTS = { random: ['ランダム', '模試'], mockA: ['保留', '模試 A'], mockB: ['保留', '模試 B'] } as const;
 
 export default function MockPage() {
   const index = use(loadQuestionIndex());
@@ -162,36 +165,42 @@ export default function MockPage() {
         {results.length === 0 ? (
           <p className="muted">まだ模擬試験を受けていません。</p>
         ) : (
-          <TableWrap>
-            <table className="data">
-              <thead>
-                <tr>
-                  <th>日時</th>
-                  <th>種類</th>
-                  <th className="num">正答率</th>
-                  <th className="num">時間</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {results.slice(0, 20).map((r) => (
-                  <tr key={r.eventId}>
-                    <td>{new Date(r.at).toLocaleString('ja-JP', { dateStyle: 'short', timeStyle: 'short' })}</td>
-                    <td>
-                      {KIND_LABELS[r.kind]}（{r.total} 問）
-                    </td>
-                    <td className="num">
-                      {Math.round((r.correct / Math.max(1, r.total)) * 100)}%（{r.correct}/{r.total}）
-                    </td>
-                    <td className="num">{formatDuration(r.elapsedMs)}</td>
-                    <td>
-                      <Link to={`/mock/result/${r.sessionId}`}>結果と解説</Link>
-                    </td>
+          <div className="history-wrap">
+            <TableWrap>
+              <table className="data dense">
+                <thead>
+                  <tr>
+                    <th>日時</th>
+                    <th>種類</th>
+                    <th className="num">正答率</th>
+                    <th className="num">時間</th>
+                    <th />
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </TableWrap>
+                </thead>
+                <tbody>
+                  {results.slice(0, 20).map((r) => (
+                    <tr key={r.eventId}>
+                      <td>
+                        <Keep parts={new Date(r.at).toLocaleString('ja-JP', { dateStyle: 'short', timeStyle: 'short' }).split(/( )/)} />
+                      </td>
+                      <td>
+                        <Keep parts={[...KIND_PARTS[r.kind], `（${r.total} 問）`]} />
+                      </td>
+                      <td className="num wraps">
+                        <Keep parts={[`${Math.round((r.correct / Math.max(1, r.total)) * 100)}%`, `（${r.correct}/${r.total}）`]} />
+                      </td>
+                      <td className="num">{formatDuration(r.elapsedMs)}</td>
+                      <td>
+                        <Link to={`/mock/result/${r.sessionId}`}>
+                          <Keep parts={['結果と', '解説']} />
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TableWrap>
+          </div>
         )}
       </section>
     </div>

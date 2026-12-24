@@ -505,6 +505,38 @@ table.data th.num {
   overflow-x: auto;
 }
 
+/* 学習の記録の表の、途中で折らないまとまり（折るのは、まとまりの間） */
+.keep {
+  white-space: nowrap;
+}
+
+/* 第 1 列の見出し（「ドメイン」「サービス」など）は短いので、1 字ずつに割らない */
+table.data thead th:first-child {
+  white-space: nowrap;
+}
+
+table.data td.name {
+  white-space: normal;
+  min-width: 5em;
+}
+
+/* 「演習」「図鑑」が 1 字ずつに割れないようにする */
+table.data td > a:not(:has(.keep)) {
+  white-space: nowrap;
+}
+
+/* 模擬試験の履歴は 5 列ある。枠が文字 18.3 字分より狭いときは、まとまりを保つと右端のリンクが画面の外に出るので、
+   まとまりの中でも折って、リンクを初めから見せる（em は文字の大きさの設定に合わせて変わる） */
+.history-wrap {
+  container-type: inline-size;
+}
+
+@container (max-width: 18.3em) {
+  table.data .keep {
+    white-space: normal;
+  }
+}
+
 /* ---------- フォーム ---------- */
 fieldset {
   border: none;
@@ -825,6 +857,16 @@ td {
 
   table.data .bar-cell {
     min-width: 36px;
+  }
+
+  /* 数と件数は「72%」「（47/65）」の 2 段にできるようにする。列の多い表は、本文の表と同じく文字を小さくする */
+  table.data td.num.wraps,
+  table.data th.num.wraps {
+    white-space: normal;
+  }
+
+  table.data.dense {
+    font-size: 0.8rem;
   }
 
   /* 文字が「大」「特大」では、名前を割らないことより、右端のリンクが初めから見えることを優先する */
@@ -1563,6 +1605,16 @@ details.fact.is-target {
   }
 
   .markdown .table-wrap > table:has(th:nth-child(4)) :is(th, td) {
+    min-width: 0;
+  }
+
+  .keep,
+  table.data thead th:first-child,
+  table.data td > a:not(:has(.keep)) {
+    white-space: normal;
+  }
+
+  table.data td.name {
     min-width: 0;
   }
 }
