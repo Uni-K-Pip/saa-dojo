@@ -33,7 +33,7 @@ createdBy: x
 | gp3 | 汎用 SSD | ほとんどのワークロード。容量に関係なく 3,000 IOPS・125 MiB/秒が基本で、IOPS とスループットを、容量とは別に追加できる |
 | gp2 | 汎用 SSD | 基本の IOPS が容量に比例して増える（下限は 100、上限は 16,000）。新しく作るなら、1 GiB あたりの料金が 20% 低い gp3 |
 | io2 Block Express・io1 | プロビジョンド IOPS SSD | 高い IOPS を安定して必要とするデータベース。一貫したミリ秒未満のレイテンシーなら、単一 AZ の io2 |
-| io2a | プロビジョンド IOPS アダプティブ SSD | プロビジョンド IOPS SSD のなかで、確保した容量ではなく、保存しているデータの量に応じて保存の料金を払いたいとき |
+| io2a | プロビジョンド IOPS アダプティブ SSD | 確保した容量ではなく、保存しているデータの量に応じて保存の料金を払いたいとき |
 | st1 | スループット最適化 HDD | 大きなデータを頻繁に順に読む処理（ビッグデータ、ログ） |
 | sc1 | コールド HDD | あまり読まない大量のデータを最も安く |
 
@@ -46,7 +46,7 @@ createdBy: x
 |---|---|---|
 | Amazon FSx for Windows File Server | SMB | Windows のアプリケーション、Active Directory と連携した共有フォルダー |
 | Amazon FSx for Lustre | Lustre（Linux） | HPC、機械学習、動画の処理など、高速なストレージが必要な処理。S3 のデータと連携できる |
-| Amazon FSx for NetApp ONTAP | NFS・SMB・iSCSI | オンプレミスの NetApp ONTAP からの移行、複数のプロトコルを同時に使う |
+| Amazon FSx for NetApp ONTAP | NFS・SMB・iSCSI | オンプレミスの NetApp ONTAP からの移行、同じデータに NFS と SMB で同時にアクセスする |
 | Amazon FSx for OpenZFS | NFS | オンプレミスの ZFS や Linux のファイルサーバーからの移行 |
 
 FSx for NetApp ONTAP の iSCSI は、高可用性（HA）ペアが 6 以下のファイルシステムで使えます。
@@ -67,7 +67,7 @@ FSx for NetApp ONTAP の iSCSI は、高可用性（HA）ペアが 6 以下の�
 > 「複数の EC2 インスタンスから同時に読み書きする共有ファイルシステム」は、特別な要件がなければ、Linux なら Amazon EFS、Windows なら Amazon FSx for Windows File Server です。EBS はふつう 1 台にしかつなげません。
 
 > **試験のポイント**
-> EFS には Standard、低頻度アクセス（IA）、アーカイブのストレージクラスがあり、ライフサイクル管理で、しばらくアクセスされていないファイルを自動で安いクラスへ移せます。
+> EFS には Standard、低頻度アクセス（IA）、アーカイブのストレージクラスがあり、ライフサイクル管理で、最後のアクセスから一定の期間がたったファイルを IA やアーカイブへ自動で移し、保存のコストを最適化できます。
 
 ## ひっかけ注意
 
