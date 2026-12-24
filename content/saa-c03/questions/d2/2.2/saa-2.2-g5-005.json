@@ -4,7 +4,7 @@
   "domain": 2,
   "taskStatement": "2.2",
   "knowledgeRefs": ["2.2-K5"],
-  "services": ["Amazon Elastic Container Service", "Amazon Simple Queue Service"],
+  "services": ["Amazon ECS", "Amazon SQS"],
   "qualifier": "availability",
   "tags": ["再試行", "エクスポネンシャルバックオフ", "ジッター", "冪等性"],
   "difficulty": 2,
@@ -37,7 +37,7 @@
       "rationale": "キューで負荷を平準化すると在庫サービスの過負荷は和らぎますが、呼び出しが非同期になり、引き当ての結果をすぐに購入者の画面に表示するという要件を満たしません。また、標準キューのメッセージは重複して届くことがあり、二重の引き当ても防げません。"
     }
   ],
-  "explanation": "分散システムでは、ネットワークや依存先の一時的な不調によって、リクエストが失敗したりタイムアウトしたりすることが避けられません。再試行（リトライ）は一時的な障害から自動で回復する基本の手段ですが、やり方を誤ると障害を悪化させます。\n\n多くのクライアントが同じ間隔で再試行すると、要求が同じタイミングに集中して、過負荷の依存先に追い打ちをかけます。エクスポネンシャルバックオフ（再試行のたびに待ち時間を指数関数的に延ばす）で負荷の増加を抑え、ジッター（待ち時間にランダムな揺らぎを加える）で再試行のタイミングを分散させます。さらに再試行の回数に上限を設けて、回復しない障害で要求が積み上がるのを防ぎます。AWS SDK の多くは、この方式の再試行を標準で備えています。\n\nもう 1 つの注意点は、再試行しても安全な処理かどうかです。タイムアウトしたリクエストは、実は相手側で処理が済んでいる可能性があります。注文ごとの一意の ID を付けて同じ ID の処理を一度だけ行うようにすれば（冪等にすれば）、再試行しても結果が二重になりません。SQS のキューを挟む方法は負荷の平準化に役立ちますが、呼び出しが非同期になるため、結果をすぐに返す必要があるこの処理には使えません。",
+  "explanation": "分散システムでは、ネットワークや依存先の一時的な不調によって、リクエストが失敗したりタイムアウトしたりすることが避けられません。再試行（リトライ）は一時的な障害から自動で回復する基本の手段ですが、やり方を誤ると障害を悪化させます。\n\n多くのクライアントが同じ間隔で再試行すると、要求が同じタイミングに集中して、過負荷の依存先に追い打ちをかけます。エクスポネンシャルバックオフ（再試行のたびに待ち時間を指数関数的に延ばす）で負荷の増加を抑え、ジッター（待ち時間にランダムな揺らぎを加える）で再試行のタイミングを分散させます。さらに再試行の回数に上限を設けて、回復しない障害で要求が積み上がるのを防ぎます。AWS SDK には、この方式の再試行を標準で備えるものがあります。\n\nもう 1 つの注意点は、再試行しても安全な処理かどうかです。タイムアウトしたリクエストは、実は相手側で処理が済んでいる可能性があります。注文ごとの一意の ID を付けて同じ ID の処理を一度だけ行うようにすれば（冪等にすれば）、再試行しても結果が二重になりません。SQS のキューを挟む方法は負荷の平準化に役立ちますが、呼び出しが非同期になるため、結果をすぐに返す必要があるこの処理には使えません。",
   "keyPoints": [
     "再試行はエクスポネンシャルバックオフ＋ジッター＋回数の上限で行う",
     "同じ間隔での一斉の再試行は、過負荷の依存先の回復を遅らせる",
@@ -46,12 +46,12 @@
   ],
   "references": [
     {
-      "title": "REL05-BP03 Control and limit retry calls - Reliability Pillar",
-      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_limit_retries.html"
+      "title": "REL05-BP03 Control and limit retry calls - AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp03.html"
     },
     {
-      "title": "REL04-BP04 Make mutating operations idempotent - Reliability Pillar",
-      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_idempotent.html"
+      "title": "REL04-BP04 Make mutating operations idempotent - AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel04-bp04.html"
     },
     {
       "title": "Timeouts, retries, and backoff with jitter - The Amazon Builders' Library",

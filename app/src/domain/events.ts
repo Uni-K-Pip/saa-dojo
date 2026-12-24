@@ -2,7 +2,7 @@
 
 export type Confidence = 'sure' | 'maybe' | 'guess';
 export type MissReason = 'knowledge' | 'misread' | 'two-choice' | 'timeout';
-export type AnswerMode = 'practice' | 'basics' | 'review' | 'lesson' | 'mock' | 'mockA' | 'mockB';
+export type AnswerMode = 'practice' | 'basics' | 'review' | 'lesson' | 'mock' | 'mockA' | 'mockB' | 'unit';
 export type MockKind = 'random' | 'mockA' | 'mockB';
 export type FlashcardRating = 1 | 2 | 3 | 4;
 
@@ -73,12 +73,54 @@ export interface LessonReadEvent extends EventBase {
   lessonId: string;
 }
 
+// ミニラボ・設計パターンの読了は合格準備度には使わない。
+export interface LabReadEvent extends EventBase {
+  type: 'lab-read';
+  labId: string;
+}
+
+export interface PatternReadEvent extends EventBase {
+  type: 'pattern-read';
+  patternId: string;
+}
+
+/** 合格準備度と復習の予定には使わない（設計書 7 章、決定 L-7） */
+export interface CheckAnswerEvent extends EventBase {
+  type: 'check-answer';
+  lessonId: string;
+  checkId: string;
+  choice: number;
+  correct: boolean;
+}
+
+/** サービス図鑑のエントリを読んだ（合格準備度には使わない）。serviceId はエントリの id */
+export interface CatalogReadEvent extends EventBase {
+  type: 'catalog-read';
+  serviceId: string;
+}
+
 export interface DrillEvent extends EventBase {
   type: 'drill';
   sessionId: string;
   correct: number;
   total: number;
   durationMs: number;
+}
+
+export interface CourseCheckEvent extends EventBase {
+  type: 'course-check';
+  unitId: string;
+  itemKey: string;
+  done: boolean;
+}
+
+export interface SimRunEvent extends EventBase {
+  type: 'sim-run';
+  sim: string;
+  scenarioId: string;
+  run: string;
+  choice?: number;
+  correct?: boolean;
 }
 
 export type AppEvent =
@@ -89,6 +131,12 @@ export type AppEvent =
   | SettingEvent
   | MockResultEvent
   | LessonReadEvent
+  | LabReadEvent
+  | PatternReadEvent
+  | CheckAnswerEvent
+  | CatalogReadEvent
+  | CourseCheckEvent
+  | SimRunEvent
   | DrillEvent;
 
 type DistributiveOmit<T, K extends keyof EventBase> = T extends unknown ? Omit<T, K> : never;

@@ -1,0 +1,804 @@
+{
+  "id": "sqs",
+  "tier": 1,
+  "summary": "メッセージを一時的に保持するフルマネージドのキューである。送る側と処理する側を切り離し、負荷の急増を吸収する。標準キューと FIFO キューがあり、SNS や Lambda と組み合わせて使う。",
+  "chooseWhen": [
+    {
+      "text": "送る側と処理する側を切り離し、処理側が止まってもメッセージを失いたくない",
+      "factRefs": [
+        "sqs.queue-decoupling",
+        "sqs.visibility-timeout"
+      ]
+    },
+    {
+      "text": "負荷の急増をキューで吸収し、受け手のペースで処理したい",
+      "factRefs": [
+        "sqs.queue-decoupling",
+        "sqs.standard-queue"
+      ]
+    },
+    {
+      "text": "メッセージグループ内の順序と、送信時の重複排除が要件になっている",
+      "factRefs": [
+        "sqs.fifo-queue",
+        "sqs.fifo-message-group",
+        "sqs.fifo-dedup"
+      ]
+    },
+    {
+      "text": "SNS トピックの購読先にして、止まっている系統の分も保持しながらファンアウトしたい",
+      "factRefs": [
+        "sqs.sns-fanout",
+        "sqs.sns-queue-policy"
+      ],
+      "alternatives": [
+        "sns"
+      ]
+    },
+    {
+      "text": "Lambda でキューのメッセージをバッチ処理し、並列度も制限したい",
+      "factRefs": [
+        "sqs.lambda-batch-delete",
+        "sqs.lambda-max-concurrency"
+      ],
+      "alternatives": [
+        "lambda"
+      ]
+    }
+  ],
+  "avoidWhen": [
+    {
+      "text": "複数の読み手が同じデータを読み、あとから読み直したい（SQS は処理後に削除する）",
+      "alternatives": [
+        "kinesis-data-streams"
+      ]
+    },
+    {
+      "text": "イベントの内容で宛先を振り分けたり、スケジュールで起動したりしたい",
+      "alternatives": [
+        "eventbridge"
+      ]
+    },
+    {
+      "text": "既存のメッセージブローカーを JMS や AMQP などのプロトコルのまま移行したい",
+      "factRefs": [
+        "sqs.compare-sns-mq"
+      ],
+      "alternatives": [
+        "mq"
+      ]
+    },
+    {
+      "text": "処理の順序・分岐・やり直しを含む複数ステップを管理したい",
+      "alternatives": [
+        "step-functions"
+      ]
+    },
+    {
+      "text": "1 回の処理を 12 時間より長く隠したまま続けたい（可視性タイムアウトの上限）",
+      "factRefs": [
+        "sqs.visibility-timeout-limit"
+      ],
+      "alternatives": [
+        "step-functions"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "sqs.queue-decoupling",
+      "title": "キューで送る側と処理する側を切り離す",
+      "kind": "feature",
+      "text": "SQS は、分散したシステムやコンポーネントを疎結合にするためのホスト型キューである。送る側（プロデューサー）がキューにメッセージを入れ、処理する側（コンシューマー）が取り出し、処理後に削除する。メッセージは複数のサーバーに冗長に保存され、急な負荷の増加にも事前の設定なしで対応する。",
+      "examPoint": "疎結合、負荷の吸収、メッセージを失わず受け手のペースで処理、は SQS の典型。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Simple Queue Service?",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.fully-managed",
+      "title": "SQS はフルマネージドのメッセージキューイングサービス",
+      "kind": "feature",
+      "text": "SQS は、マイクロサービス、分散システム、サーバーレスアプリケーションを疎結合にしてスケールさせるための、フルマネージドのメッセージキューイングサービスである。用途として、複数のワーカーへの仕事の分配、下流のサービスが負荷の急増を吸収できるようにするためのリクエストのバッファリング、バックグラウンドジョブの受け渡しが挙げられている。",
+      "examPoint": "「フルマネージド」は SNS にも当てはまる。メッセージをためて、受け手が取り出して処理する（ポーリングする）キューの役割なら SQS。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon SQS FAQs",
+          "url": "https://aws.amazon.com/sqs/faqs/"
+        },
+        {
+          "title": "Fully Managed Message Queuing - Amazon Simple Queue Service - Amazon Web Services",
+          "url": "https://aws.amazon.com/sqs/"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "sqs.standard-queue",
+      "title": "標準キューは少なくとも 1 回の配信",
+      "kind": "feature",
+      "text": "標準キューは既定のキュータイプで、API の呼び出し回数にほぼ上限がない。配信は少なくとも 1 回で、同じメッセージが複数回届いたり、順序が前後したりすることがある。順序は可能な範囲で保とうとするが保証はなく、重複や順序の前後を受け手が扱える用途に向く。",
+      "examPoint": "順序と重複排除が不要で、大量処理が要るなら標準キュー。",
+      "trap": "標準キューは順序と 1 回だけの配信を保証しない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon SQS standard queues",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html"
+        }
+      ],
+      "checkedAt": "2026-11-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "sqs.fifo-queue",
+      "title": "FIFO キューは順序と重複排除を扱う",
+      "kind": "feature",
+      "text": "FIFO キューは、送信と受信の順序が重要なとき、または重複を許せないときのためのキュータイプである。順序は厳密に保たれ、メッセージは処理されて削除されるまで受け手に対して利用できない状態が続き、キューに重複が入り込まない。標準キューより 1 秒あたりの処理数に制限がある。",
+      "examPoint": "順序と重複排除が要件なら FIFO キュー。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon SQS FIFO queues",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.fifo-message-group",
+      "title": "FIFO の順序はメッセージグループ ID ごと",
+      "kind": "feature",
+      "text": "FIFO キューでは、メッセージグループ ID が同じメッセージの間でだけ送受信の順序が保たれる。メッセージグループ ID は FIFO キューへの送信に必須で、グループが違うメッセージの間では順序が入れ替わることがある。グループ数に上限はなく、グループごとに別の受け手が並行して処理できる。",
+      "examPoint": "並列度を上げたいなら、独立したメッセージグループ ID を増やす。",
+      "trap": "キュー全体の順序が保たれるわけではない。全体の順序が要るなら全メッセージで同じグループ ID を使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "FIFO queue delivery logic in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html"
+        },
+        {
+          "title": "Amazon SQS message quotas",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html"
+        },
+        {
+          "title": "Amazon SQS FIFO queues",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.fifo-group-blocking",
+      "title": "処理中のグループは次のメッセージが渡されない",
+      "kind": "constraint",
+      "text": "FIFO キューでは、あるメッセージグループ ID のメッセージを受信したあと、それが削除されるか可視性タイムアウトで再び見えるようになるまで、同じグループの追加メッセージは返されない。同じグループの複数メッセージを 1 回の受信（最大 10 件）でまとめて受け取ることはできる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "FIFO queue delivery logic in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.fifo-dedup",
+      "title": "FIFO の重複排除は 5 分の間隔",
+      "kind": "feature",
+      "text": "FIFO キューでは、5 分の重複排除間隔の中で同じ SendMessage を再試行しても、キューに重複が入らない。重複排除の ID は、コンテンツベースの重複排除を有効にして本文の SHA-256 ハッシュから作るか、送信時に重複排除 ID を明示する。ハッシュの対象はメッセージの本文だけで、属性は含まない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Exactly-once processing in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.fifo-throughput",
+      "title": "FIFO のスループットと高スループットモード",
+      "kind": "quota",
+      "text": "高スループットモードでない FIFO キューは、パーティションごと・API アクション（送信、受信、削除）ごとに毎秒 300 トランザクションが上限で、10 件のバッチを使うと毎秒 3,000 メッセージまで扱える。高スループットモードを有効にするとこの既定の上限を超えられ、上限はリージョンごとに違う。さらに必要なら Service Quotas で引き上げを申請できる。",
+      "examPoint": "FIFO の処理量が足りないときは、バッチ処理、メッセージグループ ID の分散、高スループットモードで対処する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon SQS message quotas",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html"
+        }
+      ],
+      "checkedAt": "2026-11-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "sqs.visibility-timeout",
+      "title": "可視性タイムアウトで受信中のメッセージを隠す",
+      "kind": "feature",
+      "text": "メッセージを受信すると、そのメッセージはキューに残ったまま、可視性タイムアウトの間だけ他の受け手から見えなくなる。この間に削除しないと、メッセージはまた見えるようになり、別の受け手が受信できる。キューの既定は 30 秒で、処理に必要な時間に合わせて設定し、ChangeMessageVisibility でメッセージごとに延長や短縮もできる。",
+      "examPoint": "二重処理を避けるには、可視性タイムアウトを処理にかかる時間より長くする。",
+      "trap": "可視性タイムアウトが過ぎると処理中でもメッセージが再び見え、別の受け手に渡る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon SQS visibility timeout",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+        }
+      ],
+      "checkedAt": "2026-11-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "sqs.visibility-timeout-limit",
+      "title": "可視性タイムアウトは最大 12 時間",
+      "kind": "quota",
+      "text": "可視性タイムアウトの範囲は 0 秒から 12 時間で、既定は 30 秒である。ChangeMessageVisibility で延長しても、最初に受信した時点から数えた 12 時間の上限は延びない。それより長い処理は、AWS Step Functions を使うか、処理を小さなステップに分ける。0 秒にすると、受信済みのメッセージをすぐ他の受け手に渡せる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon SQS visibility timeout",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+        },
+        {
+          "title": "Amazon SQS message quotas",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html"
+        }
+      ],
+      "checkedAt": "2026-11-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "sqs.retention-period",
+      "title": "メッセージの保持期間は 1 分〜14 日",
+      "kind": "quota",
+      "text": "キューに入ったメッセージは、既定で 4 日間保持される。保持期間は SetQueueAttributes で 60 秒（1 分）から 1,209,600 秒（14 日）の間に設定でき、この期間を超えたメッセージは自動的に削除される。",
+      "examPoint": "保持期間の最大は 14 日。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon SQS message quotas",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html"
+        },
+        {
+          "title": "What is Amazon Simple Queue Service?",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+        }
+      ],
+      "checkedAt": "2026-11-21",
+      "recheck": "default-value"
+    },
+    {
+      "id": "sqs.message-size",
+      "title": "メッセージは最大 1 MiB",
+      "kind": "quota",
+      "text": "1 件のメッセージの大きさは 1 バイトから 1,048,576 バイト（1 MiB）までである。これより大きいデータは、Java と Python 向けの Amazon SQS Extended Client Library で、本文を S3 に置いて参照だけをメッセージに入れる方法があり、ペイロードは最大 2 GB である。この拡張ライブラリは同期クライアントでだけ使える。",
+      "examPoint": "大きなデータは S3 に置き、メッセージには場所だけを入れる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon SQS message quotas",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.batch-size",
+      "title": "バッチリクエストは 10 件まで",
+      "kind": "quota",
+      "text": "1 回のバッチリクエストに含められるメッセージは最大 10 件である。バッチにすると API 呼び出し回数を減らせ、同じ呼び出し数でより多くのメッセージを扱える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon SQS message quotas",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.long-polling",
+      "title": "ロングポーリングは待ち時間を最大 20 秒にする",
+      "kind": "feature",
+      "text": "ショートポーリングは既定の受信方法で、サーバーの一部だけに問い合わせてすぐ応答するため、メッセージがあっても空の応答になることがある。ReceiveMessage の待ち時間を 0 より大きくするとロングポーリングになり、メッセージが届くまで待って応答する。待ち時間の最大は 20 秒で、空の応答を減らして料金を下げられる。",
+      "examPoint": "空の応答による無駄な API 呼び出しを減らすには、ロングポーリングにする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon SQS short and long polling",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-short-and-long-polling.html"
+        }
+      ],
+      "checkedAt": "2026-11-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "sqs.delay-queue",
+      "title": "遅延キューは配信を最大 15 分遅らせる",
+      "kind": "feature",
+      "text": "遅延キューでは、新しく送ったメッセージが、設定した遅延の間だけ受け手から見えない。遅延は既定で 0 秒、最大は 15 分である。メッセージごとに遅延を指定するときはメッセージタイマーを使う。15 分を超える予約は、EventBridge Scheduler を使う。",
+      "examPoint": "可視性タイムアウトは受信後に隠し、遅延キューは送信直後に隠す。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon SQS delay queues",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-delay-queues.html"
+        }
+      ],
+      "checkedAt": "2026-11-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "sqs.dlq",
+      "title": "デッドレターキューで失敗が続くメッセージを退避する",
+      "kind": "feature",
+      "text": "処理に成功しないメッセージの退避先として、ソースキューにデッドレターキュー（DLQ）を設定できる。リドライブポリシーの maxReceiveCount で、受信できる回数を超えたメッセージを DLQ に移す。DLQ はソースキューと同じアカウント・同じリージョンに作り、先に別のキューとして作成しておく。",
+      "examPoint": "失敗し続けるメッセージを分離して調べるには DLQ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.dlq-retention",
+      "title": "DLQ の保持期間は元のキューより長くする",
+      "kind": "constraint",
+      "text": "標準キューでは、メッセージの有効期限は最初にキューへ入った時刻から数える。DLQ に移しても時刻は変わらないため、DLQ の保持期間は元のキューより長くするのが推奨である。FIFO キューでは、DLQ に移した時点で時刻がリセットされる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.dlq-fifo-order",
+      "title": "FIFO で DLQ を使うと順序が崩れうる",
+      "kind": "constraint",
+      "text": "FIFO キューで操作やメッセージの厳密な順序を崩したくない場合は、デッドレターキューを使わない。たとえば、編集の順序が後続の編集の意味を変えるような処理が該当する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.dlq-redrive",
+      "title": "DLQ リドライブは DLQ のメッセージを元のキューなどへ移す操作で、リドライブポリシーとは別",
+      "kind": "feature",
+      "text": "DLQ リドライブは、DLQ にある未処理のメッセージを、処理のために別の宛先へ移す機能である。既定の宛先はソースキューで、同じ種類のキューであれば、ほかのキューも宛先に設定できる（DLQ が FIFO キューなら宛先も FIFO キュー）。移すときにメッセージの絞り込みや変更はできない。リドライブのタスクは保持期間をリセットし、移したメッセージは新しいメッセージとして扱われる。ソースキューから DLQ へ移す条件（maxReceiveCount）の設定は「リドライブポリシー」と呼び、DLQ リドライブとは別のものである。",
+      "examPoint": "コンシューマーを復旧したあとで、DLQ のメッセージを元のキューへ戻して処理し直すには、DLQ リドライブを使う。",
+      "trap": "リドライブポリシーはソースキューから DLQ へ移す側の設定で、DLQ リドライブは DLQ から戻す側の操作である。向きが逆である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Learn how to configure a dead-letter queue redrive in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-configure-dead-letter-queue-redrive.html"
+        },
+        {
+          "title": "Using dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        },
+        {
+          "title": "Amazon SQS FAQs",
+          "url": "https://aws.amazon.com/sqs/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-07",
+      "recheck": "default-value"
+    },
+    {
+      "id": "sqs.inflight-limit",
+      "title": "処理中のメッセージ数には上限がある",
+      "kind": "quota",
+      "text": "受信されたものの、まだ削除されていないメッセージを処理中（in flight）と呼ぶ。標準キューでは、処理中のメッセージ数がおよそ 12 万件が目安の上限で、ショートポーリングで超えると OverLimit エラーになる。FIFO キューの上限は、アクティブなメッセージグループの数に左右される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon SQS visibility timeout",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.queue-policy",
+      "title": "キューポリシーで他アカウントに許可する",
+      "kind": "feature",
+      "text": "SQS キューには、リソースベースのキューポリシーを付けられる。Principal に別の AWS アカウントや、そのアカウントのロール・ユーザーを指定すると、sqs:SendMessage や sqs:ReceiveMessage などをクロスアカウントで許可できる。Condition で送信元の IP 範囲や時刻による制限もできる。",
+      "examPoint": "他のアカウントにキューを使わせるには、キューポリシーで許可する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Basic examples of Amazon SQS policies",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-basic-examples-of-sqs-policies.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.cross-account-no-admin-actions",
+      "title": "クロスアカウント許可が効かない管理系の操作",
+      "kind": "constraint",
+      "text": "キューポリシーによるクロスアカウントの許可は、CreateQueue、DeleteQueue、ListQueues、SetQueueAttributes、AddPermission、RemovePermission、TagQueue など、キューの作成・削除・設定変更や一覧に関する操作には適用されない。共有できるのは、メッセージの送受信などの操作である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Basic examples of Amazon SQS policies",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-basic-examples-of-sqs-policies.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.sns-queue-policy",
+      "title": "SNS からの配信はキューポリシーで許可する",
+      "kind": "integration",
+      "text": "SNS トピックからキューへメッセージを送らせるには、キュー側のポリシーで、Principal に sns.amazonaws.com を指定して sqs:SendMessage を許可する。aws:SourceArn にトピックの ARN を入れると送信元を限定でき、混乱した代理の防止になる。複数のトピックを購読する場合は、aws:SourceArn の代わりに aws:SourceAccount を使える。",
+      "examPoint": "SNS から SQS への配信の許可は、キュー側のリソースベースのポリシーで行う。",
+      "depth": "core",
+      "services": [
+        "Amazon SNS"
+      ],
+      "sources": [
+        {
+          "title": "Subscribing an Amazon SQS queue to an Amazon SNS topic",
+          "url": "https://docs.aws.amazon.com/sns/latest/dg/subscribe-sqs-queue-to-sns-topic.html"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "sqs.sns-fanout",
+      "title": "SNS と SQS のファンアウト",
+      "kind": "integration",
+      "text": "SNS のトピックに SQS キューを購読させると、発行したメッセージが各キューに届き、受け手はあとで処理できる。SNS は購読者へ push で配る。購読先を SQS キューにすると、メッセージがキューに残り、受け手が止まっていても失われない。",
+      "examPoint": "1 つのイベントを複数の系統が独立して処理するなら、SNS トピック＋系統ごとの SQS キュー。",
+      "depth": "core",
+      "services": [
+        "Amazon SNS"
+      ],
+      "sources": [
+        {
+          "title": "Fanout Amazon SNS notifications to Amazon SQS queues",
+          "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html"
+        },
+        {
+          "title": "What is Amazon Simple Queue Service?",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "sqs.vpc-interface-endpoint",
+      "title": "VPC からはインターフェイスエンドポイントで接続する",
+      "kind": "integration",
+      "text": "VPC から公開インターネットを通らずに SQS を使うには、インターフェイス VPC エンドポイントを定義する。インターネットゲートウェイ、NAT インスタンス、VPN 接続は要らない。エンドポイントは HTTPS の SQS エンドポイントだけに使え、プライベート DNS を有効にする。エンドポイントポリシーで、許可する主体、操作、キューを絞れる。",
+      "examPoint": "インターネットへの経路がない VPC から SQS へは、インターフェイスエンドポイント。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Internetwork traffic privacy in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-internetwork-traffic-privacy.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.sse",
+      "title": "保管時の暗号化は SSE-SQS と SSE-KMS",
+      "kind": "feature",
+      "text": "サーバー側の暗号化（SSE）では、SQS が管理するキー（SSE-SQS）か、AWS KMS のキー（SSE-KMS）でメッセージの本文を暗号化する。キューの名前や属性、メッセージの ID・時刻・属性は暗号化されない。暗号化を有効にする前に入ったメッセージは暗号化されず、暗号化されたキューへのリクエストは HTTPS が必須である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Encryption at rest in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-server-side-encryption.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.sse-default-key-cross-account",
+      "title": "既定の KMS キーのキューは別アカウントの Lambda を呼べない",
+      "kind": "constraint",
+      "text": "SQS 用の AWS マネージド KMS キー（既定のキー）で暗号化したキューは、別の AWS アカウントの Lambda 関数を呼び出せない。クロスアカウントで Lambda に読ませる構成では、キューの暗号化に使うキーの種類を確かめる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Encryption at rest in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-server-side-encryption.html"
+        }
+      ],
+      "checkedAt": "2026-11-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "sqs.lambda-batch-delete",
+      "title": "Lambda はバッチが成功すると全件を削除する",
+      "kind": "integration",
+      "text": "Lambda はキューをポーリングし、バッチ単位で関数を同期呼び出しする。関数がバッチを正常に処理すると、Lambda がそのバッチのメッセージをキューから削除する。エラーになると、既定ではバッチ内の全メッセージが可視性タイムアウトのあとに再び見えるため、処理済みのものも含めて再処理される。関数は冪等にする。",
+      "examPoint": "正常終了ならバッチの全メッセージが削除される。エラーなら全件が再処理される。",
+      "trap": "バッチの一部だけが失敗しても、既定では成功分も含めてバッチ全体が再試行される。",
+      "depth": "core",
+      "services": [
+        "AWS Lambda"
+      ],
+      "sources": [
+        {
+          "title": "Using Lambda with Amazon SQS",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html"
+        },
+        {
+          "title": "Handling errors for an SQS event source in Lambda",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html"
+        }
+      ],
+      "checkedAt": "2026-11-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "sqs.lambda-partial-batch",
+      "title": "部分的なバッチ応答で失敗分だけ戻す",
+      "kind": "integration",
+      "text": "イベントソースマッピングで ReportBatchItemFailures を有効にすると、関数が batchItemFailures に失敗したメッセージ ID を返し、失敗分だけがキューに戻る。FIFO キューでは、最初の失敗で処理を止め、失敗分と未処理分の全部を返して順序を保つ。例外を投げるとバッチ全体が失敗として扱われる。",
+      "depth": "detail",
+      "services": [
+        "AWS Lambda"
+      ],
+      "sources": [
+        {
+          "title": "Handling errors for an SQS event source in Lambda",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.lambda-max-concurrency",
+      "title": "最大同時実行数で Lambda の並列度を制限する",
+      "kind": "integration",
+      "text": "SQS のイベントソースマッピングには最大同時実行数の設定があり、そのキューから起動される関数の同時実行数を制限できる。設定できるのは 2 から 1,000 で、イベントソースごとの設定である。関数の予約済み同時実行数は、最大同時実行数（関数の SQS イベントソースすべての合計）以上にする。足りないと Lambda がメッセージをスロットリングすることがある。プロビジョニングモードとは併用できない。",
+      "examPoint": "キューが関数の同時実行数を使い切らないように、イベントソース側で並列度を絞る。",
+      "depth": "core",
+      "services": [
+        "AWS Lambda"
+      ],
+      "sources": [
+        {
+          "title": "Configuring scaling behavior for SQS event source mappings",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.lambda-fifo-concurrency",
+      "title": "FIFO を読む Lambda の並列度はグループ数で決まる",
+      "kind": "integration",
+      "text": "FIFO キューを読む Lambda の同時実行数は、メッセージグループ ID の数と最大同時実行数のうち小さい方が上限である。たとえばグループ ID が 6 つで最大同時実行数が 10 なら、同時実行数は最大 6 である。並列度を上げるには、独立したメッセージグループ ID を増やす。",
+      "examPoint": "FIFO の並列度の上限は、メッセージグループ ID の数。",
+      "depth": "core",
+      "services": [
+        "AWS Lambda"
+      ],
+      "sources": [
+        {
+          "title": "Configuring scaling behavior for SQS event source mappings",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.lambda-scaling",
+      "title": "標準キューを読む Lambda のスケーリング",
+      "kind": "integration",
+      "text": "標準キューでは、Lambda は最初に 5 つのバッチを同時に処理し、メッセージが残っていれば毎分最大 300 同時実行ずつ増やす。1 つのイベントソースマッピングが同時に処理できる関数の最大は 1,250 である。それ以上が要る場合はプロビジョニングモードを使い、最大 100,000 の同時実行まで対応できる。",
+      "depth": "detail",
+      "services": [
+        "AWS Lambda"
+      ],
+      "sources": [
+        {
+          "title": "Configuring scaling behavior for SQS event source mappings",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html"
+        },
+        {
+          "title": "Using Lambda with Amazon SQS",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.compare-sns-mq",
+      "title": "SQS と SNS と Amazon MQ の役割の違い",
+      "kind": "feature",
+      "text": "SQS は、通常 1 つの受け手がメッセージを処理するキューである。SNS はトピックを通じて多数の購読者へ配るパブリッシュ／サブスクライブである。Amazon MQ は、JMS や AMQP、MQTT などのプロトコルに依存する既存のメッセージブローカーの移行に向く。新規のアプリケーションには、SQS と SNS が推奨されている。",
+      "examPoint": "既存ブローカーをプロトコル互換のまま移行するなら Amazon MQ、新規なら SQS・SNS。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Simple Queue Service?",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "sqs.idempotency-token",
+      "title": "重複して届くメッセージは、冪等性トークンで見分けて同じ操作を繰り返さない",
+      "kind": "feature",
+      "text": "メッセージキューやストリームを使うイベント駆動のアーキテクチャでは、1 回発行したメッセージが複数回届くことがある。SQS の標準キューでも、同じメッセージが複数回届くことがある。発行側が各メッセージに冪等性トークン（一意な識別子）を含めると、受け取り側は、受け取ったトークンを記録し、処理済みのトークンを持つメッセージを無視できる。トークンの記録と、状態を変える操作の実行は、ロックやトランザクションなどで不可分にして、競合を防ぐ。冪等性は、作成、更新、削除のように状態を変える操作に適用する。読み取り専用の操作では、副作用がなければ、必要になることはまれである。トークンと処理の状態の保存先は、データ量、レイテンシー、耐久性などに応じて選ぶ。",
+      "examPoint": "重複して届くメッセージで、状態を変える操作が二重に実行されるのを防ぐには、メッセージに一意な識別子（冪等性トークン）を含め、受け取り側が処理の前に処理済みかを確かめて、同じ操作を繰り返さないようにする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "REL04-BP04 Make mutating operations idempotent - AWS Well-Architected Framework",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel04-bp04.html"
+        },
+        {
+          "title": "Amazon SQS standard queues",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "sqs.point-to-point",
+      "title": "SQS の point-to-point の利用は、ほかの受け手が同じデータを必要としないときに向く",
+      "kind": "feature",
+      "text": "SQS は、リクエストのバッファリング、サービスの分離、バックグラウンドジョブのような、アプリケーションのコンポーネント間の point-to-point のメッセージングに、ほかの受け手アプリケーションが同じデータを必要としないときに向く。受け手がメッセージを処理したあとにキューから削除するのは、可視性タイムアウトが切れたときに、そのメッセージが再び受信されて処理されるのを防ぐためである。より広く配るときは、SQS を SNS と組み合わせると、ファンアウトの形にできる。",
+      "examPoint": "ほかの受け手アプリケーションも同じデータを必要とするなら、1 つの SQS キューで point-to-point に受け渡す形は向かない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon SQS FAQs",
+          "url": "https://aws.amazon.com/sqs/faqs/"
+        },
+        {
+          "title": "What is Amazon Simple Queue Service?",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "sqs.loosely-coupled-dependencies",
+      "title": "キューなどの永続的な中間の層を通すと疎結合にできる",
+      "kind": "feature",
+      "text": "疎結合は、ある構成要素の振る舞いを、それに依存するほかの構成要素から切り離す。キューイングのシステムやロードバランサーは、そのための中間の層の例である。キューは生産側と消費側を切り離し、消費側が忙しいときは処理待ちをためる。すぐに応答が要らず、依頼が受け付けられたことが分かれば足りるやり取りは非同期に向き、Amazon SQS などのキュー、ストリーム、ワークフローのような永続的な中間の層を通して連携する。",
+      "examPoint": "すぐに応答が要らず受付の確認で足りるやり取りは、SQS のキューなどの永続的な中間の層を挟んで非同期にし、呼び出し先と切り離す。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "REL04-BP02 Implement loosely coupled dependencies",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel04-bp02.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "sqs.visible-messages-metric",
+      "title": "ApproximateNumberOfMessagesVisible は取り出せるメッセージの数",
+      "kind": "feature",
+      "text": "Amazon SQS の CloudWatch メトリクス ApproximateNumberOfMessagesVisible は、いま取り出して処理できるメッセージの数(概数)を表し、キューにたまっている処理待ちの量を反映する。キューがアクティブなときに報告される。値が高いままの状態は、消費側の能力が足りないか、処理が止まっている可能性を示す。",
+      "examPoint": "キューにたまった処理待ちの量は、ApproximateNumberOfMessagesVisible で把握する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Available CloudWatch metrics for Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-available-cloudwatch-metrics.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "sqs.dlq-debugging",
+      "title": "DLQ は、処理が成功しなかった理由を調べるのに役立つ",
+      "kind": "feature",
+      "text": "デッドレターキュー（DLQ）は、処理に成功しなかったメッセージを隔離して、成功しなかった理由を調べられるので、アプリケーションのデバッグに役立つ。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "sqs.loose-coupling-failure-isolation",
+      "title": "疎結合にすると、構成要素の変更や障害の影響が 1 つの境界の中に限られる",
+      "kind": "feature",
+      "text": "疎結合では、ある構成要素が変わったり障害を起こしたりしても、その影響は 1 つの境界の中に限られる。依存する側とのやり取りが、公開されたバージョン付きのインターフェイスか、キューなどの永続的な中間の層を通るので、どちらの側も独立に変更し、スケールできる。構成要素の実装は安定したインターフェイスの向こう側にあるので、それに依存する構成要素へのリスクを抑えながら、機能の追加、スケールアウト、使っている技術の置き換えができる。",
+      "examPoint": "1 つの構成要素の障害や変更の影響を限られた範囲に抑えるには、公開されたバージョン付きのインターフェイスか、キューなどの永続的な中間の層を通して疎結合にする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "REL04-BP02 Implement loosely coupled dependencies",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel04-bp02.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "sqs.regional-endpoint-name",
+      "title": "プライベート DNS で SQS のリージョン別の接続先を使う",
+      "kind": "feature",
+      "text": "SQS の公開のリージョン別の接続先名を使って、インターフェイス VPC エンドポイント経由でメッセージを送る場合は、VPC の DNS ホスト名と DNS 解決、およびエンドポイントのプライベート DNS を有効にする。FIPS もデュアルスタックも使わないときは、接続先名に sqs.<リージョン>.amazonaws.com の形式を指定する。VPC から使えるのは、HTTPS の SQS 接続先だけである。プライベート DNS は、queue.amazonaws.com などの旧形式の接続先に対応しない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Internetwork traffic privacy in Amazon SQS - Amazon Simple Queue Service",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-internetwork-traffic-privacy.html"
+        },
+        {
+          "title": "Access AWS services through AWS PrivateLink - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "sqs.lambda-visibility-timeout",
+      "title": "Event Function で処理するキューの可視性タイムアウトは、関数のタイムアウトの 6 倍以上が推奨",
+      "kind": "integration",
+      "text": "SQS のキューを Lambda Event Function のイベントソースにするときは、各バッチを処理する時間を確保するため、可視性タイムアウトは関数のタイムアウトの 6 倍以上が推奨される。前のバッチの処理中に関数がスロットリングされた場合に、Lambda が再試行する時間にもなる。バッチウィンドウが 0 秒を超えるなら、増える処理時間を可視性タイムアウトに見込む必要があり、関数のタイムアウトの 6 倍にその秒数を足した長さが推奨される。関数のタイムアウトは可視性タイムアウト以下でなければならず、Lambda はイベントソースマッピングの作成時と更新時に確かめ、超えていればエラーを返すが、関数のタイムアウトの変更時には確かめない。関数のタイムアウトを可視性タイムアウトより長く延ばすと、処理中のメッセージが再び見え、2 回以上処理されることがあるため、先に可視性タイムアウトを延ばす。",
+      "examPoint": "Lambda Event Function で処理する SQS のキューでは、可視性タイムアウトを関数のタイムアウトの 6 倍以上にするのが推奨。バッチウィンドウが 0 秒を超えるなら、関数のタイムアウトの 6 倍にその秒数を足した長さが推奨。",
+      "trap": "可視性タイムアウトが関数のタイムアウト以上であることは、満たさなければならない最低限の条件で、推奨の長さではない。",
+      "depth": "core",
+      "services": [
+        "AWS Lambda"
+      ],
+      "sources": [
+        {
+          "title": "Creating and configuring an Amazon SQS event source mapping",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    }
+  ],
+  "seeAlso": [
+    "lambda.event-source-mapping",
+    "lambda.reserved-concurrency",
+    "iam.source-key-availability",
+    "iam.cross-service-confused-deputy",
+    "vpc.interface-endpoint",
+    "vpc.gateway-endpoint-services",
+    "vpc.peering-basics"
+  ],
+  "references": [
+    {
+      "title": "What is Amazon Simple Queue Service?",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+    },
+    {
+      "title": "Using Lambda with Amazon SQS",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html"
+    }
+  ],
+  "createdBy": "sc11",
+  "createdAt": "2026-11-14",
+  "updatedAt": "2026-12-23"
+}

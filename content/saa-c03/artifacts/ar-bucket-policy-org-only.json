@@ -1,0 +1,34 @@
+{
+  "id": "ar-bucket-policy-org-only",
+  "kind": "bucket-policy",
+  "title": "組織の中のアカウントだけに読み取りを許すバケットポリシー",
+  "format": "json",
+  "document": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Principal": "*",
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::example-bucket/*",
+        "Condition": {
+          "StringEquals": {
+            "aws:PrincipalOrgID": "o-exampleorgid"
+          }
+        }
+      }
+    ]
+  },
+  "notes": [
+    { "path": "Statement[0].Principal", "text": "ここでは Principal（相手）を \"*\"（すべて）にし、Condition で組織に絞っています。公開・匿名アクセスを意図しないなら、\"*\" でなく意図する相手を書き、Condition でさらに絞ることが強く勧められています。" },
+    { "path": "Statement[0].Action", "text": "許可する操作は、オブジェクトの読み取り（s3:GetObject）だけです。" },
+    { "path": "Statement[0].Condition", "text": "要求したプリンシパルが、AWS Organizations の組織 o-exampleorgid に属するときだけ許可します。組織内の全アカウントに許可する定番の条件で、アカウントが増減しても書き直しません。" }
+  ],
+  "ask": {
+    "text": "組織に属さないアカウントのロールは、このバケットのオブジェクトを読めますか？",
+    "answer": "読めません。Condition に合わないので、この文の許可は当たりません。ほかにどこからも許可されていなければ、暗黙的に拒否されます。"
+  },
+  "lessonRefs": ["lesson-basics-iam"],
+  "factRefs": ["iam.global-key-principalorgid", "iam.principal-wildcard-orgid"],
+  "createdBy": "v1"
+}

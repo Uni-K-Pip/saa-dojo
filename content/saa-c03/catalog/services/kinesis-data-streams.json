@@ -1,0 +1,399 @@
+{
+  "id": "kinesis-data-streams",
+  "tier": 2,
+  "summary": "ログやクリックストリームなどのデータを継続的に取り込み、リアルタイム処理に利用するサービスである。レコードをストリームに保持し、複数のアプリケーションが独立して読み取り、保持期間内のデータを再処理できる。",
+  "chooseWhen": [
+    {
+      "text": "ログやクリックストリームを継続的に収集し、独自のアプリケーションでリアルタイムに処理したいとき",
+      "factRefs": [
+        "kinesis-data-streams.realtime-ingestion"
+      ]
+    },
+    {
+      "text": "同じデータを複数のアプリケーションで独立して読み取り、あとから再処理したいとき",
+      "factRefs": [
+        "kinesis-data-streams.independent-consumers",
+        "kinesis-data-streams.retained-replay"
+      ]
+    },
+    {
+      "text": "予測しにくいストリームの負荷に対し、オンデマンドでシャードの容量管理を任せたいとき",
+      "factRefs": [
+        "kinesis-data-streams.on-demand-capacity"
+      ]
+    }
+  ],
+  "avoidWhen": [
+    {
+      "text": "作業項目ごとに処理の成功・失敗を管理し、可視性タイムアウトで再配信するキューが必要なとき",
+      "alternatives": [
+        "sqs"
+      ]
+    },
+    {
+      "text": "既存のApache Kafkaアプリケーションを移行することが目的のとき",
+      "alternatives": [
+        "msk"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "kinesis-data-streams.realtime-ingestion",
+      "title": "継続的な取り込みとリアルタイム処理",
+      "kind": "feature",
+      "text": "Kinesis Data Streamsは、ログやクリックストリームなどのレコードを継続的に取り込む。コンシューマーとなるアプリケーションがストリームから読み取り、データの到着に応じてリアルタイムに処理できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Kinesis Data Streams?",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "kinesis-data-streams.independent-consumers",
+      "title": "複数のアプリケーションが独立して読む",
+      "kind": "feature",
+      "text": "Kinesis Data Streamsでは、同じストリームを複数のコンシューマーアプリケーションが独立して同時に読み取れる。たとえば、リアルタイムの集計処理とアーカイブ処理を別々のアプリケーションで並行して行える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Kinesis Data Streams?",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "kinesis-data-streams.retained-replay",
+      "title": "保持期間内のレコードを再読み取りする",
+      "kind": "feature",
+      "text": "Kinesis Data Streamsでは、ストリームに保持されているレコードをあとから再読み取りできる。保持期間内であれば、過去のデータを再処理できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Kinesis Data Streams FAQs",
+          "url": "https://aws.amazon.com/kinesis/data-streams/faqs/"
+        },
+        {
+          "title": "Amazon Kinesis Data Streams Terminology and concepts",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "kinesis-data-streams.partition-routing",
+      "title": "パーティションキーでシャードへ振り分ける",
+      "kind": "feature",
+      "text": "Kinesis Data Streamsは、レコードに付けられたパーティションキーを使い、書き込み先のシャードを決める。プロデューサーはレコードを書き込む際にパーティションキーを指定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Kinesis Data Streams Terminology and concepts",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "kinesis-data-streams.on-demand-capacity",
+      "title": "オンデマンドではシャードを自動管理する",
+      "kind": "feature",
+      "text": "Kinesis Data Streamsのオンデマンドでは、必要なスループットに応じてサービスがシャードを自動で管理する。容量を事前に計画しにくい、変動が大きく予測困難なトラフィックに適している。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Choose the right mode to stream in",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/how-do-i-size-a-stream.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "kinesis-data-streams.provisioned-shards",
+      "title": "プロビジョンドではシャード数を指定する",
+      "kind": "feature",
+      "text": "Kinesis Data Streamsのプロビジョンドでは、利用者がストリームのシャード数を指定して容量を管理する。容量の要件を予測しやすい負荷や、シャードへのデータ分散を細かく制御したい場合に適している。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Choose the right mode to stream in",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/how-do-i-size-a-stream.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "kinesis-data-streams.enhanced-fan-out",
+      "title": "拡張ファンアウトで読み取り帯域を専有する",
+      "kind": "feature",
+      "text": "Kinesis Data Streamsの拡張ファンアウトでは、コンシューマーごとにシャードの専用読み取りスループットを利用できる。同じシャードを読む他のコンシューマーと、読み取り帯域を奪い合わずにデータを受け取れる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Develop enhanced fan-out consumers with dedicated throughput",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "kinesis-data-streams.server-side-encryption",
+      "title": "KMSキーによるサーバー側の暗号化",
+      "kind": "feature",
+      "text": "Kinesis Data Streamsは、サーバー側の暗号化によって、プロデューサーがストリームへ書き込むデータを暗号化できる。ストリームのデータを保護するための暗号化にはAWS KMSのキーを使用する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Kinesis Data Streams Terminology and concepts",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "kinesis-data-streams.direct-s3-delivery",
+      "title": "オンデマンドのストリームからS3へ直接配信する",
+      "kind": "integration",
+      "text": "Kinesis Data Streamsのオンデマンドのストリームは、データ配信機能で同じリージョンのAmazon S3汎用バケットへ直接配信できる。ログのアーカイブなどに利用でき、配信用のコンシューマーアプリケーションを用意する必要はない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Streaming tables and S3 delivery for Amazon Kinesis Data Streams",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/data-delivery.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "kinesis-data-streams.retention-period",
+      "title": "データの保持期間は既定24時間、最大365日",
+      "kind": "quota",
+      "text": "Kinesis Data Streamsは、ストリームに書き込まれたレコードを既定で24時間保持する。保持期間は、コンソールか、IncreaseStreamRetentionPeriodとDecreaseStreamRetentionPeriodの操作で変更でき、最大8760時間（365日）まで延ばせて、最小の24時間まで縮められる。保持期間を過ぎたレコードは読み取れなくなる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Change the data retention period",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/kinesis-extended-retention.html"
+        }
+      ],
+      "checkedAt": "2026-12-07",
+      "recheck": "default-value"
+    },
+    {
+      "id": "kinesis-data-streams.shard-ordering",
+      "title": "順序はシャードの中で保たれる（ストリームを直接読む場合）",
+      "kind": "feature",
+      "text": "Kinesis Data Streamsは、パーティションキーをハッシュ化し、シャードのハッシュキーの範囲に基づいて、レコードを入れるシャードを決める。ストリームを直接読む1つのコンシューマーは、各シャードを一度に1つのインスタンスで読み、シャードの中のレコードの順序を保つ。同じパーティションキーのレコードを順番に処理したいときは、ストリームを直接読む。オンデマンドのストリームでは、キューを通して読むこともできる。キュー経由で読む場合は、キューがレコードを少なくとも1回配信し、順序はベストエフォートである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Kinesis Data Streams terminology and concepts",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html"
+        },
+        {
+          "title": "What is Amazon Kinesis Data Streams?",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html"
+        },
+        {
+          "title": "Amazon Kinesis Data Streams FAQs",
+          "url": "https://aws.amazon.com/kinesis/data-streams/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "kinesis-data-streams.shard-limits",
+      "title": "1 シャードの書き込みと読み取りの上限",
+      "kind": "quota",
+      "text": "Kinesis Data Streams の 1 シャードへの書き込みは、毎秒 1 MB（パーティションキーを含む）かつ 1,000 レコードまでである。読み取りは、同じシャードを直接読む共有スループット（拡張ファンアウトを使わない）のコンシューマーが、合計で毎秒 2 MB を共有する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Kinesis Data Streams terminology and concepts",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html"
+        },
+        {
+          "title": "Develop enhanced fan-out consumers with dedicated throughput",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.interface-endpoint",
+      "title": "インターフェイス VPC エンドポイントでプライベートに接続する",
+      "kind": "integration",
+      "text": "Kinesis Data Streams には、AWS PrivateLink を使うインターフェイス VPC エンドポイントで接続できる。インターネットゲートウェイ、NAT デバイス、VPN 接続、Direct Connect は不要で、VPC と Kinesis Data Streams の間の通信は Amazon のネットワークから出ない。ストリーム、プロデューサー、コンシューマーの設定を変えずに使い始められる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Use Amazon Kinesis Data Streams with interface VPC endpoints",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/vpc.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.propagation-delay",
+      "title": "書き込みから読み取りまでの遅れ",
+      "kind": "feature",
+      "text": "Kinesis Data Streams で書き込んだレコードがコンシューマーに届くまでの遅れは、拡張ファンアウトを使わない共有スループットのコンシューマーでは、コンシューマーが 1 つなら平均約 200 ミリ秒、5 つなら平均約 1,000 ミリ秒になる。拡張ファンアウトでは、コンシューマーの数が 1 つでも 5 つでも、平均は通常約 70 ミリ秒である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Develop enhanced fan-out consumers with dedicated throughput",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.lambda-tumbling-window",
+      "title": "Lambda のタンブリングウィンドウはシャードごとの状態を持つ",
+      "kind": "integration",
+      "text": "Kinesis Data Streams を読む AWS Lambda 関数は、タンブリングウィンドウ（重ならない一定の時間枠）を使うと、同じウィンドウの中の複数回の呼び出しにわたって集計の状態を引き継げる。ウィンドウの終わりに集計結果を処理する最終呼び出しがあり、その呼び出しが完了したあとに状態が破棄される。状態はシャードごとに最大 1 MB で、超えるとウィンドウは早く打ち切られる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Implementing stateful Kinesis Data Streams processing in Lambda",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-kinesis-windows.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.https-endpoints",
+      "title": "HTTPS の SSL エンドポイントで読み書きする",
+      "kind": "feature",
+      "text": "Kinesis Data Streams では、HTTPS プロトコルを使う SSL のエンドポイントを通じて、データを安全に書き込み、読み取ることができる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managed Streaming Data Service - Amazon Kinesis Data Streams FAQs - AWS",
+          "url": "https://aws.amazon.com/kinesis/data-streams/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.iam-write-actions",
+      "title": "データストリームへの書き込みを許可する IAM アクション",
+      "kind": "feature",
+      "text": "Kinesis Data Streams へレコードを書き込む PutRecord と PutRecords の操作には、IAM のアクション kinesis:PutRecord と kinesis:PutRecords が対応する。IAM ポリシーでは、これらのアクションを許可し、対象のデータストリームをリソースの ARN で指定できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Controlling access to Amazon Kinesis Data Streams resources using IAM",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/controlling-access.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.hot-shard",
+      "title": "偏ったパーティションキーでシャードの上限を超えたときの対処",
+      "kind": "feature",
+      "text": "Kinesis Data Streams では、パーティションキーが偏り、あるシャードのレコードが上限を超えると、例外が出ることがある。キーは、書き込みがシャード全体に均等に分散するものを選ぶ。プロビジョンドでは、そのシャードを特定して分割する。オンデマンドは偏りに自動で適応するが、1 つのキーがシャードの書き込み上限を超える場合は吸収できず、偏りが非常に大きいと書き込みの例外が続くことがある。",
+      "examPoint": "あるシャードで書き込みスループットの例外が出る場合、パーティションキーの偏りが原因の 1 つになりうる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Choose the right mode to stream in",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/how-do-i-size-a-stream.html"
+        },
+        {
+          "title": "Troubleshoot Amazon Kinesis Data Streams producers",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/troubleshooting-producers.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.hot-shard-term",
+      "title": "ホットシャードという呼び方",
+      "kind": "feature",
+      "text": "Kinesis Data Streams では、想定よりずっと多くのデータを受け取っているシャードをホットシャードと呼ぶ。ほかのパーティションキーが上限に達していなくても、特定のパーティションキーだけがサービスの上限に当たることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Decide on a strategy for resharding",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/kinesis-using-sdk-java-resharding-strategies.html"
+        },
+        {
+          "title": "Troubleshoot Amazon Kinesis Data Streams producers",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/troubleshooting-producers.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.shard-unit",
+      "title": "シャードは容量の基本単位",
+      "kind": "feature",
+      "text": "シャードは、ストリーム内のデータレコードの並びを持つ、Kinesis データストリームの容量の基本単位である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon Kinesis Data Streams FAQs",
+          "url": "https://aws.amazon.com/kinesis/data-streams/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.partition-key-count",
+      "title": "パーティションキーの値の数",
+      "kind": "feature",
+      "text": "パーティションキーは、レコードを入れるシャードを決めるために使われる。そのため、パーティションキーの値の数は、通常、シャードの数よりずっと多くするべきである。十分な数のパーティションキーがあると、データをストリームのシャード全体に均等に分散できる。",
+      "examPoint": "パーティションキーの値の数は、通常、シャードの数よりずっと多いことが望ましい。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Write data to Amazon Kinesis Data Streams",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/building-producers.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis-data-streams.write-rejected",
+      "title": "プロビジョンドモードで上限を超えた書き込みは拒まれる",
+      "kind": "constraint",
+      "text": "Kinesis Data Streams のプロビジョンドモードでは、1 秒あたりの書き込みデータ量または書き込みレコード数が容量の上限を超えている間、書き込みの呼び出しは ProvisionedThroughputExceeded の例外で拒まれる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon Kinesis Data Streams FAQs",
+          "url": "https://aws.amazon.com/kinesis/data-streams/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    }
+  ],
+  "seeAlso": [
+    "lambda.kinesis-batch-per-shard",
+    "lambda.kinesis-parallelization",
+    "lambda.reserved-concurrency"
+  ],
+  "references": [
+    {
+      "title": "What is Amazon Kinesis Data Streams?",
+      "url": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html"
+    },
+    {
+      "title": "Amazon Kinesis Data Streams FAQs",
+      "url": "https://aws.amazon.com/kinesis/data-streams/faqs/"
+    },
+    {
+      "title": "Streaming tables and S3 delivery for Amazon Kinesis Data Streams",
+      "url": "https://docs.aws.amazon.com/streams/latest/dev/data-delivery.html"
+    }
+  ],
+  "createdBy": "cx32",
+  "createdAt": "2026-11-16",
+  "updatedAt": "2026-12-23"
+}

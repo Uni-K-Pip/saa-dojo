@@ -1,0 +1,269 @@
+{
+  "id": "sim-trace-nacl-ephemeral",
+  "title": "443 だけを許可したネットワーク ACL",
+  "intro": "ウェブサーバーのサブネットに、カスタムのネットワーク ACL を付けました。インバウンドはルール 100 で TCP 443 を 0.0.0.0/0 から許可し、アウトバウンドもルール 100 で TCP 443 を 0.0.0.0/0 へ許可しています。クライアントは、送信元のポート 50000 から 443 へ接続します。",
+  "predict": {
+    "text": "このクライアントからの接続は、どうなりますか。",
+    "key": "stop",
+    "choices": [
+      {
+        "text": "届く（応答も返る）",
+        "value": "none"
+      },
+      {
+        "text": "行きのネットワーク ACL で止まる",
+        "value": "forward-nacl-in"
+      },
+      {
+        "text": "戻りのネットワーク ACL で止まる",
+        "value": "return-nacl-out"
+      }
+    ]
+  },
+  "config": {
+    "op": "trace",
+    "vpc": {
+      "cidr": "10.0.0.0/16",
+      "igw": true
+    },
+    "subnets": [
+      {
+        "id": "web",
+        "label": "ウェブ",
+        "cidr": "10.0.1.0/24",
+        "routeTable": "rt-web",
+        "nacl": "acl-web"
+      }
+    ],
+    "routeTables": {
+      "rt-web": [
+        {
+          "dest": "0.0.0.0/0",
+          "target": "igw"
+        }
+      ]
+    },
+    "nacls": {
+      "acl-web": {
+        "inbound": [
+          {
+            "rule": 100,
+            "action": "allow",
+            "ports": {
+              "from": 443,
+              "to": 443
+            },
+            "cidr": "0.0.0.0/0"
+          }
+        ],
+        "outbound": [
+          {
+            "rule": 100,
+            "action": "allow",
+            "ports": {
+              "from": 443,
+              "to": 443
+            },
+            "cidr": "0.0.0.0/0"
+          }
+        ]
+      }
+    },
+    "securityGroups": {
+      "sg-web": {
+        "inbound": [
+          {
+            "ports": {
+              "from": 443,
+              "to": 443
+            },
+            "peer": "0.0.0.0/0"
+          }
+        ]
+      }
+    },
+    "hosts": [
+      {
+        "id": "web",
+        "label": "ウェブ",
+        "kind": "instance",
+        "subnet": "web",
+        "ip": "10.0.1.10",
+        "sg": "sg-web"
+      }
+    ],
+    "publicIps": {
+      "web": "203.0.113.10"
+    },
+    "externals": [
+      {
+        "id": "client",
+        "label": "クライアント",
+        "kind": "internet",
+        "ip": "198.51.100.7"
+      }
+    ],
+    "flow": {
+      "from": "client",
+      "to": "web",
+      "port": 443,
+      "clientPort": 50000
+    }
+  },
+  "toggles": [
+    {
+      "id": "allow-ephemeral",
+      "label": "戻りの許可を 1024〜65535 に変える",
+      "set": {
+        "nacls": {
+          "acl-web": {
+            "inbound": [
+              {
+                "rule": 100,
+                "action": "allow",
+                "ports": {
+                  "from": 443,
+                  "to": 443
+                },
+                "cidr": "0.0.0.0/0"
+              }
+            ],
+            "outbound": [
+              {
+                "rule": 100,
+                "action": "allow",
+                "ports": {
+                  "from": 1024,
+                  "to": 65535
+                },
+                "cidr": "0.0.0.0/0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "deny-first",
+      "label": "戻りの許可を 1024〜65535 に変え、拒否を先に置く",
+      "set": {
+        "nacls": {
+          "acl-web": {
+            "inbound": [
+              {
+                "rule": 100,
+                "action": "allow",
+                "ports": {
+                  "from": 443,
+                  "to": 443
+                },
+                "cidr": "0.0.0.0/0"
+              }
+            ],
+            "outbound": [
+              {
+                "rule": 90,
+                "action": "deny",
+                "ports": "all",
+                "cidr": "0.0.0.0/0"
+              },
+              {
+                "rule": 100,
+                "action": "allow",
+                "ports": {
+                  "from": 1024,
+                  "to": 65535
+                },
+                "cidr": "0.0.0.0/0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "deny-last",
+      "label": "戻りの許可を 1024〜65535 に変え、拒否を後ろに置く",
+      "set": {
+        "nacls": {
+          "acl-web": {
+            "inbound": [
+              {
+                "rule": 100,
+                "action": "allow",
+                "ports": {
+                  "from": 443,
+                  "to": 443
+                },
+                "cidr": "0.0.0.0/0"
+              }
+            ],
+            "outbound": [
+              {
+                "rule": 100,
+                "action": "allow",
+                "ports": {
+                  "from": 1024,
+                  "to": 65535
+                },
+                "cidr": "0.0.0.0/0"
+              },
+              {
+                "rule": 200,
+                "action": "deny",
+                "ports": "all",
+                "cidr": "0.0.0.0/0"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "initial": {
+      "delivered": false,
+      "stop": "return-nacl-out",
+      "reason": "nacl-no-match"
+    },
+    "toggles": {
+      "allow-ephemeral": {
+        "delivered": true,
+        "stop": "none"
+      },
+      "deny-first": {
+        "stop": "return-nacl-out",
+        "reason": "nacl-deny"
+      },
+      "deny-last": {
+        "delivered": true,
+        "stop": "none"
+      }
+    }
+  },
+  "explain": {
+    "initial": "行きは、送信元 198.51.100.7 が 0.0.0.0/0 に入り、宛先のポート 443 がインバウンドのルール 100 に当てはまるので通ります。応答の宛先はクライアントのポート 50000 で、アウトバウンドのルール 100 が許可する宛先のポートは 443 だけなので当てはまりません。{{rule:nacl-stateless}}。{{rule:nacl-final-deny}}。",
+    "toggles": {
+      "allow-ephemeral": "アウトバウンドのルール 100 が許可する宛先のポートを 1024〜65535 にすると、応答の宛先のポート 50000 がこの範囲に入り、応答が通ります。クライアントが選ぶエフェメラルポートの範囲は OS などによって違うため、許可する範囲は接続してくるクライアントに合わせて決めます。",
+      "deny-first": "アウトバウンドのルール 100 が許可する宛先のポートを 1024〜65535 にしたうえで、アウトバウンドに、0.0.0.0/0 への TCP のすべてのポートを拒否するルール 90 を足します。{{rule:nacl-order}}。応答は番号の小さいルール 90 に先に当たって拒否され、ルール 100 の許可には届きません。",
+      "deny-last": "アウトバウンドのルール 100 が許可する宛先のポートを 1024〜65535 にしたうえで、アウトバウンドに、0.0.0.0/0 への TCP のすべてのポートを拒否するルール 200 を足します。{{rule:nacl-order}}。応答は番号の小さいルール 100 の許可に先に当たるので通り、ルール 200 の拒否は使われません。"
+    }
+  },
+  "factRefs": [
+    "vpc.nacl-stateless",
+    "vpc.nacl-custom-default-deny",
+    "vpc.sg-stateful-allow-only",
+    "vpc.igw-requirements",
+    "vpc.route-table-local",
+    "vpc.quota-sg-per-eni",
+    "vpc.subnet-types",
+    "vpc.igw-basics",
+    "vpc.route-priority",
+    "vpc.igw-inbound-translation"
+  ],
+  "lessonRefs": [
+    "lesson-1.2-vpc-network-security",
+    "lesson-basics-ip-subnet-routing"
+  ],
+  "createdBy": "v6"
+}

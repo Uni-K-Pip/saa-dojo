@@ -1,0 +1,172 @@
+{
+  "id": "dg-iam-identities",
+  "type": "architecture",
+  "title": "IAM の ID とポリシーの関係",
+  "alt": "IAM の構成例を示す図です。アカウントの枠の中に、ルートユーザー、IAM ユーザーが属する IAM グループ、IAM ロールがあります。グループにはポリシーが、ロールには権限ポリシーと信頼ポリシーが付いています。ルートユーザーは、アカウントを作ったときのメールアドレスとパスワードでサインインし、アカウント内のすべての AWS サービスとリソースへの完全なアクセス権を持ちます。ただし、AWS Organizations のメンバーアカウントでは、SCP でルートユーザーの操作も制限できます。日常の作業には使いません。IAM ユーザーは、パスワードやアクセスキーなど長期的な認証情報を持てます。グループに入れられるのは IAM ユーザーだけで、グループの入れ子もできません。アイデンティティベースのポリシーは IAM ユーザー、グループ、ロールに付けられます。グループに付けると、所属するユーザー全員に権限が及びます。ロールは引き受けて使う ID です。権限ポリシー（アクセス許可ポリシー）は引き受けた後に何ができるかを、信頼ポリシーはだれがロールを引き受けられるかを決めます。引き受けると一時的な認証情報が得られ、一定時間がたつと使えなくなります。",
+  "lessonRefs": [
+    "lesson-1.1-iam-basics"
+  ],
+  "factRefs": [
+    "iam.identity-policy-types",
+    "iam.root-user-tasks",
+    "organizations.scp-member-root",
+    "iam.role-trust-and-permissions",
+    "sts.temporary-credentials"
+  ],
+  "createdBy": "v7",
+  "root": {
+    "dir": "col",
+    "children": [
+      {
+        "id": "acct",
+        "box": "account",
+        "label": "アカウント",
+        "dir": "col",
+        "children": [
+          {
+            "id": "r3",
+            "dir": "row",
+            "children": [
+              {
+                "id": "pol-r",
+                "node": "policy",
+                "label": "権限ポリシー"
+              },
+              {
+                "id": "role",
+                "node": "iam",
+                "label": "ロール"
+              },
+              {
+                "id": "pol-t",
+                "node": "policy",
+                "label": "信頼ポリシー"
+              }
+            ]
+          },
+          {
+            "id": "r1",
+            "dir": "row",
+            "children": [
+              {
+                "id": "root-user",
+                "node": "actor",
+                "label": "ルートユーザー"
+              }
+            ]
+          },
+          {
+            "id": "r2",
+            "dir": "row",
+            "children": [
+              {
+                "id": "pol-g",
+                "node": "policy",
+                "label": "ポリシー"
+              },
+              {
+                "id": "grp",
+                "box": "group",
+                "label": "IAM グループ",
+                "dir": "row",
+                "children": [
+                  {
+                    "id": "user-1",
+                    "node": "actor",
+                    "label": "IAM ユーザー"
+                  },
+                  {
+                    "id": "user-2",
+                    "node": "actor",
+                    "label": "IAM ユーザー"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "edges": [
+    {
+      "id": "e1",
+      "from": "pol-g",
+      "to": "grp",
+      "kind": "control",
+      "label": "付ける"
+    },
+    {
+      "id": "e2",
+      "from": "pol-r",
+      "to": "role",
+      "kind": "control",
+      "label": "付ける"
+    },
+    {
+      "id": "e5",
+      "from": "pol-t",
+      "to": "role",
+      "kind": "control"
+    }
+  ],
+  "steps": [
+    {
+      "text": "ルートユーザーは、アカウントを作ったときのメールアドレスとパスワードでサインインする ID で、アカウント内のすべての AWS サービスとリソースへの完全なアクセス権を持ちます。ただし、AWS Organizations のメンバーアカウントでは、SCP でルートユーザーの操作も制限できます。日常の作業には使いません。",
+      "focus": [
+        "root-user"
+      ],
+      "reveal": [
+        "acct",
+        "root-user"
+      ]
+    },
+    {
+      "text": "IAM ユーザーは、パスワードやアクセスキーといった長期的な認証情報を持てる個別の ID です。IAM グループは IAM ユーザーをまとめる入れ物で、グループに入れられるのは IAM ユーザーだけです。ロールはグループに入れられず、グループの入れ子もできません。",
+      "focus": [
+        "grp",
+        "user-1",
+        "user-2"
+      ],
+      "reveal": [
+        "grp",
+        "user-1",
+        "user-2"
+      ]
+    },
+    {
+      "text": "アイデンティティベースのポリシーは、IAM ユーザー、グループ、ロールに付けられます。この図では、グループとロールに付けています。グループに付けると、所属するユーザー全員に権限が及びます。ロールに付けたものは権限ポリシー（アクセス許可ポリシー）で、引き受けた後に何ができるかを決めます。",
+      "focus": [
+        "pol-g",
+        "grp",
+        "pol-r",
+        "role"
+      ],
+      "edges": [
+        "e1",
+        "e2"
+      ],
+      "reveal": [
+        "pol-g",
+        "pol-r",
+        "role",
+        "e1",
+        "e2"
+      ]
+    },
+    {
+      "text": "ロールは、引き受けて使う ID です。だれがロールを引き受けられるかは、ロールに付けた信頼ポリシーが決めます。引き受けると一時的な認証情報が得られ、この認証情報は一定時間がたつと使えなくなります。",
+      "focus": [
+        "role",
+        "pol-t"
+      ],
+      "edges": [
+        "e5"
+      ],
+      "reveal": [
+        "pol-t",
+        "e5"
+      ]
+    }
+  ]
+}

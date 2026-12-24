@@ -1,17 +1,20 @@
 // 早見表・ガイドの一覧（検索つき）と本文
 import { use, useDeferredValue, useMemo } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useParams } from 'react-router';
+import { useSearchText } from '../state/useSearchText';
 import { loadDocs } from '../content/loader';
 import type { DocEntry } from '../content/types';
 import { excerpt, searchDocs } from '../domain/search';
 import { Markdown } from '../components/Markdown';
+import { ReviewBadge, RevisionBadge, RevisionNotice, needsRevision } from '../components/ReviewStatus';
+import { ServiceLinkList } from '../components/ServiceLinks';
+import { useServiceLinker } from '../state/useContent';
 
 const KIND_LABELS: Record<DocEntry['kind'], string> = { cheatsheet: '早見表', guide: 'ガイド' };
 
 export default function DocsPage() {
   const docs = use(loadDocs());
-  const [params, setParams] = useSearchParams();
-  const query = params.get('q') ?? '';
+  const { text: query, setText: setQuery } = useSearchText();
   const deferred = useDeferredValue(query);
   const hits = useMemo(() => searchDocs(docs, deferred), [docs, deferred]);
 
@@ -24,7 +27,7 @@ export default function DocsPage() {
           <input
             type="search"
             value={query}
-            onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder="例: VPC エンドポイント、Glacier"
             autoComplete="off"
           />
@@ -44,6 +47,7 @@ export default function DocsPage() {
               {list.map((d) => (
                 <li key={d.id}>
                   <Link to={`/docs/${d.id}`}>{d.title}</Link>
+                  {' '}<RevisionBadge status={d.status} />
                   {d.taskStatements.length > 0 && <span className="small muted">（タスク {d.taskStatements.join('・')}）</span>}
                   {deferred && <div className="small muted">{excerpt(d.body, deferred)}</div>}
                 </li>
@@ -60,6 +64,7 @@ export default function DocsPage() {
 export function DocPage() {
   const { id = '' } = useParams();
   const docs = use(loadDocs());
+  const { link } = useServiceLinker();
   const doc = docs.find((d) => d.id === id);
   if (!doc) {
     return (
@@ -78,7 +83,11 @@ export function DocPage() {
         <Link to="/docs">早見表・ガイド</Link> › {KIND_LABELS[doc.kind]}
       </p>
       <h1>{doc.title}</h1>
-      {doc.services.length > 0 && <p className="small muted">扱うサービス: {doc.services.join('、')}</p>}
+      {(doc.status === 'pending' || needsRevision(doc.status)) && <p className="meta-row"><ReviewBadge status={doc.status} label={KIND_LABELS[doc.kind]} /></p>}
+      {doc.services.length > 0 && <p className="small muted">
+          扱うサービス: <ServiceLinkList names={doc.services} link={link} />
+        </p>}
+      <RevisionNotice status={doc.status} label={KIND_LABELS[doc.kind]} />
       <div className="card">
         <Markdown>{doc.body}</Markdown>
       </div>

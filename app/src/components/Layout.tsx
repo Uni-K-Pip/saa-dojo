@@ -1,5 +1,6 @@
-import { Suspense, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
+import { loadManifest } from '../content/loader';
 import { ErrorBoundary } from './ErrorBoundary';
 
 export interface NavItem {
@@ -7,17 +8,24 @@ export interface NavItem {
   label: string;
   icon: string;
   group: string;
+  /** 出力に 1 件以上あるときだけ出す教材（manifest の件数で判定） */
+  whenAny?: 'labs' | 'patterns' | 'sims';
 }
 
 export const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'ホーム', icon: '⌂', group: '' },
+  { to: '/course', label: '学習コース', icon: '🧭', group: '学ぶ' },
   { to: '/basics', label: '基礎講座', icon: '🔰', group: '学ぶ' },
   { to: '/roadmap', label: 'ロードマップ', icon: '🗺', group: '学ぶ' },
+  { to: '/sims', label: 'シミュレーター', icon: '▦', group: '学ぶ', whenAny: 'sims' },
+  { to: '/labs', label: 'ミニラボ', icon: '🧪', group: '学ぶ', whenAny: 'labs' },
+  { to: '/patterns', label: '設計パターン', icon: '🧩', group: '学ぶ', whenAny: 'patterns' },
   { to: '/practice', label: '演習', icon: '✎', group: '解く' },
   { to: '/mock', label: '模擬試験', icon: '⏱', group: '解く' },
   { to: '/review', label: '復習', icon: '↻', group: '解く' },
   { to: '/drill', label: '判断軸ドリル', icon: '⚡', group: '解く' },
   { to: '/flashcards', label: 'フラッシュカード', icon: '🃏', group: '覚える' },
+  { to: '/services', label: 'サービス図鑑', icon: '☁', group: '調べる' },
   { to: '/glossary', label: '用語集', icon: '📖', group: '調べる' },
   { to: '/docs', label: '早見表・ガイド', icon: '📑', group: '調べる' },
   { to: '/readiness', label: '合格準備度', icon: '🎯', group: '確かめる' },
@@ -26,18 +34,32 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/about', label: 'このアプリについて', icon: 'ℹ', group: 'その他' },
 ];
 
+/** 件数で出し分ける項目を除いたメニュー。manifest が読めないあいだは出さない */
+export function useNavItems(): NavItem[] {
+  const [counts, setCounts] = useState<Partial<Record<'labs' | 'patterns' | 'sims', number>>>({});
+  useEffect(() => {
+    let alive = true;
+    loadManifest()
+      .then((m) => { if (alive) setCounts({ labs: m.counts.labs ?? 0, patterns: m.counts.patterns ?? 0, sims: m.counts.sims ?? 0 }); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  return NAV_ITEMS.filter((i) => !i.whenAny || (counts[i.whenAny] ?? 0) > 0);
+}
+
 const BOTTOM: { to: string; label: string; icon: string }[] = [
   { to: '/', label: 'ホーム', icon: '⌂' },
-  { to: '/roadmap', label: '学ぶ', icon: '🗺' },
+  { to: '/course', label: '学ぶ', icon: '🧭' },
   { to: '/practice', label: '演習', icon: '✎' },
   { to: '/review', label: '復習', icon: '↻' },
   { to: '/menu', label: 'メニュー', icon: '☰' },
 ];
 
 function SideNav() {
+  const navItems = useNavItems();
   let lastGroup = '';
   const items: ReactNode[] = [];
-  for (const item of NAV_ITEMS) {
+  for (const item of navItems) {
     if (item.group && item.group !== lastGroup) {
       items.push(
         <li key={`g-${item.group}`} className="nav-group" aria-hidden="true">

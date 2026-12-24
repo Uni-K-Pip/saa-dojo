@@ -1,0 +1,319 @@
+{
+  "id": "iam-identity-center",
+  "tier": 2,
+  "summary": "従業員による AWS アカウントや業務アプリケーションへのアクセスを一元管理するサービス。既存の ID 基盤との連携や内蔵ディレクトリを使い、シングルサインオンと権限セットによるアクセスの割り当てを行う。",
+  "chooseWhen": [
+    {
+      "text": "従業員の複数 AWS アカウントへのアクセスを、権限セットで一元管理したいとき。",
+      "factRefs": [
+        "iam-identity-center.permission-set-template",
+        "iam-identity-center.provision-account-roles"
+      ]
+    },
+    {
+      "text": "既存の外部 IdP の認証情報で、従業員が AWS にサインインできるようにしたいとき。",
+      "factRefs": [
+        "iam-identity-center.external-idp-sign-in"
+      ]
+    },
+    {
+      "text": "Active Directory のユーザーやグループに、AWS へのシングルサインオンを割り当てたいとき。",
+      "factRefs": [
+        "iam-identity-center.active-directory-source"
+      ]
+    }
+  ],
+  "avoidWhen": [
+    {
+      "text": "人が再サインインできない無人処理の、継続的な認証手段が必要なとき。",
+      "factRefs": [
+        "iam-identity-center.cli-browser-sign-in",
+        "iam-identity-center.session-reauthentication"
+      ],
+      "alternatives": [
+        "iam"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "iam-identity-center.workforce-access-portal",
+      "title": "従業員向けの共通アクセスポータル",
+      "kind": "feature",
+      "text": "IAM Identity Center の AWS アクセスポータルは、従業員が割り当てられた AWS アカウントや業務アプリケーションへ、シングルサインオンでアクセスするための共通の入口になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS IAM Identity Center FAQs",
+          "url": "https://aws.amazon.com/iam/identity-center/faqs/"
+        },
+        {
+          "title": "What is IAM Identity Center? - AWS IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam-identity-center.built-in-directory",
+      "title": "内蔵ディレクトリでのユーザー管理",
+      "kind": "feature",
+      "text": "IAM Identity Center では、ユーザーをサービス内で直接作成して管理できる。既存の ID プロバイダーを持たない場合も、従業員の ID を用意して利用できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is IAM Identity Center? - AWS IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "iam-identity-center.permission-set-template",
+      "title": "権限セットによるアカウントアクセスの割り当て",
+      "kind": "feature",
+      "text": "IAM Identity Center の権限セットは、IAM ポリシーの集合を定義するテンプレートである。組織インスタンスで、組織内の AWS アカウントに対するアクセスをユーザーやグループへ割り当てるために使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Manage AWS accounts with permission sets - AWS IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html"
+        },
+        {
+          "title": "What is IAM Identity Center? - AWS IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "iam-identity-center.provision-account-roles",
+      "title": "権限セットから IAM ロールを作成",
+      "kind": "feature",
+      "text": "IAM Identity Center は権限セットを割り当てると、対象の各 AWS アカウントに対応する IAM ロールを作成し、権限セットで指定されたポリシーを付ける。このロールを IAM Identity Center が管理する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Manage AWS accounts with permission sets - AWS IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "iam-identity-center.external-idp-sign-in",
+      "title": "外部 IdP の認証情報でサインイン",
+      "kind": "integration",
+      "text": "IAM Identity Center は SAML 2.0 を使って外部の ID プロバイダーと連携できる。従業員は既存の企業の認証情報で AWS アクセスポータルにサインインし、割り当てられたアカウントやアプリケーションへアクセスする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "External identity providers - AWS IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source-idp.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "iam-identity-center.external-idp-provisioning",
+      "title": "外部 IdP のユーザーとグループの登録",
+      "kind": "integration",
+      "text": "IAM Identity Center で外部 IdP のユーザーやグループにアクセスを割り当てる前に、対象のユーザーとグループを IAM Identity Center にプロビジョニングする必要がある。SCIM による連携、または手動で登録できる。",
+      "trap": "SAML による認証連携だけでは、IdP のユーザーやグループを問い合わせて取得できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "External identity providers - AWS IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source-idp.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "iam-identity-center.active-directory-source",
+      "title": "Active Directory を ID ソースに利用",
+      "kind": "integration",
+      "text": "IAM Identity Center は AWS Directory Service を介して、自己管理の Active Directory または AWS Managed Microsoft AD を ID ソースとして接続できる。接続した AD のユーザーやグループに、AWS アカウントやアプリケーションへのアクセスを割り当てる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Microsoft AD directory - AWS IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source-ad.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "iam-identity-center.cli-browser-sign-in",
+      "title": "CLI のサインインはブラウザーで認証手続きをする",
+      "kind": "feature",
+      "text": "IAM Identity Center を使って AWS CLI にサインインする際は、aws sso login を実行し、ブラウザーで認証手続きを完了する。CLI がブラウザーを自動で開けない場合も、表示された案内に従って手動で認証する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Configuring IAM Identity Center authentication with the AWS CLI - AWS Command Line Interface",
+          "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "iam-identity-center.session-reauthentication",
+      "title": "セッション失効後は手動で再サインイン",
+      "kind": "constraint",
+      "text": "IAM Identity Center による CLI・SDK のアクセスは、ポータルのセッションが失効すると再サインインが必要になる。セッションの有効期間を延ばしても、コードを実行し続けるには、いずれ aws sso login で手動のサインインを行う必要がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using IAM Identity Center to authenticate AWS SDK and tools - AWS SDKs and Tools",
+          "url": "https://docs.aws.amazon.com/sdkref/latest/guide/access-sso.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "iam-identity-center.former-name",
+      "title": "旧称は AWS Single Sign-On",
+      "kind": "feature",
+      "text": "IAM Identity Center は、2022 年 7 月 26 日に AWS Single Sign-On から改称されたサービスである。後方互換性のため、sso や identitystore の API 名前空間、CLI コマンド、サービスエンドポイントなどには旧称由来の名前が残っている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "What is IAM Identity Center? - AWS IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam-identity-center.one-identity-source",
+      "title": "ID ソースは組織に 1 つ",
+      "kind": "constraint",
+      "text": "IAM Identity Center の ID ソースは、AWS Organizations の組織ごとに 1 つだけ持てる。選べるのは外部 ID プロバイダー、Active Directory、Identity Center ディレクトリのいずれかである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Manage your identity source - AWS IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam-identity-center.default-identity-source",
+      "title": "既定の ID ソースは Identity Center ディレクトリ",
+      "kind": "constraint",
+      "text": "IAM Identity Center を初めて有効にすると、別の ID ソースを選ばない限り、Identity Center ディレクトリが既定の ID ソースとして設定される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Manage your identity source - AWS IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source.html"
+        }
+      ],
+      "checkedAt": "2026-11-24",
+      "recheck": "default-value"
+    },
+    {
+      "id": "iam-identity-center.ad-connection-path",
+      "title": "AD 接続のディレクトリを置くアカウント",
+      "kind": "integration",
+      "text": "Active Directory を ID ソースにするときに使う AWS Directory Service のディレクトリ（AD Connector か AWS Managed Microsoft AD）は、委任管理者のアカウントがあればそのアカウントに、なければ AWS Organizations の管理アカウントに置く。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Microsoft AD directory - AWS IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source-ad.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam-identity-center.one-ad-directory",
+      "title": "接続できる AD ディレクトリは同時に 1 つ",
+      "kind": "constraint",
+      "text": "IAM Identity Center に同時に接続できるのは、AD Connector のディレクトリ 1 つか、AWS Managed Microsoft AD のディレクトリ 1 つである。複数のドメインやフォレストを扱う必要がある場合は、AWS Managed Microsoft AD を使う。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Microsoft AD directory - AWS IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source-ad.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam-identity-center.scim-automatic-provisioning",
+      "title": "SCIM による自動プロビジョニング",
+      "kind": "integration",
+      "text": "IAM Identity Center は、外部 ID プロバイダーのユーザーとグループの情報を、SCIM v2.0 プロトコルで IAM Identity Center へ自動でプロビジョニング（同期）できる。接続は IdP 側で、IAM Identity Center の SCIM エンドポイントと、IAM Identity Center で作成したベアラートークンを使って設定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Provision users and groups from an external identity provider using SCIM - AWS IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/provision-automatically.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam-identity-center.portal-temporary-credentials",
+      "title": "アクセスポータルから一時的な認証情報を取得",
+      "kind": "feature",
+      "text": "IAM Identity Center のユーザーは、AWS アクセスポータルにサインインしたあと、割り当てられたアカウントの権限セットを選んで、一時的な認証情報を取得できる。この認証情報は AWS CLI や AWS SDK で、そのアカウントのリソースへアクセスするために使う。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Getting IAM Identity Center user credentials for the AWS CLI or AWS SDKs - AWS IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/howtogetcredentials.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam-identity-center.region-data-storage",
+      "title": "データを保存するリージョン",
+      "kind": "feature",
+      "text": "IAM Identity Center で設定したデータ（ディレクトリの設定、権限セット、アプリケーションインスタンス、AWS アカウントのアプリケーションへのユーザーの割り当てなど）は、有効にしたリージョンに保存される。追加のリージョンに複製すると、ユーザー、グループ、権限セットとその割り当てなどが自動で複製される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "IAM Identity Center Region data storage and operations",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/regions.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam-identity-center.multi-region-replication",
+      "title": "追加のリージョンへの複製",
+      "kind": "feature",
+      "text": "IAM Identity Center の組織インスタンスは、条件を満たせば追加のリージョンに複製でき、プライマリリージョンでサービスの障害が起きても、障害の前にプロビジョニングした権限で AWS アカウントにアクセスできる。条件には、ID ソースが外部 IdP か Identity Center ディレクトリであること、プライマリと追加の両リージョンが対応していること、IAM Identity Center と同じ AWS アカウントのマルチリージョンのカスタマー管理 KMS キーを設定すること、使っている AWS マネージドアプリケーションがすべて、カスタマー管理 KMS キーを設定した IAM Identity Center に対応していることなどがある。外部 IdP を使う場合、複数リージョンの機能を十分に使うには、IdP が複数の ACS URL に対応している必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using IAM Identity Center across multiple AWS Regions",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/multi-region-iam-identity-center.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    }
+  ],
+  "seeAlso": [
+    "iam.roles-anywhere-trust-anchor",
+    "iam.roles-anywhere-credential-helper"
+  ],
+  "references": [
+    {
+      "title": "What is IAM Identity Center? - AWS IAM Identity Center",
+      "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+    },
+    {
+      "title": "AWS IAM Identity Center FAQs",
+      "url": "https://aws.amazon.com/iam/identity-center/faqs/"
+    }
+  ],
+  "createdBy": "cx2",
+  "createdAt": "2026-11-16",
+  "updatedAt": "2026-12-14"
+}

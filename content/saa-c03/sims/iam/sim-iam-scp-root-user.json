@@ -1,0 +1,187 @@
+{
+  "id": "sim-iam-scp-root-user",
+  "title": "ルートユーザーなら SCP を越えられるか",
+  "intro": "組織のメンバーであるアカウント A のルートユーザーが、同じアカウントの CloudTrail の証跡 `org-audit` に対して `cloudtrail:StopLogging` を実行しようとします。組織のルート、組織単位（OU）、アカウントの SCP には、Action と Resource に `*` を指定した Allow があります。OU の SCP には、`cloudtrail:StopLogging` と `cloudtrail:DeleteTrail` を拒否する Deny もあります。",
+  "predict": {
+    "text": "ルートユーザーのこのリクエストはどうなりますか。",
+    "key": "decision",
+    "choices": [
+      {
+        "text": "許可される（ルートユーザーのため）",
+        "value": "allow"
+      },
+      {
+        "text": "拒否される（暗黙の拒否のため）",
+        "value": "implicit-deny"
+      },
+      {
+        "text": "拒否される（明示的な拒否のため）",
+        "value": "explicit-deny"
+      }
+    ]
+  },
+  "config": {
+    "op": "evaluate",
+    "principal": {
+      "kind": "root",
+      "account": "111122223333"
+    },
+    "org": {
+      "membership": "member",
+      "id": "o-exampleorgid"
+    },
+    "request": {
+      "action": "cloudtrail:StopLogging",
+      "tls": true
+    },
+    "resource": {
+      "arn": "arn:aws:cloudtrail:ap-northeast-1:111122223333:trail/org-audit",
+      "account": "111122223333"
+    },
+    "scps": [
+      {
+        "at": "root",
+        "statements": [
+          {
+            "effect": "Allow",
+            "actions": [
+              "*"
+            ],
+            "resources": [
+              "*"
+            ]
+          }
+        ]
+      },
+      {
+        "at": "ou",
+        "statements": [
+          {
+            "effect": "Allow",
+            "actions": [
+              "*"
+            ],
+            "resources": [
+              "*"
+            ]
+          },
+          {
+            "effect": "Deny",
+            "actions": [
+              "cloudtrail:StopLogging",
+              "cloudtrail:DeleteTrail"
+            ],
+            "resources": [
+              "*"
+            ]
+          }
+        ]
+      },
+      {
+        "at": "account",
+        "statements": [
+          {
+            "effect": "Allow",
+            "actions": [
+              "*"
+            ],
+            "resources": [
+              "*"
+            ]
+          }
+        ]
+      }
+    ],
+    "identityPolicy": [],
+    "boundary": null,
+    "resourcePolicy": null
+  },
+  "toggles": [
+    {
+      "id": "get-status",
+      "label": "cloudtrail:GetTrailStatus にする",
+      "set": {
+        "request": {
+          "action": "cloudtrail:GetTrailStatus",
+          "tls": true
+        }
+      }
+    },
+    {
+      "id": "iam-user",
+      "label": "IAM ユーザーに変える",
+      "set": {
+        "principal": {
+          "kind": "user",
+          "name": "admin-aki",
+          "account": "111122223333"
+        }
+      }
+    },
+    {
+      "id": "management-account",
+      "label": "アカウント A が管理アカウントだったとする",
+      "set": {
+        "org": {
+          "membership": "management",
+          "id": "o-exampleorgid"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "initial": {
+      "decision": "explicit-deny",
+      "blocker": "explicit-deny",
+      "denyIn": [
+        "scp-ou"
+      ],
+      "allowed": false,
+      "crossAccount": false
+    },
+    "toggles": {
+      "get-status": {
+        "decision": "allow",
+        "blocker": "none",
+        "allowed": true,
+        "crossAccount": false
+      },
+      "iam-user": {
+        "decision": "explicit-deny",
+        "blocker": "explicit-deny",
+        "allowed": false,
+        "crossAccount": false
+      },
+      "management-account": {
+        "decision": "allow",
+        "blocker": "none",
+        "allowed": true,
+        "crossAccount": false
+      }
+    }
+  },
+  "explain": {
+    "initial": "{{rule:scp-root-user}}。OU の SCP の Deny が `cloudtrail:StopLogging` に当てはまるため、ルートユーザーでも明示的に拒否されます。",
+    "toggles": {
+      "get-status": "アクションを `cloudtrail:GetTrailStatus` に変えると、OU の Deny は当てはまりません。すべての階層の SCP の Allow にこのアクションが当てはまり、SCP の上限に収まります。{{rule:root-full-access}}。このため、このリクエストは許可されます。",
+      "iam-user": "リクエストする人を同じメンバーアカウントの IAM ユーザー `admin-aki` に変えても、OU の SCP の Deny が `cloudtrail:StopLogging` に当てはまるため、明示的な拒否のままです。また、この設定には `admin-aki` を許可するアイデンティティベースのポリシーもリソースベースのポリシーもないため、OU の SCP の Deny がなくても暗黙の拒否になります。",
+      "management-account": "{{rule:scp-management}}。アカウント A が管理アカウントだったとすると、管理アカウントが行うすべての操作は SCP で制限できないので、ルートユーザーが行うこのリクエストも OU の SCP の Deny に制限されません。{{rule:root-full-access}}。このため、このリクエストは許可されます。"
+    }
+  },
+  "factRefs": [
+    "iam.implicit-deny",
+    "iam.policy-evaluation-allow-deny",
+    "organizations.scp-allow-at-every-level",
+    "organizations.scp-deny-inheritance",
+    "organizations.scp-member-root",
+    "iam.policy-resource-element",
+    "iam.identity-policy-types",
+    "organizations.scp-permission-ceiling",
+    "organizations.scp-management-exemption",
+    "organizations.scp-management-all-actions",
+    "s3.bucket-policy",
+    "iam.policy-notaction-element"
+  ],
+  "lessonRefs": [],
+  "createdBy": "v8"
+}

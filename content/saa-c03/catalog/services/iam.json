@@ -1,0 +1,1142 @@
+{
+  "id": "iam",
+  "tier": 1,
+  "summary": "AWS のリソースへのアクセスを制御するサービス。だれを認証し、どの権限を認可するかを、ユーザー・グループ・ロール・ポリシーで管理する。IAM 自体は AWS アカウントの機能として追加料金なしで使える。",
+  "chooseWhen": [
+    {
+      "text": "AWS 上のワークロードやクロスアカウントに、長期キーなしで権限を渡したい",
+      "factRefs": [
+        "iam.role-trust-and-permissions"
+      ],
+      "alternatives": [
+        "sts"
+      ]
+    },
+    {
+      "text": "管理を委任しつつ、付与できる権限の上限を決めたい",
+      "factRefs": [
+        "iam.boundary-basics",
+        "iam.boundary-self-protection"
+      ],
+      "alternatives": [
+        "organizations"
+      ]
+    },
+    {
+      "text": "リソースポリシーで組織内のアカウントや特定サービスの代理だけに限定したい",
+      "factRefs": [
+        "iam.global-key-principalorgid",
+        "iam.cross-service-confused-deputy"
+      ]
+    },
+    {
+      "text": "AWS 外のサーバーに、証明書で一時的な認証情報を渡したい",
+      "factRefs": [
+        "iam.roles-anywhere-trust-anchor",
+        "iam.roles-anywhere-credential-helper"
+      ]
+    },
+    {
+      "text": "CI/CD などの OIDC に対応した外部ワークロードに、ロールを引き受けさせたい",
+      "factRefs": [
+        "iam.oidc-trust-aud-sub"
+      ]
+    }
+  ],
+  "avoidWhen": [
+    {
+      "text": "従業員が複数のアカウントにシングルサインオンしたい（IAM ユーザーを人数分作らない）",
+      "factRefs": [
+        "iam.iam-users-still-needed",
+        "iam.access-method-human-workload"
+      ],
+      "alternatives": [
+        "iam-identity-center"
+      ]
+    },
+    {
+      "text": "組織内の複数アカウントの権限の上限を、組織として一括で決めたい",
+      "factRefs": [
+        "iam.boundary-intersection-scp-session",
+        "organizations.scp-permission-ceiling"
+      ],
+      "alternatives": [
+        "organizations"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "iam.global-no-charge",
+      "title": "IAM は追加料金なしで使える",
+      "kind": "pricing",
+      "text": "IAM、AWS IAM Identity Center、AWS STS はアカウントの機能として追加料金なしで提供される。課金されるのは、IAM ユーザーや STS の一時的な認証情報を使って他の AWS サービスを利用したときの、そのサービスの料金だけである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is IAM? - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.eventual-consistency",
+      "title": "IAM の変更は結果整合性で反映される",
+      "kind": "constraint",
+      "text": "IAM は世界中のサーバーにデータを複製して高可用性を実現しており、結果整合性である。ユーザー・グループ・ロール・ポリシーの作成や更新は、反映に時間がかかることがある。アプリケーションの重要な処理の途中に IAM の変更を含めず、初期化の手順で行って反映を確認する。",
+      "trap": "作成直後のロールやポリシーがすぐ使えるとは限らない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is IAM? - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.role-trust-and-permissions",
+      "title": "ロールの信頼ポリシーと権限ポリシー",
+      "kind": "feature",
+      "text": "IAM ロールは長期的なパスワードやアクセスキーを持たず、引き受けると一時的な認証情報が得られる。ロールには「だれが引き受けられるか」を決める信頼ポリシー（必須のリソースベースポリシー）と、引き受けた後に何ができるかを決める権限ポリシーの 2 つが要る。",
+      "examPoint": "別の AWS アカウントのプリンシパルにアクセスを許可する主な手段は IAM ロールである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "IAM roles - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.role-assumers",
+      "title": "ロールを引き受けられる主体",
+      "kind": "feature",
+      "text": "ロールを引き受けられるのは、同じアカウントまたは別アカウントの IAM ユーザー、同じアカウントの IAM ロール、AWS サービスのサービスプリンシパル、SAML 2.0 や OpenID Connect に対応した外部 ID プロバイダーで認証された外部ユーザーである。IAM Roles Anywhere のように AWS 外のワークロードへ認証情報を渡す仕組みも、サービスプリンシパルとして引き受ける。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "IAM roles - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.service-linked-role",
+      "title": "サービスにリンクされたロール",
+      "kind": "feature",
+      "text": "サービスにリンクされたロールは、AWS サービスにひも付いた特別なサービスロールで、アカウント内に表示されるがサービスが所有する。IAM 管理者は権限を表示できるが編集できない。関連するリソースを先に削除しないとロールは削除できず、権限の境界も適用できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "IAM roles - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.policy-evaluation-allow-deny",
+      "title": "許可と明示的な拒否の評価",
+      "kind": "feature",
+      "text": "同じアカウント内では、アイデンティティベースのポリシーとリソースベースのポリシーの許可の和集合が有効になり、どちらかが許可していれば許可される。どのポリシーでも明示的な拒否があれば、許可より優先して拒否される。",
+      "examPoint": "許可と拒否が混在したら明示的な Deny が常に勝つ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Policy evaluation logic - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.boundary-basics",
+      "title": "権限の境界は上限を決める",
+      "kind": "feature",
+      "text": "権限の境界は、管理ポリシーを使って、アイデンティティベースのポリシーが IAM ユーザーまたはロールに付与できる最大の権限を定める。アイデンティティベースのポリシーを通じて実行できるのは、そのポリシーと境界の両方が許可する操作に限られる。境界自体は権限を付与しない。",
+      "examPoint": "開発者にワークロード用ロールの作成と管理を委任するときは、権限の境界で、開発者がそのロールに付与できる権限の上限を定める。",
+      "trap": "境界に操作の許可を書いても、境界そのものから権限は付与されない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Permissions boundaries for IAM entities - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
+        },
+        {
+          "title": "Security best practices in IAM - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.boundary-intersection-scp-session",
+      "title": "境界・SCP・セッションポリシーとの共通部分",
+      "kind": "feature",
+      "text": "AWS Organizations の SCP、権限の境界、アイデンティティベースのポリシーのすべてが許可した操作だけが許可される。ロールのセッションを作るときに渡すセッションポリシーがあれば、それも加わった共通部分が実効権限になる。どれかに明示的な拒否があれば拒否される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Permissions boundaries for IAM entities - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
+        },
+        {
+          "title": "Policy evaluation logic - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.boundary-resource-policy",
+      "title": "境界とリソースベースポリシーの関係",
+      "kind": "constraint",
+      "text": "同じアカウント内で、リソースベースポリシーが IAM ユーザーの ARN に直接許可を与えている場合、その許可はアイデンティティベースのポリシーや権限の境界の暗黙の拒否では制限されない。一方、IAM ロールの ARN への許可は、境界の暗黙の拒否で制限される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Permissions boundaries for IAM entities - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.boundary-self-protection",
+      "title": "委任先による境界のポリシー編集と境界の削除を拒否する",
+      "kind": "constraint",
+      "text": "IAM の権限管理を委任するポリシーの例では、委任先が境界に使うポリシーを編集する操作（iam:CreatePolicyVersion など）と、自分や他のユーザーの権限の境界を外す操作（iam:DeleteUserPermissionsBoundary）を明示的に拒否する。",
+      "examPoint": "権限管理を委任する例では、境界のポリシーの編集と境界の取り外しに Deny を指定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Permissions boundaries for IAM entities - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.poweruseraccess-no-iam",
+      "title": "PowerUserAccess は IAM を管理しない",
+      "kind": "constraint",
+      "text": "AWS 管理ポリシーの PowerUserAccess は、iam:*、organizations:*、account:* を除くほぼすべての操作を許可する。IAM のユーザーやグループの管理はできず、例外として許可されるのはサービスにリンクされたロールの作成・削除、iam:ListRoles などの限られた操作だけである。",
+      "trap": "PowerUser は「ほぼ管理者」だが、IAM の操作は原則として含まない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "PowerUserAccess - AWS Managed Policy Reference",
+          "url": "https://docs.aws.amazon.com/aws-managed-policy/latest/reference/PowerUserAccess.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.credential-report",
+      "title": "IAM 認証情報レポート",
+      "kind": "feature",
+      "text": "認証情報レポートは、アカウント内の IAM ユーザーとルートユーザーについて、パスワード、最初の 2 つのアクセスキー、MFA デバイス、X.509 署名証明書の状態を列挙した CSV である。生成は 4 時間に 1 回までで、監査や認証情報のライフサイクル確認に使う。",
+      "examPoint": "ユーザーの MFA 有効化やキーのローテーション状況の監査は認証情報レポート。",
+      "trap": "サービス固有の認証情報と、ユーザーごとの 3 つ目以降のアクセスキーはレポートに含まれない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Generate credential reports for your AWS account - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_getting-report.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.password-policy-no-mfa",
+      "title": "パスワードポリシーに MFA の設定はない",
+      "kind": "constraint",
+      "text": "IAM のアカウントのパスワードポリシーで設定できるのは、最小文字数、文字種、有効期限、再利用の禁止、ユーザー自身による変更の許可などである。設定できる項目に MFA はない。",
+      "trap": "パスワードポリシーの設定項目に MFA はない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Set an account password policy for IAM users - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.password-policy-scope",
+      "title": "パスワードポリシーはルートユーザーとアクセスキーに適用されない",
+      "kind": "constraint",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Set an account password policy for IAM users - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html"
+        }
+      ],
+      "checkedAt": "2026-11-16",
+      "text": "アカウントのパスワードポリシーは、IAM ユーザーのパスワードに適用される。ルートユーザーのパスワードと、IAM ユーザーのアクセスキーには適用されない。"
+    },
+    {
+      "id": "iam.password-policy-no-lockout",
+      "title": "パスワードポリシーでロックアウトは設定できない",
+      "kind": "constraint",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Set an account password policy for IAM users - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html"
+        }
+      ],
+      "checkedAt": "2026-11-16",
+      "text": "IAM のアカウントのパスワードポリシーでは、サインインに失敗した回数に応じてユーザーをロックアウトする設定は作れない。"
+    },
+    {
+      "id": "iam.mfa-boolifexists-deny",
+      "title": "MFA を要求する拒否の書き方",
+      "kind": "feature",
+      "text": "MFA なしのリクエストを拒否するには、Deny の条件に BoolIfExists と aws:MultiFactorAuthPresent が false を指定する。キーが存在しない長期認証情報のリクエストも拒否の対象になる。",
+      "examPoint": "MFA で認証されていない要求を Deny で拒否するときは、条件演算子に BoolIfExists を使う。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS global condition context keys - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        },
+        {
+          "title": "Secure API access with MFA - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_configure-api-require.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.mfa-key-absent-long-term",
+      "title": "MFA のキーは長期認証情報に含まれない",
+      "kind": "constraint",
+      "text": "aws:MultiFactorAuthPresent は、一時的な認証情報を使う場合にだけ要求に含まれ、アクセスキーなどの長期認証情報のリクエストには含まれない。Deny に Bool と false を組み合わせても長期認証情報は拒否できないため、IfExists 付きの演算子（BoolIfExists）を使う。",
+      "trap": "Deny + Bool + false は、MFA を使ったかの確認としては信頼できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS global condition context keys - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        },
+        {
+          "title": "Secure API access with MFA - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_configure-api-require.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.mfa-sts-apis",
+      "title": "MFA の情報を持つ一時的な認証情報",
+      "kind": "feature",
+      "text": "MFA の情報を渡して一時的な認証情報を得る STS の API は GetSessionToken と AssumeRole である。GetSessionToken の認証情報は MFA の情報を含み、個々の API で確認できる。AssumeRole の認証情報は MFA の情報を含まないため、引き受ける時点でロールの信頼ポリシーに条件を置いて MFA を強制する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Secure API access with MFA - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_configure-api-require.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.global-key-principalorgid",
+      "title": "aws:PrincipalOrgID",
+      "kind": "feature",
+      "text": "aws:PrincipalOrgID は、要求したプリンシパルが属する AWS Organizations の組織 ID を表すグローバル条件キーで、組織に属するプリンシパルの要求にだけ含まれる。リソースポリシーで組織内のアカウントを個別に列挙せず許可でき、後から追加・削除されたアカウントにも自動で追従する。",
+      "examPoint": "組織内のすべてのアカウントに S3 などへのアクセスを許可する定番の条件。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS global condition context keys - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.principal-wildcard-orgid",
+      "title": "Principal の \"*\" と aws:PrincipalOrgID で組織に限る書き方",
+      "kind": "feature",
+      "text": "リソースベースのポリシーで Principal に \"*\"（すべてのプリンシパル）を指定し、Condition で aws:PrincipalOrgID を組織 ID と StringEquals で比べると、許可の対象を指定した組織のメンバーのアカウントのプリンシパルに限れる。一方で、公開・匿名アクセスを意図しないなら、Allow の Principal に \"*\" を使わず、意図するプリンシパル・サービス・アカウントを Principal に指定したうえで、Condition でさらに絞ることが強く勧められている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS global condition context keys - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        },
+        {
+          "title": "AWS JSON policy elements: Principal - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html"
+        }
+      ],
+      "checkedAt": "2026-11-23"
+    },
+    {
+      "id": "iam.global-key-principalarn",
+      "title": "IAM ロールの aws:PrincipalArn はロールの ARN",
+      "kind": "feature",
+      "text": "aws:PrincipalArn は署名付きの要求のリクエストコンテキストに含まれるキーで、IAM ロールの場合は、ロールを引き受けたユーザーの ARN ではなくロールの ARN になる。ルートユーザーの ARN は、aws:PrincipalArn の条件ではルートユーザーだけを対象にし、リソースベースのポリシーの Principal 要素ではアカウント全体への委任になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS global condition context keys - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        }
+      ],
+      "checkedAt": "2026-11-30"
+    },
+    {
+      "id": "iam.global-key-securetransport",
+      "title": "aws:SecureTransport",
+      "kind": "feature",
+      "text": "aws:SecureTransport は、要求が TLS で送られたかを true か false で表すブール型のグローバル条件キーで、常に要求に含まれる。ポリシーの条件で、TLS を使った要求だけを許可する用途に使う。Condition では Bool 条件演算子と組み合わせ、比較する値を JSON の文字列で指定できる。たとえば Deny ステートメントの Condition に \"Bool\": {\"aws:SecureTransport\": \"false\"} と書くと、TLS を使わない対象の要求を拒否する。",
+      "examPoint": "S3 バケットポリシーで HTTPS（TLS）による暗号化接続だけを許可する条件に aws:SecureTransport を使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS global condition context keys - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        },
+        {
+          "title": "Security best practices for Amazon S3 - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html"
+        },
+        {
+          "title": "IAM JSON policy elements: Condition operators - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_condition_operators.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.source-key-availability",
+      "title": "aws:SourceArn と aws:SourceAccount が使える場面",
+      "kind": "constraint",
+      "text": "aws:SourceArn と aws:SourceAccount は、AWS のサービスプリンシパルが、あるリソースに代わってサービス間の呼び出しをしたときだけ要求に含まれ、呼び出し元のリソースの ARN とアカウント ID を表す。要求を行うプリンシパル自身の ARN は表さないので、その場合は aws:PrincipalArn を使う。",
+      "trap": "IAM ユーザーやロールからの直接の要求には含まれない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS global condition context keys - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.cross-service-confused-deputy",
+      "title": "サービス間の混乱した代理の防止",
+      "kind": "feature",
+      "text": "混乱した代理とは、サービスプリンシパルへの信頼を悪用して、意図しない者が自分の権限のないリソースにアクセスすることを指す。リソースポリシーでサービスプリンシパルを許可するときは、aws:SourceArn（特定の証跡など特定のリソース）や aws:SourceAccount（特定のアカウント）の条件を付けて、期待したリソースやアカウントの代理に限定する。",
+      "examPoint": "S3 バケットに CloudTrail などから配信させるときは SourceArn・SourceAccount で限定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "The confused deputy problem - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html"
+        },
+        {
+          "title": "AWS global condition context keys - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.cross-service-source-org",
+      "title": "aws:SourceOrgID と RCP による一括適用",
+      "kind": "feature",
+      "text": "aws:SourceOrgID や aws:SourceOrgPaths を使うと、サービスプリンシパルが特定の組織や組織パスのリソースの代理で動くときだけ許可できる。組織、組織単位（OU）、またはアカウントにアタッチしたリソースコントロールポリシー（RCP）に条件を書けば、個々のリソースベースのポリシーを変えずに、RCP に対応する AWS サービスのリソースに混乱した代理の対策を一括適用できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "The confused deputy problem - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.roles-anywhere-trust-anchor",
+      "title": "Roles Anywhere の信頼アンカー",
+      "kind": "feature",
+      "text": "IAM Roles Anywhere は、AWS 外のサーバーやコンテナなどのワークロードに、IAM ロールの一時的な認証情報を渡す。自社の認証局（CA）または AWS Private CA を信頼アンカーとして登録し、その CA が発行した X.509 証明書で認証する。長期的な AWS 認証情報を AWS 外に置かなくてよい。",
+      "examPoint": "オンプレミスのサーバーが証明書で IAM ロールを使う方法。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is AWS Identity and Access Management Roles Anywhere?",
+          "url": "https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.roles-anywhere-credential-helper",
+      "title": "Roles Anywhere の認証情報ヘルパー",
+      "kind": "feature",
+      "text": "IAM Roles Anywhere の認証情報ヘルパーは、証明書と秘密鍵で署名してセッション認証情報を取得するツールで、各言語の SDK の credential_process と組み合わせて使える。SDK 経由では認証情報の期限前に自動で更新される。信頼アンカーとプロファイルの ARN、ロールの ARN、証明書が要る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Get temporary security credentials from IAM Roles Anywhere",
+          "url": "https://docs.aws.amazon.com/rolesanywhere/latest/userguide/credential-helper.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.roles-anywhere-profile",
+      "title": "Roles Anywhere のプロファイルとセッションポリシー",
+      "kind": "feature",
+      "text": "IAM Roles Anywhere のプロファイルは、引き受けるロールと、セッションの権限を絞るセッションポリシーを指定する。1 つのプロファイルに複数のロールを含められるが、セッションポリシーは 1 つだけである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "What is AWS Identity and Access Management Roles Anywhere?",
+          "url": "https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.oidc-trust-aud-sub",
+      "title": "OIDC フェデレーションの信頼ポリシー",
+      "kind": "feature",
+      "text": "AWS に組み込まれていない OIDC の ID プロバイダーは IAM に登録する。Google、Facebook、Amazon Cognito の ID プロバイダーは AWS に組み込まれており、IAM に個別の ID プロバイダーを作成する手順は省く。ロールの信頼ポリシーでは、Principal の Federated にプロバイダーの URL または IAM に登録したプロバイダーの ARN を、Action に sts:AssumeRoleWithWebIdentity を指定する。Condition では StringEquals を使い、プロバイダーに応じた条件キーの値をアプリの ID（Amazon Cognito では ID プールの ID）と照合する。",
+      "examPoint": "マネージド CI/CD など AWS の外で動くワークロード向けの一時的な認証情報を取得する方法の一つは、IdP の JWT を使って AWS STS の AssumeRoleWithWebIdentity を呼び出すことだ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Create a role for OpenID Connect federation (console) - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html"
+        },
+        {
+          "title": "Create an OpenID Connect (OIDC) identity provider in IAM - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html"
+        },
+        {
+          "title": "Security best practices in IAM - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.github-oidc-sub-condition",
+      "title": "GitHub Actions のロールは sub で絞る",
+      "kind": "constraint",
+      "text": "GitHub の OIDC プロバイダーを信頼するロールでは、信頼ポリシーに token.actions.githubusercontent.com:sub の条件が必須で、値がワイルドカードだけだと作成・更新時にエラーになる。sub に repo:組織/リポジトリ:ref:refs/heads/ブランチ の形を指定すると、組織・リポジトリ・ブランチに限定できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Create a role for OpenID Connect federation (console) - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.cognito-role-trust-aud",
+      "title": "Cognito ID プールのロールの信頼ポリシー",
+      "kind": "integration",
+      "text": "Amazon Cognito の ID プールが引き受けるロールは、cognito-identity.amazonaws.com を信頼し、少なくとも 1 つの条件キーで引き受けられる主体を制限する必要がある。クロスアカウントのロールでは aud 条件で対象の ID プールに限定しないと、意図しない ID プールのユーザーが引き受けるおそれがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Create a role for OpenID Connect federation (console) - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "iam.root-user-tasks",
+      "title": "ルートユーザーでしかできない作業",
+      "kind": "constraint",
+      "text": "ルートユーザーはアカウント内のすべての AWS サービスとリソースへの完全なアクセス権を持つ ID で、AWS は日常の作業に使わないことを強く推奨している。ルートユーザーが必要な作業には、単独のアカウント（Organizations に属さない）でのメールアドレス・ルートユーザーのパスワード・ルートユーザーのアクセスキーの更新とアカウントの解約（すべての機能を有効にした組織では、管理アカウントまたは委任管理者アカウント内で、解約の権限を付与された IAM ユーザーやロールがメンバーアカウントを解約できる）、唯一の IAM 管理者が誤って自分の権限を取り消したときの復旧などがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS account root user - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
+        }
+      ],
+      "checkedAt": "2026-11-30"
+    },
+    {
+      "id": "iam.centralized-root-access",
+      "title": "組織での集中ルートアクセス",
+      "kind": "feature",
+      "text": "組織で集中ルートアクセスが有効なとき、Organizations の管理アカウントまたは IAM の委任管理者アカウントで、sts:AssumeRoot を明示的に許可された IAM ユーザーまたはロールとしてサインインする必要がある。本来ルートユーザーの認証情報が要る、メンバーアカウントの特権タスクの一部を、ルートユーザーでサインインせず短期の特権セッションで行える。特権タスクには、ルートユーザーの認証情報の削除、認証情報がないときのパスワード復旧の許可（そのアカウントのルートユーザーのメール受信箱にアクセスできる人が、パスワードをリセットできる）、すべてのプリンシパルのアクセスを拒否する誤設定の S3 バケットポリシーと SQS キューポリシーの削除がある。CLI や API では、リージョンの STS エンドポイントに要求し、タスクポリシーの ARN でセッションを絞る必要がある。",
+      "trap": "ルートユーザーの認証情報で sts:AssumeRoot は呼び出せない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Perform a privileged task on an AWS Organizations member account - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user-privileged-task.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "iam.iam-users-still-needed",
+      "title": "IAM ユーザーが必要な場面",
+      "kind": "feature",
+      "text": "IAM ユーザーの利用は、ID フェデレーションが対応しない用途に限ることが推奨される。IAM ロールで一時的な認証情報を渡せないワークロードや、IAM Identity Center に対応しないサードパーティーの AWS クライアントには長期アクセスキーを使う。AWS CodeCommit では SSH キーまたはサービス固有の認証情報を使える。Amazon Keyspaces で IAM Identity Center のユーザーを使えない場合は、サービス固有の認証情報を使える。ID プロバイダーにアクセスできず、AWS アカウントで操作が必要な場合に備え、緊急アクセス用の IAM ユーザーを用意する方法もある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "IAM roles - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.global-key-resourceorgid",
+      "title": "aws:ResourceOrgID",
+      "kind": "feature",
+      "text": "aws:ResourceOrgID は、要求されたリソースが属する AWS Organizations の組織 ID を、ポリシーで指定した ID と比較するグローバル条件キーである。このキーが要求コンテキストに含まれるのは、リソースを所有するアカウントが組織のメンバーである場合に限られる。一部のアクションはこのキーに対応していない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS global condition context keys - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.identity-policy-types",
+      "title": "アイデンティティベースのポリシーの付け先と種類",
+      "kind": "feature",
+      "text": "アイデンティティベースのポリシーは、IAM ユーザー、ユーザーが属するグループ、ロールに付け、その ID が何をどのリソースにどんな条件で実行できるかを決める JSON のポリシーである。種類は、複数の ID に付けられる管理ポリシー（AWS 管理ポリシーとカスタマー管理ポリシー）と、1 つの ID に直接付けるインラインポリシーに分かれる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Policies and permissions in AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "iam.managed-vs-inline",
+      "title": "管理ポリシーとインラインポリシーの違い",
+      "kind": "feature",
+      "text": "AWS 管理ポリシーは AWS が作成・管理し、権限を変更できず、更新は付け先のすべての ID に及ぶ。カスタマー管理ポリシーは自分のアカウントで作成して自由に更新でき、複数の ID に付けられる。インラインポリシーは 1 つの ID とだけ 1 対 1 で結び付き、その ID を削除すると一緒に削除される。複数の ID に当てはまるポリシーは管理ポリシーが向く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Managed policies and inline policies",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_managed-vs-inline.html"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "iam.access-method-human-workload",
+      "title": "人のユーザーとワークロードへの推奨されるアクセス方法",
+      "kind": "feature",
+      "text": "IAM のベストプラクティスでは、人のユーザーには、ID プロバイダーとのフェデレーションでロールを引き受けさせ、一時的な認証情報で AWS にアクセスさせる。アクセスの集中管理には、IAM Identity Center が推奨される。ワークロード（アプリケーションやバックエンド処理など、リソースとコードの集まり）には、IAM ロールの一時的な認証情報を使わせる。",
+      "examPoint": "人のユーザーにもワークロードにも、一時的な認証情報を使わせることが推奨される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Security best practices in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "iam.abac-tag-condition",
+      "title": "ABAC はタグの一致で許可する",
+      "kind": "feature",
+      "text": "ABAC（属性ベースのアクセス制御）は、タグを属性として権限を決める方式である。プリンシパルのタグとリソースのタグが一致するときに操作を許可するポリシーを書ける。職務ごとにポリシーを作る RBAC では、リソースが増えるたびにポリシーの更新が要る。ABAC では、新しいリソースに、アクセスを許可するプリンシパルと同じタグを付ければ、既存のポリシーのままアクセスを許可できる。新しいプロジェクトを追加するときは、そのプロジェクトの値をタグに設定した IAM ロールを作れば、ポリシーを変更せずに対応できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Define permissions based on attributes with ABAC authorization - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.group-members",
+      "title": "IAM ユーザーグループに入れられるもの",
+      "kind": "feature",
+      "text": "IAM ユーザーグループは IAM ユーザーの集まりで、入れられるのはユーザーだけである。ほかのグループを入れ子にはできない。グループにアイデンティティベースのポリシーを付けると、そのグループの全ユーザーにポリシーの権限が及ぶ。1 人のユーザーは複数のグループに所属できる。",
+      "trap": "グループはリソースベースのポリシーの Principal には指定できない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "IAM user groups - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_groups.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.root-user-protection",
+      "title": "ルートユーザーのアクセスキーを作らない",
+      "kind": "constraint",
+      "text": "ルートユーザーのアクセスキーは作らないことが強く勧められている。ルートユーザーは請求情報を含む、アカウントのすべての AWS サービスとリソースに完全にアクセスできるためである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Root user best practices for your AWS account - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.root-user-mfa-required",
+      "title": "ルートユーザーの MFA は必須",
+      "kind": "constraint",
+      "text": "AWS は、単独・管理・メンバーのすべてのアカウントの種類で、ルートユーザーの MFA の設定を必須としている。MFA がまだ有効でなければ、コンソールへの最初のサインインの試行から 14 日以内に登録が要る。",
+      "depth": "core",
+      "recheck": "default-value",
+      "sources": [
+        {
+          "title": "Root user best practices for your AWS account - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html"
+        },
+        {
+          "title": "AWS account root user - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.access-analyzer-policy-generation",
+      "title": "Access Analyzer のポリシー生成",
+      "kind": "feature",
+      "text": "IAM Access Analyzer のポリシー生成は、IAM ユーザーまたはロールが CloudTrail の証跡に記録した実際のアクティビティから、使われた権限を含むポリシーのテンプレートを作る機能である。分析する期間は最大 90 日で指定する。生成には、有効な CloudTrail の証跡と、Access Analyzer が証跡を読むためのサービスロールが要る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "IAM Access Analyzer policy generation - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.access-analyzer-policy-validation",
+      "title": "Access Analyzer のポリシー検証",
+      "kind": "feature",
+      "text": "IAM Access Analyzer のポリシー検証は、作成・編集中のポリシーを IAM のポリシー文法と AWS のベストプラクティスに照らして確かめる機能である。結果は、権限が広すぎるなどのセキュリティ警告、ポリシーが機能しなくなるエラー、ベストプラクティスに沿わない一般の警告、改善の提案に分かれて表示される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Validate policies with IAM Access Analyzer - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-validation.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.role-vs-resource-policy-permissions",
+      "title": "ロールの引き受けとリソースベースポリシーでの権限の違い",
+      "kind": "feature",
+      "text": "別のアカウントのリソースにロールを引き受けてアクセスすると、元の権限を手放し、ロールに割り当てられた権限だけを使う。リソースベースのポリシーで許可されてアクセスするときは、元のアカウントのプリンシパルのまま権限を保てる。そのため、共有リソースと自分のアカウントのリソースの間で情報をコピーするような作業に向く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Cross account resource access in IAM - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_compare-resource-policies.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.cross-account-both-policies",
+      "title": "クロスアカウントでは両方のアカウントで許可が要る",
+      "kind": "feature",
+      "text": "あるアカウントのプリンシパルが別のアカウントのリソースにアクセスするときは、プリンシパル側のアカウントのアイデンティティベースのポリシーと、リソース側のアカウントのリソースベースのポリシーの両方が許可していて初めて、リクエストが許可される。どちらかのアカウントの評価で明示的な拒否があれば拒否される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Cross-account policy evaluation logic - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.cross-account-resource-policy-principal",
+      "title": "別のアカウントのプリンシパルをリソースベースのポリシーで指定する",
+      "kind": "feature",
+      "text": "リソースベースのポリシーで別のアカウントのプリンシパルにアクセスを許可するには、共有するリソースにそのポリシーを付け、アクセスできる相手のアカウントのプリンシパルを指定する。指定できる相手は、アカウント全体、またはそのアカウントの IAM ユーザー、AWS STS のフェデレーティッドユーザーのプリンシパル、IAM ロール、引き受けたロールのセッションで、AWS のサービスもプリンシパルとして指定できる。たとえば、S3 のバケットポリシーの Principal に別のアカウントの IAM ロールの ARN を指定し、バケットポリシーとそのロールのアイデンティティベースのポリシーの両方が要求された操作を許可し、ロールのアカウントとバケットのアカウントの両方の評価が許可になれば、そのロールはバケットのオブジェクトにアクセスできる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Cross-account policy evaluation logic - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "iam.resource-policy-service-scope",
+      "title": "リソースベースポリシーが使えるサービス",
+      "kind": "feature",
+      "text": "リソースを直接共有できるのは、そのリソースがリソースベースのポリシーに対応しているサービスである。対応するサービスには Amazon S3 のバケット、Amazon SNS のトピック、Amazon SQS のキューなどがある。対応していないサービスのリソースには、ロールを仲介にしたクロスアカウントのアクセスを使う。ロールなら複数のサービスの権限管理をまとめられる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Cross account resource access in IAM - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_compare-resource-policies.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.root-user-sign-in",
+      "title": "ルートユーザーのサインイン情報",
+      "kind": "feature",
+      "text": "ルートユーザーは、AWS アカウントを作成したときのメールアドレスとパスワードでサインインする。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS account root user - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.user-and-role-identity",
+      "title": "IAM ユーザーと IAM ロールの位置づけ",
+      "kind": "feature",
+      "text": "IAM ユーザーは、アカウント内に作る、1 人の人または 1 つのアプリケーションのための ID で、パスワードやアクセスキーといった長期的な認証情報を持てる。IAM ロールも特定の権限を持つアカウント内の ID だが、特定の人には結び付かない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "IAM Identities - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html"
+        },
+        {
+          "title": "Root user best practices for your AWS account - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.implicit-deny",
+      "title": "既定ではリクエストは暗黙に拒否される",
+      "kind": "feature",
+      "text": "AWS のポリシー評価では、既定ではすべてのリクエストが暗黙に拒否される。ただしルートユーザーは完全なアクセス権を持つ例外である。リクエストが許可されるには、ポリシーで明示的に許可されている必要がある。暗黙の拒否は、ポリシーの Deny 文による明示的な拒否とは別のものである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How AWS enforcement code logic evaluates requests to allow or deny access - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html"
+        }
+      ],
+      "checkedAt": "2026-11-24",
+      "recheck": "default-value"
+    },
+    {
+      "id": "iam.switch-role-console",
+      "title": "コンソールでのロールの切り替え",
+      "kind": "feature",
+      "text": "IAM ユーザーなどでサインインしたあと、マネジメントコンソールの「ロールの切り替え」で、アカウント ID（またはエイリアス）とロール名を入力してロールに切り替えられる。ロールは自分のアカウントでも別のアカウントでもよい。切り替えるには、ポリシーで切り替えの権限が付与されている必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Switch from a user to an IAM role (console) - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-console.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.last-accessed-information",
+      "title": "最終アクセス情報で使われていない権限を見つける",
+      "kind": "feature",
+      "text": "最終アクセス情報は、IAM のユーザー・グループ・ロールなどの ID について、ポリシーが許可したサービスへの最後のアクセス試行の日時を示す機能である。使われていない権限を見つけて削除し、最小権限に近づけるために使う。対象は ID に付いたポリシー（ロールやユーザーに直接、またはグループ経由で付けたもの）が許可したサービスで、リソースベースのポリシー、アクセスコントロールリスト、SCP、権限の境界、セッションポリシーによる許可は含まれない。",
+      "examPoint": "使われていない権限を洗い出して最小権限に近づけるなら、最終アクセス情報。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Refine permissions in AWS using last accessed information - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_last-accessed.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.saml-federation-provider",
+      "title": "SAML 2.0 フェデレーションの IAM 側の構成",
+      "kind": "feature",
+      "text": "IAM の SAML 2.0 フェデレーションでは、組織の IdP が出す SAML メタデータの文書をもとに、IAM に SAML ID プロバイダー（IdP を表すエンティティ）を作り、ロールの信頼ポリシーでその SAML プロバイダーを Principal に指定する。IdP で認証された利用者のアプリが SAML アサーションを付けて sts:AssumeRoleWithSAML を呼ぶと、ロールの一時的な認証情報が返る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "SAML 2.0 federation - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_saml.html"
+        },
+        {
+          "title": "Create a SAML identity provider in IAM - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_saml.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.role-arn-not-secret",
+      "title": "ロールの ARN は秘密ではない",
+      "kind": "constraint",
+      "text": "ロールの ARN は秘密ではなく、ほかの利用者が知る・推測することがありうる。第三者にロールを引き受けさせるときは、ARN を知っているだけでは引き受けられないよう、信頼ポリシーの条件（外部 ID など）を組み合わせる。",
+      "trap": "ロールの ARN を知られないことを、アクセス制御の手段にしない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "The confused deputy problem - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.aws-managed-policy-not-least-privilege",
+      "title": "AWS 管理ポリシーは最小権限とは限らない",
+      "kind": "feature",
+      "text": "AWS 管理ポリシーは AWS のすべての利用者が使えるように用意されているため、個々の用途に対して最小権限の権限を与えるとは限らない。そのため、用途に固有のカスタマー管理ポリシーを定義して、権限をさらに絞ることが推奨される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Security best practices in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.federation-idp-same-account",
+      "title": "フェデレーションの IdP はロールと同じアカウントに置く",
+      "kind": "constraint",
+      "text": "IAM の SAML 2.0 と OpenID Connect のどちらのフェデレーションでも、ロールの信頼ポリシーで使う ID プロバイダー（IAM に作るエンティティ）は、そのロールと同じアカウントになければならない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Create an OpenID Connect (OIDC) identity provider in IAM - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html"
+        },
+        {
+          "title": "Create a SAML identity provider in IAM - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_saml.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.global-propagation",
+      "title": "IAM のコントロールプレーンは 1 つで、設定が各リージョンに伝わる",
+      "kind": "feature",
+      "text": "IAM は、リージョンを基盤にしながら世界中で使えるサービスである。すべての商用リージョンに対して IAM のコントロールプレーンは 1 つで、米国東部（バージニア北部）リージョンにある。ロールやポリシーなどの設定の変更はここに送られ、有効なすべてのリージョンの IAM のデータプレーンに伝わる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Resilience in AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/disaster-recovery-resiliency.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "iam.policy-json-document",
+      "title": "JSON ポリシー文書の構成",
+      "kind": "feature",
+      "text": "AWS はほとんどのポリシーを JSON 文書として保存する。文書には 1 つ以上のステートメントがあり、Effect の Allow または Deny で許可と拒否を区別する。Action は操作を列挙し、Resource は操作の対象を表す。任意の Condition は権限が適用される条件を指定する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Policies and permissions in AWS Identity and Access Management - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.policy-evaluation-exceptions",
+      "title": "信頼ポリシーとキーポリシーでの明示的な許可",
+      "kind": "constraint",
+      "text": "同じ AWS アカウント内のアクセスでも、IAM ロールの信頼ポリシーと AWS KMS のキーポリシーでは、それぞれのポリシー自体が対象のプリンシパルを明示的に許可する必要がある。他のサービスでも、同じアカウント内のアクセスにリソースベースのポリシーで明示的な許可が必要な場合がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How AWS enforcement code logic evaluates requests to allow or deny access - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "iam.policy-resource-element",
+      "title": "Resource 要素の ARN と Action・Resource 要素のワイルドカード",
+      "kind": "feature",
+      "text": "IAM ポリシーの Resource 要素は適用先を ARN で指定する。個別のリソースを指定できないアクションでは、* でそのサービスの全リソースを指す。ARN の区画内では、* が任意の文字列に、? が任意の 1 文字に一致する（サービスの区画には使えず、区画末尾の * はコロンを越えて一致しうる）。arn:aws:s3:::amzn-s3-demo-bucket/* は、このバケット内の全オブジェクトを指す。Action 要素では、複数の文字に一致する * と 1 文字に一致する ? を、アクション名の一部にも使える。s3:* は Amazon S3 の全アクションに一致する。Effect が Allow で Action と Resource が * の文（AWS 管理ポリシー AdministratorAccess）は、AWS のサービスとリソースへのフルアクセスを与える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "IAM JSON policy elements: Resource - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_resource.html"
+        },
+        {
+          "title": "IAM JSON policy elements: Action - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_action.html"
+        },
+        {
+          "title": "AdministratorAccess - AWS Managed Policy",
+          "url": "https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AdministratorAccess.html"
+        }
+      ],
+      "checkedAt": "2026-11-30"
+    },
+    {
+      "id": "iam.s3-object-policy-actions",
+      "title": "S3 のオブジェクトの操作と、ポリシーに書くアクション",
+      "kind": "feature",
+      "text": "S3 の汎用バケットのオブジェクトの操作を許可するには、操作に対応するアクションをポリシーの Action に指定する。オブジェクトを置くには s3:PutObject が要る。バージョン ID を指定しないとき、取得には s3:GetObject、削除には s3:DeleteObject が要る。指定するときは、取得には s3:GetObjectVersion、削除には s3:DeleteObjectVersion が要る。特定のバケットのオブジェクトの読み取りと書き込みを許可するポリシーの例には、Action が s3:*Object、Resource が arn:aws:s3:::bucket-name/* の文がある。この文は、s3:GetObject、s3:PutObject、s3:DeleteObject など、名前が Object で終わる S3 のアクションを許可する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Required permissions for Amazon S3 API operations - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html"
+        },
+        {
+          "title": "Grant read and write access to Amazon S3 bucket objects - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_s3_rw-bucket.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam.boundary-policy-example",
+      "title": "権限の境界に使うポリシーの例",
+      "kind": "feature",
+      "text": "権限の境界の例では、Effect が Allow、Action が s3:*、cloudwatch:*、ec2:*、Resource が * のポリシーを、IAM ユーザーの権限の境界に設定している。このポリシーは、そのユーザーの最大の権限を S3、CloudWatch、EC2 のすべての操作に定めるが、それ自体は権限を付与しない。同じユーザーにアイデンティティベースのポリシーで iam:CreateUser を許可しても、境界がこの操作を許可していないため、このユーザーによる IAM ユーザーの作成は失敗する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Permissions boundaries for IAM entities - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam.policy-notaction-element",
+      "title": "NotAction は、指定したアクション以外に一致する",
+      "kind": "feature",
+      "text": "NotAction は、指定したアクションの一覧を除くすべてに一致するポリシーの要素である。Resource と組み合わせると、対象は、指定したリソースに対して実行できるアクションの範囲に限られる。その範囲で一覧にないアクションは、Effect が Allow の文なら許可され、Deny の文なら拒否される。一覧に指定したアクションは、その文の Allow や Deny の影響を受けない。Deny の文で使っても一覧のアクションは許可されないので、許可したいアクションは別に許可する必要がある。Allow の文で使うと、意図したより多くの権限をユーザーに与えるおそれがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "IAM JSON policy elements: NotAction - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_notaction.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam.policy-resource-all",
+      "title": "ユーザーに付けるポリシーの例で、Resource の * は「すべてのリソース」を意味する",
+      "kind": "feature",
+      "text": "ユーザーに付けるポリシーの例では、iam:ChangePassword を許可する文と、s3:ListAllMyBuckets を許可する文で、Resource に * を指定している。この * は「すべてのリソース」を意味する。ただし実際には、iam:ChangePassword の文が影響するのはリクエストしたユーザー自身のパスワードだけである。s3:ListAllMyBuckets の文で一覧できるのも、自分の AWS アカウントのバケットだけである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Policies and permissions in AWS Identity and Access Management - AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam.policy-action-api-operation",
+      "title": "ポリシーのアクションは、通常、同じ名前の API 操作に対応する",
+      "kind": "feature",
+      "text": "ポリシーにアクションを指定すると、通常は、同じ名前の API 操作か CLI コマンドへのアクセスを許可または拒否する。ただし、1 つのアクションが複数の操作へのアクセスを制御する場合や、1 つの操作に複数の異なるアクションが要る場合もある。たとえば、Amazon DynamoDB の dynamodb:CreateTable は、アカウントに新しいテーブルを追加する CreateTable 操作の権限を与えるアクションである。API 操作とアクションの対応表では、CreateTable 操作に、dynamodb:TagResource などほかのアクションも対応づけられている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Actions, resources, and condition keys for Amazon DynamoDB - Service Authorization Reference",
+          "url": "https://docs.aws.amazon.com/service-authorization/latest/reference/list_dynamodb.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam.condition-key-requested-region",
+      "title": "呼び出すリージョンを条件にする",
+      "kind": "feature",
+      "text": "グローバル条件キー aws:RequestedRegion は、リクエストで呼び出された AWS リージョンを、ポリシーに指定したリージョンと比べるもので、呼び出せるリージョンの制御に使える。SCP でも、リクエストするリージョンなどを条件にできる。このキーは、操作の影響がほかのリージョンに及ぶことまでは制御しない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS global condition context keys",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        },
+        {
+          "title": "Terminology and concepts for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam.requested-region-global-services",
+      "title": "リージョン制限とグローバルサービス",
+      "kind": "constraint",
+      "text": "グローバルサービスのうち CloudFront、IAM、Route 53、AWS Support は、us-east-1 にある単一のエンドポイントを使う。aws:RequestedRegion で指定のリージョン以外を拒否するポリシーでは、指定に us-east-1 を含めない場合、これらの操作を NotAction で拒否の対象から外さないと、リクエストが拒否される。このポリシーだけでは操作は許可されず、別の許可のポリシーが要る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS: Denies access to AWS based on the requested Region",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_aws_deny-requested-region.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    }
+  ],
+  "seeAlso": [
+    "sts.temporary-credentials",
+    "sts.assume-role-external-id",
+    "sts.get-session-token-long-term-keys",
+    "s3.policy-lockout-root"
+  ],
+  "references": [
+    {
+      "title": "What is IAM? - AWS Identity and Access Management",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+    },
+    {
+      "title": "IAM roles - AWS Identity and Access Management",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html"
+    },
+    {
+      "title": "Security best practices in IAM",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+    }
+  ],
+  "createdBy": "sc3",
+  "createdAt": "2026-11-14",
+  "updatedAt": "2026-12-14"
+}

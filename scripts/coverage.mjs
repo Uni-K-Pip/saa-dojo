@@ -11,7 +11,23 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MOCK_COMPOSITION, POOLS, QUALIFIERS } from './lib/schema.mjs';
-import { DEFAULT_ROOT, HIDDEN_STATUSES, loadContent, serviceNameForms, statusOf, textMatcher } from './validate.mjs';
+import { DEFAULT_ROOT, HIDDEN_STATUSES, loadContent, localToday, statusOf, textMatcher } from './validate.mjs';
+import { RECHECK_DAYS, buildCatalogModel, daysBetween, effectiveStatus, entryIdFor, recheckLimit } from './lib/catalog.mjs';
+import { MATERIAL_SECTIONS, checkMaterialStatus, existingMaterialItems, materialKeyOf } from './lib/material-status.mjs';
+import { checkSimFiles, simContext } from './lib/sim.mjs';
+import {
+  CHECKS_PER_LESSON,
+  FIGURES_PER_LESSON,
+  MIN_QUESTIONS_PER_ITEM,
+  artifactKindCounts,
+  cheatsheetFigureRows,
+  coreFactReach,
+  labUnitRows,
+  lessonMaterialRows,
+  listCoverage,
+  statusBreakdown,
+  summarizeLessonMaterials,
+} from './lib/coverage-materials.mjs';
 
 // ---------- 目標値 ----------
 const TARGET_DIFFICULTY = { 1: 20, 2: 50, 3: 30 }; // 難易度 1・2・3 の比率（%）
@@ -19,7 +35,12 @@ const TARGET_TYPE = { single: 80, multiple: 20 }; // 択一・複数選択の比
 const TOLERANCE = 10; // 目標からのずれの許容幅（ポイント）
 const MIN_SAMPLE = 10; // これ未満の母数では判定しない
 const MIN_PER_ITEM = 2; // 出題範囲の項目あたりの最低問題数
+const APPEAR_MIN = 10; // 図鑑: 問題での登場回数がこれ以上なのに
+const FEW_FACTS = 4; // 図鑑: 事実がこの件数より少ないサービスを挙げる
+const REVIEW_STATES = ['verified', 'pending', 'needs-fix', 'rejected'];
+const MAX_LISTED = 15; // Markdown で一覧を省略するときの件数
 
+const SOURCE_LABEL = { inScope: '対象サービス一覧', keyServices: 'keyServices のみ', registry: '台帳のみ' };
 const pct = (n, d) => (d ? Math.round((100 * n) / d) : 0);
 const sign = (n) => (n > 0 ? `+${n}` : String(n));
 const cell = (n, total) => (total ? `${n} (${pct(n, total)}%)` : '-');
@@ -64,7 +85,219 @@ function questionText(q) {
   return [q.stem, ...q.options.flatMap((o) => [o.text, o.rationale]), q.explanation, ...q.keyPoints].join('\n');
 }
 
-export function computeCoverage(content) {
+const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+// ---------- サービス図鑑（docs/service-catalog-design.md 4.2） ----------
+// serviceRows: サービス別の登場回数（computeCoverage の services.rows）。today: 'YYYY-MM-DD'
+export function computeCatalogCoverage(content, { serviceRows = [], today = localToday() } = {}) {
+  const { serviceIndex, catalog } = content;
+  const entries = catalog.entries.map((x) => ({ file: x.rel, data: x.data }));
+  const comparisons = catalog.comparisons.map((x) => ({ file: x.rel, data: x.data }));
+  const model = buildCatalogModel({ entries, comparisons, serviceIndex });
+  const statusMap = catalog.status.data ?? {};
+  const countStates = () => Object.fromEntries(REVIEW_STATES.map((k) => [k, 0]));
+  const factState = (id) => {
+    const rec = model.factById.get(id);
+    return rec ? effectiveStatus(statusMap, id, 'fact', rec.fact).status : null;
+  };
+
+  // 1. エントリの網羅（hostedBy のあるサービスは親の行に含める）
+  const hostedOf = new Map();
+  for (const e of serviceIndex.entries) {
+    if (e.hostedBy !== undefined && serviceIndex.byId.has(e.hostedBy)) {
+      if (!hostedOf.has(e.hostedBy)) hostedOf.set(e.hostedBy, []);
+      hostedOf.get(e.hostedBy).push(e.name);
+    }
+  }
+  const services = serviceIndex.entries
+    .filter((e) => e.hostedBy === undefined || !serviceIndex.byId.has(e.hostedBy))
+    .map((e) => {
+      const entry = model.entryById.get(e.id)?.data ?? null;
+      const states = countStates();
+      for (const fct of entry?.facts ?? []) states[effectiveStatus(statusMap, fct.id, 'fact', fct).status]++;
+      return {
+        id: e.id,
+        name: e.name,
+        category: e.category,
+        hosted: hostedOf.get(e.id) ?? [],
+        hasEntry: Boolean(entry),
+        tier: entry?.tier ?? null,
+        core: entry ? entry.facts.filter((fct) => fct.depth === 'core').length : 0,
+        detail: entry ? entry.facts.filter((fct) => fct.depth === 'detail').length : 0,
+        comparisons: model.comparisonsByService.get(e.id)?.length ?? 0,
+        entryStatus: entry ? effectiveStatus(statusMap, e.id, 'entry', entry).status : null,
+        factStatus: states,
+      };
+    });
+  const withEntry = services.filter((r) => r.hasEntry);
+  const byTier = Object.fromEntries(
+    [1, 2, 3].map((t) => {
+      const rows = withEntry.filter((r) => r.tier === t);
+      return [t, { entries: rows.length, core: rows.reduce((n, r) => n + r.core, 0), detail: rows.reduce((n, r) => n + r.detail, 0) }];
+    }),
+  );
+  const noEntryByCategory = new Map();
+  for (const r of services.filter((x) => !x.hasEntry)) {
+    if (!noEntryByCategory.has(r.category)) noEntryByCategory.set(r.category, []);
+    noEntryByCategory.get(r.category).push(r.name);
+  }
+  const factStates = countStates();
+  for (const { fact } of model.factById.values()) factStates[effectiveStatus(statusMap, fact.id, 'fact', fact).status]++;
+
+  // 2. 不足の対応（事実の対応は factRefs で数え、decision とは別に数える）
+  let needs = null;
+  if (catalog.needs.data) {
+    const byTask = new Map();
+    const questionItems = [];
+    for (const it of catalog.needs.data.items) {
+      if (!byTask.has(it.task)) {
+        byTask.set(it.task, { task: it.task, total: 0, allVerified: 0, withFacts: 0, none: 0, lesson: 0, question: 0, skip: 0, undecided: 0 });
+      }
+      const t = byTask.get(it.task);
+      t.total++;
+      const refs = it.factRefs ?? [];
+      const states = refs.map(factState).filter((x) => x !== null);
+      if (states.length > 0) t.withFacts++;
+      else t.none++;
+      if (states.length > 0 && states.length === refs.length && states.every((x) => x === 'verified')) t.allVerified++;
+      if (it.decision === 'lesson' || it.decision === 'question' || it.decision === 'skip') t[it.decision]++;
+      else if (!it.decision) t.undecided++;
+      if (it.decision === 'question') questionItems.push({ key: it.key, task: it.task, knowledge: it.knowledge });
+    }
+    const tasks = [...byTask.values()].sort((a, b) => byText(a.task, b.task));
+    const sum = (k) => tasks.reduce((n, t) => n + t[k], 0);
+    needs = {
+      total: sum('total'),
+      tasks,
+      totals: Object.fromEntries(['allVerified', 'withFacts', 'none', 'lesson', 'question', 'skip', 'undecided'].map((k) => [k, sum(k)])),
+      questionItems,
+    };
+  }
+
+  // 3. 再確認リスト（catalog-old-check と同じ基準）
+  const recheck = [];
+  for (const { fact, entryId } of model.factById.values()) {
+    const limit = recheckLimit(fact);
+    const days = daysBetween(fact.checkedAt, today);
+    if (days >= limit) recheck.push({ id: fact.id, type: 'fact', kind: fact.kind, entryId, recheck: fact.recheck ?? null, checkedAt: fact.checkedAt, days, limit });
+  }
+  for (const { data: c } of model.comparisonById.values()) {
+    const days = daysBetween(c.checkedAt, today);
+    if (days >= RECHECK_DAYS.comparison) recheck.push({ id: c.id, type: 'comparison', kind: 'comparison', entryId: null, recheck: null, checkedAt: c.checkedAt, days, limit: RECHECK_DAYS.comparison });
+  }
+  recheck.sort((a, b) => b.days - a.days || byText(a.id, b.id));
+
+  // 4. 問題との対応
+  const idByName = new Map(serviceIndex.entries.map((e) => [e.name, e.id]));
+  const rowById = new Map(services.map((r) => [r.id, r]));
+  const appearances = serviceRows
+    .map((r) => {
+      const row = rowById.get(idByName.get(r.name));
+      return { id: idByName.get(r.name), name: r.name, questions: r.questions, facts: row ? row.core + row.detail : 0, tier: row?.tier ?? null };
+    })
+    .sort((a, b) => b.questions - a.questions || byText(a.name, b.name));
+  const fewFacts = appearances.filter((r) => r.questions >= APPEAR_MIN && r.facts < FEW_FACTS);
+
+  return {
+    today,
+    thresholds: { appearMin: APPEAR_MIN, fewFacts: FEW_FACTS },
+    present: entries.length > 0 || comparisons.length > 0,
+    totals: {
+      services: services.length,
+      hostedServices: services.reduce((n, r) => n + r.hosted.length, 0),
+      entries: withEntry.length,
+      withoutEntry: services.length - withEntry.length,
+      facts: model.factById.size,
+      core: withEntry.reduce((n, r) => n + r.core, 0),
+      detail: withEntry.reduce((n, r) => n + r.detail, 0),
+      comparisons: model.comparisonById.size,
+      factStatus: factStates,
+    },
+    byTier,
+    services,
+    noEntry: [...noEntryByCategory].map(([category, names]) => ({ category, names })),
+    tier1WithoutComparison: withEntry.filter((r) => r.tier === 1 && r.comparisons === 0).map((r) => r.id),
+    needs,
+    recheck,
+    appearances: { rows: appearances, fewFacts },
+  };
+}
+
+// ---------- 図・実物・その場の確認・ミニラボ・網羅の一覧・事実の到達・検証状態（docs/visual-materials-design.md 11.4） ----------
+// 読み方は validate・ビルドと同じ関数（scripts/lib）を使い、数え方は scripts/lib/coverage-materials.mjs にある。
+export function computeMaterialCoverage(content) {
+  const { catalog } = content;
+  const lists = content.coverageLists?.data ?? null;
+
+  // 検証状態（validate と同じ呼び方。図のハッシュのレイアウトは、台帳があるときだけ台帳を使う）
+  const sims = checkSimFiles(content.sims, simContext({
+    lessons: content.lessons,
+    catalogEntries: catalog.entries,
+    catalogStatus: catalog.status.data,
+  })).items;
+  const { statuses } = checkMaterialStatus({
+    statusFile: content.materialStatus.data,
+    materials: { ...content, ...existingMaterialItems(content), sims },
+    texts: [],
+    ctx: { serviceIndex: content.registry.data ? content.serviceIndex : null },
+  });
+
+  const diagrams = new Map(content.diagrams.map(({ data }) => [data.id, { type: data.type, status: statuses.diagrams.get(data.id).status }]));
+  const artifacts = new Map(content.artifacts.map(({ data }) => [data.id, { status: statuses.artifacts.get(data.id).status }]));
+  const lessonRows = lessonMaterialRows(content.lessons, { diagrams, artifacts });
+  const cheatsheets = content.docs.filter((d) => d.docKind === 'cheatsheet');
+
+  const labs = labUnitRows(content.course?.data ?? null, content.labs, statuses.labs);
+
+  const questionIds = new Set(content.questions.filter(({ data }) => !HIDDEN_STATUSES.has(statusOf(content, data.id))).map(({ data }) => data.id));
+  const idsOf = (type) => new Set([...content.ids].filter(([, list]) => list.some((x) => x.type === type)).map(([id]) => id));
+  const listsCoverage = lists
+    ? listCoverage(lists, {
+        cheatsheetIds: new Set(cheatsheets.map((d) => d.data.id)),
+        // 図鑑の比較は、要修正・却下だけがどのビルドにも出ない（未検証は札つきで出る）
+        catalogComparisonIds: new Set(catalog.comparisons.map(({ data }) => data.id).filter((id) => !HIDDEN_STATUSES.has(effectiveStatus(catalog.status.data ?? {}, id, 'comparison', catalog.comparisons.find((c) => c.data.id === id).data).status))),
+        questionIds,
+        labIds: idsOf('lab'),
+        patternIds: idsOf('pattern'),
+        simIds: idsOf('sim'),
+        statuses,
+      })
+    : null;
+
+  // 図鑑の core の事実の到達。ミニラボ・設計パターンは、公開される（検証済みの）ものだけ数える
+  const shown = (section, items) => items.filter(({ data }) => statuses[section].get(data.id).status === 'verified');
+  const facts = catalog.entries.flatMap(({ data: e }) => e.facts.map((f) => ({ id: f.id, tier: e.tier, depth: f.depth })));
+  const reach = coreFactReach(facts, {
+    texts: [...content.lessons, ...cheatsheets, ...shown('labs', content.labs), ...shown('patterns', content.patterns)].map((x) => x.body),
+    questionFactRefs: content.questions.filter(({ data }) => questionIds.has(data.id)).flatMap(({ data }) => data.factRefs ?? []),
+    entryOf: (id) => entryIdFor(content.serviceIndex, id),
+    extraRefs: [
+      ...content.diagrams.flatMap(({ data }) => data.factRefs ?? []),
+      ...content.artifacts.flatMap(({ data }) => data.factRefs ?? []),
+      ...content.sims.flatMap(({ data }) => (Array.isArray(data?.factRefs) ? data.factRefs : [])),
+    ],
+  });
+
+  return {
+    lessons: { rows: lessonRows, ...summarizeLessonMaterials(lessonRows) },
+    cheatsheets: cheatsheetFigureRows(cheatsheets, { diagrams, artifacts }),
+    artifactKinds: artifactKindCounts(content.artifacts, statuses.artifacts),
+    labs,
+    lists: listsCoverage,
+    facts: reach,
+    status: statusBreakdown(statusesByItem(statuses, existingMaterialItems(content)), Object.fromEntries(Object.entries(MATERIAL_SECTIONS).map(([k, v]) => [k, v.label]))),
+  };
+}
+
+// 既存の教材の区分は、状態を項目ごとに並べる（同じ用語が複数あっても項目の数で数える）。ほかの区分は Map のまま
+function statusesByItem(statuses, items) {
+  return Object.fromEntries(Object.entries(statuses).map(([section, map]) => [
+    section,
+    items[section] ? items[section].map(({ data }) => map.get(materialKeyOf(section, data))) : map,
+  ]));
+}
+
+export function computeCoverage(content, { today } = {}) {
   const { blueprint, bpIndex, serviceIndex } = content;
 
   // 出題対象の問題
@@ -145,19 +378,30 @@ export function computeCoverage(content) {
     return { domain: Number(d), target, mockA: dom?.pools.mockA ?? 0, mockB: dom?.pools.mockB ?? 0 };
   });
 
-  // サービスの登場回数
-  const mentions = new Map(serviceIndex.inScope.map((name) => [name, { name, category: serviceIndex.category.get(name), questions: 0, flashcards: 0, text: 0 }]));
-  const matchers = serviceIndex.inScope.map((name) => ({ name, re: textMatcher(serviceNameForms(name).strong) }));
+  // サービスの登場回数（台帳の ID ごと。hostedBy のあるサービスは親にまとめて数える）
+  const parentName = new Map(
+    serviceIndex.entries.map((e) => [e.name, e.hostedBy !== undefined && serviceIndex.byId.get(e.hostedBy) ? serviceIndex.byId.get(e.hostedBy).name : e.name]),
+  );
+  const rowNames = serviceIndex.inScope.filter((name) => parentName.get(name) === name);
+  const mentions = new Map(
+    rowNames.map((name) => [
+      name,
+      { name, category: serviceIndex.category.get(name), source: serviceIndex.source.get(name), questions: 0, flashcards: 0, text: 0 },
+    ]),
+  );
+  // 本文の照合は、正規名と台帳の別名のすべての表記で行う
+  const matchers = serviceIndex.inScope.map((name) => ({ row: parentName.get(name), re: textMatcher(serviceIndex.formsOf(name)) }));
   const countServices = (services, field) => {
-    const canon = new Set();
+    const rows = new Set();
     for (const s of services) {
       const r = serviceIndex.resolve(s);
-      if (r.kind === 'in') canon.add(r.canonical);
+      if (r.kind === 'in') rows.add(parentName.get(r.canonical));
     }
-    for (const n of canon) mentions.get(n)[field]++;
+    for (const n of rows) mentions.get(n)[field]++;
   };
   const countText = (text) => {
-    for (const m of matchers) if (m.re.test(text)) mentions.get(m.name).text++;
+    const rows = new Set(matchers.filter((m) => m.re.test(text)).map((m) => m.row));
+    for (const n of rows) mentions.get(n).text++;
   };
   for (const { q } of live) {
     countServices(q.services, 'questions');
@@ -171,6 +415,7 @@ export function computeCoverage(content) {
   }
   const serviceRows = [...mentions.values()];
   const unmentioned = serviceRows.filter((r) => r.questions + r.flashcards + r.text === 0).map((r) => ({ name: r.name, category: r.category }));
+  const keyServicesOnly = serviceRows.filter((r) => r.source === 'keyServices').map((r) => r.name);
 
   const invalidFiles =
     content.counts.questionFiles - content.questions.length +
@@ -202,10 +447,14 @@ export function computeCoverage(content) {
     overall,
     mock,
     services: {
+      registry: serviceIndex.hasRegistry,
       inScopeTotal: serviceRows.length,
+      keyServicesOnly,
       unmentioned,
       rows: serviceRows,
     },
+    catalog: computeCatalogCoverage(content, { serviceRows, today }),
+    materials: computeMaterialCoverage(content),
   };
 }
 
@@ -375,6 +624,15 @@ export function renderMarkdown(cov, { full = false } = {}) {
   // サービス
   push('## サービス', '');
   const s = cov.services;
+  push(
+    s.registry
+      ? `サービス台帳（services.json）の ${s.inScopeTotal} 件で数えます。正式名と略称などの別の表記は、同じサービスとして数えます。`
+      : 'サービス台帳（services.json）がないため、blueprint の表記ごとに数えます。',
+    '',
+  );
+  if (s.keyServicesOnly.length) {
+    push(`試験ガイドの対象サービス一覧になく、タスクの keyServices にだけ挙がっているもの（${s.keyServicesOnly.length} 件）: ${list(s.keyServicesOnly)}`, '');
+  }
   push(`試験範囲のサービス ${s.inScopeTotal} 件のうち、問題・フラッシュカードの services にも本文にも出てこないものは ${s.unmentioned.length} 件です。`, '');
   const byCategory = new Map();
   for (const u of s.unmentioned) {
@@ -387,15 +645,234 @@ export function renderMarkdown(cov, { full = false } = {}) {
     push('### サービス別の登場回数', '');
     push(
       table(
-        ['サービス', '分類', 'services（問題）', 'services（カード）', '本文'],
-        s.rows.map((r) => [r.name, r.category, r.questions, r.flashcards, r.text]),
-        'llrrr',
+        ['サービス', '分類', '出所', 'services（問題）', 'services（カード）', '本文'],
+        s.rows.map((r) => [r.name, r.category, SOURCE_LABEL[r.source] ?? r.source, r.questions, r.flashcards, r.text]),
+        'lllrrr',
       ),
       '',
     );
   }
 
+  renderCatalogMarkdown(cov.catalog, { full, push });
+  renderMaterialsMarkdown(cov.materials, { full, push });
+
   return L.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+
+function renderCatalogMarkdown(c, { full, push }) {
+  const t = c.totals;
+  const st = (o) => REVIEW_STATES.map((k) => o[k]).join(' / ');
+  push('## サービス図鑑', '');
+  if (!c.present) {
+    push('図鑑のエントリはまだありません。', '');
+  } else {
+    push(
+      `台帳 ${t.services} サービス（hostedBy の ${t.hostedServices} 件は親に含む）のうち、エントリがあるのは ${t.entries} 件、ないのは ${t.withoutEntry} 件です。事実は ${t.facts} 件（core ${t.core} / detail ${t.detail}）、比較は ${t.comparisons} 件です。`,
+      '',
+    );
+    push(`事実の検証状態（verified / pending / needs-fix / rejected）: ${st(t.factStatus)}。ハッシュが合わないものは pending として数えます。`, '');
+    push(
+      table(
+        ['区分', 'エントリ', 'core', 'detail'],
+        [1, 2, 3].map((k) => [`区分 ${k}`, c.byTier[k].entries, c.byTier[k].core, c.byTier[k].detail]),
+        'lrrr',
+      ),
+      '',
+    );
+    push('### エントリの一覧', '');
+    push(
+      table(
+        ['サービス', '区分', 'core', 'detail', '比較', '本体', '事実の検証（v / p / nf / r）'],
+        c.services
+          .filter((r) => r.hasEntry)
+          .map((r) => [r.name + (r.hosted.length ? `（含む: ${list(r.hosted)}）` : ''), r.tier, r.core, r.detail, r.comparisons, r.entryStatus, st(r.factStatus)]),
+        'lrrrrll',
+      ),
+      '',
+    );
+  }
+  push(`### エントリのないサービス（${t.withoutEntry} 件）`, '');
+  for (const { category, names } of c.noEntry) push(`- ${category}（${names.length} 件）: ${list(names)}`);
+  if (c.noEntry.length) push('');
+  if (c.present) {
+    push(c.tier1WithoutComparison.length ? `比較のない区分 1 のエントリ: ${list(c.tier1WithoutComparison)}` : '比較のない区分 1 のエントリはありません。', '');
+  }
+
+  push('### 不足の対応', '');
+  if (!c.needs) {
+    push('catalog-needs.json がありません。', '');
+  } else {
+    const n = c.needs;
+    push('事実の対応は factRefs で数え、decision とは別に数えます。「事実あり」は存在する事実を 1 件でも指す項目で、未検証を含みます。', '');
+    push(
+      table(
+        ['タスク', '不足', 'すべて verified', '事実あり（未検証を含む）', '対応なし', 'lesson', 'question', 'skip', '未決'],
+        [
+          ...n.tasks.map((x) => [x.task, x.total, x.allVerified, x.withFacts, x.none, x.lesson, x.question, x.skip, x.undecided]),
+          ['**計**', n.total, n.totals.allVerified, n.totals.withFacts, n.totals.none, n.totals.lesson, n.totals.question, n.totals.skip, n.totals.undecided],
+        ],
+        'lrrrrrrrr',
+      ),
+      '',
+    );
+    if (n.questionItems.length) {
+      push(`decision が question の項目（${n.questionItems.length} 件）:`, '');
+      for (const q of n.questionItems) push(`- ${q.key}（${q.task}）: ${q.knowledge.replace(/\s+/g, ' ')}`);
+      push('');
+    }
+  }
+
+  push('### 再確認リスト', '');
+  push(`checkedAt が古い事実・比較（${c.today} 時点。事実は ${RECHECK_DAYS.fact} 日、recheck の印がある事実は ${RECHECK_DAYS.short} 日、比較は ${RECHECK_DAYS.comparison} 日以上）: ${c.recheck.length} 件`, '');
+  const shown = full ? c.recheck : c.recheck.slice(0, MAX_LISTED);
+  for (const r of shown) push(`- ${r.id}（${r.kind}${r.recheck ? `、recheck: ${r.recheck}` : ''}、${r.checkedAt}、${r.days} 日前）`);
+  if (shown.length < c.recheck.length) push(`- …ほか ${c.recheck.length - shown.length} 件（--full で全件表示）`);
+  if (c.recheck.length) push('');
+
+  push('### 問題との対応', '');
+  const few = c.appearances.fewFacts;
+  push(`問題の services での登場が ${c.thresholds.appearMin} 回以上で、事実が ${c.thresholds.fewFacts} 件未満のサービス: ${few.length} 件`, '');
+  const listed = full ? few : few.slice(0, MAX_LISTED);
+  if (listed.length) {
+    push(table(['サービス', '登場（問題）', '事実', '区分'], listed.map((r) => [r.name, r.questions, r.facts, r.tier ?? '-']), 'lrrr'), '');
+  }
+  if (listed.length < few.length) push(`…ほか ${few.length - listed.length} 件（--full で全件表示）`, '');
+}
+
+function renderMaterialsMarkdown(m, { full, push }) {
+  const ids = (arr) => (arr.length ? list(arr.map((id) => id.replace(/^lesson-/, ''))) : 'なし');
+  const L = m.lessons;
+  const [lo, hi] = CHECKS_PER_LESSON;
+  const clipped = (arr) => `${ids(full ? arr : arr.slice(0, MAX_LISTED))}${!full && arr.length > MAX_LISTED ? `、ほか ${arr.length - MAX_LISTED} 本（--full で全件）` : ''}`;
+
+  push('## 図・実物・その場の確認', '');
+  push(
+    `レッスン ${L.lessons} 本のうち、図を本文に出しているものは ${L.lessons - L.withoutDiagram.length} 本、図の参照は計 ${L.diagramRefs} 件です` +
+      `（種類: ${Object.entries(L.byType).map(([t, n]) => `${t} ${n}`).join(' / ')}）。実物の参照は計 ${L.artifactRefs} 件です。`,
+    '',
+  );
+  push(`- 図のないレッスン（${L.withoutDiagram.length} 本）: ${clipped(L.withoutDiagram)}`);
+  push(
+    `- 図の枚数（目安は ${FIGURES_PER_LESSON[0]}〜${FIGURES_PER_LESSON[1]} 枚）: 1 枚だけ ${L.figures.few.length} 本 / 目安内 ${L.figures.inRange} 本 / ${FIGURES_PER_LESSON[1] + 1} 枚以上 ${L.figures.many.length} 本`,
+  );
+  push(`- 検証済みの図のないレッスン（公開のビルドで図が出ない）: ${L.withoutVerifiedDiagram.length} 本`);
+  push(
+    `- その場の確認: 計 ${L.checks.total} 個。ある ${L.checks.withChecks} 本 / ない ${L.checks.none.length} 本 / 目安（${lo}〜${hi} 個）に満たない ${L.checks.few.length} 本 / 目安内 ${L.checks.inRange} 本 / 超える ${L.checks.many.length} 本`,
+    '',
+  );
+  if (full) {
+    push('### レッスンごとの図と確認', '');
+    push(
+      table(
+        ['レッスン', '図', '検証済み', '種類', '実物', '確認'],
+        L.rows.map((r) => [r.id, r.diagrams, r.verifiedDiagrams, Object.entries(r.types).filter(([, n]) => n > 0).map(([t, n]) => `${t} ${n}`).join(' / ') || '-', r.artifacts, r.checks]),
+        'lrrlrr',
+      ),
+      '',
+    );
+  }
+
+  push('### 早見表の選択フローと位置づけ図', '');
+  const count = (pred) => m.cheatsheets.filter(pred).length;
+  push(
+    `早見表 ${m.cheatsheets.length} 本のうち、選択フローがあるのは ${count((r) => r.decision)} 本、位置づけ図があるのは ${count((r) => r.position)} 本です` +
+      `（検証済みの図だけなら ${count((r) => r.decisionVerified)} 本・${count((r) => r.positionVerified)} 本）。`,
+    '',
+  );
+  const mark = (has, verified) => (has ? (verified ? 'あり' : 'あり（未検証）') : '-');
+  push(
+    table(
+      ['早見表', '図', '選択フロー', '位置づけ図'],
+      m.cheatsheets.map((r) => [r.id.replace(/^cheatsheet-/, ''), r.diagrams, mark(r.decision, r.decisionVerified), mark(r.position, r.positionVerified)]),
+      'lrll',
+    ),
+    '',
+  );
+
+  push('### 実物の種類', '');
+  const kinds = m.artifactKinds;
+  const used = kinds.filter((k) => k.count > 0);
+  push(`実物は ${kinds.reduce((n, k) => n + k.count, 0)} 件、設計書の ${kinds.length} 種類のうち ${used.length} 種類にあります（検証済み ${kinds.reduce((n, k) => n + k.verified, 0)} 件）。`, '');
+  push(`- ある種類: ${used.length ? list(used.map((k) => `${k.kind} ${k.count}（検証済み ${k.verified}）`)) : 'なし'}`);
+  push(`- ない種類（${kinds.length - used.length} 種類）: ${list(kinds.filter((k) => k.count === 0).map((k) => k.kind)) || 'なし'}`, '');
+
+  push('## ミニラボ（ユニット別）', '');
+  if (m.labs.length === 0) {
+    push('学習コース（course.json）がないため、ユニット別に数えません。', '');
+  } else {
+    const withLab = m.labs.filter((u) => u.labs.length > 0);
+    push(
+      `ユニット ${m.labs.length} 個のうち、ミニラボがあるのは ${withLab.length} 個、ミニラボは計 ${m.labs.reduce((n, u) => n + u.labs.length, 0)} 件` +
+        `（検証済み ${m.labs.reduce((n, u) => n + u.verified, 0)} 件）です。ミニラボは front matter の unit で数えます。`,
+      '',
+    );
+    if (withLab.length) push(table(['ユニット', '名称', 'ミニラボ', '検証済み'], withLab.map((u) => [u.unit, u.title, list(u.labs.map((l) => l.id)), u.verified]), 'llll'), '');
+    const empty = (pred) => m.labs.filter((u) => u.labs.length === 0 && pred(u.stage)).map((u) => u.unit);
+    push(`- ミニラボのないユニット（ステージ 1・2。量産の対象）: ${list(empty((s) => s === 1 || s === 2)) || 'なし'}`);
+    push(`- ミニラボのないユニット（ステージ 0・3・4）: ${list(empty((s) => s !== 1 && s !== 2)) || 'なし'}`, '');
+  }
+
+  push('## 網羅の一覧（比較の組・設計パターン・つまずきの型）', '');
+  if (!m.lists) {
+    push('coverage-lists.json がありません。', '');
+  } else {
+    push(
+      `一覧（coverage-lists.json。学習設計書の付録 B〜D）の項目ごとに、対応する教材を数えます。比較の組は早見表か図鑑の比較が 1 つ以上と演習問題が ${MIN_QUESTIONS_PER_ITEM} 問以上、` +
+        `設計パターンは設計パターンの教材と演習問題が ${MIN_QUESTIONS_PER_ITEM} 問以上、つまずきの型はミニラボ・シナリオ・問題のどれかが 1 つ以上で満たします。` +
+        '数えるのは、公開のビルドに出る教材（検証済みのミニラボ・設計パターン・シナリオ。早見表。要修正・却下を除く図鑑の比較）だけで、未検証の教材は「未検証の教材だけ」の列に別に出します。' +
+        '演習問題は、一覧の questionRefs に書いた、出題対象の問題だけを数えます。',
+      '',
+    );
+    push(
+      table(
+        ['一覧', '項目', '教材あり（検証済み）', '未検証の教材だけ', `演習 ${MIN_QUESTIONS_PER_ITEM} 問以上`, '満たす', '不足'],
+        Object.values(m.lists).map((x) => [x.label, x.total, x.withMaterial, x.onlyUnverified, x.withQuestions, x.met, x.total - x.met]),
+        'lrrrrrr',
+      ),
+      '',
+    );
+    for (const x of Object.values(m.lists)) {
+      const unmet = x.rows.filter((r) => !r.met);
+      const shown = full ? unmet : unmet.slice(0, MAX_LISTED);
+      push(`### ${x.label}（不足 ${unmet.length} 件）`, '');
+      for (const r of shown) push(`- ${r.id} ${r.name}（教材 ${r.materials}${r.unverified ? `、未検証 ${r.unverified}` : ''}、問題 ${r.questions}）`);
+      if (shown.length < unmet.length) push(`- …ほか ${unmet.length - shown.length} 件（--full で全件表示）`);
+      if (unmet.length) push('');
+    }
+  }
+
+  push('## 図鑑の core の事実の到達', '');
+  const f = m.facts;
+  const pctOf = (s) => (s.percent === null ? '-' : `${s.reached} / ${s.total}（${s.percent}%）`);
+  push(
+    '到達は、レッスン・早見表・公開される（検証済みの）ミニラボと設計パターンの本文の図鑑へのリンク（`?f=` つき）か、出題対象の問題の factRefs から指される core の事実の割合です。' +
+      '想起は、問題の factRefs で問われる割合です。暗記カードは事実を指す欄がないため、どちらにも含めていません（カードの分だけ低く出ます）。',
+    '',
+  );
+  push(
+    table(
+      ['指標', '今', '目標'],
+      [
+        ['到達（区分 1 の core）', pctOf(f.reach.tier1), `${f.targets.reachTier1}%`],
+        ['到達（全体の core）', pctOf(f.reach.all), `${f.targets.reachAll}%`],
+        ['想起（区分 1 の core。問題のみ）', pctOf(f.recall.tier1), `${f.targets.recallTier1}%`],
+      ],
+      'lrr',
+    ),
+    '',
+  );
+  push(`注: 参考として、図・実物・シナリオの factRefs も加えると、全体の core の到達は ${pctOf(f.withOtherRefs.all)} です（目標の定義には入れていません）。`, '');
+
+  push('## 教材の検証状態（material-status.json）', '');
+  push('記録がない、または記録のあとに内容が変わったものは、未検証（pending）に数えます。', '');
+  push(
+    table(
+      ['区分', '件数', 'verified', 'pending', 'needs-fix', 'rejected', '（記録なし）', '（変更で戻った）'],
+      m.status.map((x) => [x.label, x.total, x.verified, x.pending, x['needs-fix'], x.rejected, x.unrecorded, x.stale]),
+      'lrrrrrrr',
+    ),
+    '',
+  );
 }
 
 // ---------- CLI ----------

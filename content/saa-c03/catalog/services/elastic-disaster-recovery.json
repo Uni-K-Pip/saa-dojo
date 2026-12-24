@@ -1,0 +1,463 @@
+{
+  "id": "elastic-disaster-recovery",
+  "tier": 2,
+  "summary": "AWS Elastic Disaster Recovery（AWS DRS）は、オンプレミスやクラウド上のサーバーを、安価なストレージと最小限のコンピューティングで AWS へ継続的にレプリケートし、障害時に数分で復旧用のインスタンスを起動できるようにする災害対策のサービス。",
+  "chooseWhen": [
+    {
+      "text": "オンプレミスのサーバーを、平常時の費用を抑えながら、RPO は秒単位、RTO は分単位で AWS へ復旧したい",
+      "factRefs": [
+        "elastic-disaster-recovery.overview",
+        "elastic-disaster-recovery.rpo-rto",
+        "elastic-disaster-recovery.pricing-model"
+      ]
+    },
+    {
+      "text": "AWS 上の EC2 インスタンスを、別の AZ や別のリージョンへ復旧したい",
+      "factRefs": [
+        "elastic-disaster-recovery.aws-to-aws"
+      ]
+    },
+    {
+      "text": "本番に影響しない復旧ドリルを行い、障害が解決したあとは元の拠点へフェイルバックしたい",
+      "factRefs": [
+        "elastic-disaster-recovery.drills",
+        "elastic-disaster-recovery.failback"
+      ]
+    }
+  ],
+  "avoidWhen": [
+    {
+      "text": "失ったファイルやオブジェクトの復旧、長期のアーカイブや保持が目的なら、災害対策ではなくバックアップを使う",
+      "factRefs": [
+        "elastic-disaster-recovery.backup-vs-dr"
+      ],
+      "alternatives": [
+        "backup"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "elastic-disaster-recovery.overview",
+      "title": "継続的なレプリケーションによる災害対策",
+      "kind": "feature",
+      "text": "AWS DRS は、ソースサーバーにセットアップしたあと、データを選んだリージョンの利用者の AWS アカウントにあるステージングエリアのサブネットへ継続的に複製する。安価なストレージと最小限のコンピューティングでレプリケーションを保つので、使われない復旧サイトの費用を省ける。",
+      "examPoint": "復旧サイトの全体の費用は、ドリルや復旧のときにだけかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Elastic Disaster Recovery?",
+          "url": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+        },
+        {
+          "title": "AWS Elastic Disaster Recovery FAQs",
+          "url": "https://aws.amazon.com/disaster-recovery/faqs/"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "elastic-disaster-recovery.rpo-rto",
+      "title": "RPO は秒単位、RTO は分単位",
+      "kind": "feature",
+      "text": "AWS DRS は、RPO（目標復旧時点）を秒単位、RTO（目標復旧時間）を分単位にできる。ソフトウェアの問題やデータセンターのハードウェア障害といった予期しない事象のあとに、オンプレミスから AWS へすばやく業務を復旧する用途で使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Elastic Disaster Recovery",
+          "url": "https://aws.amazon.com/disaster-recovery/"
+        },
+        {
+          "title": "AWS Elastic Disaster Recovery FAQs",
+          "url": "https://aws.amazon.com/disaster-recovery/faqs/"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "elastic-disaster-recovery.replication-agent",
+      "title": "AWS Replication Agent によるブロックの継続的な取得",
+      "kind": "feature",
+      "text": "ソースサーバーの AWS Replication Agent は、ディスクに書き込まれるブロックを継続的に取得し、圧縮して暗号化してから複製する。データのコピーにスナップショットは使わないので、アプリケーションの性能への影響は目立たない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Elastic Disaster Recovery FAQs",
+          "url": "https://aws.amazon.com/disaster-recovery/faqs/"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "elastic-disaster-recovery.staging-disks",
+      "title": "ステージングのディスクとレプリケーションサーバー",
+      "kind": "feature",
+      "text": "レプリケーションのために、AWS DRS はソースの各ディスクと同じサイズの EBS ボリューム（ステージングディスク）を作る。また、レプリケーションサーバーとして EC2 インスタンスを使い、AWS DRS が必要に応じて自動で起動・終了する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Disaster Recovery Pricing",
+          "url": "https://aws.amazon.com/disaster-recovery/pricing/"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "elastic-disaster-recovery.replication-server-default",
+      "title": "レプリケーションサーバーの既定のインスタンスタイプ",
+      "kind": "feature",
+      "text": "レプリケーションサーバーには、既定では低コストの t3.small の EC2 インスタンスが使われる。書き込みの多いソースサーバーには、より高性能なインスタンスタイプをレプリケーションサーバーに選べる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Disaster Recovery Pricing",
+          "url": "https://aws.amazon.com/disaster-recovery/pricing/"
+        }
+      ],
+      "checkedAt": "2026-11-21",
+      "recheck": "default-value"
+    },
+    {
+      "id": "elastic-disaster-recovery.pricing-model",
+      "title": "料金はレプリケート中のサーバー数に応じた時間料金",
+      "kind": "pricing",
+      "text": "AWS DRS の料金は、実際にレプリケートしているソースサーバーに対する 1 時間あたりの定額で、前払いや最低料金はない。ディスクの数やサイズ、ドリルや復旧の起動の回数、レプリケート先のリージョンでは変わらない。レプリケーションで使う EBS や EC2 のリソースの料金は、別に利用者のアカウントへ課金される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Disaster Recovery Pricing",
+          "url": "https://aws.amazon.com/disaster-recovery/pricing/"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "elastic-disaster-recovery.recovery-launch",
+      "title": "復旧用インスタンスを数分で起動",
+      "kind": "feature",
+      "text": "復旧が必要になったときは、AWS 上に復旧用のインスタンスを数分以内に起動できる。起動の元には、最新のサーバーの状態、または以前の時点（ポイントインタイム）を選べる。起動時に、AWS DRS がサーバーを AWS 上でネイティブに起動・実行できる形へ自動で変換する。",
+      "examPoint": "セキュリティインシデントの前の時点の状態へ戻したいときは、ポイントインタイムの復旧で、インシデント前の状態のコピーを起動できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Elastic Disaster Recovery?",
+          "url": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+        },
+        {
+          "title": "AWS Elastic Disaster Recovery FAQs",
+          "url": "https://aws.amazon.com/disaster-recovery/faqs/"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "elastic-disaster-recovery.drills",
+      "title": "本番に影響しない復旧ドリル",
+      "kind": "feature",
+      "text": "復旧やフェイルバックのドリルは、本番に影響しない形で実行できる。ドリルを行ってもレプリケーションは止まらず（RPO に影響しない）、ソースのアプリケーションにも影響しない。レプリケーションは、ターゲットのテスト環境とは独立したステージングエリアへ続く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Elastic Disaster Recovery FAQs",
+          "url": "https://aws.amazon.com/disaster-recovery/faqs/"
+        },
+        {
+          "title": "What is Elastic Disaster Recovery?",
+          "url": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "elastic-disaster-recovery.failback",
+      "title": "元の拠点へのフェイルバック",
+      "kind": "feature",
+      "text": "AWS 上で動いている復旧したアプリケーションは、元の拠点の問題が解決したあとに、元の拠点へのデータのレプリケーションを開始して、準備ができたときにフェイルバックできる。そのまま AWS 上に残すこともできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Elastic Disaster Recovery?",
+          "url": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "elastic-disaster-recovery.supported-sources",
+      "title": "復旧できるソースのインフラ",
+      "kind": "feature",
+      "text": "AWS DRS は、物理インフラ、VMware vSphere、Microsoft Hyper-V、他のクラウドプロバイダーのクラウドインフラから、AWS へアプリケーションを復旧できる。復旧の対象は、対応する Windows と Linux の OS バージョンで動くアプリケーションとデータベースである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Elastic Disaster Recovery FAQs",
+          "url": "https://aws.amazon.com/disaster-recovery/faqs/"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "elastic-disaster-recovery.aws-to-aws",
+      "title": "AWS 上のインスタンスを別の AZ・リージョンへ復旧",
+      "kind": "feature",
+      "text": "AWS DRS は、Amazon EC2 インスタンスを、別のアベイラビリティーゾーンや別の AWS リージョンへ復旧するのにも使える。AWS 上のアプリケーションの回復性を高め、可用性の目標を満たすために、別のリージョンで復旧できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Elastic Disaster Recovery FAQs",
+          "url": "https://aws.amazon.com/disaster-recovery/faqs/"
+        },
+        {
+          "title": "AWS Elastic Disaster Recovery",
+          "url": "https://aws.amazon.com/disaster-recovery/"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "elastic-disaster-recovery.backup-vs-dr",
+      "title": "バックアップと災害対策の違い",
+      "kind": "feature",
+      "text": "バックアップはデータの追加のコピーを作る処理で、失ったファイルやオブジェクトの復旧、長期のアーカイブ、データの保持に向く。災害対策は、障害のあとにアプリケーション、データ、IT リソースへのアクセスをすばやく再確立する処理で、災害対策サイトへフェイルオーバーする。両者は補い合う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Elastic Disaster Recovery FAQs",
+          "url": "https://aws.amazon.com/disaster-recovery/faqs/"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "elastic-disaster-recovery.quota-replicating-servers",
+      "title": "同時にレプリケートできるサーバー数",
+      "kind": "quota",
+      "text": "1 つの AWS アカウントで、リージョンごとに同時にレプリケートできるソースサーバーは 300 台で、この上限は引き上げられない。複数のステージングアカウントを使えば、300 台を超えるサーバーを 1 つのターゲットアカウントへ復旧でき、最大 3,000 台まで復旧できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS Elastic Disaster Recovery endpoints and quotas",
+          "url": "https://docs.aws.amazon.com/general/latest/gr/drs.html"
+        },
+        {
+          "title": "AWS Elastic Disaster Recovery FAQs",
+          "url": "https://aws.amazon.com/disaster-recovery/faqs/"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "elastic-disaster-recovery.private-replication-path",
+      "title": "転送データの暗号化とプライベート接続",
+      "kind": "integration",
+      "text": "複製されるデータは TLS 1.2 で暗号化され、ソースサーバーから直接 VPC へ転送される。AWS Direct Connect、VPN、VPC ピアリングなどのプライベート接続でレプリケーションの経路を制御でき、公衆インターネットを避けられる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS Elastic Disaster Recovery FAQs",
+          "url": "https://aws.amazon.com/disaster-recovery/faqs/"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "elastic-disaster-recovery.multi-az-vs-region-disaster",
+      "title": "リージョン全体の災害には、複数 AZ とは別の備えを検討する",
+      "kind": "feature",
+      "text": "DR 全般の考え方として、複数のアベイラビリティーゾーンにまたがる構成では、ワークロードは、単一（または複数）のデータセンターの障害から、より守られる。リージョン全体に及ぶ災害（互いに大きく離れた複数のデータセンターを失うリスク）に備えるには、別のリージョンを使う DR 戦略（パイロットライト、ウォームスタンバイ、マルチサイトのアクティブ／アクティブなど）を検討する。",
+      "examPoint": "リージョン全体の災害に備えるには、複数 AZ に加えて、複数リージョンの DR 戦略を検討する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Disaster recovery is different in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-is-different-in-the-cloud.html"
+        },
+        {
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "elastic-disaster-recovery.rpo-rto-definitions",
+      "title": "RPO と RTO の定義",
+      "kind": "feature",
+      "text": "DR 全般の考え方として、RTO（目標復旧時間）は、サービスの中断から復旧までに許容できる最大の遅延で、サービスが使えない時間として許容する範囲を決める。RPO（目標復旧時点）は、最後のデータの復旧ポイントから許容できる最大の時間で、最後の復旧ポイントから中断までの間に許容するデータの損失を決める。どちらも組織が定める。バックアップを実行する頻度が、達成できる復旧ポイントを決めるので、その復旧ポイントを RPO に合わせる。",
+      "examPoint": "RPO は、最後のデータ復旧ポイントから許容できる最大の時間で、その時間が、許容するデータの損失を決める。RTO は、サービスが止まっていてよい時間。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Business Continuity Plan (BCP) - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/business-continuity-plan-bcp.html"
+        },
+        {
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "elastic-disaster-recovery.dr-strategies-backup-pilot",
+      "title": "DR の戦略: バックアップと復元、パイロットライト",
+      "kind": "feature",
+      "text": "AWS の DR の白書が挙げる DR の戦略の分類。DR の戦略は、バックアップの低い費用と複雑さから、複数のアクティブなリージョンを使う方式までの 4 つに大きく分けられる。バックアップと復元は、データをバックアップしておき、災害時に復旧先のリージョンでインフラ、設定、コードを再展開する。パイロットライトは、データを別のリージョンへ複製し、コアのインフラを用意する。複製とバックアップを支える資源は常に稼働させ、アプリケーションサーバーは「switched off」にして、フェイルオーバーのときに使う。AWS Elastic Disaster Recovery が使うのは、パイロットライトの戦略である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "elastic-disaster-recovery.dr-strategies-warm-multisite",
+      "title": "DR の戦略: ウォームスタンバイ、マルチサイト",
+      "kind": "feature",
+      "text": "AWS の DR の白書が挙げる戦略の一般の分類で、AWS Elastic Disaster Recovery の機能ではない。ウォームスタンバイは、縮小しても完全に機能する本番環境のコピーを別のリージョンで常時稼働させ、パイロットライトより復旧時間が短い。パイロットライトは追加の操作なしには要求を処理できず、ウォームスタンバイは縮小した容量で直ちに処理できる。マルチサイトのアクティブ／アクティブは、複数のリージョンで同時に処理する方式で、最も複雑で費用が高いが、適切な実装なら、ほとんどの災害で復旧時間をほぼゼロにできる（データの破損はバックアップに頼る必要が出ることがある）。ホットスタンバイは、1 つのリージョンだけが処理し、ほかのリージョンは災害対策にだけ使うアクティブ／パッシブの構成である。復旧先が本番の全負荷を処理できる容量を持つ、静的に安定した構成も、この名前で呼ばれる。",
+      "examPoint": "追加の操作なしに縮小した容量で要求を処理できるのがウォームスタンバイ、できないのがパイロットライト。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "elastic-disaster-recovery.dr-strategies-cost-order",
+      "title": "DR の 4 つの戦略の、費用・複雑さと RTO・RPO の並び",
+      "kind": "feature",
+      "text": "複数リージョンの DR の戦略は、バックアップと復元、パイロットライト、ウォームスタンバイ、マルチサイトのアクティブ／アクティブの順に、費用と複雑さが増し、RTO と RPO は小さくなる。バックアップと復元は、実装が最も複雑でないが、復元に時間と手間がかかり、RTO と RPO は大きくなる。パイロットライトは、稼働させるリソースを最小にして、DR の継続的な費用を抑える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "REL13-BP02 Use defined recovery strategies to meet the recovery objectives - Reliability Pillar",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_disaster_recovery.html"
+        },
+        {
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "elastic-disaster-recovery.rpo-rto-cost-tradeoff",
+      "title": "RTO と RPO を小さくすることと、費用・複雑さのトレードオフ",
+      "kind": "feature",
+      "text": "DR 全般の考え方として、DR の戦略の選択は、ダウンタイムとデータの損失を減らす（RTO と RPO を小さくする）ことと、戦略を実装する費用と複雑さの、トレードオフである。実際の事業の目標より厳しい復旧の目標を選ぶと、ワークロードに必要な以上に、費用が高く複雑な復旧の実装を強いられる。必要以上に厳しい戦略は、不要な費用を招くので避ける。復旧の戦略の費用が障害や損失の費用より高いときは、規制などの別の動機がないかぎり、その復旧の選択肢は導入すべきでない。",
+      "examPoint": "要件の RTO・RPO と、復旧にかけられる費用の両方を見て戦略を選ぶ。必要以上に厳しい戦略は、不要な費用を招く。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "REL13-BP02 Use defined recovery strategies to meet the recovery objectives - AWS Well-Architected Framework",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp02.html"
+        },
+        {
+          "title": "REL13-BP01 Define recovery objectives for downtime and data loss - AWS Well-Architected Framework",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp01.html"
+        },
+        {
+          "title": "Business Continuity Plan (BCP) - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/business-continuity-plan-bcp.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "elastic-disaster-recovery.replication-propagates-damage",
+      "title": "レプリケーションは削除や破損も複製先へ伝わりうる",
+      "kind": "feature",
+      "text": "DR 全般の注意として、継続的に別の場所へ複製する構成では、複製元で削除または破損されたファイルの、破壊的な変更が、複製先にも複製されうる。このため、高可用性の構成でも、データの削除や破損からフェイルオーバーする能力は損なわれる。DR 戦略には、特定の時点に戻せるバックアップも要る。継続的な複製だけでは、バージョニングや時点復旧の手段がないかぎり、データの破損や破壊から守れないことがある。",
+      "examPoint": "複製は削除や破損も伝わりうるので、時点に戻せるバックアップを別に用意する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "High availability is not disaster recovery - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/high-availability-is-not-disaster-recovery.html"
+        },
+        {
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "elastic-disaster-recovery.backup-restore-cross-region",
+      "title": "別のリージョンへのバックアップは、リージョンの災害にも備えられる",
+      "kind": "feature",
+      "text": "DR 全般の考え方として、バックアップと復元は、データを別の AWS リージョンへ複製することで、リージョンの災害にも備えられる。同じリージョン内の継続的なバックアップは、データ損失につながる誤りや許可されていない操作のような、人為的な脅威のリスクを減らせる。単一のリージョンにデプロイしたワークロードは、追加の備えとして、データと設定（インフラの定義を含む）を別のリージョンへバックアップできる。別のリージョンへのバックアップは、AWS の DR の白書が紹介するほかのマルチリージョンの選択肢（パイロットライト、ウォームスタンバイ、マルチサイトのアクティブ／アクティブ）に比べて、簡単で安価である。",
+      "examPoint": "リージョンの災害に備えるバックアップは、データを別のリージョンへ複製しておく。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        },
+        {
+          "title": "Disaster recovery is different in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-is-different-in-the-cloud.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "elastic-disaster-recovery.pilot-light-ec2-ami",
+      "title": "EC2 で組むパイロットライトでは、AMI を両方のリージョンへコピーできる",
+      "kind": "feature",
+      "text": "DR 全般の考え方として、パイロットライトでは、ワークロードのコアのインフラを、少ないか小さいリソースで縮小した版として DR のリージョンにデプロイしておく。EC2 のインスタンスでデプロイする場合、ハードウェアの構成やインストールしたソフトウェアなどの情報は AMI が持つ。Image Builder のパイプラインで必要な AMI を作り、プライマリとバックアップの両方のリージョンへコピーできる。EC2 のインスタンスは、プライマリのリージョンより少ない台数の、縮小した構成でデプロイする。",
+      "examPoint": "パイロットライトの DR のリージョンには、EC2 のインスタンスをプライマリより少ない台数で置く。AMI は両方のリージョンへコピーできる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "elastic-disaster-recovery.active-passive-traffic-switch",
+      "title": "アクティブ／パッシブの構成では、トラフィックがプライマリのリージョンから DR のリージョンへ切り替わる",
+      "kind": "feature",
+      "text": "DR 全般の考え方として、パイロットライトのようなアクティブ／パッシブの構成では、すべてのトラフィックは初めにプライマリのリージョンへ向かい、プライマリのリージョンが使えなくなると、DR のリージョンへ切り替わる。このフェイルオーバーは、自動でも手動でも始められる。1 つの方法として、Amazon Route 53 では、1 つ以上の AWS リージョンにある複数の IP エンドポイントをドメイン名に関連付け、そのドメイン名で適切なエンドポイントへトラフィックを送れる。フェイルオーバーでは、トラフィックをプライマリのエンドポイントから復旧用のエンドポイントへ切り替える。",
+      "examPoint": "パイロットライトでは、初めはすべてのトラフィックがプライマリのリージョンへ向かい、フェイルオーバーで DR のリージョンへ切り替わる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    }
+  ],
+  "seeAlso": [
+    "backup.cross-region-copy",
+    "backup.scheduled-backup-plan",
+    "ebs.snapshot-incremental",
+    "direct-connect.private-network"
+  ],
+  "references": [
+    {
+      "title": "What is Elastic Disaster Recovery?",
+      "url": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+    },
+    {
+      "title": "AWS Elastic Disaster Recovery",
+      "url": "https://aws.amazon.com/disaster-recovery/"
+    },
+    {
+      "title": "AWS Elastic Disaster Recovery FAQs",
+      "url": "https://aws.amazon.com/disaster-recovery/faqs/"
+    }
+  ],
+  "createdBy": "sc36",
+  "createdAt": "2026-11-21",
+  "updatedAt": "2026-12-14"
+}

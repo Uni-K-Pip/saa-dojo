@@ -4,7 +4,7 @@
   "domain": 3,
   "taskStatement": "3.5",
   "knowledgeRefs": ["3.5-K3", "3.5-S3"],
-  "services": ["AWS Storage Gateway", "Amazon S3 Glacier", "Amazon Simple Storage Service"],
+  "services": ["AWS Storage Gateway", "Amazon S3 Glacier", "Amazon S3"],
   "qualifier": "minimal-change",
   "tags": ["テープゲートウェイ", "Storage Gateway", "バックアップ", "仮想テープ"],
   "difficulty": 2,
@@ -37,7 +37,7 @@
       "rationale": "EBS は長期保管には高コストで、テープとして扱えないため、バックアップソフトウェアの設定と運用手順の変更が必要です。"
     }
   ],
-  "explanation": "AWS Storage Gateway のテープゲートウェイは、物理テープの代わりに、クラウド上の仮想テープを使えるようにするサービスです。\n\n・オンプレミスにゲートウェイ（仮想マシンまたはハードウェアアプライアンス）を置き、iSCSI の仮想テープライブラリー（VTL）として、バックアップソフトウェア（Veeam、Veritas、Commvault など主要な製品に対応）から使う。\n・仮想テープは S3 に保存される。アーカイブした仮想テープは、S3 Glacier Flexible Retrieval または S3 Glacier Deep Archive に保管され、長期保管のコストが低い。\n・物理テープの保管、搬送、管理が不要になる。\n\nバックアップソフトウェアとテープの運用手順を変えずに移行したいときは、テープゲートウェイが答えになります。",
+  "explanation": "AWS Storage Gateway のテープゲートウェイは、物理テープの代わりに、クラウド上の仮想テープを使えるようにするサービスです。\n\n・オンプレミスの仮想マシンにゲートウェイを配置し、iSCSI の仮想テープライブラリー（VTL）として、バックアップソフトウェア（Veeam、Veritas、Commvault など主要な製品に対応）から使う。\n・仮想テープは S3 に保存される。アーカイブした仮想テープは、S3 Glacier Flexible Retrieval または S3 Glacier Deep Archive に保管され、長期保管のコストが低い。\n・物理テープの保管、搬送、管理が不要になる。\n\nバックアップソフトウェアとテープの運用手順を変えずに移行したいときは、テープゲートウェイが答えになります。",
   "keyPoints": [
     "物理テープの代わりにバックアップソフトウェアをそのまま使う → Storage Gateway のテープゲートウェイ（仮想テープライブラリー）",
     "アーカイブした仮想テープは S3 Glacier Flexible Retrieval／Deep Archive に低コストで長期保管",
@@ -54,6 +54,11 @@
     }
   ],
   "lessonRefs": ["lesson-3.5-transfer-and-transform"],
+  "factRefs": [
+    "storage-gateway.tape-gateway",
+    "storage-gateway.tape-storage-s3",
+    "storage-gateway.tape-archive"
+  ],
   "pool": "practice",
   "needsSourceCheck": false,
   "createdBy": "w2a",

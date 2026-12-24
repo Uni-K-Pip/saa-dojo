@@ -13,7 +13,7 @@
       ],
       "services": [
         "Amazon Aurora",
-        "Amazon Relational Database Service"
+        "Amazon RDS"
       ],
       "tags": [
         "Aurora",
@@ -40,7 +40,7 @@
     {
       "id": "fc-w2c-138",
       "front": "負荷の変動が大きく予測しにくい DB や、開発・テスト用 DB の容量管理とコストを減らすには？",
-      "back": "Aurora serverless（Aurora Serverless v2 の改称）。ACU 単位で最小 0.5 ずつ秒単位で自動スケールし、使った分だけ課金される。最小を 0 ACU にすると、アイドル時に自動停止できる。Aurora Serverless v1 は提供が終了している。",
+      "back": "Aurora serverless（Aurora Serverless v2 とも呼ぶ）。設定した最小と最大の容量の範囲で、ACU 単位（0.5 ACU 刻み）で自動的に増減し、コンピューティングの料金は、消費した容量の分だけかかる。対応するバージョンで最小を 0 ACU にすると、ユーザーの接続がない状態が設定した時間続いたときに自動で一時停止する。停止中はインスタンスの料金がかからないがストレージの料金はかかり、再開には通常 15 秒ほどかかる。Aurora Serverless v1 は非推奨で、終了日が告知された。",
       "taskStatements": [
         "3.3",
         "4.3"
@@ -64,7 +64,7 @@
         "2.1"
       ],
       "services": [
-        "Amazon Relational Database Service"
+        "Amazon RDS"
       ],
       "tags": [
         "RDS",
@@ -83,7 +83,7 @@
       "services": [
         "Amazon RDS Proxy",
         "AWS Lambda",
-        "Amazon Relational Database Service"
+        "Amazon RDS"
       ],
       "tags": [
         "RDS Proxy",
@@ -93,12 +93,12 @@
     {
       "id": "fc-w2c-141",
       "front": "数年間ずっと動かす RDS・Aurora のコストを下げる方法は？",
-      "back": "リザーブド DB インスタンス（1 年か 3 年）、または新しい Database Savings Plans。後者は Aurora・RDS・DynamoDB・ElastiCache などの時間あたり利用額をコミットし、エンジンやインスタンスサイズ、リージョンを変えても割引が続く。DB を止めて使う期間が短い開発用には向かない。",
+      "back": "リザーブド DB インスタンス（1 年か 3 年の約束）、または Database Savings Plans（約束は 1 年）。後者は Aurora・RDS・DynamoDB・ElastiCache などの 1 時間あたりの利用額を約束し、エンジンやインスタンスサイズ、リージョンを変えても割引が続く（プロビジョンドのインスタンスは最新世代が対象。サーバーレスの使用にも適用される）。止めている時間が長い開発用の DB には向かない。",
       "taskStatements": [
         "4.3"
       ],
       "services": [
-        "Amazon Relational Database Service",
+        "Amazon RDS",
         "Amazon Aurora",
         "Savings Plans"
       ],
@@ -111,7 +111,7 @@
     {
       "id": "fc-w2c-142",
       "front": "DynamoDB のオンデマンドモードとプロビジョンドモードはどう選ぶ？",
-      "back": "オンデマンドは容量計画なしで、リクエスト分だけ課金（新しいテーブルや予測できない負荷、AWS も既定の推奨）。プロビジョンドは、予測できる安定した負荷で、Auto Scaling と組み合わせて秒単位の読み書き容量を指定し、割り当てた分を課金される。後者の方が安くなることが多い。",
+      "back": "オンデマンドは容量計画なしで、リクエスト分だけ課金（新しいテーブルや予測できない負荷向けで、AWS が既定として推奨）。プロビジョンドは、予測できる安定した負荷向けで、1 秒あたりの読み書き容量を指定し（Auto Scaling で調整できる）、指定した分を課金される。負荷が安定していて、指定した容量をよく使うなら、プロビジョンドのほうが安くなることが多い。反対に、指定した容量のうち実際に使う割合が平均 35% より低いなら、オンデマンドのほうが安い。35% より高くても、特に、ふだんの利用が少なく、ときどきピークがある負荷では、オンデマンドのほうが安いことがある。予約キャパシティを使うと、プロビジョンドはさらに安くなり、この比較の結果が変わることがある。",
       "taskStatements": [
         "3.3",
         "4.3"
@@ -194,7 +194,7 @@
     {
       "id": "fc-w2c-147",
       "front": "ElastiCache の Memcached と Valkey/Redis OSS の選び分けは？",
-      "back": "Memcached はシンプルなマルチスレッドの分散キャッシュ（永続化・レプリケーションなし）。Valkey/Redis OSS は豊富なデータ構造、レプリケーション、Multi-AZ の自動フェイルオーバー、永続化に対応する。耐障害性やデータ構造が必要なら Valkey/Redis OSS。",
+      "back": "Memcached はシンプルなマルチスレッドの分散キャッシュ（ノードベースでは永続化・レプリケーションなし）。Valkey/Redis OSS は豊富なデータ構造、レプリケーション、Multi-AZ の自動フェイルオーバー、永続化に対応する。耐障害性やデータ構造が必要なら Valkey/Redis OSS。",
       "taskStatements": [
         "3.3",
         "2.1"
@@ -229,7 +229,7 @@
     {
       "id": "fc-w2c-149",
       "front": "使う頻度が低い、または予測しにくい分析ワークロードの Redshift のコストは？",
-      "back": "Redshift Serverless。RPU（処理能力）を自動で増減し、使った秒数分だけ課金される。常時安定して使うならプロビジョンドクラスターにリザーブドノードを組み合わせるのが安い。",
+      "back": "Redshift Serverless。RPU（処理能力）を自動で増減し、オンデマンドでは、使った処理能力に対して秒単位で課金される（最低 60 秒分）。クエリを実行していない間のコンピューティング料金はかからない。常時安定して使うなら、プロビジョンドクラスターを選び、リザーブドノードを購入すると、クラスターのオンデマンド料金より安くなる。",
       "taskStatements": [
         "4.3",
         "3.3"
@@ -281,7 +281,7 @@
     {
       "id": "fc-w2c-152",
       "front": "Oracle から Aurora PostgreSQL のように異なるエンジンへ移すとき、スキーマはどうする？",
-      "back": "AWS Schema Conversion Tool（SCT）でスキーマとコードを変換し、データの移行は DMS で行う。変換できない部分は手作業で直す。商用エンジンからの移行は、ライセンス費用の削減が目的になりやすい。",
+      "back": "AWS Schema Conversion Tool（SCT）か DMS Schema Conversion でスキーマとコードを変換し、データの移行は DMS で行う。変換できない部分は手作業で直す。商用エンジンからの移行は、ライセンス費用の削減が目的になりやすい。",
       "taskStatements": [
         "4.3",
         "3.3"
@@ -390,7 +390,7 @@
       ],
       "services": [
         "AWS Transit Gateway",
-        "Amazon Virtual Private Cloud"
+        "Amazon VPC"
       ],
       "tags": [
         "Transit Gateway",
@@ -418,7 +418,7 @@
     {
       "id": "fc-w2c-160",
       "front": "Direct Connect の通信を暗号化したい。または VPN の速度が足りない。どうする？",
-      "back": "Direct Connect は既定では暗号化されない。VPN over Direct Connect（パブリック VIF で IPsec）で暗号化するか、対応する接続で MACsec を使う。VPN は 1 トンネル最大 1.25 Gbps なので、Transit Gateway の ECMP で複数トンネルを束ねて帯域を増やす。",
+      "back": "Direct Connect は既定では暗号化されない。VPN over Direct Connect（パブリック VIF で IPsec）で暗号化するか、対応する接続で MACsec を使う。VPN は標準で 1 トンネル最大 1.25 Gbps（Transit Gateway などにつなぐ大帯域トンネルでは最大 5 Gbps）なので、Transit Gateway の ECMP で複数トンネルを束ねて帯域を増やす方法もある。",
       "taskStatements": [
         "3.4"
       ],
@@ -444,7 +444,7 @@
       ],
       "services": [
         "AWS PrivateLink",
-        "Amazon Virtual Private Cloud"
+        "Amazon VPC"
       ],
       "tags": [
         "PrivateLink",
@@ -492,14 +492,14 @@
     {
       "id": "fc-w2c-164",
       "front": "NAT ゲートウェイの課金のしくみと、AZ をまたぐ料金を避ける置き方は？",
-      "back": "時間あたりの料金と、通過したデータ量（GB）あたりのデータ処理料金の両方がかかる。ゾーン型の NAT ゲートウェイは AZ ごとに置き、各 AZ のサブネットは同じ AZ のものを使うと、AZ 間転送料金を避けられ可用性も上がる。複数 AZ をカバーするリージョン型もある。",
+      "back": "時間あたりの料金と、通過したデータ量（GB）あたりのデータ処理料金の両方がかかる。ゾーン型 NAT ゲートウェイは AZ ごとに置き、各 AZ のサブネットは同じ AZ のものを使うと、AZ 間転送料金を避けられ可用性も上がる。複数 AZ をカバーするリージョン NAT ゲートウェイもある。",
       "taskStatements": [
         "4.4",
         "3.4"
       ],
       "services": [
         "NAT gateway",
-        "Amazon Virtual Private Cloud"
+        "Amazon VPC"
       ],
       "tags": [
         "NAT",
@@ -516,7 +516,7 @@
         "1.2"
       ],
       "services": [
-        "Amazon Virtual Private Cloud",
+        "Amazon VPC",
         "NAT gateway"
       ],
       "tags": [
@@ -533,7 +533,7 @@
         "4.4"
       ],
       "services": [
-        "Amazon Virtual Private Cloud",
+        "Amazon VPC",
         "Amazon EC2"
       ],
       "tags": [
@@ -745,7 +745,7 @@
       ],
       "services": [
         "AWS Budgets",
-        "Amazon Simple Notification Service"
+        "Amazon SNS"
       ],
       "tags": [
         "Budgets",
@@ -775,7 +775,7 @@
     {
       "id": "fc-w2c-180",
       "front": "プロジェクトや部署ごとにコストを分けて見たい。タグを付けたのにコストの画面に出ない。なぜ？",
-      "back": "コスト配分タグは、請求コンソールで有効化しないとコストデータに表示されない。付けただけでは足りず、有効化後に表示されるまで最大 24 時間かかり、有効化前の期間には遡って反映されない。Organizations では管理アカウントで有効化する。",
+      "back": "コスト配分タグは、請求コンソールで有効化しないとコストデータに表示されない。付けただけでは足りず、有効化後に表示されるまで最大 24 時間かかり、有効化前の期間には自動では遡らないが、管理アカウントがバックフィルを依頼すると最大 12 か月まで、タグが付いていた期間に限り遡れる。Organizations では管理アカウントで有効化する。",
       "taskStatements": [
         "4.1",
         "4.2"

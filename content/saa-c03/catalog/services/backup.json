@@ -1,0 +1,400 @@
+{
+  "id": "backup",
+  "tier": 2,
+  "summary": "AWS の複数サービスにまたがるバックアップを、一元的に管理・自動化するフルマネージドサービスである。バックアッププランで保護方針を定め、対応するリソースへ適用する。",
+  "chooseWhen": [
+    {
+      "text": "複数サービスのバックアップを共通のプランで定期実行したい場合。",
+      "factRefs": [
+        "backup.scheduled-backup-plan"
+      ]
+    },
+    {
+      "text": "バックアップのコピーを別リージョンに保存したい場合。",
+      "factRefs": [
+        "backup.cross-region-copy"
+      ]
+    },
+    {
+      "text": "同じ組織の別アカウントにバックアップをコピーしたい場合。",
+      "factRefs": [
+        "backup.cross-account-copy"
+      ]
+    },
+    {
+      "text": "保持期間中の削除を防ぎ、猶予期間後は管理者も保護用ロックを解除できないようにしたい場合。",
+      "factRefs": [
+        "backup.vault-lock-early-deletion",
+        "backup.vault-lock-compliance"
+      ]
+    }
+  ],
+  "avoidWhen": [
+    {
+      "text": "RDS の復旧ポイントをコールドストレージへ移行することが必須の場合。",
+      "factRefs": [
+        "backup.rds-no-cold-storage"
+      ]
+    },
+    {
+      "text": "AWS Organizations の同じ組織に属さないアカウントへのクロスアカウントコピーが必要な場合。",
+      "factRefs": [
+        "backup.cross-account-copy"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "backup.scheduled-backup-plan",
+      "title": "バックアッププランで定期実行する",
+      "kind": "feature",
+      "text": "AWS Backup では、バックアッププランのルールでスナップショットバックアップの実行頻度を設定できる。複数の AWS サービスの対象リソースに、共通のバックアッププランを適用できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is AWS Backup?",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+        },
+        {
+          "title": "Backup plan options and configuration",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/plan-options-and-configuration.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "backup.retention-lifecycle",
+      "title": "ルールのライフサイクルで保持期間を指定する",
+      "kind": "feature",
+      "text": "AWS Backup のバックアップルールでは、ライフサイクル設定でバックアップの保持期間を指定する。保持されているバックアップは、そのライフサイクルの終了まで復元に利用できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Backup plan options and configuration",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/plan-options-and-configuration.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "backup.tag-based-assignment",
+      "title": "タグでバックアップ対象を指定する",
+      "kind": "feature",
+      "text": "AWS Backup のバックアッププランでは、タグに基づいてバックアップ対象のリソースを含めたり除外したりできる。タグだけでリソースを割り当てる場合も、サービスのオプトイン設定が適用される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Select AWS services to backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/assigning-resources.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "backup.cross-region-copy",
+      "title": "バックアップを別リージョンにコピーする",
+      "kind": "feature",
+      "text": "AWS Backup は、対応するバックアップを別の AWS リージョンへコピーできる。コピーはオンデマンドで実行するほか、スケジュールされたバックアッププランの一部として自動化できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Creating backup copies across AWS Regions",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/cross-region-backup.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "backup.cross-account-copy",
+      "title": "同じ組織の別アカウントにコピーする",
+      "kind": "integration",
+      "text": "AWS Backup のクロスアカウントバックアップでは、対応するバックアップを別アカウントにコピーできる。コピー元とコピー先のアカウントは、AWS Organizations の同じ組織に属している必要がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Creating backup copies across AWS accounts",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "backup.vault-lock-early-deletion",
+      "title": "Vault Lock で保持期間前の削除を拒否する",
+      "kind": "feature",
+      "text": "AWS Backup Vault Lock が適用されたボールトでは、バックアップの保持期間が終わる前の復旧ポイント削除が拒否される。この削除拒否は、アカウントのルートユーザーによる操作にも適用される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Backup Vault Lock",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "backup.vault-lock-governance",
+      "title": "ガバナンスモードは権限があれば解除できる",
+      "kind": "feature",
+      "text": "AWS Backup Vault Lock のガバナンスモードでは、十分な IAM 権限を持つユーザーがボールトのロックを解除できる。指定された権限を持つ担当者に、ボールトの管理を認めるためのモードである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Backup Vault Lock",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "backup.vault-lock-compliance",
+      "title": "コンプライアンスモードは猶予期間後に変更不能になる",
+      "kind": "feature",
+      "text": "AWS Backup Vault Lock のコンプライアンスモードでは、猶予期間経過後、復旧ポイントを含むボールトのロックを誰も解除・変更できない。この制限はアカウントのルートユーザーや AWS にも適用される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Backup Vault Lock",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "backup.vault-policy-removable",
+      "title": "ボールトアクセスポリシーを削除する API",
+      "kind": "feature",
+      "text": "AWS Backup の DeleteBackupVaultAccessPolicy API は、バックアップボールトの権限を管理するアクセスポリシー文書を削除する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Vault access policies",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-a-vault-access-policy.html"
+        },
+        {
+          "title": "DeleteBackupVaultAccessPolicy",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/APIReference/API_DeleteBackupVaultAccessPolicy.html"
+        },
+        {
+          "title": "Actions, resources, and condition keys for AWS Backup",
+          "url": "https://docs.aws.amazon.com/service-authorization/latest/reference/list_backup.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "backup.rds-no-cold-storage",
+      "title": "RDS の復旧ポイントはコールド移行の対象外",
+      "kind": "constraint",
+      "text": "AWS Backup で管理する Amazon RDS の復旧ポイントは、コールドストレージへのライフサイクル移行に対応していない。これは RDS DB インスタンスと RDS クラスターのどちらにも当てはまる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Backup feature availability",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "backup.vault-lock-retention-range",
+      "title": "Vault Lock で最小・最大の保持期間を設定する",
+      "kind": "feature",
+      "text": "AWS Backup Vault Lock では、ボールトの最小保持期間と最大保持期間を日数で設定できる。指定しなかった側の保持期間は強制されない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Backup Vault Lock",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+        }
+      ],
+      "checkedAt": "2026-11-20"
+    },
+    {
+      "id": "backup.vault-lock-nonconforming-job-fails",
+      "title": "保持期間に合わないジョブは失敗する",
+      "kind": "constraint",
+      "text": "Vault Lock で最小または最大の保持期間を指定したボールトでは、ライフサイクルの保持期間がその範囲に合わないバックアップジョブとコピージョブは失敗する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Backup Vault Lock",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+        }
+      ],
+      "checkedAt": "2026-11-20"
+    },
+    {
+      "id": "backup.vault-lock-existing-recovery-points",
+      "title": "既存の復旧ポイントには保持期間の設定が適用されない",
+      "kind": "constraint",
+      "text": "Vault Lock の保持期間の設定は、ロックの設定前からボールトに保存されている復旧ポイントには適用されない。それらは以前のライフサイクルの設定に従う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Backup Vault Lock",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+        }
+      ],
+      "checkedAt": "2026-11-20"
+    },
+    {
+      "id": "backup.vault-lock-grace-time-minimum",
+      "title": "コンプライアンスモードの猶予期間は 3 日以上",
+      "kind": "quota",
+      "text": "AWS Backup Vault Lock のコンプライアンスモードでは、ロックが変更できなくなるまでの猶予期間（ChangeableForDays）を利用者が指定し、その値は 3 日（72 時間）以上である。この猶予期間の間は、ロックの削除や設定の変更ができる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Backup Vault Lock",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+        }
+      ],
+      "checkedAt": "2026-11-20"
+    },
+    {
+      "id": "backup.service-purpose",
+      "title": "AWS Backup は複数のサービスのデータ保護を一元化する",
+      "kind": "feature",
+      "text": "AWS Backup は、AWS の各サービス、クラウド、オンプレミスにわたるデータ保護を、一元化して自動化しやすくするフルマネージドサービスである。バックアップの方針の設定と、AWS リソースのアクティビティの監視を 1 か所で行え、以前はサービスごとに行っていたバックアップの作業をまとめて自動化できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is AWS Backup?",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "backup.supported-resources",
+      "title": "AWS Backup が対応するリソースの例",
+      "kind": "feature",
+      "text": "AWS Backup が対応するリソースには、Amazon EC2 の EBS-backed（EBS ボリュームを基盤とする）インスタンス、Amazon EBS のボリューム、Amazon S3 のデータ、Amazon DynamoDB のテーブル、Amazon RDS の DB インスタンス（すべての DB エンジン）と Multi-AZ クラスター、Amazon Aurora のクラスター、Amazon EFS のファイルシステムなどがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is AWS Backup?",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "backup.backup-vault",
+      "title": "バックアップボールトはバックアップを保管する入れ物",
+      "kind": "feature",
+      "text": "AWS Backup のバックアップボールトは、バックアップを保管して整理する入れ物である。ボールトは、バックアップを元のインスタンスから安全に分離する。たとえば、元の Amazon EC2 インスタンスや Amazon EBS ボリュームを削除しても、ボールトはそれらのバックアップを、選んだライフサイクルの方針に従って保持する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Backup vaults",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vaults.html"
+        },
+        {
+          "title": "What is AWS Backup?",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "backup.resource-assignment",
+      "title": "バックアッププランの対象の指定方法",
+      "kind": "feature",
+      "text": "AWS Backup のコンソールでは、バックアッププランの対象を、AWS Backup が対応するすべてのリソースタイプを含める方法か、特定のリソースタイプを選ぶ方法で指定する。選んだリソースタイプでは、個別のリソースを選んだり、リソース ID を指定して除外したりできる。どちらの方法でも、タグで対象をさらに絞り込める。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Assign resources using the AWS Backup console",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/assigning-resources-console.html"
+        },
+        {
+          "title": "Select AWS services to backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/assigning-resources.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "backup.cross-account-protection",
+      "title": "別アカウントへのコピーは侵害や誤削除への備えになる",
+      "kind": "integration",
+      "text": "AWS Backup では、対応するリソースのバックアップを、対応するリージョンで、AWS Organizations の同じ組織の別アカウントへコピーできる。オンデマンドでも、スケジュールしたバックアッププランの一部として自動でも実行できる。事前に、管理アカウントでクロスアカウントバックアップを有効にし、コピー先のボールトのアクセスポリシーでコピーを許可する必要がある。このコピーは、内部の脅威やアカウントの侵害を含む災害からの保護に役立ち、元のバックアップが誤って削除された場合は、コピー先から元のアカウントへコピーしてから復元を始められる。ただし、コールド階層のストレージについては、AWS Backup はアカウント間のコピーに対応していない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Disaster recovery options in the cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        },
+        {
+          "title": "Creating backup copies across AWS accounts",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "backup.continuous-pitr",
+      "title": "継続的なバックアップとポイントインタイムリカバリ",
+      "kind": "feature",
+      "text": "AWS Backup では、一部のリソースで、スナップショットのバックアップに加えて、継続的なバックアップとポイントインタイムリカバリ（PITR）を利用できる。PITR では、最大 35 日の保持期間内で、復元可能な時点を 1 秒の精度で指定できる。復元できる最も新しい時点は、サービスによって異なる。オンデマンドバックアップは取得した時点の状態を保持するもので、PITR には使えない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Continuous backups and point-in-time recovery (PITR)",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/point-in-time-recovery.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "backup.lifecycle-expiration",
+      "title": "保持期間が終わったバックアップを自動で削除する",
+      "kind": "feature",
+      "text": "AWS Backup では、バックアッププランを作るときにライフサイクルを設定すると、不要になったバックアップを自動で削除できる。たとえば、復旧ポイントを 1 年間保持するように設定すると、AWS Backup は1 年の保持期間が満了した後に、その復旧ポイントを自動で削除する。ただし、削除に必要な権限がないなどの理由で自動で削除できなかった復旧ポイントは、EXPIRED の状態になり、アカウントに保存されたまま残る。",
+      "examPoint": "期限切れのバックアップの削除まで自動化するなら、AWS Backup のライフサイクルを設定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Backup deletion - AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/deleting-backups.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "backup.retention-range",
+      "title": "バックアップルールで、スナップショットは長期、継続的バックアップは 35 日まで保持する",
+      "kind": "quota",
+      "text": "クラウドのボールトに保存するバックアップでは、バックアップルールのライフサイクルで、スナップショットのバックアップの保持期間を 1 日から 100 年まで指定でき、指定しないと無期限になる。継続的バックアップの保持期間は 1〜35 日である。",
+      "examPoint": "クラウドのボールトに 35 日を超えて保持するには、継続的バックアップではなく、スナップショットのバックアップを使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Backup plan options and configuration - AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/plan-options-and-configuration.html"
+        }
+      ],
+      "checkedAt": "2026-12-23",
+      "recheck": "default-value"
+    }
+  ],
+  "references": [
+    {
+      "title": "What is AWS Backup?",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+    },
+    {
+      "title": "AWS Backup Vault Lock",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+    },
+    {
+      "title": "AWS Backup feature availability",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html"
+    }
+  ],
+  "createdBy": "cx21",
+  "createdAt": "2026-11-16",
+  "updatedAt": "2026-12-23"
+}

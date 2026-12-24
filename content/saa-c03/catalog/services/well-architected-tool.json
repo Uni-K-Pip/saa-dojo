@@ -1,0 +1,180 @@
+{
+  "id": "well-architected-tool",
+  "tier": 3,
+  "summary": "AWS Well-Architected フレームワークに沿って、アーキテクチャを一貫した手順でレビューし測定するサービス。判断の記録、改善点の特定、ワークロード・レンズ・マイルストーンによる進捗の追跡ができる。",
+  "chooseWhen": [
+    {
+      "text": "ワークロードを AWS のベストプラクティスに照らして質問に答える形でレビューし、改善計画を得たい場合。",
+      "factRefs": [
+        "well-architected-tool.guided-self-review"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "well-architected-tool.guided-self-review",
+      "title": "回答に基づくガイド付きの自己レビュー",
+      "kind": "feature",
+      "text": "Well-Architected Tool は、AWS Well-Architected フレームワークに沿って、ワークロードを手動でガイドに従ってレビューするサービスである。各柱の質問に答えると、ツールが回答を評価し、優先度を付けた問題の一覧を含む改善計画を示す。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is AWS Well-Architected?",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/userguide/well-architected.html"
+        },
+        {
+          "title": "AWS Well-Architected Tool FAQs",
+          "url": "https://aws.amazon.com/well-architected-tool/faqs/"
+        }
+      ],
+      "checkedAt": "2026-11-22"
+    },
+    {
+      "id": "well-architected-tool.availability-calculation",
+      "title": "可用性の定義と、依存関係・冗長な部品での計算",
+      "kind": "feature",
+      "text": "可用性は、ワークロードが使える時間の割合である。ワークロードがなければ動かない依存関係（ハードな依存関係）では、理論上の最大の可用性は、ソフトウェア自身を含むすべての依存関係の可用性の積になる。ただし、この計算はおおまかな見積もりで、実際には依存関係が表明された可用性を超えることもある。独立して故障する部品を冗長にした（EC2 インスタンスを別々の AZ に置くなど）場合、両方が同時に止まる確率は、各部品の障害率（1 − 可用性）の積になり、可用性が 99% の部品 2 つなら、理論上の可用性は 99.99% になる。",
+      "examPoint": "理論上、ハードな依存関係が増えると可用性は下がり、独立した冗長な部品を足すと上がる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding availability - Availability and Beyond: Understanding and Improving the Resilience of Distributed Systems on AWS",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/understanding-availability.html"
+        },
+        {
+          "title": "Availability with dependencies - Availability and Beyond: Understanding and Improving the Resilience of Distributed Systems on AWS",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-dependencies.html"
+        },
+        {
+          "title": "Availability with redundancy - Availability and Beyond: Understanding and Improving the Resilience of Distributed Systems on AWS",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-redundancy.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "well-architected-tool.client-timeouts",
+      "title": "依存先の呼び出しには、接続と要求のタイムアウトを付ける",
+      "kind": "feature",
+      "text": "タイムアウトのない呼び出しは、依存先の調子が悪いあいだ、いつまでも待ってリソースを占有することがある。AWS Well-Architected Framework は、プロセスの境界を越えるすべての呼び出しに、接続と要求の両方のタイムアウトを設定し、使っているソフトウェアのフレームワークの既定値に頼らないことを勧める。長すぎるタイムアウトは、クライアントが待つあいだリソースを占有する。短すぎるタイムアウトは、タイムアウトそのものによる失敗と、再試行によるトラフィックの増加を招く。",
+      "examPoint": "応答の遅い依存先を待ち続けてリソースが占有されるなら、呼び出しに適切なタイムアウトを設定する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "REL05-BP05 Set client timeouts",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp05.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "well-architected-tool.circuit-breaker",
+      "title": "サーキットブレーカーで、タイムアウトや失敗が繰り返される依存先への再試行を防げる",
+      "kind": "feature",
+      "text": "サーキットブレーカーのパターンを使うと、呼び出しが繰り返しタイムアウトしたり失敗したりした依存先に、呼び出し元が再試行し続けるのを防げる。依存先が再び機能するようになったことの検出にも使う。依存先が過負荷のときは、失敗がしきい値を超えると呼び出しを止め、回復したかどうかを定期的に確かめる。すでに過負荷の依存先に、さらに負荷をかけずに済む。",
+      "examPoint": "過負荷で失敗が続く依存先には、サーキットブレーカーで呼び出しを止め、負荷を増やさないようにする。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Circuit breaker pattern",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.html"
+        },
+        {
+          "title": "REL05-BP01 Implement graceful degradation to transform applicable hard dependencies into soft dependencies",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp01.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "well-architected-tool.idempotent-operations",
+      "title": "冪等な操作は、安全に再試行できる",
+      "kind": "feature",
+      "text": "冪等な操作は、1 回実行しても何度実行しても同じ結果になるので、クライアントは安全に要求を再試行できる。同期のクライアントはタイムアウトのあとに要求を送り直すことがあり、冪等でないと、重複した要求がレコードの重複や二重の請求を起こす。作成、更新、削除のように状態を変える操作は冪等にする。読み取り専用の操作では、副作用がなければ、冪等性が必要になることはまれである。クライアントが要求ごとに冪等性トークンを付け、サービスは、初めてのトークンなら処理して応答を保存し、処理済みのトークンなら保存した応答を返す。",
+      "examPoint": "再試行で二重の請求や登録が起きるなら、要求に冪等性トークンを付け、操作を冪等にする。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "REL04-BP04 Make mutating operations idempotent",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel04-bp04.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "well-architected-tool.graceful-degradation",
+      "title": "縮退運転は、補助の機能の依存先が止まっても、中核の機能を続ける",
+      "kind": "feature",
+      "text": "ハードな依存関係を持つコンポーネントは、依存先が失敗すると自分も失敗する。縮退運転（グレースフルデグラデーション）は、適用できるハードな依存関係をソフトな依存関係に変え、依存先が異常でも、コンポーネントが中核の機能を提供し続けるようにする。古いデータや代わりのデータ、内容を減らした応答を返すことはあっても、完全には失敗しない。たとえば、推薦のサービスが使えない商品ページでも、商品、価格、購入ボタンは表示する。",
+      "examPoint": "推薦などの補助の依存先が止まっても中核の機能を続けたいなら、縮退運転にする。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "REL05-BP01 Implement graceful degradation to transform applicable hard dependencies into soft dependencies",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp01.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "well-architected-tool.immutable-infrastructure",
+      "title": "イミュータブルインフラストラクチャは、稼働中のリソースを変更せずに置き換える",
+      "kind": "feature",
+      "text": "イミュータブルインフラストラクチャは、稼働中のリソースをその場で変更しないモデルである。変更のたびに、変更を含む新しいインフラを作り、既存のリソースと並べてデプロイし、新しい側を検証してからトラフィックを移す。バージョン管理された既知の定義からリソースを置き換えるので、構成のドリフトを避けられる。設定を適用した AMI をあらかじめ作っておくと、新しいリソースが素早く起動する。",
+      "examPoint": "手作業のパッチで構成がばらつくなら、稼働中のサーバーは変更せず、変更を含む新しいサーバーに置き換える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "REL08-BP04 Deploy using immutable infrastructure",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel08-bp04.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "well-architected-tool.retry-backoff-jitter",
+      "title": "再試行には、指数バックオフ、ジッター、回数か経過時間の上限を付けることが勧められる",
+      "kind": "feature",
+      "text": "再試行は、まれな失敗や一時的な失敗のときに役立つが、制御しない再試行は、小さな不調を大きな不調に変える。AWS Well-Architected Framework は、再試行で解消できるエラーだけを再試行し、指数バックオフで再試行の間隔を少しずつ延ばし、ジッターで間隔をばらつかせ、試行の回数か経過時間に上限を付けることを勧める。ジッターは、多くのクライアントが足並みをそろえて再試行するのを防ぐ。飽和したシステムへの再試行は、飽和しているリソースにさらに負荷をかける。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "REL05-BP03 Control and limit retry calls",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp03.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "well-architected-tool.sdk-retry-default",
+      "title": "いくつかの AWS SDK は、バックオフとジッターを既定で実装している",
+      "kind": "feature",
+      "text": "いくつかの AWS SDK は、再試行のバックオフとジッターを既定で実装している。AWS Well-Architected Framework は、再試行の仕組みを自作するより、実績のある実装を、使える場面で使うことを勧める。使うときは、既定の設定を見直さずに受け入れるのではなく、既定の設定を理解し、タイムアウトと試行の回数の上限を用途に合わせて調整することも勧める。",
+      "depth": "detail",
+      "recheck": "default-value",
+      "sources": [
+        {
+          "title": "REL05-BP03 Control and limit retry calls",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp03.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    }
+  ],
+  "seeAlso": [
+    "trusted-advisor.best-practice-checks"
+  ],
+  "references": [
+    {
+      "title": "What is AWS Well-Architected?",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/userguide/well-architected.html"
+    },
+    {
+      "title": "AWS Well-Architected Tool FAQs",
+      "url": "https://aws.amazon.com/well-architected-tool/faqs/"
+    }
+  ],
+  "createdBy": "sc49",
+  "createdAt": "2026-11-22",
+  "updatedAt": "2026-12-14"
+}

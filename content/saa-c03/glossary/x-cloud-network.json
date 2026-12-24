@@ -60,7 +60,7 @@
     {
       "term": "水平スケーリング",
       "en": "Horizontal scaling",
-      "definition": "サーバーの台数を増やしたり（スケールアウト）、減らしたり（スケールイン）して処理能力を変える方法です。上限が大きく、1 台が止まっても全体は動き続けます。ロードバランサーや Auto Scaling と組み合わせます。",
+      "definition": "サーバーの台数を増やしたり（スケールアウト）、減らしたり（スケールイン）して処理能力を変える方法です。上限が大きいのが利点です。また、処理を複数の台に分けるため、1 台の故障が全体に及ぼす影響を小さくできます。ロードバランサーや Auto Scaling と組み合わせます。",
       "services": ["Amazon EC2 Auto Scaling", "Elastic Load Balancing"],
       "related": ["垂直スケーリング", "Auto Scaling グループ"]
     },
@@ -319,7 +319,7 @@
     {
       "term": "サイト間 VPN",
       "en": "AWS Site-to-Site VPN",
-      "definition": "オンプレミスのネットワークと AWS を、インターネット上の IPsec の暗号化トンネルでつなぐ接続です。1 つの接続に 2 本のトンネルがあります。AWS 側は仮想プライベートゲートウェイかトランジットゲートウェイ、オンプレミス側はカスタマーゲートウェイです。",
+      "definition": "オンプレミスのネットワークと AWS を、インターネット上の IPsec の暗号化トンネルでつなぐ接続です。1 つの接続に 2 本のトンネルがあります。AWS 側の接続先は、仮想プライベートゲートウェイ、トランジットゲートウェイ、AWS Cloud WAN のいずれかです。オンプレミス側はカスタマーゲートウェイです。",
       "services": ["AWS Site-to-Site VPN"],
       "related": ["IPsec", "仮想プライベートゲートウェイ", "カスタマーゲートウェイ"]
     },
@@ -382,7 +382,7 @@
     {
       "term": "ホストゾーン",
       "en": "Hosted zone",
-      "definition": "Amazon Route 53 で、1 つのドメインの DNS レコードをまとめて管理する入れ物です。インターネットに公開するパブリックホストゾーンと、関連付けた VPC の中だけで使うプライベートホストゾーンがあります。",
+      "definition": "Amazon Route 53 で、1 つのドメインの DNS レコードをまとめて管理する入れ物です。インターネットに公開するパブリックホストゾーンと、関連付けた VPC の中で使うプライベートホストゾーンがあります。",
       "services": ["Amazon Route 53"],
       "related": ["DNS", "エイリアスレコード"]
     },
@@ -401,9 +401,9 @@
       "related": ["DNS", "フェイルオーバールーティング"]
     },
     {
-      "term": "Route 53 Resolver エンドポイント",
-      "en": "Route 53 Resolver endpoints",
-      "definition": "VPC とオンプレミスの間で DNS の問い合わせを転送するための入口です。オンプレミスから VPC の名前を解決するインバウンドエンドポイントと、VPC からオンプレミスの名前を解決するアウトバウンドエンドポイントがあります。",
+      "term": "Route 53 VPC Resolver エンドポイント（旧称 Route 53 Resolver エンドポイント）",
+      "en": "Route 53 VPC Resolver endpoints (formerly Route 53 Resolver endpoints)",
+      "definition": "Route 53 VPC Resolver（旧称 Route 53 Resolver）で、VPC とオンプレミスの間で DNS の問い合わせを転送するための入口です。オンプレミスから VPC の名前を解決するインバウンドエンドポイントと、VPC からオンプレミスの名前を解決するアウトバウンドエンドポイントがあります。",
       "services": ["Amazon Route 53"],
       "related": ["DNS", "ホストゾーン"]
     },

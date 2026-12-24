@@ -1,0 +1,965 @@
+{
+  "id": "rds",
+  "tier": 1,
+  "summary": "MySQL・PostgreSQL・MariaDB・Oracle・SQL Server・Db2 のリレーショナルデータベースを、バックアップ、パッチ適用、障害検知と復旧を AWS に任せて運用できるマネージドサービス。Aurora も RDS の一部だが、別のユーザーガイドで扱われる。",
+  "chooseWhen": [
+    {
+      "text": "既存のアプリケーションが使う商用・オープンソースのエンジンをそのまま、運用を AWS に任せて動かしたい",
+      "factRefs": [
+        "rds.managed-service",
+        "rds.engines"
+      ]
+    },
+    {
+      "text": "AZ の障害に備えて、同期レプリケーションと自動フェイルオーバーを備えたデータベースが必要",
+      "factRefs": [
+        "rds.multi-az-instance",
+        "rds.multi-az-failover-dns"
+      ]
+    },
+    {
+      "text": "読み取りの負荷を、読み取り専用のコピーへ分散させたい",
+      "factRefs": [
+        "rds.read-replica"
+      ]
+    },
+    {
+      "text": "開発・テスト用のデータベースを、使わない時間だけ止めて費用を抑えたい",
+      "factRefs": [
+        "rds.stop-instance"
+      ]
+    }
+  ],
+  "avoidWhen": [
+    {
+      "text": "MySQL・PostgreSQL 互換のまま、より高いスループットと自動で拡張するストレージが要るなら Aurora を検討する",
+      "alternatives": [
+        "aurora"
+      ]
+    },
+    {
+      "text": "読み取りのスタンバイとして Multi-AZ DB インスタンス配置のスタンバイを当てにしてはいけない（読み取りに使えない）",
+      "factRefs": [
+        "rds.multi-az-standby-no-read"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "rds.managed-service",
+      "title": "運用の多くを AWS が担うマネージドサービス",
+      "kind": "feature",
+      "text": "Amazon RDS は、リレーショナルデータベースの設定・運用・スケーリングを簡単にするマネージドサービスで、バックアップ、ソフトウェアのパッチ適用、障害の自動検知と復旧を担う。EC2 上の自前運用と違い、OS のインストールやパッチ適用も AWS 側の責任になる。",
+      "examPoint": "運用オーバーヘッドを減らす要件では、EC2 上の自前 DB より RDS を選ぶ。",
+      "trap": "アプリケーションの最適化やクエリのチューニングは、RDS でも利用者の責任。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Relational Database Service (Amazon RDS)?",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.engines",
+      "title": "利用できるデータベースエンジン",
+      "kind": "feature",
+      "text": "Amazon RDS で利用できるエンジンは、IBM Db2、MariaDB、Microsoft SQL Server、MySQL、Oracle Database、PostgreSQL。Amazon Aurora はこの一覧に含まれず、別のユーザーガイドで扱われる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Relational Database Service (Amazon RDS)?",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.storage-types",
+      "title": "ストレージの種類",
+      "kind": "feature",
+      "text": "RDS の DB インスタンスのストレージは、汎用 SSD（General Purpose）と Provisioned IOPS（PIOPS）から選ぶ。低い I/O レイテンシーと安定したスループットが要る本番の I/O 集約型には Provisioned IOPS が向く。マグネティックは非推奨で、新規には選ばない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Relational Database Service (Amazon RDS)?",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+        }
+      ],
+      "checkedAt": "2026-11-14",
+      "recheck": "end-of-life"
+    },
+    {
+      "id": "rds.instance-classes",
+      "title": "DB インスタンスクラスの種類",
+      "kind": "feature",
+      "text": "DB インスタンスクラスは計算とメモリの容量を決める。種類は汎用（db.m）、メモリ最適化（db.z、db.x、db.r）、コンピューティング最適化（db.c）、バースト可能（db.t）で、要件が変わればクラスを変更してスケールアップできる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "What is Amazon Relational Database Service (Amazon RDS)?",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.multi-az-instance",
+      "title": "Multi-AZ DB インスタンス配置",
+      "kind": "feature",
+      "text": "Multi-AZ DB インスタンス配置では、RDS が別の AZ に同期レプリケーションのスタンバイを自動で作って維持する。インスタンスの障害や AZ の障害、計画メンテナンスの影響を抑える高可用性の仕組みで、障害時はスタンバイへ自動で切り替わる。",
+      "examPoint": "AZ の障害に備えて自動で切り替える要件は Multi-AZ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Multi-AZ DB instance deployments for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.multi-az-standby-no-read",
+      "title": "Multi-AZ DB インスタンスのスタンバイは読み取り不可",
+      "kind": "constraint",
+      "text": "Multi-AZ DB インスタンス配置は読み取りをスケールさせる仕組みではなく、スタンバイは読み取りトラフィックを処理できない。読み取り専用の処理を担わせるには、Multi-AZ DB クラスターまたはリードレプリカを使う。",
+      "examPoint": "読み取りの分散が目的なら、リードレプリカか Multi-AZ DB クラスター。",
+      "trap": "Multi-AZ にすれば読み取り性能も上がる、という誤解。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Multi-AZ DB instance deployments for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.multi-az-failover-dns",
+      "title": "フェイルオーバーは DNS の向き先を切り替える",
+      "kind": "feature",
+      "text": "Multi-AZ DB インスタンスのフェイルオーバーでは、RDS が DB インスタンスの DNS レコードをスタンバイに向け直す。そのため、既存の接続はつなぎ直す必要がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Failing over a Multi-AZ DB instance for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.Failover.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.multi-az-primary-serves",
+      "title": "Multi-AZ DB インスタンスで読み書きを処理するのはプライマリ",
+      "kind": "feature",
+      "text": "Multi-AZ 配置の DB インスタンスでは、データベースの書き込みと読み取りを処理するのはプライマリで、RDS はプライマリの最新のレプリカであるスタンバイを裏で用意して維持する。フェイルオーバーではスタンバイが昇格し、新しいプライマリとしてデータベースの操作を受け付ける。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon RDS Multi AZ Deployments | Cloud Relational Database | Amazon Web Services",
+          "url": "https://aws.amazon.com/rds/features/multi-az/"
+        }
+      ],
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "rds.connect-instance-endpoint",
+      "title": "DB インスタンスにはエンドポイントを指定して接続する",
+      "kind": "feature",
+      "text": "RDS の DB インスタンスには、データベースエンジンの標準のクライアントアプリケーションやユーティリティで接続する。接続文字列では、ホストに DB インスタンスのエンドポイントの DNS アドレスを、ポートにエンドポイントのポート番号を指定する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Connecting to an Amazon RDS DB instance",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_CommonTasks.Connect.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "rds.multi-az-failover-time",
+      "title": "フェイルオーバーにかかる時間の目安",
+      "kind": "feature",
+      "text": "Multi-AZ DB インスタンスのフェイルオーバーにかかる時間は、通常 60〜120 秒。データベースの稼働状況によって変わり、大きなトランザクションや長いリカバリがあると延びる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Failing over a Multi-AZ DB instance for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.Failover.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.multi-az-cluster",
+      "title": "Multi-AZ DB クラスター配置",
+      "kind": "feature",
+      "text": "Multi-AZ DB クラスターは、3 つの AZ にライター 1 台と読み取り可能なリーダー 2 台を置く、準同期の高可用性の配置。リーダーは自動フェイルオーバーの対象であり、読み取りも処理する。Multi-AZ DB インスタンス配置より書き込みレイテンシーが低い傾向がある。Aurora の DB クラスターとは別物。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Multi-AZ DB cluster deployments for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.read-replica",
+      "title": "リードレプリカ",
+      "kind": "feature",
+      "text": "リードレプリカは DB インスタンスの読み取り専用のコピーで、更新は非同期でソースからレプリカに複製される。読み取りの多いワークロードの負荷を分散したり、レポート用のクエリを本番のインスタンスから切り離したりするために使う。",
+      "examPoint": "読み取りの負荷分散・レポートのクエリの分離はリードレプリカ。",
+      "trap": "非同期なので、レプリカのデータが少し古い場合がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Working with DB instance read replicas",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.read-replica-manual-scaling",
+      "title": "リードレプリカは自動では増減しない",
+      "kind": "constraint",
+      "text": "RDS はリードレプリカの自動スケーリング（需要に応じたレプリカの自動追加・削除）をサポートしない。レプリカは手動で作成し、不要になれば手動で削除する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Working with DB instance read replicas",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html"
+        },
+        {
+          "title": "Managing capacity automatically with Amazon RDS storage autoscaling",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.read-replica-cross-region",
+      "title": "別のリージョンのリードレプリカ",
+      "kind": "feature",
+      "text": "リードレプリカは、ソースの DB インスタンスとは別の AWS リージョンにも作成できる。この場合 RDS が、ソースとレプリカの間に安全な通信経路を設定する。災害対策にも使える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Working with DB instance read replicas",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.read-replica-promotion",
+      "title": "リードレプリカの昇格",
+      "kind": "feature",
+      "text": "リードレプリカは、ソースの DB インスタンスに障害が起きたときの災害対策として、スタンドアロンの DB インスタンスに昇格できる。ソースを削除したときも、同じリージョンのレプリカは削除されずに、それぞれスタンドアロンの DB インスタンスに昇格する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Working with DB instance read replicas",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.encryption-scope",
+      "title": "RDS の暗号化の対象",
+      "kind": "feature",
+      "text": "RDS の保存時の暗号化は AES-256 を使い、KMS のキーで行う。暗号化した DB インスタンスでは、ストレージ、ログ、自動バックアップ、リードレプリカ、スナップショットが暗号化される。AWS マネージドキーかカスタマーマネージドキーを選べる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Encrypting Amazon RDS resources",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.encrypt-at-creation",
+      "title": "暗号化は作成時にだけ有効にできる",
+      "kind": "constraint",
+      "text": "RDS の DB インスタンスは、作成するときにだけ暗号化を有効にできる。作成後に有効にはできず、暗号化を無効にすることもできない。暗号化されていないインスタンスの暗号化は、スナップショットを暗号化してコピーし、そこから復元して行う。",
+      "examPoint": "暗号化されていない既存の RDS は、スナップショット→暗号化コピー→復元。",
+      "trap": "既存のインスタンスの設定変更だけで暗号化できる、という誤解。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Encrypting Amazon RDS resources",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.encrypted-replica-same-state",
+      "title": "リードレプリカの暗号化の状態はソースと同じ",
+      "kind": "constraint",
+      "text": "暗号化されていない DB インスタンスの暗号化されたリードレプリカや、暗号化された DB インスタンスの暗号化されていないリードレプリカは作れない。レプリカの暗号化の状態は、ソースと同じになる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Encrypting Amazon RDS resources",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+        }
+      ],
+      "checkedAt": "2026-11-14",
+      "examPoint": "暗号化されたレプリカには暗号化されたソースが要る。暗号化されていないソースは、スナップショットの暗号化コピーから復元して暗号化されたインスタンスにする。"
+    },
+    {
+      "id": "rds.pitr",
+      "title": "ポイントインタイムリカバリ",
+      "kind": "feature",
+      "text": "RDS はバックアップの保持期間内の任意の時点に、DB インスタンスを復元できる。復元はソースを変更せず、新しい DB インスタンスとして作られる。トランザクションログは 5 分ごとに S3 へ保存され、最新の復元可能な時刻を確認できる。",
+      "examPoint": "誤操作の直前の状態に戻す要件は、ポイントインタイムリカバリ。",
+      "trap": "元のインスタンスが上書きされるのではなく、新しいインスタンスができる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Restoring a DB instance to a specified time for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.snapshot-export-s3",
+      "title": "スナップショットの S3 へのエクスポート",
+      "kind": "feature",
+      "text": "DB スナップショットのデータは S3 バケットへエクスポートでき、圧縮された Apache Parquet 形式で保存される。エクスポートはバックグラウンドで動き、稼働中のデータベースの性能に影響しない。Athena や Redshift Spectrum で直接分析できる。",
+      "examPoint": "古いデータの長期保管・分析は、S3 へエクスポートして Athena で分析。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Exporting DB snapshot data to Amazon S3 for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ExportSnapshot.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.snapshot-export-no-restore",
+      "title": "エクスポートしたデータは RDS に直接戻せない",
+      "kind": "constraint",
+      "text": "S3 にエクスポートしたスナップショットのデータは、そのままでは新しい DB インスタンスへ復元することも、既存のインスタンスへ取り込むこともできない。使い道は Athena や Redshift Spectrum での分析で、AWS Glue で変換して DMS などで取り込む方法はある。",
+      "trap": "S3 の Parquet があればデータベースを復元できる、という誤解。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Exporting DB snapshot data to Amazon S3 for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ExportSnapshot.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.reserved-instances",
+      "title": "リザーブド DB インスタンス",
+      "kind": "pricing",
+      "text": "リザーブド DB インスタンスは 1 年か 3 年の期間で約束する代わりにオンデマンドより安くなる課金上の割引で、物理的なインスタンスではない。割引はインスタンスタイプとリージョンに紐づく。",
+      "examPoint": "長期間、安定して動かす DB のコスト削減はリザーブド DB インスタンス。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Reserved DB instances for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.ri-discount-scope",
+      "title": "リザーブドの割引対象はインスタンスの時間料金だけ",
+      "kind": "pricing",
+      "text": "リザーブド DB インスタンスの割引は、オンデマンドのインスタンスの時間料金にだけ適用される。ストレージ、バックアップ、I/O の料金は割引の対象外。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Reserved DB instances for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.ri-no-cancel",
+      "title": "リザーブド DB インスタンスは取り消せない",
+      "kind": "constraint",
+      "text": "購入したリザーブド DB インスタンス（予約）は取り消せない。取り消せないのは予約であり、割引の対象になっている DB インスタンスそのものは削除できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Reserved DB instances for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.ri-payment-options",
+      "title": "リザーブド DB インスタンスの支払いオプション",
+      "kind": "pricing",
+      "text": "支払いは No Upfront、Partial Upfront、All Upfront の 3 種類。No Upfront は前払いなしで期間中の毎時間を割引料金で請求するが、1 年の予約でしか選べない。インスタンスクラスによっては、すべてのオプションを選べるとは限らない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Reserved DB instances for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.ri-size-flexible",
+      "title": "サイズ柔軟性のあるエンジン",
+      "kind": "pricing",
+      "text": "サイズ柔軟性のあるリザーブド DB インスタンスは、同じリージョン・同じエンジンで、インスタンスのサイズが変わっても自動で適用される。対象は Db2、MariaDB、MySQL、Oracle の BYOL、PostgreSQL で、SQL Server と Oracle のライセンス込みには適用されない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Reserved DB instances for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.ri-size-flexible-family",
+      "title": "サイズ柔軟性はインスタンスクラスの種類の範囲内",
+      "kind": "constraint",
+      "text": "サイズ柔軟なリザーブド DB インスタンスが拡大・縮小して適用されるのは、同じインスタンスクラスの種類の中だけ。たとえば db.r6i.large の予約は db.r6i.xlarge には適用されるが、db.r6id.large や db.r7g.large には適用されない。",
+      "trap": "サイズが柔軟なら、別のファミリーにも割引が移る、という誤解。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Reserved DB instances for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.stop-instance",
+      "title": "DB インスタンスの一時停止",
+      "kind": "feature",
+      "text": "DB インスタンスは、テストや日々の開発のために最大 7 日間続けて一時停止できる。停止中は DB インスタンスの時間料金がかからないが、プロビジョニング済みのストレージとバックアップのストレージには課金が続く。7 日たつと RDS が自動で起動する。",
+      "examPoint": "開発・テスト用 DB の費用削減は、使わない時間の停止。",
+      "trap": "停止中もストレージ料金はかかる。7 日を超えて止めたままにはできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Stopping an Amazon RDS DB instance temporarily",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.stop-vs-snapshot",
+      "title": "停止と起動はスナップショットの取得・削除・復元より手軽",
+      "kind": "feature",
+      "text": "DB インスタンスの停止と起動は、スナップショットを取り、インスタンスを削除し、使うときに復元する方法より速く、効率がよい。使わない時間のインスタンス料金を減らしたい場合に、停止のほうが手順が少なくて済む。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Stopping an Amazon RDS DB instance temporarily",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.stop-limitations",
+      "title": "一時停止できない場合",
+      "kind": "constraint",
+      "text": "リードレプリカを持つ DB インスタンスと、リードレプリカ自身は停止できない。停止中の DB インスタンスは変更できない。Multi-AZ 配置の RDS for SQL Server も停止できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Stopping an Amazon RDS DB instance temporarily",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.storage-autoscaling",
+      "title": "ストレージの自動スケーリング",
+      "kind": "feature",
+      "text": "ストレージの自動スケーリングを有効にすると、空き容量が割り当て済みストレージの 10% 以下の状態が 5 分以上続いたときなどに、RDS が自動でストレージを増やす。上限は最大ストレージしきい値で決め、有効化や変更に再起動やダウンタイムは要らない。",
+      "examPoint": "予測できないデータ増加への対応は、ストレージの自動スケーリングで容量不足を避ける。",
+      "trap": "大量のデータロードでは、増加の頻度の制限により間に合わず、ストレージが満杯になることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Managing capacity automatically with Amazon RDS storage autoscaling",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.storage-no-shrink",
+      "title": "割り当てたストレージは縮小できない",
+      "kind": "constraint",
+      "text": "RDS の DB インスタンスは、一度割り当てたストレージを modify-db-instance などの設定変更で減らせない。自動スケーリングでも縮小はされない。縮小するには、小さなストレージの green 環境を作るブルー/グリーンデプロイか、新しいインスタンスへのデータ移行が必要になる。",
+      "examPoint": "ストレージの縮小は設定変更では不可。新しい小さなインスタンスへ移行する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Managing capacity automatically with Amazon RDS storage autoscaling",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.blue-green",
+      "title": "ブルー/グリーンデプロイ",
+      "kind": "feature",
+      "text": "ブルー/グリーンデプロイは、本番（blue）のコピーとして同期されるステージング（green）環境を作り、変更を試してから切り替える機能。エンジンのバージョンアップやパラメータ変更に使い、切り替えは通常 1 分未満、データ損失なしでアプリケーションの変更も不要。RDS では MariaDB、MySQL、PostgreSQL が対象。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Overview of Amazon RDS Blue/Green Deployments",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments-overview.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.enhanced-monitoring",
+      "title": "拡張モニタリング（Enhanced Monitoring）",
+      "kind": "feature",
+      "text": "拡張モニタリングは、DB インスタンス上のエージェントから OS のメトリクスとプロセスの情報をリアルタイムに収集し、CloudWatch Logs に届ける。CPU 使用率は、CloudWatch がハイパーバイザーから集めるのに対し、拡張モニタリングはインスタンス上のエージェントから集めるので、どのプロセスが CPU を使っているかを見られる。",
+      "trap": "拡張モニタリングの対象は OS のメトリクスとプロセスの情報。待機イベントや SQL ステートメントで DB の負荷を調べるのは Database Insights の役割。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Monitoring OS metrics with Enhanced Monitoring",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Monitoring.OS.html"
+        },
+        {
+          "title": "Monitoring DB load with Amazon CloudWatch Database Insights on Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PerfInsights.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.database-insights",
+      "title": "データベース負荷の可視化（Database Insights）",
+      "kind": "feature",
+      "text": "CloudWatch Database Insights のダッシュボードは、既存の RDS のモニタリング機能を拡張したもので、RDS のデータベースの負荷を可視化し、待機イベント、SQL ステートメント、ホスト、ユーザーで絞り込める。負荷の原因になっているクエリを調べる用途に使う。",
+      "examPoint": "負荷の原因の SQL を特定したい要件は、Database Insights（Performance Insights）。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Monitoring DB load with Amazon CloudWatch Database Insights on Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PerfInsights.html"
+        },
+        {
+          "title": "What is Amazon Relational Database Service (Amazon RDS)?",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.cloudtrail-api-calls",
+      "title": "CloudTrail は RDS の API 呼び出しを記録する",
+      "kind": "integration",
+      "text": "RDS のすべてのアクションは CloudTrail に記録される。記録の単位は RDS のコンソールやコードからの API 呼び出しで、誰がいつ何を要求したかが分かる。コンソールの Event history で、直近 90 日分を確認できる。",
+      "trap": "記録されるのは RDS の API 呼び出し（誰がいつ何を要求したか）。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Monitoring Amazon RDS API calls in AWS CloudTrail",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/logging-using-cloudtrail.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.proxy-integration",
+      "title": "接続の急増には RDS Proxy を前段に置く",
+      "kind": "integration",
+      "text": "予測できない接続の急増でデータベースの接続数が逼迫する場面では、RDS Proxy を DB インスタンスの前段に置いて、接続をプールして共有する。ほとんどのアプリケーションは、コードの変更なしで有効にできる。詳細は RDS Proxy のエントリで扱う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon RDS Proxy",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "rds.sqlserver-winauth-managed-ad",
+      "title": "SQL Server の Windows 認証は AWS Managed Microsoft AD だけ",
+      "kind": "constraint",
+      "text": "RDS for SQL Server の Windows 認証に使えるディレクトリは AWS Managed Microsoft AD だけで、RDS は AD Connector を Windows 認証に使うことをサポートしない。DB インスタンスはこのディレクトリのドメインに参加し、認証要求がそのドメインに転送される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Working with AWS Managed Active Directory with RDS for SQL Server",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_SQLServerWinAuth.html"
+        }
+      ],
+      "checkedAt": "2026-11-20"
+    },
+    {
+      "id": "rds.sqlserver-winauth-forest-trust",
+      "title": "オンプレミスの AD は信頼関係で Windows 認証に使う",
+      "kind": "feature",
+      "text": "オンプレミスや自己管理（セルフホスト）の Microsoft Active Directory で RDS for SQL Server の Windows 認証を使うには、AWS Managed Microsoft AD との間にフォレストの信頼関係を作る。信頼は一方向でも双方向でもよい。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Working with AWS Managed Active Directory with RDS for SQL Server",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_SQLServerWinAuth.html"
+        }
+      ],
+      "checkedAt": "2026-11-20"
+    },
+    {
+      "id": "rds.database-insights-enable",
+      "title": "Database Insights の Advanced モードの有効化",
+      "kind": "feature",
+      "text": "Database Insights の Advanced モードは、DB インスタンスや Multi-AZ DB クラスターの作成時または変更時に有効にできる。既存の DB インスタンスを変更して Advanced モードを有効にしても、ダウンタイムは発生しない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Turning on the Advanced mode of Database Insights for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_DatabaseInsights.TurningOnAdvanced.html"
+        }
+      ],
+      "checkedAt": "2026-11-20"
+    },
+    {
+      "id": "rds.read-replica-promotion-operation",
+      "title": "リードレプリカの昇格の操作と、非同期の複製の注意",
+      "kind": "feature",
+      "text": "リードレプリカの昇格は、利用者が、RDS コンソールの Promote、AWS CLI の promote-read-replica、API の PromoteReadReplica で実行できる。昇格のとき、RDS は DB インスタンスを再起動してから利用可能にし、完了までに数分以上（レプリカのサイズによる）かかることがある。リードレプリカを昇格する一般の手順では、まずプライマリへの書き込みを止め、RDS がリードレプリカにすべての更新を適用するのを待ち、Replica Lag メトリクスで適用が終わったことを確かめる。プライマリの障害からのデータ復旧の手段としてリードレプリカを使うときは、非同期レプリケーションの帰結と制限を理解したうえで使い、手順は、昇格、トラフィックを昇格した DB インスタンスへ向ける、代わりのリードレプリカを作る、である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Promoting a read replica to be a standalone DB instance - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.Promote.html"
+        },
+        {
+          "title": "Working with DB instance read replicas - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "rds.postgis",
+      "title": "RDS for PostgreSQL は PostGIS 拡張で空間データを扱える",
+      "kind": "feature",
+      "text": "PostGIS は、空間情報を保存・管理するための PostgreSQL の拡張機能で、RDS for PostgreSQL の DB インスタンスで使える。PostGIS 拡張の設定には rds_superuser 権限が必要で、拡張と空間データを管理する専用のユーザー（ロール）を作ることが推奨される。",
+      "examPoint": "PostgreSQL で空間データを扱うには、拡張機能の PostGIS を使う。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managing spatial data with the PostGIS extension - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.PostGIS.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "rds.zero-etl-redshift",
+      "title": "RDS の zero-ETL 統合でデータをほぼリアルタイムに分析できる",
+      "kind": "integration",
+      "text": "RDS の zero-ETL 統合は、RDS のデータベースに書き込まれたトランザクションのデータを、ほぼリアルタイムで Amazon Redshift（または SageMaker AI のレイクハウス）の分析や機械学習に使えるようにする、フルマネージドの仕組みである。各統合はデータパイプラインの状態を監視し、可能なときは問題から回復する。複数の RDS データベースを 1 つのターゲットに統合でき、複数のアプリケーションをまたいだ分析ができる。",
+      "examPoint": "RDS のトランザクションデータを Redshift でほぼリアルタイムに分析するには、zero-ETL 統合を使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon RDS zero-ETL integrations - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/zero-etl.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "rds.read-replica-max-db2-oracle",
+      "title": "Db2 のレプリカは最大 3 台、Oracle のリードレプリカは 5 台と 15 台の説明がある",
+      "kind": "quota",
+      "text": "RDS for Db2 では、1 つのソース DB インスタンスから、読み取り専用とスタンバイのレプリカを合わせて最大 3 台作れる。RDS for Oracle では、Oracle のレプリカの概要が、リードレプリカを 1 つのソース DB インスタンスから最大 5 台としている。一方、RDS のクォータの説明は、RDS for Oracle について、1 つのソース DB インスタンスあたり各リージョンで最大 15 台のリードレプリカを作れるとしたうえで、複製の遅れを抑えるには 5 台までにとどめることを推奨している。",
+      "trap": "RDS for Oracle のリードレプリカの台数は、説明によって、1 つのソースあたり最大 5 台とも、1 つのソースあたり各リージョンで最大 15 台（推奨は 5 台まで）とも書かれている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Working with replicas for Amazon RDS for Db2 - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/db2-replication.html"
+        },
+        {
+          "title": "Overview of RDS for Oracle replicas - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/oracle-read-replicas.overview.html"
+        },
+        {
+          "title": "Quotas and constraints for Amazon RDS - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html"
+        }
+      ],
+      "checkedAt": "2026-12-08",
+      "recheck": "default-value"
+    },
+    {
+      "id": "rds.relational-features",
+      "title": "リレーショナルデータベースの特徴（テーブル、SQL、結合、ACID）",
+      "kind": "feature",
+      "text": "リレーショナルデータベースは、データをテーブル、インデックス、ビューに整理し、SQL で作成・読み取り・更新・削除ができる。複数のテーブルを結合（join）でき、関係をまたぐ複雑なクエリを扱える。トランザクションは ACID（原子性、一貫性、分離性、永続性）を満たす。Amazon RDS は、リレーショナルデータベースの設定・運用・拡張を簡単にするマネージドサービス群で、Amazon Aurora は、MySQL と PostgreSQL に互換のリレーショナルデータベースエンジンとして挙げられている。",
+      "examPoint": "信頼性の高いトランザクションが要る用途では、リレーショナルデータベースが候補になる。関係をまたぐ複雑なクエリも扱える。",
+      "trap": "ACID を備えるのはリレーショナルデータベースだけとは限らず、最近の非リレーショナルデータベースにも ACID や強い整合性を備えるものがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is a Relational Database? - Amazon Web Services (AWS)",
+          "url": "https://aws.amazon.com/relational-database/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "rds.multi-az-instance-no-data-loss",
+      "title": "Multi-AZ DB インスタンスは自動フェイルオーバーでも更新が失われない",
+      "kind": "feature",
+      "text": "Multi-AZ DB インスタンス配置では、最新の更新を DB インスタンスの障害から守るため、更新が別の AZ のスタンバイへ同期的に複製される。たとえばプライマリのストレージボリュームが故障すると、RDS は自動でスタンバイへのフェイルオーバーを始め、切り替わった先にデータベースの更新がそのまま残る。AWS は、スタンバイ 1 台の Multi-AZ の自動フェイルオーバーが、手動の操作なしで、データ損失ゼロで完了すると説明している。単一 AZ の DB インスタンスで同じ障害が起きると、利用者が復元の操作をする必要があり、最新の復元可能な時刻（通常は直近 5 分以内）より後の更新は使えない。",
+      "examPoint": "プライマリのストレージ障害など、自動フェイルオーバーの対象となる障害で、手動操作なしに更新を失わずに切り替えるなら、Multi-AZ DB インスタンス配置。単一 AZ では利用者による復元が必要で、最新の復元可能な時刻より後の更新は使えない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon RDS Multi AZ Deployments | Cloud Relational Database | Amazon Web Services",
+          "url": "https://aws.amazon.com/rds/features/multi-az/"
+        },
+        {
+          "title": "Multi-AZ DB instance deployments for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "rds.db-subnet-group",
+      "title": "DB サブネットグループは DB インスタンス用のサブネットの集まり",
+      "kind": "feature",
+      "text": "DB サブネットグループは、VPC に作るサブネット（通常はプライベート）の集まりで、DB インスタンス用に指定する。DB サブネットグループには、1 つのリージョンの少なくとも 2 つの AZ のサブネットを含める（例外として、Local Zone の DB サブネットグループが持てるサブネットは 1 つだけ）。VPC に DB インスタンスを作るときは DB サブネットグループを選ぶことができ、RDS はそのグループの中からサブネットと IP アドレスを選んで DB インスタンスに割り当てる。DB インスタンスは、そのサブネットがある AZ を使う。DB サブネットグループが 1 つもない場合は、DB インスタンスの作成時に RDS が既定のサブネットグループを作る。",
+      "examPoint": "VPC の中の RDS で使う DB サブネットグループは、2 つ以上の AZ のサブネットをまとめたもの（Local Zone のグループは例外で、サブネット 1 つだけ）。",
+      "trap": "単一 AZ の配置でも、あとで Multi-AZ に変える場合に備えて、DB サブネットグループには 2 つ以上の AZ のサブネットを定義しておく（Local Zone のグループを除く）。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Working with a DB instance in a VPC - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html"
+        }
+      ],
+      "checkedAt": "2026-12-07",
+      "recheck": "default-value"
+    },
+    {
+      "id": "rds.read-replica-max-mysql-mariadb",
+      "title": "MySQL と MariaDB のリードレプリカは 1 つのソースから同じリージョンに最大 15 台",
+      "kind": "quota",
+      "text": "RDS for MySQL と RDS for MariaDB では、1 つの DB インスタンスから、同じリージョン内に最大 15 台のリードレプリカを作れる。DB インスタンスを複製元にする前に、その自動バックアップを有効にする（バックアップ保持期間を 0 以外にする）必要があり、別のリードレプリカの複製元になるリードレプリカも同じである。複製が効率よく動くよう、各リードレプリカには、ソースの DB インスタンスと同じ量のコンピューティングとストレージのリソースを持たせることが勧められ、ソースの DB インスタンスをスケールしたときは、リードレプリカもスケールすることが勧められる。",
+      "examPoint": "RDS for MySQL と RDS for MariaDB のリードレプリカは、自動バックアップを有効にした 1 つのソース DB インスタンスから、同じリージョン内に最大 15 台作れる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Working with MySQL read replicas - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_MySQL.Replication.ReadReplicas.html"
+        },
+        {
+          "title": "Working with MariaDB read replicas - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_MariaDB.Replication.ReadReplicas.html"
+        }
+      ],
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "rds.read-replica-max-postgresql",
+      "title": "PostgreSQL のリードレプリカは 1 つのソースから同じリージョンに最大 15 台",
+      "kind": "quota",
+      "text": "RDS for PostgreSQL では、1 つのソース DB インスタンスから、同じリージョン内に最大 15 台のリードレプリカを作れる。ソースの DB インスタンスには、自動バックアップを構成する（バックアップ保持期間を 0 以外にする）必要がある。複製が効率よく動くよう、各リードレプリカには、ソースの DB インスタンスと同じ量のコンピューティングとストレージのリソースを持たせるべきで、ソースの DB インスタンスをスケールしたときは、利用者はリードレプリカもスケールするようにする。",
+      "examPoint": "RDS for PostgreSQL のリードレプリカは、自動バックアップを構成した 1 つのソース DB インスタンスから、同じリージョン内に最大 15 台作れる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Read replica configuration with PostgreSQL - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PostgreSQL.Replication.ReadReplicas.Configuration.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "rds.read-replica-max-sqlserver",
+      "title": "SQL Server のリードレプリカは Enterprise Edition 専用で、ソースあたり最大 15 台",
+      "kind": "quota",
+      "text": "RDS for SQL Server のリードレプリカは、Enterprise Edition のエンジンでだけ使える。対応するバージョンは SQL Server 2016〜2025 で、DB インスタンスクラスは vCPU が 4 つ以上のものに限られる。1 つのソース DB インスタンスから最大 15 台作れるが、ソースの DB インスタンスのリードレプリカが 5 台を超えると、複製が遅れることがある。DB インスタンスを複製元にする前に、その自動バックアップを有効にする（バックアップ保持期間を 0 以外にする）必要がある。",
+      "examPoint": "RDS for SQL Server のリードレプリカは Enterprise Edition だけで使え、1 つのソース DB インスタンスから最大 15 台作れる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Working with read replicas for Microsoft SQL Server in Amazon RDS - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/SQLServer.ReadReplicas.html"
+        }
+      ],
+      "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "rds.read-replica-quota-adjustable",
+      "title": "RDS のプライマリあたりのリードレプリカ数のクォータは調整できる（Aurora は調整できない）",
+      "kind": "quota",
+      "text": "Amazon RDS のクォータの一覧では、プライマリ DB インスタンス 1 つあたりのリードレプリカの最大数は、2026 年 12 月の時点で、サポートされるどのリージョンでも既定値が 15 で、調整できるクォータとされている。このクォータは、Amazon Aurora では調整できない。",
+      "examPoint": "Amazon RDS のクォータの一覧では、「プライマリあたりのリードレプリカ数」は調整できるクォータだが、Amazon Aurora では調整できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Quotas and constraints for Amazon RDS - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html"
+        }
+      ],
+      "checkedAt": "2026-12-13",
+      "recheck": "default-value"
+    },
+    {
+      "id": "rds.backup-retention-period",
+      "title": "DB インスタンスの自動バックアップの保持期間は最大 35 日",
+      "kind": "quota",
+      "text": "RDS の DB インスタンスの自動バックアップの保持期間は 0〜35 日で設定でき、0 にすると自動バックアップが無効になる。ただし、リードレプリカが 1 つ以上ある DB インスタンスは、保持期間を 0 にできない。Multi-AZ DB クラスターの保持期間は 1〜35 日で、自動バックアップは無効にできない。",
+      "examPoint": "RDS の DB インスタンスの自動バックアップの保持期間は最大 35 日で、リードレプリカがない DB インスタンスは、0 にすると自動バックアップが無効になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Backup retention period - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "rds.manual-snapshot",
+      "title": "手動の DB スナップショットはバックアップの保持期間の対象外で、期限切れにならない",
+      "kind": "feature",
+      "text": "RDS の手動の DB スナップショットは、自動バックアップと違い、バックアップの保持期間の対象ではなく、期限切れにならない。DB スナップショットから復元すると新しい DB インスタンスが作られ、既存の DB インスタンスへは復元できない。",
+      "examPoint": "手動の DB スナップショットは、バックアップの保持期間の対象ではなく、期限切れにならない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Creating a DB snapshot for a Single-AZ DB instance for Amazon RDS - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_CreateSnapshot.html"
+        },
+        {
+          "title": "Restoring to a DB instance - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_RestoreFromSnapshot.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "rds.instance-hours-billing",
+      "title": "RDS はインスタンスが稼働時間、ストレージが確保した容量で課金される（オンデマンド）",
+      "kind": "pricing",
+      "text": "Amazon RDS の料金は、複数の要素で決まる。オンデマンドの DB インスタンス時間の分は、DB インスタンスクラスに応じ、インスタンスが利用可能な状態で稼働している時間に対して請求される。端数の時間は秒単位で請求され、作成、起動、DB インスタンスクラスの変更など、課金対象となる状態の変更の後は、最低 10 分の分が請求される。追加の DB インスタンス時間の計上を避けるには、インスタンスの停止か削除が必要である。ストレージの分は、DB インスタンスにプロビジョニングした容量に対して、GiB と月の単位で請求される。ほかに、バックアップストレージやデータ転送などの料金もある。",
+      "examPoint": "オンデマンドの RDS の DB インスタンスは、使っていなくても、利用可能な状態で稼働している間は時間の料金がかかる。ストレージは確保した容量で課金される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "DB instance billing for Amazon RDS - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/User_DBInstanceBilling.html"
+        },
+        {
+          "title": "Amazon RDS FAQs | Cloud Relational Database | Amazon Web Services",
+          "url": "https://aws.amazon.com/rds/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "rds.max-connections-by-class-memory",
+      "title": "エンジンによっては、接続数の上限の既定値がインスタンスクラスのメモリで変わる",
+      "kind": "quota",
+      "text": "RDS for MySQL、RDS for MariaDB、RDS for PostgreSQL では、同時接続数の上限の既定値が、DB インスタンスクラスに割り当てられるメモリで変わる。上限は通常、DB インスタンスのパラメータグループで設定する。RDS for Db2 の上限は 64000 で固定である。RDS for SQL Server の上限は、SQL Server Management Studio で DB インスタンスのサーバーのプロパティに設定し、既定値は 0（無制限）である。データベースの接続はメモリを消費する。接続の開閉が頻繁なアプリケーションや、長時間の接続を多く保つアプリケーションには、接続をプールする RDS Proxy が勧められる。",
+      "examPoint": "エンジンによっては、接続数の上限の既定値がインスタンスクラスのメモリで変わる。接続の開閉が頻繁なら、RDS Proxy の接続プールを検討する。",
+      "depth": "detail",
+      "recheck": "default-value",
+      "sources": [
+        {
+          "title": "Quotas and constraints for Amazon RDS - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "rds.automated-backup-expiry",
+      "title": "自動バックアップは保持期間に従って保存され、いずれ期限切れになる",
+      "kind": "constraint",
+      "text": "Amazon RDS は、指定したバックアップ保持期間に従って自動バックアップを保存する。DB インスタンスの削除時に保持した自動バックアップのシステムスナップショットとトランザクションログは、元の DB インスタンスの場合と同じように期限切れになり、削除した時点の保持期間の設定に応じた期間だけ残る。最終スナップショットは期限切れにならない。",
+      "examPoint": "DB インスタンスの削除時に自動バックアップを保持しても、いずれ期限切れになる。AWS は、期限切れにならない最終スナップショットを取得することを強く勧めている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Introduction to backups - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html"
+        },
+        {
+          "title": "Retaining automated backups - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.Retaining.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "rds.oltp-fit",
+      "title": "取引処理（OLTP）にはリレーショナルやキーバリューのデータストアが向く",
+      "kind": "feature",
+      "text": "小さく整合性のある読み書きを数多く行う OLTP（オンライントランザクション処理）には、リレーショナルのデータストアとキーバリューのデータストアが向く。AWS は、リレーショナルのサービスの例に、Amazon Aurora や Amazon RDS を挙げている。",
+      "examPoint": "小さな読み書きを数多く行う OLTP には、Amazon RDS や Aurora などのリレーショナルのデータストアが向く（キーバリューのデータストアも向く）。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "PERF03-BP01 Use a purpose-built data store that best supports your data access and storage requirements - AWS Well-Architected Framework",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf03-bp01.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "rds.increase-io-capacity",
+      "title": "RDS の DB インスタンスの I/O の能力を増やす方法",
+      "kind": "feature",
+      "text": "RDS の DB インスタンスの I/O の能力を増やすには、次のいずれか、または複数を行う。I/O の能力が高い別の DB インスタンスクラスへ移る。必要な増加の大きさに応じて、汎用 SSD から Provisioned IOPS SSD のストレージへ変える（その場合は、Provisioned IOPS に最適化された DB インスタンスクラスも使う）。すでに Provisioned IOPS のストレージを使っているなら、スループットの能力を追加で確保する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Best practices for Amazon RDS - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Amazon Relational Database Service (Amazon RDS)?",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+    },
+    {
+      "title": "What is Amazon Aurora?",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html"
+    }
+  ],
+  "createdBy": "sc4",
+  "createdAt": "2026-11-14",
+  "updatedAt": "2026-12-23"
+}

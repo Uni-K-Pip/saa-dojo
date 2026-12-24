@@ -21,14 +21,33 @@ import {
   FlashcardDeckSchema,
   GlossaryFileSchema,
   ReviewStatusSchema,
+  ServiceRegistrySchema,
+  CatalogEntrySchema,
+  CatalogComparisonSchema,
+  CatalogStatusSchema,
+  CatalogNeedsSchema,
+  DiagramSchema,
+  MaterialStatusSchema,
+  ArtifactSchema,
+  LabFrontSchema,
+  PatternFrontSchema,
 } from './lib/schema.mjs';
+import { checkArtifact, checkArtifactRefs } from './lib/artifact.mjs';
+import { checkSimFiles, checkSimReadings, simContext, simReadingItems } from './lib/sim.mjs';
+import { buildServiceIndex, normName } from './lib/service-registry.mjs';
+import { CATALOG_NEEDS_FILE, CATALOG_STATUS_FILE, buildCatalogModel, checkCatalog } from './lib/catalog.mjs';
+import { checkDiagram, checkDiagramRefs, diagramRefIndex, parseMaterialRefs } from './lib/diagram.mjs';
+import { parseInlineChecks, suspectMarkdownFences } from './lib/inline-check.mjs';
+import { MATERIAL_STATUS_FILE, STATUS_LABELS, checkMaterialStatus, existingMaterialItems, unverifiedRefMessage } from './lib/material-status.mjs';
+import { CourseSchema, WARN_UNITS_WITHOUT_LAB, checkCourse as checkCourseData, courseMaterialContext } from './lib/course.mjs';
+import { checkLab, checkLessonLength, checkPattern, labPatternContext, labPatternPathMessage, labPatternTexts } from './lib/lab-pattern.mjs';
+import { COVERAGE_LISTS_FILE, CoverageListsSchema, checkCoverageLists } from './lib/coverage-lists.mjs';
 
 export const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // ---------- 閾値 ----------
 const STEM_MIN = 150;
 const STEM_MAX = 350;
-const LESSON_BODY_MIN = 200;
 const DOC_BODY_MIN = 100;
 const NEAR_DUPLICATE_THRESHOLD = 0.6; // 文字 3-gram の Jaccard 係数
 const LONGEST_CORRECT_LIMIT = 0.4; // 択一問題で正解が最長になる割合の上限
@@ -47,8 +66,10 @@ const clip = (s, n = 60) => {
   const a = Array.from(String(s));
   return a.length > n ? `${a.slice(0, n - 1).join('')}…` : a.join('');
 };
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const pct = (n, d) => (d ? Math.round((100 * n) / d) : 0);
+// 実行日のローカル日付（YYYY-MM-DD）。図鑑の確認日の古さの判定に使う
+export const localToday = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // ---------- 指摘の蓄積 ----------
 const label = (rel) => (rel ? `${CONTENT_ROOT}/${rel}` : CONTENT_ROOT);
@@ -88,7 +109,22 @@ function classify(rel) {
   const domainDir = /^d([1-4])$/.exec(p[1] ?? '');
 
   if (rel === 'blueprint.json') return { kind: 'blueprint' };
+  if (rel === 'course.json') return { kind: 'course' };
+  if (rel === 'services.json') return { kind: 'registry' };
   if (rel === 'review-status.json') return { kind: 'review-status' };
+  if (rel === CATALOG_STATUS_FILE) return { kind: 'catalog-status' };
+  if (rel === CATALOG_NEEDS_FILE) return { kind: 'catalog-needs' };
+  if (rel === MATERIAL_STATUS_FILE) return { kind: 'material-status' };
+  if (rel === COVERAGE_LISTS_FILE) return { kind: 'coverage-lists' };
+  if (p[0] === 'catalog' && n === 3 && ext === '.json') {
+    if (p[1] === 'services') return { kind: 'catalog-entry', stem };
+    if (p[1] === 'comparisons') return { kind: 'catalog-comparison', stem };
+  }
+  if (p[0] === 'diagrams' && n === 2 && ext === '.json') return { kind: 'diagram', stem };
+  if (p[0] === 'artifacts' && n === 2 && ext === '.json') return { kind: 'artifact', stem };
+  if (p[0] === 'sims' && n === 3 && ext === '.json') return { kind: 'sim', sim: p[1], stem };
+  if (p[0] === 'labs' && n === 2 && ext === '.md') return { kind: 'lab', stem };
+  if (p[0] === 'patterns' && n === 2 && ext === '.md') return { kind: 'pattern', stem };
   if (p[0] === 'questions' && ext === '.json') {
     if (n === 3 && p[1] === 'basics') return { kind: 'question', dirTask: 'basics', stem };
     if (n === 4 && domainDir && /^[1-4]\.[1-5]$/.test(p[2]) && p[2][0] === domainDir[1]) {
@@ -108,11 +144,17 @@ function classify(rel) {
 
 export const LAYOUT_HELP = [
   '許可する配置（content/saa-c03 からの相対パス）:',
-  '  blueprint.json / review-status.json',
+  '  blueprint.json / services.json / review-status.json',
+  '  course.json',
   '  questions/d<1-4>/<タスク>/<id>.json   questions/basics/<id>.json',
   '  lessons/d<1-4>/<id>.md   lessons/basics/<id>.md',
   '  flashcards/<デッキ>.json   glossary/<名前>.json',
   '  cheatsheets/<id>.md   guides/<id>.md',
+  '  catalog/services/<サービスid>.json   catalog/comparisons/<cmp-…>.json',
+  '  catalog-status.json / catalog-needs.json / material-status.json / coverage-lists.json',
+  '  diagrams/<dg-…>.json   artifacts/<ar-…>.json',
+  '  sims/<シミュレーターid>/<sim-…>.json',
+  '  labs/<lab-…>.md   patterns/<pattern-…>.md',
 ];
 
 // ---------- 読み込み（文字コード・JSON・front matter） ----------
@@ -241,92 +283,8 @@ export function buildBlueprintIndex(blueprint) {
 }
 
 // ---------- サービス名の照合 ----------
-const VENDOR_PREFIX = /^(?:Amazon|AWS)\s+/;
-const normName = (s) => s.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
-// 略称らしい形（EC2, S3, KMS）か、大文字を 2 つ以上含む 1 語（DynamoDB, CloudFront）。
-// 一般の語と紛らわしい略称は本文検索の対象から外す。
-const AMBIGUOUS_FORMS = new Set(['RAM']);
-const isDistinctive = (s) =>
-  !AMBIGUOUS_FORMS.has(s) && (/^[A-Z0-9]{2,6}$/.test(s) || /^(?=(?:[^A-Z]*[A-Z]){2})[A-Za-z0-9]+$/.test(s));
-
-// aliases: services に書かれても同じサービスとみなす表記 / strong: 本文中の言及を探すときに使う表記
-export function serviceNameForms(name) {
-  const m = /^(.*\S)\s*\(([^()]+)\)\s*$/.exec(name);
-  const parts = m ? [name, m[1], m[2]] : [name];
-  const aliases = new Set(parts);
-  for (const p of parts) {
-    const stripped = p.replace(VENDOR_PREFIX, '');
-    if (stripped !== p && stripped.length >= 2) aliases.add(stripped);
-  }
-  if (m && !VENDOR_PREFIX.test(m[2])) aliases.add(`AWS ${m[2]}`);
-  const strong = new Set([name, m ? m[1] : name]);
-  for (const a of aliases) if (VENDOR_PREFIX.test(a) || isDistinctive(a)) strong.add(a);
-  return { aliases: [...aliases], strong: [...strong] };
-}
-
-export function textMatcher(names) {
-  return new RegExp(`(?<![A-Za-z0-9])(?:${names.map(escapeRe).join('|')})(?![A-Za-z0-9])`);
-}
-
-// services.inScope にないが、タスクの keyServices に挙がっているサービスの分類名
-export const KEY_SERVICE_CATEGORY = 'タスクのキーサービス（services.inScope に未掲載）';
-
-export function buildServiceIndex(blueprint) {
-  const inScope = [];
-  const category = new Map();
-  const add = (name, cat) => {
-    if (category.has(name)) return;
-    category.set(name, cat);
-    inScope.push(name);
-  };
-  for (const c of blueprint.services.inScope) for (const s of c.services) add(s, c.category);
-  // keyServices は blueprint 自身が挙げる対象サービスなので、試験範囲として扱う
-  for (const d of blueprint.domains) for (const t of d.taskStatements) for (const s of t.keyServices) add(s, KEY_SERVICE_CATEGORY);
-  const outOfScope = uniq(blueprint.services.outOfScope);
-  const exactIn = new Set(inScope);
-  const exactOut = new Set(outOfScope);
-  const aliasIn = new Map();
-  const aliasOut = new Map();
-  const register = (map, names) => {
-    for (const n of names) {
-      for (const a of serviceNameForms(n).aliases) {
-        const k = normName(a);
-        if (!map.has(k)) map.set(k, n);
-      }
-    }
-  };
-  register(aliasIn, inScope);
-  register(aliasOut, outOfScope);
-
-  const suggest = (name) => {
-    const k = normName(name);
-    return inScope
-      .filter((n) => {
-        const nk = normName(n);
-        return nk.includes(k) || k.includes(nk);
-      })
-      .sort((a, b) => b.length - a.length)
-      .slice(0, 3);
-  };
-
-  // kind: in（試験範囲）/ out（範囲外）/ unknown。exact=false は表記ゆれ。
-  function resolve(name) {
-    if (exactIn.has(name)) return { kind: 'in', canonical: name, exact: true };
-    if (exactOut.has(name)) return { kind: 'out', canonical: name, exact: true };
-    const k = normName(name);
-    if (aliasIn.has(k)) return { kind: 'in', canonical: aliasIn.get(k), exact: false };
-    if (aliasOut.has(k)) return { kind: 'out', canonical: aliasOut.get(k), exact: false };
-    return { kind: 'unknown', suggestions: suggest(name) };
-  }
-
-  return {
-    inScope,
-    outOfScope,
-    category,
-    resolve,
-    outOfScopeMatchers: outOfScope.map((name) => ({ name, re: textMatcher([name]) })),
-  };
-}
+// 照合の本体は scripts/lib/service-registry.mjs にある。coverage.mjs などが validate.mjs から読み込むため、ここからも export する。
+export { KEY_SERVICE_CATEGORY, buildServiceIndex, serviceNameForms, textMatcher } from './lib/service-registry.mjs';
 
 // ---------- 読み込み ----------
 export function statusOf(content, id) {
@@ -342,16 +300,42 @@ export function loadContent({ root = DEFAULT_ROOT } = {}) {
     report,
     issues: report.issues,
     blueprint: null,
+    course: null,
     bpIndex: null,
     serviceIndex: null,
+    registry: { present: false, data: null }, // サービス台帳（services.json）
+    serviceAliasUses: new Map(), // 別名の表記 → { canonical, files: Set }（services 欄の表記ゆれを集約して報告する）
     questions: [], // { rel, data }（スキーマに通ったものだけ）
     lessons: [], // { rel, data, body }
     docs: [], // { rel, data, body, docKind }
     decks: [], // { rel, data }
     glossaries: [], // { rel, data }
+    glossaryTerms: new Set(), // 用語集の用語（スキーマに通らなかったファイルを含む。検証状態の記録の検査で使う）
+    diagrams: [], // { rel, data }（スキーマに通ったものだけ）
+    artifacts: [], // { rel, data }（スキーマに通ったものだけ）
+    artifactStems: new Set(), // 実物のファイル名（スキーマに通らなかったものを含む）
+    sims: [],
+    simreads: simReadingItems(),
+    simStems: new Set(),
+    simFiles: 0,
+    labs: [],
+    patterns: [],
+    labStems: new Set(),
+    patternStems: new Set(),
+    diagramStems: new Set(),
     reviewStatus: { present: false, data: null },
+    materialStatus: { present: false, data: null }, // 教材の検証状態（material-status.json）
+    coverageLists: { present: false, data: null }, // 網羅の一覧（coverage-lists.json）
+    // サービス図鑑: { rel, data }（スキーマに通ったものだけ）。status・needs は存在の有無と中身
+    catalog: {
+      entries: [],
+      comparisons: [],
+      status: { present: false, data: null },
+      needs: { present: false, data: null },
+      files: { entries: 0, comparisons: 0 },
+    },
     ids: new Map(), // id -> [{ type, rel }]（スキーマ不適合のファイルも含む）
-    counts: { questionFiles: 0, lessonFiles: 0, cheatsheetFiles: 0, guideFiles: 0, deckFiles: 0, glossaryFiles: 0 },
+    counts: { questionFiles: 0, lessonFiles: 0, cheatsheetFiles: 0, guideFiles: 0, deckFiles: 0, glossaryFiles: 0, diagramFiles: 0, artifactFiles: 0, labFiles: 0, patternFiles: 0 },
   };
 
   if (!fs.existsSync(contentDir) || !fs.statSync(contentDir).isDirectory()) {
@@ -425,14 +409,19 @@ export function loadContent({ root = DEFAULT_ROOT } = {}) {
 
   const files = walk(contentDir);
 
-  // blueprint を最初に読む（他の検査が参照する）
+  // blueprint とサービス台帳を最初に読む（他の検査が参照する）
+  if (files.includes('services.json')) {
+    content.registry.present = true;
+    const j = readJson('services.json');
+    content.registry.data = j && validateWith(ServiceRegistrySchema, j.value, 'services.json');
+  }
   if (files.includes('blueprint.json')) {
     const j = readJson('blueprint.json');
     const bp = j && validateWith(BlueprintSchema, j.value, 'blueprint.json');
     if (bp) {
       content.blueprint = bp;
       content.bpIndex = buildBlueprintIndex(bp);
-      content.serviceIndex = buildServiceIndex(bp);
+      content.serviceIndex = buildServiceIndex(bp, content.registry.data);
     }
   } else {
     report.error('blueprint-missing', 'blueprint.json', 'blueprint.json がありません');
@@ -493,13 +482,113 @@ export function loadContent({ root = DEFAULT_ROOT } = {}) {
         const j = readJson(rel);
         if (!j) break;
         const data = validateWith(GlossaryFileSchema, j.value, rel);
+        for (const e of Array.isArray(j.value?.entries) ? j.value.entries : []) if (typeof e?.term === 'string') content.glossaryTerms.add(e.term);
         if (data) content.glossaries.push({ rel, data });
+        break;
+      }
+      case 'course': {
+        const j = readJson(rel);
+        const data = j && validateWith(CourseSchema, j.value, rel);
+        if (data) content.course = { rel, data };
+        break;
+      }
+      case 'sim': {
+        content.simFiles++;
+        content.simStems.add(cls.stem);
+        const j = readJson(rel);
+        if (j) {
+          registerId(j.value?.id, 'sim', rel);
+          content.sims.push({ rel, sim: cls.sim, data: j.value });
+        }
+        break;
+      }
+      case 'artifact': {
+        content.counts.artifactFiles++;
+        content.artifactStems.add(cls.stem);
+        const j = readJson(rel);
+        if (!j) break;
+        const data = validateWith(ArtifactSchema, j.value, rel);
+        registerId(j.value?.id, 'artifact', rel);
+        if (typeof j.value?.id === 'string' && j.value.id !== cls.stem) {
+          report.error('path-mismatch', rel, `ファイル名と id が違います（ファイル名: ${cls.stem}.json、id: ${j.value.id}）`);
+        }
+        if (data) content.artifacts.push({ rel, data });
+        break;
+      }
+      case 'lab':
+      case 'pattern': {
+        const { kind } = cls;
+        content.counts[`${kind}Files`]++;
+        content[`${kind}Stems`].add(cls.stem);
+        const fm = readMarkdown(rel);
+        if (!fm) break;
+        const data = validateWith(kind === 'lab' ? LabFrontSchema : PatternFrontSchema, fm.data, rel);
+        registerId(fm.data?.id, kind, rel);
+        const mismatch = typeof fm.data?.id === 'string' && labPatternPathMessage(rel, fm.data.id);
+        if (mismatch) report.error('path-mismatch', rel, mismatch);
+        if (data) content[`${kind}s`].push({ rel, data, body: fm.body });
+        break;
+      }
+      case 'diagram': {
+        content.counts.diagramFiles++;
+        content.diagramStems.add(cls.stem);
+        const j = readJson(rel);
+        if (!j) break;
+        const data = validateWith(DiagramSchema, j.value, rel);
+        registerId(j.value?.id, 'diagram', rel);
+        if (typeof j.value?.id === 'string' && j.value.id !== cls.stem) {
+          report.error('path-mismatch', rel, `ファイル名と id が違います（ファイル名: ${cls.stem}.json、id: ${j.value.id}）`);
+        }
+        if (data) content.diagrams.push({ rel, data });
         break;
       }
       case 'review-status': {
         content.reviewStatus.present = true;
         const j = readJson(rel);
         if (j) content.reviewStatus.data = validateWith(ReviewStatusSchema, j.value, rel);
+        break;
+      }
+      case 'catalog-entry': {
+        content.catalog.files.entries++;
+        const j = readJson(rel);
+        if (!j) break;
+        const data = validateWith(CatalogEntrySchema, j.value, rel);
+        registerId(j.value?.id, 'catalog-entry', rel);
+        for (const f of Array.isArray(j.value?.facts) ? j.value.facts : []) registerId(f?.id, 'catalog-fact', rel);
+        if (data) content.catalog.entries.push({ rel, data });
+        break;
+      }
+      case 'catalog-comparison': {
+        content.catalog.files.comparisons++;
+        const j = readJson(rel);
+        if (!j) break;
+        const data = validateWith(CatalogComparisonSchema, j.value, rel);
+        registerId(j.value?.id, 'catalog-comparison', rel);
+        if (data) content.catalog.comparisons.push({ rel, data });
+        break;
+      }
+      case 'catalog-status': {
+        content.catalog.status.present = true;
+        const j = readJson(rel);
+        if (j) content.catalog.status.data = validateWith(CatalogStatusSchema, j.value, rel);
+        break;
+      }
+      case 'material-status': {
+        content.materialStatus.present = true;
+        const j = readJson(rel);
+        if (j) content.materialStatus.data = validateWith(MaterialStatusSchema, j.value, rel);
+        break;
+      }
+      case 'coverage-lists': {
+        content.coverageLists.present = true;
+        const j = readJson(rel);
+        if (j) content.coverageLists.data = validateWith(CoverageListsSchema, j.value, rel);
+        break;
+      }
+      case 'catalog-needs': {
+        content.catalog.needs.present = true;
+        const j = readJson(rel);
+        if (j) content.catalog.needs.data = validateWith(CatalogNeedsSchema, j.value, rel);
         break;
       }
       default:
@@ -576,7 +665,15 @@ function checkServiceNames(content, rel, names, where) {
   for (const name of uniq(names)) {
     const r = serviceIndex.resolve(name);
     if (r.kind === 'in') {
-      if (!r.exact) alias.push(`${name} → ${r.canonical}`);
+      if (r.exact) continue;
+      if (serviceIndex.hasRegistry) {
+        // 台帳があるときは、ファイルごとではなく「表記 → 正規名」ごとに集約して最後に報告する
+        const uses = content.serviceAliasUses;
+        if (!uses.has(name)) uses.set(name, { canonical: r.canonical, declared: Boolean(r.declared), files: new Set() });
+        uses.get(name).files.add(rel);
+      } else {
+        alias.push(`${name} → ${r.canonical}`);
+      }
     } else if (r.kind === 'out') {
       out.push(name);
     } else {
@@ -594,6 +691,32 @@ function checkServiceNames(content, rel, names, where) {
   }
   if (alias.length) {
     report.warn('service-alias', rel, `${where} の表記を blueprint に合わせてください: ${alias.join(', ')}`);
+  }
+}
+
+// services 欄の別名の表記を「表記 → 正規名（ファイル数）」の 1 行ずつにまとめて報告する
+function reportServiceAliases(content) {
+  const { report } = content;
+  const rows = [...content.serviceAliasUses].sort((a, b) => b[1].files.size - a[1].files.size || cmp(a[0], b[0]));
+  for (const [name, u] of rows) {
+    const where = u.declared ? '台帳の別名' : '別表記';
+    report.warn('service-alias', '', `services の「${name}」（${where}）は正規名「${u.canonical}」で書いてください（${u.files.size} ファイル）`, {
+      files: [...u.files].sort().map(label),
+    });
+  }
+}
+
+function checkRegistry(content) {
+  const { report, registry, serviceIndex } = content;
+  if (!registry.present) {
+    report.warn('registry-missing', 'services.json', 'サービス台帳がないため、blueprint の表記をそれぞれ別のサービスとして扱います');
+    return;
+  }
+  if (!serviceIndex?.hasRegistry) return; // 台帳を読めなかった（スキーマ違反などは読み込み時に報告済み）
+  for (const msg of serviceIndex.problems) report.error('registry', 'services.json', msg);
+  const extra = serviceIndex.inScope.filter((n) => serviceIndex.source.get(n) === 'registry');
+  if (extra.length) {
+    report.warn('registry', 'services.json', `blueprint にないサービスが台帳にあります: ${extra.join(', ')}`, { strong: true });
   }
 }
 
@@ -684,10 +807,12 @@ function checkLesson(content, { rel, data: l, body }) {
     if (bad.length) report.error('unknown-item', rel, `knowledgeRefs が blueprint にありません: ${bad.join(', ')}`);
   }
   checkServiceNames(content, rel, l.services, 'services');
-  checkBody(report, rel, body, LESSON_BODY_MIN);
+  // レッスンの短さは lesson-length が本文の字数で見るので、ここでは空の本文だけを止めます。
+  checkBody(report, rel, body);
+  for (const { code, message } of checkLessonLength(body)) report.warn(code, rel, message);
 }
 
-function checkBody(report, rel, body, min) {
+function checkBody(report, rel, body, min = 0) {
   const n = chars(body.trim());
   if (n === 0) report.error('empty-body', rel, '本文が空です');
   else if (n < min) report.warn('body-short', rel, `本文が ${n} 文字と短いです（${min} 文字未満）`);
@@ -714,6 +839,31 @@ function checkGlossary(content, { rel, data: g }) {
   }
   const dups = [...seen].filter(([, n]) => n > 1).map(([k]) => k);
   if (dups.length) report.warn('glossary-duplicate', rel, `同じ用語が複数あります: ${dups.slice(0, 5).join(', ')}`);
+}
+
+// ファイルをまたいで同じ用語があるか（ファイルの中の重複は checkGlossary が見る）。
+// 検証状態の記録の鍵は用語なので、またいだ重複も同じ警告にする
+function checkGlossaryAcrossFiles(content) {
+  const filesOf = new Map();
+  for (const { rel, data } of content.glossaries) {
+    for (const e of data.entries) {
+      const key = normName(e.term);
+      if (!filesOf.has(key)) filesOf.set(key, new Set());
+      filesOf.get(key).add(rel);
+    }
+  }
+  const byRel = new Map();
+  for (const [term, rels] of filesOf) {
+    if (rels.size < 2) continue;
+    const [first, ...rest] = [...rels].sort();
+    for (const rel of rest) {
+      if (!byRel.has(rel)) byRel.set(rel, []);
+      byRel.get(rel).push(`${term}（${first} にもある）`);
+    }
+  }
+  for (const [rel, terms] of byRel) {
+    content.report.warn('glossary-duplicate', rel, `ほかの用語集のファイルと同じ用語があります: ${terms.slice(0, 5).join(', ')}${terms.length > 5 ? ' ほか' : ''}`);
+  }
 }
 
 function checkGlossaryRelated(content) {
@@ -854,6 +1004,208 @@ export function longestCorrectStats(questions) {
   return { ...stat(singles), byCreator: [...byCreator].map(([createdBy, list]) => ({ createdBy, ...stat(list) })) };
 }
 
+// ---------- サービス図鑑 ----------
+const factText = (f) => [f.title, f.text, f.examPoint, f.trap].filter(Boolean).join('\n');
+
+function checkCatalogEntry(content, { rel, data: e }) {
+  const { report, serviceIndex } = content;
+  checkServiceNames(content, rel, e.facts.flatMap((f) => f.services ?? []), 'facts[].services');
+  if (!serviceIndex) return;
+  const hits = [];
+  for (const f of e.facts) {
+    const names = serviceIndex.outOfScopeMatchers.filter((m) => m.re.test(factText(f))).map((m) => m.name);
+    if (names.length) hits.push(`${f.id}（${names.join(', ')}）`);
+  }
+  if (hits.length) {
+    report.warn('out-of-scope-mention', rel, `事実の本文に試験範囲外のサービス名があります: ${hits.join(' / ')}`, { strong: true });
+  }
+}
+
+// 事実の本文どうし、および用語集の定義との類似を探す。findNearDuplicates は rec.data.stem を見るので、本文を stem として渡す
+function checkCatalogNearDuplicates(content) {
+  const facts = content.catalog.entries.flatMap(({ rel, data: e }) => e.facts.map((f) => ({ rel, data: { id: f.id, stem: f.text }, kind: 'fact' })));
+  if (facts.length === 0) return;
+  const defs = content.glossaries.flatMap(({ rel, data: g }) =>
+    g.entries.map((t) => ({ rel, data: { id: t.term, stem: t.definition }, kind: 'glossary' })),
+  );
+  for (const { a, b, similarity } of findNearDuplicates([...facts, ...defs])) {
+    if (a.kind === 'glossary' && b.kind === 'glossary') continue;
+    if (a.kind === 'fact' && b.kind === 'fact' && a.data.id === b.data.id) continue; // 同じ id の重複は duplicate-id で報告済み
+    const [fa, other] = a.kind === 'fact' ? [a, b] : [b, a];
+    const what = other.kind === 'fact' ? `事実 ${other.data.id}` : `用語集「${other.data.id}」の定義`;
+    content.report.warn('catalog-near-duplicate', fa.rel, `事実 ${fa.data.id} の本文が${what}と似ています（類似度 ${similarity.toFixed(2)}）`, {
+      pair: [fa.data.id, other.data.id],
+    });
+  }
+}
+
+// 図鑑の参照・状態・区分の検査（scripts/lib/catalog.mjs。ビルドと同じ判定）
+function checkCatalogModel(content) {
+  const { serviceIndex, catalog } = content;
+  if (!serviceIndex) return;
+  const idsOf = (type) => new Set([...content.ids].filter(([, list]) => list.some((x) => x.type === type)).map(([id]) => id));
+  const model = buildCatalogModel({ entries: catalog.entries.map((x) => ({ file: x.rel, data: x.data })), comparisons: catalog.comparisons.map((x) => ({ file: x.rel, data: x.data })), serviceIndex });
+  const found = checkCatalog(model, {
+    serviceIndex,
+    lessonIds: idsOf('lesson'),
+    docIds: idsOf('doc'),
+    questions: content.questions.map((q) => ({ file: q.rel, data: q.data })),
+    markdown: [...content.lessons, ...content.docs, ...content.labs, ...content.patterns].map((m) => ({ file: m.rel, text: m.body })),
+    status: catalog.status.data,
+    statusFile: CATALOG_STATUS_FILE,
+    needs: catalog.needs.data ? { file: CATALOG_NEEDS_FILE, data: catalog.needs.data } : null,
+    today: localToday(),
+  });
+  for (const i of found) content.report[i.level === 'error' ? 'error' : 'warn'](i.code, i.file ?? '', i.message);
+}
+
+// 図（scripts/lib/diagram.mjs。ビルドと同じ判定）
+function checkDiagrams(content) {
+  const { report, serviceIndex } = content;
+  const refs = checkDiagramRefs({ texts: [...content.lessons, ...content.docs, ...labPatternTexts(content)], diagrams: diagramRefIndex(content.diagrams) });
+  for (const { rel, message } of refs) report.error('diagram-ref', rel, message);
+  if (content.diagrams.length === 0) return;
+  const idsOf = (type) => new Set([...content.ids].filter(([, list]) => list.some((x) => x.type === type)).map(([id]) => id));
+  const factIds = new Set(content.catalog.entries.flatMap(({ data: e }) => e.facts.map((f) => f.id)));
+  for (const { rel, data } of content.diagrams) {
+    const found = checkDiagram(data, { lessonIds: idsOf('lesson'), factIds, serviceIndex });
+    for (const m of found.errors) report.error('diagram', rel, m);
+    for (const w of found.warnings) report.warn(w.code, rel, w.message);
+  }
+}
+
+// 既存の教材の区分ごとの鍵（スキーマに通らなかったファイルのものを含む）
+function existingPresentIds(content) {
+  const idsOf = (type, prefix = '') => new Set([...content.ids]
+    .filter(([id, list]) => id.startsWith(prefix) && list.some((x) => x.type === type)).map(([id]) => id));
+  return {
+    lessons: idsOf('lesson'),
+    cheatsheets: idsOf('doc', 'cheatsheet-'),
+    guides: idsOf('doc', 'guide-'),
+    flashcards: idsOf('flashcard'),
+    glossary: content.glossaryTerms,
+  };
+}
+
+// 教材の検証状態（scripts/lib/material-status.mjs。ビルドと同じ判定）。スキーマに通らなかったときは検査しない
+function checkMaterialStatusFile(content, sims) {
+  const { report, materialStatus } = content;
+  if (materialStatus.present && !materialStatus.data) return;
+  const { issues, statuses, unverifiedRefs } = checkMaterialStatus({
+    statusFile: materialStatus.data,
+    materials: { ...content, ...existingMaterialItems(content), sims },
+    presentIds: {
+      diagrams: content.diagramStems, artifacts: content.artifactStems, labs: content.labStems, patterns: content.patternStems, sims: content.simStems,
+      ...existingPresentIds(content),
+    },
+    texts: [...content.lessons, ...content.docs, ...labPatternTexts(content)],
+    // 図のハッシュの対象（レイアウトの結果）は、ビルドと同じ台帳で組み立てる（ビルドは台帳がないとき null）
+    ctx: { serviceIndex: content.registry.data ? content.serviceIndex : null },
+  });
+  for (const i of issues) report[i.level === 'error' ? 'error' : 'warn'](i.code, i.rel, i.message);
+  for (const ref of unverifiedRefs) report.warn(`${ref.kind}-ref-unverified`, ref.rel, unverifiedRefMessage(ref));
+  const simsWithScenarios = new Set(sims.map(({ sim }) => sim));
+  for (const { rel, sim, data: { id } } of content.simreads) {
+    const { status } = statuses.simreads.get(id);
+    if (status !== 'verified' && simsWithScenarios.has(sim)) {
+      report.warn('sim-reading-unverified', rel,
+        `${id} が検証済みではありません（${STATUS_LABELS[status]}）。検証済みになるまで、既定のビルドでは、このシミュレーターのシナリオを出しません`, { file: rel });
+    }
+  }
+  return statuses;
+}
+
+// 実物（scripts/lib/artifact.mjs。ビルドと同じ判定）
+function checkArtifacts(content) {
+  const { report } = content;
+  const ids = new Set(content.artifacts.map(({ data }) => data.id));
+  for (const { rel, message } of checkArtifactRefs({ texts: [...content.lessons, ...content.docs, ...labPatternTexts(content)], artifactIds: ids })) report.error('artifact-ref', rel, message);
+  if (content.artifacts.length === 0) return;
+  const lessonIds = new Set([...content.ids].filter(([, list]) => list.some((x) => x.type === 'lesson')).map(([id]) => id));
+  const factIds = new Set(content.catalog.entries.flatMap(({ data: e }) => e.facts.map((f) => f.id)));
+  for (const { rel, data } of content.artifacts) {
+    const found = checkArtifact(data, { lessonIds, factIds });
+    for (const m of found.errors) report.error('artifact', rel, m);
+    for (const w of found.warnings) report.warn(w.code, rel, w.message);
+  }
+}
+
+function checkLabsAndPatterns(content) {
+  const { report, labs, patterns, bpIndex } = content;
+  const ctx = labPatternContext(content, bpIndex ?? undefined);
+  for (const [kind, items, check] of [['lab', labs, checkLab], ['pattern', patterns, checkPattern]]) {
+    for (const item of items) {
+      const { rel } = item;
+      const { errors, warnings } = check(item, ctx);
+      for (const message of errors) report.error(kind, rel, message);
+      for (const { code, message } of warnings) report.warn(code, rel, message);
+    }
+  }
+}
+
+function checkInlineChecks(content) {
+  const { report, lessons, docs } = content;
+  function check({ rel, body }) {
+    const checks = parseInlineChecks(body);
+    for (const { line, checkLine } of suspectMarkdownFences(body)) {
+      report.warn('markdown-fence', rel, `本文 ${line} 行目の \`\`\`markdown のフェンスの中、${checkLine} 行目にその場の確認の見出しがあります。フェンスの閉じ忘れなら、後ろの確認がコードとして出ます。記法の例なら、見出しの行（\`#\`）を例に含めないでください。`);
+    }
+    for (const { kind, line, continued } of parseMaterialRefs(body, { withLine: true })) {
+      if (continued) report.warn('material-ref-continued', rel, `本文 ${line} 行目: ${kind === 'artifact' ? '実物' : '図'}の画像の行の前に文が続いています。表示ではリンクになり、アプリのビルドが止まります。前後に空行を入れて、画像だけの段落にしてください。`);
+    }
+    const firstLines = new Map();
+    for (const { line, questionKey, problems, followingCallout } of checks) {
+      for (const problem of problems) report.error('inline-check', rel, `本文 ${line} 行目: ${problem}`);
+      if (followingCallout) report.error('inline-check', rel, `本文 ${followingCallout.line} 行目: ${followingCallout.message}`);
+      if (!questionKey) continue;
+      const firstLine = firstLines.get(questionKey);
+      if (firstLine === undefined) firstLines.set(questionKey, line);
+      else report.error('inline-check', rel, `本文 ${line} 行目: 問いの文が ${firstLine} 行目の確認と同じです。問いの文を変えてください（記録の checkId が重なります）。`);
+    }
+    return checks.length;
+  }
+  for (const lesson of lessons) {
+    const count = check(lesson);
+    if (count === 1 || count === 2) report.warn('inline-check-few', lesson.rel, `その場の確認が ${count} 個あります。1 レッスンに 3〜6 個が目安です。`);
+  }
+  for (const doc of docs) check(doc);
+  for (const item of labPatternTexts(content)) check(item);
+}
+
+// 網羅の一覧（scripts/lib/coverage-lists.mjs）。一覧が指す教材がまだないのはエラーにしない（coverage が不足として数える）
+function checkCoverageListsFile(content) {
+  const { report, coverageLists, bpIndex } = content;
+  if (!coverageLists.data) return;
+  const idsOf = (type) => new Set([...content.ids].filter(([, list]) => list.some((x) => x.type === type)).map(([id]) => id));
+  const { errors, warnings } = checkCoverageLists(coverageLists.data, {
+    taskIds: bpIndex?.taskIds,
+    cheatsheetIds: new Set(content.docs.filter((d) => d.docKind === 'cheatsheet').map((d) => d.data.id)),
+    catalogComparisonIds: idsOf('catalog-comparison'),
+    questionIds: new Set(content.questions.map(({ data }) => data.id)),
+    labIds: idsOf('lab'),
+    patternIds: idsOf('pattern'),
+    simIds: idsOf('sim'),
+  });
+  for (const m of errors) report.error('coverage-lists', COVERAGE_LISTS_FILE, m);
+  for (const m of warnings) report.warn('coverage-lists-ref', COVERAGE_LISTS_FILE, m);
+}
+
+function checkCourse(content, materialStatuses) {
+  if (!content.course) return;
+  const { rel, data } = content.course;
+  const { report } = content;
+  const { errors, warnings } = checkCourseData(data, {
+    lessons: content.lessons.map(({ data }) => data),
+    docIds: new Set(content.docs.map(({ data }) => data.id)),
+    ...courseMaterialContext(content, materialStatuses),
+    warnUnitsWithoutLab: WARN_UNITS_WITHOUT_LAB,
+    // ユニット演習の候補はビルドと同じく、要修正・却下の問題を除いて数える
+    questions: content.questions.filter(({ data }) => !HIDDEN_STATUSES.has(statusOf(content, data.id))).map(({ data }) => data),
+  });
+  for (const m of errors) report.error('course', rel, m);
+  for (const w of warnings) report.warn(w.code, rel, w.message);
+}
+
 function checkLongestCorrect(content) {
   const s = longestCorrectStats(content.questions);
   content.longestCorrect = s;
@@ -872,16 +1224,41 @@ function checkLongestCorrect(content) {
 
 export function checkContent(content) {
   if (content.blueprint) checkBlueprint(content);
+  if (content.blueprint) checkRegistry(content);
   for (const q of content.questions) checkQuestion(content, q);
   for (const l of content.lessons) checkLesson(content, l);
   for (const d of content.docs) checkDoc(content, d);
+  for (const { rel, data } of [...content.labs, ...content.patterns]) checkServiceNames(content, rel, data.services, 'services');
   for (const d of content.decks) checkDeck(content, d);
   for (const g of content.glossaries) checkGlossary(content, g);
+  checkGlossaryAcrossFiles(content);
+  for (const e of content.catalog.entries) checkCatalogEntry(content, e);
+  reportServiceAliases(content);
   checkGlossaryRelated(content);
   checkDuplicateIds(content);
   checkLessonRefs(content);
   checkReviewStatus(content);
   checkNearDuplicates(content);
+  checkCatalogNearDuplicates(content);
+  checkCatalogModel(content);
+  checkDiagrams(content);
+  checkArtifacts(content);
+  const simCtx = simContext({
+    lessons: content.lessons,
+    catalogEntries: content.catalog.entries,
+    catalogStatus: content.catalog.status.data,
+  });
+  const sims = checkSimFiles(content.sims, simCtx);
+  for (const i of sims.issues) content.report[i.level === 'error' ? 'error' : 'warn'](i.code, i.rel, i.message);
+  for (const i of checkSimReadings(content.simreads, content.sims, simCtx)) {
+    content.report[i.level === 'error' ? 'error' : 'warn'](i.code, i.rel, i.message, { file: i.rel });
+  }
+  content.simCount = sims.items.length;
+  checkLabsAndPatterns(content);
+  const materialStatuses = checkMaterialStatusFile(content, sims.items);
+  checkInlineChecks(content);
+  checkCourse(content, materialStatuses);
+  checkCoverageListsFile(content);
   checkLongestCorrect(content);
   return content;
 }
@@ -899,10 +1276,23 @@ export function summarize(content) {
     if (q.needsSourceCheck) needsSourceCheck++;
   }
   const c = content.counts;
+  const cat = content.catalog;
+  const hasCatalog = cat.files.entries + cat.files.comparisons > 0 || cat.status.present || cat.needs.present;
   return {
     ok: errors.length === 0,
     contentRoot: CONTENT_ROOT,
     counts: {
+      ...(hasCatalog
+        ? {
+            catalog: {
+              entryFiles: cat.files.entries,
+              entries: cat.entries.length,
+              facts: cat.entries.reduce((n, e) => n + e.data.facts.length, 0),
+              comparisonFiles: cat.files.comparisons,
+              comparisons: cat.comparisons.length,
+            },
+          }
+        : {}),
       questions: { files: c.questionFiles, valid: content.questions.length },
       lessons: { files: c.lessonFiles, valid: content.lessons.length },
       cheatsheets: c.cheatsheetFiles,
@@ -911,6 +1301,11 @@ export function summarize(content) {
       flashcards: content.decks.reduce((n, d) => n + d.data.cards.length, 0),
       glossaryFiles: c.glossaryFiles,
       glossaryEntries: content.glossaries.reduce((n, g) => n + g.data.entries.length, 0),
+      diagrams: { files: c.diagramFiles, valid: content.diagrams.length },
+      artifacts: { files: c.artifactFiles, valid: content.artifacts.length },
+      sims: { files: content.simFiles, valid: content.simCount },
+      labs: { files: c.labFiles, valid: content.labs.length },
+      patterns: { files: c.patternFiles, valid: content.patterns.length },
     },
     stats: {
       questionsByPool,
@@ -938,6 +1333,8 @@ const CODE_LABELS = {
   'unknown-task': 'blueprint にないタスク',
   'unknown-item': 'blueprint にない項目',
   blueprint: 'blueprint の不整合',
+  registry: 'サービス台帳の不整合',
+  'registry-missing': 'サービス台帳がない',
   'empty-body': '本文が空',
   'review-status-key': 'review-status の不明な id',
   'service-out-of-scope': '試験範囲外のサービス（services）',
@@ -949,7 +1346,57 @@ const CODE_LABELS = {
   'service-alias': 'サービス名の表記ゆれ',
   'lesson-missing': '存在しない lessonRefs',
   'near-duplicate': '問題文が似ている組',
+  'catalog-ref': '図鑑の参照切れ',
+  'catalog-entry': '図鑑のエントリと台帳の不一致',
+  'catalog-tier': '図鑑の区分の目安から外れる',
+  'catalog-stale-review': '検証後に内容が変わった図鑑の項目',
+  'catalog-old-check': '図鑑の確認日が古い',
+  'catalog-near-duplicate': '図鑑の事実の本文が似ている',
+  'catalog-needs': '図鑑の不足の対応が未決',
   'correct-longest': '正解が最長に偏っている',
+  diagram: '図の不整合',
+  'diagram-ref': '図の参照の誤り',
+  'diagram-ref-unverified': '教材が検証済みでない図を指す',
+  'diagram-unreferenced': 'どこからも参照されていない検証済みの図',
+  artifact: '実物の不整合',
+  sim: 'シナリオの不整合',
+  'sim-expect': 'シナリオの期待値の不一致',
+  'sim-predict': 'シナリオの予想の誤り',
+  'sim-insert': 'シナリオの差し込みの誤り',
+  'sim-rule-ref': 'シナリオの裏づけの誤り',
+  'sim-rule-fact': 'シミュレーターの規則と図鑑の不整合',
+  'sim-rule-fact-unverified': 'シミュレーターの規則・読み方を裏づける事実が未検証',
+  'sim-reading': 'シミュレーターの読み方の不整合',
+  'sim-reading-unverified': 'シミュレーターの読み方が未検証',
+  'artifact-ref': '実物の参照の誤り',
+  'artifact-ref-unverified': '本文が検証済みでない実物を指す',
+  'artifact-unreferenced': 'どこからも参照されていない検証済みの実物',
+  'artifact-notes-few': '実物の注目点が少ない',
+  lab: 'ミニラボの不整合',
+  pattern: '設計パターンの不整合',
+  'lab-steps': 'ミニラボの手順数が目安の外',
+  'lab-breaks': '壊してみる節の確認数が目安の外',
+  'lab-step-diagram': '段階を指定した図がない手順',
+  'lesson-length': 'レッスンの字数が目安の外',
+  'lab-length': 'ミニラボの字数が目安の外',
+  'pattern-length': '設計パターンの字数が目安の外',
+  'material-status-key': 'material-status の不明な id',
+  'material-stale-review': '検証後に内容が変わった教材',
+  'diagram-alt-short': '図の代替文が短い',
+  'diagram-single-result': '選択フローの結論が 1 つだけ',
+  'diagram-same-position': '位置づけ図の項目が同じ位置に重なる',
+  'inline-check': 'その場の確認の形の誤り',
+  'inline-check-few': 'その場の確認が少ない',
+  course: '学習コースの不整合',
+  'course-no-lab': 'ミニラボのないユニット',
+  'course-material-unverified': '学習コースが検証済みでない教材を指す',
+  'course-lab-unit': 'ミニラボを配置したユニットの不一致',
+  'course-item-order': 'ユニット内の教材順の不整合',
+  'diagram-height': '図の高さが目安を超える',
+  'diagram-crowded': '図の浮く要素の置き場所が足りない',
+  'diagram-side': '図の線の辺の指定が使えない',
+  'diagram-label': '図の部品の文字があふれる',
+  'diagram-overlap': '図の線が部品の上を通る',
   'review-status-missing': 'review-status.json がない',
   'body-short': '本文が短い',
   'glossary-duplicate': '用語の重複',
@@ -974,6 +1421,14 @@ function renderText(result, opts) {
     L.push('読み込み');
     L.push(`  問題 ${c.questions.files} 件（有効 ${c.questions.valid}） / レッスン ${c.lessons.files} 件（有効 ${c.lessons.valid}） / 早見表 ${c.cheatsheets} 件 / ガイド ${c.guides} 件`);
     L.push(`  フラッシュカード ${c.flashcardDecks.files} デッキ・${c.flashcards} 枚 / 用語集 ${c.glossaryFiles} ファイル・${c.glossaryEntries} 語`);
+    if (c.diagrams.files > 0) L.push(`  図 ${c.diagrams.files} 件（有効 ${c.diagrams.valid}）`);
+    if (c.artifacts.files > 0) L.push(`  実物 ${c.artifacts.files} 件（有効 ${c.artifacts.valid}）`);
+    L.push(`  シナリオ ${c.sims.files} 件（有効 ${c.sims.valid}）`);
+    if (c.labs.files > 0) L.push(`  ミニラボ ${c.labs.files} 件（有効 ${c.labs.valid}）`);
+    if (c.patterns.files > 0) L.push(`  設計パターン ${c.patterns.files} 件（有効 ${c.patterns.valid}）`);
+    if (c.catalog) {
+      L.push(`  図鑑 エントリ ${c.catalog.entryFiles} 件（有効 ${c.catalog.entries}・事実 ${c.catalog.facts} 件） / 比較 ${c.catalog.comparisonFiles} 件（有効 ${c.catalog.comparisons}）`);
+    }
     const pools = ['basics', 'practice', 'mockA', 'mockB'].map((p) => `${p} ${s.questionsByPool[p] ?? 0}`).join(' / ');
     L.push(`  問題のプール: ${pools}`);
     const st = s.reviewStatus;

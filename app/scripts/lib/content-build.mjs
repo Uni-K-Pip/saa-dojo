@@ -4,6 +4,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import YAML from 'yaml';
+import { buildServiceIndex, normName, registrySummary } from '../../../scripts/lib/service-registry.mjs';
+import { existingMaterialItems, isExistingShown, materialKeyOf } from '../../../scripts/lib/material-status.mjs';
+import { simReadingItems } from '../../../scripts/lib/sim.mjs';
+import { buildCatalogOutputs, checkCatalogForBuild } from './catalog-build.mjs';
+import { buildDiagramOutputs, checkDiagramsForBuild } from './diagram-build.mjs';
+import { buildArtifactOutputs, checkArtifactsForBuild } from './artifact-build.mjs';
+import { buildSimOutputs, checkSimsForBuild } from './sim-build.mjs';
+import { checkMaterialsForBuild, excludedRefWarnings, existingStatuses } from './material-build.mjs';
+import { inspectMarkdown } from './markdown-crosscheck.mjs';
+import { CourseSchema } from '../../../scripts/lib/course.mjs';
+import { buildCourseOutput, checkCourseForBuild } from './course-build.mjs';
+import { labPatternTexts } from '../../../scripts/lib/lab-pattern.mjs';
+import { buildLabPatternOutputs, checkLabsAndPatternsForBuild } from './lab-pattern-build.mjs';
 
 export const FORMAT = 'saa-dojo-content';
 export const FORMAT_VERSION = 1;
@@ -42,7 +55,22 @@ export function classify(rel) {
   const ext = path.posix.extname(file);
   const domainDir = /^d([1-4])$/.exec(p[1] ?? '');
   if (rel === 'blueprint.json') return { kind: 'blueprint' };
+  if (rel === 'course.json') return { kind: 'course' };
+  if (rel === 'services.json') return { kind: 'registry' };
   if (rel === 'review-status.json') return { kind: 'review-status' };
+  if (rel === 'catalog-status.json') return { kind: 'catalog-status' };
+  if (rel === 'catalog-needs.json') return { kind: 'catalog-needs' };
+  if (rel === 'material-status.json') return { kind: 'material-status' };
+  if (rel === 'coverage-lists.json') return { kind: 'coverage-lists' }; // coverage の入力。ビルドは読まない（検査は validate）
+  if (p[0] === 'catalog' && n === 3 && ext === '.json') {
+    if (p[1] === 'services') return { kind: 'catalog-entry' };
+    if (p[1] === 'comparisons') return { kind: 'catalog-comparison' };
+  }
+  if (p[0] === 'diagrams' && n === 2 && ext === '.json') return { kind: 'diagram' };
+  if (p[0] === 'artifacts' && n === 2 && ext === '.json') return { kind: 'artifact' };
+  if (p[0] === 'sims' && n === 3 && ext === '.json') return { kind: 'sim', sim: p[1] };
+  if (p[0] === 'labs' && n === 2 && ext === '.md') return { kind: 'lab' };
+  if (p[0] === 'patterns' && n === 2 && ext === '.md') return { kind: 'pattern' };
   if (p[0] === 'questions' && ext === '.json') {
     if (n === 3 && p[1] === 'basics') return { kind: 'question' };
     if (n === 4 && domainDir && /^[1-4]\.[1-5]$/.test(p[2])) return { kind: 'question' };
@@ -79,6 +107,8 @@ export function parseContent(files, schema) {
   const warn = (rel, msg) => warnings.push(`${rel}: ${msg}`);
   const parsed = {
     blueprint: null,
+    course: null,
+    registry: null, // サービス台帳（services.json）。なければ services 欄の表記をそのまま出力する
     questions: [],
     lessons: [],
     docs: [],
@@ -86,6 +116,28 @@ export function parseContent(files, schema) {
     glossaries: [],
     reviewStatus: {},
     reviewStatusPresent: false,
+    // サービス図鑑のエントリ・比較・検証状態。catalog-needs.json は検査だけで出力しない
+    catalogEntries: [],
+    catalogComparisons: [],
+    catalogStatus: {},
+    catalogStatusPresent: false,
+    catalogNeeds: null,
+    // 図（content/saa-c03/diagrams）。スキーマに通ったものだけ
+    diagrams: [],
+    // 教材の検証状態（material-status.json）。なければ、どの図も未検証
+    materialStatus: null,
+    materialStatusPresent: false,
+    // 実物（content/saa-c03/artifacts）。スキーマに通ったものだけ
+    artifacts: [],
+    labs: [],
+    patterns: [],
+    sims: [],
+    simreads: simReadingItems(),
+    // 区分ごとのファイル名（スキーマに通らなかったものを含む。検証状態の記録の検査で使う）
+    materialStems: {
+      diagrams: new Set(), artifacts: new Set(), labs: new Set(), patterns: new Set(), sims: new Set(),
+      lessons: new Set(), cheatsheets: new Set(), guides: new Set(), flashcards: new Set(), glossary: new Set(),
+    },
   };
 
   const validate = (s, value, rel) => {
@@ -126,11 +178,83 @@ export function parseContent(files, schema) {
         if (j) parsed.blueprint = validate(schema.BlueprintSchema, j.value, rel);
         break;
       }
+      case 'registry': {
+        const j = json(rel, text);
+        if (j && schema.ServiceRegistrySchema) parsed.registry = validate(schema.ServiceRegistrySchema, j.value, rel);
+        break;
+      }
       case 'review-status': {
         parsed.reviewStatusPresent = true;
         const j = json(rel, text);
         const data = j && validate(schema.ReviewStatusSchema, j.value, rel);
         if (data) parsed.reviewStatus = data;
+        break;
+      }
+      case 'catalog-status': {
+        parsed.catalogStatusPresent = true;
+        const j = json(rel, text);
+        const data = j && schema.CatalogStatusSchema && validate(schema.CatalogStatusSchema, j.value, rel);
+        if (data) parsed.catalogStatus = data;
+        break;
+      }
+      case 'material-status': {
+        parsed.materialStatusPresent = true;
+        const j = json(rel, text);
+        const data = j && schema.MaterialStatusSchema && validate(schema.MaterialStatusSchema, j.value, rel);
+        if (data) parsed.materialStatus = data;
+        break;
+      }
+      case 'catalog-needs': {
+        const j = json(rel, text);
+        const data = j && schema.CatalogNeedsSchema && validate(schema.CatalogNeedsSchema, j.value, rel);
+        if (data) parsed.catalogNeeds = { rel, data };
+        break;
+      }
+      case 'catalog-entry': {
+        const j = json(rel, text);
+        const data = j && schema.CatalogEntrySchema && validate(schema.CatalogEntrySchema, j.value, rel);
+        if (data) parsed.catalogEntries.push({ rel, data });
+        break;
+      }
+      case 'catalog-comparison': {
+        const j = json(rel, text);
+        const data = j && schema.CatalogComparisonSchema && validate(schema.CatalogComparisonSchema, j.value, rel);
+        if (data) parsed.catalogComparisons.push({ rel, data });
+        break;
+      }
+      case 'course': {
+        const j = json(rel, text);
+        const data = j && validate(CourseSchema, j.value, rel);
+        if (data) parsed.course = { rel, data };
+        break;
+      }
+      case 'sim': {
+        parsed.materialStems.sims.add(path.posix.basename(rel, '.json'));
+        const j = json(rel, text);
+        if (j) parsed.sims.push({ rel, sim: cls.sim, data: j.value });
+        break;
+      }
+      case 'artifact': {
+        parsed.materialStems.artifacts.add(path.posix.basename(rel, '.json'));
+        const j = json(rel, text);
+        const data = j && schema.ArtifactSchema && validate(schema.ArtifactSchema, j.value, rel);
+        if (data) parsed.artifacts.push({ rel, data });
+        break;
+      }
+      case 'lab':
+      case 'pattern': {
+        const section = `${cls.kind}s`;
+        parsed.materialStems[section].add(path.posix.basename(rel, '.md'));
+        const fm = markdown(rel, text);
+        const data = fm && validate(cls.kind === 'lab' ? schema.LabFrontSchema : schema.PatternFrontSchema, fm.data, rel);
+        if (data) parsed[section].push({ rel, data, body: fm.body });
+        break;
+      }
+      case 'diagram': {
+        parsed.materialStems.diagrams.add(path.posix.basename(rel, '.json'));
+        const j = json(rel, text);
+        const data = j && schema.DiagramSchema && validate(schema.DiagramSchema, j.value, rel);
+        if (data) parsed.diagrams.push({ rel, data });
         break;
       }
       case 'question': {
@@ -141,24 +265,28 @@ export function parseContent(files, schema) {
       }
       case 'lesson': {
         const fm = markdown(rel, text);
+        if (typeof fm?.data?.id === 'string') parsed.materialStems.lessons.add(fm.data.id);
         const data = fm && validate(schema.LessonFrontSchema, fm.data, rel);
         if (data) parsed.lessons.push({ rel, data, body: fm.body });
         break;
       }
       case 'doc': {
         const fm = markdown(rel, text);
+        if (typeof fm?.data?.id === 'string') parsed.materialStems[`${cls.docKind}s`].add(fm.data.id);
         const data = fm && validate(schema.DocFrontSchema, fm.data, rel);
         if (data) parsed.docs.push({ rel, data, body: fm.body, docKind: cls.docKind });
         break;
       }
       case 'deck': {
         const j = json(rel, text);
+        for (const card of Array.isArray(j?.value?.cards) ? j.value.cards : []) if (typeof card?.id === 'string') parsed.materialStems.flashcards.add(card.id);
         const data = j && validate(schema.FlashcardDeckSchema, j.value, rel);
         if (data) parsed.decks.push({ rel, data });
         break;
       }
       case 'glossary': {
         const j = json(rel, text);
+        for (const e of Array.isArray(j?.value?.entries) ? j.value.entries : []) if (typeof e?.term === 'string') parsed.materialStems.glossary.add(e.term);
         const data = j && validate(schema.GlossaryFileSchema, j.value, rel);
         if (data) parsed.glossaries.push({ rel, data });
         break;
@@ -184,13 +312,54 @@ function crossCheck(parsed, err, warn) {
   for (const q of parsed.questions) claim(q.data.id, q.rel);
   for (const l of parsed.lessons) claim(l.data.id, l.rel);
   for (const d of parsed.docs) claim(d.data.id, d.rel);
+  for (const { rel, data } of [...parsed.labs, ...parsed.patterns]) claim(data.id, rel);
   for (const d of parsed.decks) {
     claim(`deck:${d.data.deck}`, d.rel);
     for (const c of d.data.cards) claim(c.id, d.rel);
   }
 
+  for (const { rel, data } of parsed.sims) if (typeof data?.id === 'string') claim(data.id, rel);
+  parsed.checkedSims = checkSimsForBuild(parsed);
+  for (const { level, rel, message } of parsed.checkedSims.issues) {
+    (level === 'error' ? err : warn)(rel, message);
+  }
+
   const bp = parsed.blueprint;
   if (!bp) return;
+  // 台帳から作る索引は、出力と同じ条件（台帳と blueprint がそろったとき）で 1 回だけ作って使い回す
+  const serviceIndex = parsed.registry ? buildServiceIndex(bp, parsed.registry) : null;
+  // 台帳の不整合は validate がエラーにする。ビルドは警告にとどめ、解決できる表記だけを正規名に直す
+  if (parsed.registry) for (const msg of serviceIndex.problems) warn('services.json', msg);
+  // サービス図鑑: 参照切れ・ファイル名と id の不一致はエラー、それ以外は警告
+  const catalog = checkCatalogForBuild(parsed, serviceIndex);
+  const splitMsg = (m) => {
+    const i = m.indexOf(': ');
+    return [m.slice(0, i), m.slice(i + 2)];
+  };
+  for (const m of catalog.errors) err(...splitMsg(m));
+  for (const m of catalog.warnings) warn(...splitMsg(m));
+  // 図: スキーマと checkDiagram のエラーでビルドを止める（レイアウトの警告は警告のまま）
+  const diagrams = checkDiagramsForBuild(parsed, serviceIndex);
+  for (const m of diagrams.errors) err(...splitMsg(m));
+  for (const m of diagrams.warnings) warn(...splitMsg(m));
+  // 実物: 図と同じく、検査のエラーでビルドを止める
+  const artifacts = checkArtifactsForBuild(parsed);
+  for (const m of artifacts.errors) err(...splitMsg(m));
+  for (const m of artifacts.warnings) warn(...splitMsg(m));
+  // 教材の検証状態
+  const materials = checkMaterialsForBuild(parsed, serviceIndex);
+  for (const m of materials.errors) err(...splitMsg(m));
+  for (const m of materials.warnings) warn(...splitMsg(m));
+  const inspectBody = ({ rel, body }) => {
+    const { differences, checkIds } = inspectMarkdown(body);
+    for (const { line, message } of differences) err(rel, `本文 ${line} 行目: ${message}`);
+    return checkIds;
+  };
+  for (const lesson of parsed.lessons) lesson.checkIds = inspectBody(lesson);
+  for (const item of [...parsed.docs, ...labPatternTexts(parsed)]) inspectBody(item);
+  const course = checkCourseForBuild(parsed, HIDDEN_STATUSES, materials.statuses);
+  for (const m of course.errors) err(parsed.course.rel, m);
+  for (const w of course.warnings) warn(parsed.course.rel, w.message);
   const taskIds = new Set(['basics']);
   const itemIds = new Set(bp.basics.items.map((i) => i.id));
   for (const d of bp.domains) {
@@ -199,6 +368,9 @@ function crossCheck(parsed, err, warn) {
       for (const i of t.items) itemIds.add(i.id);
     }
   }
+  const labsAndPatterns = checkLabsAndPatternsForBuild(parsed, { itemIds, taskIds });
+  for (const m of labsAndPatterns.errors) err(...splitMsg(m));
+  for (const m of labsAndPatterns.warnings) warn(...splitMsg(m));
   for (const { rel, data: q } of parsed.questions) {
     if (!taskIds.has(q.taskStatement)) err(rel, `taskStatement ${q.taskStatement} が blueprint にありません`);
     const bad = q.knowledgeRefs.filter((r) => !itemIds.has(r));
@@ -262,7 +434,12 @@ const questionMeta = (q) => ({
   needsSourceCheck: q.needsSourceCheck,
 });
 
-export function buildOutputs(parsed, schema) {
+// includeUnverified: 未検証（pending）の図も出す（npm run dev 用。既定は出さない）
+export function buildOutputs(parsed, schema, { includeUnverified = false } = {}) {
+  // services 欄を台帳の正規名に直す（重複は除き、順序は保つ）。台帳がなければ書かれた表記のまま出力する。
+  // 試験範囲のサービスに解決できない表記は、そのまま残す（検出は validate の役目）。
+  const serviceIndex = parsed.registry && parsed.blueprint ? buildServiceIndex(parsed.blueprint, parsed.registry) : null;
+  const canon = (names) => (serviceIndex ? [...new Set(names.map((n) => serviceIndex.canonicalize(n)))] : names);
   const statusOf = (id) => parsed.reviewStatus[id]?.status ?? 'pending';
   const excluded = { 'needs-fix': 0, rejected: 0 };
   const questions = [];
@@ -272,12 +449,25 @@ export function buildOutputs(parsed, schema) {
       excluded[status]++;
       continue;
     }
-    questions.push({ ...data, status });
+    questions.push({ ...data, services: canon(data.services), status });
   }
   questions.sort((a, b) => cmp(a.id, b.id));
   const byPool = (pool) => questions.filter((q) => q.pool === pool);
   const practice = byPool('practice');
   const visible = new Map(questions.map((q) => [q.id, q]));
+
+  // 既存の教材の検証状態。未検証もそのまま出し、出さないもの（カードと用語の needs-fix・rejected）は isExistingShown が決める
+  const existing = existingStatuses(parsed);
+  const statusIn = (section, key) => existing[section].get(key)?.status ?? 'pending';
+  // 状態ごとの数は項目の数から作る（同じ鍵の項目が複数あっても、1 件にまとめない）
+  const existingItems = existingMaterialItems(parsed);
+  const existingStatus = Object.fromEntries(Object.keys(existing).map((section) => {
+    const counts = { verified: 0, pending: 0, 'needs-fix': 0, rejected: 0 };
+    for (const { data } of existingItems[section]) counts[statusIn(section, materialKeyOf(section, data))]++;
+    return [section, counts];
+  }));
+  const flashcardsExcluded = { 'needs-fix': 0, rejected: 0 };
+  const glossaryExcluded = { 'needs-fix': 0, rejected: 0 };
 
   const lessons = [...parsed.lessons].sort(
     (a, b) =>
@@ -289,6 +479,9 @@ export function buildOutputs(parsed, schema) {
   // レッスンの確認問題: lessonRefs で参照している問題と、本文で ID を挙げている問題（保留模試は除く）
   const lessonQuestions = (id, body) => {
     const ids = new Set(questions.filter((q) => q.lessonRefs.includes(id)).map((q) => q.id));
+    return bodyQuestions(body, ids);
+  };
+  const bodyQuestions = (body, ids = new Set()) => {
     for (const m of body.matchAll(QUESTION_ID_IN_TEXT)) if (visible.has(m[0])) ids.add(m[0]);
     return [...ids].filter((qid) => {
       const pool = visible.get(qid)?.pool;
@@ -308,29 +501,96 @@ export function buildOutputs(parsed, schema) {
   add(
     'lessons',
     'lessons',
-    lessons.map(({ data, body }) => ({
+    lessons.map(({ data, body, checkIds = [] }) => ({
       id: data.id,
       title: data.title,
       domain: data.domain,
       taskStatement: data.taskStatement,
       order: data.order,
       knowledgeRefs: data.knowledgeRefs,
-      services: data.services,
+      services: canon(data.services),
       estimatedMinutes: data.estimatedMinutes,
       questionIds: lessonQuestions(data.id, body),
+      checkIds,
+      status: statusIn('lessons', data.id),
     })),
   );
   for (const { data, body } of lessons) add(`lesson:${data.id}`, `lessons/${data.id}`, { id: data.id, body });
-  const decks = [...parsed.decks].map((d) => d.data).sort((a, b) => cmp(a.deck, b.deck));
+  const decks = [...parsed.decks]
+    .map((d) => ({
+      ...d.data,
+      cards: d.data.cards.flatMap((c) => {
+        const status = statusIn('flashcards', c.id);
+        if (!isExistingShown('flashcards', status)) {
+          flashcardsExcluded[status]++;
+          return [];
+        }
+        return [{ ...c, services: canon(c.services), status }];
+      }),
+    }))
+    .filter((d) => d.cards.length > 0)
+    .sort((a, b) => cmp(a.deck, b.deck));
   add('flashcards', 'flashcards', decks);
+  // 出さない用語は、ほかの語の related からも外す（押しても説明が出ない関連のボタンを残さない）
+  const hiddenTerms = new Set(parsed.glossaries.flatMap((g) => g.data.entries)
+    .filter((e) => !isExistingShown('glossary', statusIn('glossary', e.term))).map((e) => normName(e.term)));
   const glossary = parsed.glossaries
     .flatMap((g) => g.data.entries)
+    .flatMap((e) => {
+      const status = statusIn('glossary', e.term);
+      if (!isExistingShown('glossary', status)) {
+        glossaryExcluded[status]++;
+        return [];
+      }
+      return [{ ...e, services: canon(e.services), related: e.related.filter((r) => !hiddenTerms.has(normName(r))), status }];
+    })
     .sort((a, b) => a.term.localeCompare(b.term, 'ja') || cmp(a.en, b.en));
   add('glossary', 'glossary', glossary);
   const docs = [...parsed.docs]
-    .map(({ data, body, docKind }) => ({ ...data, kind: docKind, body }))
+    .map(({ data, body, docKind }) => ({ ...data, services: canon(data.services), kind: docKind, body, status: statusIn(`${docKind}s`, data.id) }))
     .sort((a, b) => cmp(a.kind, b.kind) || a.order - b.order || cmp(a.id, b.id));
   add('docs', 'docs', docs);
+  const services = serviceIndex ? registrySummary(serviceIndex) : null;
+  if (services) add('services', 'services', services);
+  // サービス図鑑（台帳があるときだけ。検証状態は effectiveStatus で決め、needs-fix・rejected は出さない）
+  const catalog = buildCatalogOutputs(parsed, serviceIndex, {
+    canon,
+    practice,
+    lessons: lessons.map(({ data }) => ({ id: data.id, services: canon(data.services) })),
+    docs: docs.map((d) => ({ id: d.id, services: d.services })),
+    decks,
+    glossary,
+    blueprint: parsed.blueprint,
+  });
+  if (catalog) {
+    add('catalog-index', 'catalog-index', catalog.index);
+    for (const e of catalog.entries) add(`catalog:${e.id}`, `catalog/${e.id}`, e.data);
+    add('catalog-compare', 'catalog-compare', catalog.comparisons);
+  }
+  // 図（レイアウト済みの scene）。一覧は diagram-index、1 枚ずつは diagram:<id>。
+  // 検証済みの図だけを出す（includeUnverified のときは未検証も）。needs-fix・rejected は出さない
+  const diagrams = buildDiagramOutputs(parsed, serviceIndex, { includeUnverified });
+  add('diagram-index', 'diagram-index', diagrams.index);
+  for (const scene of diagrams.scenes) add(`diagram:${scene.id}`, `diagrams/${scene.id}`, scene);
+  // 実物（表示用に整えたもの）。一覧は artifact-index、1 件ずつは artifact:<id>。図と同じ規則で絞る
+  const artifacts = buildArtifactOutputs(parsed, { includeUnverified });
+  add('artifact-index', 'artifact-index', artifacts.index);
+  for (const item of artifacts.items) add(`artifact:${item.id}`, `artifacts/${item.id}`, item);
+  const sims = buildSimOutputs(parsed, { includeUnverified });
+  add('sim-index', 'sim-index', sims.index);
+  for (const item of sims.items) add(`sim:${item.id}`, `sims/${item.id}`, item);
+  const materialOptions = { includeUnverified, diagramIds: new Set(diagrams.index.map(({ id }) => id)), canon, questionIds: bodyQuestions };
+  const labs = buildLabPatternOutputs(parsed, 'labs', materialOptions);
+  add('lab-index', 'lab-index', labs.index);
+  for (const item of labs.items) add(`lab:${item.id}`, `labs/${item.id}`, item);
+  const patterns = buildLabPatternOutputs(parsed, 'patterns', materialOptions);
+  add('pattern-index', 'pattern-index', patterns.index);
+  for (const item of patterns.items) add(`pattern:${item.id}`, `patterns/${item.id}`, item);
+  if (parsed.course) add('course', 'course', buildCourseOutput(parsed, questions, {
+    labIds: new Set(labs.index.map(({ id }) => id)),
+    patternIds: new Set(patterns.index.map(({ id }) => id)),
+    simIds: new Set(sims.index.flatMap(({ scenarios }) => scenarios.map(({ id }) => id))),
+  }));
 
   const out = [];
   const manifestFiles = {};
@@ -353,6 +613,7 @@ export function buildOutputs(parsed, schema) {
     version: FORMAT_VERSION,
     exam: schema.EXAM,
     contentHash,
+    includeUnverified,
     counts: {
       questions: { practice: count('practice'), basics: count('basics'), mockA: count('mockA'), mockB: count('mockB') },
       verified: questions.filter((q) => q.status === 'verified').length,
@@ -362,14 +623,34 @@ export function buildOutputs(parsed, schema) {
       basicsLessons: lessons.filter((l) => l.data.domain === 0).length,
       decks: decks.length,
       flashcards: decks.reduce((n, d) => n + d.cards.length, 0),
+      flashcardsExcluded,
       glossary: glossary.length,
+      glossaryExcluded,
+      // 既存の教材の状態ごとの数（出さなかったカードと用語を含む）
+      existingStatus,
       cheatsheets: docs.filter((d) => d.kind === 'cheatsheet').length,
       guides: docs.filter((d) => d.kind === 'guide').length,
+      services: services ? services.length : 0,
+      catalogEntries: catalog?.counts.catalogEntries ?? 0,
+      catalogFacts: catalog?.counts.catalogFacts ?? 0,
+      comparisons: catalog?.counts.comparisons ?? 0,
+      catalogFactStatus: catalog?.counts.catalogFactStatus ?? { verified: 0, pending: 0 },
+      diagrams: diagrams.scenes.length,
+      diagramsExcluded: diagrams.excluded,
+      artifacts: artifacts.items.length,
+      artifactsExcluded: artifacts.excluded,
+      sims: sims.items.length,
+      simsExcluded: sims.excluded,
+      labs: labs.items.length,
+      labsExcluded: labs.excluded,
+      patterns: patterns.items.length,
+      patternsExcluded: patterns.excluded,
+      courseUnits: parsed.course?.data.stages.reduce((total, stage) => total + stage.units.length, 0) ?? 0,
     },
     files: manifestFiles,
   };
   out.push({ rel: 'manifest.json', text: JSON.stringify(manifest, null, 2) });
-  return { files: out, manifest };
+  return { files: out, manifest, warnings: excludedRefWarnings(parsed, { includeUnverified, serviceIndex }) };
 }
 
 // ---------- 書き出し ----------
@@ -396,12 +677,12 @@ export function writeOutputs(outDir, built) {
   }
 }
 
-export function buildContent({ contentDir, outDir, schema }) {
+export function buildContent({ contentDir, outDir, schema, includeUnverified = false }) {
   const parsed = parseContent(readContentFiles(contentDir), schema);
   if (parsed.errors.length > 0 || !parsed.blueprint) {
     return { ok: false, errors: parsed.errors, warnings: parsed.warnings, manifest: null };
   }
-  const built = buildOutputs(parsed, schema);
+  const built = buildOutputs(parsed, schema, { includeUnverified });
   writeOutputs(outDir, built);
-  return { ok: true, errors: [], warnings: parsed.warnings, manifest: built.manifest };
+  return { ok: true, errors: [], warnings: [...parsed.warnings, ...built.warnings], manifest: built.manifest };
 }

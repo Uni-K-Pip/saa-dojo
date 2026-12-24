@@ -9,7 +9,10 @@ import { lessonReadMap, neighbors, progressOf } from '../domain/progress';
 import { randomRng } from '../domain/rng';
 import { pickQuestions } from '../domain/selection';
 import { Markdown } from '../components/Markdown';
+import { ReviewBadge, RevisionNotice } from '../components/ReviewStatus';
 import { createPracticeSession } from '../state/sessions';
+import { ServiceLinkList } from '../components/ServiceLinks';
+import { useServiceLinker } from '../state/useContent';
 import { useStudy } from '../state/study';
 
 export default function LessonPage() {
@@ -38,6 +41,7 @@ function LessonView({ lesson, lessons }: { lesson: LessonMeta; lessons: LessonMe
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const readAt = lessonReadMap(events).get(lesson.id);
+  const { link } = useServiceLinker();
   const isBasics = lesson.domain === 0;
   const quizIds = useMemo(() => {
     const known = new Set(index.map((q) => q.id));
@@ -88,13 +92,18 @@ function LessonView({ lesson, lessons }: { lesson: LessonMeta; lessons: LessonMe
             <span>確認問題 {quizIds.length} 問</span>
           </>
         )}
+        <ReviewBadge status={lesson.status} label="レッスン" />
         {readAt && <span className="badge ok">読了 {new Date(readAt).toLocaleDateString('ja-JP')}</span>}
       </p>
-      {lesson.services.length > 0 && <p className="small muted">扱うサービス: {lesson.services.join('、')}</p>}
+      {lesson.services.length > 0 && <p className="small muted">
+          扱うサービス: <ServiceLinkList names={lesson.services} link={link} />
+        </p>}
 
+      <RevisionNotice status={lesson.status} label="レッスン" />
       <div className="card">
         {body ? (
           <Markdown
+            onCheckAnswer={(answer) => void appendEvent({ type: 'check-answer', lessonId: lesson.id, ...answer })}
             renderQuestionRef={(qid) =>
               quizSet.has(qid) ? (
                 <button type="button" className="link-button" onClick={() => void start([qid], `確認問題: ${lesson.title}`)} disabled={busy}>

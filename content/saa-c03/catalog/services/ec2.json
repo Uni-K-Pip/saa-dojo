@@ -1,0 +1,1333 @@
+{
+  "id": "ec2",
+  "tier": 1,
+  "summary": "Amazon EC2 は、クラウド上でコンピューティング容量を増減できるサービスで、サーバーをインスタンスとして起動して使う。インスタンスタイプに対応する AMI を選び、ストレージや配置グループは要件に応じて指定する。料金や容量の要件に応じた購入オプションがある。",
+  "chooseWhen": [
+    {
+      "text": "インスタンスタイプや AMI を選び、サーバーの構成を細かく決めて動かしたい",
+      "factRefs": [
+        "ec2.instance-types-families",
+        "ec2.ami-regional"
+      ]
+    },
+    {
+      "text": "ノード間の低レイテンシーで高いネットワーク性能が要る密結合の処理を動かしたい",
+      "factRefs": [
+        "ec2.placement-cluster"
+      ]
+    },
+    {
+      "text": "実行する時期に融通が利き、中断されてもよい処理を、空き容量を使って安く動かしたい",
+      "factRefs": [
+        "ec2.spot-overview",
+        "ec2.spot-interruption-notice"
+      ]
+    },
+    {
+      "text": "EC2 の料金を、1 年か 3 年のコミットで抑えたい（AWS は、時間当たりの利用額をコミットする Savings Plans を、構成をコミットするリザーブドインスタンスより推奨している）",
+      "factRefs": [
+        "ec2.ri-billing-discount",
+        "ec2.purchase-options-choice"
+      ],
+      "alternatives": [
+        "savings-plans"
+      ]
+    },
+    {
+      "text": "特定の AZ でコンピューティング容量を確保したい",
+      "factRefs": [
+        "ec2.capacity-reservation"
+      ]
+    },
+    {
+      "text": "物理コアやソケット単位のライセンスを持ち込み、専有の物理ホストで動かしたい",
+      "factRefs": [
+        "ec2.dedicated-hosts"
+      ]
+    }
+  ],
+  "avoidWhen": [
+    {
+      "text": "中断できない処理や、中断すると必要な状態が失われて取り戻せない処理を、スポットインスタンスで動かす",
+      "factRefs": [
+        "ec2.spot-interruption-behavior",
+        "ec2.spot-interruption-reasons"
+      ]
+    },
+    {
+      "text": "失ってはいけないデータをインスタンスストアだけに置く",
+      "factRefs": [
+        "ec2.instance-store-ephemeral"
+      ],
+      "alternatives": [
+        "ebs"
+      ]
+    },
+    {
+      "text": "すでにあるインスタンスに、あとから休止状態を有効にしたい",
+      "factRefs": [
+        "ec2.hibernate-enable-at-launch"
+      ]
+    },
+    {
+      "text": "ルートボリュームがインスタンスストアのインスタンスを、停止して再び開始したい",
+      "factRefs": [
+        "ec2.stop-ebs-only"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "ec2.instance-types-families",
+      "title": "インスタンスタイプとファミリー",
+      "kind": "feature",
+      "text": "インスタンスタイプは、インスタンスに使われるホストのハードウェア（CPU、メモリ、ストレージ、ネットワークの容量の組み合わせ）を決める。同じ特性のタイプはファミリーにまとめられ、汎用、コンピューティング最適化、メモリ最適化、ストレージ最適化、高速コンピューティングなどがある。",
+      "examPoint": "アプリケーションの要件（CPU、メモリ、ストレージ、ネットワークの必要量）に合ったインスタンスタイプを選ぶ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 instance types",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.instance-type-change-stop",
+      "title": "EBS バックドインスタンスのタイプ変更には停止が必要",
+      "kind": "constraint",
+      "text": "EBS バックドインスタンスのタイプを現在の構成と互換性があるタイプに変更するには、先にインスタンスを停止する必要がある。停止中は利用できないため、ダウンタイムを見込む。停止したインスタンスを開始すると、新しいハードウェアに移される。スポットインスタンスのインスタンスタイプは変更できない。",
+      "trap": "現在の構成と互換性があるタイプに変更する場合も、EBS バックドインスタンスは停止してから変更する。停止中のダウンタイムを見込む。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Change the instance type for your Amazon EC2 instance",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/change-instance-type-of-ebs-backed-instance.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "ec2.stop-ebs-only",
+      "title": "停止と開始ができるのは EBS ルートのインスタンス",
+      "kind": "constraint",
+      "text": "インスタンスを停止して再び開始できるのは、EBS ボリュームをルートボリュームとするインスタンスだけである。ルートボリュームがインスタンスストアのインスタンスは停止できない。停止するとインスタンスストアボリュームのデータは消去される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Stop and start Amazon EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.public-ip-released-on-stop",
+      "title": "停止するとパブリック IPv4 アドレスは解放される",
+      "kind": "feature",
+      "text": "インスタンスに自動で割り当てられるパブリック IPv4 アドレスは、インスタンスを停止、休止、終了すると解放され、停止や休止からの開始時には新しいアドレスが割り当てられる。プライベート IPv4 アドレスは、停止と開始や休止と開始をしてもネットワークインターフェイスに残る。",
+      "trap": "停止と開始でアドレスが変わるので、固定の送信元や宛先が要るなら Elastic IP アドレスを使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 instance IP addressing",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.elastic-ip-persistent",
+      "title": "Elastic IP アドレスで固定のパブリック IP を保つ",
+      "kind": "feature",
+      "text": "インスタンスの付け外しにかかわらず変わらないパブリック IPv4 アドレスが必要なときは、Elastic IP アドレスを使う。通常のパブリック IP アドレスは AWS のプールから割り当てられ、アカウントには紐づかない。Elastic IP アドレスを関連付けると、それまでのパブリック IP アドレスは解放される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 instance IP addressing",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.public-ipv4-charged",
+      "title": "パブリック IPv4 アドレスは料金の対象",
+      "kind": "pricing",
+      "text": "AWS は、実行中のインスタンスに付いたパブリック IPv4 アドレスと Elastic IP アドレスを含め、すべてのパブリック IPv4 アドレスに料金がかかる。ロードバランサーの背後に置いてインスタンスの自動割り当てを無効にしたり、NAT ゲートウェイや PrivateLink を使ったりすると、使うアドレスの数を減らせる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 instance IP addressing",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.hibernate-overview",
+      "title": "休止状態（ハイバネーション）",
+      "kind": "feature",
+      "text": "休止状態にすると、インスタンスのメモリ（RAM）の内容が EBS のルートボリュームに保存され、インスタンスは stopped 状態になる。開始すると RAM の内容が読み込み直されて以前のプロセスが再開し、インスタンス ID も保たれる。停止中のインスタンス使用料はかからず、RAM の内容を含む EBS の保存料金はかかる。",
+      "examPoint": "起動後の初期化に時間がかかるアプリを、メモリの状態ごと素早く再開したいときに使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Hibernate your Amazon EC2 instance",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.hibernate-enable-at-launch",
+      "title": "休止状態は起動時に有効にする",
+      "kind": "constraint",
+      "text": "休止状態に対応させるには、オンデマンドインスタンスまたはスポットインスタンスを起動するときに有効にする。すでにあるインスタンスは、稼働中でも停止中でも、あとから休止状態を有効にできない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Prerequisites for EC2 instance hibernation",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/hibernating-prerequisites.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.hibernate-encrypted-root",
+      "title": "休止状態にはルートボリュームの暗号化が必要",
+      "kind": "constraint",
+      "text": "休止状態のルートボリュームは、メモリ上の機密情報を守るため、暗号化された EBS ボリュームでなければならない。EBS の暗号化の既定の有効化、暗号化された AMI、暗号化されていない AMI からの起動時の暗号化のいずれかで満たせる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Prerequisites for EC2 instance hibernation",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/hibernating-prerequisites.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.hibernate-ram-limit",
+      "title": "休止状態の RAM サイズの上限",
+      "kind": "quota",
+      "text": "休止状態にできるインスタンスの RAM は、Linux では 150 GiB 未満、Windows では 16 GiB 以下でなければならない。ルートボリュームは、RAM の内容と OS やアプリケーションの利用に足りる大きさが要る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Prerequisites for EC2 instance hibernation",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/hibernating-prerequisites.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.instance-store-ephemeral",
+      "title": "インスタンスストアは一時的なストレージ",
+      "kind": "feature",
+      "text": "インスタンスストアは、ホストコンピューターに物理的に接続されたディスクによる一時的なブロックストレージで、バッファ、キャッシュ、作業用データに向く。データは再起動では残るが、インスタンスの停止、休止、終了では消去され、基になるディスクが故障しても失われる。",
+      "examPoint": "失ってよい一時データを高速に扱う用途。残したいデータは EBS、S3、EFS に置く。",
+      "trap": "インスタンスを停止して開始し直すと、インスタンスストア上のデータは残らない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Data persistence for Amazon EC2 instance store volumes",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html"
+        },
+        {
+          "title": "Instance store temporary block storage for EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.instance-store-launch-only",
+      "title": "インスタンスストアは起動時にだけ接続できる",
+      "kind": "constraint",
+      "text": "インスタンスストアボリュームは、インスタンスの起動時にだけ接続できる。起動後に追加したり、あるインスタンスから外して別のインスタンスに接続したりはできず、接続先のインスタンスの存続期間を超えて残すこともできない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Data persistence for Amazon EC2 instance store volumes",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.instance-store-no-extra-cost",
+      "title": "インスタンスストアに追加料金はかからない",
+      "kind": "pricing",
+      "text": "インスタンスに付属するインスタンスストアボリュームを使うために、追加料金はかからない。インスタンスストアボリュームの料金は、インスタンスの利用料金に含まれている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Instance store temporary block storage for EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ec2.instance-store-replicated-data",
+      "title": "インスタンスストアは複製して持つ一時データにも使える",
+      "kind": "feature",
+      "text": "インスタンスストアは、複数のインスタンスにまたがって複製している一時的なデータの保管にも使える。公式ドキュメントは、その例としてロードバランサー配下のウェブサーバーのプールを挙げている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Instance store temporary block storage for EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ec2.instance-store-ssd-io",
+      "title": "SSD のインスタンスストアは低レイテンシーで高いランダム I/O 性能を出す",
+      "kind": "feature",
+      "text": "インスタンスストアには、インスタンスタイプによって NVMe または SATA の SSD を使うものと、SATA の HDD を使うものがある。SSD のボリュームは、高いランダム I/O 性能を非常に低いレイテンシーで提供する。公式ドキュメントは、データがインスタンスの終了後に残らなくてもよい場合か、耐障害性のあるアーキテクチャーを活用できる場合を、この利点に添えている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Instance store volume limits for EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-volumes.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ec2.placement-cluster",
+      "title": "クラスター配置グループ",
+      "kind": "feature",
+      "text": "クラスター配置グループは、1 つのアベイラビリティーゾーン内でインスタンスを近接配置する。HPC アプリケーションに典型的な密結合のノード間通信に必要な、低レイテンシーのネットワーク性能を得られる。複数の AZ にまたがることはできない。",
+      "examPoint": "低いネットワークレイテンシー、高いネットワークスループット、またはその両方が有益なアプリケーションに推奨される。",
+      "trap": "少数の重要なインスタンスを互いに分けておきたい場合は、別々のハードウェアに配置するスプレッド配置グループが推奨される。同じ機器を共有すると起こり得る同時障害のリスクを下げられる。パーティション配置グループは、パーティション間でラックを共有せず、ハードウェア障害の影響を分離できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Placement strategies for your placement groups",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html"
+        },
+        {
+          "title": "Placement groups for your Amazon EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "ec2.placement-partition",
+      "title": "パーティション配置グループ",
+      "kind": "feature",
+      "text": "パーティション配置グループは、グループを論理的なパーティションに分け、各パーティションが独自のラックの集合を持つようにする。どのパーティションも別のパーティションとラックを共有しないので、ハードウェア障害の影響をパーティション内に閉じ込められる。HDFS、HBase、Cassandra などの大規模な分散システムに向く。",
+      "examPoint": "大規模な分散・複製ワークロードで、どのインスタンスがどのパーティションかを把握して複製先を決める。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Placement strategies for your placement groups",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.placement-spread",
+      "title": "スプレッド配置グループ",
+      "kind": "feature",
+      "text": "スプレッド配置グループは、少数の重要なインスタンスを、それぞれ別のハードウェア（ラック）に配置して同時障害のリスクを下げる。ラックレベルのグループは同じリージョンの複数の AZ にまたがれるが、1 つの AZ で実行できるのは 7 インスタンスまでである。",
+      "examPoint": "少数の重要なインスタンスを互いに分離したいとき。7 を超える場合は複数のグループを使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Placement strategies for your placement groups",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.placement-rules",
+      "title": "配置グループの共通の制約",
+      "kind": "constraint",
+      "text": "インスタンスは同時に 1 つの配置グループにしか置けず、配置グループどうしを統合することもできない。配置グループの作成に料金はかからない。Dedicated Hosts は配置グループに起動できず、停止や休止の動作を指定したスポットインスタンスも配置グループに起動できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Placement groups for your Amazon EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.spot-overview",
+      "title": "スポットインスタンス",
+      "kind": "feature",
+      "text": "スポットインスタンスは、EC2 の空き容量をオンデマンドより低い価格で使う仕組みである。スポット価格はインスタンスタイプと AZ ごとに EC2 が決め、長期的な需要と供給に応じて緩やかに調整される。データ分析、バッチ処理、バックグラウンド処理など、実行時期に柔軟で中断されてもよい処理に向く。",
+      "examPoint": "中断を許容できる処理のコストを下げる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Spot Instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.spot-interruption-behavior",
+      "title": "スポットインスタンスの中断時の動作",
+      "kind": "feature",
+      "text": "スポットリクエストを作成するときに、中断時の動作を指定できる。中断時の動作には停止、休止、終了がある。指定しなければ、EC2 は中断時にスポットインスタンスを終了する。",
+      "trap": "スポットインスタンスはいつでも中断される可能性がある。大事なデータは、インスタンスが終了しても影響を受けない場所（Amazon S3、Amazon EBS など）に定期的に保存する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Spot Instance interruptions",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-interruptions.html"
+        },
+        {
+          "title": "Prepare for Spot Instance interruptions",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/prepare-for-interruptions.html"
+        },
+        {
+          "title": "Behavior of Spot Instance interruptions",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/interruption-behavior.html"
+        }
+      ],
+      "checkedAt": "2026-11-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ec2.spot-interruption-notice",
+      "title": "スポットの中断通知（2 分前）",
+      "kind": "integration",
+      "text": "スポットインスタンスの停止または終了の 2 分前に、中断通知が出る。通知は EventBridge のイベント（EC2 Spot Instance Interruption Warning）と、インスタンスメタデータの instance-action の項目で受け取れる。通知はベストエフォートで出され、休止の場合は処理がすぐ始まるので 2 分前の警告はない。",
+      "examPoint": "2 分の間に処理の状態を保存して終了する設計にする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Spot Instance interruption notices",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.spot-rebalance-recommendation",
+      "title": "スポットのリバランスの推奨",
+      "kind": "feature",
+      "text": "インスタンスのリバランスの推奨は、稼働中のスポットインスタンスの中断リスクが高まったときに EC2 が出すシグナルである。2 分前の中断通知を待たずに、既存または新しいスポットインスタンスへワークロードを先回りして移せる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Spot Instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.spot-no-savings-plans",
+      "title": "スポットインスタンスは Savings Plans の対象外",
+      "kind": "constraint",
+      "text": "スポットインスタンスは Savings Plans の対象外である。Savings Plans を持っていても、スポットの割引に上乗せされる節約はなく、スポットの支出が Compute Savings Plans の利用額のコミットに充てられることもない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Spot Instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.purchase-options-choice",
+      "title": "購入オプションの選び分け",
+      "kind": "pricing",
+      "text": "特定のインスタンス構成は約束できなくても、時間当たりの一定の利用額を約束できる場合は、Savings Plans を購入するとオンデマンドインスタンスの費用を抑えられる。容量の予約が必要なら、特定のアベイラビリティーゾーンのリザーブドインスタンスかキャパシティ予約を購入する。アプリケーションの実行時期を柔軟に決められ、中断も許容できる場合、スポットインスタンスは費用を抑えられる選択肢になる。Dedicated Hosts または Dedicated Instances を利用すると、コンプライアンス要件への対応や、既存のサーバーにひも付くソフトウェアライセンスを使った費用の削減に役立つ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 billing and purchasing options",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "ec2.ri-billing-discount",
+      "title": "リザーブドインスタンスは課金の割引",
+      "kind": "pricing",
+      "text": "リザーブドインスタンスは物理的なインスタンスではなく、アカウント内のオンデマンドインスタンスの利用に適用される課金の割引である。インスタンスタイプ、リージョン、テナンシー、プラットフォームが合うインスタンスに適用され、期間は 1 年か 3 年で、期限が切れてもインスタンスは動き続けるがオンデマンド料金になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Reserved Instances for Amazon EC2 overview",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.ri-no-cancel",
+      "title": "リザーブドインスタンスの購入は取り消せない",
+      "kind": "constraint",
+      "text": "リザーブドインスタンスは、購入したあとで購入を取り消すことができない。必要が変わった場合は、変更（modify）、交換（exchange）、Reserved Instance Marketplace での販売のいずれかで対応できることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Reserved Instances for Amazon EC2 overview",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.ri-billed-regardless",
+      "title": "リザーブドインスタンスは使わなくても課金される",
+      "kind": "pricing",
+      "text": "リザーブドインスタンスの支払いには、全額前払い、一部前払い、前払いなしの 3 種類がある。一部前払いと前払いなしは、使っているかどうかにかかわらず、期間中のすべての時間に割引後の時間料金が請求される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Reserved Instances for Amazon EC2 overview",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.ri-payment-options",
+      "title": "リザーブドインスタンスの支払い方法ごとの前払いと時間料金",
+      "kind": "pricing",
+      "text": "全額前払いは、期間の開始時に全額を支払い、期間の残りに追加の時間料金がかからない。一部前払いは、費用の一部を前払いし、残りの時間は割引後の時間料金で請求される。前払いなしは、前払いが不要で、期間内のすべての時間が割引後の時間料金で請求される。割引が最も大きいのは全額前払いである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Reserved Instances for Amazon EC2 overview",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html"
+        },
+        {
+          "title": "Amazon EC2 Reserved Instances Pricing",
+          "url": "https://aws.amazon.com/ec2/pricing/reserved-instances/pricing/"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "ec2.ri-standard-convertible",
+      "title": "スタンダードとコンバーティブル",
+      "kind": "feature",
+      "text": "リザーブドインスタンスのオファリングクラスには、スタンダードとコンバーティブルがある。スタンダードは割引が最も大きいが、変更はできても交換はできない。コンバーティブルは割引が小さい代わりに、属性の異なる別のコンバーティブルと交換でき、変更もできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Reserved Instances for Amazon EC2 overview",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.ri-scope",
+      "title": "リージョンとゾーンのリザーブドインスタンス",
+      "kind": "feature",
+      "text": "リージョンのリザーブドインスタンスは容量を予約せず、割引はリージョン内のどの AZ にも適用され、Linux/Unix でテナンシーが既定のものはファミリー内のサイズの違いにも適用される。ゾーンのリザーブドインスタンスは指定した AZ の容量を予約するが、割引はその AZ とそのサイズにしか適用されない。価格は同じである。",
+      "trap": "リージョンのリザーブドインスタンスの割引だけでは、容量の確保にならない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Regional and zonal Reserved Instances (scope)",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/reserved-instances-scope.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.ri-marketplace-standard-only",
+      "title": "スタンダード RI は Marketplace で販売できる",
+      "kind": "feature",
+      "text": "使わなくなったスタンダードのリザーブドインスタンスは、Reserved Instance Marketplace で販売できる。コンバーティブルは販売できない。販売額から前払い額の 12% のサービス手数料が差し引かれる。売れると容量予約と割引は失われ、そのインスタンスを使い続ければオンデマンド料金になる。",
+      "examPoint": "リザーブドインスタンスは払い戻しできないが、スタンダードなら Marketplace で他のユーザーに売れる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Sell Reserved Instances for Amazon EC2 in the Reserved Instance Marketplace",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ri-market-general.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.ri-marketplace-conditions",
+      "title": "Marketplace で販売する条件",
+      "kind": "constraint",
+      "text": "Reserved Instance Marketplace で販売するには、アカウントのルートユーザーが販売者として登録する必要がある。リザーブドインスタンスは契約期間が 1 か月以上残り、アカウントで 30 日以上有効で、前払いがある場合は AWS が前払いを受け取り済みでなければならない。ボリュームディスカウントで購入したものは販売できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Sell Reserved Instances for Amazon EC2 in the Reserved Instance Marketplace",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ri-market-general.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.capacity-reservation",
+      "title": "オンデマンドキャパシティ予約",
+      "kind": "feature",
+      "text": "キャパシティ予約は、特定の AZ のコンピューティング容量を、期間を問わず予約する機能である。すぐに使う予約には期間の約束がなく、いつでも変更でき、キャンセルすれば容量が解放されて課金も止まる。インスタンスタイプ、プラットフォーム、AZ、テナンシーが一致するインスタンスが、予約した容量を使う。",
+      "examPoint": "決まった日に特定の AZ で確実に起動したいとき。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Reserve compute capacity with EC2 On-Demand Capacity Reservations",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.capacity-reservation-charges",
+      "title": "キャパシティ予約は使わなくても料金がかかる",
+      "kind": "pricing",
+      "text": "キャパシティ予約の使っていない予約分には、オンデマンドの料金（該当する場合は専有インスタンスのリージョン別の追加料金を含む）を基準に料金がかかり、条件が合えば Savings Plans とリージョンのリザーブドインスタンスの割引が、インスタンスの使用分に優先して適用されたあと、未使用分にも適用される。条件に合うインスタンスが予約の容量を使う分は、インスタンスの料金がかかり、同じ容量の予約料金は重ねてかからない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Capacity Reservation pricing and billing",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-reservations-pricing-billing.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.capacity-vs-discount",
+      "title": "容量の予約と割引の違い",
+      "kind": "constraint",
+      "text": "キャパシティ予約は特定の AZ の容量を予約する。課金の割引は付かないが、Savings Plans またはリージョンのリザーブドインスタンスと組み合わせると割引を受けられる。ゾーンのリザーブドインスタンスは特定の AZ の容量を予約し、課金の割引を受けられる。リージョンのリザーブドインスタンスと Savings Plans には課金の割引があり、容量は予約されない。",
+      "trap": "リージョンのリザーブドインスタンスと Savings Plans では容量は予約されない。特定の AZ の容量は、キャパシティ予約またはゾーンのリザーブドインスタンスで予約できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Reserve compute capacity with EC2 On-Demand Capacity Reservations",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "ec2.region-price-unconstrained",
+      "title": "制約がなくデータ移動が少ないなら最安のリージョンも選べる",
+      "kind": "pricing",
+      "text": "データの所在地、セキュリティ、業務上の義務がなく、規模に対して移動するデータが少ないワークロードでは、遅延などの要件を満たし、必要なサービスが使えるリージョンのうち、料金が最も低いものを選ぶことも妥当である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "COST07-BP02 Choose Regions based on cost",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost07-bp02.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.dedicated-hosts",
+      "title": "Dedicated Hosts",
+      "kind": "feature",
+      "text": "Dedicated Hosts は、インスタンス専用に占有される物理ホストの料金を支払う購入オプションで、ソケット単位、コア単位、VM 単位の既存のソフトウェアライセンスを持ち込んでコストを下げられる。コンプライアンス要件への対応にも使える。シングルテナントのハードウェアで実行する Dedicated Instances は、時間単位で支払う。",
+      "examPoint": "ライセンスが物理コアやソケットの数で決まる、またはホストの専有が要るとき。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 billing and purchasing options",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.imds-v2",
+      "title": "インスタンスメタデータサービス（IMDSv2）",
+      "kind": "feature",
+      "text": "インスタンスメタデータは、インスタンス内から 169.254.169.254 のサービスで取得できる。IMDSv2 はセッション方式で、PUT リクエストでセッショントークン（有効期間は最長 6 時間）を作り、以降の GET にそのトークンを付ける。既定では IMDSv1 と IMDSv2 の両方が使え、インスタンスごとに IMDSv2 だけを受け付ける設定にできる。",
+      "examPoint": "SSRF などへの防御を強めるには、IMDSv2 を必須にして IMDSv1 の呼び出しを失敗させる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Use the Instance Metadata Service to access instance metadata",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html"
+        }
+      ],
+      "checkedAt": "2026-11-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ec2.instance-profile",
+      "title": "インスタンスプロファイルと IAM ロール",
+      "kind": "integration",
+      "text": "EC2 は IAM ロールのコンテナとしてインスタンスプロファイルを使い、インスタンス上のアプリケーションは一時的な認証情報を取得して API を呼び出す。認証情報を配布して更新する必要がない。1 つのインスタンスにアタッチできるロールは 1 つで、同じロールを多くのインスタンスにアタッチできる。",
+      "examPoint": "EC2 上のアプリケーションに権限を与えるなら、アクセスキーを置かず IAM ロールをインスタンスプロファイルで渡す。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "IAM roles for Amazon EC2",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.ami-regional",
+      "title": "AMI の範囲とコピー",
+      "kind": "feature",
+      "text": "AMI は、インスタンスの起動に必要なソフトウェアとブロックデバイスマッピングを含むイメージで、リージョン、OS、プロセッサアーキテクチャ、ルートボリュームの種類、仮想化タイプに固有である。インスタンスから AMI を作れ、別のリージョンにコピーしてそのリージョンで使え、他のアカウントと共有もできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Machine Images in Amazon EC2",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AMIs.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.az-name-mapping",
+      "title": "AZ 名の対応はアカウントごとに異なる場合がある",
+      "kind": "constraint",
+      "text": "一部のリージョンでは、2025 年 11 月より前に作られたアカウントの AZ 名（us-east-1a など）は、アカウントごとに独立して物理的な AZ に割り当てられている。このため、同じ AZ 名が別のアカウントでは別の物理的な場所を指すことがある。2025 年 11 月以降に作られたアカウントは、同じ割り当てになる。",
+      "trap": "AZ 名が同じでも、アカウントをまたいで同じ物理的な AZ とは限らない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AZ IDs",
+          "url": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/az-ids.html"
+        }
+      ],
+      "checkedAt": "2026-11-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ec2.az-id",
+      "title": "AZ ID はアカウント間で共通",
+      "kind": "feature",
+      "text": "AZ ID（use1-az1 など）は、すべてのアカウントで同じ物理的な場所を指す一意の識別子である。アカウントをまたいで AZ を揃えたいときに使う。自分のアカウントの AZ ID は、EC2 ダッシュボードか describe-availability-zones コマンドで確認でき、共有したサブネットは相手のアカウントの同じ AZ ID の AZ で使える。",
+      "examPoint": "複数アカウントで同じ物理 AZ に配置したいときは、AZ 名ではなく AZ ID を揃える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AZ IDs",
+          "url": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/az-ids.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.local-zones",
+      "title": "Local Zone は利用者の近くにあるリージョンの拡張",
+      "kind": "feature",
+      "text": "Local Zone は、利用者に地理的に近い場所にある AWS リージョンの拡張で、コンピューティング、ストレージ、データベースなど一部の AWS リソースを大都市圏や産業の中心地の近くに置ける。独自のインターネット接続を持ち、Direct Connect に対応するので、Local Zone に作ったリソースはその地域の利用者に低レイテンシーで通信できる。使うには、まず Local Zone を有効にし、そのゾーンにサブネットを作って、そのサブネットを指定してインスタンスを起動する。",
+      "examPoint": "利用者がアプリケーションに低レイテンシーでアクセスできるようにしたいときや、医療・金融などの分野で州や地域のデータ所在地の要件を満たしたいときに使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Regions and Zones - Amazon Elastic Compute Cloud",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html"
+        },
+        {
+          "title": "What is AWS Local Zones? - AWS Local Zones",
+          "url": "https://docs.aws.amazon.com/local-zones/latest/ug/what-is-aws-local-zones.html"
+        }
+      ],
+      "checkedAt": "2026-11-30"
+    },
+    {
+      "id": "ec2.tag-on-create-permission",
+      "title": "作成時のタグ付けには ec2:CreateTags の許可も要る",
+      "kind": "feature",
+      "text": "EC2 のリソースを作成するときにタグを指定すると、作成の操作（ec2:RunInstances、ec2:CreateVolume など）の許可に加えて、ec2:CreateTags の許可が追加で評価される。タグを指定しない作成では ec2:CreateTags は評価されない。",
+      "trap": "ec2:RunInstances を許可しても、タグ付きで起動するには ec2:CreateTags の許可も必要になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Grant permission to tag Amazon EC2 resources during creation",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/supported-iam-actions-tagging.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.create-action-condition",
+      "title": "ec2:CreateAction でタグ付けを作成時に限定する",
+      "kind": "feature",
+      "text": "ec2:CreateTags の許可に ec2:CreateAction 条件キーを付け、値を RunInstances などにすると、そのリソースを作成する操作の中でだけタグを付けられる。この許可では、既存のリソースに対して ec2:CreateTags を直接呼び出すことはできない。aws:RequestTag 条件キーを併用すると、付けるタグのキーや値も制限できる。",
+      "examPoint": "作成時だけタグを付けさせ、作成後のタグの変更を防ぎたいときの設計。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Grant permission to tag Amazon EC2 resources during creation",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/supported-iam-actions-tagging.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.encrypted-condition-key",
+      "title": "ec2:Encrypted 条件キーで暗号化なしを拒否する",
+      "kind": "feature",
+      "text": "ec2:Encrypted 条件キーが false の場合に ec2:CreateVolume と ec2:RunInstances を拒否するポリシーを使うと、暗号化されていないボリュームの作成と、暗号化されていないボリュームを持つインスタンスの起動を禁止できる。公式の例は VPC エンドポイントポリシーとして示されている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Access Amazon EC2 using an interface VPC endpoint",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/interface-vpc-endpoints.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ec2.monitoring-basic-detailed",
+      "title": "基本モニタリングと詳細モニタリングの間隔",
+      "kind": "feature",
+      "text": "EC2 は既定で、インスタンスのメトリクスを CloudWatch に送り、各データポイントは 5 分間の活動を対象とする（基本モニタリング）。詳細モニタリングを有効にすると、既定の各メトリクスのデータポイントは 1 分間の活動を対象とする。",
+      "examPoint": "メトリクスの間隔を 1 分に短くしたいときは、詳細モニタリングを有効にする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "CloudWatch metrics that are available for your instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html"
+        }
+      ],
+      "checkedAt": "2026-11-20",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ec2.accelerated-gpu-p-family",
+      "title": "高速コンピューティングの P 系（GPU）インスタンス",
+      "kind": "feature",
+      "text": "高速コンピューティングインスタンスは、ハードウェアアクセラレーターを使い、浮動小数点演算やグラフィックス処理などを CPU 上のソフトウェアより効率よく実行する。P 系（P4d、P5 など）は NVIDIA GPU を備え、たとえば p5.48xlarge は 8 基の NVIDIA H100 GPU を持つ。P5 系は深層学習と HPC 向けで、大規模言語モデルの学習とデプロイに使える。",
+      "examPoint": "深層学習や HPC のように GPU を使う処理には、高速コンピューティングインスタンスの P 系（P5 など）が向く。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Specifications for Amazon EC2 accelerated computing instances",
+          "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/ac.html"
+        },
+        {
+          "title": "Amazon EC2 P5 Instances",
+          "url": "https://aws.amazon.com/ec2/instance-types/p5/"
+        }
+      ],
+      "checkedAt": "2026-11-20"
+    },
+    {
+      "id": "ec2.customer-responsibility",
+      "title": "EC2 で利用者が責任を持つ範囲",
+      "kind": "feature",
+      "text": "EC2 では、AWS がクラウドを動かすインフラストラクチャを保護し、利用者はクラウドにおけるセキュリティに責任を持つ。利用者の責任には、VPC やセキュリティグループなどによるインスタンスへのネットワークアクセスの制御、インスタンスへの接続に使う認証情報の管理、ゲスト OS とそこに入れたソフトウェア（更新とセキュリティパッチを含む）の管理、インスタンスにアタッチする IAM ロールとその権限の設定が含まれる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Security in Amazon EC2",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security.html"
+        }
+      ],
+      "checkedAt": "2026-11-30"
+    },
+    {
+      "id": "ec2.on-demand-billing-unit",
+      "title": "オンデマンドインスタンスは秒単位で課金される",
+      "kind": "pricing",
+      "text": "オンデマンドインスタンスは、長期の約束なしに、コンピューティング容量の料金を秒単位で支払う。課金されるのは running 状態の秒数だけで、最小は 60 秒である。起動、停止、休止、開始、再起動、終了の時期は利用者が決められる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Purchasing On-Demand Instances for Amazon EC2",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "ec2.shared-responsibility-aws-side",
+      "title": "責任共有モデルで AWS が責任を持つ範囲",
+      "kind": "feature",
+      "text": "責任共有モデルでは、AWS は、AWS クラウドのすべてのサービスを動かすインフラストラクチャ（ハードウェア、ソフトウェア、ネットワーク、施設）を保護する責任を負う。AWS は、ホストの OS と仮想化のレイヤーから、サービスが動く施設の物理的なセキュリティまでのコンポーネントを運用、管理、統制する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Shared Responsibility Model",
+          "url": "https://aws.amazon.com/compliance/shared-responsibility-model/"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "ec2.shared-responsibility-names",
+      "title": "責任共有モデルでの AWS と利用者の責任の呼び名",
+      "kind": "feature",
+      "text": "責任共有モデルでは、AWS 側の責任を「クラウドのセキュリティ」（Security of the Cloud）、利用者側の責任を「クラウドにおけるセキュリティ」（Security in the Cloud）と呼ぶ。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Shared Responsibility Model",
+          "url": "https://aws.amazon.com/compliance/shared-responsibility-model/"
+        },
+        {
+          "title": "Security in Amazon EC2",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "ec2.customer-content-responsibility",
+      "title": "EC2 の上に置いた自分のコンテンツの管理は利用者の責任",
+      "kind": "feature",
+      "text": "EC2 のデータ保護では、責任共有モデルにより、AWS は AWS クラウドを動かすグローバルなインフラストラクチャを保護し、利用者はそのインフラストラクチャの上でホストする自分のコンテンツの管理（統制）を維持する責任を持つ。利用者は、使う AWS サービスのセキュリティ設定と管理のタスクにも責任を持つ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Data protection in Amazon EC2",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/data-protection.html"
+        }
+      ],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "ec2.placement-cluster-launch",
+      "title": "クラスター配置グループでの起動方法",
+      "kind": "feature",
+      "text": "クラスター配置グループでは、必要な数のインスタンスを 1 回の起動リクエストで起動し、すべてのインスタンスに同じインスタンスタイプを使うことが推奨される。あとからインスタンスを追加したり、複数のインスタンスタイプを混ぜて起動したりすると、容量不足のエラーが発生しやすくなる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Placement strategies for your placement groups",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "ec2.spot-interruption-reasons",
+      "title": "スポットインスタンスの中断理由",
+      "kind": "feature",
+      "text": "Amazon EC2 は、インスタンスを回収する必要がある場合、スポット価格が指定した上限価格を上回った場合、または起動グループやアベイラビリティーゾーングループなど、スポットリクエストの制約を満たせなくなった場合に、スポットインスタンスを中断することがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Spot Instance interruptions",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-interruptions.html"
+        }
+      ],
+      "checkedAt": "2026-11-25"
+    },
+    {
+      "id": "ec2.region-isolation",
+      "title": "リージョンは互いに分離され、リソースは自動で複製されない",
+      "kind": "feature",
+      "text": "リージョンは、別々の地理的な領域である。各リージョンは、ほかのリージョンから分離されるように設計されていて、これにより最大限の耐障害性と安定性を得られる。リソースはリージョンに結び付いていて、リージョンは互いに分離されているので、リソースはリージョンをまたいで自動では複製されない。",
+      "examPoint": "リージョンをまたぐリソースの複製は、自動では行われない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Regions and Zones - Amazon Elastic Compute Cloud",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "ec2.availability-zone",
+      "title": "アベイラビリティーゾーンはリージョン内の分離された場所",
+      "kind": "feature",
+      "text": "アベイラビリティーゾーン（AZ）は、リージョンの中にある、分離された複数の場所である。AZ は 1 つ以上の個別のデータセンターからなり、電源、ネットワーク、接続が冗長になっている。AZ どうしは物理的に何 km も離れていて（すべて互いに 100 km 以内）、リージョン内のすべての AZ は高帯域・低遅延のネットワークでつながっている。各リージョンには少なくとも 3 つの AZ がある（US West (N. California) は、新しいアカウントでは 2 つの AZ を使える）。複数の AZ にインスタンスを置くと、1 つの場所の障害からアプリケーションを守れる。",
+      "examPoint": "1 つの AZ の障害に備えるには、インスタンスを複数の AZ に分けて置く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Regions and Zones - Amazon Elastic Compute Cloud",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html"
+        },
+        {
+          "title": "Global Infrastructure Regions & AZs",
+          "url": "https://aws.amazon.com/about-aws/global-infrastructure/regions_az/"
+        },
+        {
+          "title": "AWS Availability Zones - AWS Regions and Availability Zones",
+          "url": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-availability-zones.html"
+        }
+      ],
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "ec2.virtual-servers",
+      "title": "EC2 のインスタンスは仮想サーバーで、ネットワークを構成しストレージを管理して使う",
+      "kind": "feature",
+      "text": "EC2 のインスタンスは、AWS クラウド上の仮想サーバーである。EC2 では、仮想サーバーを必要な数だけ起動し、セキュリティとネットワークを構成し、ストレージを管理できる。起動時に指定するインスタンスタイプが、インスタンスで使えるハードウェアを決める。OS と追加のソフトウェアは、インスタンスのための設定済みのテンプレートである AMI に含まれる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon EC2?",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ec2.family-name-examples",
+      "title": "インスタンスタイプの区分と、区分ごとのタイプの例",
+      "kind": "feature",
+      "text": "現行の世代のインスタンスタイプは、汎用、コンピューティング最適化、メモリ最適化、ストレージ最適化、高速コンピューティング、高性能コンピューティングの区分ごとに示されている。例として、汎用には M5 や T3、コンピューティング最適化には C5、メモリ最適化には R5 や X2idn、ストレージ最適化には D3 や I4i、高速コンピューティングには G5 や P5 がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 instance types",
+          "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/instance-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ec2.efa",
+      "title": "Elastic Fabric Adapter（EFA）は HPC のインスタンス間通信を速める",
+      "kind": "feature",
+      "text": "Elastic Fabric Adapter（EFA）は、EC2 インスタンスに付けて AI、ML、HPC のアプリケーションを高速にするネットワークデバイスで、対応するインスタンスで有効にできる任意のネットワーク機能である。OS バイパスの仕組みを持ち、MPI を使う HPC アプリケーションは Libfabric の API を通じて、OS のカーネルを経由せずに EFA デバイスとやり取りする。インスタンス間の通信のレイテンシーをより低く安定させ、スループットを高める。",
+      "examPoint": "MPI を使う密結合の HPC で、インスタンス間の低レイテンシーの通信が要るなら EFA。",
+      "trap": "EFA のトラフィックは AZ や VPC をまたげない（EFA インターフェイスの ENA デバイスによる通常の IP 通信は別）。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Elastic Fabric Adapter for AI/ML and HPC workloads on Amazon EC2",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html"
+        },
+        {
+          "title": "Elastic Fabric Adapter",
+          "url": "https://aws.amazon.com/hpc/efa/"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ec2.efa-cluster-placement",
+      "title": "EFA を有効にしたインスタンスはクラスター配置グループでの起動が推奨される",
+      "kind": "feature",
+      "text": "EFA を有効にしたインスタンスをクラスター配置グループで起動することは、必須ではないが推奨される。クラスター配置グループで起動すると、インスタンスが 1 つのアベイラビリティーゾーン内の低レイテンシーのグループに置かれるためである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Get started with EFA and MPI for HPC workloads on Amazon EC2",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa-start.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ec2.status-check-system",
+      "title": "システムステータスチェックは、AWS の側の基盤の問題を検出する",
+      "kind": "feature",
+      "text": "システムステータスチェックは、インスタンスが動く AWS のシステムを監視し、直すのに AWS の関与が必要な問題を検出する。ネットワーク接続や電源の喪失、物理ホストのソフトウェアの問題、ネットワークの到達性に影響する物理ホストのハードウェアの問題などが例である。失敗は StatusCheckFailed_System メトリクスに反映される。AWS の修復を待つことも、利用者が自分で解消することもできる。EBS バックドのインスタンスは、停止して開始すると多くの場合、新しいホストへ移る。ただし、停止するとインスタンスストアボリュームのデータはすべて失われる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Status checks for Amazon EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/monitoring-system-instance-status-check.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "ec2.status-check-instance",
+      "title": "インスタンスステータスチェックは、利用者の対応が必要な問題を検出する",
+      "kind": "feature",
+      "text": "インスタンスステータスチェックは、個々のインスタンスのソフトウェアとネットワーク接続を監視し、直すのに利用者の対応が必要な問題を検出する。失敗の原因の例は、ネットワークや起動の設定の誤り、メモリの枯渇、ファイルシステムの破損などで、システムステータスチェックの失敗も原因になる。失敗は StatusCheckFailed_Instance メトリクスに反映される。通常は、インスタンスの再起動や設定の変更などで、利用者が自分で対処する必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Status checks for Amazon EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/monitoring-system-instance-status-check.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "ec2.status-check-application",
+      "title": "アプリケーションステータスチェックは、HTTP・HTTPS の応答を監視する",
+      "kind": "feature",
+      "text": "アプリケーションステータスチェックは、利用者が任意で作成してインスタンスに関連付けるチェックで、インスタンス上のアプリケーションの HTTP や HTTPS の応答を監視する。チェックごとに、アプリケーションのエンドポイントでリクエスト先にする HTTP のパスと、正常とみなすレスポンスコードを設定する。失敗は StatusCheckFailed_Application メトリクスに反映される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Status checks for Amazon EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/monitoring-system-instance-status-check.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "ec2.auto-recovery",
+      "title": "システムステータスチェックが失敗したインスタンスの自動復旧",
+      "kind": "feature",
+      "text": "基盤のハードウェアやソフトウェアの問題でシステムステータスチェックが失敗すると、自動復旧はインスタンスを別のホストへ移そうとする。仕組みは簡易自動復旧と CloudWatch アラームのアクションによる復旧の 2 つで、どちらも対応するインスタンスでだけ使え、失敗の前に設定されている必要がある。簡易自動復旧は起動時に既定で有効になり、CloudWatch アラームによる復旧は手動で設定する。復旧したインスタンスは、インスタンス ID、IP アドレス、アタッチした EBS ボリュームなどを保つが、揮発性メモリ（RAM）のデータは失われ、CloudWatch アラームによる復旧ではインスタンスストアのデータも失われる。簡易自動復旧は、起動時にインスタンスストアボリュームを接続したインスタンスには対応しない。インスタンスステータスチェックだけの失敗では、自動復旧は動かない。",
+      "examPoint": "1 台のインスタンスを基盤の問題から自動で復旧させるには、対応するインスタンスで、システムステータスチェックが失敗する前に自動復旧が設定されている必要がある。別のホストへの移動が試みられ、復旧できればインスタンス ID と IP アドレスは保たれる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Automatic instance recovery",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-recover.html"
+        }
+      ],
+      "checkedAt": "2026-12-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ec2.on-demand-use",
+      "title": "オンデマンドインスタンスが向くワークロード",
+      "kind": "feature",
+      "text": "オンデマンドインスタンスは、中断できず、短期・負荷の急増・予測困難のいずれかに当てはまるワークロード、EC2 上で初めて開発またはテストされるアプリケーション、前払いや長期の約束を避けつつ EC2 の低いコストと柔軟性を重視する利用者に向く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Compute",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/compute-services.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.spot-max-discount",
+      "title": "スポットインスタンスの割引の上限",
+      "kind": "pricing",
+      "text": "スポットインスタンスの料金は、オンデマンドインスタンスの料金と比べて、最大 90% の割引になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Compute",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/compute-services.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.spot-workload-fit",
+      "title": "スポットインスタンスに向く処理と向かない処理",
+      "kind": "feature",
+      "text": "スポットインスタンスは、ステートレスで耐障害性があり柔軟なアプリケーションに向く。ビッグデータ、コンテナのワークロード、CI/CD、HPC、レンダリングなどが例である。柔軟性がない、状態を持つ、障害に耐えられない、ノード間が密結合のワークロードには向かない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Best practices for Amazon EC2 Spot",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.spot-capacity-flexibility",
+      "title": "スポットはインスタンスタイプと AZ を広く指定する",
+      "kind": "feature",
+      "text": "スポットの容量プールは、同じインスタンスタイプと AZ の使われていないインスタンスの集まりである。要求するインスタンスタイプと AZ を複数にすると、必要な容量を見つけて割り当てられる可能性が高くなる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Best practices for Amazon EC2 Spot",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.burstable-t",
+      "title": "T 系のバーストパフォーマンス",
+      "kind": "feature",
+      "text": "T 系はバーストパフォーマンスの汎用インスタンスで、ベースラインの CPU 性能を持ち、必要なときはそれを超えて使える。CPU 使用率が低〜中程度の汎用のアプリケーションに向く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Burstable performance instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.family-workloads",
+      "title": "汎用、コンピューティング最適化、メモリ最適化が向く処理",
+      "kind": "feature",
+      "text": "汎用インスタンスはコンピューティング、メモリ、ネットワークのバランスがよく、これらを同じくらいの割合で使うウェブサーバーやコードリポジトリなどに向く。コンピューティング最適化はバッチ処理、メディアのトランスコード（変換）、科学モデリングなど計算の多い処理に、メモリ最適化は大きなデータセットをメモリで扱う処理に向く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Specifications for Amazon EC2 general purpose instances",
+          "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/gp.html"
+        },
+        {
+          "title": "Specifications for Amazon EC2 compute optimized instances",
+          "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/co.html"
+        },
+        {
+          "title": "Specifications for Amazon EC2 memory optimized instances",
+          "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/mo.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.region-price",
+      "title": "料金の違いを踏まえたリージョンの選び方",
+      "kind": "pricing",
+      "text": "リソースの料金はリージョンによって異なる。レイテンシー、データの所在地、データ主権、規制の要件を満たす範囲で料金の低いリージョンを使うと、費用を下げられる。ただし、データ転送料金がリージョン間の料金の差を上回ることがある。また、必要なサービスが使えないリージョンは選べない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "COST07-BP02 Choose Regions based on cost",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost07-bp02.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.family-workloads-storage-accelerated",
+      "title": "ストレージ最適化と高速コンピューティングが向く処理",
+      "kind": "feature",
+      "text": "ストレージ最適化インスタンスは、ローカルストレージの非常に大きなデータを、高い性能で順次に読み書きする必要がある処理や、低レイテンシーのランダム I/O が多い処理に向く。高速コンピューティングはハードウェアアクセラレーターを使い、浮動小数点演算、グラフィックス処理、データのパターン照合などを CPU 上のソフトウェアより効率よく実行する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Specifications for Amazon EC2 storage optimized instances",
+          "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/so.html"
+        },
+        {
+          "title": "Specifications for Amazon EC2 accelerated computing instances",
+          "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/ac.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.rightsize-before-commit",
+      "title": "長期契約の前にインスタンスのサイズを見直す",
+      "kind": "feature",
+      "text": "リザーブドインスタンスや Savings Plans を購入する前に、AWS Compute Optimizer でインスタンスのサイズが適切かを確かめるとよい。大きすぎるインスタンスは、どの購入モデルを選んでも費用の無駄になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Choosing a purchasing option for Amazon EC2",
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.spot-no-commitment",
+      "title": "スポットとオンデマンドは期間の約束がない",
+      "kind": "pricing",
+      "text": "スポットインスタンスとオンデマンドインスタンスは、契約期間の約束も前払いもなく、使った分を支払う。スポットは、中断されることがある代わりに、大きな割引を受けられる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Choosing a purchasing option for Amazon EC2",
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.memory-optimized-in-memory",
+      "title": "メモリ最適化はインメモリの処理に向く",
+      "kind": "feature",
+      "text": "メモリ最適化インスタンスは、大きなデータセットをメモリで処理するワークロードで高速な性能を出すように設計されている。インメモリデータベース、データ分析、エンタープライズアプリケーションなどに向く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Memory Optimized EC2 Instance Types - AWS",
+          "url": "https://aws.amazon.com/ec2/instance-types/memory-optimized/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.region-data-transfer",
+      "title": "料金の低いリージョンでもデータ転送で高くなることがある",
+      "kind": "pricing",
+      "text": "料金の低いリージョンでも、利用者やほかのリソースから遠いと、リージョン間のデータ転送やインターネットへの送信にかかる料金を含めた合計では高くなることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "COST07-BP02 Choose Regions based on cost",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost07-bp02.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.stop-loses-ram",
+      "title": "通常の停止ではメモリの内容が消える",
+      "kind": "constraint",
+      "text": "EBS をルートボリュームとするインスタンスを通常の方法で停止すると、メモリ（RAM）の内容は消去される。インスタンスを休止状態にすると、RAM の内容は EBS のルートボリュームに保存される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 instance state changes",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.availability-per-workload",
+      "title": "可用性の目標はワークロードごとに決めることが望ましい",
+      "kind": "feature",
+      "text": "AWS は、可用性の目標をすべてのワークロードに 1 つ当てはめるのではなく、ワークロードごとに決め、重要なコンポーネントと重要でないコンポーネントを分けることを推奨している。より厳しい高可用性の目標には、より大きな投資が必要になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Multi-Region fundamental 1: Understanding the requirements",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/aws-multi-region-fundamentals/fundamental-1.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.user-data-not-for-secrets",
+      "title": "EC2 のユーザーデータに機密データを置かない",
+      "kind": "constraint",
+      "text": "EC2 のユーザーデータには、インスタンスメタデータを使ってアクセスできる。この方法でアクセスできるのはインスタンス内からに限られるが、インスタンスメタデータとユーザーデータは、認証や暗号化の方法では保護されていない。インスタンスに直接アクセスできる人や、場合によってはインスタンス上で動くソフトウェアも、メタデータを閲覧できる。そのため、パスワードや長期の暗号化キーなどの機密データは、ユーザーデータに保存しない。また、ユーザーデータはインスタンスの属性でもあり、必要な権限があれば、インスタンスメタデータとは別に、EC2 の API（DescribeInstanceAttribute）でも取得できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Use instance metadata to manage your EC2 instance",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html"
+        },
+        {
+          "title": "Run commands when you launch an EC2 instance with user data input",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html"
+        },
+        {
+          "title": "DescribeInstanceAttribute - Amazon Elastic Compute Cloud",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeInstanceAttribute.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    }
+  ],
+  "references": [
+    {
+      "title": "Amazon EC2 FAQs",
+      "url": "https://aws.amazon.com/ec2/faqs/"
+    },
+    {
+      "title": "Amazon EC2 instance types",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html"
+    },
+    {
+      "title": "Amazon EC2 billing and purchasing options",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html"
+    }
+  ],
+  "createdBy": "sc7",
+  "createdAt": "2026-11-14",
+  "updatedAt": "2026-12-23"
+}

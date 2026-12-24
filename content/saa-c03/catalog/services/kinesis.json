@@ -1,0 +1,112 @@
+{
+  "id": "kinesis",
+  "tier": 3,
+  "summary": "動画やデータのストリームをリアルタイムに収集・処理・分析するためのサービス群の名前。Kinesis Data Streams、Amazon Data Firehose、Kinesis Video Streams、Managed Service for Apache Flink が含まれる。",
+  "chooseWhen": [
+    {
+      "text": "継続的なデータを自分のアプリケーションで処理するなら Kinesis Data Streams、宛先へ配信するだけなら Firehose を選ぶ場合。",
+      "factRefs": [
+        "kinesis-data-streams.realtime-ingestion",
+        "firehose.managed-delivery"
+      ],
+      "alternatives": [
+        "kinesis-data-streams",
+        "firehose"
+      ]
+    },
+    {
+      "text": "カメラを備えたデバイスの動画を安全にストリーミングし、再生や分析に使いたい場合は Kinesis Video Streams を選ぶ。",
+      "alternatives": [
+        "kinesis-video-streams"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "kinesis.managed-flink",
+      "title": "Managed Service for Apache Flink でストリームを処理する",
+      "kind": "feature",
+      "text": "Amazon Managed Service for Apache Flink（旧称 Amazon Kinesis Data Analytics for Apache Flink）は、Java、Python、SQL、Scala でストリーミングデータを処理・分析するフルマネージドのサービスである。時間のウィンドウで区切った時系列の分析ができ、計算資源の用意と並列処理はサービスが受け持つ。入力の流量と処理の複雑さに合わせた伸縮も、ほとんどの場合はサービスが自動で行う。",
+      "examPoint": "ストリームを時間のウィンドウで集計し、サーバーを管理したくないなら候補になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Welcome - Amazon Managed Service for Apache Flink (formerly Amazon Kinesis Data Analytics for Apache Flink)",
+          "url": "https://docs.aws.amazon.com/managed-flink/latest/apiv2/Welcome.html"
+        },
+        {
+          "title": "What is Amazon Managed Service for Apache Flink?",
+          "url": "https://docs.aws.amazon.com/managed-flink/latest/java/what-is.html"
+        },
+        {
+          "title": "Amazon Managed Service for Apache Flink FAQs",
+          "url": "https://aws.amazon.com/managed-service-apache-flink/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis.analytics-sql-discontinued",
+      "title": "Kinesis Data Analytics for SQL Applications の提供終了",
+      "kind": "constraint",
+      "text": "Amazon Kinesis Data Analytics for SQL Applications は提供の終了が決まったサービスである。AWS の計画では、2025年10月15日から新しいアプリケーションを作成できず、2026年1月27日からは既存のアプリケーションが削除の対象になり、起動も操作もできず、サポートも提供されない。AWS は、既存のアプリケーションを 2025年10月15日より前に Amazon Managed Service for Apache Flink または Amazon Managed Service for Apache Flink Studio へ移行するよう推奨していた。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Kinesis Data Analytics for SQL Applications discontinuation",
+          "url": "https://docs.aws.amazon.com/kinesisanalytics/latest/dev/discontinuation.html"
+        }
+      ],
+      "checkedAt": "2026-12-23",
+      "recheck": "end-of-life"
+    },
+    {
+      "id": "kinesis.flink-state",
+      "title": "Managed Service for Apache Flink の演算子と状態の保存",
+      "kind": "feature",
+      "text": "Amazon Managed Service for Apache Flink では、ウィンドウ、結合、集計、KeyBy などの Apache Flink の演算子を使える。KeyBy はキーでデータを論理的にまとめ、似たデータをまとめて処理できるようにする。実行中のアプリケーションの状態はチェックポイントで保存され、任意でスナップショットも取れる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon Managed Service for Apache Flink FAQs",
+          "url": "https://aws.amazon.com/managed-service-apache-flink/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "kinesis.flink-realtime",
+      "title": "Managed Service for Apache Flink はリアルタイムのストリーム処理サービス",
+      "kind": "feature",
+      "text": "Amazon Managed Service for Apache Flink は、ストリームを処理するオープンソースのエンジンである Apache Flink を使った、サーバーレスで低レイテンシーのリアルタイムのストリーム処理サービスである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon Kinesis Data Analytics for SQL Applications discontinuation",
+          "url": "https://docs.aws.amazon.com/kinesisanalytics/latest/dev/discontinuation.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    }
+  ],
+  "seeAlso": [
+    "kinesis-data-streams.realtime-ingestion",
+    "firehose.managed-delivery"
+  ],
+  "references": [
+    {
+      "title": "Amazon Kinesis",
+      "url": "https://aws.amazon.com/kinesis/"
+    },
+    {
+      "title": "What is Amazon Kinesis Data Streams?",
+      "url": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html"
+    },
+    {
+      "title": "What is Amazon Data Firehose?",
+      "url": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
+    }
+  ],
+  "createdBy": "sc47",
+  "createdAt": "2026-11-22"
+}

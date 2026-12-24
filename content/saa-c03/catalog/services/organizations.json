@@ -1,0 +1,514 @@
+{
+  "id": "organizations",
+  "tier": 1,
+  "summary": "複数の AWS アカウントを組織としてまとめ、アカウントの作成や OU による分類、組織ポリシーによる統制、一括請求を集中管理するサービス。対応する AWS サービスと連携し、組織全体の管理にも利用できる。",
+  "chooseWhen": [
+    {
+      "text": "複数の AWS アカウントを作成・招待し、OU でまとめて管理したい場合。",
+      "factRefs": [
+        "organizations.create-accounts",
+        "organizations.invite-accounts",
+        "organizations.organizational-units"
+      ]
+    },
+    {
+      "text": "メンバーアカウントのプリンシパルが使える権限の上限を、SCP で共通に制御したい場合。",
+      "factRefs": [
+        "organizations.scp-permission-ceiling",
+        "organizations.scp-deny-inheritance"
+      ]
+    },
+    {
+      "text": "複数アカウントの支払いをまとめ、対象サービスの利用量合算による割引を利用したい場合。",
+      "factRefs": [
+        "organizations.consolidated-payment",
+        "organizations.combined-usage-discounts"
+      ]
+    }
+  ],
+  "avoidWhen": [
+    {
+      "text": "IAM ユーザーやロールへ操作権限を付与する手段として、SCP だけを使いたい場合。",
+      "factRefs": [
+        "organizations.scp-permission-ceiling"
+      ],
+      "alternatives": [
+        "iam"
+      ]
+    },
+    {
+      "text": "管理アカウントのユーザーやロールが行う操作を、SCP で制限したい場合。",
+      "factRefs": [
+        "organizations.scp-management-exemption"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "organizations.create-accounts",
+      "title": "メンバーアカウントの作成",
+      "kind": "feature",
+      "text": "AWS Organizations では、管理アカウントから組織のメンバーとなる AWS アカウントを作成できる。CLI、SDK、API による作成の自動化にも対応する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Creating a member account in an organization with AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_create.html"
+        },
+        {
+          "title": "What is AWS Organizations?",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.invite-accounts",
+      "title": "既存アカウントの招待",
+      "kind": "feature",
+      "text": "AWS Organizations の管理アカウントは、既存の AWS アカウントに組織への招待を送信できる。招待先のアカウントが承諾すると、その組織のメンバーになる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Managing account invitations with AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_invites.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.organizational-units",
+      "title": "OU によるアカウントの分類",
+      "kind": "feature",
+      "text": "組織単位（OU）は、組織内の AWS アカウントをまとめて共通の統制を適用するためのグループである。OU の中に別の OU を配置して、階層的に管理できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Terminology and concepts for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.single-organization-membership",
+      "title": "複数組織への同時所属は不可",
+      "kind": "constraint",
+      "text": "AWS アカウントは、複数の AWS Organizations の組織へ同時に所属できない。複数の組織から招待が届いても、同時にそれぞれのメンバーになることはできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Managing account invitations with AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_invites.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.scp-permission-ceiling",
+      "title": "SCP は権限の上限を定める",
+      "kind": "feature",
+      "text": "サービスコントロールポリシー（SCP）は、組織内の IAM ユーザーやロールが利用できる権限の上限を定める。SCP 自体は権限を付与せず、実際の許可には IAM ポリシーなどが必要になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Service control policies (SCPs)",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.scp-all-features-required",
+      "title": "SCP にはすべての機能が必要",
+      "kind": "constraint",
+      "text": "SCP を利用できるのは、AWS Organizations で「すべての機能」を有効にした組織である。一括請求機能だけを有効にした組織では SCP を利用できない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Service control policies (SCPs)",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.scp-allow-at-every-level",
+      "title": "SCP の許可は経路の各階層で必要",
+      "kind": "feature",
+      "text": "ある操作が SCP の評価で許可されるには、組織のルートから対象アカウントまでの経路にある各 OU と対象アカウント自身を含め、すべての階層でその操作を許可する Allow が必要になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "SCP evaluation",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.scp-deny-inheritance",
+      "title": "上位の明示的拒否は下位でも有効",
+      "kind": "feature",
+      "text": "組織のルート、対象アカウントへ至る OU、対象アカウント自身のいずれかに付いた SCP が操作を明示的に拒否すると、その操作は拒否される。下位の SCP に Allow を追加しても、上位の Deny は上書きできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "SCP evaluation",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.scp-member-root",
+      "title": "メンバーのルートユーザーも制限",
+      "kind": "feature",
+      "text": "SCP は、メンバーアカウントの IAM ユーザーやロールだけでなく、メンバーアカウントのルートユーザーが行う操作にも制限を適用する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Service control policies (SCPs)",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.scp-management-exemption",
+      "title": "管理アカウントは SCP の対象外",
+      "kind": "constraint",
+      "text": "SCP は、AWS Organizations の管理アカウントのユーザーやロールには適用されない。組織のルートに SCP を付けても、管理アカウントの操作をその SCP で制限できない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Service control policies (SCPs)",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+        },
+        {
+          "title": "Terminology and concepts for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.scp-management-all-actions",
+      "title": "管理アカウントが行う操作はすべて SCP で制限できない",
+      "kind": "constraint",
+      "text": "SCP で制限できない作業には、管理アカウントが行うすべての操作が含まれる。SCP は、SCP が付いたアカウントの、ルートユーザーを含むすべてのユーザーとロールに影響し、例外は、SCP で制限できない作業と対象として挙げられているものだけである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Service control policies (SCPs)",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "organizations.scp-service-linked-role-exemption",
+      "title": "サービスリンクロールは SCP の対象外",
+      "kind": "constraint",
+      "text": "SCP はサービスにリンクされたロールには適用されない。AWS サービスが組織と連携するために使うサービスリンクロールの権限を、SCP で制限することはできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Service control policies (SCPs)",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.scp-external-principal-exemption",
+      "title": "組織外のプリンシパルは SCP の対象外",
+      "kind": "constraint",
+      "text": "組織内のリソースへアクセスする組織外アカウントのユーザーやロールには、リソース所有アカウントの SCP は適用されない。SCP はリソースベースのポリシーを直接制限する仕組みではない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Service control policies (SCPs)",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.consolidated-payment",
+      "title": "管理アカウントによる一括支払い",
+      "kind": "feature",
+      "text": "AWS Organizations の一括請求では、組織の管理アカウントがメンバーアカウントの利用料金の支払いを担う。複数の AWS アカウントの請求と支払いをまとめて管理できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Consolidating billing for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/consolidated-billing.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.account-cost-tracking",
+      "title": "一括請求でもアカウント別に費用を確認",
+      "kind": "feature",
+      "text": "AWS Organizations で一括請求を利用していても、管理アカウントではメンバーアカウントごとの費用レポートを取得できる。組織全体の料金と、各アカウントの料金を確認できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Consolidating billing for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/consolidated-billing.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.combined-usage-discounts",
+      "title": "利用量の合算による割引",
+      "kind": "pricing",
+      "text": "AWS Organizations の一括請求では、組織内のアカウントの利用量を合算し、対象サービスのボリュームディスカウントを受けられる。アカウントを個別に請求する場合より、料金が低くなることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Consolidating billing for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/consolidated-billing.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.no-additional-service-charge",
+      "title": "Organizations 自体の追加料金はない",
+      "kind": "pricing",
+      "text": "AWS Organizations 自体には追加料金がかからない。メンバーアカウントのユーザーやロールが利用する EC2 などの AWS リソースには、それぞれ通常の料金がかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Billing and pricing for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/pricing.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.trusted-service-access",
+      "title": "信頼されたアクセスによるサービス連携",
+      "kind": "integration",
+      "text": "組織内のアカウントで対応する AWS サービスに管理作業を代行させるには、Organizations の信頼されたアクセスを有効にする。連携サービスに、組織とそのアカウントで必要な作業を行う権限を与える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using AWS Organizations with other AWS services",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.service-delegated-administrator",
+      "title": "連携サービスの管理をメンバーへ委任",
+      "kind": "integration",
+      "text": "Organizations と連携するサービスが委任管理者に対応していれば、メンバーアカウントをそのサービスの管理者として登録できる。管理アカウントの利用を減らしながら、組織内のサービス管理を任せられる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Delegated administrator for AWS services that work with Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_delegated_admin.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.resource-control-policies",
+      "title": "RCP によるリソース側の権限上限",
+      "kind": "feature",
+      "text": "リソースコントロールポリシー（RCP）は、対応サービスの組織内リソースに対する権限の上限を集中管理する。組織外のプリンシパルがメンバーアカウントのリソースへアクセスする場合も、対象リソースの RCP が評価される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Resource control policies (RCPs)",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.all-features-migration-approval",
+      "title": "すべての機能への移行には招待済みアカウントの承認",
+      "kind": "feature",
+      "text": "一括請求のみの組織で「すべての機能」を有効にするには、招待して参加させたすべてのメンバーアカウントが変更を承認する必要がある。Organizations で作成したアカウントには、この変更の承認は求められない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Enabling all features for an organization with AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_org_support-all-features.html"
+        }
+      ],
+      "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "organizations.management-and-member-accounts",
+      "title": "管理アカウントとメンバーアカウント",
+      "kind": "feature",
+      "text": "管理アカウントは、組織の作成に使った AWS アカウントで、組織に 1 つある。管理アカウント以外の、組織に参加しているアカウントがメンバーアカウントである。メンバーアカウントの作成と既存アカウントの招待は、管理アカウントからだけできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Terminology and concepts for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "organizations.account-move-ou-policies",
+      "title": "OU に入れたアカウントに効くポリシー",
+      "kind": "feature",
+      "text": "メンバーアカウントを OU に入れると、そのアカウントは、入れた先の OU と、ルートまでの上位の OU に付けたポリシーの対象になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Moving accounts to an organizational unit (OU) or between the root and OUs with AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/move_account_to_ou.html"
+        },
+        {
+          "title": "Terminology and concepts for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "organizations.policy-management-delegation",
+      "title": "組織ポリシーの操作の委任",
+      "kind": "constraint",
+      "text": "組織ポリシーを操作する権限の一部は、既定では管理アカウントだけが持つ。管理アカウントは、委任ポリシーで指定したメンバーアカウントに、SCP を含むポリシーの操作を委任できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Delegated administrator for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_delegate_policies.html"
+        },
+        {
+          "title": "Resource-based policy examples for AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/security_iam_resource-based-policy-examples.html"
+        }
+      ],
+      "checkedAt": "2026-12-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "organizations.rcp-excluded-resources-and-calls",
+      "title": "RCP が効かないもの",
+      "kind": "constraint",
+      "text": "RCP は、組織のメンバーアカウントのリソースにだけ作用し、管理アカウントのリソースには効果がない。サービスリンクロールによる呼び出しにも適用されない。AWS KMS の AWS マネージドキーにも適用されない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Resource control policies (RCPs)",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "organizations.multi-account-impact-isolation",
+      "title": "アカウントを分けて影響の範囲を限る",
+      "kind": "feature",
+      "text": "AWS アカウントを分けると、アカウントが持つ分離によって、1 つのアカウントで起きたアプリケーションの問題、設定の誤り、悪意のある操作の影響を、そのアカウントの中に封じ込めやすくなる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Benefits of using multiple AWS accounts - Organizing Your AWS Environment Using Multiple Accounts",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/benefits-of-using-multiple-aws-accounts.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "organizations.policy-attach-detach-callers",
+      "title": "ポリシーの付け外しができるアカウント",
+      "kind": "constraint",
+      "text": "SCP などの組織ポリシーをルート、OU、アカウントにアタッチする操作と、デタッチする操作は、管理アカウントか、委任された管理者であるメンバーアカウントからだけ実行できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AttachPolicy - AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/APIReference/API_AttachPolicy.html"
+        },
+        {
+          "title": "DetachPolicy - AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/APIReference/API_DetachPolicy.html"
+        }
+      ],
+      "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "organizations.commitment-discount-sharing",
+      "title": "一括請求ではリザーブドインスタンスと Savings Plans の割引をアカウント間で共有できる",
+      "kind": "pricing",
+      "text": "AWS Organizations の一括請求では、リザーブドインスタンスと Savings Plans の割引を、組織内のアカウントの間で共有できる。割引を持つアカウントと受け取るアカウントの両方で、共有が有効になっている必要がある。組織の管理アカウントは、アカウントごとの共有の有効と無効を制御できる。共有先を、定義したアカウントの範囲に限ることもでき、その範囲の外のアカウントには割引が適用されない。",
+      "examPoint": "割引は、まず持っているアカウントの対象の利用に適用される。残った割引は、持ち主と受け取る側の両方で共有が有効で、受け取る側が共有先に含まれるときに使える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Reserved Instances and Savings Plans discount sharing - AWS Billing",
+          "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/ri-turn-off.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "organizations.volume-tiers-data-transfer",
+      "title": "一括請求では使用量を合算して料金の区分を決める",
+      "kind": "pricing",
+      "text": "データ転送や Amazon S3 などのサービスには、一部の使用量の項目に、使うほど単価が下がる段階的な料金がある。一括請求では、組織のすべてのアカウントの利用量を合算して、どの料金の区分を適用するかを決める。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Effective billing date, account activity, and volume discounts - AWS Billing",
+          "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/useconsolidatedbilling-effective.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "organizations.accounts-keep-boundaries",
+      "title": "複数のアカウントで権限と費用の区切り、リソースの分離ができる",
+      "kind": "feature",
+      "text": "AWS アカウントは、権限、セキュリティ、費用、ワークロードの自然な境界になる。複数のアカウントを使うと、費用を請求の単位で区切れ、セキュリティのためにリソースを分離できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Terminology and concepts for AWS Organizations - AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html"
+        },
+        {
+          "title": "What is AWS Organizations? - AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    }
+  ],
+  "seeAlso": [
+    "iam.global-key-principalorgid",
+    "ec2.encrypted-condition-key"
+  ],
+  "references": [
+    {
+      "title": "What is AWS Organizations?",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+    },
+    {
+      "title": "Service control policies (SCPs)",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+    },
+    {
+      "title": "Consolidating billing for AWS Organizations",
+      "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/consolidated-billing.html"
+    }
+  ],
+  "createdBy": "cx10",
+  "createdAt": "2026-11-16"
+}

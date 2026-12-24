@@ -4,7 +4,7 @@
   "domain": 2,
   "taskStatement": "2.1",
   "knowledgeRefs": ["2.1-K4", "2.1-K6"],
-  "services": ["Elastic Load Balancing", "Amazon EC2 Auto Scaling", "Amazon ElastiCache", "Amazon Elastic Block Store"],
+  "services": ["Elastic Load Balancing", "Amazon EC2 Auto Scaling", "Amazon ElastiCache", "Amazon EBS"],
   "qualifier": "availability",
   "tags": ["ステートレス", "セッション管理", "スティッキーセッション", "ElastiCache"],
   "difficulty": 2,
@@ -34,14 +34,14 @@
       "id": "d",
       "text": "各インスタンスに Amazon EBS ボリュームを追加してアプリケーションの設定を変更し、ログイン状態とカートの内容をファイルとしてそのボリュームに書き込む。",
       "correct": false,
-      "rationale": "EBS ボリュームは接続したインスタンスからしか読み書きできないため、別のインスタンスにリクエストが送られるとセッションを参照できません。状態がインスタンスに紐付いたままで、問題は解決しません。"
+      "rationale": "インスタンスごとに追加した EBS ボリュームは、そのインスタンスからしか読み書きできないため、別のインスタンスにリクエストが送られるとセッションを参照できません。状態がインスタンスに紐付いたままで、問題は解決しません。"
     }
   ],
-  "explanation": "サーバーがセッションなどの状態を自分のメモリやディスクに持つ「ステートフル」な構成では、同じ利用者のリクエストを同じサーバーに送り続ける必要があり、そのサーバーが終了すると状態が失われます。スティッキーセッションは同じターゲットに送り続ける仕組みにすぎず、ターゲットが異常になったり登録解除されたりすると、リクエストは別のターゲットに送られます。\n\nセッションのデータを Amazon ElastiCache や Amazon DynamoDB などインスタンスの外の共有ストアに置くと、各インスタンスは状態を持たない「ステートレス」な構成になります。どのインスタンスでも任意のリクエストを処理できるため、スティッキーセッションに頼らずに Auto Scaling で台数を自由に増減でき、インスタンスの障害や置き換えでも利用者に影響しません。これが水平スケーリングとマイクロサービスの基本的な設計原則です。",
+  "explanation": "サーバーがセッションなどの状態を自分のメモリやディスクに持つ「ステートフル」な構成では、同じ利用者のリクエストを同じサーバーに送り続ける必要があり、そのサーバーが終了すると、ほかのサーバーはそのままではその状態を引き継げません。スティッキーセッションは同じターゲットに送り続ける仕組みにすぎず、ターゲットが異常になったり登録解除されたりすると、リクエストは別のターゲットに送られます。\n\nセッションのデータを Amazon ElastiCache や Amazon DynamoDB などインスタンスの外の共有ストアに置くと、各インスタンスは状態を持たない「ステートレス」な構成になります。どのインスタンスでも任意のリクエストを処理できるため、スティッキーセッションに頼らずに Auto Scaling で台数を自由に増減でき、インスタンスの障害や置き換えがあっても、共有ストアに保存したセッションは別のインスタンスから参照できます。これが水平スケーリングとマイクロサービスの基本的な設計原則です。",
   "keyPoints": [
     "台数を自由に増減したい → セッションなどの状態をインスタンスの外（ElastiCache、DynamoDB）に置いてステートレスにする",
     "スティッキーセッションは、紐付いたターゲットが終了すると別のターゲットに振り分けられ、ローカルのセッションは失われる",
-    "EBS ボリュームやインスタンスのメモリに置いた状態は、ほかのインスタンスと共有できない"
+    "インスタンスのメモリや、インスタンスごとに追加した EBS ボリュームに置いた状態は、ほかのインスタンスから参照できない"
   ],
   "references": [
     {
@@ -49,8 +49,8 @@
       "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html"
     },
     {
-      "title": "REL05-BP06 Make systems stateless where possible - Reliability Pillar",
-      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_stateless.html"
+      "title": "REL05-BP06 Make systems stateless where possible - AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp06.html"
     }
   ],
   "lessonRefs": [],

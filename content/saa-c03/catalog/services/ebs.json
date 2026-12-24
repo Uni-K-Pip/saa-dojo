@@ -1,0 +1,966 @@
+{
+  "id": "ebs",
+  "tier": 1,
+  "summary": "EC2 インスタンスに接続して使う、永続的なブロックストレージ。ボリュームは既定で 1 つの AZ に置かれ、SSD と HDD の複数のタイプ、対応する構成での稼働中の変更、スナップショットによるバックアップ、暗号化を備える。",
+  "chooseWhen": [
+    {
+      "text": "EC2 の起動ディスクや、1 台のサーバーで動くデータベースのブロックストレージが必要",
+      "factRefs": [
+        "ebs.volume-az-scope",
+        "ebs.gp3-baseline",
+        "ebs.general-purpose-use",
+        "ebs.io1-use"
+      ]
+    },
+    {
+      "text": "Nitro ベースの EC2 で、一貫したミリ秒未満のレイテンシーと持続的な IOPS が必要（単一 AZ の io2）",
+      "factRefs": [
+        "ebs.io2-performance",
+        "ebs.io2-use"
+      ]
+    },
+    {
+      "text": "対応するボリュームとインスタンスの組み合わせで、サービスを止めずに容量の拡張や性能の変更をしたい",
+      "factRefs": [
+        "ebs.elastic-volumes-online"
+      ]
+    },
+    {
+      "text": "リージョンにあるスナップショットで増分バックアップし、別リージョンへのコピーで備えたい",
+      "factRefs": [
+        "ebs.snapshot-incremental",
+        "ebs.snapshot-copy-region-account"
+      ]
+    }
+  ],
+  "avoidWhen": [
+    {
+      "text": "同じリージョンの複数の AZ の Linux サーバーから、同じファイルを共有したい",
+      "factRefs": [
+        "ebs.volume-az-scope",
+        "ebs.multi-attach-clustered-fs",
+        "ebs.multi-attach-instances",
+        "ebs.multi-az-volume",
+        "efs.concurrent-access"
+      ],
+      "alternatives": [
+        "efs"
+      ]
+    },
+    {
+      "text": "同じリージョンの複数の Linux インスタンスで、汎用のファイル共有をしたい",
+      "factRefs": [
+        "ebs.multi-attach-clustered-fs",
+        "efs.concurrent-access"
+      ],
+      "alternatives": [
+        "efs"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "ebs.volume-az-scope",
+      "title": "単一 AZ のボリュームと接続先は同じ AZ",
+      "kind": "constraint",
+      "text": "EBS ボリュームは、既定ではデータを 1 つの Availability Zone に保存する。この単一 AZ のボリュームと、それを接続するインスタンスは同じ Availability Zone にある必要がある。1 つのインスタンスには複数のボリュームを接続できる。ボリュームはインスタンスの稼働期間とは独立して存続する。",
+      "trap": "単一 AZ のボリュームを、別の AZ のインスタンスに直接つなぐことはできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html"
+        }
+      ],
+      "checkedAt": "2026-12-23",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ebs.az-replication",
+      "title": "単一 AZ のボリュームのデータは AZ 内で自動複製",
+      "kind": "feature",
+      "text": "単一 AZ の EBS ボリュームのデータは、1 つのコンポーネントの故障によるデータ損失を防ぐため、同じ Availability Zone 内の複数のサーバーに自動で複製される。単一 AZ のボリュームは、データを 1 つの AZ に保存する。2 つ目の AZ に同期の複製を持つのはマルチ AZ ボリュームである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Elastic Block Store?",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
+        },
+        {
+          "title": "Amazon EBS FAQs",
+          "url": "https://aws.amazon.com/ebs/faqs/"
+        },
+        {
+          "title": "Amazon EBS volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ebs.durability",
+      "title": "単一 AZ のボリュームタイプごとの耐久性",
+      "kind": "feature",
+      "text": "単一 AZ の io2 Block Express と io2a は 99.999% の耐久性（年間故障率は 0.001% 以下）で設計されている。単一 AZ の io1、gp2、gp3、gp3a、st1、sc1 は 99.8% から 99.9% の耐久性（年間故障率は 0.2% 以下）で設計されている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Elastic Block Store?",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        },
+        {
+          "title": "Amazon EBS Provisioned IOPS SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ebs.snapshot-not-automatic",
+      "title": "スナップショットは自動では取られない",
+      "kind": "constraint",
+      "text": "AWS は EBS ボリュームのデータを自動ではバックアップしない。データの回復力と災害対策のため、スナップショットを定期的に作成するか、Data Lifecycle Manager や AWS Backup で自動化するのは利用者の責任である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS snapshots",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.volume-type-categories",
+      "title": "SSD と HDD の 2 系統",
+      "kind": "feature",
+      "text": "EBS のボリュームタイプは大きく 2 系統に分かれる。SSD は小さな I/O が頻繁な処理向けで性能の決め手は IOPS、HDD は大きなストリーミング処理向けで性能の決め手はスループットである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "What is Amazon Elastic Block Store?",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.gp3-baseline",
+      "title": "gp3 の基本性能は容量と無関係",
+      "kind": "feature",
+      "text": "gp3 は容量に関係なく 3,000 IOPS と 125 MiB/s の基本性能が料金に含まれる。IOPS とスループットはどちらも容量とは別に追加でプロビジョニングでき、バーストの仕組みは使わず、プロビジョニングした性能を持続できる。",
+      "examPoint": "性能のために容量を増やさず、IOPS とスループットだけを追加できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS General Purpose SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.gp3-max-performance",
+      "title": "gp3 の上限",
+      "kind": "quota",
+      "text": "gp3 は 1 GiB から 64 TiB のサイズで、IOPS は最大 80,000、スループットは最大 2,000 MiB/s までプロビジョニングできる。これを超える IOPS やスループットが必要な場合は io2 Block Express を検討する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        },
+        {
+          "title": "Amazon EBS General Purpose SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.gp2-baseline-iops",
+      "title": "gp2 の IOPS は容量に比例",
+      "kind": "feature",
+      "text": "gp2 の基本 IOPS は容量に比例し、1 GiB あたり 3 IOPS である。最小 100 IOPS、最大 16,000 IOPS で、16,000 に達するのは約 5,334 GiB 以上のときである。サイズは 1 GiB から 16 TiB。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS General Purpose SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.gp2-burst",
+      "title": "gp2 の I/O クレジットによるバースト",
+      "kind": "feature",
+      "text": "1 TiB 未満（基本 IOPS が 3,000 未満）の gp2 ボリュームは、I/O クレジットを消費して 3,000 IOPS までバーストできる。クレジットが尽きると基本 IOPS に戻る。残量は CloudWatch の BurstBalance で監視する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS General Purpose SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.gp2-to-gp3-online",
+      "title": "gp2 から gp3 へは稼働中に移行",
+      "kind": "feature",
+      "text": "gp2 から gp3 への移行は Elastic Volumes の操作で行え、EC2 インスタンスを中断せずにボリュームタイプ、IOPS、スループットを変更できる。gp3 は gp2 より 1 GiB あたりの料金が 20% 低い。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS General Purpose SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"
+        },
+        {
+          "title": "Modify an Amazon EBS volume using Elastic Volumes operations",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.io2-performance",
+      "title": "io2 Block Express の性能",
+      "kind": "quota",
+      "text": "io2 Block Express は最大 256,000 IOPS、最大 4,000 MiB/s、最大 64 TiB で、平均レイテンシーは 16 KiB の I/O で 500 マイクロ秒未満を目標に設計されている。256,000 IOPS を出せるのは Nitro ベースのインスタンスである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS Provisioned IOPS SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.io-iops-ratio",
+      "title": "容量あたりのプロビジョニング可能な IOPS",
+      "kind": "quota",
+      "text": "プロビジョニングできる IOPS の容量比は、io2 Block Express が最大 1,000 IOPS 対 1 GiB、io1 が最大 50 IOPS 対 1 GiB である。io1 の上限は 64,000 IOPS で、その全量は 1,280 GiB 以上のボリュームで指定できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS Provisioned IOPS SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.st1-sc1-use",
+      "title": "st1 と sc1 の用途",
+      "kind": "feature",
+      "text": "st1（スループット最適化 HDD）は頻繁にアクセスする大きな順次処理（ビッグデータ、データウェアハウス、ログ処理）向けで最大 500 MiB/s。sc1（コールド HDD）はアクセス頻度の低いデータを最も安く置く用途向けで最大 250 MiB/s である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS Throughput Optimized HDD and Cold HDD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/hdd-vols.html"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.hdd-not-boot",
+      "title": "st1 と sc1 は起動ボリュームにできない",
+      "kind": "constraint",
+      "text": "st1 と sc1 の HDD ボリュームは起動（ブート）ボリュームとして使えない。既存のルートボリュームを st1 や sc1 に変更することもできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS Throughput Optimized HDD and Cold HDD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/hdd-vols.html"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        },
+        {
+          "title": "Modify an Amazon EBS volume using Elastic Volumes operations",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.hdd-sequential-io",
+      "title": "HDD は小さなランダム I/O に不向き",
+      "kind": "constraint",
+      "text": "st1 と sc1 の性能モデルは大きな順次 I/O に最適化されており、小さなランダム I/O の処理は想定されていない。その場合は汎用 SSD かプロビジョンド IOPS SSD を使うことが推奨されている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS Throughput Optimized HDD and Cold HDD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/hdd-vols.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.elastic-volumes-online",
+      "title": "Elastic Volumes で稼働中に変更",
+      "kind": "feature",
+      "text": "Elastic Volumes を使うと、インスタンスのデタッチや再起動なしに、ボリュームのサイズの拡張、ボリュームタイプの変更、性能（IOPS・スループット）の調整ができる。変更自体に追加料金はなく、変更後の構成に対して課金される。",
+      "examPoint": "サービスを止めずに容量や性能を変えたいときの手段。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Modify an Amazon EBS volume using Elastic Volumes operations",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.elastic-volumes-no-shrink",
+      "title": "ボリュームのサイズは縮小できない",
+      "kind": "constraint",
+      "text": "Elastic Volumes でボリュームのサイズを小さくすることはできない。小さなボリュームを新しく作り、rsync や robocopy などで中身を移行する必要がある。また、送信済みの変更要求は取り消せない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Modify an Amazon EBS volume using Elastic Volumes operations",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.multi-attach-types",
+      "title": "Multi-Attach に対応するのは io1、io2、io2a（単一 AZ のボリューム）",
+      "kind": "constraint",
+      "text": "Multi-Attach に対応する単一 AZ のボリュームタイプは、プロビジョンド IOPS SSD の io1 と io2、およびプロビジョンド IOPS アダプティブ SSD の io2a だけである。gp2、gp3、st1、sc1 は非対応で、Windows インスタンスで使えるのは io2 と io2a のみである。マルチ AZ ボリュームも Multi-Attach には対応しない。",
+      "trap": "gp3 など汎用 SSD では Multi-Attach を有効にできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Attach an EBS volume to multiple EC2 instances using Multi-Attach",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.multi-attach-instances",
+      "title": "Multi-Attach は同じ AZ の最大 16 台",
+      "kind": "constraint",
+      "text": "Multi-Attach を有効にしたボリュームは、同じ Availability Zone にある Nitro System ベースのインスタンスに最大 16 台まで接続できる。接続した各インスタンスは共有ボリュームへの読み書きの権限を持つ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Attach an EBS volume to multiple EC2 instances using Multi-Attach",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.multi-attach-clustered-fs",
+      "title": "共有にはクラスター対応のファイルシステムが必要",
+      "kind": "constraint",
+      "text": "XFS や EXT4 などの標準的なファイルシステムは複数のサーバーから同時にアクセスする設計ではない。Multi-Attach のボリュームでデータを安全に共有するにはクラスター対応のファイルシステムを使い、書き込み順序はアプリケーション側で保証する必要がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Attach an EBS volume to multiple EC2 instances using Multi-Attach",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html"
+        },
+        {
+          "title": "Amazon EBS FAQs",
+          "url": "https://aws.amazon.com/ebs/faqs/"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.multi-attach-no-boot",
+      "title": "Multi-Attach ボリュームは起動に使えない",
+      "kind": "constraint",
+      "text": "Multi-Attach を有効にしたボリュームは起動ボリュームとして作成できない。また、インスタンスの起動時（コンソールや RunInstances API）に Multi-Attach を有効にすることもできない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Attach an EBS volume to multiple EC2 instances using Multi-Attach",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html"
+        },
+        {
+          "title": "Amazon EBS FAQs",
+          "url": "https://aws.amazon.com/ebs/faqs/"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.snapshot-incremental",
+      "title": "スナップショットは増分バックアップ",
+      "kind": "feature",
+      "text": "EBS スナップショットはある時点のコピーで、直前のスナップショット以降に変更されたブロックだけを保存する増分バックアップである。作成時間と保存コストを抑えられ、各スナップショットには新しいボリュームへ復元するのに必要な情報がすべて含まれる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS snapshots",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.snapshot-s3-storage",
+      "title": "スナップショットは S3 に保存されるが直接は見えない",
+      "kind": "constraint",
+      "text": "スナップショットは Amazon S3 に保存されるが、利用者がアクセスできない S3 バケットにあり、S3 のコンソールや API では扱えない。操作は Amazon EC2 のコンソールまたは EC2 API で行う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS snapshots",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html"
+        },
+        {
+          "title": "Amazon EBS FAQs",
+          "url": "https://aws.amazon.com/ebs/faqs/"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.snapshot-restore-any-az",
+      "title": "スナップショットから任意の AZ に復元",
+      "kind": "feature",
+      "text": "スナップショットのデータはリージョン内のすべての AZ に自動で複製されるため、そのリージョンのどの AZ にも新しいボリュームを復元できる。AZ をまたいでボリュームを移すにはスナップショットを経由する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS snapshots",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html"
+        },
+        {
+          "title": "What is Amazon Elastic Block Store?",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.snapshot-copy-region-account",
+      "title": "スナップショットのリージョン間・アカウント間コピー",
+      "kind": "feature",
+      "text": "スナップショットは同じリージョン内に加え、別のリージョンへコピーできる。災害対策のための別リージョンへのバックアップや、暗号化済みスナップショットを別のアカウントへコピーしてデータの保持・監査に使うことができる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Copy an Amazon EBS snapshot",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-copy-snapshot.html"
+        },
+        {
+          "title": "What is Amazon Elastic Block Store?",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.snapshot-copy-full",
+      "title": "別リージョンや別キーへのコピーは完全コピー",
+      "kind": "pricing",
+      "text": "スナップショットを新しいリージョンへコピーするときや、別の KMS キーで暗号化してコピーするときは、増分ではなく完全なコピーが作られる。そのぶん追加のストレージ料金がかかり、リージョン間の転送にはデータ転送料金も加わる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Copy an Amazon EBS snapshot",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-copy-snapshot.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.snapshot-archive",
+      "title": "スナップショットアーカイブ",
+      "kind": "feature",
+      "text": "EBS Snapshots Archive は、めったに取り出さないスナップショットを低コストで長期保存する階層である。アーカイブすると増分ではなく完全なスナップショットになり、90 日以上保存する場合に保存コストを最大 75% 下げられる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Archive Amazon EBS snapshots",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-archive.html"
+        },
+        {
+          "title": "What is Amazon Elastic Block Store?",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.fsr",
+      "title": "ファストスナップショットリストア",
+      "kind": "feature",
+      "text": "ファストスナップショットリストア（FSR）を有効にしたスナップショットからボリュームを作ると、作成時点で完全に初期化されており、初回アクセス時の遅延がなく、プロビジョニングした性能がすぐに出る。有効化はスナップショットと AZ の組ごとに行う。",
+      "examPoint": "スナップショットから作ったボリュームを作成直後から全性能で使いたいときの機能。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS fast snapshot restore",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.fsr-quota",
+      "title": "FSR の有効化できる数",
+      "kind": "quota",
+      "text": "リージョンごとに FSR を有効にできるスナップショットは既定で 5 個である。共有されたスナップショットで有効にした場合も自分の上限に数えられる。この上限は Service Quotas で引き上げを申請できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS fast snapshot restore",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html"
+        },
+        {
+          "title": "Amazon Elastic Block Store endpoints and quotas",
+          "url": "https://docs.aws.amazon.com/general/latest/gr/ebs-service.html"
+        }
+      ],
+      "checkedAt": "2026-11-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ebs.fsr-billing",
+      "title": "FSR は有効にしている時間に課金",
+      "kind": "pricing",
+      "text": "FSR の料金は、スナップショットを AZ ごとに有効にしている時間に対して分単位で課金され、最低 1 時間分が請求される。コピーしたスナップショットでは自動では有効にならず、別途有効化が必要である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS fast snapshot restore",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html"
+        },
+        {
+          "title": "Copy an Amazon EBS snapshot",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-copy-snapshot.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.volume-initialization",
+      "title": "スナップショットから作ったボリュームの初期化",
+      "kind": "feature",
+      "text": "スナップショットから作ったボリュームは、データブロックを S3 からボリュームへ書き込む初期化が終わるまで、I/O の遅延が増え性能が下がることがある。空のボリュームは作成直後から最大性能が出るため初期化は不要である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Initialize Amazon EBS volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.manual-initialization",
+      "title": "手動の初期化は全ブロックの読み取りで時間がかかる",
+      "kind": "constraint",
+      "text": "ボリュームを手動で初期化するには dd や fio ですべてのブロックを読み取る。完了まで数分から数時間かかり、インスタンスの帯域、IOPS、ボリュームのサイズに左右される。作成直後から全性能が要る場合は、高速スナップショット復元（FSR）を有効にしたスナップショットから作る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Initialize Amazon EBS volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.encryption-how",
+      "title": "暗号化は KMS キーで行われホスト側で処理",
+      "kind": "feature",
+      "text": "EBS の暗号化は AWS KMS のキーを使ってボリュームとスナップショットを暗号化する。暗号化の処理は EC2 インスタンスを動かすサーバー上で行われ、保存データとインスタンスとボリューム間の転送データを保護する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS encryption",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html"
+        },
+        {
+          "title": "What is Amazon Elastic Block Store?",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.encryption-no-direct",
+      "title": "既存のボリュームは直接暗号化できない",
+      "kind": "constraint",
+      "text": "暗号化されていない既存のボリュームやスナップショットを、そのまま暗号化に切り替えることはできない。ボリュームはスナップショットから暗号化した新しいボリュームを作り、スナップショットは暗号化したコピーを作る。",
+      "examPoint": "暗号化されていないボリュームの暗号化は、スナップショット経由で作り直す。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS encryption",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.encryption-default-new-only",
+      "title": "既定の暗号化は新しい作成だけが対象",
+      "kind": "constraint",
+      "text": "EBS の既定の暗号化は、新しく作成するボリュームと、暗号化されていないスナップショットからのコピーに適用される。既存のボリュームやスナップショットには影響せず、無効にしても既存ボリュームの暗号化状態は変わらない。",
+      "trap": "既定の暗号化を有効にしても、既存の暗号化されていないボリュームは暗号化されない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Enable Amazon EBS encryption by default",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html"
+        },
+        {
+          "title": "DisableEbsEncryptionByDefault",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DisableEbsEncryptionByDefault.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.encryption-default-scope",
+      "title": "既定の暗号化はアカウントとリージョンごとの設定",
+      "kind": "constraint",
+      "text": "EBS の既定の暗号化は、アカウントごと、かつリージョンごとの設定である。有効にしたリージョンでは、個別のボリュームやスナップショットについて無効にすることはできない。リージョンごとに有効にする必要がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Enable Amazon EBS encryption by default",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html"
+        },
+        {
+          "title": "DisableEbsEncryptionByDefault",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DisableEbsEncryptionByDefault.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.recycle-bin",
+      "title": "ごみ箱による削除済みリソースの復元",
+      "kind": "feature",
+      "text": "Recycle Bin（ごみ箱）は、誤って削除した EBS ボリューム、EBS スナップショット、EBS を使う AMI を、保持ルールで指定した期間内であれば復元できる機能である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Recover deleted EBS volumes, EBS snapshots, and EBS-backed AMIs with Recycle Bin",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin.html"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "ebs.recycle-bin-billing",
+      "title": "ごみ箱の中のリソースの料金",
+      "kind": "pricing",
+      "text": "ごみ箱の中の EBS ボリュームとスナップショットは、通常のボリューム、スナップショットと同じ料金で課金される（アーカイブ階層のスナップショットは、アーカイブ階層のスナップショットの料金）。EBS を使う AMI には、ごみ箱の中では追加の料金がかからない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Recover deleted EBS volumes, EBS snapshots, and EBS-backed AMIs with Recycle Bin",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin.html"
+        }
+      ],
+      "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "ebs.dlm",
+      "title": "Data Lifecycle Manager によるスナップショットの自動化",
+      "kind": "integration",
+      "text": "Amazon Data Lifecycle Manager は、EBS スナップショットと EBS を使う AMI の作成、保持、削除を自動化する。分離したリージョンやアカウントへのバックアップポリシーも作れ、追加料金はかからない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Automate backups with Amazon Data Lifecycle Manager",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html"
+        }
+      ],
+      "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ebs.block-device",
+      "title": "EBS ボリュームはブロックデバイスとして使う",
+      "kind": "feature",
+      "text": "EBS はブロックストレージで、ボリュームを EC2 インスタンスにアタッチして使う。アタッチしたボリュームは、ハードドライブなどの物理デバイスに似たネイティブのブロックデバイスとして現れ、OS からは物理的なハードディスクドライブのように見える。ファイルシステム（たとえば Linux なら Ext4、Windows なら NTFS）でフォーマットして、アプリケーションをインストールできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Elastic Block Store?",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
+        },
+        {
+          "title": "Features and benefits of Amazon EBS volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/EBSFeatures.html"
+        },
+        {
+          "title": "Amazon EBS volume constraints",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/volume_constraints.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.general-purpose-use",
+      "title": "汎用 SSD（gp3・gp2）の用途",
+      "kind": "feature",
+      "text": "gp3 と gp2 は汎用 SSD（General Purpose SSD）ボリュームで、価格と性能のバランスを取り、幅広いトランザクション処理のワークロードに向く。ほとんどのワークロードに推奨されている。gp3 は、小さなボリューム、一時的なワークロード、起動ボリュームに使う。大きなボリュームや、ストレージの増え方が周期的または予測しにくい長期稼働のワークロードでは、gp3a を検討する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS General Purpose SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.gp2-throughput",
+      "title": "gp2 のスループットの上限",
+      "kind": "quota",
+      "text": "gp2 のスループットはボリュームサイズに応じて 128 MiB/s から 250 MiB/s の間になり、最大は 250 MiB/s である。170 GiB 以下は最大 128 MiB/s、170 GiB を超え 334 GiB 未満はバーストで最大 250 MiB/s、334 GiB 以上は 250 MiB/s を出せる。スループットは「IOPS × I/O サイズ（KiB）÷ 1,024」で求められ、上限は 250 MiB/s である。2018 年 12 月 3 日より前に作成され、作成後に変更していないボリュームは、変更しないと最大性能に達しないことがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS General Purpose SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.io1-use",
+      "title": "io1 の用途",
+      "kind": "feature",
+      "text": "io1 は、ストレージの性能と一貫性に敏感な I/O 集約型のワークロード、とくにデータベースのワークロード向けのプロビジョンド IOPS SSD である。持続的な IOPS 性能が必要なワークロードにも向く。ボリューム作成時に指定した一定の IOPS を、99.9% の時間で提供する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS Provisioned IOPS SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.io1-throughput",
+      "title": "io1 の最大スループット",
+      "kind": "quota",
+      "text": "io1 の最大スループットは 1,000 MiB/s で、達成するには 64,000 IOPS をプロビジョニングし、Nitro ベースのインスタンスに接続する必要がある。32,000 IOPS までは最大 I/O サイズが 256 KiB で、スループットは最大 500 MiB/s である。32,000 IOPS を超えると、プロビジョニングした IOPS 1 つあたり 16 KiB の割合でスループットが直線的に増える。Nitro ベースのインスタンスでだけ 64,000 IOPS に達し、それ以外のインスタンスでは最大 32,000 IOPS である。2017 年 12 月 6 日より前に作成され、作成後に変更していないボリュームは、変更しないと最大性能に達しないことがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS Provisioned IOPS SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.io2-use",
+      "title": "io2 の用途",
+      "kind": "feature",
+      "text": "単一 AZ の io2 ボリュームは、一貫したミリ秒未満のレイテンシー、持続的な IOPS 性能、80,000 IOPS を超える IOPS または 2,000 MiB/s を超えるスループットといった要件のワークロード向けである。Nitro ベースのインスタンスにアタッチした場合、16 KiB の I/O での平均レイテンシーが 500 マイクロ秒未満になるように設計されている。性能重視でミッションクリティカルな Oracle、SAP HANA、Microsoft SQL Server、SAS Analytics などの実行に適する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        },
+        {
+          "title": "Amazon EBS Provisioned IOPS SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.hdd-max-iops",
+      "title": "st1 と sc1 の最大 IOPS",
+      "kind": "quota",
+      "text": "ボリュームあたりの最大 IOPS は、st1 が 500、sc1 が 250 である（1 MiB の I/O での値）。st1 と sc1 は、性能を IOPS ではなくスループットで定義する HDD ボリュームである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        },
+        {
+          "title": "Amazon EBS Throughput Optimized HDD and Cold HDD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/hdd-vols.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.extend-file-system",
+      "title": "サイズ拡張後に行うパーティションとファイルシステムの拡張",
+      "kind": "constraint",
+      "text": "EBS ボリュームのサイズを増やしたあと、新しいサイズを使うには、必要に応じてパーティションとファイルシステムも新しいサイズまで拡張する。これはボリュームが optimizing 状態になった時点から行える。Linux では、パーティションがあり、そのサイズがボリュームより小さい場合は、ファイルシステムの前にパーティションを拡張する。XFS と Ext4 のファイルシステムは、ボリュームより小さい場合に拡張する。ほかのファイルシステムは、それぞれのドキュメントに従う。Linux インスタンスでボリューム上に論理ボリュームを使っている場合は、LVM で論理ボリュームも拡張する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Extend the file system after resizing an Amazon EBS volume",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/recognize-expanded-volume-linux.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.instance-bandwidth-limit",
+      "title": "EBS の性能の上限はインスタンス側でも決まる",
+      "kind": "constraint",
+      "text": "インスタンスの EBS 性能の上限は、インスタンスタイプの性能上限と、接続したボリュームの性能の合計のうち、小さいほうになる。EBS 最適化インスタンスには、インスタンスサイズごとに、EBS 専用の帯域幅、スループット、IOPS の上限が定められている。必要なスループットより EBS 専用のスループットが小さいインスタンスタイプでは、EBS と EC2 の間の接続が性能のボトルネックになりうる。st1 と sc1 のスループットは、ボリューム側の上限とインスタンス側のスループット上限のうち、小さいほうに制限される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS-optimized instance types",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimized.html"
+        },
+        {
+          "title": "Amazon EBS Throughput Optimized HDD and Cold HDD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/hdd-vols.html"
+        }
+      ],
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "ebs.single-instance-attach",
+      "title": "Multi-Attach を使わない単一 AZ のボリュームは単一のインスタンスにアタッチ",
+      "kind": "constraint",
+      "text": "Multi-Attach を有効にした io1、io2、io2a のボリュームは、同じ AZ の複数の Nitro ベースのインスタンスにアタッチできる。Windows インスタンスで Multi-Attach を使えるボリュームタイプは、io2 と io2a だけである。Multi-Attach を使わない単一 AZ のボリュームは、単一のインスタンスにアタッチして使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Features and benefits of Amazon EBS volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/EBSFeatures.html"
+        },
+        {
+          "title": "Amazon EBS volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html"
+        },
+        {
+          "title": "Attach an EBS volume to multiple EC2 instances using Multi-Attach",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ebs.charged-while-instance-stopped",
+      "title": "インスタンス停止中の EBS ボリュームの料金",
+      "kind": "pricing",
+      "text": "停止している EC2 インスタンスには、使用料金とデータ転送料金がかからない。ただし、インスタンスを停止しても、アタッチした Amazon EBS ボリュームの保存の料金はかかる。",
+      "examPoint": "インスタンスを停止しても、EBS ボリュームの保存の料金はかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 instance state changes",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html"
+        },
+        {
+          "title": "How EC2 instance stop and start works",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/how-ec2-instance-stop-start-works.html"
+        }
+      ],
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "ebs.multi-az-volume",
+      "title": "マルチ AZ ボリュームは 2 つの AZ に複製する",
+      "kind": "feature",
+      "text": "マルチ AZ ボリュームは、同じリージョンの 2 つの Availability Zone にデータを同期して複製する EBS ボリュームである。有効側の AZ の複製と、待機側の AZ の複製からなる。インスタンスは有効側の複製を読み書きする。待機側の複製は、フェイルオーバーするまで I/O を受け付けない。EBS は自動ではフェイルオーバーしない。汎用 SSD の gp3 と、プロビジョンド IOPS SSD の io2 で使える。",
+      "trap": "マルチ AZ ボリュームでも、有効側と待機側の 2 つの AZ で同時に読み書きすることはできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS Multi-AZ volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-multi-az-volumes.html"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-23",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ebs.multi-az-failover",
+      "title": "マルチ AZ ボリュームの切り替えと待機側のアタッチ",
+      "kind": "feature",
+      "text": "マルチ AZ ボリュームは、有効側のインスタンスに加えて、待機側の AZ で実行中または停止中の、対応する Nitro ベースのインスタンスにも、同じボリューム ID であらかじめアタッチしておける（任意）。フェイルオーバーするまで、待機側の複製は読むことも、直接書き込むことも、ファイルシステムをマウントすることもできない。利用者は FailoverVolumes API を呼んでフェイルオーバーを始める。EBS は呼び出し時に準備状態を確認し、待機側の複製が引き継げなければ要求を拒否する。フェイルオーバーが完了すると、有効側と待機側の AZ が入れ替わる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS Multi-AZ volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-multi-az-volumes.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    }
+  ],
+  "seeAlso": [
+    "ec2.instance-store-ephemeral",
+    "ec2.ami-regional",
+    "ec2.encrypted-condition-key",
+    "rds.encryption-scope"
+  ],
+  "references": [
+    {
+      "title": "What is Amazon Elastic Block Store?",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
+    },
+    {
+      "title": "Amazon EBS volume types",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+    },
+    {
+      "title": "How Amazon EFS works",
+      "url": "https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html"
+    }
+  ],
+  "createdBy": "sc13",
+  "createdAt": "2026-11-14",
+  "updatedAt": "2026-12-23"
+}
