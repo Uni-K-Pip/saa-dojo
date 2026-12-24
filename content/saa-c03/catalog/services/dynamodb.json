@@ -662,8 +662,8 @@
       "id": "dynamodb.ttl",
       "title": "TTL で期限切れの項目を自動で削除する",
       "kind": "feature",
-      "text": "TTL は、項目ごとの有効期限を使って、不要になった項目を自動で削除する機能である。期限は項目の属性に、数値型の Unix エポック時間（秒単位）で保存する。削除は書き込みスループットを消費しない。",
-      "examPoint": "古いセッションやログを自動で削除してストレージを節約する",
+      "text": "TTL は、項目ごとの有効期限を使って、不要になった項目を自動で削除する機能である。期限は項目の属性に、数値型の Unix エポック時間（秒単位）で保存する。削除は書き込みスループットを消費しない。ただし、グローバルテーブル（バージョン 2019.11.21）では、ほかのリージョンの複製先に複製される削除は書き込みを消費する。",
+      "examPoint": "不要になった項目を、費用対効果よく自動で削除するなら TTL。",
       "depth": "core",
       "sources": [
         {
@@ -671,7 +671,7 @@
           "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "dynamodb.ttl-delay",
@@ -922,6 +922,62 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "dynamodb.schemaless-vs-rdbms",
+      "title": "DynamoDB はテーブル作成時に主キー以外の属性を定義しなくてよい",
+      "kind": "feature",
+      "text": "リレーショナルデータベース管理システムでは、テーブルの作成時にスキーマを定義する必要がある。DynamoDB のテーブルはスキーマレスで、主キー以外の属性やデータ型は、テーブルの作成時に定義しなくてよい。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Differences between a relational (SQL) database and DynamoDB when creating a table - Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SQLtoNoSQL.CreateTable.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "dynamodb.scale-out-vs-scale-up",
+      "title": "RDBMS はスケールアップが簡単で、DynamoDB はスケールアウト",
+      "kind": "feature",
+      "text": "リレーショナルデータベース管理システム（RDBMS）は、より速いハードウェアにするスケールアップがもっとも簡単な拡張方法である。分散システムで複数のホストにテーブルをまたがせることもできるが、追加の投資が要る。DynamoDB は、分散したハードウェアのクラスターを使ってスケールアウトする設計である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Choosing between relational (SQL) and NoSQL - Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SQLtoNoSQL.WhyDynamoDB.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "dynamodb.item-distinct-attributes",
+      "title": "項目ごとに違う属性を持てる",
+      "kind": "feature",
+      "text": "DynamoDB のテーブルは項目の集まりで、主キー以外の属性は、項目ごとに違うものを持てる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Core components of Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.CoreComponents.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "dynamodb.virtually-unlimited-scale",
+      "title": "ほぼどんな大きさのテーブルにも対応する",
+      "kind": "feature",
+      "text": "DynamoDB は、安定した 1 桁ミリ秒の性能と高い可用性を保ちながら、ほぼどんな大きさのテーブルにも対応するように拡張する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "What is Amazon DynamoDB? - Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
     }
   ],
   "seeAlso": [
@@ -940,5 +996,5 @@
   ],
   "createdBy": "sc10",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-23"
+  "updatedAt": "2026-12-24"
 }
