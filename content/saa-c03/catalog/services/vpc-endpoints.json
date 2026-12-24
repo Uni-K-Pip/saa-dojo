@@ -225,12 +225,16 @@
       "id": "vpc-endpoints.policy-no-override",
       "title": "エンドポイントポリシーを使える対象と、ほかのポリシーを置き換えないこと",
       "kind": "constraint",
-      "text": "AWS サービス向けのインターフェイスエンドポイントとゲートウェイエンドポイントには、作成時にエンドポイントポリシーを 1 つアタッチでき、後から更新もできる。ただし、すべての AWS サービスがエンドポイントポリシーに対応しているわけではなく、対応しないサービスでは、そのサービス用のどのエンドポイントでも、エンドポイントへの全アクセスが許可される。なお、エンドポイントポリシーは、アイデンティティベースのポリシーやリソースベースのポリシーを上書きも置き換えもしない。たとえば S3 にインターフェイスエンドポイントで接続する場合は、S3 のバケットポリシーでも特定のエンドポイントや VPC からのバケットへのアクセスを制御できる。",
+      "text": "AWS サービス向けのインターフェイスエンドポイントとゲートウェイエンドポイントには、作成時にエンドポイントポリシーを 1 つアタッチでき、後から更新もできる。ただし、すべての AWS サービスがエンドポイントポリシーに対応しているわけではなく、対応しないサービスでは、そのサービス用のどのエンドポイントでも、エンドポイントへの全アクセスが許可される。なお、エンドポイントポリシーは、アイデンティティベースのポリシーやリソースベースのポリシーを上書きも置き換えもしない。たとえば S3 では、バケットポリシーでも特定のエンドポイントや VPC からのバケットへのアクセスを制御できる。",
       "depth": "core",
       "sources": [
         {
           "title": "Control access to VPC endpoints using endpoint policies",
           "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html"
+        },
+        {
+          "title": "Controlling access from VPC endpoints with bucket policies - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies-vpc-endpoint.html"
         }
       ],
       "checkedAt": "2026-12-24",
