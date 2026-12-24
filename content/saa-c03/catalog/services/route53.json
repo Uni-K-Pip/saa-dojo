@@ -515,6 +515,76 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "route53.basic-record-types",
+      "title": "A・AAAA・CNAME・MX レコードの役割",
+      "kind": "feature",
+      "text": "A レコードはドメイン名への通信を IPv4 アドレスのリソースへ、AAAA レコードは IPv6 アドレスのリソースへ向けるために使う。CNAME レコードは、ある名前への DNS クエリを別のドメイン名に対応付ける。MX レコードは、メールサーバーの名前を指定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Supported DNS record types - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/ResourceRecordTypes.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "route53.alias-targets",
+      "title": "エイリアスレコードで指せる AWS リソース",
+      "kind": "feature",
+      "text": "エイリアスレコードは、DNS を Route 53 独自に拡張したもので、CloudFront ディストリビューション、Elastic Load Balancing のロードバランサー、静的ウェブサイトに設定した S3 バケットなど、選ばれた AWS リソースへ通信を向けられる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Choosing between alias and non-alias records - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "route53.alias-resource-changes",
+      "title": "エイリアスの先の AWS リソースの変更を Route 53 が検出する",
+      "kind": "feature",
+      "text": "エイリアスレコードで AWS リソースへ通信を向けている場合、そのリソースに起きた変更は、Route 53 が自動で検出する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Choosing between alias and non-alias records - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "route53.alias-record-type",
+      "title": "エイリアスレコードは名前とタイプが一致する問い合わせに応答する",
+      "kind": "feature",
+      "text": "エイリアスレコードには、A や AAAA などのレコードタイプがある。Route 53 は、DNS クエリの名前とタイプが、エイリアスレコードの名前とタイプに一致するときにだけ応答する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Choosing between alias and non-alias records - Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "route53.authoritative-dns-service",
+      "title": "Route 53 は権威 DNS のシステム",
+      "kind": "feature",
+      "depth": "core",
+      "checkedAt": "2026-12-24",
+      "text": "Amazon Route 53 は権威 DNS のシステムである。権威 DNS サービスは、開発者がパブリックな DNS 名を管理するための更新の仕組みを提供し、DNS クエリに応答してドメイン名を IP アドレスに変換する。権威 DNS はドメインについて最終的な権限を持つ。",
+      "sources": [
+        {
+          "title": "What is DNS?",
+          "url": "https://aws.amazon.com/route53/what-is-dns/"
+        }
+      ]
     }
   ],
   "references": [
@@ -533,5 +603,5 @@
   ],
   "createdBy": "cx4",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-23"
+  "updatedAt": "2026-12-24"
 }
