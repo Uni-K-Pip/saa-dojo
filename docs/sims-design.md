@@ -30,11 +30,13 @@
 
 ### 3.1 例
 
+形を示す例です。いまの文と裏づけは、シナリオのファイルを見ます。
+
 ```json
 {
   "id": "sim-cidr-reserved-addresses",
   "title": "小さなサブネットに何台置けるか",
-  "intro": "管理用のサーバーを置くために、VPC の中に 10.0.0.0/28 のサブネットを作ります。サーバーは 1 台ごとにプライベート IPv4 アドレスを 1 つ使います。",
+  "intro": "管理用のサーバーを置くために、VPC の中に 10.0.0.0/28 のサブネットを作ります。この例では、サーバー 1 台にプライベート IPv4 アドレスを 1 つずつ割り当てます。",
   "predict": {
     "text": "このサブネットで、サーバーに割り当てられるアドレスはいくつですか。",
     "key": "usable",
@@ -60,14 +62,14 @@
     }
   },
   "explain": {
-    "initial": "/28 のアドレスは {{out:total}} 個です。サブネットでは {{rule:reserved}} を AWS が予約するので、残りの {{out:usable}} 個だけを割り当てられます。",
+    "initial": "サブネットのアドレスは全部で {{out:total}} 個です。AWS が{{rule:reserved}}を予約するため、割り当てられるのは残りの {{out:usable}} 個です。",
     "toggles": {
       "prefix-27": "…",
       "prefix-24": "…",
       "prefix-29": "…"
     }
   },
-  "factRefs": ["vpc.subnet-reserved-ips", "vpc.cidr-size"],
+  "factRefs": ["vpc.subnet-reserved-ips", "vpc.cidr-size", "vpc.subnet-types", "vpc.private-ipv4-ranges", "vpc.byoip-public-ranges"],
   "lessonRefs": ["lesson-basics-ip-subnet-routing"],
   "createdBy": "…"
 }
@@ -126,8 +128,8 @@
 
 ```js
 export const RULES = {
-  'size-range': { label: 'VPC とサブネットの大きさ', value: { min: 16, max: 28 }, text: '/16〜/28', factRef: 'vpc.cidr-size', evidence: ['/16', '/28'] },
-  reserved: { label: 'サブネットで予約されるアドレス', value: { head: 4, tail: 1 }, text: '先頭の 4 つと最後の 1 つ（合わせて 5 つ）', factRef: 'vpc.subnet-reserved-ips', evidence: ['先頭の 4 つと最後の 1 つ', '5 つ'] },
+  'size-range': { label: 'VPC とサブネットの IPv4 CIDR の大きさ', value: { min: 16, max: 28 }, text: '/16〜/28', factRef: 'vpc.cidr-size', evidence: ['/16', '/28'] },
+  reserved: { label: 'サブネットで予約されるアドレス', value: { head: 4, tail: 1 }, text: 'この例の IPv4 サブネットの先頭の 4 つと最後の 1 つ（合わせて 5 つ）のアドレス', factRef: 'vpc.subnet-reserved-ips', evidence: ['先頭の 4 つと最後の 1 つ', '5 つ'] },
   'address-math': { label: 'アドレスの数の計算', lessonRef: 'lesson-basics-ip-subnet-routing' },
 };
 ```
