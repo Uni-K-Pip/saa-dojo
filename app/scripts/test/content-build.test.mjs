@@ -9,7 +9,8 @@ import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import * as schema from '../../../scripts/lib/schema.mjs';
-import { buildOutputs, classify, parseContent, writeOutputs } from '../lib/content-build.mjs';
+import { buildOutputs, buildPacks, classify, PACK_MIN_FILES, parseContent, readContentFiles, writeOutputs } from '../lib/content-build.mjs';
+import { PRECACHE_MAX_BYTES } from '../lib/precache-limit.mjs';
 import { catalogHash } from '../../../scripts/lib/catalog.mjs';
 import { remarkInlineChecks } from '../../src/components/markdown-plugins.ts';
 
@@ -259,6 +260,32 @@ describe('コンテンツのビルド', () => {
     const b = buildOutputs(p, schema);
     expect(a.manifest.contentHash).toBe(b.manifest.contentHash);
     expect(a.files.map((f) => f.rel)).toEqual(b.files.map((f) => f.rel));
+  });
+
+  it('ファイルの多いフォルダーは、元と同じ中身のまとめた写しも出す（一覧には載せない）', () => {
+    const many = Array.from({ length: 10 }, (_, i) => ({ rel: `catalog/s${i}.json`, text: `{"id":"s${i}","文":"教材"}` }));
+    const few = Array.from({ length: 9 }, (_, i) => ({ rel: `labs/l${i}.json`, text: '{}' }));
+    const packs = buildPacks([...many, ...few, { rel: 'index.json', text: '[]' }]);
+    expect(packs.map((f) => f.rel)).toEqual([expect.stringMatching(/^packs\/catalog\.[0-9a-f]{12}\.json$/)]);
+    expect(JSON.parse(packs[0].text)).toEqual(Object.fromEntries(many.map((f) => [f.rel, f.text])));
+  });
+
+  it('まとめた写しが控えの上限を超えるときは、その写しを作らない（大きさは UTF-8 のバイト数）', () => {
+    // 1 文字が 3 バイトなので、文字数では上限の半分に届かなくても、バイト数では超える
+    const make = (dir, bytes) => Array.from({ length: 10 }, (_, i) => ({ rel: `${dir}/x${i}.json`, text: 'あ'.repeat(Math.floor(bytes / 30)) }));
+    const packs = buildPacks([...make('over', PRECACHE_MAX_BYTES), ...make('under', PRECACHE_MAX_BYTES - 1000)]);
+    expect(packs.map((f) => f.rel.split('.')[0])).toEqual(['packs/under']);
+  });
+
+  it('いまの教材では、ファイルの多いフォルダーの全部に、まとめた写しがある（上限を超えて写しが作られなくなったら、ここで気づく）', () => {
+    const parsed = parseContent(readContentFiles(contentDir), schema);
+    expect(parsed.errors).toEqual([]);
+    const rels = buildOutputs(parsed, schema).files.map((f) => f.rel);
+    const counts = new Map();
+    for (const dir of rels.map((rel) => path.posix.dirname(rel))) counts.set(dir, (counts.get(dir) ?? 0) + 1);
+    const large = [...counts].filter(([dir, n]) => dir !== '.' && dir !== 'packs' && n >= PACK_MIN_FILES).map(([dir]) => `packs/${dir}`);
+    expect(large.length).toBeGreaterThan(0);
+    expect(rels.filter((rel) => rel.startsWith('packs/')).map((rel) => rel.split('.')[0]).sort()).toEqual(large.sort());
   });
 
   it('出力先に見知らぬファイルがあるときは消さない', () => {
