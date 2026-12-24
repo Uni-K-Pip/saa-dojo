@@ -18,6 +18,7 @@ import { randomRng } from '../domain/rng';
 import type { MockKind } from '../domain/events';
 import { activeSessions, createMockSession } from '../state/sessions';
 import { useStudy } from '../state/study';
+import { TableWrap } from '../components/TableWrap';
 
 const KIND_LABELS: Record<MockKind, string> = { random: 'ランダム模試', mockA: '保留模試 A', mockB: '保留模試 B' };
 
@@ -161,7 +162,7 @@ export default function MockPage() {
         {results.length === 0 ? (
           <p className="muted">まだ模擬試験を受けていません。</p>
         ) : (
-          <div className="table-wrap">
+          <TableWrap>
             <table className="data">
               <thead>
                 <tr>
@@ -190,7 +191,7 @@ export default function MockPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableWrap>
         )}
       </section>
     </div>
