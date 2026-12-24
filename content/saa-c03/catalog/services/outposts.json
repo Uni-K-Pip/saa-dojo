@@ -18,12 +18,6 @@
       ]
     },
     {
-      "text": "設置スペースが限られる拠点で、小さなキャパシティのローカルコンピューティングを使いたい",
-      "factRefs": [
-        "outposts.form-factors"
-      ]
-    },
-    {
       "text": "既存の VPC を拡張し、オンプレミスのネットワークと直接通信するリソースを置きたい",
       "factRefs": [
         "outposts.vpc-subnet",
@@ -33,8 +27,9 @@
   ],
   "avoidWhen": [
     {
-      "text": "Outposts サーバーでは EC2・ECS・IoT Greengrass 以外のサービスは動かせないので、他のサービスが要るならラックを選ぶ",
+      "text": "Outposts サーバーは販売が終了しているので、新しく置くならラックを選ぶ。サーバーでは EC2・ECS・IoT Greengrass 以外のサービスは動かせない点も、ラックとの違い",
       "factRefs": [
+        "outposts.servers-end-of-sale",
         "outposts.local-services"
       ]
     },
@@ -86,15 +81,19 @@
       "id": "outposts.form-factors",
       "title": "Outposts ラックと Outposts サーバー",
       "kind": "feature",
-      "text": "Outposts のフォームファクターには、業界標準の 42U のラックである Outposts ラックと、1U または 2U のサーバーである Outposts サーバーがある。サーバーは、設置スペースが限られる拠点や、小さなキャパシティで足りる拠点にローカルのコンピューティングとネットワークを提供する。",
+      "text": "Outposts のフォームファクターには、業界標準の 42U のラックである Outposts ラックと、1U または 2U のサーバーである Outposts サーバーがある。サーバーは、設置スペースが限られる拠点や、小さなキャパシティで足りる拠点にローカルのコンピューティングとネットワークを提供する。ただし、AWS は Outposts サーバーの販売を終了している。",
       "depth": "core",
       "sources": [
         {
           "title": "What is AWS Outposts?",
           "url": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html"
+        },
+        {
+          "title": "AWS Outposts servers",
+          "url": "https://aws.amazon.com/outposts/servers/"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-25"
     },
     {
       "id": "outposts.local-services",
@@ -330,5 +329,5 @@
   ],
   "createdBy": "sc35",
   "createdAt": "2026-11-21",
-  "updatedAt": "2026-12-24"
+  "updatedAt": "2026-12-25"
 }
