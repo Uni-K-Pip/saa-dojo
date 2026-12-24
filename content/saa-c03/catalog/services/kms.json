@@ -595,6 +595,77 @@
         }
       ],
       "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "kms.service-overview",
+      "title": "AWS KMS の役割",
+      "kind": "feature",
+      "text": "AWS Key Management Service（AWS KMS）は、データの暗号化と署名に使う鍵を作成して管理する、AWS のマネージドサービスである。AWS KMS で作成した KMS キーはハードウェアセキュリティモジュール（HSM）で保護され、暗号化されていない状態で AWS KMS の外に出ることはない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Key Management Service",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "kms.key-type-pricing",
+      "title": "鍵の種類ごとの料金のかかり方",
+      "kind": "pricing",
+      "text": "KMS キーの料金のかかり方は種類で違う。カスタマーマネージドキーは、キーがあるだけで月額料金（時間単位で按分）がかかり、無料利用枠を超える使用にも料金がかかる。AWS マネージドキーは月額料金がなく、無料利用枠を超える使用には料金がかかることがある（AWS のサービスが負担する場合もある）。AWS 所有のキーは、利用者に料金がかからない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS KMS keys",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "kms.deletion-irreversible-exceptions",
+      "title": "KMS キーを削除しても代わりのキーを作れる場合",
+      "kind": "constraint",
+      "text": "KMS キーの削除は元に戻せず、そのキーで暗号化したデータは原則として復号できなくなる。例外として、マルチリージョンのレプリカキーは、同じプライマリキーを同じリージョンに複製して作り直せる。また、鍵の素材を取り込んだ非対称 KMS キーと HMAC KMS キーは、元の鍵の素材があれば、同じ暗号の特性を持つ新しいキー（キー ID は異なる）を作れる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Delete an AWS KMS key",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "kms.s3-default-encryption-since-2023",
+      "title": "S3 の新しいオブジェクトの自動暗号化",
+      "kind": "feature",
+      "text": "2023 年 1 月 5 日以降、Amazon S3 への新しいオブジェクトのアップロードはすべて、自動で暗号化され、新しいオブジェクトの暗号化を無効にすることはできない。すでにある暗号化されていないオブジェクトは、自動では暗号化されない。",
+      "depth": "detail",
+      "recheck": "default-value",
+      "sources": [
+        {
+          "title": "Default encryption FAQ",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "kms.s3-sse-s3-default-no-cost",
+      "title": "SSE-S3 の既定の暗号化の料金",
+      "kind": "pricing",
+      "text": "Amazon S3 が SSE-S3 を既定の暗号化として使うことに、追加料金はかからない。ストレージやリクエストなどの料金は、通常どおりかかる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Default encryption FAQ",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
     }
   ],
   "seeAlso": [
