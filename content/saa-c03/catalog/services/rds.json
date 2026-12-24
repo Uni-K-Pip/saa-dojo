@@ -285,32 +285,45 @@
       "id": "rds.encrypt-at-creation",
       "title": "暗号化は作成時にだけ有効にできる",
       "kind": "constraint",
-      "text": "RDS の DB インスタンスは、作成するときにだけ暗号化を有効にできる。作成後に有効にはできず、暗号化を無効にすることもできない。暗号化されていないインスタンスの暗号化は、スナップショットを暗号化してコピーし、そこから復元して行う。",
-      "examPoint": "暗号化されていない既存の RDS は、スナップショット→暗号化コピー→復元。",
+      "text": "RDS の DB インスタンスは、作成後に変更して暗号化を有効にすることはできず、暗号化した DB インスタンスの暗号化を無効にすることもできない。暗号化されていない DB インスタンスを暗号化するには、暗号化した新しい DB インスタンスを作る。方法には、暗号化してコピーしたスナップショットからの復元、スナップショットや特定の時点からの復元で KMS キーを指定する方法、同じリージョンに暗号化リードレプリカを作り、ソースに追いついてから昇格する方法（エンジンがリードレプリカに対応する場合）、ブルー/グリーンデプロイ（MariaDB、MySQL、PostgreSQL の対応するバージョンとリージョン）がある。これらは Multi-AZ DB クラスターには使えない。",
+      "examPoint": "暗号化されていない既存の RDS の DB インスタンスは、スナップショット→暗号化コピー→復元で暗号化できる（Multi-AZ DB クラスターは対象外）。",
       "trap": "既存のインスタンスの設定変更だけで暗号化できる、という誤解。",
       "depth": "core",
       "sources": [
         {
           "title": "Encrypting Amazon RDS resources",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+        },
+        {
+          "title": "Copying a DB snapshot for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_CopySnapshot.html"
+        },
+        {
+          "title": "Overview of Amazon RDS Blue/Green Deployments",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments-overview.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "rds.encrypted-replica-same-state",
-      "title": "リードレプリカの暗号化の状態はソースと同じ",
+      "title": "リードレプリカの暗号化で作れる組み合わせ",
       "kind": "constraint",
-      "text": "暗号化されていない DB インスタンスの暗号化されたリードレプリカや、暗号化された DB インスタンスの暗号化されていないリードレプリカは作れない。レプリカの暗号化の状態は、ソースと同じになる。",
+      "text": "暗号化された DB インスタンスの、暗号化されていないリードレプリカは作れない。暗号化されていない DB インスタンスの暗号化されたリードレプリカは、ソースと同じ AWS リージョンになら作れる。レプリカを作るには、エンジンがリードレプリカに対応し、ソースの DB インスタンスの自動バックアップが有効（保持期間が 0 以外）である必要がある。同じリージョンのレプリカは、作成時に KMS キーを指定しなければ、暗号化の状態がソースと同じになる。",
       "depth": "core",
       "sources": [
         {
           "title": "Encrypting Amazon RDS resources",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+        },
+        {
+          "title": "Creating a read replica",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.Create.html"
         }
       ],
-      "checkedAt": "2026-11-14",
-      "examPoint": "暗号化されたレプリカには暗号化されたソースが要る。暗号化されていないソースは、スナップショットの暗号化コピーから復元して暗号化されたインスタンスにする。"
+      "checkedAt": "2026-12-24",
+      "examPoint": "暗号化されていない DB インスタンスで自動バックアップを有効にし、同じリージョンに暗号化レプリカを作って追いついてから昇格すると、暗号化された新しい DB インスタンスになる（対応エンジンのみ。Multi-AZ DB クラスターは対象外）。",
+      "recheck": "default-value"
     },
     {
       "id": "rds.pitr",
@@ -446,19 +459,23 @@
     },
     {
       "id": "rds.stop-instance",
-      "title": "DB インスタンスの一時停止",
-      "kind": "feature",
-      "text": "DB インスタンスは、テストや日々の開発のために最大 7 日間続けて一時停止できる。停止中は DB インスタンスの時間料金がかからないが、プロビジョニング済みのストレージとバックアップのストレージには課金が続く。7 日たつと RDS が自動で起動する。",
-      "examPoint": "開発・テスト用 DB の費用削減は、使わない時間の停止。",
-      "trap": "停止中もストレージ料金はかかる。7 日を超えて止めたままにはできない。",
+      "title": "一時停止中の DB インスタンスの料金",
+      "kind": "pricing",
+      "text": "オンデマンドの DB インスタンスは、停止中は時間料金がかからない。停止中も、プロビジョニング済みのストレージ（プロビジョンド IOPS を含む）とバックアップのストレージには課金が続き、パブリックアクセス可能な場合はパブリック IPv4 アドレスの料金も続く。リザーブド DB インスタンスの予約の料金は、停止しても減らない（前払いなしと一部前払いの毎時間の割引料金は使用の有無に関係なく請求され、全額前払いは期間の始めに支払い済みである）。",
+      "trap": "停止中もストレージ料金はかかる。リザーブド DB インスタンスの前払いなしと一部前払いは、使わなくても割引料金が請求される。",
       "depth": "core",
       "sources": [
         {
           "title": "Stopping an Amazon RDS DB instance temporarily",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html"
+        },
+        {
+          "title": "Reserved DB instances for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-24",
+      "examPoint": "オンデマンドの開発・テスト用 DB は、使わない時間に停止すると費用を減らせる。"
     },
     {
       "id": "rds.stop-vs-snapshot",
@@ -476,9 +493,9 @@
     },
     {
       "id": "rds.stop-limitations",
-      "title": "一時停止できない場合",
+      "title": "一時停止の制限",
       "kind": "constraint",
-      "text": "リードレプリカを持つ DB インスタンスと、リードレプリカ自身は停止できない。停止中の DB インスタンスは変更できない。Multi-AZ 配置の RDS for SQL Server も停止できない。",
+      "text": "リードレプリカを持つ DB インスタンスと、リードレプリカ自身は停止できない。Multi-AZ 配置の RDS for SQL Server も停止できない。停止中の DB インスタンスは、原則として変更できない。ただし、AWS CLI での DB インスタンスクラスの変更と、オプショングループや DB パラメータグループの付け替え（反映されるのは、次に起動したとき以降）はできる。",
       "depth": "detail",
       "sources": [
         {
@@ -486,7 +503,7 @@
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "rds.storage-autoscaling",
@@ -947,6 +964,22 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "rds.stop-period",
+      "title": "DB インスタンスを一時停止できる期間",
+      "kind": "feature",
+      "text": "一時停止に対応する DB インスタンスは、一時的なテストや日々の開発のために最大 7 日間続けて一時停止できる。手動で起動しないまま 7 日続けて停止していると、RDS が自動で起動する。",
+      "trap": "7 日を超えて続けて止めたままにはできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Stopping an Amazon RDS DB instance temporarily",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html"
+        }
+      ],
+      "checkedAt": "2026-12-24",
+      "recheck": "default-value"
     },
     {
       "id": "rds.application-optimization-customer",
