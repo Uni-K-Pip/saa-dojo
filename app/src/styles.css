@@ -542,7 +542,15 @@ table.data td > a:not(:has(.keep)) {
   white-space: nowrap;
 }
 
+/* 文字が「大」「特大」では、かなの幅が広い字体（Noto Sans JP、Meiryo など）でも右端のリンクが画面に残るように、20em を境にする。
+   :where は、印刷の指定が勝てるように詳しさを増やさないため */
 @container (min-width: 18.3em) {
+  :where(:root:not([data-font='large'], [data-font='xlarge'])) .history-wrap .keep {
+    white-space: nowrap;
+  }
+}
+
+@container (min-width: 20em) {
   .history-wrap .keep {
     white-space: nowrap;
   }
@@ -902,6 +910,12 @@ td {
 @media (max-width: 359px) {
   table.data :is(th, td) {
     overflow-wrap: anywhere;
+  }
+
+  /* 文字が「大」「特大」では、第 1 列の見出し（「サービス」など）も折れるようにする。
+     かなの幅が広い字体（Noto Sans JP、Meiryo など）では、見出しを 1 行に保つと右端のリンクが画面の外に出る */
+  :root:is([data-font='large'], [data-font='xlarge']) table.data thead th:first-child {
+    white-space: normal;
   }
 }
 
