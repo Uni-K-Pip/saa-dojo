@@ -783,6 +783,30 @@ button.option:disabled {
   white-space: nowrap;
 }
 
+/* 表のセルでは、英単語を途中で折らない（すべての表）。body の anywhere のままだと、列の最小の幅が
+   「どこで折ってもよい」として決まり、サービス名が途中で割れる。入りきらない表は、枠の中で横に動かす */
+th,
+td {
+  overflow-wrap: break-word;
+}
+
+/* 幅 600px 未満の 4 列以上の表: 語を割らないと縦に伸びるので、文字と余白を少し小さくし、
+   どの列にも 4 字（5 列以上は 3 字）の幅を残す。11px は左右の余白と罫線の分 */
+@media (max-width: 599px) {
+  .markdown table:has(th:nth-child(4)) {
+    font-size: 0.8rem;
+  }
+
+  .markdown table:has(th:nth-child(4)) :is(th, td) {
+    min-width: calc(4em + 11px);
+    padding: 4px 5px;
+  }
+
+  .markdown table:has(th:nth-child(5)) :is(th, td) {
+    min-width: calc(3em + 11px);
+  }
+}
+
 .markdown code {
   background: var(--surface-2);
   padding: 1px 5px;
