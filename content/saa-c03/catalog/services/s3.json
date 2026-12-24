@@ -290,36 +290,22 @@
       "id": "s3.batch-operations",
       "title": "S3 バッチオペレーション",
       "kind": "feature",
-      "text": "S3 バッチオペレーションは、オブジェクトのリストに対して 1 種類の操作を大規模に実行するマネージドな機能で、1 つのジョブで数十億のオブジェクトを処理できる。操作には、コピー、サーバー側暗号化の更新、タグや ACL の設定、S3 Glacier Flexible Retrieval からの復元、Lambda 関数の呼び出しがある。",
+      "text": "S3 バッチオペレーションは、オブジェクトのリストに対して 1 種類の操作を大規模に実行するマネージドな機能で、1 つのジョブで数十億のオブジェクトを処理できる。操作には、コピー、サーバー側暗号化の更新、タグや ACL の設定、S3 Glacier Flexible Retrieval からの復元、Lambda 関数の呼び出しがある。ジョブには、対象のオブジェクトを列挙したマニフェストが必要である。自分で用意する場合は、CSV 形式の S3 インベントリレポートか、自分で作成した CSV ファイルを指定する。フィルター条件を指定して、S3 に自動生成させることもできる。",
       "examPoint": "既存の大量のオブジェクトの暗号化変更やコピーを、1 回の指示でまとめて実行したいときに使う。",
       "depth": "core",
       "sources": [
         {
-          "title": "Performing object operations in bulk with Batch Operations - Amazon S3",
+          "title": "Performing object operations in bulk with Batch Operations - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/batch-ops.html"
         }
       ],
-      "checkedAt": "2026-11-14"
-    },
-    {
-      "id": "s3.batch-operations-manifest",
-      "title": "バッチオペレーションのマニフェスト",
-      "kind": "feature",
-      "text": "バッチオペレーションのジョブには、対象のオブジェクトを列挙したマニフェストが必要で、S3 インベントリのレポートか CSV ファイルを指定する。コンソールなどでは、フィルター条件を指定して S3 にマニフェストを自動生成させることもできる。",
-      "depth": "core",
-      "sources": [
-        {
-          "title": "Performing object operations in bulk with Batch Operations - Amazon S3",
-          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/batch-ops.html"
-        }
-      ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "s3.storage-lens",
       "title": "S3 Storage Lens",
       "kind": "feature",
-      "text": "S3 Storage Lens は、組織全体のオブジェクトストレージの使用状況とアクティビティを可視化する分析機能。組織・アカウント・リージョン・ストレージクラス・バケット・プレフィックスの単位でドリルダウンでき、コスト最適化やデータ保護のベストプラクティスに向けた指標と推奨事項を示す。",
+      "text": "S3 Storage Lens は、組織全体のオブジェクトストレージの使用状況とアクティビティを可視化する分析機能である。組織・アカウント・リージョン・ストレージクラス・バケット・プレフィックスの単位でドリルダウンでき、コスト最適化やデータ保護のベストプラクティスに向けた指標と推奨事項を示す。指標では、7 日より古い未完了のマルチパートアップロードを期限切れにするライフサイクルルールがないバケットや、有効期限・移行のルールが欠けているバケットを特定できる。無料の階層にもコスト最適化の分類の指標があり、高度な階層では、高度なコスト最適化の指標やプレフィックス単位の集計などが加わる。",
       "depth": "core",
       "sources": [
         {
@@ -331,53 +317,21 @@
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
         }
       ],
-      "checkedAt": "2026-11-14"
-    },
-    {
-      "id": "s3.storage-lens-cost-metrics",
-      "title": "Storage Lens でのコストの無駄の特定",
-      "kind": "feature",
-      "text": "S3 Storage Lens の指標で、7 日より古い未完了のマルチパートアップロードを期限切れにするライフサイクルルールがないバケットや、有効期限・移行のルールが欠けているバケットを特定できる。無料の階層にもコスト最適化の分類の指標があり、高度な階層では高度なコスト最適化の指標が加わる。",
-      "depth": "core",
-      "sources": [
-        {
-          "title": "Monitoring your storage activity and usage with Amazon S3 Storage Lens",
-          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens.html"
-        }
-      ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "s3.inventory",
-      "title": "S3 インベントリ",
+      "title": "S3 インベントリが出力する一覧の内容と使い道",
       "kind": "feature",
-      "text": "S3 インベントリは、バケットまたはプレフィックス内のオブジェクトとメタデータの一覧を、毎日または毎週、CSV・ORC・Parquet のファイルとして出力する。同期的な List API の代わりに使え、Athena などで SQL クエリでき、バッチオペレーションのマニフェストにも使える。",
+      "text": "S3 インベントリは、バケットまたはプレフィックス内のオブジェクトとメタデータの一覧を、毎日または毎週、CSV・ORC・Parquet のファイルとして出力する。同期的な List API の代わりに使え、Athena などで SQL クエリできる。任意で一覧に含められる Size の値はオブジェクトのバイト数で、未完了のマルチパートアップロードのサイズ、メタデータ、削除マーカーのサイズを含まない。全バージョンを一覧に含めるか現行バージョンだけにするかは、設定で選べる。",
       "depth": "core",
       "sources": [
         {
-          "title": "Cataloging and analyzing your data with S3 Inventory - Amazon S3",
-          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-inventory.html"
-        },
-        {
-          "title": "Performing object operations in bulk with Batch Operations - Amazon S3",
-          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/batch-ops.html"
-        }
-      ],
-      "checkedAt": "2026-11-14"
-    },
-    {
-      "id": "s3.inventory-size-field",
-      "title": "インベントリの Size 項目",
-      "kind": "constraint",
-      "text": "S3 インベントリの Size 項目はオブジェクトのバイト数で、未完了のマルチパートアップロードのサイズ、メタデータ、削除マーカーのサイズを含まない。全バージョンを一覧に含めるか現行バージョンだけにするかは、設定で選べる。",
-      "depth": "detail",
-      "sources": [
-        {
-          "title": "Cataloging and analyzing your data with S3 Inventory - Amazon S3",
+          "title": "Cataloging and analyzing your data with S3 Inventory - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-inventory.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "s3.vpce-source-ip",
@@ -394,20 +348,6 @@
         {
           "title": "Controlling access from VPC endpoints with bucket policies - Amazon S3",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies-vpc-endpoint.html"
-        }
-      ],
-      "checkedAt": "2026-11-14"
-    },
-    {
-      "id": "s3.managed-prefix-list",
-      "title": "S3 のマネージドプレフィックスリスト",
-      "kind": "integration",
-      "text": "AWS は S3 向けに、リージョンごとのマネージドプレフィックスリスト（com.amazonaws.<リージョン>.s3）を提供する。AWS が管理するため、利用者は作成・変更・共有・削除ができず、セキュリティグループやルートテーブルから参照して使う。",
-      "depth": "detail",
-      "sources": [
-        {
-          "title": "AWS-managed prefix lists - Amazon VPC",
-          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/working-with-aws-managed-prefix-lists.html"
         }
       ],
       "checkedAt": "2026-11-14"
@@ -635,17 +575,22 @@
     },
     {
       "id": "s3.concurrent-writes",
-      "title": "同じキーへの同時書き込み",
+      "title": "同じキーへの同時書き込みと条件付き書き込み",
       "kind": "constraint",
-      "text": "S3 は、同時に書き込む複数のクライアントのためのオブジェクトのロックを提供しない。同じキーへ同時に PUT した場合は、タイムスタンプが最も新しいリクエストが優先される。",
+      "text": "S3 は、同時に書き込む複数のクライアントのためのオブジェクトのロックを提供しない。条件を付けない PUT を同じキーへ同時に行った場合は、タイムスタンプが最も新しいリクエストが優先される。条件付き書き込みとして PUT リクエストに If-None-Match: * ヘッダーを付けると、同じキーのオブジェクトがない場合（バージョニングが有効なバケットでは、現行バージョンがないか削除マーカーの場合）にだけ書き込めるので、既存のオブジェクトの上書きを防げる。",
       "depth": "detail",
       "sources": [
         {
           "title": "What is Amazon S3? - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+        },
+        {
+          "title": "How to prevent object overwrites with conditional writes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-24",
+      "recheck": "default-value"
     },
     {
       "id": "s3.multi-key-atomicity",
@@ -657,20 +602,6 @@
         {
           "title": "What is Amazon S3? - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
-        }
-      ],
-      "checkedAt": "2026-11-14"
-    },
-    {
-      "id": "s3.conditional-writes",
-      "title": "条件付き書き込み",
-      "kind": "feature",
-      "text": "条件付き書き込みでは、PUT リクエストに If-None-Match ヘッダーを付けると、同じキーのオブジェクトがまだない場合にだけ書き込める。同じキーの既存のオブジェクトを上書きすることを防げる。",
-      "depth": "detail",
-      "sources": [
-        {
-          "title": "How to prevent object overwrites with conditional writes",
-          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html"
         }
       ],
       "checkedAt": "2026-11-14"
@@ -711,15 +642,20 @@
       "id": "s3.default-encryption-new-objects",
       "title": "バケットの既定の暗号化と既存のオブジェクト",
       "kind": "feature",
-      "text": "バケットの既定の暗号化は、バケットに新しくアップロードするオブジェクトの暗号化の動作を決める設定である（SSE-S3、SSE-KMS、DSSE-KMS）。すでに保存されている暗号化されていないオブジェクトを暗号化するには、S3 バッチオペレーションのコピー操作か CopyObject API で、同じバケットへ暗号化したオブジェクトとして書き戻す。",
+      "text": "バケットの既定の暗号化は、バケットに新しくアップロードするオブジェクトの暗号化の動作を決める設定である（SSE-S3、SSE-KMS、DSSE-KMS）。2023 年 1 月 5 日以降、S3 への新しいオブジェクトのアップロードはすべて自動で暗号化され、新しいオブジェクトの暗号化を無効にすることはできない。すでに保存されている暗号化されていないオブジェクトは、自動では暗号化されない。暗号化するには、S3 バッチオペレーションのコピー操作で同じバケットへ暗号化したオブジェクトとして書き戻す方法や、CopyObject API を使う方法がある。",
       "depth": "detail",
       "sources": [
         {
-          "title": "Setting default server-side encryption behavior for Amazon S3 buckets - Amazon S3",
+          "title": "Setting default server-side encryption behavior for Amazon S3 buckets - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html"
+        },
+        {
+          "title": "Default encryption FAQ",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html"
         }
       ],
-      "checkedAt": "2026-11-20"
+      "checkedAt": "2026-12-24",
+      "recheck": "default-value"
     },
     {
       "id": "s3.glacier-retrieval-tiers",
@@ -735,20 +671,6 @@
       ],
       "checkedAt": "2026-11-20",
       "recheck": "default-value"
-    },
-    {
-      "id": "s3.managed-prefix-list-contents",
-      "title": "AWS マネージドプレフィックスリストとは",
-      "kind": "integration",
-      "text": "AWS マネージドプレフィックスリストは、AWS のサービスが使う IP アドレス範囲の集合である。",
-      "depth": "detail",
-      "sources": [
-        {
-          "title": "AWS-managed prefix lists - Amazon VPC",
-          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/working-with-aws-managed-prefix-lists.html"
-        }
-      ],
-      "checkedAt": "2026-11-20"
     },
     {
       "id": "s3.bucket-policy-modify-permissions",
@@ -1128,7 +1050,11 @@
       "kind": "pricing",
       "text": "S3 の料金は、ストレージ料金、リクエストとデータ取り出しの料金、データ転送と転送高速化（Transfer Acceleration）の料金、データ管理とインサイト機能の料金、レプリケーションの料金、変換とクエリ機能の料金で構成される。支払いは使った分だけの従量課金で、S3 の利用全体にかかる最低料金はない（一部のストレージクラスには、課金の対象となる最小のオブジェクトサイズや最小保存期間がある）。料金は、アプリケーションに必要な保存容量をあらかじめ計画しなくてよいように設計されている。事前に決めた保存容量や転送容量を購入する方式ではなく、超過料金もかからない。",
       "depth": "core",
-      "tags": ["容量", "事前購入", "従量課金"],
+      "tags": [
+        "容量",
+        "事前購入",
+        "従量課金"
+      ],
       "sources": [
         {
           "title": "S3 Pricing",
@@ -1688,6 +1614,21 @@
         {
           "title": "General purpose bucket naming rules",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "s3.presigned-url",
+      "title": "S3 の署名付き URL",
+      "kind": "feature",
+      "depth": "core",
+      "text": "署名付き URL を使うと、バケットポリシーを変えずに、S3 のオブジェクトへの期限付きのアクセスを許可できる。ダウンロードのほか、AWS の認証情報や権限を持たない相手に、特定のオブジェクトをアップロードしてもらうこともできる。URL は、作った IAM プリンシパルの権限で動く。",
+      "examPoint": "認証情報を渡さずに一時的に読み書きさせるなら、署名付き URL。",
+      "sources": [
+        {
+          "title": "Download and upload objects with presigned URLs - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html"
         }
       ],
       "checkedAt": "2026-12-24"
