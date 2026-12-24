@@ -598,7 +598,7 @@
       "id": "ebs.encryption-how",
       "title": "暗号化は KMS キーで行われホスト側で処理",
       "kind": "feature",
-      "text": "EBS の暗号化は AWS KMS のキーを使ってボリュームとスナップショットを暗号化する。暗号化の処理は EC2 インスタンスを動かすサーバー上で行われ、保存データとインスタンスとボリューム間の転送データを保護する。",
+      "text": "EBS の暗号化は AWS KMS のキーを使ってボリュームとスナップショットを暗号化する。暗号化の処理は EC2 インスタンスを動かすサーバー上で行われ、保存データとインスタンスとボリューム間の転送データを保護する。暗号化したボリュームから作るスナップショットと、そのスナップショットから作るボリュームも暗号化される。",
       "depth": "core",
       "sources": [
         {
@@ -610,7 +610,7 @@
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "ebs.encryption-no-direct",
@@ -1014,20 +1014,6 @@
       "checkedAt": "2026-12-24"
     },
     {
-      "id": "ebs.encrypted-data-scope",
-      "title": "暗号化した EBS ボリュームで守られるデータ",
-      "kind": "feature",
-      "text": "暗号化した EBS ボリュームを作り、対応するインスタンスタイプにアタッチすると、ボリューム内の保存データ、ボリュームとインスタンスの間を移動するすべてのデータ、ボリュームから作るすべてのスナップショット、そのスナップショットから作るすべてのボリュームが暗号化される。",
-      "depth": "detail",
-      "sources": [
-        {
-          "title": "How Amazon EBS encryption works",
-          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/how-ebs-encryption-works.html"
-        }
-      ],
-      "checkedAt": "2026-12-24"
-    },
-    {
       "id": "ebs.snapshot-data-at-request-time",
       "title": "スナップショットに含まれるデータの時点",
       "kind": "feature",
@@ -1037,6 +1023,40 @@
         {
           "title": "Create Amazon EBS snapshots",
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-creating-snapshot.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ebs.encryption-at-creation",
+      "title": "EBS ボリュームは作成するときに暗号化を指定できる",
+      "kind": "feature",
+      "text": "EBS ボリュームは、空のボリュームを作る場合も、スナップショットから作る場合も、作成するときに暗号化を有効にできる。暗号化を有効にすると使う KMS キーを指定でき、指定しなければ、スナップショットを使わないか暗号化していないスナップショットから作るボリュームには AWS マネージドキー（aws/ebs）が使われる（アカウントで既定の暗号化が無効のとき）。暗号化されたスナップショットから作るボリュームと、既定の暗号化が有効なときに作るボリュームは、自動で暗号化される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Create an Amazon EBS volume - Amazon EBS",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-creating-volume.html"
+        }
+      ],
+      "checkedAt": "2026-12-24",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ebs.io2a-gp3a-positioning",
+      "title": "io2a と gp3a の位置づけ",
+      "kind": "feature",
+      "text": "io2a（Provisioned IOPS Adaptive SSD）はプロビジョンド IOPS SSD の一つで、性能と耐久性は io2 と同じであり、性能重視でミッションクリティカルな Oracle、SAP HANA、Microsoft SQL Server、SAS Analytics などのワークロードに適する。gp3a（General Purpose Adaptive SSD）は汎用 SSD の一つで、gp3 と対になるボリュームである。幅広い汎用のワークロードに向き、長期稼働のワークロードのうち、ストレージの使用量が周期的に変動するもの、またはストレージの増え方が予測しにくいもの向けに設計されている。",
+      "examPoint": "小さなボリューム、一時的なワークロード、起動ボリュームには gp3 を使う。大きなボリュームや、ストレージの増加が周期的または予測しにくい長期稼働のワークロードでは gp3a を検討する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS Provisioned IOPS SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html"
+        },
+        {
+          "title": "Amazon EBS General Purpose SSD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"
         }
       ],
       "checkedAt": "2026-12-24"

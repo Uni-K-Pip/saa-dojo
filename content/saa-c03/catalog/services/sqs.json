@@ -777,6 +777,25 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "sqs.fifo-no-convert",
+      "title": "標準キューは FIFO キューに変えられない",
+      "kind": "constraint",
+      "text": "既存の標準キューを FIFO キューに変換することはできない。FIFO キューに移るには、アプリケーション用の新しい FIFO キューを作るか、既存の標準キューを削除して FIFO キューとして作り直す。FIFO キューの名前は、末尾を .fifo にする必要がある。",
+      "examPoint": "標準キューは FIFO キューに変換できない。FIFO キューを新しく作る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Moving from a standard queue to a FIFO queue in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-moving.html"
+        },
+        {
+          "title": "CreateQueue",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_CreateQueue.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
     }
   ],
   "seeAlso": [
@@ -800,5 +819,5 @@
   ],
   "createdBy": "sc11",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-23"
+  "updatedAt": "2026-12-24"
 }

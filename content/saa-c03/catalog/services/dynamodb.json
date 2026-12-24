@@ -978,6 +978,37 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "dynamodb.use-cases",
+      "title": "DynamoDB の用途の例（ショッピングカート、ゲーム）",
+      "kind": "feature",
+      "text": "DynamoDB は、規模が変わっても一定の性能を、少ない運用の手間で必要とする用途に向く。たとえばショッピングカートでは、利用者が 1 億人の規模になっても、安定した 1 桁ミリ秒の性能を提供する。ゲームでは、ゲームの状態、プレイヤーのデータ、セッションの履歴、順位表などに使える。",
+      "examPoint": "ショッピングカートやゲームのデータを、大きな規模でも安定した速さで扱う要件は DynamoDB が候補。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon DynamoDB?",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "dynamodb.global-rpo",
+      "title": "現行のグローバルテーブルは RPO の要件などに応じて整合性モードを選ぶ",
+      "kind": "feature",
+      "text": "現行版（バージョン 2019.11.21）の DynamoDB のグローバルテーブルでは、書き込みと強力な整合性の読み込みの低い遅延を優先し、ほかのリージョンの古いデータが読まれることを許容でき、目標復旧時点（RPO）が 0 より大きくてよい場合は、マルチリージョン結果整合性（MREC）を選ぶ。リージョンをまたぐ強力な整合性の読み込みか、成功の応答が返った書き込みの RPO 0 が必要で、リージョン間のリクエストの遅延が増えることを受け入れられる場合は、マルチリージョン強整合性（MRSC）を選ぶ。",
+      "examPoint": "成功の応答が返った書き込みの RPO 0、またはリージョンをまたぐ強力な整合性の読み込みが必要で、リージョン間のリクエストの遅延が増えることを受け入れられるなら MRSC。既定は MREC。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How DynamoDB global tables work",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_HowItWorks.html"
+        }
+      ],
+      "checkedAt": "2026-12-24",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [

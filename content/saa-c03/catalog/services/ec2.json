@@ -838,17 +838,25 @@
     },
     {
       "id": "ec2.on-demand-billing-unit",
-      "title": "オンデマンドインスタンスは秒単位で課金される",
+      "title": "オンデマンドインスタンスは秒単位か時間単位で課金される",
       "kind": "pricing",
-      "text": "オンデマンドインスタンスは、長期の約束なしに、コンピューティング容量の料金を秒単位で支払う。課金されるのは running 状態の秒数だけで、最小は 60 秒である。起動、停止、休止、開始、再起動、終了の時期は利用者が決められる。",
+      "text": "オンデマンドインスタンスは、長期の約束なしに、コンピューティング容量の料金を秒単位か時間単位で支払う。インスタンスの使用料がかかるのは running（実行中）の状態にある間と、休止へ移る stopping の状態の間で、停止した状態（stopped）ではかからない（EBS ボリュームの保存料金は別にかかる）。Linux や Windows などは秒単位の課金で、最小は 60 秒である。SUSE Linux Enterprise Server（SLES）は例外で 1 時間単位となり、端数の時間も 1 時間分になる。",
       "depth": "core",
       "sources": [
         {
           "title": "Purchasing On-Demand Instances for Amazon EC2",
           "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html"
+        },
+        {
+          "title": "EC2 On-Demand Instance Pricing",
+          "url": "https://aws.amazon.com/ec2/pricing/on-demand/"
+        },
+        {
+          "title": "Amazon EC2 instance state changes",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "ec2.shared-responsibility-aws-side",
@@ -923,21 +931,6 @@
         }
       ],
       "checkedAt": "2026-11-25"
-    },
-    {
-      "id": "ec2.region-isolation",
-      "title": "リージョンは互いに分離され、リソースは自動で複製されない",
-      "kind": "feature",
-      "text": "リージョンは、別々の地理的な領域である。各リージョンは、ほかのリージョンから分離されるように設計されていて、これにより最大限の耐障害性と安定性を得られる。リソースはリージョンに結び付いていて、リージョンは互いに分離されているので、リソースはリージョンをまたいで自動では複製されない。",
-      "examPoint": "リージョンをまたぐリソースの複製は、自動では行われない。",
-      "depth": "core",
-      "sources": [
-        {
-          "title": "Regions and Zones - Amazon Elastic Compute Cloud",
-          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html"
-        }
-      ],
-      "checkedAt": "2026-12-02"
     },
     {
       "id": "ec2.availability-zone",
@@ -1156,7 +1149,7 @@
       "id": "ec2.family-workloads",
       "title": "汎用、コンピューティング最適化、メモリ最適化が向く処理",
       "kind": "feature",
-      "text": "汎用インスタンスはコンピューティング、メモリ、ネットワークのバランスがよく、これらを同じくらいの割合で使うウェブサーバーやコードリポジトリなどに向く。コンピューティング最適化はバッチ処理、メディアのトランスコード（変換）、科学モデリングなど計算の多い処理に、メモリ最適化は大きなデータセットをメモリで扱う処理に向く。",
+      "text": "汎用インスタンスはコンピューティング、メモリ、ネットワークのバランスがよく、これらを同じくらいの割合で使うウェブサーバーやコードリポジトリなどに向く。コンピューティング最適化はバッチ処理、メディアのトランスコード（変換）、科学モデリングなど計算の多い処理に向く。メモリ最適化は、大きなデータセットをメモリで扱う処理で高速な性能を出すように設計されていて、インメモリデータベース、データ分析、エンタープライズアプリケーションなどに向く。",
       "depth": "core",
       "sources": [
         {
@@ -1168,17 +1161,17 @@
           "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/co.html"
         },
         {
-          "title": "Specifications for Amazon EC2 memory optimized instances",
-          "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/mo.html"
+          "title": "Memory Optimized EC2 Instance Types - AWS",
+          "url": "https://aws.amazon.com/ec2/instance-types/memory-optimized/"
         }
       ],
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "ec2.region-price",
       "title": "料金の違いを踏まえたリージョンの選び方",
       "kind": "pricing",
-      "text": "リソースの料金はリージョンによって異なる。レイテンシー、データの所在地、データ主権、規制の要件を満たす範囲で料金の低いリージョンを使うと、費用を下げられる。ただし、データ転送料金がリージョン間の料金の差を上回ることがある。また、必要なサービスが使えないリージョンは選べない。",
+      "text": "リソースの料金はリージョンによって異なる。レイテンシー、データの所在地、データ主権、規制の要件を満たす範囲で料金の低いリージョンを使うと費用を下げられるが、必要なサービスが使えないリージョンは選べない。ただし、料金の低いリージョンでも、利用者やほかのリソースから遠いと、リージョン間のデータ転送やインターネットへの送信の料金が、リージョン間の料金の差を上回り、合計では高くなることがある。",
       "depth": "core",
       "sources": [
         {
@@ -1186,7 +1179,7 @@
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost07-bp02.html"
         }
       ],
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "ec2.family-workloads-storage-accelerated",
@@ -1230,34 +1223,6 @@
         {
           "title": "Choosing a purchasing option for Amazon EC2",
           "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html"
-        }
-      ],
-      "checkedAt": "2026-12-23"
-    },
-    {
-      "id": "ec2.memory-optimized-in-memory",
-      "title": "メモリ最適化はインメモリの処理に向く",
-      "kind": "feature",
-      "text": "メモリ最適化インスタンスは、大きなデータセットをメモリで処理するワークロードで高速な性能を出すように設計されている。インメモリデータベース、データ分析、エンタープライズアプリケーションなどに向く。",
-      "depth": "core",
-      "sources": [
-        {
-          "title": "Memory Optimized EC2 Instance Types - AWS",
-          "url": "https://aws.amazon.com/ec2/instance-types/memory-optimized/"
-        }
-      ],
-      "checkedAt": "2026-12-23"
-    },
-    {
-      "id": "ec2.region-data-transfer",
-      "title": "料金の低いリージョンでもデータ転送で高くなることがある",
-      "kind": "pricing",
-      "text": "料金の低いリージョンでも、利用者やほかのリソースから遠いと、リージョン間のデータ転送やインターネットへの送信にかかる料金を含めた合計では高くなることがある。",
-      "depth": "core",
-      "sources": [
-        {
-          "title": "COST07-BP02 Choose Regions based on cost",
-          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost07-bp02.html"
         }
       ],
       "checkedAt": "2026-12-23"
@@ -1391,15 +1356,21 @@
       "id": "ec2.region-overview",
       "title": "リージョンは AZ の集まりで、原則としてほかのリージョンから分離されている",
       "kind": "feature",
-      "text": "リージョンは、AWS がデータセンターを集めて配置している、世界の地理的な場所で、独立して物理的に離れた複数の AZ で構成される。物理インフラとサービスは、一部の例外を除き、ほかのリージョンから分離されている。利用者がサービスの複製やコピーの機能を使うか自分で複製しない限り、あるリージョンで作ったリソースとデータはほかのリージョンに存在しない。",
+      "text": "リージョンは、AWS がデータセンターを集めて配置している、世界の地理的な場所で、独立して物理的に離れた複数の AZ で構成される。各リージョンは、ほかのリージョンから分離されるように設計されていて、物理インフラとサービスは一部の例外を除いて分離されており、これにより最大限の耐障害性と安定性を得られる。Amazon EC2 のリソースはリージョンに結び付いていて、利用者がサービスの複製やコピーの機能を使うか自分で複製しない限り、あるリージョンで作ったリソースとデータはほかのリージョンに存在しない。",
       "depth": "core",
       "sources": [
         {
           "title": "Regions - AWS Fault Isolation Boundaries",
           "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/regions.html"
+        },
+        {
+          "title": "Regions and Zones - Amazon Elastic Compute Cloud",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html"
         }
       ],
-      "checkedAt": "2026-12-24"
+      "checkedAt": "2026-12-24",
+      "examPoint": "リージョンをまたぐリソースの複製は、自動では行われない。",
+      "recheck": "default-value"
     },
     {
       "id": "ec2.az-design",
@@ -1456,6 +1427,81 @@
         {
           "title": "Regions and Zones - Amazon Elastic Compute Cloud",
           "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ec2.ri-discount-max",
+      "title": "AWS が案内するリザーブドインスタンスの最大割引率",
+      "kind": "pricing",
+      "text": "AWS が案内する EC2 のリザーブドインスタンスの最大割引率は、オンデマンドの料金と比べて、スタンダードが 72%、コンバーティブルが 66% である。ただし、Reserved Instance Marketplace の第三者の出品者が、短い期間でさらに大きな割引を提示することもある。",
+      "examPoint": "案内されている最大割引率は、スタンダードのほうがコンバーティブルより大きい。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EC2 Reserved Instances",
+          "url": "https://aws.amazon.com/ec2/pricing/reserved-instances/"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ec2.dedicated-hosts-pricing",
+      "title": "Dedicated Hosts の料金モデルは 3 種類",
+      "kind": "pricing",
+      "text": "Dedicated Hosts には、オンデマンド、予約（Dedicated Host Reservations）、Savings Plans の 3 種類の料金モデルがある。ただし u-6tb1、u-9tb1、u-12tb1、u-18tb1、u-24tb1 の Dedicated Hosts は 1 年か 3 年の予約でだけ提供され、オンデマンドの料金は、予約が満了して更新しなかった場合にだけ適用される。",
+      "examPoint": "Dedicated Hosts はオンデマンドのほか、予約や Savings Plans でも支払える（一部の機種は予約が必要）。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EC2 Dedicated Host Pricing",
+          "url": "https://aws.amazon.com/ec2/dedicated-hosts/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ec2.dedicated-instances-isolation",
+      "title": "Dedicated Instances は AWS アカウント専用のハードウェアで動く",
+      "kind": "feature",
+      "text": "Dedicated Instances は、1 つの AWS アカウント専用のハードウェアで動く EC2 インスタンスで、ほかの AWS アカウントのインスタンスとはホストのハードウェアの水準で物理的に分離される。同じアカウントの Dedicated Instances でないインスタンスとは、ハードウェアを共有することがある。",
+      "examPoint": "EC2 インスタンスを実行する物理ホストを、ほかの AWS アカウントのインスタンスと共有しない要件に使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 Dedicated Instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ec2.region-data-stays",
+      "title": "あるリージョンで作ったリソースとデータは、複製しない限りほかのリージョンに存在しない",
+      "kind": "feature",
+      "text": "AWS のリージョンの物理インフラとソフトウェアサービスは、一部の例外を除き、ほかのリージョンから分離され独立している。あるリージョンで作ったリソースとデータは、AWS のサービスが提供する複製やコピーの機能を利用者が明示的に使うか、利用者が自分で複製しない限り、ほかのリージョンには存在しない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Regions - AWS Fault Isolation Boundaries",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/regions.html"
+        }
+      ],
+      "checkedAt": "2026-12-24",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ec2.dedicated-hosts-byol",
+      "title": "Dedicated Hosts は BYOL に対応する",
+      "kind": "feature",
+      "text": "Dedicated Hosts は、ソフトウェアのライセンスの持ち込み（BYOL: Bring Your Own License）に幅広く対応する（使えるかどうかはライセンスの条件による）。Dedicated Instances の対応は一部に限られ、ソフトウェアアシュアランスによるライセンスモビリティがある Microsoft SQL Server と、Windows Virtual Desktop Access（VDA）のライセンスは使える。",
+      "examPoint": "ソケット単位やコア単位の既存のソフトウェアライセンスは、ライセンスの条件が許す場合に Dedicated Hosts に持ち込める。Dedicated Instances の BYOL の対応は一部に限られる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 Dedicated Hosts",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html"
         }
       ],
       "checkedAt": "2026-12-24"

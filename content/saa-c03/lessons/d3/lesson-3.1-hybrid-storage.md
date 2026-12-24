@@ -77,7 +77,7 @@ SFTP コネクタは相手の SFTP サーバーに接続を確立し、そのサ
 
 ### AWS Snowball Edge
 
-AWS Snowball Edge は、オンライン転送に使える帯域が足りないときに、物理デバイスで大量のデータを運ぶ手段です。新規の利用者には提供されていません。すべての AWS 商用リージョンでのサポートは 2026 年 12 月 31 日までです。AWS は新規の利用者に対して、オンライン転送には DataSync、物理的な転送には AWS Data Transfer Terminal やパートナーのソリューション、エッジでの計算には AWS Outposts を案内しています。
+AWS Snowball Edge は、オンライン転送に使える帯域が足りないときに、物理デバイスで大量のデータを運ぶ手段です。新規の利用者には提供されていません。すべての AWS 商用リージョンでのサポートは 2026 年 12 月 31 日までです。AWS は新規の利用者に対して、オンライン転送には DataSync、物理的な転送には AWS Data Transfer Terminal（自分のストレージ機器を持ち込んでアップロードする AWS の施設。現時点の対象は AWS Enterprise Support の利用者）や AWS パートナーのソリューション、エッジでの計算には AWS Outposts を案内しています。
 
 ## 使い分け
 
@@ -132,10 +132,10 @@ AWS への回線が止まっても、データベースの全データを手元�
 > キャッシュ型の主データを S3 API で直接読むことはできません。NFS／SMB の共有に書いたファイルを S3 オブジェクトとして読むなら S3 File Gateway です。
 
 > **ひっかけ注意**
-> 既存ファイルを NAS に残してコピーするだけでは空きは増えません。NFS とローカルキャッシュで S3 に保存するなら S3 File Gateway です。
+> 既存ファイルを NAS に残してコピーするだけでは空きは増えません。NAS の使用量の増加を抑えるには、アプリの書き込み先を S3 File Gateway の NFS 共有に変えます。
 
 > **ひっかけ注意**
-> FSx File Gateway は新規受付を停止し、既存の利用者は引き続き使えます。FSx for Windows File Server の共有には Direct Connect や Site-to-Site VPN での VPC 接続を検討します。
+> FSx File Gateway は新規受付を停止し、既存の利用者は引き続き使えます。新しい設計でオンプレミスから FSx for Windows File Server の共有を使うなら、Direct Connect や Site-to-Site VPN で VPC に接続する方法を検討します。
 
 > **ひっかけ注意**
 > Snowball Edge は新規受付を停止し、全 AWS 商用リージョンでのサポートは 2026 年 12 月 31 日までです。オンライン移行には DataSync を使い、必要なら Direct Connect と組み合わせます。
