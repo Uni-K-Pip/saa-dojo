@@ -46,12 +46,15 @@ export async function fetchAhead({ files, packs, base, cache }: FetchAheadOption
       if (members.length < PACK_FROM) continue;
       for (const [url] of members) missing.delete(url);
       packJobs.push(async () => {
-        const texts = (await (await get(new URL(pack, base).href, 'default')).json()) as Record<string, string>;
-        await Promise.all(members.map(([url, key]) => {
+        const texts = (await (await get(new URL(pack, base).href, 'default')).json()) as Record<string, unknown>;
+        // 1 件でも本文（文字列）でなければ、何も入れずにやめる。入れてしまうと、Workbox は取り直さない
+        const bodies = members.map(([url, key]) => {
           const text = texts[url.slice(dataUrl.length)];
-          if (text === undefined) throw new Error(`${pack} に ${url} がない`);
-          return cache.put(key, new Response(text, { headers: { 'Content-Type': 'application/json' } }));
-        }));
+          if (typeof text !== 'string') throw new Error(`${pack} に ${url} の本文がない`);
+          return [key, text] as const;
+        });
+        await Promise.all(bodies.map(([key, text]) =>
+          cache.put(key, new Response(text, { headers: { 'Content-Type': 'application/json' } }))));
       });
     }
     const fileJobs = [...missing].map(([url, key]) => async () => {

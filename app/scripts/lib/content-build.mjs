@@ -17,6 +17,7 @@ import { CourseSchema } from '../../../scripts/lib/course.mjs';
 import { buildCourseOutput, checkCourseForBuild } from './course-build.mjs';
 import { labPatternTexts } from '../../../scripts/lib/lab-pattern.mjs';
 import { buildLabPatternOutputs, checkLabsAndPatternsForBuild } from './lab-pattern-build.mjs';
+import { PRECACHE_MAX_BYTES } from './precache-limit.mjs';
 
 export const FORMAT = 'saa-dojo-content';
 export const FORMAT_VERSION = 1;
@@ -670,7 +671,9 @@ export function buildPacks(files) {
     .map(([dir, texts]) => {
       const text = JSON.stringify(texts);
       return { rel: `packs/${dir}.${hashOf(text)}.json`, text };
-    });
+    })
+    // 上限を超える写しは控えに入れられず、公開用のビルドが止まる。写しがなくても 1 件ずつ取れるので、作らない
+    .filter(({ text }) => Buffer.byteLength(text) <= PRECACHE_MAX_BYTES);
 }
 
 // ---------- 書き出し ----------

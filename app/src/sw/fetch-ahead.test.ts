@@ -108,6 +108,16 @@ describe('fetchAhead', () => {
     expect(await run(memoryCache())).toBe(false);
   });
 
+  it.each([['無い', undefined], ['null', null], ['オブジェクト', { id: 'l11' }]])(
+    'まとめたファイルの 1 件が文字列でない（%s）ときは、どの教材も控えに入れない', async (_name, value) => {
+      const texts = Object.fromEntries(lessons.map((p) => [p.slice('data/'.length), bodyOf(p) as unknown]));
+      texts[lessons.at(-1)!.slice('data/'.length)] = value;
+      server.set(at(PACK), () => new Response(JSON.stringify(texts)));
+      const cache = memoryCache();
+      expect(await run(cache)).toBe(false);
+      expect([...cache.store.keys()].sort()).toEqual(others.map((p) => files.get(at(p))!).sort());
+    });
+
   it('1 個失敗したら、残りを取りに行かない', async () => {
     vi.stubGlobal('fetch', async (url: string) => { requested.push(url); throw new TypeError('offline'); });
     expect(await run(memoryCache(), { packs: [] })).toBe(false);

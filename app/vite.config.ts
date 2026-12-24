@@ -5,6 +5,7 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { PRECACHE_MAX_BYTES } from './scripts/lib/precache-limit.mjs';
 
 // テストでリポジトリ直下の scripts/（schema.mjs・validate.mjs）を読むとき、zod と yaml を app/node_modules から解決する
 // （CI の app ジョブはルートの依存をインストールしない）
@@ -68,7 +69,7 @@ export default defineConfig({
       injectManifest: {
         // アプリ本体と全コンテンツデータを事前キャッシュし、オフラインで使えるようにする
         globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest}', 'data/**/*.json'],
-        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: PRECACHE_MAX_BYTES,
       },
     }),
   ],
