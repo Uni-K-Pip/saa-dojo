@@ -494,9 +494,9 @@
     },
     {
       "id": "kms.deletion-waiting-period",
-      "title": "単一リージョンの対称暗号キーの削除は待機期間のあとに実行され、元に戻せない",
+      "title": "KMS キーの削除は待機期間のあとに実行され、元に戻せない",
       "kind": "constraint",
-      "text": "単一リージョンの対称暗号のカスタマーマネージドキーの削除は、7〜30 日（既定は 30 日）の待機期間を指定して予約する。実際の削除は、指定した期間より最大 24 時間遅れることがある。待機期間中は削除を取り消せるが、削除されたあとは取り消せず、そのキーで暗号化したデータは復号できなくなる。使う必要がなくなったと確信できないときは、削除ではなく無効化を検討する。",
+      "text": "削除を予約できるのはカスタマーマネージドキーだけで、AWS マネージドキーと AWS 所有のキーは削除できない。予約では、7〜30 日（既定は 30 日）の待機期間を指定する。実際の削除は、指定した期間より最大 24 時間遅れることがある。待機期間中は削除を取り消せるが、削除されたあとは取り消せない。単一リージョンの対称暗号キーを削除すると、そのキーで暗号化したデータは復号できなくなる。マルチリージョンのプライマリキーの待機期間は、最後のレプリカキーが削除されてから始まる。使う必要がなくなったと確信できないときは、削除ではなく無効化を検討する。",
       "depth": "core",
       "recheck": "default-value",
       "sources": [
@@ -505,7 +505,7 @@
           "url": "https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html"
         }
       ],
-      "checkedAt": "2026-12-14"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "kms.aws-managed-key-lifecycle",
@@ -639,21 +639,6 @@
       "checkedAt": "2026-12-24"
     },
     {
-      "id": "kms.s3-default-encryption-since-2023",
-      "title": "S3 の新しいオブジェクトの自動暗号化",
-      "kind": "feature",
-      "text": "2023 年 1 月 5 日以降、Amazon S3 への新しいオブジェクトのアップロードはすべて、自動で暗号化され、新しいオブジェクトの暗号化を無効にすることはできない。すでにある暗号化されていないオブジェクトは、自動では暗号化されない。",
-      "depth": "detail",
-      "recheck": "default-value",
-      "sources": [
-        {
-          "title": "Default encryption FAQ",
-          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html"
-        }
-      ],
-      "checkedAt": "2026-12-24"
-    },
-    {
       "id": "kms.s3-sse-s3-default-no-cost",
       "title": "SSE-S3 の既定の暗号化の料金",
       "kind": "pricing",
@@ -663,21 +648,6 @@
         {
           "title": "Default encryption FAQ",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html"
-        }
-      ],
-      "checkedAt": "2026-12-24"
-    },
-    {
-      "id": "kms.customer-key-deletion-waiting-period",
-      "title": "カスタマーマネージドキーの削除の待機期間",
-      "kind": "constraint",
-      "text": "削除を予約できるのはカスタマーマネージドキーだけで、AWS マネージドキーと AWS 所有のキーは削除できない。KMS キーの削除の予約では、AWS KMS は 7〜30 日（既定は 30 日）の待機期間の指定を求める。マルチリージョンのプライマリキーの待機期間は、最後のレプリカキーが削除されてから始まる。",
-      "depth": "detail",
-      "recheck": "default-value",
-      "sources": [
-        {
-          "title": "Delete an AWS KMS key",
-          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html"
         }
       ],
       "checkedAt": "2026-12-24"
@@ -695,6 +665,26 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "kms.s3-sse-c-customer-provided-keys",
+      "title": "SSE-C は利用者がリクエストで鍵を渡し、S3 は鍵を保存しない",
+      "kind": "feature",
+      "depth": "core",
+      "text": "SSE-C は、汎用バケットで、利用者がリクエストで渡した暗号化キーを使って Amazon S3 が暗号化と復号をするサーバー側の暗号化の方式である。S3 はその暗号化キーを保存しないので、ダウンロードするたびに同じキーを渡す必要がある。2026 年 4 月の変更で、中東（バーレーン）と中東（UAE）を除くリージョンの新しい汎用バケットと、SSE-C で暗号化したオブジェクトがないアカウントの既存の汎用バケットでは、新しい書き込みの SSE-C が既定で無効になり、使うには明示的に有効にする。",
+      "examPoint": "利用者が鍵を持ち続け、暗号化は S3 に任せたいときの選択肢が SSE-C。",
+      "sources": [
+        {
+          "title": "Using server-side encryption with customer-provided keys (SSE-C) - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerSideEncryptionCustomerKeys.html"
+        },
+        {
+          "title": "Default SSE-C setting for new buckets FAQ - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-s3-c-encryption-setting-faq.html"
+        }
+      ],
+      "checkedAt": "2026-12-24",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [
