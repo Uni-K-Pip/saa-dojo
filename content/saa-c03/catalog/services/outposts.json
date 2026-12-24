@@ -1,7 +1,7 @@
 {
   "id": "outposts",
   "tier": 2,
-  "summary": "AWS Outposts は、AWS のインフラストラクチャ、サービス、API、ツールを顧客の施設に拡張するフルマネージドのサービス。リージョンと同じインターフェイスで、オンプレミスの設備と低レイテンシーで通信し、データをローカルで処理する。",
+  "summary": "AWS Outposts は、AWS のインフラストラクチャ、サービス、API、ツールを顧客の施設に拡張するフルマネージドのサービス。リージョンと同じプログラミングインターフェイスでアプリケーションを作って動かせ、オンプレミスでの低レイテンシーやローカルでのデータ処理の要件に応える。",
   "chooseWhen": [
     {
       "text": "データを特定の国や地域、自社の施設にとどめる要件があり、AWS のサービスを現地で動かしたい",
@@ -27,7 +27,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "Outposts サーバーは販売が終了しているので、新しく置くならラックを選ぶ。サーバーでは EC2・ECS・IoT Greengrass 以外のサービスは動かせない点も、ラックとの違い",
+      "text": "Outposts サーバーは販売が終了しているので、新しく置くならラックを選ぶ。現地で動かせるサービスとしてサーバーに挙げられているのが EC2・ECS・IoT Greengrass である点も違い",
       "factRefs": [
         "outposts.servers-end-of-sale",
         "outposts.local-services"
@@ -93,13 +93,14 @@
           "url": "https://aws.amazon.com/outposts/servers/"
         }
       ],
-      "checkedAt": "2026-12-25"
+      "checkedAt": "2026-12-25",
+      "recheck": "end-of-life"
     },
     {
       "id": "outposts.local-services",
       "title": "ラックとサーバーで動かせるサービスの違い",
       "kind": "constraint",
-      "text": "Outposts ラックでは、EC2、ECS、EKS、EBS、S3、RDS、Application Load Balancer、Route 53 Resolver などのサービスを現地で動かせる。Outposts サーバーで動かせるのは、EC2、ECS、AWS IoT Greengrass である。ただし、AWS は Outposts サーバーの販売を終了している。",
+      "text": "Outposts ラックでは、EC2、ECS、EKS、EBS、S3、RDS、Application Load Balancer、Route 53 Resolver などのサービスを現地で動かせる。Outposts サーバーで現地で動かせるサービスとして AWS が挙げているのは、EC2、ECS、AWS IoT Greengrass である。ただし、AWS は Outposts サーバーの販売を終了している。",
       "depth": "core",
       "sources": [
         {
@@ -111,7 +112,8 @@
           "url": "https://aws.amazon.com/outposts/servers/"
         }
       ],
-      "checkedAt": "2026-12-25"
+      "checkedAt": "2026-12-25",
+      "recheck": "end-of-life"
     },
     {
       "id": "outposts.vpc-subnet",
@@ -203,7 +205,7 @@
       "id": "outposts.local-network-interface",
       "title": "サーバーのローカルネットワークインターフェイス",
       "kind": "constraint",
-      "text": "Outposts サーバーは、ローカルゲートウェイではなくローカルネットワークインターフェイスでオンプレミスのネットワークとつながる。Outpost のサブネットで動く Outposts サーバーでだけ使え、Outposts ラックのインスタンスやリージョンのインスタンスからは使えない。ただし、AWS は Outposts サーバーの販売を終了している。",
+      "text": "Outposts サーバーは、ローカルゲートウェイではなくローカルネットワークインターフェイスでオンプレミスのネットワークとつながる。このインターフェイスは、Outpost のサブネットで動く Outposts サーバーでだけ使え、Outposts ラックのインスタンスやリージョンのインスタンスからは使えない。ただし、AWS は Outposts サーバーの販売を終了している。",
       "depth": "detail",
       "sources": [
         {
@@ -215,7 +217,8 @@
           "url": "https://aws.amazon.com/outposts/servers/"
         }
       ],
-      "checkedAt": "2026-12-25"
+      "checkedAt": "2026-12-25",
+      "recheck": "end-of-life"
     },
     {
       "id": "outposts.dns-service-link",
