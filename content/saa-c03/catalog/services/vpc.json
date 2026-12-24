@@ -1164,6 +1164,187 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "vpc.private-ipv4-ranges",
+      "title": "VPC の CIDR に推奨されるプライベート IPv4 アドレスの範囲",
+      "kind": "feature",
+      "text": "VPC を作るときは、RFC 1918 で定められたプライベート IPv4 アドレスの範囲（10.0.0.0/8、172.16.0.0/12、192.168.0.0/16）から CIDR ブロックを指定することが推奨される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "VPC CIDR blocks - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "vpc.byoip-public-ranges",
+      "title": "Amazon EC2 の BYOIP で持ち込めるパブリック IP アドレス範囲",
+      "kind": "feature",
+      "text": "Amazon EC2 で使うために、利用者は自分が管理する、パブリックにルーティングできる IPv4 または IPv6 のアドレス範囲の一部または全部を、オンプレミスのネットワークから自分の AWS アカウントに持ち込める。この機能は BYOIP（Bring your own IP addresses）と呼ばれる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Bring your own IP addresses (BYOIP) to Amazon EC2",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-byoip.html"
+        }
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "vpc.subnet-split-example",
+      "title": "1 つの VPC を 2 つのサブネットに分ける例",
+      "kind": "feature",
+      "text": "VPC に複数のサブネットを作るとき、サブネットどうしの CIDR ブロックは重ねられない。たとえば 10.0.0.0/24 の VPC は、10.0.0.0/25（10.0.0.0〜10.0.0.127）と 10.0.0.128/25（10.0.0.128〜10.0.0.255）の 2 つのサブネットに分けられる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Subnet CIDR blocks - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "vpc.ipv4-private-public-reach",
+      "title": "プライベートとパブリックの IPv4 アドレス",
+      "kind": "feature",
+      "text": "プライベート IPv4 アドレスはインターネットから到達できないアドレスで、同じ VPC のインスタンスどうしの通信に使える。パブリック IPv4 アドレスは、インターネットから到達できるアドレスである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EC2 instance IP addressing - Amazon Elastic Compute Cloud",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "vpc.instance-primary-private-ipv4",
+      "title": "インスタンスが受け取るプライベート IPv4 アドレス",
+      "kind": "feature",
+      "text": "IPv4 だけか、IPv4 と IPv6 の両方（デュアルスタック）を使うサブネットに EC2 インスタンスを起動すると、インスタンスはそのサブネットの IPv4 アドレス範囲から、プライマリのプライベート IPv4 アドレスを受け取る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EC2 instance IP addressing - Amazon Elastic Compute Cloud",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "vpc.igw-security-group-allow",
+      "title": "デフォルトでない VPC の EC2 インスタンスをインターネットゲートウェイでつなぐ条件",
+      "kind": "constraint",
+      "text": "デフォルトでない VPC のサブネットにある EC2 インスタンスを、インターネットゲートウェイでインターネットにつなぐときは、ゲートウェイの VPC へのアタッチ、サブネットのルートテーブルにあるそのゲートウェイ向けのルート、インスタンスのパブリック IPv4 アドレスまたはパブリック IPv6 アドレスに加えて、インスタンスのセキュリティグループがインターネットとの間の必要な通信を許可していることも確かめる必要がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Add internet access to a subnet - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/working-with-igw.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "vpc.ip-address-format",
+      "title": "IPv4 と IPv6 のアドレスの形",
+      "kind": "feature",
+      "text": "IPv4 アドレスは 32 ビットで、0〜255 の 10 進数 4 組で書く。IPv6 アドレスは 128 ビットで、4 桁の 16 進数 8 組で表す（各組の先頭の 0 は省ける。0 だけの組が続く部分は、1 つのアドレスで 1 回だけ「::」に置き換えられる）。IPv6 は、IPv4 のアドレスが足りなくなったことを受けて、アドレスの数を広げるために作られた。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "IP addressing for your VPCs and subnets - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-ip-addressing.html"
+        },
+        {
+          "title": "What is IPv6? - IPv6 Addressing System Explained - AWS",
+          "url": "https://aws.amazon.com/what-is/ipv6/"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "vpc.cidr-notation",
+      "title": "CIDR 表記の読み方",
+      "kind": "feature",
+      "text": "CIDR 表記は、IP アドレスとネットワークマスクを表す書き方で、アドレスの後ろに付ける「/数字」は、ネットワークを表す先頭のビット数である。たとえば 10.0.0.0/16 は、10.0.0.0 から 10.0.255.255 までの 65,536 個の IPv4 アドレスを表す。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "IP addressing for your VPCs and subnets - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-ip-addressing.html"
+        },
+        {
+          "title": "What is CIDR? - CIDR Blocks and Notation Explained - AWS",
+          "url": "https://aws.amazon.com/what-is/cidr/"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "vpc.cidr-address-counts",
+      "title": "/24 と /20 のアドレスの数",
+      "kind": "feature",
+      "text": "BYOIP で持ち込んだ範囲を除き、/24 の IPv4 サブネットは 256 個のアドレスのうち 5 個が予約される。AWS がデフォルト VPC を作るときに各 AZ に作る /20 のデフォルトサブネットは、最大 4,096 個のアドレスを持ち、その一部は AWS が予約する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Subnet CIDR blocks - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html"
+        },
+        {
+          "title": "Default VPC components - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/default-vpc-components.html"
+        }
+      ],
+      "checkedAt": "2026-12-24",
+      "recheck": "default-value"
+    },
+    {
+      "id": "vpc.sg-primary-nacl-secondary",
+      "title": "通信の制御はセキュリティグループを基本にする",
+      "kind": "feature",
+      "text": "VPC へのネットワークアクセスを制御する主な手段にはセキュリティグループを使い、必要に応じて、ステートレスで大まかな制御をするネットワーク ACL を使うことが推奨されている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Infrastructure security in Amazon VPC - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "vpc.common-service-ports",
+      "title": "用途ごとの受信ルールのポート番号",
+      "kind": "feature",
+      "depth": "detail",
+      "checkedAt": "2026-12-24",
+      "text": "セキュリティグループのルールの例では、SSH が TCP 22、RDP が TCP 3389、HTTP が TCP 80、HTTPS が TCP 443、DNS が TCP と UDP の 53 である。データベースの既定のポートは、MySQL が TCP 3306、PostgreSQL が TCP 5432 である。",
+      "sources": [
+        {
+          "title": "Security group rules for different use cases",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules-reference.html"
+        }
+      ]
+    },
+    {
+      "id": "vpc.tcp-udp-differences",
+      "title": "TCP と UDP の違いと TCP のポート番号の範囲",
+      "kind": "feature",
+      "depth": "detail",
+      "checkedAt": "2026-12-24",
+      "text": "TCP はコネクション型、UDP はコネクションレスのプロトコルである。TCP のポート番号は 0〜65535 の範囲である。TCP はパケットを正しい順に並べ替える仕組みを持ち、UDP より信頼性が高い。TCP はデータの配送が信頼でき、送信側への確認応答を必要とする。UDP はデータが届くことを保証せず、送信側への確認応答もない。UDP は確認応答を待たずに次のデータを送るので速い。UDP を使うと、DNS の問い合わせをハンドシェイクなしですばやく送れる。",
+      "sources": [
+        {
+          "title": "What is User Datagram Protocol (UDP)?",
+          "url": "https://aws.amazon.com/what-is/udp/"
+        }
+      ]
     }
   ],
   "seeAlso": [
@@ -1182,5 +1363,5 @@
   ],
   "createdBy": "sc5",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-23"
+  "updatedAt": "2026-12-24"
 }

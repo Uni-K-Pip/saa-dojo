@@ -214,7 +214,7 @@
       "id": "elb.alb-subnet-capacity",
       "title": "ALB のサブネットの空き IP アドレス",
       "kind": "constraint",
-      "text": "ALB が適切にスケールするには、各 AZ のサブネットが /27 か、それより大きい CIDR ブロック（例: 10.0.0.0/27）と、8 個以上の空き IP アドレスを持つ必要がある。空きが足りないとスケールの試みが止まり、5xx エラーやタイムアウトにつながることがある。",
+      "text": "ALB が適切にスケールするには、ALB を置く各 AZ のサブネットが /27 か、それより大きい CIDR ブロック（例: 10.0.0.0/27）と、サブネットごとに 8 個以上の空き IP アドレスを持つ必要がある。スケールしようとしているときにサブネットで使える IP アドレスがなくなると、ALB は容量が足りないまま動き、接続の確立時に 5xx エラーやタイムアウトが起きることがある。",
       "depth": "detail",
       "sources": [
         {
@@ -222,7 +222,7 @@
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/application-load-balancers.html"
         }
       ],
-      "checkedAt": "2026-11-23"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "elb.cross-zone-behavior",
@@ -1092,6 +1092,93 @@
       ],
       "checkedAt": "2026-12-23",
       "recheck": "default-value"
+    },
+    {
+      "id": "elb.http-status-code-classes",
+      "title": "HTTP の応答コードの区分",
+      "kind": "feature",
+      "depth": "detail",
+      "checkedAt": "2026-12-24",
+      "text": "HTTP のステータスコードは、2xx が成功、3xx がリダイレクト、4xx がクライアント側のエラー、5xx がサーバー側のエラーを表す。200 は OK を表す。",
+      "sources": [
+        {
+          "title": "CloudWatch metrics for your Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-cloudwatch-metrics.html"
+        },
+        {
+          "title": "What's the Difference Between HTTP and HTTPS?",
+          "url": "https://aws.amazon.com/compare/the-difference-between-https-and-http/"
+        },
+        {
+          "title": "Supported status codes for custom responses",
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/customizing-the-response-status-codes.html"
+        }
+      ]
+    },
+    {
+      "id": "elb.http-status-code-examples",
+      "title": "HTTP の応答コードの例",
+      "kind": "feature",
+      "depth": "detail",
+      "checkedAt": "2026-12-24",
+      "text": "HTTP の応答コードでは、301 は恒久的なリダイレクト、403 は Forbidden（禁止）、404 はリソースが見つからないこと、500 は内部サーバーエラー、503 はサービスを利用できないことを表す。",
+      "sources": [
+        {
+          "title": "Action types for listener rules",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-action-types.html"
+        },
+        {
+          "title": "Troubleshoot your Application Load Balancers",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html"
+        },
+        {
+          "title": "What's the Difference Between HTTP and HTTPS?",
+          "url": "https://aws.amazon.com/compare/the-difference-between-https-and-http/"
+        }
+      ]
+    },
+    {
+      "id": "elb.https-vs-http",
+      "title": "HTTP は暗号化されず HTTPS は SSL/TLS を組み合わせる",
+      "kind": "feature",
+      "depth": "detail",
+      "checkedAt": "2026-12-24",
+      "text": "HTTP は暗号化していないデータを送るため、ブラウザから送った情報を第三者に傍受されて読まれるおそれがある。HTTPS は、HTTP のリクエストとレスポンスに SSL と TLS の技術を組み合わせたもので、すべてのデータを暗号化して送る。",
+      "sources": [
+        {
+          "title": "What's the Difference Between HTTP and HTTPS?",
+          "url": "https://aws.amazon.com/compare/the-difference-between-https-and-http/"
+        }
+      ]
+    },
+    {
+      "id": "elb.tls-protocol-roles",
+      "title": "TLS は暗号化と認証と改ざんの検知を行う",
+      "kind": "feature",
+      "depth": "detail",
+      "checkedAt": "2026-12-24",
+      "text": "TLS は SSL の後継で、暗号化と認証を可能にする安全な通信のプロトコルである。ハンドシェイクでは、ブラウザがサーバーの証明書を認証し、暗号鍵を交換する。TLS はメッセージ認証コード（MAC）を使い、メッセージが本物で改ざんされていないことを確かめる。SSL や SSL/TLS という呼び方は、多くの場合 TLS を指す。",
+      "sources": [
+        {
+          "title": "What's the Difference Between SSL and TLS?",
+          "url": "https://aws.amazon.com/compare/the-difference-between-ssl-and-tls/"
+        }
+      ],
+      "recheck": "end-of-life"
+    },
+    {
+      "id": "elb.unencrypted-listener-risk",
+      "title": "暗号化せずにロードバランサーへ送るデータのリスク",
+      "kind": "feature",
+      "depth": "detail",
+      "checkedAt": "2026-12-24",
+      "text": "クライアントとロードバランサーの間で送るデータは、暗号化して保護しないと、傍受、改ざん、不正アクセスを受けるおそれがある。Application Load Balancer では、この通信を保護するためにリスナーに HTTPS を使う。",
+      "sources": [
+        {
+          "title": "Security Hub CSPM controls for Elastic Load Balancing",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/elb-controls.html"
+        }
+      ]
     }
   ],
   "seeAlso": [
@@ -1115,5 +1202,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-23"
+  "updatedAt": "2026-12-24"
 }

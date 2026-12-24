@@ -9,12 +9,12 @@ export const RULES = {
     label: 'アドレスの数と範囲', text: 'プレフィックス長が 1 増えるとアドレスの数は半分になります', lessonRef: BASICS,
   },
   'size-range': {
-    label: 'VPC とサブネットの大きさ', value: { min: 16, max: 28 }, text: '/16〜/28',
+    label: 'VPC とサブネットの IPv4 CIDR の大きさ', value: { min: 16, max: 28 }, text: '/16〜/28',
     factRef: 'vpc.cidr-size', evidence: ['/16', '/28'],
   },
   reserved: {
     label: 'サブネットで予約されるアドレス', value: { head: 4, tail: 1 },
-    text: '先頭の 4 つと最後の 1 つ（合わせて 5 つ）',
+    text: 'この例の IPv4 サブネットの先頭の 4 つと最後の 1 つ（合わせて 5 つ）のアドレス',
     factRef: 'vpc.subnet-reserved-ips', evidence: ['先頭の 4 つと最後の 1 つ', '5 つ'],
   },
   'no-overlap-in-vpc': {
@@ -30,31 +30,32 @@ export const RULES = {
     factRef: 'vpc.regional-subnet-az', evidence: ['1 つのアベイラビリティーゾーン'],
   },
   'overlap-math': {
-    label: 'CIDR の範囲の関係', text: '範囲が同じか、片方がもう片方を含むときに重なります', lessonRef: 'lesson-3.4-vpc-design',
+    label: 'CIDR の範囲の関係', text: 'この画面では、2 つの範囲に同じアドレスが 1 つでもあれば「重なる」とします', lessonRef: 'lesson-3.4-vpc-design',
   },
   'peering-overlap': {
-    label: 'VPC ピアリングと CIDR の重なり', text: 'CIDR が一致または重複する VPC どうしではピアリング接続を作れません',
-    factRef: 'vpc.peering-overlap', evidence: ['一致または重複'],
+    label: 'VPC ピアリングと CIDR の重なり',
+    text: 'IPv4 または IPv6 の CIDR ブロックが一致または重複する VPC どうしでは、ピアリング接続を作れません。複数の CIDR を持つ VPC では、使わない CIDR だけが重なっていても接続を作れません',
+    factRef: 'vpc.peering-overlap', evidence: ['IPv4 または IPv6 の CIDR ブロック', '一致または重複', '使わない CIDR だけが重なっていても'],
   },
   'alb-subnet': {
     label: 'ALB が適切にスケールするための条件', value: { maxPrefix: 27, minFree: 8 },
-    text: '/27 か、それより大きい範囲で、空きのアドレスが 8 個以上',
+    text: '各 AZ で ALB を置くサブネットが /27 か、それより大きい範囲で、空きのアドレスが 8 個以上',
     factRef: 'elb.alb-subnet-capacity', evidence: ['/27', '8 個以上'],
   },
 };
 
 export const NOT_COVERED = [
-  'IPv6 の CIDR とサブネットは扱いません。',
+  'IPv6 の CIDR と、IPv6 のサブネットは扱いません。',
   'セカンダリ CIDR を足したあとの計算と、足せる範囲の制限は扱いません。',
-  'その範囲を VPC に使えるか（プライベートアドレスの範囲かなど）は確かめません。',
-  'サブネットの種類はルートで決まります。ここでは層の名前として扱うだけです。',
+  '作れる大きさかは判定しますが、設定した範囲を VPC に使えるかは判定しません。推奨されるプライベート IPv4 アドレスの範囲に含まれるかも判定しません。',
+  'サブネットの種類（パブリック、プライベートなど）はルートで決まります。サブネットがどの種類かは判定しません。',
   'VPC とサブネットの数の上限は扱いません。',
-  '使っているアドレスの数は、入力した値だけで数えます。',
+  'AWS 上で実際に使用中のアドレスの数は確認しません。',
 ];
 
 // 扱わないことの文に付けるレッスンへのリンク（文そのものを鍵にする。文を変えたら鍵も合わせる）
 export const NOT_COVERED_LINKS = {
-  'その範囲を VPC に使えるか（プライベートアドレスの範囲かなど）は確かめません。': { lessonRef: BASICS, label: 'プライベート IP アドレスの範囲' },
+  '作れる大きさかは判定しますが、設定した範囲を VPC に使えるかは判定しません。推奨されるプライベート IPv4 アドレスの範囲に含まれるかも判定しません。': { lessonRef: BASICS, label: 'プライベート IP アドレスの範囲' },
 };
 
 export const OUTPUT_KEYS = {
@@ -119,7 +120,7 @@ function size(config, block) {
   const { head, tail } = RULES.reserved.value;
   output.reserved = [
     ...Array.from({ length: head }, (_, i) => ({ address: formatIpv4(start + i), use: reservedUses[i] ?? '予約' })),
-    ...Array.from({ length: tail }, (_, i) => ({ address: formatIpv4(end - tail + i + 1), use: 'ブロードキャスト用' })),
+    ...Array.from({ length: tail }, (_, i) => ({ address: formatIpv4(end - tail + i + 1), use: 'ブロードキャストアドレス（VPC は非対応のため予約）' })),
   ];
   output.usable = total - reservedCount();
   rules.push('reserved');

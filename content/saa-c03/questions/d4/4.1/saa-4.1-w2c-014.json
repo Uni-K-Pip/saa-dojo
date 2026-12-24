@@ -8,66 +8,85 @@
     "4.1-S7"
   ],
   "services": [
-    "AWS Snow Family",
     "AWS DataSync",
     "AWS Direct Connect",
     "Amazon S3"
   ],
   "qualifier": "cost",
   "tags": [
-    "Snow Family",
-    "Snowball Edge",
-    "オフライン移行",
-    "帯域とデータ量"
+    "データ移行",
+    "帯域とデータ量",
+    "DataSync",
+    "Direct Connect",
+    "ホスト型接続"
   ],
   "difficulty": 2,
   "type": "single",
   "selectCount": 1,
-  "stem": "2026 年 6 月、ある海洋調査会社は、洋上の観測拠点にある約 150 TB の観測データを Amazon S3 に移すことにしました。拠点の衛星回線は上り 20 Mbps で、ほかの業務と共用のため、使える帯域は半分程度です。移行の期限は 2 か月後です。同社は 3 年前から AWS Snowball Edge を利用しており、現在もそのアカウントで Snowball Edge のジョブを作成できます。回線の増強費用を避け、最も低いコストで期限までに移行できる方法はどれですか。",
+  "stem": "ある放送局は、本社のファイルサーバーにある圧縮済みの番組映像、約 150 TB を、3 か月以内に Amazon S3 へ一度だけ移します。本社のインターネット回線は上り 100 Mbps で、業務にも使うため、移行に使えるのは 50 Mbps までです。AWS Direct Connect パートナーに確認したところ、本社への接続は、専用接続でもホスト型接続でも約 4 週間で開通でき、どちらも月単位で解約できます。移行のあとに、本社と AWS の間で大量のデータを送る予定はありません。期限を守りながら、最も低いコストで移行できる方法はどれですか。",
   "options": [
     {
       "id": "a",
-      "text": "Snowball Edge のインポートジョブを作成し、拠点でデバイスにデータをコピーして AWS に返送して、S3 に取り込む。",
+      "text": "1 Gbps の Direct Connect のホスト型接続をパートナーから調達し、AWS DataSync でその接続を通して S3 へ転送する。移行が終わったら接続を解約する。",
       "correct": true,
-      "rationale": "150 TB は、使える帯域が 10 Mbps 程度の回線では、何年もかかる量です。ネットワーク経由での転送が期限に間に合わない場合は、デバイスを物理的に輸送するオフライン転送が最も低コストです。Snowball Edge はデバイス利用料と輸送のみで、回線の増強は不要です。"
+      "rationale": "150 TB は、1 Gbps を使い切れば約 14 日で送れます。実際の速度が半分でも約 28 日なので、開通までの 4 週間を足しても 3 か月に収まります。Direct Connect のポート（ロケーションに用意される接続口）の時間料金は、接続を用意してある間だけかかるので、移行後に解約すれば費用は続きません。"
     },
     {
       "id": "b",
-      "text": "AWS DataSync のエージェントを拠点に配備し、衛星回線を通して S3 へ転送する。",
+      "text": "AWS DataSync のタスクに帯域の上限を 50 Mbps で設定し、今のインターネット回線を通して、S3 へ昼も夜も休まず転送する。移行が終わったらタスクを削除する。",
       "correct": false,
-      "rationale": "DataSync でも、転送速度は回線の帯域が上限です。10 Mbps 程度では 150 TB の転送に千日以上かかり、2 か月の期限に間に合いません。"
+      "rationale": "新しい接続の費用はかかりませんが、期限に間に合いません。150 TB を 50 Mbps で送ると約 280 日かかります。DataSync は転送を自動化し、転送中のデータを圧縮しますが、圧縮済みの映像はほとんど小さくならず、回線の帯域が上限になります。"
     },
     {
       "id": "c",
-      "text": "AWS Direct Connect の専用接続を拠点まで新たに敷設し、そこから S3 へ転送する。",
+      "text": "バケットで S3 Transfer Acceleration を有効にし、今のインターネット回線から、高速化用のエンドポイントへマルチパートアップロードで転送する。",
       "correct": false,
-      "rationale": "洋上の拠点に専用線を敷設するのは現実的ではなく、回線の増強費用を避けるという要件にも反します。開通までの期間も期限に収まりません。"
+      "rationale": "Transfer Acceleration は、クライアントとバケットの間の長距離の転送を速くする機能です。本社の回線の帯域は増えないので、50 Mbps では約 280 日かかり、期限に間に合いません。"
     },
     {
       "id": "d",
-      "text": "S3 Transfer Acceleration を有効にして、衛星回線から S3 へアップロードする。",
+      "text": "従量課金の 10 Gbps の Direct Connect の専用接続を別々のロケーションに 2 本新設し、AWS DataSync で S3 へ転送する。移行のあとも冗長な経路として残す。",
       "correct": false,
-      "rationale": "Transfer Acceleration は、遠距離の転送で S3 に至る経路を速くする機能で、拠点の回線の帯域自体は増えません。上りの帯域がボトルネックのため、期限に間に合いません。"
+      "rationale": "期限には間に合いますが、最も低いコストではありません。従量課金（専用接続にはほかに定額課金もあります）では、ポートの時間料金が接続ごとに、データが通っていない時間にもかかります。10 Gbps の 1 時間あたりの料金は 1 Gbps より高くなります。一度だけの移行のあとも、使わない 2 本分の料金を払い続けることになります。"
     }
   ],
-  "explanation": "データ移行の方法は、データ量と使える帯域から転送にかかる日数を計算して選びます。150 TB を 10 Mbps で転送すると、約 1.2 × 10^8 秒、つまり千日を超えます。2 か月の期限では、ネットワーク経由（DataSync、Transfer Acceleration、CLI など）はどれも間に合いません。専用線の Direct Connect も、洋上の拠点には敷設できず、開通にも時間がかかります。\n\nこのように、帯域に対してデータ量が大きすぎる場合は、物理デバイスにデータをコピーして輸送するオフライン転送が最も現実的で、低コストです。Snowball Edge は、デバイスを拠点に送ってもらい、データをコピーして返送すると、AWS が S3 に取り込みます。\n\nなお、AWS Snowball Edge は新規のお客様には提供されておらず、商用リージョンでのサポートは 2026 年 12 月 31 日までです。この問題は、その日より前に、すでに利用しているアカウントで移行する場面が前提です。新規のお客様は、オンライン転送なら AWS DataSync、物理的な持ち込みなら AWS Data Transfer Terminal や AWS パートナーのソリューションを検討します。",
+  "explanation": "データ移行の方法は、データ量と使える帯域から転送の日数を見積もり、期限に間に合う方法の中から費用の低い物を選びます。「データ量（ビット）÷ 使える帯域（ビット/秒）」で秒数を求め、1 日の秒数（86,400）で割ると日数になります。150 TB は 1,200 兆ビットです。50 Mbps なら約 2,400 万秒、つまり約 280 日かかります。1 Gbps なら約 120 万秒、つまり約 14 日です。\n\n今のインターネット回線では、DataSync を使っても、S3 Transfer Acceleration を使っても、3 か月の期限に間に合いません。回線の 100 Mbps を全部使えたとしても約 140 日かかるので、ネットワークで送るなら、帯域そのものを増やす必要があります。\n\n帯域が足りないときの方法として、AWS は、DataSync と Direct Connect のホスト型接続の組み合わせを案内しています。ホスト型接続は、Direct Connect パートナーが用意する接続で、移行の期間だけ調達できます。専用接続は、1 社だけで使う物理的な接続です。どちらの接続を使う場合も、本社に DataSync のエージェントを置いて転送します。Direct Connect を通して AWS へ送るデータには、Direct Connect のデータ転送料金がかかりません。主な費用は、接続を用意してある間のポート（Direct Connect ロケーションに用意される接続口）の時間料金、パートナーの料金、DataSync の転送量に応じた料金です。従量課金の 10 Gbps の専用接続を 2 本持ち続ける方法と比べると、時間あたりのポート料金が低く、払う期間も短く済みます。\n\nなお、古い教材では、回線が細いときの答えとしてデバイスを輸送する AWS Snowball Edge が出てきますが、新規のお客様には提供されておらず、商用リージョンでのサポートの期限は 2026 年 12 月 31 日です。",
   "keyPoints": [
-    "データ量 ÷ 使える帯域 で転送日数を概算する。期限に収まらないならオフライン転送（Snow ファミリー）を検討する",
-    "帯域が足りるなら、ネットワーク経由（CLI、DataSync）のほうが低コストなことが多い",
-    "Transfer Acceleration は回線の帯域を増やさない。Direct Connect は継続的な転送向けで、開通に時間がかかる",
-    "Snowball Edge は新規のお客様には提供されておらず、商用リージョンでのサポートは 2026 年 12 月 31 日まで。新規は DataSync や Data Transfer Terminal を検討"
+    "データ量（ビット）÷ 使える帯域（ビット/秒）で秒数を求め、日数に直して、期限に間に合う方法に絞ってから費用を比べる",
+    "今の回線では間に合わないが、新しい接続の開通を待てば間に合う、一度だけの移行 → DataSync と Direct Connect のホスト型接続を、移行の期間だけ使う",
+    "DataSync も S3 Transfer Acceleration も、拠点の回線の帯域は増やさない",
+    "Direct Connect のポートの時間料金は、データが通っていない時間にもかかる。使い終わった接続は解約する"
   ],
   "references": [
     {
-      "title": "What is Snowball Edge? - AWS Snowball Edge",
-      "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html"
+      "title": "AWS Snowball Edge availability change - AWS Snowball Edge",
+      "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html"
     },
     {
-      "title": "What is AWS DataSync? - AWS DataSync",
-      "url": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html"
+      "title": "AWS Direct Connect pricing",
+      "url": "https://aws.amazon.com/directconnect/pricing/pay-as-you-go/"
+    },
+    {
+      "title": "Amazon S3 FAQs",
+      "url": "https://aws.amazon.com/s3/faqs/"
+    },
+    {
+      "title": "AWS Snowball",
+      "url": "https://aws.amazon.com/snowball/"
     }
   ],
-  "lessonRefs": [],
+  "lessonRefs": [
+    "lesson-3.1-hybrid-storage",
+    "lesson-4.4-connectivity-and-edge-cost"
+  ],
+  "factRefs": [
+    "datasync.direct-connect-migration",
+    "datasync.bandwidth-limit",
+    "direct-connect.hosted-connection",
+    "direct-connect.port-hour-pricing",
+    "s3.transfer-acceleration",
+    "snow-family.end-of-support"
+  ],
   "pool": "practice",
   "needsSourceCheck": false,
   "createdBy": "w2c",

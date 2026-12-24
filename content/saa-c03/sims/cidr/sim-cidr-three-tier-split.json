@@ -1,6 +1,6 @@
 {
   "id": "sim-cidr-three-tier-split",
-  "title": "2 つの AZ と 3 つの層に分けられるか",
+  "title": "2 つの AZ にそれぞれ 3 層のサブネットを置けるか",
   "intro": "10.0.0.0/24 の VPC を使います。2 つの AZ のそれぞれにパブリック、アプリ、データの層を作ります。各層のサブネットは /26 にそろえます。",
   "predict": {
     "text": "6 つのサブネットがこの VPC に入りますか。",
@@ -46,7 +46,7 @@
     },
     {
       "id": "vpc-larger",
-      "label": "VPC を /23 にする",
+      "label": "VPC を最初から /23 で作る",
       "set": {
         "vpc": "10.0.0.0/23"
       }
@@ -91,18 +91,21 @@
     }
   },
   "explain": {
-    "initial": "{{rule:subnet-one-az}}。層ごとに AZ の数だけサブネットが要ります。全部で {{out:needed}} 個のアドレスが要ります。VPC の範囲は {{out:available}} 個なので、全部は入りません。",
+    "initial": "{{rule:subnet-one-az}}。この構成では各 AZ にすべての層を置くので、層ごとに AZ の数だけサブネットが要ります。全部で {{out:needed}} 個のアドレスが要ります。VPC の範囲は {{out:available}} 個なので、全部は入りません。",
     "toggles": {
       "subnet-smaller": "各サブネットを小さくすると、全部で {{out:needed}} 個のアドレスで足ります。割り当てたあとに VPC の範囲が {{out:remaining}} 個分残ります。",
-      "vpc-larger": "VPC の範囲が {{out:available}} 個に広がり、サブネットが全部入ります。割り当てたあとに {{out:remaining}} 個分残ります。",
-      "two-tiers": "層を減らすと、必要なサブネットも減ります。要るアドレスが {{out:needed}} 個になり、VPC の範囲にちょうど収まります。残りは {{out:remaining}} 個です。"
+      "vpc-larger": "VPC を作るときに /23 を選ぶと、範囲は {{out:available}} 個になり、サブネットが全部入ります。割り当てたあとに VPC の範囲が {{out:remaining}} 個分残ります。作った VPC の既存の CIDR ブロックの大きさは変えられません。",
+      "two-tiers": "層を減らすと、必要なサブネットも減ります。要るアドレスが {{out:needed}} 個になり、VPC の範囲にちょうど収まります。サブネットに使わない残りは {{out:remaining}} 個です。"
     }
   },
   "factRefs": [
     "vpc.regional-subnet-az",
     "vpc.cidr-size",
+    "vpc.cidr-secondary",
     "vpc.subnet-reserved-ips",
-    "vpc.subnet-cidr-subset"
+    "vpc.subnet-cidr-subset",
+    "vpc.private-ipv4-ranges",
+    "vpc.byoip-public-ranges"
   ],
   "lessonRefs": [
     "lesson-3.4-vpc-design",

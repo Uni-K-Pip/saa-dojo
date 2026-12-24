@@ -1,7 +1,7 @@
 {
   "id": "sim-cidr-reserved-addresses",
   "title": "小さなサブネットに何台置けるか",
-  "intro": "管理用のサーバーを置くために、VPC の中に 10.0.0.0/28 のサブネットを作ります。サーバーは 1 台ごとにプライベート IPv4 アドレスを 1 つ使います。",
+  "intro": "管理用のサーバーを置くために、VPC の中に 10.0.0.0/28 のサブネットを作ります。この例では、サーバー 1 台にプライベート IPv4 アドレスを 1 つずつ割り当てます。",
   "predict": {
     "text": "このサブネットで、サーバーに割り当てられるアドレスはいくつですか。",
     "key": "usable",
@@ -76,14 +76,17 @@
   "explain": {
     "initial": "サブネットのアドレスは全部で {{out:total}} 個です。AWS が{{rule:reserved}}を予約するため、割り当てられるのは残りの {{out:usable}} 個です。",
     "toggles": {
-      "prefix-27": "範囲を広げると、全部で {{out:total}} 個になります。AWS は{{rule:reserved}}を予約するため、残りの {{out:usable}} 個を割り当てられます。",
-      "prefix-24": "範囲をさらに広げると、全部で {{out:total}} 個になります。AWS は{{rule:reserved}}を予約するため、残りの {{out:usable}} 個を割り当てられます。",
+      "prefix-27": "最初の設定より範囲を広げると、アドレスは全部で {{out:total}} 個になります。AWS は{{rule:reserved}}を予約するため、残りの {{out:usable}} 個を割り当てられます。",
+      "prefix-24": "最初の設定より範囲を広げると、アドレスは全部で {{out:total}} 個になります。AWS は{{rule:reserved}}を予約するため、残りの {{out:usable}} 個を割り当てられます。",
       "prefix-29": "サブネットの IPv4 CIDR の大きさは {{rule:size-range}} の範囲です。この設定の範囲は小さすぎるので、サブネットを作れません。"
     }
   },
   "factRefs": [
     "vpc.subnet-reserved-ips",
-    "vpc.cidr-size"
+    "vpc.cidr-size",
+    "vpc.subnet-types",
+    "vpc.private-ipv4-ranges",
+    "vpc.byoip-public-ranges"
   ],
   "lessonRefs": [
     "lesson-basics-ip-subnet-routing"

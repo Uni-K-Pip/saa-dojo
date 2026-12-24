@@ -1311,6 +1311,154 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2.default-metrics-no-memory",
+      "title": "EC2 の既定のメトリクスとメモリ",
+      "kind": "feature",
+      "text": "EC2 が CloudWatch に送るメトリクスには、CPU 使用率（CPUUtilization）や、ネットワークで受信・送信したバイト数（NetworkIn、NetworkOut）などがある。メモリの使用状況は、EC2 が既定で送るメトリクスに加えて、インスタンスに CloudWatch エージェントをインストールすると収集できる。",
+      "depth": "core",
+      "recheck": "default-value",
+      "sources": [
+        {
+          "title": "CloudWatch metrics that are available for your instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html"
+        },
+        {
+          "title": "Metrics collected by the CloudWatch agent",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/metrics-collected-by-CloudWatch-agent.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ec2.basic-monitoring-no-charge",
+      "title": "EC2 の基本モニタリングと詳細モニタリングの料金",
+      "kind": "pricing",
+      "text": "EC2 の基本モニタリングには料金がかからない。詳細モニタリングのメトリクスには、CloudWatch の料金がかかる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Manage detailed monitoring for your EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-detailed-monitoring.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ec2.security-group-virtual-firewall",
+      "title": "セキュリティグループは EC2 の仮想ファイアウォール",
+      "kind": "feature",
+      "text": "セキュリティグループは、EC2 インスタンスの仮想ファイアウォールとして働き、インスタンスに入る通信と出る通信を制御する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 security groups for your EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ec2.iaas-category",
+      "title": "EC2 は IaaS に分類される",
+      "kind": "feature",
+      "text": "AWS の責任共有モデルの説明では、Amazon EC2 は IaaS に分類され、クラウド内のセキュリティは利用者が担う。EC2 では、利用者は、ゲスト OS（更新とセキュリティパッチを含む）とそこに入れたアプリケーションの管理、セキュリティグループの設定などに責任を持つ。Amazon S3 や Amazon DynamoDB のような抽象化されたサービスでは AWS が OS などを運用するが、データの管理は利用者の責任である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Shared Responsibility Model",
+          "url": "https://aws.amazon.com/compliance/shared-responsibility-model/"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ec2.capacity-in-minutes",
+      "title": "キャパシティは数分で増減できる",
+      "kind": "feature",
+      "text": "Amazon EC2 では、キャパシティの増減を、数時間や数日ではなく数分で行える。リージョンごとの上限の範囲内で、インスタンスは 1 台だけでなく、数百台や数千台を同時に起動することもできる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EC2 FAQs",
+          "url": "https://aws.amazon.com/ec2/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ec2.region-overview",
+      "title": "リージョンは AZ の集まりで、原則としてほかのリージョンから分離されている",
+      "kind": "feature",
+      "text": "リージョンは、AWS がデータセンターを集めて配置している、世界の地理的な場所で、独立して物理的に離れた複数の AZ で構成される。物理インフラとサービスは、一部の例外を除き、ほかのリージョンから分離されている。利用者がサービスの複製やコピーの機能を使うか自分で複製しない限り、あるリージョンで作ったリソースとデータはほかのリージョンに存在しない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Regions - AWS Fault Isolation Boundaries",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/regions.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ec2.az-design",
+      "title": "AZ 間の同期レプリケーションと、障害を同時に受けない設計",
+      "kind": "feature",
+      "text": "リージョン内の AZ は、高帯域・低遅延の専用の回線で結ばれ、ネットワークの性能は AZ 間の同期レプリケーションに十分である。AZ どうしは物理的に離れているので、万一、火災、竜巻、洪水が起きても、影響を受けるのは 1 つの AZ だけとされる。AZ は、商用電源の障害、給水の途絶、地震、火災、洪水などの影響を同時に受けないように設計されている。1 つの AZ が使えなくなってもアプリケーションが使えるように、複数の AZ に配置するのがベストプラクティスである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Global Infrastructure Regions & AZs",
+          "url": "https://aws.amazon.com/about-aws/global-infrastructure/regions_az/"
+        },
+        {
+          "title": "Availability Zones - AWS Fault Isolation Boundaries",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html"
+        },
+        {
+          "title": "AWS Regions and Availability Zones",
+          "url": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions-availability-zones.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ec2.service-scopes",
+      "title": "グローバル・リージョン・AZ のサービスの範囲",
+      "kind": "feature",
+      "text": "IAM、Route 53、CloudFront などはグローバルサービスに分類され、そのリソースは特定のリージョンに固有ではない。グローバルサービスの多くはコントロールプレーンが 1 つのリージョンにあり、データプレーンは世界に分散している。リージョンのサービスは複数の AZ の上に作られ、S3 は既定でリクエストとデータを複数の AZ に分散する。EC2 と EBS は AZ のサービス（ゾーンサービス）で、利用者が指定した AZ にリソースを作成して運用できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Global services - AWS Fault Isolation Boundaries",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html"
+        },
+        {
+          "title": "Regional services - AWS Fault Isolation Boundaries",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/regional-services.html"
+        },
+        {
+          "title": "Zonal services - AWS Fault Isolation Boundaries",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/zonal-services.html"
+        }
+      ],
+      "checkedAt": "2026-12-24",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ec2.resource-locations",
+      "title": "EC2 のリソースを置ける場所",
+      "kind": "feature",
+      "text": "EC2 は世界の複数の場所でホストされていて、その場所は、リージョン、アベイラビリティーゾーン、Local Zone、Outposts、Wavelength Zone で構成される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Regions and Zones - Amazon Elastic Compute Cloud",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
     }
   ],
   "references": [
@@ -1329,5 +1477,5 @@
   ],
   "createdBy": "sc7",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-23"
+  "updatedAt": "2026-12-24"
 }
