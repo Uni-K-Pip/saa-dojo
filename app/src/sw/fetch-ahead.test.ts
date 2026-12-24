@@ -1,26 +1,10 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchAhead } from './fetch-ahead';
+import { memoryCache } from './test-support';
 
 const BASE = 'https://example.test/saa-dojo/sw.js';
 const at = (path: string) => new URL(path, BASE).href;
-
-/** Cache の代わり。使う操作（keys・match・put）だけを持つ */
-function memoryCache() {
-  const store = new Map<string, Response>();
-  const urlOf = (key: RequestInfo | URL) => (key instanceof Request ? key.url : String(key));
-  return {
-    store,
-    keys: async () => [...store.keys()].map((url) => new Request(url)),
-    match: async (key: RequestInfo | URL) => store.get(urlOf(key))?.clone(),
-    put: async (key: RequestInfo | URL, response: Response) => {
-      // 本物と同じく、本文を最後まで受け取れたときだけ残す
-      const body = await response.arrayBuffer();
-      store.set(urlOf(key), new Response(body, response));
-    },
-    delete: async (key: RequestInfo | URL) => store.delete(urlOf(key)),
-  };
-}
 
 const lessons = Array.from({ length: 12 }, (_, i) => `data/lessons/l${i}.json`);
 const others = ['index.html', 'assets/a.js', 'data/index.json'];
@@ -74,6 +58,28 @@ describe('fetchAhead', () => {
     expect(modes.get(at('assets/a.js'))).toBe('default');
   });
 
+  it('まとめたファイルは、ほかを取り始めたあとに取る', async () => {
+    expect(await run(memoryCache())).toBe(true);
+    expect(requested.at(-1)).toBe(at(PACK));
+  });
+
+  it('入れ子のフォルダーの教材は、親のまとめたファイルに頼らずに取る', async () => {
+    const nested = 'data/lessons/sub/n.json';
+    server.set(at(nested), () => new Response(bodyOf(nested)));
+    const cache = memoryCache();
+    expect(await run(cache, { files: new Map([...files, [at(nested), at(nested)]]) })).toBe(true);
+    expect(requested).toContain(at(nested));
+    expect(await cache.store.get(at(nested))!.clone().text()).toBe(bodyOf(nested));
+  });
+
+  it('転送された返事は控えに入れず、false を返す', async () => {
+    const target = at('data/index.json');
+    server.set(target, () => Object.defineProperty(new Response('{}'), 'redirected', { value: true }));
+    const cache = memoryCache();
+    expect(await run(cache)).toBe(false);
+    expect(cache.store.has(files.get(target)!)).toBe(false);
+  });
+
   it('足りない教材が少しなら、まとめたファイルを使わずに足りない分だけを取る', async () => {
     const cache = memoryCache();
     await run(cache);
@@ -114,6 +120,7 @@ describe('fetchAhead', () => {
 describe('Workbox の取り込みと合わせた動き', () => {
   async function install(cache: ReturnType<typeof memoryCache>) {
     vi.stubGlobal('self', globalThis);
+    vi.stubGlobal('__WB_DISABLE_DEV_LOGS', true);
     vi.stubGlobal('location', new URL(BASE));
     vi.stubGlobal('registration', { scope: at('./') });
     vi.stubGlobal('caches', { open: async () => cache, match: cache.match });

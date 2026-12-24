@@ -9,7 +9,7 @@
 // 控えには 1 件ずつに分けて入れる。画面からは、1 件ずつ取ったときと同じに見える。
 
 export const PACK_DIR = 'data/packs/';
-/** 同時に取る数。絞りのないブラウザーで、画面の読み込みと回線を取り合いすぎない数 */
+/** 同時に取る数。Chromium では 3 個までに絞られるので、この数が効くのはほかのブラウザー（まだ測っていない） */
 const LIMIT = 8;
 /** 足りない教材がこれより少ないときは、まとめたファイルを使わずに 1 件ずつ取る（少しの更新で全部を取り直さない） */
 const PACK_FROM = 10;
@@ -35,15 +35,17 @@ export async function fetchAhead({ files, packs, base, cache }: FetchAheadOption
     // 前の版と中身が同じファイルは鍵も同じなので、取り直さない
     const have = new Set((await cache.keys()).map((request) => request.url));
     const missing = new Map([...files].filter(([, key]) => !have.has(key)));
-    const jobs: (() => Promise<unknown>)[] = [];
+    const packJobs: (() => Promise<unknown>)[] = [];
 
     const dataUrl = new URL('data/', base).href;
     for (const pack of packs) {
       const dir = pack.slice(PACK_DIR.length).split('.')[0];
-      const members = [...missing].filter(([url]) => url.startsWith(`${dataUrl}${dir}/`));
+      // まとめたファイルに入るのは、そのフォルダーの直下だけ（入れ子のフォルダーは別になる）
+      const prefix = `${dataUrl}${dir}/`;
+      const members = [...missing].filter(([url]) => url.startsWith(prefix) && !url.slice(prefix.length).includes('/'));
       if (members.length < PACK_FROM) continue;
       for (const [url] of members) missing.delete(url);
-      jobs.push(async () => {
+      packJobs.push(async () => {
         const texts = (await (await get(new URL(pack, base).href, 'default')).json()) as Record<string, string>;
         await Promise.all(members.map(([url, key]) => {
           const text = texts[url.slice(dataUrl.length)];
@@ -52,11 +54,13 @@ export async function fetchAhead({ files, packs, base, cache }: FetchAheadOption
         }));
       });
     }
-    for (const [url, key] of missing) {
+    const fileJobs = [...missing].map(([url, key]) => async () => {
       // 鍵に版の印が付く物は、ブラウザーの一時的な控えを使わずに取る（Workbox と同じ）。
       // 本文が途中で切れたら put が失敗し、控えには何も残らない
-      jobs.push(async () => cache.put(key, await get(url, key === url ? 'default' : 'reload')));
-    }
+      await cache.put(key, await get(url, key === url ? 'default' : 'reload'));
+    });
+    // まとめたファイルは大きいので最後に取る。初めて開いた人の画面が、まだ読み込み中のことがあり、先に取ると回線を取り合う
+    const jobs = [...fileJobs, ...packJobs];
 
     let failed = false;
     const worker = async () => {
