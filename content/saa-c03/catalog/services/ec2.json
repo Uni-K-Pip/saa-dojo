@@ -929,21 +929,6 @@
       "checkedAt": "2026-11-25"
     },
     {
-      "id": "ec2.region-isolation",
-      "title": "リージョンは互いに分離され、リソースは自動で複製されない",
-      "kind": "feature",
-      "text": "リージョンは、別々の地理的な領域である。各リージョンは、ほかのリージョンから分離されるように設計されていて、これにより最大限の耐障害性と安定性を得られる。リソースはリージョンに結び付いていて、リージョンは互いに分離されているので、リソースはリージョンをまたいで自動では複製されない。",
-      "examPoint": "リージョンをまたぐリソースの複製は、自動では行われない。",
-      "depth": "core",
-      "sources": [
-        {
-          "title": "Regions and Zones - Amazon Elastic Compute Cloud",
-          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html"
-        }
-      ],
-      "checkedAt": "2026-12-02"
-    },
-    {
       "id": "ec2.availability-zone",
       "title": "アベイラビリティーゾーンはリージョン内の分離された場所",
       "kind": "feature",
@@ -1182,7 +1167,7 @@
       "id": "ec2.region-price",
       "title": "料金の違いを踏まえたリージョンの選び方",
       "kind": "pricing",
-      "text": "リソースの料金はリージョンによって異なる。レイテンシー、データの所在地、データ主権、規制の要件を満たす範囲で料金の低いリージョンを使うと、費用を下げられる。ただし、データ転送料金がリージョン間の料金の差を上回ることがある。また、必要なサービスが使えないリージョンは選べない。",
+      "text": "リソースの料金はリージョンによって異なる。レイテンシー、データの所在地、データ主権、規制の要件を満たす範囲で料金の低いリージョンを使うと費用を下げられるが、必要なサービスが使えないリージョンは選べない。利用者やほかのリソースから遠いと、リージョン間のデータ転送やインターネットへの送信の料金を含めた合計では高くなることがあり、データ転送料金がリージョン間の料金の差を上回ることもある。",
       "depth": "core",
       "sources": [
         {
@@ -1190,7 +1175,7 @@
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost07-bp02.html"
         }
       ],
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "ec2.family-workloads-storage-accelerated",
@@ -1234,20 +1219,6 @@
         {
           "title": "Choosing a purchasing option for Amazon EC2",
           "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html"
-        }
-      ],
-      "checkedAt": "2026-12-23"
-    },
-    {
-      "id": "ec2.region-data-transfer",
-      "title": "料金の低いリージョンでもデータ転送で高くなることがある",
-      "kind": "pricing",
-      "text": "料金の低いリージョンでも、利用者やほかのリソースから遠いと、リージョン間のデータ転送やインターネットへの送信にかかる料金を含めた合計では高くなることがある。",
-      "depth": "core",
-      "sources": [
-        {
-          "title": "COST07-BP02 Choose Regions based on cost",
-          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost07-bp02.html"
         }
       ],
       "checkedAt": "2026-12-23"
@@ -1381,15 +1352,20 @@
       "id": "ec2.region-overview",
       "title": "リージョンは AZ の集まりで、原則としてほかのリージョンから分離されている",
       "kind": "feature",
-      "text": "リージョンは、AWS がデータセンターを集めて配置している、世界の地理的な場所で、独立して物理的に離れた複数の AZ で構成される。物理インフラとサービスは、一部の例外を除き、ほかのリージョンから分離されている。利用者がサービスの複製やコピーの機能を使うか自分で複製しない限り、あるリージョンで作ったリソースとデータはほかのリージョンに存在しない。",
+      "text": "リージョンは、AWS がデータセンターを集めて配置している、世界の地理的な場所で、独立して物理的に離れた複数の AZ で構成される。各リージョンは、ほかのリージョンから分離されるように設計されていて（物理インフラとサービスの分離には一部の例外がある）、これにより最大限の耐障害性と安定性を得られる。リソースはリージョンに結び付いていて、利用者がサービスの複製やコピーの機能を使うか自分で複製しない限り、あるリージョンで作ったリソースとデータはほかのリージョンに存在しない。",
       "depth": "core",
       "sources": [
         {
           "title": "Regions - AWS Fault Isolation Boundaries",
           "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/regions.html"
+        },
+        {
+          "title": "Regions and Zones - Amazon Elastic Compute Cloud",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html"
         }
       ],
-      "checkedAt": "2026-12-24"
+      "checkedAt": "2026-12-24",
+      "examPoint": "リージョンをまたぐリソースの複製は、自動では行われない。"
     },
     {
       "id": "ec2.az-design",
@@ -1476,6 +1452,21 @@
         {
           "title": "Amazon EC2 Dedicated Host Pricing",
           "url": "https://aws.amazon.com/ec2/dedicated-hosts/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ec2.dedicated-instances-isolation",
+      "title": "Dedicated Instances は AWS アカウント専用のハードウェアで動く",
+      "kind": "feature",
+      "text": "Dedicated Instances は、1 つの AWS アカウント専用のハードウェアで動く EC2 インスタンスで、ほかの AWS アカウントのインスタンスとはホストのハードウェアの水準で物理的に分離される。同じアカウントの Dedicated Instances でないインスタンスとは、ハードウェアを共有することがある。",
+      "examPoint": "EC2 インスタンスを実行する物理ホストを、ほかの AWS アカウントのインスタンスと共有しない要件に使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 Dedicated Instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html"
         }
       ],
       "checkedAt": "2026-12-24"
