@@ -12,6 +12,7 @@ import { useStudy } from '../state/study';
 import { catalogPath, type ServiceLinker } from '../domain/catalog';
 import { useServiceLinker } from '../state/useContent';
 import { TableWrap } from '../components/TableWrap';
+import { Keep } from '../components/Keep';
 
 function BucketTable({
   caption,
@@ -45,8 +46,8 @@ function BucketTable({
             return (
               <tr key={r.key}>
                 <td>{label(r.key)}</td>
-                <td className="num">
-                  {Math.round(r.rate * 100)}%（{r.correct}/{r.attempts}）
+                <td className="num wraps">
+                  <Keep parts={[`${Math.round(r.rate * 100)}%`, `（${r.correct}/${r.attempts}）`]} />
                 </td>
                 <td className="bar-cell" aria-hidden="true">
                   <div className={`progress${r.rate >= 0.7 ? ' ok' : ''}`}>

@@ -7,43 +7,30 @@
     "ec2"
   ],
   "decide": [
-    "イベントや API 呼び出しに応じて、サーバーを管理せずにコードを実行したいなら Lambda",
-    "サーバーや EC2 インスタンスのクラスターを管理せずに、コンテナを実行したいなら Fargate",
-    "仮想サーバーを起動して、セキュリティ・ネットワーク・ストレージを自分で設定・管理したいなら EC2"
+    "イベントや API 呼び出しをきっかけに、サーバーを管理せずに関数を実行したいなら Lambda",
+    "コンテナを ECS のタスクや EKS の Pod として、サーバーを管理せずに動かしたいなら Fargate",
+    "仮想サーバーを自分で起動・管理したいなら EC2"
   ],
   "rows": [
     {
-      "axis": "動かすもの",
+      "axis": "実行単位",
       "values": {
-        "lambda": "関数のコード（API Gateway、S3 などの AWS サービスをトリガーに実行する）",
-        "fargate": "コンテナ（ECS ではタスク、EKS では Pod）",
-        "ec2": "AMI から起動するインスタンス"
+        "lambda": "イベントや API 呼び出しで動く関数（Lambda Event Functions の場合）",
+        "fargate": "ECS のタスク、EKS の Pod",
+        "ec2": "仮想サーバー（EC2 インスタンス）"
       },
       "factRefs": [
         "lambda.event-triggers",
         "fargate.ecs-and-eks",
-        "ec2.ami-regional"
-      ]
-    },
-    {
-      "axis": "計算資源の決まり方",
-      "values": {
-        "lambda": "関数のメモリの設定で決まる（CPU の能力は、メモリの設定量に比例して割り当てられる）",
-        "fargate": "タスクレベルの CPU とメモリの指定で決まる（CPU ごとに許される組み合わせから選ぶ）",
-        "ec2": "インスタンスタイプで決まる（CPU、メモリ、ストレージ、ネットワークの容量の組み合わせ）"
-      },
-      "factRefs": [
-        "lambda.memory-cpu",
-        "fargate.task-size",
-        "ec2.instance-types-families"
+        "ec2.virtual-servers"
       ]
     },
     {
       "axis": "サーバーの管理",
       "values": {
-        "lambda": "利用者は行わない（サーバーの保守、容量の確保、スケーリング、パッチ適用を、AWS が自動で行う）",
+        "lambda": "利用者は行わない（サーバーの保守、容量の確保、スケーリング、パッチ適用といった基盤の管理は、AWS が自動で行う）",
         "fargate": "利用者は行わない（サーバーや EC2 インスタンスのクラスターを管理せずに、コンテナを実行できる）",
-        "ec2": "利用者が行う（ゲスト OS と、そこに入れたソフトウェアを、更新とセキュリティパッチを含めて管理する。クラウドを動かすインフラストラクチャは、AWS が保護する）"
+        "ec2": "利用者が、ゲスト OS と導入したソフトウェアを管理する（更新とセキュリティパッチを含む）"
       },
       "factRefs": [
         "lambda.shared-responsibility",
@@ -52,15 +39,29 @@
       ]
     },
     {
+      "axis": "CPU とメモリの決まり方",
+      "values": {
+        "lambda": "関数のメモリの設定で決まり、CPU の能力はメモリの設定量に比例する（Lambda Event Functions の既定のコンピューティングタイプの場合）",
+        "fargate": "ECS では、CPU とメモリの決められた組み合わせから、タスク定義でタスクごとに選ぶ",
+        "ec2": "選んだインスタンスタイプで決まる"
+      },
+      "factRefs": [
+        "lambda.memory-cpu",
+        "fargate.task-size",
+        "ec2.instance-types-families"
+      ]
+    },
+    {
       "axis": "料金のかかり方",
       "values": {
-        "lambda": "リクエストの回数と、実行時間とメモリの量を掛けた GB 秒で決まる（プロビジョニングされた同時実行には、確保している間の別の料金がかかる）",
-        "fargate": "vCPU、メモリ、OS、CPU アーキテクチャ、ストレージの 5 つの要素で決まり、秒単位で計算される",
-        "ec2": "オンデマンドインスタンスでは、コンピューティング容量の料金を秒単位か時間単位で支払う（停止した状態では使用料がかからない。Linux や Windows などは秒単位で最小 60 秒、SUSE Linux Enterprise Server は 1 時間単位）"
+        "lambda": "リクエストの回数と、実行時間にメモリの量を掛けた値に応じて課金される（Lambda Event Functions の既定のコンピューティングタイプの場合）",
+        "fargate": "vCPU・メモリ・OS などの構成と、課金対象の時間に応じて課金される（最低課金時間あり）",
+        "ec2": "オンデマンドでは、処理をしていない間も、実行中のインスタンスに課金される"
       },
       "factRefs": [
         "lambda.pricing-model",
         "fargate.pricing-model",
+        "fargate.billing-duration",
         "ec2.on-demand-billing-unit"
       ]
     }
@@ -71,14 +72,14 @@
       "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"
     },
     {
-      "title": "Architect for AWS Fargate for Amazon ECS - Amazon Elastic Container Service",
-      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html"
+      "title": "AWS Fargate",
+      "url": "https://aws.amazon.com/fargate/"
     },
     {
       "title": "What is Amazon EC2? - Amazon Elastic Compute Cloud",
       "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     }
   ],
-  "checkedAt": "2026-11-21",
+  "checkedAt": "2026-12-24",
   "createdBy": "sc30"
 }
