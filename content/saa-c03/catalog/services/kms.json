@@ -666,6 +666,35 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "kms.customer-key-deletion-waiting-period",
+      "title": "カスタマーマネージドキーの削除の待機期間",
+      "kind": "constraint",
+      "text": "削除を予約できるのはカスタマーマネージドキーだけで、AWS マネージドキーと AWS 所有のキーは削除できない。KMS キーの削除の予約では、AWS KMS は 7〜30 日（既定は 30 日）の待機期間の指定を求める。マルチリージョンのプライマリキーの待機期間は、最後のレプリカキーが削除されてから始まる。",
+      "depth": "detail",
+      "recheck": "default-value",
+      "sources": [
+        {
+          "title": "Delete an AWS KMS key",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "kms.s3-sse-kms-key-choice",
+      "title": "SSE-KMS で使う KMS キー",
+      "kind": "feature",
+      "text": "Amazon S3 の SSE-KMS では、AWS マネージドキー（aws/s3）か、利用者が作成した対称暗号のカスタマーマネージドキーを使える。KMS キーは、バケットと同じリージョンにある必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using server-side encryption with AWS KMS keys (SSE-KMS)",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
     }
   ],
   "seeAlso": [
