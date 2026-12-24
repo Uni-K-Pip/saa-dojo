@@ -72,7 +72,7 @@ export function UpdateToast() {
     return (
       <div ref={toastRef} className="toast" role="status">
         <span>新しいバージョンがあります。</span>
-        {/* 2 つのボタンは、狭い画面でも同じ段に並べる */}
+        {/* 2 つのボタンは同じ段に並べ、収まらないときだけ折り返す */}
         <div className="toast-actions">
           <button type="button" className="btn small primary" onClick={() => void updateServiceWorker(true)}>
             再読み込み
