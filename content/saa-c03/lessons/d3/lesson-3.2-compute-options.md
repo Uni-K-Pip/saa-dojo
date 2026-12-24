@@ -88,7 +88,7 @@ AWS Batch は、投入されたジョブの量と規模に応じて、コンピ�
 ## ひっかけ注意
 
 > **ひっかけ注意**
-> 通常の Lambda 関数の 1 回の実行は最大 30 分です。Lambda Managed Instances では、非同期呼び出しと、イベントソースマッピング経由の呼び出し（Amazon MQ と Amazon DocumentDB を除く）に限り、最大 90 分まで設定できます。なお、Amazon MQ と Amazon DocumentDB のイベントソースマッピングは、タイムアウトが 14 分までの関数だけに対応します。この上限を超える処理には、要件に応じて Batch や Fargate、EC2 を選びます。
+> 通常の Lambda 関数の 1 回の実行は最大 30 分です。ただし、Amazon MQ と Amazon DocumentDB のイベントソースマッピングは、タイムアウトが 14 分までの関数だけに対応します。Lambda Managed Instances では、非同期呼び出しと、ほかのイベントソースマッピング経由の呼び出しに限り、最大 90 分まで設定できます。それぞれの上限を超える処理には、要件に応じて Batch や Fargate、EC2 を選びます。
 
 > **ひっかけ注意**
 > Amazon EMR は、Spark、Hadoop、Hive などで大量のデータを分散処理するサービスです。コンテナ化された独立したジョブを大量に流すなら、AWS Batch が向きます。既存のコンテナを Spark に書き直すことになるなら、Batch のほうが合います。
