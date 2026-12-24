@@ -27,14 +27,14 @@
   ],
   "avoidWhen": [
     {
-      "text": "Outposts サーバーは販売が終了しているので、新しく置くならラックを選ぶ。現地で動かせるサービスとしてサーバーに挙げられているのが EC2・ECS・IoT Greengrass である点も違い",
+      "text": "Outposts サーバーは販売が終了しているので、新しい構成ではサーバーを選ばず、ラックを検討する。現地で動かせるサービスも、サーバー（EC2・ECS・IoT Greengrass）はラックより少ない",
       "factRefs": [
         "outposts.servers-end-of-sale",
         "outposts.local-services"
       ]
     },
     {
-      "text": "リージョンへのサービスリンクを安定して確保できない拠点では、リージョンに依存する DNS などが使えなくなる",
+      "text": "リージョンへのサービスリンクを安定して確保できない拠点では、リージョンにホストされる Route 53 リゾルバーを使う DNS の機能が使えなくなる",
       "factRefs": [
         "outposts.service-link",
         "outposts.dns-service-link"
@@ -100,7 +100,7 @@
       "id": "outposts.local-services",
       "title": "ラックとサーバーで動かせるサービスの違い",
       "kind": "constraint",
-      "text": "Outposts ラックでは、EC2、ECS、EKS、EBS、S3、RDS、Application Load Balancer、Route 53 Resolver などのサービスを現地で動かせる。Outposts サーバーで現地で動かせるサービスとして AWS が挙げているのは、EC2、ECS、AWS IoT Greengrass である。ただし、AWS は Outposts サーバーの販売を終了している。",
+      "text": "Outposts ラックでは、EC2、ECS、EKS、EBS、S3、RDS、Application Load Balancer、Route 53 Resolver などのサービスを現地で動かせる。ただし、使えるサービスは、Outpost が属するリージョンによって異なる。Outposts サーバーで現地で動かせるサービスとして AWS が挙げているのは、EC2、ECS、AWS IoT Greengrass である。ただし、AWS は Outposts サーバーの販売を終了している。",
       "depth": "core",
       "sources": [
         {
@@ -110,6 +110,10 @@
         {
           "title": "AWS Outposts servers",
           "url": "https://aws.amazon.com/outposts/servers/"
+        },
+        {
+          "title": "What is AWS Outposts?",
+          "url": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html"
         }
       ],
       "checkedAt": "2026-12-25",
