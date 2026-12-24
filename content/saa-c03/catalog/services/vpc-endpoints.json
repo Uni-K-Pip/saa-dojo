@@ -223,17 +223,22 @@
     },
     {
       "id": "vpc-endpoints.policy-no-override",
-      "title": "エンドポイントポリシーは他のポリシーを置き換えない",
+      "title": "エンドポイントポリシーはほかのポリシーを置き換えない（対応しないサービスもある）",
       "kind": "constraint",
-      "text": "エンドポイントポリシーは、アイデンティティベースのポリシーやリソースベースのポリシーを上書きも置き換えもしない。たとえば S3 では、バケットポリシーでも特定のエンドポイントや VPC からのバケットへのアクセスを制御できる。",
+      "text": "エンドポイントポリシーは、アイデンティティベースのポリシーやリソースベースのポリシーを上書きも置き換えもしない。たとえば S3 では、バケットポリシーでも特定のエンドポイントや VPC からのバケットへのアクセスを制御できる。エンドポイントポリシーは、AWS サービス向けのインターフェイスエンドポイントとゲートウェイエンドポイントに、作成時に 1 つアタッチでき、後から更新もできる。ただし、すべての AWS サービスが対応しているわけではなく、対応しないサービスでは、そのサービス用のどのエンドポイントでも、エンドポイントへの全アクセスが許可される。",
       "depth": "core",
       "sources": [
         {
           "title": "Control access to VPC endpoints using endpoint policies",
           "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html"
+        },
+        {
+          "title": "Controlling access from VPC endpoints with bucket policies - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies-vpc-endpoint.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-24",
+      "recheck": "default-value"
     },
     {
       "id": "vpc-endpoints.policy-default",
@@ -431,21 +436,6 @@
       "checkedAt": "2026-12-15"
     },
     {
-      "id": "vpc-endpoints.policy-support",
-      "title": "エンドポイントポリシーを使えるエンドポイントとサービス",
-      "kind": "constraint",
-      "recheck": "default-value",
-      "text": "AWS サービス向けのインターフェイスエンドポイントとゲートウェイエンドポイントには、作成時にエンドポイントポリシーを 1 つアタッチでき、後から更新もできる。ただし、すべての AWS サービスがエンドポイントポリシーに対応しているわけではなく、対応しないサービスでは、そのサービス用のどのエンドポイントでも、エンドポイントへの全アクセスが許可される。なお、エンドポイントポリシーは、アイデンティティベースのポリシーやリソースベースのポリシーを上書きも置き換えもしない。",
-      "depth": "detail",
-      "sources": [
-        {
-          "title": "Control access to VPC endpoints using endpoint policies",
-          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html"
-        }
-      ],
-      "checkedAt": "2026-12-23"
-    },
-    {
       "id": "vpc-endpoints.s3-endpoint-specific-dns",
       "title": "S3 のインターフェイスエンドポイントに固有の DNS 名",
       "kind": "feature",
@@ -476,6 +466,20 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "vpc-endpoints.s3-prefix-list",
+      "title": "S3 のマネージドプレフィックスリスト",
+      "kind": "integration",
+      "text": "AWS マネージドプレフィックスリストは、AWS のサービスが使う IP アドレス範囲の集合である。AWS は S3 向けに、リージョンごとのもの（com.amazonaws.<リージョン>.s3）を提供する。AWS が管理するため、利用者は作成・変更・共有・削除ができず、セキュリティグループやルートテーブルなどの AWS リソースから参照して使う。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS-managed prefix lists",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/working-with-aws-managed-prefix-lists.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
     }
   ],
   "seeAlso": [
@@ -507,5 +511,5 @@
   ],
   "createdBy": "sc35",
   "createdAt": "2026-11-21",
-  "updatedAt": "2026-12-23"
+  "updatedAt": "2026-12-24"
 }
