@@ -77,7 +77,7 @@ SFTP コネクタは相手の SFTP サーバーに接続を確立し、そのサ
 
 ### AWS Snowball Edge
 
-AWS Snowball Edge は、オンライン転送に使える帯域が足りないときに、物理デバイスで大量のデータを運ぶ手段です。新規の利用者には提供されていません。すべての AWS 商用リージョンでのサポートは 2026 年 12 月 31 日までです。AWS は新規の利用者に対して、オンライン転送には DataSync、物理的な転送には AWS Data Transfer Terminal やパートナーのソリューション、エッジでの計算には AWS Outposts を案内しています。
+AWS Snowball Edge は、オンライン転送に使える帯域が足りないときに、物理デバイスで大量のデータを運ぶ手段です。新規の利用者には提供されていません。すべての AWS 商用リージョンでのサポートは 2026 年 12 月 31 日までです。AWS は新規の利用者に対して、オンライン転送には DataSync、物理的な転送には AWS Data Transfer Terminal（現時点の対象は AWS Enterprise Support の利用者）や AWS パートナーのソリューション、エッジでの計算には AWS Outposts を案内しています。
 
 ## 使い分け
 
