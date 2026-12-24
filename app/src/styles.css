@@ -578,6 +578,7 @@ table.data td > a:not(:has(.keep)) {
     padding: 0;
     border: none;
     text-align: left;
+    --history-time-label: inline;
   }
 }
 
@@ -610,6 +611,18 @@ table.data td > a:not(:has(.keep)) {
     padding: 0;
     border: none;
     text-align: left;
+    --history-time-label: inline;
+  }
+}
+
+/* 段では見出しが見えないので、所要時間の前に「時間」と添える（段でなければ --history-time-label がなく、出ない）。
+   15.4em は、添えても段の行数が増えすぎない枠の幅（これより狭いと、添えない）。
+   2 つ目の content は、見出しと二重に読み上げないための空の代わりの文。この書き方を知らないブラウザーでは 1 つ目が残る */
+@container (min-width: 15.4em) {
+  .history-wrap tbody td.num:not(.wraps)::before {
+    display: var(--history-time-label, none);
+    content: '時間 ';
+    content: '時間 ' / '';
   }
 }
 
