@@ -21,9 +21,24 @@ import { useStudy } from '../state/study';
 import { TableWrap } from '../components/TableWrap';
 import { Keep } from '../components/Keep';
 
-const KIND_LABELS: Record<MockKind, string> = { random: 'ランダム模試', mockA: '保留模試 A', mockB: '保留模試 B' };
-// 履歴の表で、狭いときに折ってよい所
-const KIND_PARTS = { random: ['ランダム', '模試'], mockA: ['保留', '模試 A'], mockB: ['保留', '模試 B'] } as const;
+// 配列の区切りは、履歴の表が狭いときに折ってよい所
+const KIND_PARTS: Record<MockKind, string[]> = { random: ['ランダム', '模試'], mockA: ['保留', '模試 A'], mockB: ['保留', '模試 B'] };
+const KIND_LABELS = Object.fromEntries(Object.entries(KIND_PARTS).map(([k, p]) => [k, p.join('')])) as Record<MockKind, string>;
+
+/** 日時。枠が狭いときだけ、年の後ろと、日付と時刻の間で折る（数字の途中では折らない） */
+function When({ at }: { at: number }) {
+  const [date = '', time = ''] = new Date(at).toLocaleString('ja-JP', { dateStyle: 'short', timeStyle: 'short' }).split(' ');
+  const year = date.slice(0, date.indexOf('/') + 1);
+  return (
+    <>
+      <span className="keep">
+        <span className="digits">{year}</span>
+        <span className="digits">{date.slice(year.length)}</span>
+      </span>{' '}
+      <span className="keep digits">{time}</span>
+    </>
+  );
+}
 
 export default function MockPage() {
   const index = use(loadQuestionIndex());
@@ -181,10 +196,13 @@ export default function MockPage() {
                   {results.slice(0, 20).map((r) => (
                     <tr key={r.eventId}>
                       <td>
-                        <Keep parts={new Date(r.at).toLocaleString('ja-JP', { dateStyle: 'short', timeStyle: 'short' }).split(/( )/)} />
+                        <When at={r.at} />
                       </td>
                       <td>
-                        <Keep parts={[...KIND_PARTS[r.kind], `（${r.total} 問）`]} />
+                        <Keep parts={KIND_PARTS[r.kind]} />
+                        <span className="keep">
+                          （<span className="digits">{r.total}</span> 問）
+                        </span>
                       </td>
                       <td className="num wraps">
                         <Keep parts={[`${Math.round((r.correct / Math.max(1, r.total)) * 100)}%`, `（${r.correct}/${r.total}）`]} />
