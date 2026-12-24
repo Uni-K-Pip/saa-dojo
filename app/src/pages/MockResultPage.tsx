@@ -11,8 +11,7 @@ import { useStudy } from '../state/study';
 import { useCatalogContext } from '../state/useContent';
 import { loadLessons } from '../content/loader';
 import { TableWrap } from '../components/TableWrap';
-
-const KIND_LABELS = { random: 'ランダム模試', mockA: '保留模試 A', mockB: '保留模試 B' } as const;
+import { mockKindLabel } from '../domain/labels';
 
 export default function MockResultPage() {
   const { id = '' } = useParams();
@@ -44,7 +43,9 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
   const [filter, setFilter] = useState<Filter>('all');
   const pct = Math.round((result.correct / Math.max(1, result.total)) * 100);
   const domainName = (d: number) => blueprint?.domains.find((x) => x.id === d)?.nameJa ?? (d === 0 ? '基礎' : `ドメイン ${d}`);
-  const isFirst = result.kind !== 'random' && firstAttempt(events, result.kind)?.sessionId === result.sessionId;
+  // 保留模試だけが合格準備度の判定に使われる。知らない種類の結果には、その説明を出さない
+  const held = result.kind === 'mockA' || result.kind === 'mockB' ? result.kind : null;
+  const isFirst = held !== null && firstAttempt(events, held)?.sessionId === result.sessionId;
 
   const rows = report.questions
     .map((r, i) => ({ ...r, i }))
@@ -63,7 +64,7 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
 
   return (
     <div>
-      <h1>{KIND_LABELS[result.kind]}の結果</h1>
+      <h1>{mockKindLabel(result.kind)}の結果</h1>
       <section className="card">
         <div className="stat-grid">
           <div className="stat">
@@ -87,7 +88,7 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
             <span className="stat-label">1問あたりの平均時間</span>
           </div>
         </div>
-        {result.kind !== 'random' && (
+        {held !== null && (
           <p className="small">
             {isFirst
               ? `初回の結果として合格準備度に反映されます（基準は 80% 以上）。${pct >= 80 ? '基準を満たしました。' : '基準に届きませんでした。'}`
