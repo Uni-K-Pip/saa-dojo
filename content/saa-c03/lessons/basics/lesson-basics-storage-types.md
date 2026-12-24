@@ -33,10 +33,10 @@ createdBy: f
 
 ### ファイルストレージ
 
-ファイルストレージは、フォルダーとファイルの階層でデータを管理し、ネットワーク経由で複数のサーバーから同時に使えます。社内の「共有フォルダー」と同じ考え方です。たとえば、Linux のインスタンスからは Amazon EFS を NFS で、Amazon FSx for Windows File Server は SMB で使います（NFS も SMB もプロトコル、つまり通信の決まりです）。
+ファイルストレージは、フォルダーとファイルの階層でデータを管理し、ネットワーク経由で複数のサーバーから同時に使えます。社内の「共有フォルダー」と同じ考え方です。たとえば、Linux のインスタンスからは、Amazon EFS を NFS で使います。Windows の共有フォルダーとして使う Amazon FSx for Windows File Server は、SMB で使います（NFS も SMB もプロトコル、つまり通信の決まりです）。
 
-- **Amazon EFS**: Linux 向けのファイルストレージです（NFS）。ファイルの追加や削除に合わせて容量が自動で増減し、容量を事前に決める必要がありません。多くの EC2 インスタンスから同時に使えます。推奨される Regional のファイルシステムは、データを複数の AZ に保存します（1 つの AZ にだけ保存する One Zone もあります）。Windows のインスタンスでは使えません。
-- **Amazon FSx**: 用途に合わせて選べる、AWS が管理する（フルマネージドの）ファイルストレージです。Windows の共有フォルダー（SMB）として使える Amazon FSx for Windows File Server や、高性能計算向けの Amazon FSx for Lustre などがあります。
+- **Amazon EFS**: Linux 向けのファイルストレージです（NFS）。ファイルの追加や削除に合わせて容量が自動で増減し、容量を事前に決める必要がありません。複数の EC2 インスタンスから同時に使えます。推奨される Regional のファイルシステムは、データを複数の AZ に保存します（1 つの AZ にだけ保存する One Zone もあります）。Windows のインスタンスでは使えません。
+- **Amazon FSx**: Windows 向けや高性能計算向けなどがある、AWS のマネージドのファイルストレージです。Windows の共有フォルダー（SMB）として使える Amazon FSx for Windows File Server や、高性能計算向けの Amazon FSx for Lustre などがあります。
 
 ### オブジェクトストレージ
 
