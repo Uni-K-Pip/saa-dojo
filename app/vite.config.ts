@@ -43,6 +43,10 @@ export default defineConfig({
     VitePWA({
       // 更新があればトーストで知らせ、利用者の操作で再読み込みする
       registerType: 'prompt',
+      // Service Worker は自分で書く（ファイルを同時に取るため）
+      strategies: 'injectManifest',
+      srcDir: 'src/sw',
+      filename: 'sw.ts',
       injectRegister: false,
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
@@ -61,12 +65,10 @@ export default defineConfig({
           { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
+      injectManifest: {
         // アプリ本体と全コンテンツデータを事前キャッシュし、オフラインで使えるようにする
         globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest}', 'data/**/*.json'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
-        navigateFallback: 'index.html',
-        cleanupOutdatedCaches: true,
       },
     }),
   ],

@@ -9,7 +9,7 @@ import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import * as schema from '../../../scripts/lib/schema.mjs';
-import { buildOutputs, classify, parseContent, writeOutputs } from '../lib/content-build.mjs';
+import { buildOutputs, buildPacks, classify, parseContent, writeOutputs } from '../lib/content-build.mjs';
 import { catalogHash } from '../../../scripts/lib/catalog.mjs';
 import { remarkInlineChecks } from '../../src/components/markdown-plugins.ts';
 
@@ -259,6 +259,14 @@ describe('コンテンツのビルド', () => {
     const b = buildOutputs(p, schema);
     expect(a.manifest.contentHash).toBe(b.manifest.contentHash);
     expect(a.files.map((f) => f.rel)).toEqual(b.files.map((f) => f.rel));
+  });
+
+  it('ファイルの多いフォルダーは、元と同じ中身のまとめた写しも出す（一覧には載せない）', () => {
+    const many = Array.from({ length: 10 }, (_, i) => ({ rel: `catalog/s${i}.json`, text: `{"id":"s${i}","文":"教材"}` }));
+    const few = Array.from({ length: 9 }, (_, i) => ({ rel: `labs/l${i}.json`, text: '{}' }));
+    const packs = buildPacks([...many, ...few, { rel: 'index.json', text: '[]' }]);
+    expect(packs.map((f) => f.rel)).toEqual([expect.stringMatching(/^packs\/catalog\.[0-9a-f]{12}\.json$/)]);
+    expect(JSON.parse(packs[0].text)).toEqual(Object.fromEntries(many.map((f) => [f.rel, f.text])));
   });
 
   it('出力先に見知らぬファイルがあるときは消さない', () => {

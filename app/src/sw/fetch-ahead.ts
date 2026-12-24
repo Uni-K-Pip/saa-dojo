@@ -1,0 +1,72 @@
+// オフライン用のファイルを、まとめて・同時に取って控えへ入れる（Service Worker の install で、Workbox より先に動かす）。
+//
+// Workbox は 1 個ずつ順に取るので、300 個を超えると、待ち時間が個数の分だけ積み重なる。
+// ここで先に入れておくと、Workbox は控えにある物を飛ばし、足りない物だけを取る。
+// 全部そろったかの確かめと、そろわないときに新しい版を捨てる判断は、Workbox に任せる。
+//
+// 同時に取るだけでは足りない: Chromium は、準備中の Service Worker の取得を同時に 3 個までに絞る。
+// そこで、小さい教材は「まとめたファイル」（data/packs/。scripts/lib/content-build.mjs が作る）で取り、
+// 控えには 1 件ずつに分けて入れる。画面からは、1 件ずつ取ったときと同じに見える。
+
+export const PACK_DIR = 'data/packs/';
+/** 同時に取る数。絞りのないブラウザーで、画面の読み込みと回線を取り合いすぎない数 */
+const LIMIT = 8;
+/** 足りない教材がこれより少ないときは、まとめたファイルを使わずに 1 件ずつ取る（少しの更新で全部を取り直さない） */
+const PACK_FROM = 10;
+
+export interface FetchAheadOptions {
+  /** 取る URL → 控えの鍵（PrecacheController.getURLsToCacheKeys() の形。どちらも絶対 URL） */
+  files: ReadonlyMap<string, string>;
+  /** まとめたファイルの URL（data/packs/<フォルダー>.<ハッシュ>.json）。base からの相対 */
+  packs: readonly string[];
+  base: string;
+  cache: Cache;
+}
+
+async function get(url: string, mode: RequestCache): Promise<Response> {
+  const response = await fetch(url, { cache: mode, credentials: 'same-origin' });
+  if (!response.ok || response.redirected) throw new Error(`${response.status} ${url}`);
+  return response;
+}
+
+/** 全部そろえば true。1 個でも失敗したら、残りを取らずに false を返す（例外は投げない） */
+export async function fetchAhead({ files, packs, base, cache }: FetchAheadOptions): Promise<boolean> {
+  try {
+    // 前の版と中身が同じファイルは鍵も同じなので、取り直さない
+    const have = new Set((await cache.keys()).map((request) => request.url));
+    const missing = new Map([...files].filter(([, key]) => !have.has(key)));
+    const jobs: (() => Promise<unknown>)[] = [];
+
+    const dataUrl = new URL('data/', base).href;
+    for (const pack of packs) {
+      const dir = pack.slice(PACK_DIR.length).split('.')[0];
+      const members = [...missing].filter(([url]) => url.startsWith(`${dataUrl}${dir}/`));
+      if (members.length < PACK_FROM) continue;
+      for (const [url] of members) missing.delete(url);
+      jobs.push(async () => {
+        const texts = (await (await get(new URL(pack, base).href, 'default')).json()) as Record<string, string>;
+        await Promise.all(members.map(([url, key]) => {
+          const text = texts[url.slice(dataUrl.length)];
+          if (text === undefined) throw new Error(`${pack} に ${url} がない`);
+          return cache.put(key, new Response(text, { headers: { 'Content-Type': 'application/json' } }));
+        }));
+      });
+    }
+    for (const [url, key] of missing) {
+      // 鍵に版の印が付く物は、ブラウザーの一時的な控えを使わずに取る（Workbox と同じ）。
+      // 本文が途中で切れたら put が失敗し、控えには何も残らない
+      jobs.push(async () => cache.put(key, await get(url, key === url ? 'default' : 'reload')));
+    }
+
+    let failed = false;
+    const worker = async () => {
+      for (let job = jobs.shift(); job && !failed; job = jobs.shift()) {
+        await job().catch(() => { failed = true; });
+      }
+    };
+    await Promise.all(Array.from({ length: LIMIT }, worker));
+    return !failed;
+  } catch {
+    return false;
+  }
+}
