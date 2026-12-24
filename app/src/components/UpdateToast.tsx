@@ -13,24 +13,27 @@ function useAboveActions() {
     cleanup.current = () => undefined;
     if (!toast) return;
     let frame = 0;
+    let sizes: ResizeObserver | null = null;
     const place = () => {
       frame = 0;
       toast.style.bottom = ''; // まず、いつもの位置（CSS の指定）で測る
-      const bar = document.querySelector('.sticky-actions')?.getBoundingClientRect();
-      if (!bar) return;
+      const actions = document.querySelector('.sticky-actions');
+      if (!actions) return;
+      sizes?.observe(actions); // 中身が画面より短いと、帯の高さが変わっても body の大きさは変わらない
+      const bar = actions.getBoundingClientRect();
       const box = toast.getBoundingClientRect();
       if (bar.top < box.bottom && bar.bottom > box.top) toast.style.bottom = `${window.innerHeight - bar.top + 8}px`;
     };
     const schedule = () => {
       frame ||= requestAnimationFrame(place);
     };
+    if (typeof ResizeObserver !== 'undefined') sizes = new ResizeObserver(schedule);
     place();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     // 画面の切り替えや回答で帯が現れる・動くのは中身の変化、文字の大きさの設定は大きさの変化として届く
     const mutations = new MutationObserver(schedule);
     mutations.observe(document.body, { childList: true, subtree: true });
-    const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
     sizes?.observe(document.body);
     sizes?.observe(toast);
     cleanup.current = () => {

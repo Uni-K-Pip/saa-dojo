@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { UpdateToast } from './UpdateToast';
 
 vi.mock('virtual:pwa-register/react', () => ({
@@ -20,10 +20,13 @@ describe('更新の通知の位置', () => {
     document.querySelector('.sticky-actions')?.remove();
   });
 
-  const show = () => {
+  const addBar = () => {
     const bar = document.createElement('div');
     bar.className = 'sticky-actions';
     document.body.append(bar);
+  };
+  const show = () => {
+    addBar();
     render(<UpdateToast />);
     return screen.getByRole('status');
   };
@@ -36,5 +39,26 @@ describe('更新の通知の位置', () => {
   it('操作の帯に重ならないときは、いつもの位置のままにする', () => {
     layout({ top: 100, bottom: 160 });
     expect(show().style.bottom).toBe('');
+  });
+
+  it('帯があとから現れたときも、帯の上へ上げる', async () => {
+    layout({ top: window.innerHeight - 128, bottom: window.innerHeight - 68 });
+    render(<UpdateToast />);
+    const toast = screen.getByRole('status');
+    expect(toast.style.bottom).toBe('');
+    addBar();
+    await waitFor(() => expect(toast.style.bottom).toBe('136px'));
+  });
+
+  it('知らせが消えたあとは、位置を追わない', async () => {
+    layout({ top: window.innerHeight - 128, bottom: window.innerHeight - 68 });
+    const { unmount } = render(<UpdateToast />);
+    const toast = screen.getByRole('status');
+    unmount();
+    addBar();
+    window.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('resize'));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(toast.style.bottom).toBe('');
   });
 });
