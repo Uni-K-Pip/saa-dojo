@@ -21,7 +21,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "新規の利用者は Snowball Edge を選べない。代わりに、オンライン転送には DataSync、物理的な転送には AWS Data Transfer Terminal、ほかにパートナーのソリューションが案内されている",
+      "text": "新規の利用者は Snowball Edge を選べない。オンラインは DataSync、物理的な転送は Data Transfer Terminal（現時点では Enterprise Support 向け）、またはパートナーが案内されている",
       "factRefs": [
         "snow-family.snowball-edge-not-for-new",
         "snow-family.end-of-support"
@@ -54,20 +54,24 @@
       "id": "snow-family.snowball-edge-not-for-new",
       "title": "Snowball Edge は新規の利用者に提供されていない",
       "kind": "constraint",
-      "text": "AWS Snowball Edge は新規の利用者には提供されておらず、2025 年 11 月 7 日からデバイスは販売が終了している。新規の利用者には、オンライン転送には AWS DataSync、物理的な転送には AWS Data Transfer Terminal またはパートナーのソリューション、エッジのコンピューティングには AWS Outposts が案内されている。新規には選ばない。",
-      "examPoint": "物理的な転送の案内は Data Transfer Terminal かパートナーのソリューション、エッジのコンピューティングの案内は Outposts。",
+      "text": "AWS Snowball Edge は新規の利用者には提供されておらず、2025 年 11 月 7 日からデバイスは販売が終了している。新規の利用者には、オンライン転送には AWS DataSync、物理的な転送には AWS Data Transfer Terminal か AWS パートナーのオフライン転送サービス、エッジのコンピューティングには AWS Outposts が案内されている。ただし、Data Transfer Terminal（自分のストレージ機器を持ち込んでアップロードする AWS の施設）を使えるのは、現時点では AWS Enterprise Support の利用者だけである（それ以外で使いたい場合は AWS Support に問い合わせる）。Snowball Edge は新規には選ばない。",
+      "examPoint": "物理的な転送の案内は Data Transfer Terminal（現時点では Enterprise Support の利用者向け）か AWS パートナーのサービス、エッジのコンピューティングの案内は Outposts。",
       "depth": "core",
       "sources": [
         {
-          "title": "What is Snowball Edge?",
-          "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html"
+          "title": "AWS Snowball Edge availability change",
+          "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html"
         },
         {
           "title": "AWS Snowball FAQs",
           "url": "https://aws.amazon.com/snowball/faqs/"
+        },
+        {
+          "title": "What is Data Transfer Terminal?",
+          "url": "https://docs.aws.amazon.com/datatransferterminal/latest/userguide/what-is-dtt.html"
         }
       ],
-      "checkedAt": "2026-11-21",
+      "checkedAt": "2026-12-24",
       "recheck": "end-of-life"
     },
     {

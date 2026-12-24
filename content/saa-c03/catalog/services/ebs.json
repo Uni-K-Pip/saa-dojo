@@ -598,7 +598,7 @@
       "id": "ebs.encryption-how",
       "title": "暗号化は KMS キーで行われホスト側で処理",
       "kind": "feature",
-      "text": "EBS の暗号化は AWS KMS のキーを使ってボリュームとスナップショットを暗号化する。暗号化の処理は EC2 インスタンスを動かすサーバー上で行われ、保存データとインスタンスとボリューム間の転送データを保護する。",
+      "text": "EBS の暗号化は AWS KMS のキーを使ってボリュームとスナップショットを暗号化する。暗号化の処理は EC2 インスタンスを動かすサーバー上で行われ、保存データとインスタンスとボリューム間の転送データを保護する。暗号化したボリュームから作るスナップショットと、そのスナップショットから作るボリュームも暗号化される。",
       "depth": "core",
       "sources": [
         {
@@ -610,7 +610,7 @@
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "ebs.encryption-no-direct",
@@ -1009,20 +1009,6 @@
         {
           "title": "Amazon EBS and Amazon S3",
           "url": "https://aws.amazon.com/compare/ebs-and-s3/"
-        }
-      ],
-      "checkedAt": "2026-12-24"
-    },
-    {
-      "id": "ebs.encrypted-data-scope",
-      "title": "暗号化した EBS ボリュームで守られるデータ",
-      "kind": "feature",
-      "text": "暗号化した EBS ボリュームを作り、対応するインスタンスタイプにアタッチすると、ボリューム内の保存データ、ボリュームとインスタンスの間を移動するすべてのデータ、ボリュームから作るすべてのスナップショット、そのスナップショットから作るすべてのボリュームが暗号化される。",
-      "depth": "detail",
-      "sources": [
-        {
-          "title": "How Amazon EBS encryption works",
-          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/how-ebs-encryption-works.html"
         }
       ],
       "checkedAt": "2026-12-24"

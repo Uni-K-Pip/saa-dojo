@@ -44,7 +44,7 @@ Transfer Family は、対応プロトコルを有効にしたサーバーで既�
 
 一方、[Amazon AppFlow](#/services/appflow?f=saas-data-flows) では、対応する SaaS アプリケーションと AWS サービスの間のデータ転送フローを、コードを書かずに作れます。選んだ項目の値のマスキングや、必須項目の検証（値が欠落または null のレコードを除外）も設定できます。
 
-Snowball Edge に代わる転送手段を探す場合は、オンライン転送なら DataSync、物理的な転送なら AWS Data Transfer Terminal やパートナーのソリューションを検討します。
+Snowball Edge に代わる転送手段を探す場合は、オンライン転送なら DataSync、物理的な転送なら AWS Data Transfer Terminal（現時点の対象は AWS Enterprise Support の利用者）や AWS パートナーのソリューションを検討します。
 
 ### AWS DataSync
 
@@ -129,7 +129,7 @@ EMR on EC2 のクラスターでは EMR と EC2 の料金に加え、EBS ボリ�
 > Volume Gateway のキャッシュ型は S3 に主データを置きますが、iSCSI で使うブロックボリュームです。S3 の API でオブジェクトとして直接読むことはできません。
 
 > **ひっかけ注意**
-> AWS Lambda で変換する案では、処理が実行時間とメモリの上限に収まるかを確認します。タイムアウトの上限は原則 30 分です。Lambda Managed Instances の非同期呼び出しとイベントソースマッピング経由の呼び出し（Amazon MQ と Amazon DocumentDB を除く）では最大 90 分です。1 回の実行に収まらない大規模な変換では、Glue の Spark ベースの ETL ジョブや EMR on EC2 の分散処理も検討します。
+> AWS Lambda で変換する案では、処理が実行時間とメモリの上限に収まるかを確認します。タイムアウトの上限は原則 30 分です。ただし、Amazon MQ と Amazon DocumentDB のイベントソースマッピングは、タイムアウトが 14 分までの関数だけに対応します。Lambda Managed Instances の非同期呼び出しと、ほかのイベントソースマッピング経由の呼び出しでは最大 90 分です。1 回の実行に収まらない大規模な変換では、Glue の Spark ベースの ETL ジョブや EMR on EC2 の分散処理も検討します。
 
 ## 確認問題
 
