@@ -5,7 +5,8 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 const CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
 // 画面の下の操作の帯（.sticky-actions）に重なるときは、知らせを帯のすぐ上へ上げる。
-// 帯は sticky で、画面を送る位置・文字の大きさ・幅で場所と高さが変わるので、その都度測る
+// 帯は sticky で、画面を送る位置・文字の大きさ・幅で場所と高さが変わるので、その都度測る。
+// 画面が低くて帯の上に収まらないときは、帯やヘッダーに重なっても、知らせの全体が画面に入る位置で止める
 function useAboveActions() {
   const cleanup = useRef<() => void>(() => undefined);
   return useCallback((toast: HTMLDivElement | null) => {
@@ -25,10 +26,13 @@ function useAboveActions() {
         if (actions) sizes?.observe(actions);
         watched = actions;
       }
-      if (!actions) return;
-      const bar = actions.getBoundingClientRect();
+      const bar = actions?.getBoundingClientRect();
       const box = toast.getBoundingClientRect();
-      if (bar.top < box.bottom && bar.bottom > box.top) toast.style.bottom = `${window.innerHeight - bar.top + 8}px`;
+      const lifted = bar && bar.top < box.bottom && bar.bottom > box.top ? window.innerHeight - bar.top + 8 : null;
+      // bottom をこれより大きくすると、知らせの上が画面の上端から 8px より上に出る
+      const highest = Math.max(0, window.innerHeight - (box.bottom - box.top) - 8);
+      if ((lifted ?? window.innerHeight - box.bottom) > highest) toast.style.bottom = `${highest}px`;
+      else if (lifted !== null) toast.style.bottom = `${lifted}px`;
     };
     const schedule = () => {
       frame ||= requestAnimationFrame(place);

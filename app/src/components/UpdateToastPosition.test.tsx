@@ -41,6 +41,12 @@ describe('更新の通知の位置', () => {
     expect(show().style.bottom).toBe('');
   });
 
+  it('帯の上に収まらないときは、知らせの上端が画面の中に残る位置で止める', () => {
+    // 帯の上端が画面の上から 50px。知らせの高さは 104px
+    layout({ top: 50, bottom: window.innerHeight - 68 });
+    expect(show().style.bottom).toBe(`${window.innerHeight - 104 - 8}px`);
+  });
+
   it('帯があとから現れたときも、帯の上へ上げる', async () => {
     layout({ top: window.innerHeight - 128, bottom: window.innerHeight - 68 });
     render(<UpdateToast />);

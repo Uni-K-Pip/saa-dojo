@@ -15,15 +15,12 @@ import {
   timeLimitMsFor,
 } from '../domain/mock';
 import { randomRng } from '../domain/rng';
-import type { MockKind } from '../domain/events';
+import { mockKindLabel, mockKindParts } from '../domain/labels';
 import { activeSessions, createMockSession } from '../state/sessions';
 import { useStudy } from '../state/study';
 import { TableWrap } from '../components/TableWrap';
 import { Keep } from '../components/Keep';
 
-// 配列の区切りは、履歴の表が狭いときに折ってよい所
-const KIND_PARTS: Record<MockKind, string[]> = { random: ['ランダム', '模試'], mockA: ['保留', '模試 A'], mockB: ['保留', '模試 B'] };
-const KIND_LABELS = Object.fromEntries(Object.entries(KIND_PARTS).map(([k, p]) => [k, p.join('')])) as Record<MockKind, string>;
 
 /** 日時。枠が狭いときだけ、年の後ろと、日付と時刻の間で折る（数字の途中では折らない） */
 function When({ at }: { at: number }) {
@@ -65,7 +62,7 @@ export default function MockPage() {
     setBusy(true);
     setConfirming(null);
     const ids = buildFixedMock(index, kind, randomRng());
-    const id = await createMockSession({ mockKind: kind, title: KIND_LABELS[kind], questionIds: ids, timeLimitMs: timeLimitMsFor(ids.length) });
+    const id = await createMockSession({ mockKind: kind, title: mockKindLabel(kind), questionIds: ids, timeLimitMs: timeLimitMsFor(ids.length) });
     navigate(`/mock/session/${id}`);
   }
 
@@ -131,7 +128,7 @@ export default function MockPage() {
             <div key={kind} style={{ padding: '8px 0', borderTop: '1px solid var(--border)' }}>
               <div className="row-between">
                 <span>
-                  <strong>{KIND_LABELS[kind]}</strong>
+                  <strong>{mockKindLabel(kind)}</strong>
                   {plan.ready ? `（${plan.ids.length} 問・${Math.round(timeLimitMsFor(plan.ids.length) / 60000)} 分）` : ''}
                   {first && <span className="small muted"> 初回 {Math.round((first.correct / Math.max(1, first.total)) * 100)}%</span>}
                 </span>
@@ -153,7 +150,7 @@ export default function MockPage() {
                 </p>
               )}
               {plan.ready && unlocked && confirming === kind && (
-                <div className="notice warn" role="alertdialog" aria-label={`${KIND_LABELS[kind]}を始める前の確認`}>
+                <div className="notice warn" role="alertdialog" aria-label={`${mockKindLabel(kind)}を始める前の確認`}>
                   <p style={{ marginTop: 0 }}>
                     {plan.ids.length} 問・{Math.round(timeLimitMsFor(plan.ids.length) / 60000)} 分のタイマーは、画面を閉じても止まりません。
                     {first
@@ -199,7 +196,7 @@ export default function MockPage() {
                         <When at={r.at} />
                       </td>
                       <td>
-                        <Keep parts={KIND_PARTS[r.kind]} />
+                        <Keep parts={mockKindParts(r.kind)} />
                         <span className="keep">
                           （<span className="digits">{r.total}</span> 問）
                         </span>
