@@ -1206,6 +1206,48 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "vpc.ipv4-private-public-reach",
+      "title": "プライベートとパブリックの IPv4 アドレス",
+      "kind": "feature",
+      "text": "プライベート IPv4 アドレスはインターネットから到達できないアドレスで、同じ VPC のインスタンスどうしの通信に使える。パブリック IPv4 アドレスは、インターネットから到達できるアドレスである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EC2 instance IP addressing - Amazon Elastic Compute Cloud",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "vpc.instance-primary-private-ipv4",
+      "title": "インスタンスが受け取るプライベート IPv4 アドレス",
+      "kind": "feature",
+      "text": "IPv4 だけか、IPv4 と IPv6 の両方（デュアルスタック）を使うサブネットに EC2 インスタンスを起動すると、インスタンスはそのサブネットの IPv4 アドレス範囲から、プライマリのプライベート IPv4 アドレスを受け取る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EC2 instance IP addressing - Amazon Elastic Compute Cloud",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "vpc.igw-security-group-allow",
+      "title": "デフォルトでない VPC の EC2 インスタンスをインターネットゲートウェイでつなぐ条件",
+      "kind": "constraint",
+      "text": "デフォルトでない VPC のサブネットにある EC2 インスタンスを、インターネットゲートウェイでインターネットにつなぐときは、ゲートウェイの VPC へのアタッチ、サブネットのルートテーブルにあるそのゲートウェイ向けのルート、インスタンスのパブリック IPv4 アドレスまたはパブリック IPv6 アドレスに加えて、インスタンスのセキュリティグループがインターネットとの間の必要な通信を許可していることも確かめる必要がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Add internet access to a subnet - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/working-with-igw.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
     }
   ],
   "seeAlso": [
