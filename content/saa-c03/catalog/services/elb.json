@@ -1099,7 +1099,7 @@
       "kind": "feature",
       "depth": "detail",
       "checkedAt": "2026-12-24",
-      "text": "HTTP の応答コードでは、3XX はリダイレクト、4XX はクライアント側のエラー、5XX はサーバー側のエラーを表す。200 の応答は OK を表す。",
+      "text": "HTTP のステータスコードは、2xx が成功、3xx がリダイレクト、4xx がクライアント側のエラー、5xx がサーバー側のエラーを表す。200 は OK を表す。",
       "sources": [
         {
           "title": "CloudWatch metrics for your Application Load Balancer",
@@ -1108,6 +1108,10 @@
         {
           "title": "What's the Difference Between HTTP and HTTPS?",
           "url": "https://aws.amazon.com/compare/the-difference-between-https-and-http/"
+        },
+        {
+          "title": "Supported status codes for custom responses",
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/customizing-the-response-status-codes.html"
         }
       ]
     },
@@ -1163,16 +1167,16 @@
       "recheck": "end-of-life"
     },
     {
-      "id": "elb.http-status-code-success",
-      "title": "HTTP の 2xx は成功の区分",
+      "id": "elb.unencrypted-listener-risk",
+      "title": "暗号化せずにロードバランサーへ送るデータのリスク",
       "kind": "feature",
       "depth": "detail",
       "checkedAt": "2026-12-24",
-      "text": "HTTP のステータスコードのうち、2xx は成功（Successful）の区分で、200（OK）や 201（Created）などが含まれる。",
+      "text": "クライアントとロードバランサーの間で送るデータは、暗号化して保護しないと、傍受、改ざん、不正アクセスを受けるおそれがある。Application Load Balancer では、この通信を保護するためにリスナーに HTTPS を使う。",
       "sources": [
         {
-          "title": "Supported status codes for custom responses",
-          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/customizing-the-response-status-codes.html"
+          "title": "Security Hub CSPM controls for Elastic Load Balancing",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/elb-controls.html"
         }
       ]
     }
