@@ -791,28 +791,29 @@ td {
 }
 
 /* 4 列以上の表は、どの列にも 4 字（5 列以上は 3 字）の幅を残す。短い言葉の列が 1 字ずつ縦に並ぶのを防ぐ。
-   17px は左右の余白 8px×2 と、隣と分け合う罫線 1px */
-.markdown table:has(th:nth-child(4)) :is(th, td) {
+   17px は左右の余白 8px×2 と、隣と分け合う罫線 1px。
+   .table-wrap の直下に絞るのは、本文に埋め込む実物の表（.ar-table）の見た目を変えないため */
+.markdown .table-wrap > table:has(th:nth-child(4)) :is(th, td) {
   min-width: calc(4em + 17px);
 }
 
-.markdown table:has(th:nth-child(5)) :is(th, td) {
+.markdown .table-wrap > table:has(th:nth-child(5)) :is(th, td) {
   min-width: calc(3em + 17px);
 }
 
 /* 幅 600px 未満の 4 列以上の表: 語を割らないと縦に伸びるので、文字と余白を少し小さくする。
    最低の幅の 11px は、ここでの左右の余白 5px×2 と罫線 1px */
 @media (max-width: 599px) {
-  .markdown table:has(th:nth-child(4)) {
+  .markdown .table-wrap > table:has(th:nth-child(4)) {
     font-size: 0.8rem;
   }
 
-  .markdown table:has(th:nth-child(4)) :is(th, td) {
+  .markdown .table-wrap > table:has(th:nth-child(4)) :is(th, td) {
     min-width: calc(4em + 11px);
     padding: 4px 5px;
   }
 
-  .markdown table:has(th:nth-child(5)) :is(th, td) {
+  .markdown .table-wrap > table:has(th:nth-child(5)) :is(th, td) {
     min-width: calc(3em + 11px);
   }
 
@@ -824,6 +825,11 @@ td {
 
   table.data .bar-cell {
     min-width: 36px;
+  }
+
+  /* 文字が「大」「特大」では、名前を割らないことより、右端のリンクが初めから見えることを優先する */
+  :root:is([data-font='large'], [data-font='xlarge']) table.data :is(th, td) {
+    overflow-wrap: anywhere;
   }
 }
 
@@ -1540,4 +1546,16 @@ details.fact.is-target {
   .table-wrap { overflow: visible; }
 
   h1, h2, h3, h4 { break-after: avoid; }
+}
+
+/* 狭い紙（A6、A4 の 200% など）では横に動かせず、右側が欠けるので、列の最小の幅を外して語の途中でも折る */
+@media print and (max-width: 480px) {
+  th,
+  td {
+    overflow-wrap: anywhere;
+  }
+
+  .markdown .table-wrap > table:has(th:nth-child(4)) :is(th, td) {
+    min-width: 0;
+  }
 }

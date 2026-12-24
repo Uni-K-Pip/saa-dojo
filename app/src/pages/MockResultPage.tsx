@@ -10,6 +10,7 @@ import { AnswerFeedback } from '../components/AnswerFeedback';
 import { useStudy } from '../state/study';
 import { useCatalogContext } from '../state/useContent';
 import { loadLessons } from '../content/loader';
+import { TableWrap } from '../components/TableWrap';
 
 const KIND_LABELS = { random: 'ランダム模試', mockA: '保留模試 A', mockB: '保留模試 B' } as const;
 
@@ -98,7 +99,7 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
 
       <section className="card" aria-labelledby="domain-h">
         <h2 id="domain-h">ドメイン別</h2>
-        <div className="table-wrap">
+        <TableWrap>
           <table className="data">
             <thead>
               <tr>
@@ -130,7 +131,7 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
               })}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       </section>
 
       <section aria-labelledby="all-h">

@@ -7,6 +7,7 @@ import { ArtifactRef } from './ArtifactRef';
 import { DiagramRef } from './DiagramRef';
 import { CheckAnswerContext, InlineCheck, InlineCheckOption, InlineCheckReason, type CheckAnswer } from './InlineCheck';
 import { rehypeShortFirstCells, remarkCallouts, remarkInlineChecks } from './markdown-plugins';
+import { TableWrap } from './TableWrap';
 
 const QUESTION_ID = /^saa-(?:basics|[1-4]\.[1-5])-[a-z][a-z0-9]{0,5}-\d{3}$/;
 
@@ -62,9 +63,9 @@ export function Markdown({ children, renderQuestionRef, onCheckAnswer }: Props) 
       return <code className={className}>{c}</code>;
     },
     table: ({ children: c }) => (
-      <div className="table-wrap">
+      <TableWrap>
         <table>{c}</table>
-      </div>
+      </TableWrap>
     ),
   };
   return (
