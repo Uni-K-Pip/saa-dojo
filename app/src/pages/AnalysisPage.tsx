@@ -11,6 +11,7 @@ import { filterToQuery, type PracticeFilter } from '../domain/selection';
 import { useStudy } from '../state/study';
 import { catalogPath, type ServiceLinker } from '../domain/catalog';
 import { useServiceLinker } from '../state/useContent';
+import { TableWrap } from '../components/TableWrap';
 
 function BucketTable({
   caption,
@@ -27,7 +28,7 @@ function BucketTable({
   extra?: (k: string) => ReactNode;
 }) {
   return (
-    <div className="table-wrap">
+    <TableWrap>
       <table className="data">
         <caption className="visually-hidden">{caption}</caption>
         <thead>
@@ -61,7 +62,7 @@ function BucketTable({
           })}
         </tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }
 
