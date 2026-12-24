@@ -30,7 +30,7 @@ createdBy: x
 
 | 観点 | Amazon CloudFront | AWS Global Accelerator（標準アクセラレーター） |
 |---|---|---|
-| キャッシュ | する（静的なコンテンツに強い。動的なコンテンツの配信も速くできる） | エッジでは通信を中継して、エンドポイントまで届ける（キャッシュして返すのは CloudFront） |
+| キャッシュ | する（静的なコンテンツに強い。動的なコンテンツの配信も速くできる） | キャッシュではなく、エッジで通信を中継して、エンドポイントまで届ける |
 | プロトコル | HTTP・HTTPS（WebSocket を含む） | TCP・UDP |
 | 入口 | 通常は、ディストリビューションのドメイン名（DNS）。申請して承認されれば、Anycast 静的 IP アドレスも使える（価格クラスは、すべてのエッジロケーションにする） | 固定の IP アドレス（エニーキャスト。IPv4 は 2 つ、デュアルスタックは IPv4 と IPv6 で 4 つ） |
 | 送り先 | オリジン（Amazon S3、ALB、EC2 上や自社で管理する HTTP サーバーなど） | エンドポイント（ALB、NLB、EC2 インスタンス、Elastic IP アドレス） |
@@ -65,7 +65,7 @@ createdBy: x
 > Route 53 のフェイルオーバーは DNS で切り替えるため、利用者側の DNS のキャッシュ（TTL）が切れるまで古い送り先に通信が向かうことがあります。IP アドレスを変えずに切り替えたいなら Global Accelerator です。
 
 > **ひっかけ注意**
-> CloudFront でも、申請して承認されれば、アカウント専用の [Anycast 静的 IP アドレス](#/services/cloudfront?f=anycast-static-ip)を使えます。許可リストへの登録に使えます。価格クラスは、すべてのエッジロケーションにします。「固定 IP アドレス」という言葉だけで、Global Accelerator と決めないようにします。
+> CloudFront でも、申請して承認されれば、許可リストに登録できる、アカウント専用の [Anycast 静的 IP アドレス](#/services/cloudfront?f=anycast-static-ip)を使えます。価格クラスは、すべてのエッジロケーションにします。「固定 IP アドレス」という言葉だけで、Global Accelerator と決めないようにします。
 
 > **ひっかけ注意**
 > CloudFront の独自のドメイン名の HTTPS に AWS Certificate Manager（ACM）の証明書を使うときは、米国東部（バージニア北部）リージョンで発行（またはインポート）します。
