@@ -956,6 +956,90 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ebs.block-storage-updates",
+      "title": "ブロックストレージは必要なブロックだけを書き換える",
+      "kind": "feature",
+      "text": "ブロックストレージは、データを固定サイズの独立したブロックに分ける。変更するときはファイル全体を書き直さず、直すブロックを特定してそのブロックを書き換えるので、頻繁に更新する大きなファイルを効率よく扱える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "What is Block Storage?",
+          "url": "https://aws.amazon.com/what-is/block-storage/"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ebs.frequent-update-primary-storage",
+      "title": "頻繁に更新するデータの主ストレージに使える",
+      "kind": "feature",
+      "text": "EBS ボリュームは、インスタンスのシステムドライブやデータベースアプリケーションのストレージのように、頻繁な更新が必要なデータの主ストレージとして使える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ebs.block-storage-low-latency",
+      "title": "ブロックストレージはレイテンシーに敏感な用途に向く",
+      "kind": "feature",
+      "text": "ブロックストレージは、高い性能を求めるワークロードや、データベースのようなレイテンシーに敏感な用途に必要な、非常に低いレイテンシーを提供できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Cloud Storage?",
+          "url": "https://aws.amazon.com/what-is/cloud-storage/"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ebs.vs-s3-best-for",
+      "title": "EBS と S3 が向く用途",
+      "kind": "feature",
+      "text": "Amazon EBS はブロックストレージで、起動ボリューム、データベース、エンタープライズアプリケーション、スループットを多く使うワークロードに向く。Amazon S3 はオブジェクトストレージで、データレイク、バックアップと復元、静的ウェブサイトのホスティング、アーカイブ、ビッグデータ分析に向く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EBS and Amazon S3",
+          "url": "https://aws.amazon.com/compare/ebs-and-s3/"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ebs.encrypted-data-scope",
+      "title": "暗号化した EBS ボリュームで守られるデータ",
+      "kind": "feature",
+      "text": "暗号化した EBS ボリュームを作り、対応するインスタンスタイプにアタッチすると、ボリューム内の保存データ、ボリュームとインスタンスの間を移動するすべてのデータ、ボリュームから作るすべてのスナップショット、そのスナップショットから作るすべてのボリュームが暗号化される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How Amazon EBS encryption works",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/how-ebs-encryption-works.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ebs.snapshot-data-at-request-time",
+      "title": "スナップショットに含まれるデータの時点",
+      "kind": "feature",
+      "text": "EBS スナップショットに含まれるのは、スナップショットを要求した時点でボリュームに書き込まれていたデータだけである。アプリケーションや OS がキャッシュしているデータは含まれない。整合性がとれ、データの漏れがないスナップショットにするには、作る前にボリュームへの書き込みを一時的に止めることが勧められている。書き込みは、スナップショットが pending（作成中）の状態になれば再開できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Create Amazon EBS snapshots",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-creating-snapshot.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
     }
   ],
   "seeAlso": [
