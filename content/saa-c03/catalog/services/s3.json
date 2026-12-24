@@ -495,16 +495,20 @@
       "id": "s3.object-lock-modes",
       "title": "Object Lock の保持モード",
       "kind": "constraint",
-      "text": "コンプライアンスモードでは、ルートユーザーを含むどのユーザーも、保持期間中はオブジェクトバージョンを削除・上書きできず、保持期間も短縮できない。ガバナンスモードでは、s3:BypassGovernanceRetention 権限を持つユーザーが専用ヘッダーを付ければ、保持設定の変更や削除ができる。",
-      "trap": "バケットポリシーや管理者権限は、コンプライアンスモードで保護されたバージョンの削除を可能にしない。",
+      "text": "コンプライアンスモードでは、ルートユーザーを含むどのユーザーも、保持期間中はオブジェクトバージョンを削除・上書きできず、保持期間も短縮できない。このモードで保持期限の前に削除する唯一の方法は、関連付けられた AWS アカウントの削除である。ガバナンスモードでは、特別な権限のないユーザーは削除・上書きや保持設定の変更ができないが、s3:BypassGovernanceRetention 権限を持つユーザーがバイパスをリクエストで明示すると（API では専用ヘッダーを使う）、ガバナンスモードの保護がない場合と同じように、必要な権限の範囲で、バージョンの削除や保持期間の短縮・解除ができる。リーガルホールドが有効なバージョンは、バイパスしても削除・上書きできない。",
+      "trap": "「コンプライアンスモードでも、ルートユーザーや管理者なら消せる」は誤り。このモードで保護されたオブジェクトバージョンは、保持期間中はルートユーザーを含むどのユーザーも削除・上書きできない。",
       "depth": "core",
       "sources": [
         {
-          "title": "Locking objects with Object Lock - Amazon S3",
+          "title": "Locking objects with Object Lock",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+        },
+        {
+          "title": "Object Lock considerations",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-managing.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "s3.object-lock-version-scope",
