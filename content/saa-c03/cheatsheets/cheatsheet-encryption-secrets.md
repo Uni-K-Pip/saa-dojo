@@ -26,7 +26,7 @@ createdBy: x
 | AWS KMS | 暗号化の鍵を作り、管理するマネージドなサービス。鍵の利用は CloudTrail で監査できる（AWS 所有のキーは監査できない） | S3、EBS、RDS などの保存時の暗号化、鍵の利用の監査 |
 | AWS CloudHSM | 自分だけが使える専用のハードウェアセキュリティモジュール（HSM） | 鍵を自分だけで管理する規制への対応、TLS の処理の一部の肩代わり、データベースの透過的データ暗号化（TDE）の鍵の保管 |
 | AWS Secrets Manager | データベースのパスワードや API キーを保管する。自動ローテーションを設定できる | アプリケーションの認証情報の管理 |
-| AWS Systems Manager Parameter Store | 設定値を階層的に整理して保管する。SecureString の値は暗号化される | 設定値、暗号化した文字列（SecureString） |
+| AWS Systems Manager Parameter Store | 設定値や秘密情報を階層的に保管する。SecureString の値は暗号化される | 設定値、暗号化した文字列（SecureString） |
 | AWS Certificate Manager（ACM） | SSL/TLS 証明書を発行する。DNS 検証なら、使っているあいだは自動で更新する（検証用のレコードを残しておく） | Elastic Load Balancing、CloudFront、API Gateway（カスタムドメイン名）の HTTPS |
 
 ## KMS と CloudHSM
