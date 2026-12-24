@@ -1,5 +1,5 @@
 import type { Qualifier } from '../content/types';
-import type { Confidence, MissReason } from './events';
+import type { Confidence, MissReason, MockKind } from './events';
 
 export const QUALIFIER_LABELS: Record<Qualifier, string> = {
   cost: 'コスト',
@@ -39,3 +39,13 @@ export const DOMAIN_SHORT: Record<number, string> = {
   3: '高性能',
   4: 'コスト最適化',
 };
+
+/** 模試の種類の名前。配列の区切りは、模試の履歴の表が狭いときに折ってよい所 */
+const MOCK_KIND_PARTS: Record<MockKind, string[]> = { random: ['ランダム', '模試'], mockA: ['保留', '模試 A'], mockB: ['保留', '模試 B'] };
+
+/** 読み込みや同期で、この版が知らない種類の結果が入ることがあるので、その場合は「模試」とする */
+export function mockKindParts(kind: string): string[] {
+  return Object.prototype.hasOwnProperty.call(MOCK_KIND_PARTS, kind) ? MOCK_KIND_PARTS[kind as MockKind] : ['模試'];
+}
+
+export const mockKindLabel = (kind: string): string => mockKindParts(kind).join('');

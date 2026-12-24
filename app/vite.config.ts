@@ -5,6 +5,7 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { PRECACHE_MAX_BYTES } from './scripts/lib/precache-limit.mjs';
 
 // テストでリポジトリ直下の scripts/（schema.mjs・validate.mjs）を読むとき、zod と yaml を app/node_modules から解決する
 // （CI の app ジョブはルートの依存をインストールしない）
@@ -43,6 +44,10 @@ export default defineConfig({
     VitePWA({
       // 更新があればトーストで知らせ、利用者の操作で再読み込みする
       registerType: 'prompt',
+      // Service Worker は自分で書く（ファイルを同時に取るため）
+      strategies: 'injectManifest',
+      srcDir: 'src/sw',
+      filename: 'sw.ts',
       injectRegister: false,
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
@@ -61,12 +66,10 @@ export default defineConfig({
           { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
+      injectManifest: {
         // アプリ本体と全コンテンツデータを事前キャッシュし、オフラインで使えるようにする
         globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest}', 'data/**/*.json'],
-        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
-        navigateFallback: 'index.html',
-        cleanupOutdatedCaches: true,
+        maximumFileSizeToCacheInBytes: PRECACHE_MAX_BYTES,
       },
     }),
   ],

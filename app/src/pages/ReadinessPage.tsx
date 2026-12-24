@@ -9,6 +9,7 @@ import { fixedMockShortage } from '../domain/mock';
 import { computeReadiness, type Condition } from '../domain/readiness';
 import { useStudy } from '../state/study';
 import { TableWrap } from '../components/TableWrap';
+import { Keep } from '../components/Keep';
 
 export function ConditionList({ conditions }: { conditions: Condition[] }) {
   return (
@@ -61,25 +62,32 @@ export default function ReadinessPage() {
       <section className="card" aria-labelledby="dom-h">
         <h2 id="dom-h">ドメイン別</h2>
         <TableWrap>
-          <table className="data">
+          <table className="data dense">
             <thead>
               <tr>
                 <th>ドメイン</th>
-                <th className="num">初回正答率</th>
-                <th className="num">難易度2〜3</th>
+                <th className="num wraps">
+                  <Keep parts={['初回', '正答率']} />
+                </th>
+                <th className="num wraps">
+                  <Keep parts={['難易度', '2〜3']} />
+                </th>
                 <th className="num">網羅率</th>
               </tr>
             </thead>
             <tbody>
               {r.domains.map((d) => (
                 <tr key={d.domain}>
-                  <td>
+                  <td className="name">
                     {d.domain}. {domainName(blueprint, d.domain)}
                   </td>
-                  <td className="num">{d.allFirst.answered ? `${percent(d.allFirst.correct, d.allFirst.answered)}%（${d.allFirst.answered} 問）` : '—'}</td>
-                  <td className="num">{d.hardFirst.answered ? `${percent(d.hardFirst.correct, d.hardFirst.answered)}%（${d.hardFirst.answered} 問）` : '—'}</td>
-                  <td className="num">
-                    {percent(d.items.covered, d.items.total)}%（{d.items.covered}/{d.items.total}）
+                  {[d.allFirst, d.hardFirst].map((s, i) => (
+                    <td key={i} className="num wraps">
+                      {s.answered ? <Keep parts={[`${percent(s.correct, s.answered)}%`, `（${s.answered} 問）`]} /> : '—'}
+                    </td>
+                  ))}
+                  <td className="num wraps">
+                    <Keep parts={[`${percent(d.items.covered, d.items.total)}%`, `（${d.items.covered}/${d.items.total}）`]} />
                   </td>
                 </tr>
               ))}
