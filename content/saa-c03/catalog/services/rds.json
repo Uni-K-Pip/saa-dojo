@@ -446,19 +446,23 @@
     },
     {
       "id": "rds.stop-instance",
-      "title": "DB インスタンスの一時停止",
-      "kind": "feature",
-      "text": "DB インスタンスは、テストや日々の開発のために最大 7 日間続けて一時停止できる。停止中は DB インスタンスの時間料金がかからないが、プロビジョニング済みのストレージとバックアップのストレージには課金が続く。7 日たつと RDS が自動で起動する。",
-      "examPoint": "開発・テスト用 DB の費用削減は、使わない時間の停止。",
-      "trap": "停止中もストレージ料金はかかる。7 日を超えて止めたままにはできない。",
+      "title": "一時停止中の DB インスタンスの料金",
+      "kind": "pricing",
+      "text": "停止中は DB インスタンスの時間料金がかからないが、プロビジョニング済みのストレージとバックアップのストレージには課金が続き、パブリックアクセス可能な場合はパブリック IPv4 アドレスの料金も続く。ただし、リザーブド DB インスタンスでは、前払いなしは、期間中の毎時間の割引料金が使用の有無に関係なく請求される。一部前払いは、一部を前払いし、残りの時間の割引料金が同じく使用の有無に関係なく請求される。全額前払いは期間の始めに全額を支払い、使った時間にかかわらず、残りの期間に予約の料金はそれ以上かからない（ストレージなどの料金は別にかかる）。",
+      "trap": "停止中もストレージ料金はかかる。リザーブド DB インスタンスの前払いなしと一部前払いは、使わなくても割引料金が請求される。",
       "depth": "core",
       "sources": [
         {
           "title": "Stopping an Amazon RDS DB instance temporarily",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html"
+        },
+        {
+          "title": "Reserved DB instances for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-24",
+      "examPoint": "オンデマンドの開発・テスト用 DB は、使わない時間に停止すると費用を減らせる。"
     },
     {
       "id": "rds.stop-vs-snapshot",
@@ -947,6 +951,22 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "rds.stop-period",
+      "title": "DB インスタンスを一時停止できる期間",
+      "kind": "feature",
+      "text": "一時停止に対応する DB インスタンスは、一時的なテストや日々の開発のために最大 7 日間続けて一時停止できる。手動で起動しないまま 7 日続けて停止していると、RDS が自動で起動する。",
+      "trap": "7 日を超えて続けて止めたままにはできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Stopping an Amazon RDS DB instance temporarily",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html"
+        }
+      ],
+      "checkedAt": "2026-12-24",
+      "recheck": "default-value"
     }
   ],
   "references": [
@@ -961,5 +981,5 @@
   ],
   "createdBy": "sc4",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-23"
+  "updatedAt": "2026-12-24"
 }

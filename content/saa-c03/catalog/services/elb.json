@@ -214,7 +214,7 @@
       "id": "elb.alb-subnet-capacity",
       "title": "ALB のサブネットの空き IP アドレス",
       "kind": "constraint",
-      "text": "ALB が適切にスケールするには、各 AZ のサブネットが /27 か、それより大きい CIDR ブロック（例: 10.0.0.0/27）と、8 個以上の空き IP アドレスを持つ必要がある。空きが足りないとスケールの試みが止まり、5xx エラーやタイムアウトにつながることがある。",
+      "text": "ALB が適切にスケールするには、ALB を置く各 AZ のサブネットが /27 か、それより大きい CIDR ブロック（例: 10.0.0.0/27）と、サブネットごとに 8 個以上の空き IP アドレスを持つ必要がある。スケールしようとしているときにサブネットで使える IP アドレスがなくなると、ALB は容量が足りないまま動き、接続の確立時に 5xx エラーやタイムアウトが起きることがある。",
       "depth": "detail",
       "sources": [
         {
@@ -222,7 +222,7 @@
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/application-load-balancers.html"
         }
       ],
-      "checkedAt": "2026-11-23"
+      "checkedAt": "2026-12-24"
     },
     {
       "id": "elb.cross-zone-behavior",
@@ -1115,5 +1115,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-23"
+  "updatedAt": "2026-12-24"
 }
