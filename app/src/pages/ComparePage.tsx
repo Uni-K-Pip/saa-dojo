@@ -3,6 +3,7 @@ import { use } from 'react';
 import { Link, useParams } from 'react-router';
 import { loadCatalogIndex, loadComparisons, loadDocs, loadServices } from '../content/loader';
 import { catalogPath, resolveFactLinks } from '../domain/catalog';
+import { TableWrap } from '../components/TableWrap';
 
 export default function ComparePage() {
   const { id = '' } = useParams();
@@ -53,7 +54,7 @@ export default function ComparePage() {
       {c.rows && (
         <section className="card" aria-labelledby="rows-h">
           <h2 id="rows-h">観点ごとの比較</h2>
-          <div className="table-wrap">
+          <TableWrap>
             <table className="compare-table">
               <thead>
                 <tr>
@@ -93,7 +94,7 @@ export default function ComparePage() {
                 })}
               </tbody>
             </table>
-          </div>
+          </TableWrap>
         </section>
       )}
 

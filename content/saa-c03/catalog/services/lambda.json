@@ -681,6 +681,112 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "lambda.serverless-services",
+      "title": "サーバーレスの技術の特徴と代表的なサービス",
+      "kind": "feature",
+      "text": "AWS のサーバーレスの技術を使うと、サーバーを管理せずに、コードの実行、データの管理、アプリケーションの連携ができる。自動スケーリングと組み込みの高可用性が特徴で、容量の用意やパッチ適用などの基盤の管理が不要になる。AWS Lambda、AWS Fargate、Amazon API Gateway、Amazon SQS、Amazon SNS、Amazon EventBridge、AWS Step Functions、Amazon DynamoDB、Amazon S3 などがサーバーレスのサービスである。",
+      "examPoint": "サーバーの管理なし、自動スケーリング、組み込みの高可用性は、サーバーレスの特徴。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Serverless on AWS",
+          "url": "https://aws.amazon.com/serverless/"
+        },
+        {
+          "title": "Designing Lambda applications",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/concepts-application-design.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "lambda.serverless-model",
+      "title": "サーバーレスでもサーバーは使われる",
+      "kind": "feature",
+      "text": "サーバーレスでも、アプリケーションを動かすにはサーバーが必要である。クラウド事業者が、需要に応じてサーバーの基盤を用意、拡張、保守し、OS の管理、セキュリティパッチの適用、容量の管理などを行うため、開発者はアプリケーションの設計に集中できる。",
+      "examPoint": "サーバーレスは、サーバーがないのではなく、利用者がサーバーを用意・管理しなくてよいという意味。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "What is serverless computing?",
+          "url": "https://aws.amazon.com/what-is/serverless-computing/"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "lambda.multi-az",
+      "title": "関数は複数の AZ で実行される",
+      "kind": "feature",
+      "text": "Lambda は、1 つのアベイラビリティーゾーン（AZ）で障害が起きてもイベントを処理できるように、関数を複数の AZ で実行する。関数をアカウント内の VPC につなぐ場合は、高可用性のために、複数の AZ のサブネットを指定する。",
+      "examPoint": "Lambda は複数の AZ で動く。VPC につなぐときは、高可用性のために複数の AZ のサブネットを指定する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Resilience in AWS Lambda",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/security-resilience.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "lambda.s3-notification",
+      "title": "S3 のイベント通知で Event Function を呼び出す",
+      "kind": "integration",
+      "text": "Amazon S3 のイベント通知で、オブジェクトの作成などをきっかけに Lambda の Event Function を非同期に呼び出せる。S3 が呼び出せるように、関数のリソースベースのポリシーで許可する。関数が通知元と同じバケットに書き出すと実行が繰り返されることがあるため、バケットを 2 つに分けるか、通知の対象を受け付け用のプレフィックスに限る。",
+      "examPoint": "S3 へのアップロードをきっかけに処理するなら、S3 のイベント通知で Lambda の Event Function を呼び出す。関数が通知元と同じバケットに書き出す場合は、再帰実行を防ぐため、入力と出力のバケットを分けるか、通知を入力用のプレフィックスに限る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Process Amazon S3 event notifications with Lambda",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html"
+        },
+        {
+          "title": "Amazon S3 Event Notifications",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "lambda.timeout-history",
+      "title": "タイムアウトの上限の移り変わり",
+      "kind": "quota",
+      "text": "Lambda の Event Function に設定できるタイムアウトの上限は、2018 年 10 月に 5 分から 15 分へ引き上げられた。現在の上限は 30 分（1,800 秒）で、Lambda Managed Instances を使う関数では、非同期呼び出しと、イベントソースマッピング経由の呼び出し（Amazon MQ と Amazon DocumentDB を除く）に限り 90 分である。",
+      "examPoint": "Event Function の上限は、2018 年に 15 分になり、今は 30 分。Lambda Managed Instances を使う関数に限り、非同期呼び出しと、Amazon MQ と DocumentDB を除くイベントソースマッピング経由は 90 分。15 分を上限と覚えない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Document history",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-releases.html"
+        },
+        {
+          "title": "Lambda quotas",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "lambda.serverless-pay-per-use",
+      "title": "サーバーレスの料金は使った分に応じた支払い",
+      "kind": "pricing",
+      "text": "AWS のサーバーレスの技術は、使った分に応じて支払う料金体系（pay-for-use）を特徴とする。サーバーレスコンピューティングでは、コードの実行時に必要な CPU やメモリなどのコンピューティングリソースの分を支払う。",
+      "examPoint": "使った分に応じて支払う料金体系は、サーバーレスの技術の特徴。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Serverless on AWS",
+          "url": "https://aws.amazon.com/serverless/"
+        },
+        {
+          "title": "What is serverless computing?",
+          "url": "https://aws.amazon.com/what-is/serverless-computing/"
+        }
+      ],
+      "checkedAt": "2026-12-24"
     }
   ],
   "seeAlso": [
@@ -704,5 +810,5 @@
   ],
   "createdBy": "sc9",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-14"
+  "updatedAt": "2026-12-24"
 }

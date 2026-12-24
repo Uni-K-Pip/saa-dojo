@@ -435,6 +435,36 @@
         }
       ],
       "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "elastic-disaster-recovery.dr-rpo-rto-guide",
+      "title": "DR の 4 つの戦略の RPO と RTO の目安",
+      "kind": "feature",
+      "text": "AWS Well-Architected は、DR の 4 つの戦略について、RPO と RTO の目安を示している。バックアップと復元は RPO が数時間で RTO は最長 1 日、パイロットライトは RPO が数分で RTO が数十分、ウォームスタンバイは RPO が数秒で RTO が数分、マルチサイトのアクティブ／アクティブは RPO も RTO もゼロに近づき、運用の費用が最も高い。パイロットライトの費用の水準でウォームスタンバイの速さが欲しい Amazon EC2 ベースのワークロードには、AWS Elastic Disaster Recovery の検討が勧められている。",
+      "examPoint": "バックアップと復元、パイロットライト、ウォームスタンバイ、マルチサイトの順に RPO と RTO が小さくなる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "REL13-BP02 Use defined recovery strategies to meet the recovery objectives - AWS Well-Architected Framework",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp02.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "elastic-disaster-recovery.warm-standby-scale-up",
+      "title": "ウォームスタンバイは、災害時に規模を広げる",
+      "kind": "feature",
+      "text": "AWS の DR の白書が挙げる戦略の一般の説明で、AWS Elastic Disaster Recovery の機能ではない。ウォームスタンバイは、すべてがすでに配置されて動いているので、インフラの準備として必要なのは、規模を広げることだけである。パイロットライトでは、サーバーの起動と規模の拡大が必要で、場合によっては中核以外のインフラも追加で配置する。",
+      "examPoint": "インフラの準備として、ウォームスタンバイは規模を広げるだけ、パイロットライトはサーバーの起動も必要。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ],
+      "checkedAt": "2026-12-24"
     }
   ],
   "seeAlso": [
@@ -459,5 +489,5 @@
   ],
   "createdBy": "sc36",
   "createdAt": "2026-11-21",
-  "updatedAt": "2026-12-14"
+  "updatedAt": "2026-12-24"
 }

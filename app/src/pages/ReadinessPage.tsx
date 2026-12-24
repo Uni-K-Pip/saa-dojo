@@ -8,6 +8,7 @@ import { percent } from '../domain/progress';
 import { fixedMockShortage } from '../domain/mock';
 import { computeReadiness, type Condition } from '../domain/readiness';
 import { useStudy } from '../state/study';
+import { TableWrap } from '../components/TableWrap';
 
 export function ConditionList({ conditions }: { conditions: Condition[] }) {
   return (
@@ -59,7 +60,7 @@ export default function ReadinessPage() {
 
       <section className="card" aria-labelledby="dom-h">
         <h2 id="dom-h">ドメイン別</h2>
-        <div className="table-wrap">
+        <TableWrap>
           <table className="data">
             <thead>
               <tr>
@@ -84,7 +85,7 @@ export default function ReadinessPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
         <p className="small">
           <Link to="/analysis">弱点分析で詳しく見る</Link>
         </p>
