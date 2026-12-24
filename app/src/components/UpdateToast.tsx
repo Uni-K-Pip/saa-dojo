@@ -18,12 +18,15 @@ export function UpdateToast() {
     return (
       <div className="toast" role="status">
         <span>新しいバージョンがあります。</span>
-        <button type="button" className="btn small primary" onClick={() => void updateServiceWorker(true)}>
-          再読み込み
-        </button>
-        <button type="button" className="btn small" onClick={() => setNeedRefresh(false)}>
-          あとで
-        </button>
+        {/* 2 つのボタンは、狭い画面でも同じ段に並べる */}
+        <div className="toast-actions">
+          <button type="button" className="btn small primary" onClick={() => void updateServiceWorker(true)}>
+            再読み込み
+          </button>
+          <button type="button" className="btn small" onClick={() => setNeedRefresh(false)}>
+            あとで
+          </button>
+        </div>
       </div>
     );
   }

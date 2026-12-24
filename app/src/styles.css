@@ -1003,8 +1003,12 @@ td {
   transform: translateX(-50%);
   z-index: 50;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  /* left: 50% だけだと使える幅が画面の半分になるので、中身の幅を使う。入りきらないときは、ボタンを次の段へ送る */
+  width: max-content;
   max-width: calc(100% - 32px);
   padding: 10px 14px;
   border-radius: var(--radius);
@@ -1013,8 +1017,20 @@ td {
   box-shadow: var(--shadow);
 }
 
+.toast-actions {
+  display: flex;
+  gap: 12px;
+}
+
 .toast .btn {
   min-height: 36px;
+  white-space: nowrap;
+}
+
+/* 画面の下に操作の帯（「次の問題」など）がある画面では、帯のボタンを隠さないように上に出す */
+body:has(.sticky-actions) .toast {
+  top: calc(8px + env(safe-area-inset-top));
+  bottom: auto;
 }
 
 @media (min-width: 900px) {
