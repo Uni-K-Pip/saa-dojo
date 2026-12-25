@@ -196,6 +196,8 @@ describe('カードと用語', () => {
 });
 
 describe('印を出さない設定', () => {
+  const hidden: SettingEvent = { type: 'setting', key: 'factMarks', value: false, eventId: 'ev-set-000001', deviceId: 'd', at: 1 };
+
   it('既定は「出す」。「出さない」を選ぶと、レッスンと早見表の本文から印だけが消え、「出す」で戻る', async () => {
     const user = userEvent.setup();
     const choose = async (name: string) => {
@@ -221,7 +223,6 @@ describe('印を出さない設定', () => {
   });
 
   it('「出さない」にしても、カードの裏と用語の説明の 1 行は残る', async () => {
-    const hidden: SettingEvent = { type: 'setting', key: 'factMarks', value: false, eventId: 'ev-set-000001', deviceId: 'd', at: 1 };
     await db.events.add(hidden);
     const user = userEvent.setup();
     const cards = renderApp('/flashcards');
@@ -230,5 +231,20 @@ describe('印を出さない設定', () => {
     cards.unmount();
     renderApp('/glossary');
     expect(await screen.findByRole('button', { name: 'バケットのくわしい説明 1 件' })).toBeInTheDocument();
+  });
+
+  it('読んでいる途中に、別のタブや同期で設定が変わっても、答えたその場の確認とフォーカスは残る', async () => {
+    const check = '\n> **その場の確認**\n> どちらですか？\n>\n> - [x] 標準\n> - [ ] 低頻度\n>\n> よく読むためです。\n';
+    useFakeContent(files({ [`lesson:${lesson.id}`]: { id: lesson.id, body: BODY + check, marks } }));
+    const user = userEvent.setup();
+    renderApp(`/lessons/${lesson.id}`);
+    const answer = await screen.findByRole('button', { name: /低頻度/ });
+    await user.click(answer);
+    expect(document.querySelectorAll('.fact-mark')).toHaveLength(3);
+    await act(async () => void (await db.events.add(hidden)));
+    await waitFor(() => expect(document.querySelectorAll('.fact-mark')).toHaveLength(0));
+    expect(answer).toHaveFocus();
+    expect(answer).toHaveTextContent('あなたの答え');
+    expect(screen.getByText('よく読むためです。')).toBeVisible();
   });
 });

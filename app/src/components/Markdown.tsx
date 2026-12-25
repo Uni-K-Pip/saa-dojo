@@ -21,6 +21,8 @@ interface Props {
   onCheckAnswer?: (answer: CheckAnswer) => void;
   /** 文（表は行）の終わりに置く「くわしい説明」の印 */
   marks?: readonly FactMark[];
+  /** 印を出すか（設定）。marks を渡すかどうかで切り替えると、本文が作り直されて、答えたその場の確認が消える */
+  showMarks?: boolean;
 }
 
 function isExternal(href: string | undefined): boolean {
@@ -59,7 +61,7 @@ const table: Components['table'] = ({ children }) => (
   </TableWrap>
 );
 
-export function Markdown({ children, renderQuestionRef, onCheckAnswer, marks }: Props) {
+export function Markdown({ children, renderQuestionRef, onCheckAnswer, marks, showMarks = true }: Props) {
   const components: Components = {
     p: paragraph,
     img: image,
@@ -84,7 +86,7 @@ export function Markdown({ children, renderQuestionRef, onCheckAnswer, marks }: 
     <CheckAnswerContext.Provider value={onCheckAnswer}>
       <ReactMarkdown
         // 印は本文の位置で置くので、本文を組み替えるほかの変換より先に置く
-        remarkPlugins={[remarkGfm, [remarkFactMarks, marks], remarkInlineChecks, remarkCallouts]}
+        remarkPlugins={[remarkGfm, [remarkFactMarks, showMarks ? marks : undefined], remarkInlineChecks, remarkCallouts]}
         rehypePlugins={[rehypeShortFirstCells]}
         components={components}
         skipHtml
