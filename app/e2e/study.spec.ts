@@ -121,12 +121,16 @@ test('レッスンの文の終わりの印から説明を開き、閉じると�
   await page.keyboard.press('Escape');
   await expect(sheet).toHaveCount(0);
   expect(await scrollY(page)).toBe(low);
+  await mark.click();
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(low);
+  await sheet.evaluate((el: HTMLDialogElement) => el.close()); // 画面の操作以外で閉じられたときも戻す
+  await expect.poll(() => scrollY(page)).toBe(low);
 });
 
-test('文の印は最後の文字と同じ行に、表の印は名前の下にあり、写した文に印が混ざらない', async ({ page, request }) => {
+test('文の印は最後の文字と同じ行に、表の印は狭い画面で名前の下にあり、写した文に印が混ざらない', async ({ page, request }) => {
   const lesson = await mostMarked(request, 'lesson', false);
   const doc = await mostMarked(request, 'doc', true);
-  for (const [path, width] of [[lesson, 320], [lesson, 375], [doc, 320], [doc, 375], [doc, 1280]] as const) {
+  for (const [path, width] of [[lesson, 320], [lesson, 375], [doc, 320], [doc, 375], [doc, 600], [doc, 1280]] as const) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(`./#/${path}`);
     await page.locator('.fact-mark').first().waitFor();
@@ -150,7 +154,7 @@ test('文の印は最後の文字と同じ行に、表の印は名前の下に�
         const text = range.getBoundingClientRect();
         const box = mark.getBoundingClientRect();
         const inCell = cell?.getBoundingClientRect();
-        const placed = inCell
+        const placed = inCell && innerWidth < 600
           ? box.top >= text.bottom - 6 && box.left >= inCell.left && box.right <= inCell.right && box.bottom <= inCell.bottom
           : Math.abs((text.top + text.bottom) / 2 - (box.top + box.bottom) / 2) <= 10;
         if (!placed || box.width < 24 || box.height < 24) misplaced.push(`${cell ? '表' : '文'}: ${last!.textContent!.slice(-12)}`);

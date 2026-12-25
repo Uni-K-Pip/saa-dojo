@@ -159,7 +159,7 @@ export function FactSheet({ kind, facts, anchor, onClose }: Props) {
       aria-labelledby={titleId}
       aria-modal="true"
       onCancel={(e) => { e.preventDefault(); close(); }}
-      onClose={onClose}
+      onClose={() => { restore(); onClose(); }}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } }}
       // 紙の外側は dialog 自身への操作として届く。中の文字を選び始めて外で離したときは閉じない
       onPointerDown={(e) => { pressedOutside.current = e.target === e.currentTarget && performance.now() - openedAt.current > OUTSIDE_DELAY; }}
