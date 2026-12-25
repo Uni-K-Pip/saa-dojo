@@ -1,0 +1,78 @@
+{
+  "id": "saa-4.3-ind-004",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.3",
+  "knowledgeRefs": [
+    "4.3-K5",
+    "4.3-K9",
+    "4.3-S3"
+  ],
+  "services": [
+    "Amazon DynamoDB"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "DynamoDB プロビジョンド容量",
+    "GSI",
+    "スケジュールされたスケーリング"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "ある映画祭では、受付を毎朝定刻に締め切り、集計用の項目を Amazon DynamoDB にまとめて登録します。すべての書き込みはグローバルセカンダリインデックス（GSI）の更新を伴います。書き込みは締め切りと同時に急増し、開始直後のスロットリングも避ける必要があります。平常時の負荷は低く、ピーク時の容量を短時間だけ確保できれば、プロビジョンドモードはオンデマンドモードより安いと試算されています。プロビジョンドモードを採用する場合、書き込み容量のどの設定が最もコスト効率に優れていますか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "テーブルと GSI の両方で、締め切り前に書き込み容量を増やし、処理時間帯が終わってから平常時の容量に戻すようにスケジュールします。",
+      "correct": true,
+      "rationale": "ピークに入る前に、書き込みに必要な容量をテーブルと GSI の両方で確保します。処理後に容量を減らすことで、平常時にピーク分を購入せずに済みます。"
+    },
+    {
+      "id": "b",
+      "text": "テーブルの書き込み容量を事前に増やして処理後に戻すようにスケジュールし、GSI の書き込み容量は平常時の水準に固定します。",
+      "correct": false,
+      "rationale": "GSI の書き込み容量はテーブルとは別です。テーブルに空き容量があっても、更新先の GSI に空き容量がなければテーブルへの書き込みもスロットリングされます。"
+    },
+    {
+      "id": "c",
+      "text": "テーブルと GSI の書き込み容量を平常時の水準に設定し、実際の消費量に応じてターゲット追跡スケーリングで増減します。",
+      "correct": false,
+      "rationale": "ターゲット追跡は実際の容量消費を観測した後に反応します。ピークに合わせて増強できても、急増が始まる時点で必要な容量を準備する要件を満たせません。DynamoDB のバーストキャパシティは未使用分から得られる一時的な余力で、ピークに必要な容量を保証するものではありません。"
+    },
+    {
+      "id": "d",
+      "text": "締め切り時に必要なピーク分の書き込み容量を、テーブルと GSI の両方に設定して終日維持します。",
+      "correct": false,
+      "rationale": "書き込みの急増に両方で対応できますが、平常時もピーク容量を購入するため、必要な時間だけピーク容量を確保する構成よりコストが高くなります。"
+    }
+  ],
+  "explanation": "DynamoDB のプロビジョンドモードでは、テーブルと GSI は別々の書き込み容量を持ちます。GSI の容量が不足すると、GSI を更新するテーブルの書き込みにもスロットリングが発生します。Application Auto Scaling で両方の書き込み容量を対象にし、締め切りに間に合う余裕を持って最小容量と、必要に応じて最大容量を引き上げます。処理時間帯の後は最小容量と最大容量を平常時の範囲に戻します。ターゲット追跡だけでは実績が増えてから容量調整が始まります。事前増強と処理後の縮小を組み合わせると、試算の前提どおりピーク外の費用を抑えられます。",
+  "keyPoints": [
+    "GSI を更新する書き込みでは、テーブルと GSI の両方の書き込み容量を見積もる",
+    "急に始まる予測可能なピークでは、実績に反応するスケーリングと事前に増強するスケーリングを使い分ける"
+  ],
+  "references": [
+    {
+      "title": "Using Global Secondary Indexes in DynamoDB",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html"
+    },
+    {
+      "title": "Managing throughput capacity automatically with DynamoDB auto scaling",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/AutoScaling.html"
+    },
+    {
+      "title": "Scheduled scaling for Application Auto Scaling",
+      "url": "https://docs.aws.amazon.com/autoscaling/application/userguide/application-auto-scaling-scheduled-scaling.html"
+    },
+    {
+      "title": "DynamoDB burst and adaptive capacity",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/burst-adaptive-capacity.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

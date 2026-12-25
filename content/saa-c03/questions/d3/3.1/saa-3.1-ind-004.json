@@ -1,0 +1,69 @@
+{
+  "id": "saa-3.1-ind-004",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.1",
+  "knowledgeRefs": [
+    "3.1-K2",
+    "3.1-S1"
+  ],
+  "services": [
+    "Amazon S3"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "バイト範囲",
+    "並列取得",
+    "スループット"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "ある映像保存機関は、変更されない大容量の映像原版を、1 本につき 1 個の Amazon S3 オブジェクトとして保存しています。処理ノードはバケットと同じ AWS リージョンにあり、処理を始める前に原版全体を取得します。計測では単一接続の読み取り速度が制約になっており、ノードのネットワークとディスクには余裕があります。正常に取得したデータの重複転送を避けながら、原版全体の読み取り時間を最も短縮できる方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "原版全体に対して GET リクエストを 1 つ発行します。転送が中断した場合は、保存済みの位置から残りの部分を取得します。",
+      "correct": false,
+      "rationale": "中断時の再転送は抑えられますが、通常時は単一接続のため、複数の接続に分散して帯域を活用できません。"
+    },
+    {
+      "id": "b",
+      "text": "原版全体に対する GET リクエストを複数の接続で同時に発行し、最初に完了した接続から取得したデータを使用します。",
+      "correct": false,
+      "rationale": "同じデータを複数の接続で転送します。各接続が別のバイト範囲を運ぶ構成と違い、転送量の重複が発生します。"
+    },
+    {
+      "id": "c",
+      "text": "原版を重ならないバイト範囲に分け、それぞれを別の接続で並列取得します。失敗した範囲だけを再取得します。",
+      "correct": true,
+      "rationale": "複数の接続に異なる範囲を割り当てることで帯域を活用できます。中断時も失敗した範囲だけを再取得し、取得済みの範囲には手を付けずに済みます。"
+    },
+    {
+      "id": "d",
+      "text": "原版を重ならないバイト範囲に分け、先頭の範囲から順番に 1 つずつ取得します。失敗した範囲だけを再取得します。",
+      "correct": false,
+      "rationale": "再取得する範囲は小さくなりますが、どの時点でも読み取りは 1 つだけです。複数の接続を通じた読み取り帯域は得られません。"
+    }
+  ],
+  "explanation": "Amazon S3 の GET リクエストに HTTP の Range ヘッダーを指定すると、オブジェクトの一部分だけを取得できます。重ならない範囲ごとにリクエストを発行して並列に読み込み、処理ノードで元の順序に戻します。中断した場合は該当範囲だけの再試行で済みます。直列の範囲読み取りにも再試行の利点はありますが、制約となっている単一接続の読み取り速度を超えるには並列化が必要です。",
+  "keyPoints": [
+    "同一の大きな S3 オブジェクトでも、バイト範囲を分けて並列に読み取れる",
+    "転送中断の影響を小さくするには、取得に失敗した範囲だけを再試行する"
+  ],
+  "references": [
+    {
+      "title": "Performance guidelines for Amazon S3",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-guidelines.html"
+    },
+    {
+      "title": "GetObject",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

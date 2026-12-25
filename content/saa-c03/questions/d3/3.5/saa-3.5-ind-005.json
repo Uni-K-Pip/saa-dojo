@@ -1,0 +1,81 @@
+{
+  "id": "saa-3.5-ind-005",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.5",
+  "knowledgeRefs": [
+    "3.5-K2",
+    "3.5-K4",
+    "3.5-K6",
+    "3.5-S6"
+  ],
+  "services": [
+    "Amazon Kinesis"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "Kinesis Data Streams",
+    "パーティションキー",
+    "レコード集約"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "自動販売機の監視会社は、同程度の頻度で送信する多数の機器から届く小さな測定値を、プロビジョンドモードの Amazon Kinesis Data Streams に送っています。送信元では測定値ごとにレコードを作り、地域コードをパーティションキーにしています。ピーク時は特定地域のデータが集中し、該当シャードでは集約しても書き込みのバイト量が上限を超える見込みです。全シャードの合計には余裕があり、受信側は集約された測定値を展開できます。シャードを増やさずに偏りを解消し、書き込み料金も抑えるために組み合わせる対策はどれですか。2 つ選んでください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "地域コードをパーティションキーに固定したまま、同じ地域の小さな測定値を 1 つのストリームレコードに集約します。",
+      "correct": false,
+      "rationale": "集約で件数や書き込み課金単位を減らせますが、同じ地域コードのバイト量は同じシャードに集中し、バイト量の上限を超えます。"
+    },
+    {
+      "id": "b",
+      "text": "パーティションキーを地域コードから機器 ID に変え、特定地域のデータも複数のシャードに分散させます。",
+      "correct": true,
+      "rationale": "パーティションキーに多様性が生まれるため、特定地域から来る負荷も複数のシャードへ分散できます。"
+    },
+    {
+      "id": "c",
+      "text": "書き込み先を分散したうえで、測定値ごとに個別のストリームレコードを作り、PutRecords の 1 回のリクエストにまとめます。",
+      "correct": false,
+      "rationale": "送信リクエストの回数は減りますが、シャードが受け取るレコード件数は変わらず、書き込み課金単位も各レコードで計算されます。"
+    },
+    {
+      "id": "d",
+      "text": "送信元で同じパーティションキーに属する複数の測定値を、書き込みの課金単位（25 KB）に近い大きさまで 1 つのストリームレコードに集約します。",
+      "correct": true,
+      "rationale": "小さい測定値を個別のレコードにする場合に比べ、同じバイト量をより少ないレコードで送れます。課金単位に達しない端数を個々の測定値で切り上げずに済みます。"
+    },
+    {
+      "id": "e",
+      "text": "機器 ID で書き込み先を分散し、シャードを追加します。測定値ごとに別のストリームレコードを送信し続けます。",
+      "correct": false,
+      "rationale": "分散とシャード追加で処理枠を広げられますが、追加のシャード時間が課金され、個別レコードの書き込み課金単位も減りません。"
+    }
+  ],
+  "explanation": "Kinesis Data Streams はパーティションキーからレコードの書き込み先シャードを決めます。多数の機器の ID に分けると、集中していた地域のデータを複数シャードに分散できます。さらに送信前に複数の小さな測定値を 1 つのストリームレコードにまとめれば、シャードに書くレコード数と、レコード単位で丸められる PUT ペイロードユニットを抑えられます。PutRecords で複数レコードをまとめて送信するだけでは、各測定値が依然として個別レコードのままです。地域キーを固定した集約では、偏ったバイト量の問題が残ります。",
+  "keyPoints": [
+    "シャードごとの書き込みバイト量と書き込みレコード数は別々の制約",
+    "API リクエストをまとめる効果と、課金対象のレコードを集約する効果を区別する"
+  ],
+  "references": [
+    {
+      "title": "Amazon Kinesis Data Streams terminology and concepts",
+      "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html"
+    },
+    {
+      "title": "KPL key concepts",
+      "url": "https://docs.aws.amazon.com/streams/latest/dev/kinesis-kpl-concepts.html"
+    },
+    {
+      "title": "Amazon Kinesis Data Streams Pricing",
+      "url": "https://aws.amazon.com/kinesis/data-streams/pricing/"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

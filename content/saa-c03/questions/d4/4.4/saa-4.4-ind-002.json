@@ -1,0 +1,79 @@
+{
+  "id": "saa-4.4-ind-002",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.4",
+  "knowledgeRefs": [
+    "4.4-K5",
+    "4.4-S2",
+    "4.4-S7"
+  ],
+  "services": [
+    "AWS Site-to-Site VPN",
+    "Amazon VPC"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "拠点間 VPN",
+    "プライベート IP ルーティング",
+    "短期利用"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "期間限定の工芸展を運営する会社は、会場にある複数の端末から、1 つの VPC 内の業務システムに接続します。会場にはインターネット回線と IPsec 対応ルーターがあり、専用回線はありません。端末が業務システムのプライベート IP アドレスに接続できるよう、会場ルーターで業務通信を一括して暗号化し、VPC にルーティングする必要があります。通信量は少なく、帯域保証は不要です。この短期利用で最もコスト効率の高い構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "AWS Direct Connect を新設します。パブリック仮想インターフェイスを経由して、VPC の仮想プライベートゲートウェイに AWS Site-to-Site VPN を確立します。",
+      "correct": false,
+      "rationale": "ネットワーク間の暗号化はできますが、VPN に加えて Direct Connect のポート利用料が生じます。この会場では既存回線を使って VPN を確立できます。"
+    },
+    {
+      "id": "b",
+      "text": "VPC の仮想プライベートゲートウェイと会場ルーターの間に、既存回線経由の AWS Site-to-Site VPN を確立し、プライベート IP 宛ての経路を設定します。",
+      "correct": true,
+      "rationale": "既設のルーターでネットワーク単位の IPsec 接続を作れます。端末ごとの接続設定を避けてプライベート IP 宛ての通信をルーティングでき、専用線の新設も省けます。"
+    },
+    {
+      "id": "c",
+      "text": "VPC に AWS Client VPN のエンドポイントを作り、会場の各端末に VPN クライアントを設定して業務通信を送ります。",
+      "correct": false,
+      "rationale": "端末からプライベート宛てに暗号化通信できますが、端末ごとにクライアントを設定して接続する構成であり、会場ルーターで拠点をまとめて接続する要件を満たしません。"
+    },
+    {
+      "id": "d",
+      "text": "業務アプリをインターネット向け Network Load Balancer の TLS リスナーで公開し、会場の端末から公開エンドポイントへ接続します。",
+      "correct": false,
+      "rationale": "公開エンドポイントまでの通信を TLS で暗号化できますが、会場ルーターと VPC 間でプライベート IP 宛ての業務通信をルーティングする経路は作られません。"
+    }
+  ],
+  "explanation": "AWS Site-to-Site VPN の IPsec トンネルを既存のインターネット回線から確立します。AWS 側の終端は VPC にアタッチした仮想プライベートゲートウェイにし、会場と VPC のルートを設定してプライベート IP 宛ての通信をトンネルに流します。VPN 接続の時間料金などは生じますが、新しい専用線のポート料金は不要です。Client VPN を端末ごとに利用する案では端末単位の接続が必要で、公開 TLS リスナーを使う案は業務アプリへの接続を保護しますが、ネットワーク間の経路は提供しません。",
+  "keyPoints": [
+    "トンネル内部でプライベート IP をルーティングする要件と、トンネルを運ぶ回線の要件を区別する",
+    "既存回線で帯域要件を満たせる短期の拠点接続では、専用ポートを確保する費用を比較する"
+  ],
+  "references": [
+    {
+      "title": "AWS Direct Connect Pay-as-you-go Pricing",
+      "url": "https://aws.amazon.com/directconnect/pricing/pay-as-you-go/"
+    },
+    {
+      "title": "What is AWS Site-to-Site VPN?",
+      "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html"
+    },
+    {
+      "title": "What is AWS Client VPN?",
+      "url": "https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is.html"
+    },
+    {
+      "title": "Listeners for your Network Load Balancers",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-listeners.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

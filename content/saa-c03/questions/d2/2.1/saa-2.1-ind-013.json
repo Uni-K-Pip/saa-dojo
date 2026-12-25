@@ -1,0 +1,80 @@
+{
+  "id": "saa-2.1-ind-013",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K6",
+    "2.1-K14",
+    "2.1-S2"
+  ],
+  "services": [
+    "Amazon ECS",
+    "Amazon EC2",
+    "Amazon EC2 Auto Scaling"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "タスク配置",
+    "binpack",
+    "ECS キャパシティプロバイダー"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "ガラス工芸の直販会社は、同じ仕様の Amazon EC2 インスタンスを使い、Amazon ECS サービスを複数のアベイラビリティーゾーン（AZ）で運用しています。タスク数は、需要に応じて自動で増減するように設定済みです。配置可能な容量が各 AZ にあるときはタスク数の AZ 間の偏りを抑え、閑散時にタスクがなくなったホストを自動で減らしたいと考えています。予備の空きホストを常時確保する必要はありません。これらの条件で EC2 のコストを最も効率よく抑える構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "AZ 間の分散を先に、メモリを基準とするビンパッキング（binpack）を次に適用します。EC2 Auto Scaling グループのキャパシティプロバイダーでマネージドスケーリングを有効にし、ターゲット容量を 100% に設定します。",
+      "correct": true,
+      "rationale": "AZ 間の分散を優先しつつ、AZ 内では使用するホスト数を抑えます。マネージドスケーリングが、余剰になった EC2 インスタンスを減らします。"
+    },
+    {
+      "id": "b",
+      "text": "AZ 間の分散を先に、ホスト間の均等配置を次に適用します。EC2 Auto Scaling グループのキャパシティプロバイダーでマネージドスケーリングを有効にし、ターゲット容量を 100% に設定します。",
+      "correct": false,
+      "rationale": "AZ 間の偏りは抑えられますが、各 AZ でホスト全体にタスクを分散するため、完全に空いたホストが生じにくくなります。"
+    },
+    {
+      "id": "c",
+      "text": "メモリを基準とするビンパッキング（binpack）を先に、AZ 間の分散を次に適用します。EC2 Auto Scaling グループのキャパシティプロバイダーでマネージドスケーリングを有効にし、ターゲット容量を 100% に設定します。",
+      "correct": false,
+      "rationale": "クラスター全体で空きメモリの少ないホストを優先します。AZ 間の分散が 2 番目になるため、配置できる容量があっても AZ 間に偏りが生じ得ます。"
+    },
+    {
+      "id": "d",
+      "text": "AZ 間の分散を先に、メモリを基準とするビンパッキング（binpack）を次に適用します。キャパシティプロバイダーのマネージドスケーリングは無効にし、EC2 の台数を固定します。",
+      "correct": false,
+      "rationale": "タスクの配置には適していますが、EC2 の台数が固定されているため、タスクがなくなったホストが自動では減りません。"
+    }
+  ],
+  "explanation": "最初の配置戦略で AZ 間のタスク数の偏りを抑え、次のビンパッキング（binpack）で AZ ごとに使用するホストを集約します。配置戦略はベストエフォートです。サービスに EC2 Auto Scaling グループのキャパシティプロバイダーを使い、マネージドスケーリングを有効にします。予備の空きホストを常時確保する必要がないため、ターゲット容量は 100% に設定します。Auto Scaling グループの最小台数で縮小が妨げられないようにし、マネージド終了保護を使う場合はグループのスケールイン保護も有効にします。配置戦略だけでは EC2 の台数は変わりません。",
+  "keyPoints": [
+    "複数の ECS タスク配置戦略は、優先したいものから順に指定する",
+    "ECS のタスク配置と、キャパシティプロバイダーによる EC2 の台数調整を組み合わせる"
+  ],
+  "references": [
+    {
+      "title": "Use strategies to define Amazon ECS task placement",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-placement-strategies.html"
+    },
+    {
+      "title": "Automatically manage Amazon ECS capacity with cluster auto scaling",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/cluster-auto-scaling.html"
+    },
+    {
+      "title": "Control the instances Amazon ECS terminates",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/managed-termination-protection.html"
+    },
+    {
+      "title": "Amazon ECS managed scaling behavior",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/managed-scaling-behavior.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

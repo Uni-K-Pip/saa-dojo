@@ -1,0 +1,76 @@
+{
+  "id": "saa-1.2-ind-008",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K3",
+    "1.2-S1",
+    "1.2-S2"
+  ],
+  "services": [
+    "AWS Network Firewall",
+    "AWS Transit Gateway",
+    "Amazon VPC"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "ステートフル検査",
+    "アプライアンスモード",
+    "VPC 間通信"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "重機レンタル会社では、配車システムと在庫システムを、それぞれ別の業務 VPC の異なるアベイラビリティーゾーン（AZ）で運用しています。両 VPC と検査専用 VPC（以下、検査 VPC）は同じ AWS Transit Gateway に接続済みです。検査 VPC には両 AZ の AWS Network Firewall エンドポイントがあります。検査 VPC と Transit Gateway をつなぐアタッチメントでは、アプライアンスモードが無効です。既存の構成を使って VPC 間通信を集中検査します。両 AZ のエンドポイントを利用できる構成を保ち、VPC 間の各通信の要求と応答を同じエンドポイントでステートフル検査するには、どの設定が最も適切ですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "両方向を検査 VPC にルーティングし、各方向の送信元と同じ AZ のエンドポイントに転送します。検査 VPC のアタッチメントのアプライアンスモードは、無効のままにします。",
+      "correct": false,
+      "rationale": "往復とも検査 VPC に入りますが、要求と応答の送信元は異なる AZ にあります。その AZ ごとに転送すると、同じ通信の要求と応答が別々のエンドポイントに届きます。"
+    },
+    {
+      "id": "b",
+      "text": "検査 VPC のアタッチメントでアプライアンスモードを有効にします。要求は検査 VPC を経由させ、応答は AWS Transit Gateway から送信元の業務 VPC に直接戻します。",
+      "correct": false,
+      "rationale": "アプライアンスモードは検査 VPC を通るフローの経路を対称にする機能です。応答が検査 VPC を経由しない経路では、ファイアウォールが応答を検査できません。"
+    },
+    {
+      "id": "c",
+      "text": "検査 VPC のアタッチメントでアプライアンスモードを有効にします。要求と応答を検査 VPC にルーティングし、選ばれた AZ のエンドポイントに両方向の通信を通します。",
+      "correct": true,
+      "rationale": "検査 VPC を経由する往復の経路を設定し、そのアタッチメントのアプライアンスモードでフローを同じ AZ に固定します。エンドポイントは両方向の通信を確認できます。"
+    },
+    {
+      "id": "d",
+      "text": "両方向を検査 VPC にルーティングし、両方の業務 VPC のアタッチメントでアプライアンスモードを有効にします。検査 VPC のアタッチメントの設定は変えません。",
+      "correct": false,
+      "rationale": "エンドポイントがあるのは検査 VPC です。業務 VPC のアタッチメントだけでアプライアンスモードを有効にしても、検査 VPC 内でフローの往復に同じ AZ を使うことは保証されません。"
+    }
+  ],
+  "explanation": "ステートフル検査には、通信の両方向が同じ AWS Network Firewall エンドポイントを通ることが必要です。AWS Transit Gateway と VPC のルートテーブルで往復とも検査 VPC を経由させ、検査 VPC のアタッチメントでアプライアンスモードを有効にすると、フローに選ばれた AZ が往復で維持されます。異なる AZ のワークロードが相手の場合、送信元の AZ に従うだけでは往復が分かれます。アプライアンスモードを有効にしても、検査 VPC を迂回するルートは別途修正が必要です。",
+  "keyPoints": [
+    "経由する VPC と、検査に使うエンドポイントの対称性を両方確かめる",
+    "アプライアンスモードはステートフルな機器がある VPC のアタッチメントに設定する"
+  ],
+  "references": [
+    {
+      "title": "Amazon VPC attachments in AWS Transit Gateway",
+      "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html"
+    },
+    {
+      "title": "How AWS Transit Gateway works",
+      "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html"
+    },
+    {
+      "title": "Avoiding asymmetric routing with AWS Network Firewall",
+      "url": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/asymmetric-routing.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

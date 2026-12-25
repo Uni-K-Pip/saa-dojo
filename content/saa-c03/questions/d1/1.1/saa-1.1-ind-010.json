@@ -1,0 +1,85 @@
+{
+  "id": "saa-1.1-ind-010",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.1",
+  "knowledgeRefs": [
+    "1.1-K4",
+    "1.1-S2",
+    "1.1-S3"
+  ],
+  "services": [
+    "AWS CloudFormation",
+    "AWS Identity and Access Management (IAM)"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "サービスロール",
+    "IAM ポリシー",
+    "スタック更新"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "文具チェーンでは、店舗担当者が既存の AWS CloudFormation スタックを使い、棚卸しアプリの設定を定期的に更新します。店舗用スタックにも、同じ AWS アカウントにある本部の旧スタックにも、広い権限を持つサービスロールが関連付けられています。店舗担当者は自分で店舗用スタックを更新できる必要がありますが、本部の旧スタックは操作できないようにします。店舗用スタックの更新で使われる権限も、棚卸しアプリに必要な操作に絞ります。日々の運用負担を最も少なくするために、管理者が行うべき対応はどれですか。2 つ選んでください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "店舗担当者に全スタックの更新権限を付与し、iam:PassRole で指定できるサービスロールを棚卸しアプリ用のロールに絞ります。",
+      "correct": false,
+      "rationale": "店舗担当者が本部の旧スタックを更新するとき、ロールを指定しなければ、すでに関連付けられた広いサービスロールが使われます。渡せるロールを限定しても旧スタックの更新を防げません。"
+    },
+    {
+      "id": "b",
+      "text": "棚卸しアプリの更新に必要な権限だけを持つサービスロールを用意し、管理者が店舗用スタックのサービスロールをそのロールに変更します。",
+      "correct": true,
+      "rationale": "店舗用スタックの更新は用途を絞ったサービスロールで実行されます。管理者が事前に関連付けるため、店舗担当者が更新のたびにロールを指定する必要もありません。"
+    },
+    {
+      "id": "c",
+      "text": "店舗用スタックにスタックポリシーを設定して既存リソースの更新対象を絞ります。現在のサービスロールはそのまま使います。",
+      "correct": false,
+      "rationale": "スタックポリシーはスタック内の特定リソースを更新から保護します。CloudFormation が使うサービスロールの権限は広いままで、棚卸しアプリに必要な操作への制限は実現できません。"
+    },
+    {
+      "id": "d",
+      "text": "店舗担当者の IAM ポリシーで、更新を許可する対象を店舗用スタックの ARN に限定します。本部の旧スタックは許可対象から外します。",
+      "correct": true,
+      "rationale": "店舗担当者が更新を開始できるスタックを限定します。店舗用スタックのサービスロールも絞ることで、更新先と実行時の権限の両方を制御できます。"
+    },
+    {
+      "id": "e",
+      "text": "店舗担当者から iam:PassRole を外し、店舗用スタックに現在関連付けられているサービスロールを引き続き使います。",
+      "correct": false,
+      "rationale": "すでに関連付けたサービスロールは、更新する担当者に iam:PassRole がなくても使われます。権限の広いロールを残すと、更新時に行える操作も広いままです。"
+    }
+  ],
+  "explanation": "CloudFormation では、担当者がどのスタックを更新できるかと、更新を実行する CloudFormation がどの操作を行えるかを別々に制御します。店舗担当者に店舗用スタックの更新だけを許可し、管理者がそのスタックのサービスロールを用途限定のものに差し替えると、担当者は追加の承認やロールの引き渡しなしに定期更新を続けられます。iam:PassRole の確認が必要なのはロールを指定するときで、関連付け済みのロールを CloudFormation が使う更新まで止めることはできません。",
+  "keyPoints": [
+    "利用者のスタック操作権限と、サービスロールの実行権限をそれぞれ絞る",
+    "既存のサービスロールがある場合は、ロールを指定しない更新にもそのロールが使われる"
+  ],
+  "references": [
+    {
+      "title": "CloudFormation service role",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-servicerole.html"
+    },
+    {
+      "title": "UpdateStack",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_UpdateStack.html"
+    },
+    {
+      "title": "Prevent updates to stack resources",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/protect-stack-resources.html"
+    },
+    {
+      "title": "Control CloudFormation access with AWS Identity and Access Management",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/control-access-with-iam.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

@@ -1,0 +1,78 @@
+{
+  "id": "saa-3.3-ind-004",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.3",
+  "knowledgeRefs": [
+    "3.3-K3",
+    "3.3-K4",
+    "3.3-S2"
+  ],
+  "services": [
+    "Amazon Redshift"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "Redshift WLM",
+    "ショートクエリアクセラレーション（SQA）",
+    "クエリスケジューリング"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "自然史資料館では、同じ担当者が同じ分析ツールを使い、プロビジョンドの Amazon Redshift クラスターで標本の対話型検索と長時間の集計を行っています。初めて指定する検索条件が多く、長い集計の実行中は短い検索でも結果を待たされます。現在のワークロード管理（WLM）では、短いクエリを優先する設定を使っていません。集計を続けながら短い読み取りクエリの待ち時間を減らしたいと考えています。利用者やツールごとにクエリの分類を管理せず、運用負担を最も少なくする構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "利用者グループごとに WLM キューを設けます。標本の検索を担当するグループのキューの優先度を上げます。",
+      "correct": false,
+      "rationale": "同じ利用者が両方のクエリを送るため、利用者グループだけで振り分けると、短い検索と長い集計が同じ優先度のキューに入ります。"
+    },
+    {
+      "id": "b",
+      "text": "自動 WLM のユーザー定義キューでクエリを処理し、ショートクエリアクセラレーション（SQA）を有効にします。メモリ割り当てと並列度は自動で調整します。",
+      "correct": true,
+      "rationale": "自動 WLM がメモリ割り当てと並列度を調整し、ショートクエリアクセラレーション（SQA）が実行時間の短いクエリを選んで優先します。利用者による分類は不要です。"
+    },
+    {
+      "id": "c",
+      "text": "現在の WLM の設定を維持します。繰り返し実行されるクエリには、Amazon Redshift の結果キャッシュを利用します。",
+      "correct": false,
+      "rationale": "結果キャッシュが使えるのは、有効なキャッシュに該当する結果がある場合です。現在の WLM 設定のままでは、キャッシュに結果がない短いクエリの実行順序は変わりません。"
+    },
+    {
+      "id": "d",
+      "text": "手動 WLM のユーザー定義キューでクエリを処理し、ショートクエリアクセラレーション（SQA）を有効にします。負荷に合わせてメモリ割り当てと並列度を手動で調整します。",
+      "correct": false,
+      "rationale": "手動 WLM でもショートクエリアクセラレーション（SQA）で短いクエリを優先できますが、メモリ割り当てと並列度を手動で調整する分、自動 WLM より運用負担が増えます。"
+    }
+  ],
+  "explanation": "自動 WLM はワークロードに応じてクエリの並列度とメモリ割り当てを管理します。ショートクエリアクセラレーション（SQA）は、ユーザー定義キューで待つ対象クエリの実行時間を予測し、短いと判断したものを専用の実行領域で優先します。手動 WLM でもこの優先処理を使えますが、メモリ割り当てと並列度を手動で調整する負担が残ります。利用者グループによる分類では、同じ担当者が実行する長短のクエリを分けられません。結果キャッシュは再利用できる結果があるクエリに効きますが、初めての検索条件のクエリを選んで優先する機能はありません。",
+  "keyPoints": [
+    "同じ利用者が異なる処理を実行する場合は、利用者による振り分けとクエリの特性による優先処理を区別する",
+    "キャッシュを利用できない短いクエリの待ち時間は、実行順序の制御で改善する"
+  ],
+  "references": [
+    {
+      "title": "Implementing automatic WLM",
+      "url": "https://docs.aws.amazon.com/redshift/latest/dg/automatic-wlm.html"
+    },
+    {
+      "title": "Short query acceleration",
+      "url": "https://docs.aws.amazon.com/redshift/latest/dg/wlm-short-query-acceleration.html"
+    },
+    {
+      "title": "Amazon Redshift Performance",
+      "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_challenges_achieving_high_performance_queries.html"
+    },
+    {
+      "title": "Workload management",
+      "url": "https://docs.aws.amazon.com/redshift/latest/mgmt/workload-mgmt-config.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

@@ -1,0 +1,87 @@
+{
+  "id": "saa-2.1-ind-016",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K1",
+    "2.1-K11",
+    "2.1-S1",
+    "2.1-S3"
+  ],
+  "services": [
+    "Amazon API Gateway",
+    "Amazon SQS",
+    "Amazon DynamoDB"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "非同期受付",
+    "冪等性",
+    "DynamoDB トランザクション"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "寄付を募る団体は、Amazon API Gateway の HTTP API で受領登録を受け付け、後段のワーカーが Amazon DynamoDB の寄付金台帳の合計額を更新しています。アクセスが集中したりワーカーが一時停止したりしても、処理待ちの依頼を保存できた時点で受付成功を返す必要があります。同じ依頼には再送時も同じ依頼 ID が付き、ワーカーが更新の途中で停止しても、復旧後に計上漏れや二重計上を起こしてはいけません。受付の可用性と台帳の要件を満たす構成の組み合わせはどれですか。2 つ選んでください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "API Gateway からワーカーを同期で呼び出し、台帳更新を確認できた場合だけ受付成功を返します。",
+      "correct": false,
+      "rationale": "台帳を更新した結果を返せますが、ワーカーが停止または混雑していると受付も待たされ、受付の可用性を維持できません。"
+    },
+    {
+      "id": "b",
+      "text": "API Gateway を Amazon SQS 標準キューの送信 API と統合し、メッセージの送信が成功した時点で受付成功を返します。",
+      "correct": true,
+      "rationale": "受領依頼がキューに保存された時点で成功を返すため、ワーカーが処理できない間も受付を続けられます。"
+    },
+    {
+      "id": "c",
+      "text": "ワーカーが受け取ったメッセージごとに、DynamoDB の台帳に金額を加算してからメッセージを削除します。",
+      "correct": false,
+      "rationale": "加算の成功後、メッセージを削除する前にワーカーが停止すると、再配送で同じ依頼の金額が再度加算され得ます。"
+    },
+    {
+      "id": "d",
+      "text": "ワーカーが依頼 ID を条件付きで新規登録し、登録できた依頼だけを別の書き込みで台帳に加算してから、メッセージを削除します。",
+      "correct": false,
+      "rationale": "ID の登録後、加算する前に停止すると、再配送時は既存 ID のため加算されません。別々の操作では ID 登録と台帳更新がそろって成功する保証がありません。"
+    },
+    {
+      "id": "e",
+      "text": "未登録の依頼 ID の記録と台帳への加算を 1 回のトランザクションで実行し、処理済みと確認できた依頼のメッセージを削除します。",
+      "correct": true,
+      "rationale": "同一トランザクションの条件付き登録で重複を拒否し、ID 記録と加算をまとめて確定します。未処理のまま停止した依頼は再配送後に処理できます。"
+    }
+  ],
+  "explanation": "API Gateway の HTTP API は Amazon SQS への送信をサービス統合で実行できます。キューへの送信成功を受付とすることで、ワーカーの処理完了を待たずに依頼を保存できます。標準キューは同じメッセージを再配送する場合があるため、ワーカーは依頼 ID を主キーにした未登録条件付きの項目作成と、別項目の台帳加算を TransactWriteItems で同時に確定します。ワーカーは確定後、または ID の記録から処理済みと確認した後にメッセージを削除します。キューのメッセージの保持期間は、想定する停止時間より長くします。ID の登録を先に単独で確定すると、その直後に停止した際に台帳への加算が抜けます。",
+  "keyPoints": [
+    "受付の成功は、後段の処理完了と切り離し、メッセージ保存の成功に対応させる",
+    "再配送で重複してはいけない更新は、重複検出用の記録と同時に確定させる"
+  ],
+  "references": [
+    {
+      "title": "Create AWS service integrations for HTTP APIs in API Gateway",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-aws-services.html"
+    },
+    {
+      "title": "What is Amazon Simple Queue Service?",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+    },
+    {
+      "title": "Amazon SQS at-least-once delivery",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html"
+    },
+    {
+      "title": "Amazon DynamoDB Transactions: How it works",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

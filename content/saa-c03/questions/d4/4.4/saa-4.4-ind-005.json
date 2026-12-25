@@ -1,0 +1,79 @@
+{
+  "id": "saa-4.4-ind-005",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.4",
+  "knowledgeRefs": [
+    "4.4-K5",
+    "4.4-S2",
+    "4.4-S7"
+  ],
+  "services": [
+    "AWS Direct Connect"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "ホスト型接続",
+    "回線冗長化",
+    "ポート時間料金",
+    "転送開始時刻の分散"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "工業用バルブ会社は、異なる AWS Direct Connect ロケーションで 1 Gbps の専用接続を 1 本ずつ、計 2 本使っています。夜間のファイル転送を同時に始めると、必要な帯域は最大 850 Mbps です。期限を守れる範囲で開始時刻をずらすと、最大 400 Mbps になります。AWS Direct Connect パートナーは、どちらのロケーションでも 500 Mbps のホスト型接続を提供できます。回線 1 本またはロケーション 1 か所で障害が起きても、転送を継続し、期限までに完了する必要があります。接続の更新にあたり、ポート時間料金を最も抑えられる方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "夜間転送の開始時刻をずらします。異なるロケーションに独立したホスト型接続を 1 本ずつ確保し、障害時は残った回線に切り替えます。",
+      "correct": true,
+      "rationale": "開始時刻をずらすと必要な帯域は最大 400 Mbps なので、500 Mbps の接続 1 本で転送を続けられます。別々のロケーションに接続すれば、回線やロケーションで障害があっても経路が残ります。"
+    },
+    {
+      "id": "b",
+      "text": "夜間転送の現行スケジュールを維持し、異なるロケーションの専用接続をピーク帯域に合わせたポート容量のまま更改します。",
+      "correct": false,
+      "rationale": "障害で接続が 1 本になっても 850 Mbps のピークに対応できますが、開始時刻をずらせば不要になる 1 Gbps の専用接続のポート時間料金を払い続けます。"
+    },
+    {
+      "id": "c",
+      "text": "夜間転送の開始時刻をずらします。ホスト型接続を 1 本だけ確保し、専用接続 2 本を解約します。",
+      "correct": false,
+      "rationale": "ポート時間料金は下がりますが、1 本だけの回線やそのロケーションが停止すると、ファイル転送に使える経路がなくなります。"
+    },
+    {
+      "id": "d",
+      "text": "異なるロケーションの専用接続を現在のポート容量で維持し、使っていない間は予備回線の仮想インターフェイスを切り離します。",
+      "correct": false,
+      "rationale": "仮想インターフェイスを切り離しても、専用接続のポートを確保している間はポート時間料金が発生します。"
+    }
+  ],
+  "explanation": "夜間転送の開始時刻をずらすと、必要な帯域が最大 850 Mbps から 400 Mbps に下がります。障害で 1 本しか使えないときも、500 Mbps のホスト型接続で転送を期限までに完了できます。別々の AWS Direct Connect ロケーションまでの物理経路を独立させ、障害時に残った回線へルーティングが切り替わるように構成します。一部の専用接続には定額制もあります。この設問で比較する AWS の従量制料金表では、500 Mbps のホスト型接続のポート時間料金は 1 Gbps の専用接続より低く、両方のロケーションで接続を取り替えると合計も下がります。現行のポートを確保したまま仮想インターフェイスを切り離しても、ポート確保時間に対する料金は減りません。",
+  "keyPoints": [
+    "冗長回線の帯域は、回線が 1 本しか使えない場合でも転送期限を守れるかで判断する",
+    "ポート時間料金はポートを確保している時間に基づく"
+  ],
+  "references": [
+    {
+      "title": "AWS Direct Connect Pay-as-you-go Pricing",
+      "url": "https://aws.amazon.com/directconnect/pricing/pay-as-you-go/"
+    },
+    {
+      "title": "Hosted Direct Connect connections",
+      "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/hosted_connection.html"
+    },
+    {
+      "title": "AWS Direct Connect Resiliency Toolkit",
+      "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html"
+    },
+    {
+      "title": "REL02-BP02 Provision redundant connectivity between private networks in the cloud and on-premises environments",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel02-bp02.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

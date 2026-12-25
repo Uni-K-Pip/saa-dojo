@@ -1,0 +1,74 @@
+{
+  "id": "saa-2.1-ind-007",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K2",
+    "2.1-K13",
+    "2.1-S3",
+    "2.1-S7"
+  ],
+  "services": [
+    "AWS Transfer Family",
+    "Amazon S3",
+    "Amazon EFS"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "SFTP",
+    "VPC 内部アクセス",
+    "論理ホーム",
+    "プレフィックス"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "建材商社は、取引先が既存の SFTP クライアントから送信する発注ファイルを、AWS Transfer Family で受け取る予定です。取引先は商社の VPC に閉域網で接続済みで、受信口をインターネットに公開できません。各取引先は専用のディレクトリだけを参照、更新できるようにします。受信ファイルは既存の後続処理が読む Amazon S3 バケットに格納する必要があります。受信後の転送など、運用上の負担が最も少ない構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "公開エンドポイントを使い、Amazon S3 を格納先にします。サービスマネージド型のユーザーごとに論理ホームと IAM 権限を専用プレフィックスに絞ります。",
+      "correct": false,
+      "rationale": "取引先ごとの分離と S3 への直接格納は可能ですが、公開エンドポイントはインターネットから到達でき、閉域網だけの受信口にできません。"
+    },
+    {
+      "id": "b",
+      "text": "内部アクセス用の VPC ホスト型エンドポイントを使い、Amazon S3 を格納先にします。サービスマネージド型のユーザーごとに論理ホームと IAM 権限を専用プレフィックスに絞ります。",
+      "correct": true,
+      "rationale": "閉域網からだけ受信でき、各取引先の表示範囲と操作権限が分離されます。受信ファイルは既存の後続処理が使う Amazon S3 に直接格納されます。"
+    },
+    {
+      "id": "c",
+      "text": "内部アクセス用の VPC ホスト型エンドポイントを使い、Amazon S3 を格納先にします。ユーザーに共通の論理ホームとバケット全体の IAM 権限を与え、ディレクトリ名で取引先を区別します。",
+      "correct": false,
+      "rationale": "受信経路と格納先は要件に合いますが、共通の論理ホームとバケット全体への権限では、別の取引先のディレクトリも参照、更新できます。"
+    },
+    {
+      "id": "d",
+      "text": "内部アクセス用の VPC ホスト型エンドポイントを使い、Amazon EFS を格納先にします。ユーザーごとに POSIX 権限を設定し、発注ファイルを Amazon S3 へ定期コピーします。",
+      "correct": false,
+      "rationale": "閉域網での受信と取引先の分離は可能ですが、受信先が Amazon EFS なので、既存処理が使う S3 へのコピーを用意して保守する必要があります。"
+    }
+  ],
+  "explanation": "AWS Transfer Family の VPC ホスト型エンドポイントを内部アクセス用に設定し、既存の閉域網からの SFTP 通信をセキュリティグループで許可します。S3 を格納先とし、取引先に対応するサービスマネージド型のユーザーの論理ホームを専用プレフィックスにマップします。ユーザーの IAM ロールやセッションポリシーで、格納先でも一覧とオブジェクトの操作範囲を絞ります。公開エンドポイントでは受信経路の制約を満たせず、EFS を格納先にすると S3 を読む既存処理への受け渡しが増えます。",
+  "keyPoints": [
+    "AWS Transfer Family ではネットワーク上の入口、格納先、利用者のアクセス範囲をそれぞれ選ぶ",
+    "論理ディレクトリは SFTP 側の見える範囲を絞り、IAM 権限は S3 側の操作範囲を絞る"
+  ],
+  "references": [
+    {
+      "title": "Configuring an SFTP, FTPS, or FTP server endpoint",
+      "url": "https://docs.aws.amazon.com/transfer/latest/userguide/sftp-for-transfer-family.html"
+    },
+    {
+      "title": "Using logical directories to simplify your Transfer Family directory structures",
+      "url": "https://docs.aws.amazon.com/transfer/latest/userguide/logical-dir-mappings.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

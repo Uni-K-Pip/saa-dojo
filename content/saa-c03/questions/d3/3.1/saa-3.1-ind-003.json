@@ -1,0 +1,79 @@
+{
+  "id": "saa-3.1-ind-003",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.1",
+  "knowledgeRefs": [
+    "3.1-K1",
+    "3.1-K3",
+    "3.1-S1"
+  ],
+  "services": [
+    "AWS Storage Gateway",
+    "Amazon S3"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "NFS",
+    "ローカルキャッシュ",
+    "RefreshCache"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "食品卸売会社では、倉庫の端末が NFS 共有から商品画像を読み込みます。画像の保存先は Amazon S3 で、クラウド側の別のシステムが画像をバケットに直接追加します。端末は NFS を使い続けます。クラウドで追加した画像は、追加後の所定のタイミングで NFS の一覧に反映します。倉庫には頻繁に読む画像を保持できる領域がありますが、画像一式を複製する余裕はありません。同じ画像を繰り返し開くときの、倉庫と AWS の間の往復を減らす必要があります。読み取り性能を含む、これらの要件をすべて満たす構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon EC2 に Amazon S3 File Gateway を配置し、キャッシュを割り当てます。追加後にゲートウェイのファイル一覧（インベントリ）を更新し、倉庫の端末からその NFS 共有をマウントします。",
+      "correct": false,
+      "rationale": "追加分を一覧に反映できますが、キャッシュ済みの画像を再び読む場合でも、端末は倉庫から AWS 上のゲートウェイまで通信します。"
+    },
+    {
+      "id": "b",
+      "text": "倉庫に Amazon S3 File Gateway を配置し、キャッシュを割り当てます。追加後は端末で NFS 共有を再マウントし、ゲートウェイ側のインベントリは更新しません。",
+      "correct": false,
+      "rationale": "再読込はキャッシュで高速化できますが、NFS 共有を再マウントしても、ゲートウェイは保持しているインベントリを使うため新しい画像の反映は保証されません。"
+    },
+    {
+      "id": "c",
+      "text": "AWS DataSync で追加された画像を倉庫の NFS サーバーに転送します。すべての画像を参照できるよう、転送済みの画像は倉庫に保持します。",
+      "correct": false,
+      "rationale": "倉庫に保存済みの画像は低遅延で読み取れますが、全画像を参照できるようコピーを保持するには、倉庫に画像一式を保存する領域が必要です。"
+    },
+    {
+      "id": "d",
+      "text": "倉庫に Amazon S3 File Gateway を配置し、キャッシュを割り当てます。追加後に RefreshCache を実行し、更新完了後の NFS 共有を端末から参照します。",
+      "correct": true,
+      "rationale": "倉庫にあるキャッシュを再読込に利用できます。別経路で追加された画像は RefreshCache でインベントリに取り込まれ、NFS の一覧に反映されます。"
+    }
+  ],
+  "explanation": "倉庫に S3 File Gateway を配置すると、画像本体がキャッシュにある場合、端末は AWS まで通信せずに読み取れます。バケットへ直接追加した画像は、対象ディレクトリのインベントリを RefreshCache で更新します。更新は非同期なので、完了通知を受けてから一覧への反映を確認します。RefreshCache が更新するのはオブジェクト一覧です。新しい画像本体は最初の読み取り時に S3 から取得されます。ゲートウェイが AWS 側にある構成では、キャッシュが効いても倉庫から AWS 側までの通信が残ります。",
+  "keyPoints": [
+    "キャッシュを使うクライアントからキャッシュの配置場所までの経路を確認する",
+    "S3 File Gateway では、ディレクトリ一覧の更新とファイル本体のキャッシュを区別する"
+  ],
+  "references": [
+    {
+      "title": "What is Amazon S3 File Gateway",
+      "url": "https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html"
+    },
+    {
+      "title": "Refreshing Amazon S3 bucket object cache",
+      "url": "https://docs.aws.amazon.com/filegateway/latest/files3/refresh-cache.html"
+    },
+    {
+      "title": "What is AWS DataSync?",
+      "url": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html"
+    },
+    {
+      "title": "RefreshCache",
+      "url": "https://docs.aws.amazon.com/storagegateway/latest/APIReference/API_RefreshCache.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

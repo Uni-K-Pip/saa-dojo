@@ -1,0 +1,76 @@
+{
+  "id": "saa-4.1-ind-005",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.1",
+  "knowledgeRefs": [
+    "4.1-K9",
+    "4.1-K10",
+    "4.1-S8"
+  ],
+  "services": [
+    "Amazon S3"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "S3 Intelligent-Tiering",
+    "不規則なアクセス",
+    "取り出し料金",
+    "即時アクセス"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "造園業者は、過去の工事図面を Amazon S3 に長期保管しています。1 つの図面は数十 MB あり、大半は数か月以上アクセスされません。一方、どの図面に問い合わせが入るかは事前に分からず、問い合わせのあった図面は同じ日に何度も開くことがあります。すべての図面を復元操作なしで直ちに読み出せる状態に保ち、繰り返しの読み出しに取り出し料金がかからないことも必要です。保管コストを最も効率よく抑える方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "保管中の図面を S3 Standard-IA に一律に移行し、問い合わせの際は移行先のストレージクラスから直接読み出します。",
+      "correct": false,
+      "rationale": "S3 Standard-IA のオブジェクトは即時に読み出せますが、読み出したデータに取り出し料金がかかるため、繰り返しアクセス時の要件を満たしません。"
+    },
+    {
+      "id": "b",
+      "text": "図面を S3 Intelligent-Tiering に移行し、オプションの非同期アーカイブ階層を有効にせず、即時アクセス可能な階層で自動階層化します。",
+      "correct": true,
+      "rationale": "長く読まれない図面は低コストの階層に移ります。3 つの自動階層からは復元を待たずに読み出せ、取り出し料金もかかりません。"
+    },
+    {
+      "id": "c",
+      "text": "図面を S3 Intelligent-Tiering に移行し、アーカイブアクセス階層とディープアーカイブアクセス階層への移動を有効にします。",
+      "correct": false,
+      "rationale": "非同期アーカイブ階層に移った図面では読み出し前の復元が必要となるため、すべての図面を直ちに読めるという要件を満たしません。"
+    },
+    {
+      "id": "d",
+      "text": "すべての図面を S3 Standard に保存し続け、アクセス頻度にかかわらず同じストレージクラスから直接読み出します。",
+      "correct": false,
+      "rationale": "即時アクセスと取り出し料金の要件は満たしますが、長くアクセスされない図面も高頻度アクセス向けの単価で保管し続けます。"
+    }
+  ],
+  "explanation": "S3 Intelligent-Tiering はオブジェクト単位でアクセス状況を監視し、使用状況に応じて 3 つの即時アクセス階層の間で自動的に移動させます。監視と自動化の料金はかかりますが、取り出し料金はかかりません。ほとんどの図面が長く読まれないこの条件では、即時アクセスを保ったまま保管単価を抑えられます。アーカイブアクセス階層（Archive Access）とディープアーカイブアクセス階層（Deep Archive Access）はオプションの非同期階層で、移動した図面には復元操作が必要になるため有効にしません。",
+  "keyPoints": [
+    "アクセスが長く途絶える一方で、次に読む物を予測できないデータには、自動階層化が適している",
+    "アーカイブインスタントアクセス階層は即時に読める階層、アーカイブアクセス階層は復元が必要なオプションの階層",
+    "取り出し料金と、監視・自動化料金やリクエスト料金を区別する"
+  ],
+  "references": [
+    {
+      "title": "How S3 Intelligent-Tiering works",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html"
+    },
+    {
+      "title": "Understanding and managing Amazon S3 storage classes",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+    },
+    {
+      "title": "S3 Pricing",
+      "url": "https://aws.amazon.com/s3/pricing/"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

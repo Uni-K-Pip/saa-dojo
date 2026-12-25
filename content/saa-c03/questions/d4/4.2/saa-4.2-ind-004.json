@@ -1,0 +1,75 @@
+{
+  "id": "saa-4.2-ind-004",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.2",
+  "knowledgeRefs": [
+    "4.2-K3",
+    "4.2-K4",
+    "4.2-S4",
+    "4.2-S6"
+  ],
+  "services": [
+    "Amazon EC2"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "EC2 リザーブドインスタンス",
+    "ゾーン指定",
+    "キャパシティ"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "列車整備会社は、シフト管理システムを特定のアベイラビリティーゾーン（AZ）にある Amazon EC2 で動かしています。契約期間中はインスタンスのタイプとサイズ、プラットフォーム、テナンシー、稼働台数を固定できます。障害でインスタンスを停止または終了した後は、同じゾーンに同じタイプとサイズの代替機を起動できる枠を確保しておく必要があります。長期契約が可能なこの会社にとって、起動枠を確保しながら常用分のコストを抑えられる購入方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "現在のタイプに合うリージョン指定のリザーブドインスタンスを、常時稼働する台数分購入します。",
+      "correct": false,
+      "rationale": "常時稼働分に割引を適用できますが、リージョン指定のリザーブドインスタンスには、指定ゾーン内のキャパシティを予約する効果がありません。"
+    },
+    {
+      "id": "b",
+      "text": "同じインスタンスファミリーの一段大きいサイズを選び、指定ゾーンのリザーブドインスタンスを常時稼働する台数分購入します。",
+      "correct": false,
+      "rationale": "ゾーンの起動枠は確保できますが、枠と割引は予約したサイズが対象です。同じファミリーでも、必要なサイズの起動枠や常用分の割引は得られません。"
+    },
+    {
+      "id": "c",
+      "text": "現在のタイプとサイズに合う EC2 オンデマンドキャパシティ予約を、指定ゾーンで常時稼働する台数分作成します。",
+      "correct": false,
+      "rationale": "該当ゾーンの起動枠は確保できますが、オンデマンドキャパシティ予約の単独利用では常用分の利用割引を得られません。"
+    },
+    {
+      "id": "d",
+      "text": "現在のタイプとサイズに合うゾーン指定のリザーブドインスタンスを、必要な AZ と常時稼働する台数に合わせて購入します。",
+      "correct": true,
+      "rationale": "ゾーンとインスタンス属性が一致する稼働分に割引が適用され、同じゾーンの同じタイプの起動枠も確保できます。障害機の枠を代替機が使えます。"
+    }
+  ],
+  "explanation": "ゾーン指定のリザーブドインスタンスは、指定したアベイラビリティーゾーンのキャパシティ予約と、条件が一致する利用分の割引を組み合わせます。指定ゾーンだけでなく、インスタンスのタイプとサイズなどの属性も合わせます。リージョン指定のリザーブドインスタンスでは利用割引を得られますが、起動枠は確保されません。オンデマンドキャパシティ予約は起動枠を確保できますが、単独では請求の割引がありません。このシナリオでは既存機を停止または終了した後に代替機を起動するため、並行稼働分の起動枠は必要ありません。",
+  "keyPoints": [
+    "EC2 の利用割引と、必要な場所で起動できるキャパシティは別の要件",
+    "ゾーン指定では AZ に加え、予約と起動するインスタンスのタイプやサイズの一致を確認する"
+  ],
+  "references": [
+    {
+      "title": "Regional and zonal Reserved Instances (scope)",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/reserved-instances-scope.html"
+    },
+    {
+      "title": "Reserve compute capacity with EC2 On-Demand Capacity Reservations",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html"
+    },
+    {
+      "title": "How Reserved Instance discounts are applied",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/apply_ri.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

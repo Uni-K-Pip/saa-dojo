@@ -1,0 +1,80 @@
+{
+  "id": "saa-3.2-ind-003",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.2",
+  "knowledgeRefs": [
+    "3.2-K1",
+    "3.2-K6",
+    "3.2-S3"
+  ],
+  "services": [
+    "AWS Batch",
+    "Amazon EC2",
+    "AWS Fargate"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "GPU",
+    "CUDA",
+    "マネージド型のコンピューティング環境"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "半導体設計会社が、夜間にコンテナ化したシミュレーションを大量に実行します。既存のコンテナは CUDA を使うため、ジョブごとに GPU が必要です。設計案件によって夜ごとの投入件数は大きく変動し、ジョブはキューにまとめて投入されます。処理が集中した場合の待ち時間を抑え、処理が終われば GPU ワーカーを減らしたいと考えています。ジョブの需要に応じて処理能力を増減し、実行性能の要件を満たす構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "AWS Batch のマネージド EC2 コンピューティング環境を GPU 搭載インスタンスで作成します。ジョブ定義のリソース要件に必要な GPU 数を設定します。",
+      "correct": true,
+      "rationale": "対応する GPU がジョブへ割り当てられます。AWS Batch がキューのジョブに必要な計算容量を管理するため、固定した台数で運用する必要がありません。"
+    },
+    {
+      "id": "b",
+      "text": "AWS Batch の AWS Fargate コンピューティング環境を作成します。ジョブ定義のリソース要件に vCPU とメモリを指定し、既存の CUDA コンテナを使用します。",
+      "correct": false,
+      "rationale": "AWS Fargate ではジョブの需要に合わせて実行容量を調整できますが、このコンピューティング環境では GPU をジョブに割り当てられません。"
+    },
+    {
+      "id": "c",
+      "text": "AWS Batch のマネージド EC2 コンピューティング環境を CPU 専用インスタンスで作成します。ジョブ定義にはコンテナが必要とする GPU 数を設定します。",
+      "correct": false,
+      "rationale": "GPU 数を要求しても、コンピューティング環境のインスタンスに GPU がなければ、そのリソースを確保できずジョブを配置できません。"
+    },
+    {
+      "id": "d",
+      "text": "GPU 搭載の Amazon EC2 インスタンスを固定台数で用意し、各インスタンスのワーカーでキューからジョブを取得して、コンテナを起動します。",
+      "correct": false,
+      "rationale": "CUDA 対応インスタンスならジョブを処理できますが、固定台数ではキューの需要に応じて処理能力を増減できません。"
+    }
+  ],
+  "explanation": "AWS Batch のマネージド EC2 コンピューティング環境で、AWS Batch が GPU ジョブ用にサポートするインスタンスタイプを利用します。ジョブ定義の resourceRequirements で GPU 数を要求すると、実行時にその数の GPU がコンテナに割り当てられます。AWS Batch は、設定した最小と最大の vCPU 数の間で計算容量を増減します。最小 vCPU 数を 0 にすれば、ジョブがない間は GPU インスタンスを残さずに済みます。AWS Fargate のジョブや CPU 専用インスタンスを使う案では、容量が増えても GPU は得られません。",
+  "keyPoints": [
+    "GPU が必要なバッチ処理では、コンピューティング環境の対応インスタンスとジョブ定義の GPU 要件を照合する",
+    "ジョブが要求するリソースの種類と、需要に応じて実行容量を増減する仕組みを確認する"
+  ],
+  "references": [
+    {
+      "title": "Run GPU jobs",
+      "url": "https://docs.aws.amazon.com/batch/latest/userguide/gpu-jobs.html"
+    },
+    {
+      "title": "What is AWS Batch?",
+      "url": "https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html"
+    },
+    {
+      "title": "Job definitions on Fargate",
+      "url": "https://docs.aws.amazon.com/batch/latest/userguide/fargate-job-definitions.html"
+    },
+    {
+      "title": "Managed compute environments",
+      "url": "https://docs.aws.amazon.com/batch/latest/userguide/managed_compute_environments.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

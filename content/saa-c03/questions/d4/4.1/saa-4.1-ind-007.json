@@ -1,0 +1,74 @@
+{
+  "id": "saa-4.1-ind-007",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.1",
+  "knowledgeRefs": [
+    "4.1-K5",
+    "4.1-K7",
+    "4.1-S6"
+  ],
+  "services": [
+    "Amazon EBS"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "Recycle Bin",
+    "保持ルール",
+    "復旧ポイント"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "ある眼鏡チェーンは、同じ AWS リージョンに本番用と検証用の Amazon EBS スナップショットを保管しています。本番スナップショットには用途を識別するタグがあり、どのスナップショットも、Recycle Bin（ごみ箱）の保持ルールの対象になっていません。今後は、本番で誤って削除したスナップショットを所定の猶予期間内に復元できるようにします。検証用については、削除後の保管費を発生させない方針です。これらの要件を満たし、最もコスト効率が高い構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Recycle Bin で、リージョン内の EBS スナップショットすべてを対象に、必要な猶予期間の保持ルールを作成します。除外タグは設定しません。",
+      "correct": false,
+      "rationale": "本番の誤削除には対応できますが、検証用スナップショットも削除後に保持され、その間の保管費が発生します。"
+    },
+    {
+      "id": "b",
+      "text": "検証用にも用途タグを付け、Recycle Bin で本番用と検証用の保持ルールを作成します。検証用の保持期間は本番用より短くします。",
+      "correct": false,
+      "rationale": "検証用の保管費は短い期間に抑えられますが、Recycle Bin で保持している間は発生します。削除後の保管費をなくす要件を満たしません。"
+    },
+    {
+      "id": "c",
+      "text": "Recycle Bin で本番タグに一致する EBS スナップショットだけを対象に、必要な猶予期間のタグレベルの保持ルールを作成します。",
+      "correct": true,
+      "rationale": "誤って削除した本番スナップショットを保持期間内に復元でき、ルールに一致しない検証用スナップショットには削除後の保管費がかかりません。"
+    },
+    {
+      "id": "d",
+      "text": "Amazon Data Lifecycle Manager で本番スナップショットを作成する頻度を上げます。Recycle Bin の保持ルールは設定しません。",
+      "correct": false,
+      "rationale": "定期作成を増やすと別の復旧ポイントは増えますが、誤って削除した特定のスナップショットを復元するための保持は行われません。"
+    }
+  ],
+  "explanation": "Recycle Bin のタグレベルの保持ルールで対象を EBS スナップショットと本番タグに限定します。削除された本番スナップショットは、必要な期間だけ Recycle Bin に残り、その間に復元できます。Recycle Bin 内のスナップショットには保管費がかかるため、検証用は保持の対象から外します。除外タグを指定しないリージョン単位のルールでは検証用も保存されます。定期スナップショットは復旧ポイントを増やす仕組みであり、削除された特定の復旧ポイントの保持には別途ルールが必要です。",
+  "keyPoints": [
+    "誤削除した復旧ポイントそのものが必要な場合は、バックアップの頻度と削除後の保持を分けて考える",
+    "削除後の保管費を抑えるには、Recycle Bin の保持ルールが一致するリソースと保持期間を確認する"
+  ],
+  "references": [
+    {
+      "title": "Recover deleted EBS volumes, EBS snapshots, and EBS-backed AMIs with Recycle Bin",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin.html"
+    },
+    {
+      "title": "Create a Recycle Bin retention rule",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin-create-rule.html"
+    },
+    {
+      "title": "Automate backups with Amazon Data Lifecycle Manager",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

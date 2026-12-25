@@ -1,0 +1,78 @@
+{
+  "id": "saa-4.2-ind-005",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.2",
+  "knowledgeRefs": [
+    "4.2-K8",
+    "4.2-S3"
+  ],
+  "services": [
+    "AWS Lambda",
+    "Amazon DynamoDB"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "DynamoDB Streams",
+    "イベントフィルタリング",
+    "状態遷移"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "落とし物の受付を運営する団体は、拾得物の情報を Amazon DynamoDB に保存しています。拾得物は必ず「保管中」で登録され、引き渡し時に「返却済み」に更新されます。返却後も担当者は備考を修正できます。現在は DynamoDB Streams のレコードを AWS Lambda 関数に渡していますが、この関数が必要なのは「保管中」から「返却済み」に変わったときだけです。不要な関数呼び出しをなくし、実行コストを最も効率よく抑える方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "変更前後のイメージをストリームに含め、すべてのレコードを関数に渡します。関数内で 2 つの状態を比較し、対象外なら処理を終えます。",
+      "correct": false,
+      "rationale": "返却時だけ処理を行うことはできますが、対象外かどうかの判定は関数が起動した後です。不要な呼び出しは残ります。"
+    },
+    {
+      "id": "b",
+      "text": "現在のストリームを使い、イベントソースマッピングの最大バッチサイズと待機時間を増やします。関数側で対象の変更を選びます。",
+      "correct": false,
+      "rationale": "起動回数の削減にはつながりますが、無関係なレコードしかないバッチでも関数が起動し、判定処理が実行されます。"
+    },
+    {
+      "id": "c",
+      "text": "変更前後のイメージをストリームに含め、イベントソースマッピングで変更前が「保管中」、かつ変更後が「返却済み」のレコードだけを通します。",
+      "correct": true,
+      "rationale": "変更前後を 1 つのフィルターの AND 条件にすると、対象の状態遷移だけを起動前に選別できます。返却後の備考更新などは関数に渡りません。"
+    },
+    {
+      "id": "d",
+      "text": "変更後のイメージをストリームに含め、イベントソースマッピングで変更後の状態が「返却済み」のレコードだけを通します。",
+      "correct": false,
+      "rationale": "変更後だけを判定する場合、返却済みの項目で備考だけを編集しても条件に一致するため、不要な呼び出しが発生します。"
+    }
+  ],
+  "explanation": "DynamoDB Streams に変更前後のイメージを出力し、AWS Lambda のイベントソースマッピングで、同じレコードの変更前が「保管中」、変更後が「返却済み」であることを 1 つのフィルターで判定します。フィルターに一致したレコードだけが関数に渡ります。既存のストリームに含めるイメージの種類は後から変えられないので、変更前後のイメージがない設定なら、ストリームを作り直します。関数内で比較して早く終了する構成では、実行時間は短くなっても対象外の呼び出しが残ります。変更後だけのフィルターには、すでに返却済みの項目を更新したレコードも一致します。",
+  "keyPoints": [
+    "特定の値になった瞬間を取り出すときは、変更後の値だけでなく変更前の値も条件に含める",
+    "起動前にイベントを選別する設定と、起動後に処理を中止するコードでは、呼び出しの費用への効果が異なる"
+  ],
+  "references": [
+    {
+      "title": "Using event filtering with a DynamoDB event source",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-ddb-filtering.html"
+    },
+    {
+      "title": "Change data capture for DynamoDB Streams",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.html"
+    },
+    {
+      "title": "Control which events Lambda sends to your Event Function",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html"
+    },
+    {
+      "title": "Using AWS Lambda with Amazon DynamoDB",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

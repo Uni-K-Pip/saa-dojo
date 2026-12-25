@@ -1,0 +1,80 @@
+{
+  "id": "saa-1.3-ind-009",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-K3",
+    "1.3-S5",
+    "1.3-S6"
+  ],
+  "services": [
+    "AWS Backup",
+    "AWS Organizations"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "バックアップポリシー",
+    "タグ選択",
+    "組織単位",
+    "保持期間"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "都市ガス会社は、支社の AWS アカウントを AWS Organizations の 1 つの組織単位（OU）にまとめています。各支社は AWS Backup に対応するストレージに、バックアップ対象を示す共通タグを付けています。監査部門は、取得周期と保持期間を全支社でそろえ、今後の改定を各支社に個別で反映する作業をなくしたいと考えています。運用上の負担を最も小さくする方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "対象タグ、取得周期、保持期間を定めた AWS Backup のバックアッププランを、共通のひな型から各支社アカウントに個別に作成します。",
+      "correct": false,
+      "rationale": "各アカウントで対象と条件をそろえられますが、独立したプランのため、改定のたびに各アカウントのプランを更新する必要があります。"
+    },
+    {
+      "id": "b",
+      "text": "AWS Organizations のバックアップポリシーに対象タグ、取得周期、保持期間を定義し、支社アカウントを含む OU に適用します。",
+      "correct": true,
+      "rationale": "OU に適用したポリシーが各アカウントの有効なバックアップポリシーに反映されます。タグによる対象選択と取得・保存のルールを中央で管理できます。"
+    },
+    {
+      "id": "c",
+      "text": "各支社のバックアップボールトに共通の最小・最大の保持期間を設定した AWS Backup Vault Lock を適用し、取得は各支社の手順に任せます。",
+      "correct": false,
+      "rationale": "Vault Lock に設定する最小・最大の保持期間は、ボールトに保存するバックアップを制約します。共通タグで対象を選び、定期取得する計画を配る機能はありません。"
+    },
+    {
+      "id": "d",
+      "text": "AWS Backup Audit Manager で共通の監査基準を設定し、取得周期や保持期間が基準を満たすかを示すレポートを集約します。",
+      "correct": false,
+      "rationale": "監査基準に対する適合状況は確認できますが、レポートを集約しても各アカウントに取得周期や保持期間を設定できません。"
+    }
+  ],
+  "explanation": "AWS Organizations のバックアップポリシーを OU に適用すると、その配下のアカウントでポリシーが継承されます。タグでバックアップ対象を選び、ルールに取得スケジュールと保持期間を定めます。対象リージョンで使うバックアップボールトと、AWS Backup が処理に使う IAM ロールも用意します。Vault Lock や監査レポートにはそれぞれ保持の保護と適合状況の確認という用途があり、定期取得と保持期間の方針の適用はバックアップポリシーが担います。",
+  "keyPoints": [
+    "対象の選択、取得スケジュール、保持期間を組織単位で適用するにはバックアップポリシーを使う",
+    "バックアップを取る設定、取得済みバックアップを守る設定、監査の設定を区別する"
+  ],
+  "references": [
+    {
+      "title": "Backup policies",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_backup.html"
+    },
+    {
+      "title": "Backup policy syntax and examples",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_backup_syntax.html"
+    },
+    {
+      "title": "AWS Backup Vault Lock",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+    },
+    {
+      "title": "AWS Backup Audit Manager",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/aws-backup-audit-manager.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

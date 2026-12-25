@@ -1,0 +1,73 @@
+{
+  "id": "saa-1.3-ind-008",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-K4",
+    "1.3-S3"
+  ],
+  "services": [
+    "Amazon RDS"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "Amazon RDS for PostgreSQL",
+    "TLS",
+    "サーバー証明書"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "果樹園を運営する会社では、収穫管理アプリと保守ツールが既存の Amazon RDS for PostgreSQL DB インスタンスに接続しています。現在、DB インスタンスは暗号化されていない接続も受け付けます。会社は、接続元を問わず暗号化されていない接続をデータベースで拒否し、収穫管理アプリでは証明書の信頼性と接続先ホスト名の一致を確認したいと考えています。これらのセキュリティ要件をすべて満たす構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "DB パラメータグループで rds.force_ssl を有効にします。アプリは RDS の CA 証明書を信頼し、sslmode=verify-full で接続します。",
+      "correct": true,
+      "rationale": "DB インスタンスが非 TLS 接続を拒否し、アプリが信頼する CA からの証明書チェーンと DB エンドポイントのホスト名の両方を検証します。"
+    },
+    {
+      "id": "b",
+      "text": "DB パラメータグループで rds.force_ssl を有効にします。アプリで TLS を使用しますが、サーバー証明書を検証しない設定にします。",
+      "correct": false,
+      "rationale": "非 TLS 接続の拒否は DB 側で強制できますが、アプリが接続先を検証しないので、正しい DB インスタンスに接続したことを確認できません。"
+    },
+    {
+      "id": "c",
+      "text": "アプリで RDS の CA 証明書を信頼し、DB エンドポイントに sslmode=verify-full で接続します。DB パラメータグループはそのまま使います。",
+      "correct": false,
+      "rationale": "アプリ自身の接続は暗号化され、接続先も検証されます。他のクライアントからの非 TLS 接続は、既存の DB 設定では拒否されません。"
+    },
+    {
+      "id": "d",
+      "text": "DB パラメータグループで rds.force_ssl を有効にします。アプリでは RDS の CA 証明書を信頼し、証明書チェーンだけを検証します。",
+      "correct": false,
+      "rationale": "非 TLS 接続は拒否され、証明書チェーンの信頼性も検証されますが、証明書に示された名前と接続先ホスト名の一致を検証しません。"
+    }
+  ],
+  "explanation": "rds.force_ssl は DB インスタンスが非 TLS 接続を許すかどうかを制御します。既定値は PostgreSQL 14 以前では 0（無効）、15 以降では 1（有効）で、この DB インスタンスのように設定が無効なら非 TLS 接続も受け付けます。収穫管理アプリが接続先の身元を確かめるには、RDS の CA 証明書を使ってサーバー証明書のチェーンを検証し、接続先の DB エンドポイント名を証明書と照合します。PostgreSQL クライアントの sslmode=verify-full はこの両方を行います。DB 側の TLS 必須化には、アプリに接続先の照合をさせる効果はありません。アプリ側だけで検証を有効にしても、別のクライアントに対する DB 側の接続条件は変わりません。",
+  "keyPoints": [
+    "サーバー側で暗号化を必須にする設定と、クライアント側で身元を確認する設定を組み合わせる",
+    "サーバーの身元を確認するには証明書チェーンとホスト名の両方を検証する"
+  ],
+  "references": [
+    {
+      "title": "Using SSL with a PostgreSQL DB instance",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Concepts.General.SSL.html"
+    },
+    {
+      "title": "Connecting to your DB instance using IAM authentication from the command line: AWS CLI and psql client",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.Connecting.AWSCLI.PostgreSQL.html"
+    },
+    {
+      "title": "Using SSL/TLS to encrypt a connection to a DB instance or cluster",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

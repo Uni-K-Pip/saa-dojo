@@ -1,0 +1,79 @@
+{
+  "id": "saa-2.2-ind-002",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K1",
+    "2.2-K4",
+    "2.2-K10",
+    "2.2-S6"
+  ],
+  "services": [
+    "Amazon Aurora"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "Aurora Global Database",
+    "リージョン障害",
+    "グローバルライターエンドポイント"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "劇場のチケット販売会社は、販売システムのデータを Amazon Aurora に保存しています。プライマリリージョン全体が停止しても、セカンダリリージョンで速やかに販売を再開し、直後から通常のピーク負荷を処理する必要があります。障害直前の少量の更新が失われることは許容します。DB クライアントは接続が切れると同じホスト名で再接続し、障害時に接続設定は変更できません。販売の可用性を最も高める構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "セカンダリ側の販売アプリケーションは必要な容量で稼働させます。DB は定期的にコピーしたスナップショットから復元し、固定の DNS 名を復元先に向けてから販売を再開します。",
+      "correct": false,
+      "rationale": "接続名を維持できますが、DB クラスターの復元と起動が済むまで販売を再開できず、最後のスナップショットより後の更新も引き継げません。"
+    },
+    {
+      "id": "b",
+      "text": "セカンダリ側の販売アプリケーションと DB を必要な容量で稼働させ、クォータとネットワーク疎通も確保します。Aurora Global Database をマネージドフェイルオーバーし、元のプライマリリージョンの DB クラスターエンドポイントに再接続します。",
+      "correct": false,
+      "rationale": "クラスターエンドポイントが追従するのは、同じクラスターの中でライターが替わったときです。セカンダリ側のクラスターが昇格しても、元のプライマリリージョンのクラスターエンドポイントは新しいライターを指しません。"
+    },
+    {
+      "id": "c",
+      "text": "Aurora Global Database のセカンダリ側の DB を昇格させ、グローバルライターエンドポイントに再接続します。セカンダリ側のアプリケーションのデプロイとクォータ引き上げは、DB の昇格後に行います。",
+      "correct": false,
+      "rationale": "DB の接続先は維持できますが、アプリケーションのデプロイと必要容量の確保が済むまでピーク負荷を処理できません。"
+    },
+    {
+      "id": "d",
+      "text": "セカンダリ側の販売アプリケーションと DB を必要な容量で稼働させ、クォータとネットワーク疎通も確保します。Aurora Global Database をマネージドフェイルオーバーし、グローバルライターエンドポイントに再接続します。",
+      "correct": true,
+      "rationale": "セカンダリ側を新しい書き込み先に昇格させ、同じ DB 接続名で販売を再開し、準備した容量でピーク負荷を受けられます。"
+    }
+  ],
+  "explanation": "Aurora Global Database のクロスリージョン複製でセカンダリクラスターにデータを送り、計画外のリージョン障害ではマネージドフェイルオーバーでセカンダリクラスターを昇格させます。非同期複製なので、障害時点の複製の遅れに応じて直近の更新を失う可能性があります。グローバルライターエンドポイントは昇格先を指すように更新され、アプリケーションは同じホスト名に再接続できます。DB の昇格から販売再開までを短くするには、アプリケーションの容量や接続経路もセカンダリ側で事前に用意します。",
+  "keyPoints": [
+    "計画外のフェイルオーバーでは、複製の遅れとデータ損失の許容範囲を確認する",
+    "DB の昇格と、アプリケーションが必要な容量で再接続して処理を再開できることをそれぞれ確認する"
+  ],
+  "references": [
+    {
+      "title": "Using switchover or failover in Amazon Aurora Global Database",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-disaster-recovery.html"
+    },
+    {
+      "title": "Connecting to Amazon Aurora Global Database",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-connecting.html"
+    },
+    {
+      "title": "Restoring from a DB cluster snapshot",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-restore-snapshot.html"
+    },
+    {
+      "title": "REL13-BP02 Use defined recovery strategies to meet the recovery objectives",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp02.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

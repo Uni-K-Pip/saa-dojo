@@ -1,0 +1,79 @@
+{
+  "id": "saa-2.2-ind-010",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K4",
+    "2.2-K6",
+    "2.2-S7"
+  ],
+  "services": [
+    "AWS Database Migration Service (AWS DMS)",
+    "Amazon RDS"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "継続レプリケーション",
+    "PostgreSQL",
+    "切り替え"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "ある陶磁器卸は、自社で運用する PostgreSQL を Amazon RDS for PostgreSQL のマルチ AZ 配置に移行します。移行先には互換性を確認したスキーマがあり、移行元では変更データを取得するための設定を済ませています。全件のコピーには長時間かかりますが、切り替えの直前まで受注を続け、確定済みの更新を切り替えまでにすべて移行先に反映する必要があります。受注停止を切り替え時の短時間に抑え、アプリケーションの変更を接続先の設定だけにできるのはどの方法ですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "移行元への書き込みを止めてから AWS DMS のフルロードを開始し、ロードの完了後にアプリケーションの接続先を Amazon RDS に変更します。",
+      "correct": false,
+      "rationale": "書き込み停止中のデータをコピーでき、アプリケーションの変更も少なく済みますが、長時間かかるフルロードの間も受注を停止する必要があります。"
+    },
+    {
+      "id": "b",
+      "text": "稼働中に AWS DMS のフルロードだけを実行します。切り替え時に移行元への書き込みを止め、その時点でアプリケーションの接続先を Amazon RDS に変更します。",
+      "correct": false,
+      "rationale": "フルロードを先に済ませても、そのコピーに含まれない移行元の更新はターゲットに継続反映されません。確定済みの更新をすべて移す要件を満たしません。"
+    },
+    {
+      "id": "c",
+      "text": "稼働中に AWS DMS のフルロードと変更データキャプチャを開始します。移行元への書き込みを止め、残りの更新の反映を確認してから接続先を Amazon RDS に変更します。",
+      "correct": true,
+      "rationale": "稼働中に既存データとその後の変更を転送するため、停止中には残った差分だけを反映させれば済みます。最後の更新の反映を確認した後は、接続先の変更で切り替えられます。"
+    },
+    {
+      "id": "d",
+      "text": "稼働中に AWS DMS のフルロードと変更データキャプチャを開始します。移行元への書き込みを止めた直後に接続先を変更し、残った更新は切り替え後に反映させます。",
+      "correct": false,
+      "rationale": "変更の適用には遅延があり、反映前に切り替えると直前の確定済み更新を参照できません。移行先への新規書き込みと未反映の変更が競合するおそれもあります。"
+    }
+  ],
+  "explanation": "AWS DMS のフルロードと変更データキャプチャ（CDC）を組み合わせると、既存データをコピーしている間も移行元で受注を続け、その間に確定した変更を移行先に反映できます。切り替え時は移行元への書き込みを止め、レプリケーションの遅延を監視しながら最後の確定済み更新まで反映されたことを確認します。PostgreSQL でシーケンスを使う場合は、レプリケーションの停止後、移行先の次の採番値も調整します。その後にアプリケーションの接続先を切り替えます。",
+  "keyPoints": [
+    "移行の全件コピーにかかる時間と、切り替えのために書き込みを止める時間を分けて考える",
+    "継続レプリケーションを使う切り替えでは、移行元の書き込みを止めた後に未反映の更新を確認する"
+  ],
+  "references": [
+    {
+      "title": "Creating a task",
+      "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.Creating.html"
+    },
+    {
+      "title": "Creating tasks for ongoing replication using AWS DMS",
+      "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html"
+    },
+    {
+      "title": "Monitoring AWS DMS tasks",
+      "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Monitoring.html"
+    },
+    {
+      "title": "Using a PostgreSQL database as a target for AWS Database Migration Service",
+      "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Target.PostgreSQL.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

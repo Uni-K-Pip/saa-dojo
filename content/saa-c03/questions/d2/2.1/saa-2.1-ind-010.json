@@ -1,0 +1,78 @@
+{
+  "id": "saa-2.1-ind-010",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K4",
+    "2.1-K8",
+    "2.1-K9",
+    "2.1-S4"
+  ],
+  "services": [
+    "Elastic Load Balancing",
+    "Amazon ECS",
+    "AWS Fargate",
+    "Amazon Route 53"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "パスベースルーティング",
+    "段階移行",
+    "ターゲットタイプ"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "住宅設備の修理受付サイトは、既存の Application Load Balancer（ALB）を通して、同じホスト名で予約と請求の機能を公開しています。予約機能の /booking/ 配下だけを AWS Fargate 上の Amazon ECS サービスへ先に移し、請求機能は既存サーバーに残します。既存の ALB はデフォルトで既存サーバーに転送します。両機能の URL は変更できず、移行するパスを段階的に増やす予定です。既存の構成への変更を最小限に抑えるにはどうすればよいですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "新しい ALB を作って予約サービスを登録します。Amazon Route 53 の既存ホスト名に加重レコードを設定し、既存の ALB と新しい ALB にトラフィックを配分します。",
+      "correct": false,
+      "rationale": "加重レコードはホスト名に対する応答を分けます。同じホスト名を使う予約と請求を URL のパスに基づいて区別できません。"
+    },
+    {
+      "id": "b",
+      "text": "既存の ALB に /booking/* に一致するリスナールールを追加し、ターゲットタイプが ip のターゲットグループへ転送します。予約サービスのタスクをそのグループに登録します。",
+      "correct": true,
+      "rationale": "予約パスだけを Fargate タスクの IP アドレスへ振り分け、既存の URL と請求機能の経路を変更せずに移行できます。"
+    },
+    {
+      "id": "c",
+      "text": "既存の ALB に /booking/* に一致するリスナールールを追加し、ターゲットタイプが instance のターゲットグループへ転送します。予約サービスのタスクをそのグループに登録します。",
+      "correct": false,
+      "rationale": "パスを使って振り分けられますが、awsvpc ネットワークモードを使う Fargate タスクのターゲットタイプには ip が必要です。"
+    },
+    {
+      "id": "d",
+      "text": "既存の ALB に予約専用の別ホスト名を割り当てます。ホスト名の条件で予約を ip タイプのグループへ転送し、利用クライアントの予約 URL を更新します。",
+      "correct": false,
+      "rationale": "予約サービスを分離して転送できますが、既存クライアントが呼び出す予約 URL のホスト名が変わります。"
+    }
+  ],
+  "explanation": "ALB のパス条件は HTTP リクエストの URL を検査するので、同じホスト名のまま /booking/ 配下だけを別のターゲットグループに転送できます。Fargate タスクは awsvpc ネットワークモードを使い、各タスクのネットワークインターフェイスの IP アドレスがターゲットになります。ターゲットタイプを instance にすると、この登録ができません。Route 53 の加重ルーティングは同じホスト名に複数の応答先を設定できますが、URL のパスは見ません。",
+  "keyPoints": [
+    "URL パスでの振り分けには、HTTP リクエストを見られるルーティング機能を使う",
+    "awsvpc ネットワークモードの ECS タスクを ALB に登録するときは、ターゲットタイプを ip にする"
+  ],
+  "references": [
+    {
+      "title": "Condition types for listener rules",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-condition-types.html"
+    },
+    {
+      "title": "Use an Application Load Balancer for Amazon ECS",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/alb.html"
+    },
+    {
+      "title": "Weighted routing",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}
