@@ -139,11 +139,11 @@ export function FactSheet({ kind, facts, onClose }: Props) {
           <h2 id={titleId}>{SUBJECTS[kind]}のくわしい説明</h2>
           <button type="button" className="btn small" ref={closeButton} onClick={close}>閉じる</button>
         </div>
-        <div className="fact-sheet-body" aria-live="polite">
-          {loaded.state === 'loading' && <p className="muted">読み込んでいます…</p>}
+        <div className="fact-sheet-body">
+          {loaded.state === 'loading' && <p className="muted" role="status">読み込んでいます…</p>}
           {loaded.state === 'failed' && (
             <>
-              <p>説明を読み込めませんでした。通信できる所で、もう一度試してください。</p>
+              <p role="alert">説明を読み込めませんでした。通信できる所で、もう一度試してください。</p>
               {/* 押すとこのボタンは消えるので、フォーカスを「閉じる」へ移してから取り直す */}
               <button type="button" className="btn small" onClick={() => { closeButton.current?.focus(); retry(); }}>もう一度</button>
             </>

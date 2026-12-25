@@ -12,6 +12,8 @@
 }
 
 .fact-mark {
+  position: relative;
+  top: -2px; /* 文字の高さの中央にそろえる */
   display: inline-block;
   width: 24px;
   height: 24px;
@@ -44,12 +46,19 @@
   stroke-width: 1.2;
 }
 
-.fact-mark:hover .fact-mark-circle,
-.fact-line > button:hover .fact-mark-circle,
 .fact-mark[aria-expanded='true'] .fact-mark-circle,
 .fact-line > button[aria-expanded='true'] .fact-mark-circle {
   background: var(--primary);
   color: var(--on-primary);
+}
+
+/* 指で押したあとは hover が残り、閉じても開いているように見えるので、マウスのときだけにする */
+@media (hover: hover) {
+  .fact-mark:hover .fact-mark-circle,
+  .fact-line > button:hover .fact-mark-circle {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
 }
 
 .fact-mark:focus-visible { border-radius: 50%; }
