@@ -52,6 +52,7 @@ export default function MockPage() {
   const results = mockResults(events);
   const pools = shownMockPools(index);
   const uncounted = pools.filter((kind) => !READINESS_POOLS.includes(kind));
+  const countedLetters = READINESS_POOLS.map(mockLetter).join('・');
 
   async function startRandom() {
     if (busy) return;
@@ -126,7 +127,7 @@ export default function MockPage() {
           演習には出てこない本番レベルの問題です。
           {uncounted.length === 0
             ? '初回の結果が合格準備度の判定に使われます。'
-            : `A・B の初回の結果は、合格準備度の条件 1（保留模試 A・B の結果）の判定に使われます。${uncounted.map((kind) => `${mockLetter(kind)} の結果は条件 1 には使いません。${mockLetter(kind)} で解いた問題の正誤と自信度は、ほかの条件に入ります。`).join('')}`}
+            : `${countedLetters} の初回の結果は、合格準備度の条件 1（保留模試 ${countedLetters} の結果）の判定に使われます。${uncounted.map((kind) => `${mockLetter(kind)} の結果は条件 1 には使いません。${mockLetter(kind)} で解いた問題の正誤と自信度は、ほかの条件に入ります。`).join('')}`}
           十分に準備してから、合格準備度の画面で解放してください。
         </p>
         {pools.map((kind) => {
@@ -164,7 +165,7 @@ export default function MockPage() {
                   <p style={{ marginTop: 0 }}>
                     {plan.ids.length} 問・{Math.round(timeLimitMsFor(plan.ids.length) / 60000)} 分のタイマーは、画面を閉じても止まりません。
                     {!counted
-                      ? 'この模試の結果は、合格準備度の条件 1（保留模試 A・B の結果）には使われません。解いた問題の正誤と自信度は、演習と同じくほかの条件に入ります。'
+                      ? `この模試の結果は、合格準備度の条件 1（保留模試 ${countedLetters} の結果）には使われません。解いた問題の正誤と自信度は、演習と同じくほかの条件に入ります。`
                       : first
                       ? 'この回は初回ではないため、合格準備度の判定には使われません。'
                       : 'この回が初回として記録され、合格準備度の判定に使われます（あとから取り消せません）。'}

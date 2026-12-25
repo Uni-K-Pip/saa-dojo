@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MOCK_COMPOSITION, POOLS, QUALIFIERS } from './lib/schema.mjs';
-import { HELD_OUT_POOLS } from './lib/pools.mjs';
+import { HELD_OUT_POOLS, READINESS_POOLS, isMockShown } from './lib/pools.mjs';
 import { DEFAULT_ROOT, HIDDEN_STATUSES, loadContent, localToday, statusOf, textMatcher } from './validate.mjs';
 import { RECHECK_DAYS, buildCatalogModel, daysBetween, effectiveStatus, entryIdFor, recheckLimit } from './lib/catalog.mjs';
 import { MATERIAL_SECTIONS, checkMaterialStatus, existingMaterialItems, materialKeyOf } from './lib/material-status.mjs';
@@ -226,7 +226,14 @@ export function computeCatalogCoverage(content, { serviceRows = [], today = loca
 
 // ---------- 図・実物・その場の確認・ミニラボ・網羅の一覧・事実の到達・検証状態（docs/visual-materials-design.md 11.4） ----------
 // 読み方は validate・ビルドと同じ関数（scripts/lib）を使い、数え方は scripts/lib/coverage-materials.mjs にある。
+// 画面に出していない保留模試のプール（アプリと同じ判定）
+function unshownMockPools(content) {
+  const questions = content.questions.map(({ data: q }) => ({ pool: q.pool, domain: q.domain, status: statusOf(content, q.id) }));
+  return new Set(HELD_OUT_POOLS.filter((pool) => !isMockShown(pool, questions)));
+}
+
 export function computeMaterialCoverage(content) {
+  const unshown = unshownMockPools(content);
   const { catalog } = content;
   const lists = content.coverageLists?.data ?? null;
 
@@ -250,7 +257,7 @@ export function computeMaterialCoverage(content) {
 
   const labs = labUnitRows(content.course?.data ?? null, content.labs, statuses.labs);
 
-  const questionIds = new Set(content.questions.filter(({ data }) => !HIDDEN_STATUSES.has(statusOf(content, data.id))).map(({ data }) => data.id));
+  const questionIds = new Set(content.questions.filter(({ data }) => !HIDDEN_STATUSES.has(statusOf(content, data.id)) && !unshown.has(data.pool)).map(({ data }) => data.id));
   const idsOf = (type) => new Set([...content.ids].filter(([, list]) => list.some((x) => x.type === type)).map(([id]) => id));
   const listsCoverage = lists
     ? listCoverage(lists, {
@@ -302,12 +309,13 @@ export function computeCoverage(content, { today } = {}) {
   const { blueprint, bpIndex, serviceIndex } = content;
 
   // 出題対象の問題
+  const unshown = unshownMockPools(content);
   const live = [];
   const excluded = { 'needs-fix': 0, rejected: 0 };
   for (const { data: q } of content.questions) {
     const status = statusOf(content, q.id);
     if (HIDDEN_STATUSES.has(status)) excluded[status]++;
-    else live.push({ q, status });
+    else if (!unshown.has(q.pool)) live.push({ q, status });
   }
 
   // タスク別・項目別
@@ -376,8 +384,12 @@ export function computeCoverage(content, { today } = {}) {
   // 模試プール（ドメインごとの必要数との比較）
   const mock = Object.entries(MOCK_COMPOSITION).map(([d, target]) => {
     const dom = domains.find((x) => x.id === Number(d));
-    return { domain: Number(d), target, ...Object.fromEntries(HELD_OUT_POOLS.map((p) => [p, dom?.pools[p] ?? 0])) };
+    // 条件に数えない保留模試は、画面に出るかを決めるのと同じ、検証済みの数で比べる
+    const verified = (p) => content.questions.filter(({ data: q }) => q.pool === p && q.domain === Number(d) && statusOf(content, q.id) === 'verified').length;
+    return { domain: Number(d), target, ...Object.fromEntries(HELD_OUT_POOLS.map((p) => [p, READINESS_POOLS.includes(p) ? (dom?.pools[p] ?? 0) : verified(p)])) };
   });
+  // 問題はあるのに、画面に出ていない保留模試
+  const unshownMocks = [...unshown].filter((p) => content.questions.some(({ data }) => data.pool === p));
 
   // サービスの登場回数（台帳の ID ごと。hostedBy のあるサービスは親にまとめて数える）
   const parentName = new Map(
@@ -447,6 +459,7 @@ export function computeCoverage(content, { today } = {}) {
     domains,
     overall,
     mock,
+    ...(unshownMocks.length ? { unshownMocks } : {}),
     services: {
       registry: serviceIndex.hasRegistry,
       inScopeTotal: serviceRows.length,
@@ -578,6 +591,7 @@ export function renderMarkdown(cov, { full = false } = {}) {
     ),
     '',
   );
+  for (const p of cov.unshownMocks ?? []) push(`${p} は、検証済みの問題が足りないので、画面に出ていません。`, '');
 
   // 項目のカバー
   push('## 出題範囲の項目のカバー', '');

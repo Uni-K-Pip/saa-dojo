@@ -106,7 +106,7 @@ export default function ReadinessPage() {
         <h2 id="unlock-h">保留模試の解放</h2>
         <p className="small muted">
           保留模試 A・B は演習に出ない本番レベルの問題で、初回の結果だけが条件 1 の判定に使われます。
-          {r.mocks.filter((m) => !m.counted).map((m) => `${mockKindLabel(m.kind)} も演習に出ない問題ですが、結果は条件 1 の判定に使いません。`)}
+          {r.mocks.filter((m) => !m.counted).map((m) => `${mockKindLabel(m.kind)} も演習に出ない問題ですが、結果は条件 1 の判定に使いません。解いた問題の正誤と自信度は、ほかの条件に入ります。`)}
           ほかの条件が達成に近づいてから解放するのがおすすめです。
         </p>
         {r.mocks.map((m) => {
