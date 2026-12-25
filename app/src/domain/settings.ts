@@ -1,4 +1,5 @@
 // 設定（設定変更イベントの最新値から求める）
+import { mockLetter, type HeldOutPool } from '../../../scripts/lib/pools.mjs';
 import { compareEvents, type AppEvent } from './events';
 
 export type ThemeSetting = 'system' | 'light' | 'dark';
@@ -13,6 +14,7 @@ export interface Settings {
   fontSize: FontSizeSetting;
   unlockMockA: boolean;
   unlockMockB: boolean;
+  unlockMockC: boolean;
   /** フラッシュカードの1日あたりの新しいカード数 */
   newCardsPerDay: number;
 }
@@ -24,10 +26,14 @@ export const DEFAULT_SETTINGS: Settings = {
   fontSize: 'medium',
   unlockMockA: false,
   unlockMockB: false,
+  unlockMockC: false,
   newCardsPerDay: 20,
 };
 
 export type SettingKey = keyof Settings;
+
+/** 保留模試の解放の設定名 */
+export const unlockKey = (pool: HeldOutPool) => `unlockMock${mockLetter(pool)}` as 'unlockMockA' | 'unlockMockB' | 'unlockMockC';
 
 const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const isCount = (v: unknown, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= max;
@@ -40,6 +46,7 @@ const PARSERS: { [K in SettingKey]: (v: unknown) => Settings[K] | undefined } = 
   fontSize: (v) => (v === 'small' || v === 'medium' || v === 'large' || v === 'xlarge' ? v : undefined),
   unlockMockA: (v) => (typeof v === 'boolean' ? v : undefined),
   unlockMockB: (v) => (typeof v === 'boolean' ? v : undefined),
+  unlockMockC: (v) => (typeof v === 'boolean' ? v : undefined),
   newCardsPerDay: (v) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 200 ? v : undefined),
 };
 

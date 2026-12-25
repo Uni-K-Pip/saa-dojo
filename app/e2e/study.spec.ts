@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// 保留模試（mockA・mockB）はテストで開かない
+// 保留模試（mockA・mockB・mockC）はテストで開かない
 
 test('演習で1問解く', async ({ page }) => {
   await page.goto('./#/practice');

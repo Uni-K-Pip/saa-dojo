@@ -1,7 +1,9 @@
 // アプリが読むコンテンツの型（scripts/lib/schema.mjs と scripts/lib/content-build.mjs の出力に合わせる）
 
+import type { Pool } from '../../../scripts/lib/pools.mjs';
+
 export type Qualifier = 'cost' | 'operational' | 'availability' | 'performance' | 'security' | 'minimal-change' | 'other';
-export type Pool = 'basics' | 'practice' | 'mockA' | 'mockB';
+export type { Pool };
 export type QuestionStatus = 'verified' | 'pending';
 /** レッスン・早見表・ガイドの検証状態（needs-fix・rejected でも出す）。カードと用語は QuestionStatus */
 export type ReviewStatus = 'verified' | 'pending' | 'needs-fix' | 'rejected';
@@ -178,7 +180,8 @@ export interface Manifest {
   /** 未検証を含める設定で書き出したか（古いデータにはない） */
   includeUnverified?: boolean;
   counts: {
-    questions: Record<Pool, number>;
+    /** mockC は、その保留模試を画面に出すときだけある */
+    questions: Record<Exclude<Pool, 'mockC'>, number> & { mockC?: number };
     verified: number;
     pending: number;
     excluded: { 'needs-fix': number; rejected: number };

@@ -72,6 +72,7 @@ const fixLine = ['lessons', 'cheatsheets', 'guides'].map((k) => `${EXISTING_LABE
 console.log(
   `コンテンツを書き出しました（${path.relative(process.cwd(), opts.out) || '.'}）: ` +
     `演習 ${c.questions.practice} 問 / 基礎 ${c.questions.basics} 問 / 模試A ${c.questions.mockA} 問 / 模試B ${c.questions.mockB} 問 / ` +
+    (c.questions.mockC ? `模試C ${c.questions.mockC} 問 / ` : '') +
     `レッスン ${c.lessons + c.basicsLessons} 本 / ` +
     `カード ${c.flashcards} 枚（除外: 要修正 ${fx['needs-fix']}・却下 ${fx.rejected}） / ` +
     `用語 ${c.glossary} 語（除外: 要修正 ${gx['needs-fix']}・却下 ${gx.rejected}） / ` +

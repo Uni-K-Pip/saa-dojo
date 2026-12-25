@@ -1,4 +1,5 @@
 import type { Qualifier } from '../content/types';
+import { HELD_OUT_POOLS, mockLetter } from '../../../scripts/lib/pools.mjs';
 import type { Confidence, MissReason, MockKind } from './events';
 
 export const QUALIFIER_LABELS: Record<Qualifier, string> = {
@@ -41,7 +42,10 @@ export const DOMAIN_SHORT: Record<number, string> = {
 };
 
 /** 模試の種類の名前。配列の区切りは、模試の履歴の表が狭いときに折ってよい所 */
-const MOCK_KIND_PARTS: Record<MockKind, string[]> = { random: ['ランダム', '模試'], mockA: ['保留', '模試 A'], mockB: ['保留', '模試 B'] };
+const MOCK_KIND_PARTS = Object.fromEntries([
+  ['random', ['ランダム', '模試']],
+  ...HELD_OUT_POOLS.map((pool) => [pool, ['保留', `模試 ${mockLetter(pool)}`]]),
+]) as Record<MockKind, string[]>;
 
 /** 読み込みや同期で、この版が知らない種類の結果が入ることがあるので、その場合は「模試」とする */
 export function mockKindParts(kind: string): string[] {

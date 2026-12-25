@@ -16,7 +16,7 @@ describe('この版が知らない種類の模試の結果', () => {
   beforeEach(async () => {
     await resetDb();
     useFakeContent(makeContentFiles([makeQuestion({ id: 'saa-1.1-t-001' })]));
-    await db.events.bulkAdd([result('s-new', 'mockC', Date.now() - 1000), result('s-old', 'random', Date.now() - 2000)]);
+    await db.events.bulkAdd([result('s-new', 'mockZ', Date.now() - 1000), result('s-old', 'random', Date.now() - 2000)]);
   });
 
   it('模擬試験のページは開き、ほかの行とボタンが出る', async () => {
