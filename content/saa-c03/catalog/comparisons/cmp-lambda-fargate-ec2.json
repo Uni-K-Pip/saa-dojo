@@ -9,13 +9,13 @@
   "decide": [
     "イベントや API 呼び出しをきっかけに、サーバーを管理せずに関数を実行したいなら Lambda",
     "コンテナを ECS のタスクや EKS の Pod として、サーバーを管理せずに動かしたいなら Fargate",
-    "仮想サーバーを自分で起動・管理したいなら EC2"
+    "OS やインスタンスタイプを選んで、仮想サーバーを起動して使いたいなら EC2"
   ],
   "rows": [
     {
       "axis": "実行単位",
       "values": {
-        "lambda": "イベントや API 呼び出しで動く関数（Lambda Event Functions の場合）",
+        "lambda": "イベントをきっかけに実行する関数",
         "fargate": "ECS のタスク、EKS の Pod",
         "ec2": "仮想サーバー（EC2 インスタンス）"
       },
@@ -26,16 +26,29 @@
       ]
     },
     {
-      "axis": "サーバーの管理",
+      "axis": "利用者が行うサーバーの管理",
       "values": {
-        "lambda": "利用者は行わない（サーバーの保守、容量の確保、スケーリング、パッチ適用といった基盤の管理は、AWS が自動で行う）",
-        "fargate": "利用者は行わない（サーバーや EC2 インスタンスのクラスターを管理せずに、コンテナを実行できる）",
-        "ec2": "利用者が、ゲスト OS と導入したソフトウェアを管理する（更新とセキュリティパッチを含む）"
+        "lambda": "不要（基盤の管理は AWS が自動で行う）",
+        "fargate": "不要（サーバーや EC2 インスタンスのクラスターを管理せずに、コンテナを実行できる）",
+        "ec2": "必要（ゲスト OS と、そこに入れたソフトウェアを管理する。更新とセキュリティパッチを含む）"
       },
       "factRefs": [
         "lambda.shared-responsibility",
         "fargate.serverless-containers",
         "ec2.customer-responsibility"
+      ]
+    },
+    {
+      "axis": "いつまで動かせるか",
+      "values": {
+        "lambda": "1 回の呼び出しの実行は、通常は最大 30 分（Lambda Event Functions の場合。呼び出し方や、Lambda Managed Instances を使うかどうかで、上限が短くなることも長くなることもある）",
+        "fargate": "コンテナの実行時間に厳密な上限がなく、動かし続けられる",
+        "ec2": "停止・休止・終了の時期を利用者が決める（オンデマンドの場合）"
+      },
+      "factRefs": [
+        "lambda.timeout-max",
+        "fargate.no-execution-time-limit",
+        "ec2.on-demand-lifecycle-control"
       ]
     },
     {
@@ -54,12 +67,13 @@
     {
       "axis": "料金のかかり方",
       "values": {
-        "lambda": "リクエストの回数と、実行時間にメモリの量を掛けた値に応じて課金される（Lambda Event Functions の既定のコンピューティングタイプの場合）",
+        "lambda": "リクエストの回数と、実行時間にメモリの量を掛けた値に応じて課金される（Lambda Event Functions の既定のコンピューティングタイプの場合。プロビジョニングされた同時実行は別料金）",
         "fargate": "vCPU・メモリ・OS などの構成と、課金対象の時間に応じて課金される（最低課金時間あり）",
         "ec2": "オンデマンドでは、処理をしていない間も、実行中のインスタンスに課金される"
       },
       "factRefs": [
         "lambda.pricing-model",
+        "lambda.managed-instances-pricing",
         "fargate.pricing-model",
         "fargate.billing-duration",
         "ec2.on-demand-billing-unit"
@@ -80,6 +94,6 @@
       "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
     }
   ],
-  "checkedAt": "2026-12-24",
+  "checkedAt": "2026-12-25",
   "createdBy": "sc30"
 }
