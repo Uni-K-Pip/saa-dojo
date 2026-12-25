@@ -103,6 +103,7 @@ function LessonView({ lesson, lessons }: { lesson: LessonMeta; lessons: LessonMe
       <div className="card">
         {body ? (
           <Markdown
+            marks={body.marks}
             onCheckAnswer={(answer) => void appendEvent({ type: 'check-answer', lessonId: lesson.id, ...answer })}
             renderQuestionRef={(qid) =>
               quizSet.has(qid) ? (

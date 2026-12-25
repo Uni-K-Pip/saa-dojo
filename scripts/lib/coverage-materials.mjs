@@ -188,26 +188,28 @@ export function listCoverage(lists, ctx) {
 /**
  * 図鑑の core の事実の到達と想起（learning-design.md の 6 章 C3）。
  *   到達: レッスン・早見表・ミニラボ・設計パターンの本文の図鑑へのリンク（`#/services/<id>?f=<スラッグ>` が指す事実。hostedBy のサービスは親のエントリの事実）か、
- *         問題の factRefs から指される。区分 1 の core は 100%、全体は 90% が目標。
- *   想起: 問題の factRefs で問われる。区分 1 の core の 80% が目標。
+ *         問題の factRefs から指されるか、検証済みのレッスン・早見表・ガイド・暗記カード・用語の「くわしい説明」で開ける。
+ *         区分 1 の core は 100%、全体は 90% が目標。
+ *   想起: 問題の factRefs で問われるか、暗記カードの表の問いの答えを支える。区分 1 の core の 80% が目標。
  * facts: [{ id, tier, depth }]、texts: 本文の文字列、questionFactRefs: 問題が指す事実の ID の配列
  * entryOf: リンクのサービス id を、事実を持つエントリの id に直す関数（validate と同じ entryIdFor。省くとそのまま）
  * extraRefs: 目標の定義に入らない参照（図・実物・シナリオの factRefs）。参考の数だけに使う
- * 暗記カードは事実を指す欄がなく（FlashcardSchema）、本文の中の図鑑へのリンクも書かれていないので、読み取れず、含めない。
+ * factLinks: 画面に出してよい「くわしい説明」（scripts/lib/fact-links.mjs の checkFactLinks の links。ビルドと同じ物）
  */
-export function coreFactReach(facts, { texts = [], questionFactRefs = [], extraRefs = [], entryOf = (id) => id }) {
+export function coreFactReach(facts, { texts = [], questionFactRefs = [], extraRefs = [], factLinks = null, entryOf = (id) => id }) {
   const linked = new Set();
   for (const text of texts) {
     for (const l of parseCatalogLinks(text)) if (l.kind === 'entry' && l.slug) linked.add(`${entryOf(l.id)}.${l.slug}`);
   }
-  const asked = new Set(questionFactRefs);
+  const opened = new Set(factLinkRows(factLinks).flatMap(({ facts }) => [...facts]));
+  const asked = new Set([...questionFactRefs, ...[...(factLinks?.flashcards.values() ?? [])].flatMap(({ answer }) => answer)]);
   const extra = new Set(extraRefs);
   const core = facts.filter((f) => f.depth === 'core');
   const stat = (rows, pred) => {
     const n = rows.filter(pred).length;
     return { total: rows.length, reached: n, percent: rows.length ? Math.round((100 * n) / rows.length) : null };
   };
-  const reached = (f) => linked.has(f.id) || asked.has(f.id);
+  const reached = (f) => linked.has(f.id) || asked.has(f.id) || opened.has(f.id);
   const tier1 = core.filter((f) => f.tier === 1);
   return {
     targets: FACT_TARGETS,
@@ -215,7 +217,55 @@ export function coreFactReach(facts, { texts = [], questionFactRefs = [], extraR
     recall: { tier1: stat(tier1, (f) => asked.has(f.id)) },
     withOtherRefs: { all: stat(core, (f) => reached(f) || extra.has(f.id)) },
     linkedFacts: [...linked].filter((id) => facts.some((f) => f.id === id)).length,
-    questionFacts: [...asked].filter((id) => facts.some((f) => f.id === id)).length,
+    questionFacts: [...new Set(questionFactRefs)].filter((id) => facts.some((f) => f.id === id)).length,
+  };
+}
+
+/** 「くわしい説明」の区分ごとの、印の件数の並びと事実。カードと用語は、1 枚（1 語）を 1 つの印に数える */
+function factLinkRows(links) {
+  return Object.entries(links ?? {}).map(([section, map]) => {
+    const materials = [...map.values()].map((value) => (Array.isArray(value) ? value : [value]));
+    return {
+      section,
+      perMaterial: materials.map((marks) => marks.length),
+      perMark: materials.flatMap((marks) => marks.map(({ facts }) => facts.length)),
+      facts: new Set(materials.flatMap((marks) => marks.flatMap(({ facts }) => facts))),
+    };
+  });
+}
+
+const spread = (numbers) => {
+  if (!numbers.length) return { median: null, max: null };
+  const sorted = [...numbers].sort((a, b) => a - b);
+  const mid = sorted.length / 2;
+  return { median: sorted.length % 2 ? sorted[Math.floor(mid)] : (sorted[mid - 1] + sorted[mid]) / 2, max: sorted.at(-1) };
+};
+
+/**
+ * 「くわしい説明」の印の数。長い一覧に入れるだけで到達が上がっていないかを見るため、1 つの印に並ぶ件数も出す。
+ * links: checkFactLinks の links、facts: [{ id, depth }]、totals: { 区分: 教材の数 }
+ * 戻り値: { rows: [{ section, materials, total, marks, perMaterial, perMark, facts, core }], all }（all は全部を合わせた 1 行）
+ */
+export function factLinkCoverage(links, facts, totals) {
+  const core = new Set(facts.filter((f) => f.depth === 'core').map((f) => f.id));
+  const rowOf = (section, row, total) => ({
+    section,
+    materials: row.perMaterial.length,
+    total,
+    marks: row.perMark.length,
+    perMaterial: spread(row.perMaterial),
+    perMark: spread(row.perMark),
+    facts: row.facts.size,
+    core: [...row.facts].filter((id) => core.has(id)).length,
+  });
+  const rows = factLinkRows(links);
+  return {
+    rows: rows.map((row) => rowOf(row.section, row, totals[row.section] ?? 0)),
+    all: rowOf('all', {
+      perMaterial: rows.flatMap((row) => row.perMaterial),
+      perMark: rows.flatMap((row) => row.perMark),
+      facts: new Set(rows.flatMap((row) => [...row.facts])),
+    }, rows.reduce((n, row) => n + (totals[row.section] ?? 0), 0)),
   };
 }
 

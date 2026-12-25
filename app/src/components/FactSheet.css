@@ -1,0 +1,191 @@
+/* 文・表の行の終わりの「くわしい説明」の印 */
+/* 最後の文字と印の間で折り返さない。最後の文字との間は改行を禁じる字（U+2060）で、その字と印の間は nowrap でつなぐ。
+   この字は CSS の中だけにあり、写した文に入らない */
+.fact-mark-join {
+  white-space: nowrap;
+  user-select: none;
+}
+
+.fact-mark-join::before { content: "\2060"; }
+@supports (content: "x" / "") {
+  .fact-mark-join::before { content: "\2060" / ""; }
+}
+
+.fact-mark {
+  position: relative;
+  top: -2px; /* 文字の高さの中央にそろえる */
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  margin: -3px 8px -3px 2px; /* 右を広くして、前の文の印だと分かるようにする */
+  padding: 0;
+  border: 0;
+  background: none;
+  vertical-align: middle;
+  line-height: 0;
+  cursor: pointer;
+}
+
+td:has(.fact-mark) { text-wrap: balance; } /* 名前の最後の 1 字だけが、印と一緒に次の行へ落ちないように */
+/* 狭い画面の表では、名前の下の行に置く。名前の横に置くと、第 1 列が印の分だけ広がり、ほかの列がつぶれて横にはみ出す */
+@media (max-width: 599px) {
+  td .fact-mark-join { display: block; margin-top: 4px; line-height: 0; }
+  td .fact-mark-join::before { content: none; }
+  td .fact-mark { top: 0; margin: 0; }
+}
+
+.fact-mark-circle {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1px solid var(--primary);
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.fact-plus {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.2;
+}
+
+.fact-mark[aria-expanded='true'] .fact-mark-circle,
+.fact-line > button[aria-expanded='true'] .fact-mark-circle {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+/* 指で押したあとは hover が残り、閉じても開いているように見えるので、マウスのときだけにする */
+@media (hover: hover) {
+  .fact-mark:hover .fact-mark-circle,
+  .fact-line > button:hover .fact-mark-circle {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+}
+
+.fact-mark:focus-visible { border-radius: 50%; }
+
+/* 開いているあいだの、その文（行）の色 */
+span.fact-open {
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+tr.fact-open > td { background: color-mix(in srgb, var(--primary) 20%, transparent); }
+
+/* カードの裏と用語の説明の下の 1 行 */
+.fact-line { margin: 6px 0; text-align: left; }
+
+.fact-line > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* 下から出る紙。外側（::backdrop）を押すと閉じるので、dialog 自身には余白を付けない */
+.fact-sheet {
+  width: 100%;
+  max-width: 860px; /* 本文の幅（.main）と同じ */
+  max-height: 70vh;
+  max-height: 70dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+  text-align: left;
+  box-shadow: 0 -2px 16px rgb(0 0 0 / 25%);
+}
+
+.fact-sheet[open] {
+  display: flex;
+  animation: fact-sheet-in 0.18s ease-out;
+}
+
+.fact-sheet::backdrop { background: rgb(0 0 0 / 38%); }
+
+@keyframes fact-sheet-in {
+  from { transform: translateY(24px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fact-sheet[open] { animation: none; }
+}
+
+.fact-sheet-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fact-sheet-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px 8px;
+}
+
+.fact-sheet-header h2 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.fact-sheet-header .btn { flex: none; }
+
+.fact-sheet-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.fact-sheet-body:focus-visible { outline-offset: -3px; }
+
+.fact-sheet-body :is(h3, h4) { margin: 0; font-size: 1.05rem; }
+.fact-sheet-body p { margin: 0.3em 0; }
+
+.fact-sheet-body .fact-sheet-group {
+  margin: 0 0 8px;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: 0.95rem;
+}
+
+.fact-sheet-item { padding-bottom: 12px; }
+.fact-sheet-item + .fact-sheet-item { padding-top: 12px; border-top: 1px solid var(--border); }
+
+.fact-sheet-service { color: var(--muted); font-size: 0.8rem; }
+
+@media print {
+  .fact-mark-join,
+  .fact-line,
+  .fact-sheet { display: none !important; }
+
+  .fact-open,
+  tr.fact-open > td { background: none !important; }
+}
