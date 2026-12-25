@@ -557,18 +557,22 @@
     },
     {
       "id": "cloudfront.functions",
-      "title": "CloudFront Functions",
+      "title": "CloudFront Functions の対応イベントと制約、向く処理",
       "kind": "feature",
-      "text": "CloudFront Functions は、エッジで動く軽量な JavaScript 関数で、ビューアーリクエストとビューアーレスポンスのイベントだけに対応する。実行時間はミリ秒未満で、ネットワークやファイルシステムへのアクセス、リクエストボディの参照はできない。ヘッダー操作、URL のリダイレクトや書き換え、簡単なトークン検証に向く。",
+      "text": "CloudFront Functions は、エッジで動く軽量な JavaScript 関数で、ビューアーリクエストとビューアーレスポンスのイベントに対応する。相互 TLS（mTLS）の接続では、TLS 接続を確立するときの接続リクエストのイベントも使える。オリジン側のイベントには対応しない。実行時間はミリ秒未満で、ファイルシステムへのアクセスと、リクエストボディの参照はできない。ネットワークの呼び出しは、同じディストリビューションに設定したオリジンへ、1 回の実行につき 1 回だけできる。ヘッダー操作、URL のリダイレクトや書き換え、ハッシュ化された認可トークン（JSON ウェブトークン（JWT）など）の検証に向く。",
       "examPoint": "リクエストごとの軽量な書き換えは CloudFront Functions。",
       "depth": "core",
       "sources": [
         {
           "title": "Differences between CloudFront Functions and Lambda@Edge - Amazon CloudFront",
           "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html"
+        },
+        {
+          "title": "Customize at the edge with CloudFront Functions - Amazon CloudFront",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-functions.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-25"
     },
     {
       "id": "cloudfront.lambda-edge",
@@ -857,6 +861,158 @@
           "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cloudfront-controls.html"
         }
       ]
+    },
+    {
+      "id": "cloudfront.origin-cert-name-match",
+      "title": "オリジンの証明書の名前が合わないと 502",
+      "kind": "constraint",
+      "text": "CloudFront がカスタムオリジンと HTTPS で通信する場合、オリジンの証明書には、オリジンの Origin domain に指定したドメイン名か、Host ヘッダーをオリジンへ転送する設定ならその Host ヘッダーのドメイン名が含まれる必要がある。オリジンリクエストポリシーでビューアーの Host ヘッダーを転送する場合、オリジンは、その Host ヘッダーに一致する証明書で応答する必要がある。名前が一致しないと SSL/TLS ハンドシェイクが失敗し、CloudFront は 502（Bad Gateway）を返す。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Require HTTPS for communication between CloudFront and your custom origin",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-custom-origin.html"
+        },
+        {
+          "title": "Origin settings",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesOrigin.html"
+        },
+        {
+          "title": "HTTP 502 status code (Bad Gateway)",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/http-502-bad-gateway.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "cloudfront.alb-origin-https-certificate",
+      "title": "ALB の既定の DNS 名は HTTPS に使えない",
+      "kind": "constraint",
+      "text": "Application Load Balancer の既定の DNS 名は、HTTPS のリクエストに使えない。*.amazonaws.com ドメインのパブリック証明書はリクエストできないためである。CloudFront から ALB へ HTTPS で接続する構成では、HTTPS リスナーに、ALB に向けたドメイン名と一致する SSL/TLS 証明書が必要になる。カスタムヘッダーでインターネット向け ALB への直接アクセスを防ぐ構成で、オリジンへの通信を HTTPS にするときは、オリジンリクエストポリシーで、Host ヘッダーをオリジンへ転送する設定も必要になる。マネージドの AllViewer ポリシーを使える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Troubleshoot your Application Load Balancers",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html"
+        },
+        {
+          "title": "Restrict access to Application Load Balancers",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/restrict-access-to-load-balancer.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "cloudfront.managed-origin-request-all-viewer",
+      "title": "AllViewer はビューアーの値をまとめて渡す",
+      "kind": "feature",
+      "text": "AllViewer は、CloudFront が用意しているマネージドオリジンリクエストポリシーの 1 つで、ビューアーのリクエストにあるすべてのヘッダー、Cookie、クエリ文字列をオリジンへのリクエストに含める。ただし Amazon S3 オリジンでは、response-content-type、response-content-disposition、response-content-encoding のクエリ文字列は転送しない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Use managed origin request policies",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-origin-request-policies.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "cloudfront.authorization-header-forwarding",
+      "title": "Authorization ヘッダーをオリジンへ渡す",
+      "kind": "feature",
+      "text": "CloudFront はビューアーのリクエストをオリジンへ転送するとき、既定で Authorization ヘッダーなど一部のヘッダーを取り除く。オリジンに常に届けるには、次のいずれかを使う。キャッシュポリシーで、このヘッダーをキャッシュキーに加える。オリジンリクエストポリシーに、このヘッダーを個別に加える。すべてのビューアーヘッダーを転送するオリジンリクエストポリシーを使う（マネージドの Managed-AllViewer がある）。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Add custom headers to origin requests",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/add-origin-custom-headers.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "cloudfront.authorization-not-in-cache-key",
+      "title": "Authorization ヘッダーをキーに含めないときの注意",
+      "kind": "constraint",
+      "text": "Authorization ヘッダーをキャッシュキーに含めずにオリジンへ転送すると、CloudFront は、認可されたビューアーにも認可されていないビューアーにも、同じキャッシュ済みの応答を返すことがある。オリジン側で認可の処理が必要な場合は、キャッシュポリシーでこのヘッダーをキャッシュキーに含めるか、そのオリジンのキャッシュを完全に無効にする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Add custom headers to origin requests",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/add-origin-custom-headers.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "cloudfront.request-event-timing",
+      "title": "リクエスト側の 2 つのイベントの実行時点",
+      "kind": "feature",
+      "text": "Lambda@Edge のビューアーリクエストの関数は、CloudFront がビューアーからリクエストを受け取ったとき、オブジェクトがキャッシュにあるかを調べる前に実行される。ただし、カスタムエラーページを取得するときと、HTTP のリクエストを HTTPS へ自動でリダイレクトするときは実行されない。オリジンリクエストの関数は、CloudFront がリクエストをオリジンへ転送するときだけ実行され、オブジェクトがキャッシュにあれば実行されない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "CloudFront events that can trigger a Lambda@Edge function",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-cloudfront-trigger-events.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "cloudfront.response-event-timing",
+      "title": "レスポンス側の 2 つのイベントの実行時点",
+      "kind": "feature",
+      "text": "Lambda@Edge のオリジンレスポンスの関数は、CloudFront がオリジンから応答を受け取った後、オブジェクトをキャッシュする前に実行される。オリジンがエラーを返した場合も実行される。ファイルがキャッシュにあり期限切れでない場合と、オリジンリクエストの関数が応答を生成した場合は実行されない。ビューアーレスポンスの関数は、ファイルをビューアーに返す前に、キャッシュにあるかどうかに関係なく実行される。ただし、オリジンが 400 以上のステータスコードを返した場合など、実行されない場合がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CloudFront events that can trigger a Lambda@Edge function",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-cloudfront-trigger-events.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "cloudfront.viewer-request-cache-key",
+      "title": "関数でキャッシュキーを変えるならビューアーリクエスト",
+      "kind": "feature",
+      "text": "キャッシュキーは、CloudFront のキャッシュにあるオブジェクトの一意の識別子である。キーに含めるクエリ文字列、ヘッダー、Cookie はキャッシュポリシーで変えられる。キャッシュの基準にする値を Lambda@Edge の関数で変えるには、ビューアーリクエストのイベントを使う。例えば、URL のパスに言語の略称を入れる場合である。関数が Cookie やヘッダーを変える場合は、リクエストの該当する部分をオリジンへ転送するように CloudFront を設定する。CloudFront Functions も、ビューアーリクエストでキャッシュキーを変更できる。ヘッダー、クエリ文字列、Cookie、URL パスを変換して最適なキャッシュキーを作る処理に向き、キャッシュヒット率の向上につながることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Choose the event to trigger the function",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-how-to-choose-event.html"
+        },
+        {
+          "title": "Understand the cache key",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-the-cache-key.html"
+        },
+        {
+          "title": "Differences between CloudFront Functions and Lambda@Edge",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "cloudfront.longer-ttl-hit-ratio",
+      "title": "TTL を長くするとヒット率が上がりやすい",
+      "kind": "feature",
+      "text": "CloudFront のキャッシュ期間（TTL）を長くすると、ファイルがエッジのキャッシュから直接返される可能性が高まり、オリジンの負荷も減る。キャッシュヒット率を上げるには、オリジンがオブジェクトに Cache-Control max-age を付けるように設定し、実用上できるだけ長い値を指定する方法がある。期間が短いほど、CloudFront は変更の確認と最新版の取得のために、オリジンへ頻繁にリクエストを送る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Increase the proportion of requests that are served directly from the CloudFront caches (cache hit ratio)",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cache-hit-ratio.html"
+        },
+        {
+          "title": "Manage how long content stays in the cache (expiration)",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "seeAlso": [
@@ -874,5 +1030,5 @@
   ],
   "createdBy": "sc6",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-24"
+  "updatedAt": "2026-12-25"
 }

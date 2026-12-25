@@ -289,6 +289,38 @@
         }
       ],
       "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "ecr.vpc-endpoints-for-image-pull",
+      "title": "ECS タスクが VPC エンドポイント経由で ECR のイメージを取得する条件",
+      "kind": "integration",
+      "text": "Amazon ECS のタスクは、VPC エンドポイント経由で ECR のプライベートイメージを取得できる。EC2 上のタスクと、Fargate のプラットフォームバージョン 1.4.0 以降のタスクでは、ecr.api と ecr.dkr のインターフェイスエンドポイントと、イメージの層を保存する S3 用のエンドポイントが要る。S3 用は、通常はゲートウェイ型で、ECR 用をデュアルスタックで作る場合は、デュアルスタックのゲートウェイ型かインターフェイス型を使う。EC2 上のタスクでは、ECS 用のインターフェイスエンドポイントも作る。プルスルーキャッシュの初回の取得には、プライベートサブネットから、同じ VPC のパブリックサブネットの NAT ゲートウェイを通ってインターネットへ出る経路も要る。外部レイヤーを Azure から取得する Windows イメージでは、別の準備も要る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon ECR interface VPC endpoints (AWS PrivateLink)",
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "ecr.ecs-endpoints-ec2-vs-fargate",
+      "title": "ECS 用エンドポイントが要るのは EC2 上のタスク",
+      "kind": "integration",
+      "text": "EC2 インスタンス上の ECS タスクが VPC エンドポイント経由で ECR のプライベートイメージを取得できるようにするには、Amazon ECS 用のインターフェイス VPC エンドポイントも作る。ecs-agent、ecs-telemetry、ecs の 3 つがあり、全部を設定しないと、通信は VPC エンドポイントではなくパブリックエンドポイントを通る。Fargate のタスクには ECS 用のエンドポイントは要らないが、ECR や CloudWatch Logs などのエンドポイントが要ることはある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon ECR interface VPC endpoints (AWS PrivateLink)",
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html"
+        },
+        {
+          "title": "Amazon ECS interface VPC endpoints (AWS PrivateLink)",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/vpc-endpoints.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [

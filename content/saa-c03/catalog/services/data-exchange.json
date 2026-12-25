@@ -1,16 +1,69 @@
 {
   "id": "data-exchange",
   "tier": 3,
-  "summary": "他の組織が提供するデータの利用権を、AWS の利用者が大規模に共有・管理するためのサービス。受け取る側は、データの付与や AWS Marketplace のデータの購読を一か所で管理し、分析や機械学習に使える。",
+  "summary": "他の組織が提供するデータの利用権を、AWS の利用者が共有・管理するためのサービス。受け取る側は、データグラント（データへのアクセスの許可）と AWS Marketplace のデータの購読を一か所で管理し、対応する分析や機械学習で使える。2027 年 1 月 15 日に新しい購読者の受け付けを止め、この日を過ぎると新しい提供者も受け付けない。2028 年 2 月 28 日にサポートを終える。",
   "chooseWhen": [
     {
-      "text": "第三者が提供するデータセットを見つけて購読し、AWS のデータ分析や機械学習で使いたい場合。"
+      "text": "第三者が提供するデータ製品を購読し、対応する AWS の分析サービスで使いたい場合（2027 年 1 月 15 日に新しい購読者の受け付けが止まり、2028 年 2 月 28 日にサポートが終わる）。",
+      "factRefs": [
+        "data-exchange.subscribe-and-export"
+      ]
     },
     {
-      "text": "自社のデータを、配信や利用権を管理する基盤を作らずに、ほかの AWS の利用者へ提供したい場合。"
+      "text": "自社のデータを、データ製品として AWS の利用者へ提供したい場合（2027 年 1 月 15 日から既存の販売者は新製品を作れず、この日を過ぎると新規の提供者も受け付けない。2028 年 2 月 28 日にサポートが終わる）。",
+      "factRefs": [
+        "data-exchange.provider-data-sets"
+      ]
     }
   ],
-  "facts": [],
+  "facts": [
+    {
+      "id": "data-exchange.subscribe-and-export",
+      "title": "データ製品の購読と、ファイル形式のデータの S3 への出力",
+      "kind": "feature",
+      "text": "AWS Data Exchange では、AWS Marketplace にある第三者のデータ製品を購読して、対応する AWS やパートナーの分析サービスで使える。ファイル形式のデータセットなら、自分の Amazon S3 バケットかコンピューターにエクスポートできる。2027 年 1 月 15 日に新規の購読者の受け付けを止め、2028 年 2 月 28 日にサポートを終了する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is AWS Data Exchange?",
+          "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/what-is.html"
+        },
+        {
+          "title": "Data in AWS Data Exchange",
+          "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/data-sets.html"
+        },
+        {
+          "title": "AWS Data Exchange end of support",
+          "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/data-exchange-end-of-support.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "end-of-life"
+    },
+    {
+      "id": "data-exchange.provider-data-sets",
+      "title": "提供者の登録、データセットの種類、提供の終了",
+      "kind": "feature",
+      "text": "AWS Data Exchange で自分のデータを製品として提供するには、AWS Marketplace の販売者として登録する。製品は、AWS の審査を受けたあとに AWS Marketplace のカタログに載る。データセットの種類には、ファイル、API、Amazon Redshift のデータ、提供者の Amazon S3 バケットへの直接のアクセスなどがある。2027 年 1 月 15 日から、既存の販売者は新しい AWS Data Exchange の製品を作れなくなる。この日を過ぎると、新しい提供者は受け付けられない。2028 年 2 月 28 日にサポートが終わり、その後は使えなくなる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is AWS Data Exchange?",
+          "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/what-is.html"
+        },
+        {
+          "title": "AWS Data Exchange",
+          "url": "https://aws.amazon.com/data-exchange/"
+        },
+        {
+          "title": "AWS Data Exchange end of support",
+          "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/data-exchange-end-of-support.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "end-of-life"
+    }
+  ],
   "references": [
     {
       "title": "What is AWS Data Exchange?",
@@ -19,6 +72,10 @@
     {
       "title": "AWS Data Exchange",
       "url": "https://aws.amazon.com/data-exchange/"
+    },
+    {
+      "title": "AWS Data Exchange end of support",
+      "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/data-exchange-end-of-support.html"
     }
   ],
   "createdBy": "sc47",

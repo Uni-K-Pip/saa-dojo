@@ -263,6 +263,38 @@
         }
       ],
       "checkedAt": "2026-12-15"
+    },
+    {
+      "id": "transfer-family.vpc-internal-access",
+      "title": "VPC の内部アクセスで届く範囲",
+      "kind": "feature",
+      "text": "AWS Transfer Family の VPC ホスト型エンドポイントを内部アクセス（Internal）にすると、サーバーにアクセスできるのは、VPC の中と、VPC につながった環境のクライアントだけになる。つながった環境の例は、Direct Connect や VPN でつないだオンプレミスのデータセンターである。インターネット向け（Internet Facing）にすると、これらに加えて、VPC のセキュリティグループで許可した IP アドレスから、インターネット経由でもアクセスできる。その場合は、サブネットごとに Elastic IP アドレスを選ぶ。サブネットはパブリックサブネットを使い、プライベートサブネットを使うときは、先にインターネットゲートウェイを設定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Configuring an SFTP, FTPS, or FTP server endpoint",
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/sftp-for-transfer-family.html"
+        },
+        {
+          "title": "Create a server in a virtual private cloud",
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/create-server-in-vpc.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "transfer-family.logical-directories",
+      "title": "論理ディレクトリで見せる構成を決める",
+      "kind": "feature",
+      "text": "AWS Transfer Family の論理ディレクトリを使うと、S3 バケットや EFS ファイルシステムに接続した利用者に見せる、仮想のディレクトリ構成を、分かりやすい名前で作れる。実際のディレクトリのパス、バケット名、ファイルシステム名は、利用者に見えない。利用者がアクセスできるのは、指定された論理パスとその下のディレクトリだけになる。公式は、ストレージの側でも最小権限にするために、個別のロールかセッションポリシーも使うことを勧めている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using logical directories to simplify your Transfer Family directory structures",
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/logical-dir-mappings.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "references": [

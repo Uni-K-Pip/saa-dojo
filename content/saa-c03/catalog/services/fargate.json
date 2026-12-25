@@ -152,15 +152,19 @@
       "id": "fargate.image-pull-network",
       "title": "イメージ取得に必要なネットワーク経路",
       "kind": "feature",
-      "text": "パブリックサブネットの Fargate タスクがイメージを取得するには、パブリック IP を割り当てる。プライベートサブネットでは、NAT ゲートウェイを置くか、ECR のインターフェイス VPC エンドポイントを使うとタスクのプライベート IP でイメージを取得できる。",
+      "text": "Amazon ECS の Fargate タスクがインターネット経由でイメージを取得する場合、パブリックサブネットではパブリック IP の割り当てと、インターネットへの経路または NAT ゲートウェイが、プライベートサブネットでは NAT ゲートウェイが要る。ECR のプライベートイメージは、インターフェイス VPC エンドポイントを使い、タスクのプライベート IPv4 アドレスでも取得できる。IPv4 専用のエンドポイントなら、プラットフォームバージョン 1.4.0 以降は ECR 用の 2 つ（ecr.dkr と ecr.api）と S3 のゲートウェイエンドポイントが要る。エンドポイントを使う場合も、プルスルーキャッシュの初回の取得には NAT ゲートウェイ経由のインターネット接続が、Microsoft Azure から取得する Windows の外部レイヤーには追加の対応が要る。",
       "depth": "detail",
       "sources": [
         {
           "title": "Amazon ECS task definition differences for Fargate",
           "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html"
+        },
+        {
+          "title": "Amazon ECR interface VPC endpoints (AWS PrivateLink)",
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-26"
     },
     {
       "id": "fargate.ephemeral-storage-size",
@@ -232,15 +236,19 @@
       "id": "fargate.os-architectures",
       "title": "サポートする OS と CPU アーキテクチャ",
       "kind": "feature",
-      "text": "Fargate は Linux と Windows のコンテナを実行できる。Linux では x86_64 と ARM64 を使え、Windows コンテナは x86_64 のみである。タスク定義では OS を指定する。",
+      "text": "Amazon ECS では、Fargate で Linux と Windows のコンテナを実行できる。Linux のタスクは x86_64 と ARM64 を使え、Windows コンテナは x86_64 のみである。タスク定義では OS を指定する。Amazon EKS の Fargate は Linux のコンテナを実行できるが、Windows が必要なコンテナや、Arm のプロセッサが必要なワークロードは動かせない。",
       "depth": "detail",
       "sources": [
         {
           "title": "Amazon ECS task definition differences for Fargate",
           "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html"
+        },
+        {
+          "title": "Simplify compute management with AWS Fargate",
+          "url": "https://docs.aws.amazon.com/eks/latest/userguide/fargate.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-26"
     },
     {
       "id": "fargate.unsupported-parameters",
@@ -478,6 +486,42 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "fargate.service-auto-scaling",
+      "title": "Fargate で動くコンテナの自動スケーリング",
+      "kind": "feature",
+      "text": "Amazon ECS と Amazon EKS は、コンテナを AWS Fargate に配置して、自動でスケールさせられる。ECS のサービスでは、Application Auto Scaling を設定すると、適切なタスク数が継続して計算され、増減が必要になると ECS に伝えられる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Fargate FAQs",
+          "url": "https://aws.amazon.com/fargate/faqs/"
+        },
+        {
+          "title": "Optimizing Amazon ECS service auto scaling",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/capacity-autoscaling-best-practice.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "fargate.awslogs-logs-endpoint",
+      "title": "インターネットゲートウェイのない VPC で awslogs に要る CloudWatch Logs のエンドポイント",
+      "kind": "integration",
+      "text": "VPC にインターネットゲートウェイがなく、Fargate のタスクが awslogs ログドライバーでログを CloudWatch Logs に送る場合は、CloudWatch Logs のインターフェイス VPC エンドポイントを作る必要がある。イメージの取得に使う ECR のエンドポイントとは別に作る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon ECS interface VPC endpoints (AWS PrivateLink)",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/vpc-endpoints.html"
+        },
+        {
+          "title": "Amazon ECR interface VPC endpoints (AWS PrivateLink)",
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "seeAlso": [

@@ -736,6 +736,88 @@
         }
       ],
       "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "ecs.containers-start-faster-than-vms",
+      "title": "コンテナは仮想マシンより軽く、起動が速い",
+      "kind": "feature",
+      "text": "コンテナのファイルは、自分の OS を含む仮想マシンのイメージより軽い。コンテナはホストの OS のカーネルを共有し、必要なプロセスだけを起動する。一般に、起動は仮想マシンより速い。なお、AWS Fargate のタスクは、ほかのタスクとカーネルを共有しない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "ADVPERF02-BP02 Consider containerization for scalability, low latency, and cost optimization",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/video-streaming-advertising-lens/advperf02-bp02.html"
+        },
+        {
+          "title": "Containers vs VM - Difference Between Deployment Technologies",
+          "url": "https://aws.amazon.com/compare/the-difference-between-containers-and-virtual-machines/"
+        },
+        {
+          "title": "Architect for AWS Fargate for Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "ecs.container-consistent-package",
+      "title": "コンテナは環境によらず同じように動く",
+      "kind": "feature",
+      "text": "コンテナは、アプリケーションのコード、設定、依存するライブラリなどを 1 つにまとめる標準的な方法である。必要な物がそろったパッケージなので、環境が違っても同じように動く。デプロイも、環境によらず、すばやく確実に、同じようにできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Container technology terminology - Container Build Lens",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/container-build-lens/container-technology-terminology.html"
+        },
+        {
+          "title": "What is Containerization?",
+          "url": "https://aws.amazon.com/what-is/containerization/"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "ecs.placement-strategy-order",
+      "title": "配置戦略は順に並べて組み合わせる",
+      "kind": "feature",
+      "text": "ECS のタスク配置戦略（EC2 起動タイプのタスクを、どのインスタンスに置くかと、数を減らすときにどれを止めるかの決め方）は、実行したい順に配列へ並べて、複数を組み合わせられる。たとえば、AZ への spread を先に、メモリを基準にした binpack を次に書くと、タスクを AZ に分散したうえで、各 AZ の中ではメモリの使い残しが最も少なくなるように詰める。配置戦略はベストエフォートで、最適な配置ができないときも、ECS はタスクの配置を試みる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Use strategies to define Amazon ECS task placement",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-placement-strategies.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ecs.az-rebalancing-spread-first",
+      "title": "AZ の再調整を使える条件（配置戦略を指定するなら AZ への spread を先頭に）",
+      "kind": "constraint",
+      "text": "ECS サービスの AZ の再調整（Availability Zone rebalancing）は、有効にしたサービスが定常状態に達すると、AZ ごとのタスク数を監視し、偏りを自動で直す機能である。Replica 戦略のサービスが対象で、Fargate と EC2 のキャパシティプロバイダー、ECS Managed Instances に対応する。EC2 では既存のインスタンス内でのベストエフォートで、再調整のために新しいインスタンスは起動しない。配置戦略は任意だが、指定するなら先頭を AZ への spread にする必要がある。Fargate のタスクは配置戦略と配置制約に対応しない。EXTERNAL 起動タイプ、Classic Load Balancer を使うサービス、maximumPercent が 100% のサービス、AZ の属性を配置制約に使うサービスでは使えない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Balancing an Amazon ECS service across Availability Zones",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-rebalancing.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "ecs.task-definition-parameters",
+      "title": "タスク定義で指定する内容",
+      "kind": "feature",
+      "text": "Amazon ECS のタスク定義では、各コンテナで使う Docker イメージ、タスクやコンテナごとの CPU とメモリの量、タスクが使う IAM ロールなどのパラメータを指定できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon ECS task definitions",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [
@@ -756,5 +838,5 @@
   ],
   "createdBy": "sc12",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-14"
+  "updatedAt": "2026-12-25"
 }

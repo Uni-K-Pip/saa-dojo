@@ -128,6 +128,25 @@
         }
       ],
       "checkedAt": "2026-12-06"
+    },
+    {
+      "id": "keyspaces.point-in-time-recovery",
+      "title": "PITR で戻せる時点と、復元される物・されない物",
+      "kind": "feature",
+      "text": "Amazon Keyspaces のポイントインタイムリカバリ（PITR）は、テーブルのデータを継続的にバックアップし、誤った書き込みや削除からテーブルを守るのに役立つ。PITR が有効なテーブルでは、35 日前か、最後に PITR を有効にした時点の、新しいほうから現在までの範囲で、秒単位で選んだ時点の状態に戻せる。PITR を無効にすると、それまでのバックアップの履歴は消える。復元では、スキーマとデータが、選んだ時点の状態で新しいテーブルに入り、既存のテーブルは上書きされない。スキーマの変更などの DDL 操作は非同期で行われ、復元先に反映されるのは、完了した操作だけである。容量モードなどの設定は、復元時に上書きしなければ、復元を始めた時点の元のテーブルの値になる。IAM ポリシーや CloudWatch のアラームは復元されないので、手作業で設定する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Backup and restore data with point-in-time recovery for Amazon Keyspaces",
+          "url": "https://docs.aws.amazon.com/keyspaces/latest/devguide/PointInTimeRecovery.html"
+        },
+        {
+          "title": "How point-in-time recovery works in Amazon Keyspaces",
+          "url": "https://docs.aws.amazon.com/keyspaces/latest/devguide/PointInTimeRecovery_HowItWorks.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
     }
   ],
   "references": [

@@ -566,6 +566,160 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "redshift.separate-analytics-from-oltp",
+      "title": "分析の処理を取引用の DB から分ける利点",
+      "kind": "feature",
+      "text": "Amazon Redshift のようなデータウェアハウスを使う利点の 1 つは、分析の処理を、取引（トランザクション）を扱うデータベースから分けられることである。分けると、分析側と取引側の両方のシステムの性能が上がる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is a Data Warehouse?",
+          "url": "https://aws.amazon.com/what-is/data-warehouse/"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "redshift.spectrum-hot-cold",
+      "title": "アクセス頻度でのデータの置き分け",
+      "kind": "feature",
+      "text": "Amazon Redshift のデータウェアハウスでは、アクセス頻度の低いデータを Amazon S3 に置いて Redshift Spectrum でクエリし、アクセス頻度の高いデータは Redshift のローカルストレージに置くことができる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Best practice 10.4 - Partition your data to enable efficient data pruning and reduce unnecessary file reads - Data Analytics Lens",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/analytics-lens/best-practice-10.4---partition-your-data-to-avoid-unnecessary-file-reads..html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "redshift.provisioned-predictable",
+      "title": "予測できるワークロードとプロビジョンド",
+      "kind": "feature",
+      "text": "Amazon Redshift にはプロビジョンドとサーバーレスの選択肢があり、予測できるワークロードにはプロビジョンドを選べる。サーバーレスは、データウェアハウスの容量を自動で用意して増減し、負荷が高く予測しにくいワークロードでも高い性能を出せるようにする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Redshift FAQs",
+          "url": "https://aws.amazon.com/redshift/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "redshift.automatic-wlm",
+      "title": "自動 WLM が同時実行数とメモリを管理",
+      "kind": "feature",
+      "depth": "core",
+      "checkedAt": "2026-12-25",
+      "text": "Amazon Redshift の自動 WLM（ワークロード管理）では、Redshift がクエリの同時実行数とメモリの割り当てを管理する。多くのリソースを要するクエリがあるときは同時実行数が低くなり、軽いクエリが送られると高くなる。クエリを振り分けるキュー（待ち行列）ごとに優先度を設定でき、その優先度はキューのクエリに引き継がれる。",
+      "sources": [
+        {
+          "title": "Implementing automatic WLM",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/automatic-wlm.html"
+        }
+      ]
+    },
+    {
+      "id": "redshift.short-query-acceleration",
+      "title": "SQA が選んだ短いクエリを優先して実行する",
+      "kind": "feature",
+      "text": "Amazon Redshift のショートクエリアクセラレーション（SQA）は、利用者が定義したキューにある短いクエリのうち、SQA が選んだものを長いクエリより優先し、専用の領域で実行して、長いクエリの後ろで待たせない。CREATE TABLE AS と、SELECT などの読み取り専用のクエリは、対象になれる。Redshift は対象のクエリの実行時間を機械学習で予測する。予測が SQA の最大実行時間より短く、クエリが WLM のキューで待っていれば、優先して実行する。実行が SQA の最大実行時間を超えたクエリは、キューの割り当てルールで最初に一致する WLM のキューへ移される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Short query acceleration",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/wlm-short-query-acceleration.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "redshift.sqa-with-wlm",
+      "title": "SQA は自動 WLM でも手動 WLM でも使える",
+      "kind": "feature",
+      "depth": "detail",
+      "checkedAt": "2026-12-26",
+      "text": "Amazon Redshift の SQA（ショートクエリアクセラレーション）は、利用者が定義したキューにある、対象の短いクエリを、長いクエリより優先する機能である。自動 WLM とは別の仕組みで、両者は連携して、長くリソースを多く使うクエリの実行中も、短く軽いクエリが完了できるようにする。手動 WLM でも、SQA を有効にすると短いクエリが自動で優先されるので、ほとんどの場合、短いクエリ用のキューを別に用意しなくてよい。",
+      "sources": [
+        {
+          "title": "Short query acceleration",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/wlm-short-query-acceleration.html"
+        },
+        {
+          "title": "Implementing automatic WLM",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/automatic-wlm.html"
+        },
+        {
+          "title": "Implementing manual WLM",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/cm-c-defining-query-queues.html"
+        }
+      ]
+    },
+    {
+      "id": "redshift.wlm-queue-assignment",
+      "title": "クエリをキューに割り当てる条件",
+      "kind": "feature",
+      "text": "Amazon Redshift の WLM（ワークロード管理）は、ユーザーロール、ユーザーグループ、クエリグループの条件に合う最初のキューに、クエリを割り当てる。クエリグループは、WLM の設定に載せたラベルで、実行時に SET コマンドで指定する。どの条件にも合わないクエリは、WLM の設定で最後に定義されたデフォルトキューに入る。ただし、スーパーユーザーがクエリグループ superuser で実行したクエリは、スーパーユーザーキューに割り当てられる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "WLM queue assignment rules",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/cm-c-wlm-queue-assignment-rules.html"
+        },
+        {
+          "title": "Assigning queries to queues",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/cm-c-executing-queries.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "redshift.manual-wlm-settings",
+      "title": "手動 WLM で利用者が設定する項目",
+      "kind": "feature",
+      "depth": "detail",
+      "checkedAt": "2026-12-25",
+      "text": "Amazon Redshift の手動 WLM では、利用者が定義するキューごとに、同時実行レベル（クエリスロットの数）と、使うメモリの割合（WLM Memory Percent to Use）を設定できる。キューのクエリは、同時実行レベルに達するまで並行して実行される。それより後のクエリはキューで待つ。ただし、コンカレンシースケーリングを有効にしたキューでは、対象になるクエリは、待たずに追加のクラスターへ送られる。",
+      "sources": [
+        {
+          "title": "Implementing manual WLM",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/cm-c-defining-query-queues.html"
+        }
+      ]
+    },
+    {
+      "id": "redshift.result-caching",
+      "title": "クエリ結果のキャッシュ",
+      "kind": "feature",
+      "depth": "core",
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value",
+      "text": "Amazon Redshift は、一部の種類のクエリの結果を、リーダーノードのメモリにキャッシュする。クエリが送られると、有効な結果がキャッシュにあるかを調べ、一致があればクエリを実行せずにその結果を使う。結果キャッシュは既定で有効である。大きな結果セットには、キャッシュされない物もある。",
+      "sources": [
+        {
+          "title": "Amazon Redshift Performance",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_challenges_achieving_high_performance_queries.html"
+        }
+      ]
+    },
+    {
+      "id": "redshift.result-cache-conditions",
+      "title": "結果キャッシュが使われる条件",
+      "kind": "constraint",
+      "text": "結果キャッシュが有効で、送られたクエリに対する有効な結果がキャッシュにあるとき、Amazon Redshift がその結果を使うには、次の全部を満たす必要がある。クエリを送る利用者が、クエリで使うオブジェクトへのアクセス権を持つ。そのクエリで使うテーブルやビューが変更されていない。GETDATE のように実行のたびに評価が必要な関数を使わない。Redshift Spectrum の外部テーブルを参照しない。結果に影響しうる設定パラメータが変わっていない。クエリの構文がキャッシュ済みのクエリと一致する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon Redshift Performance",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_challenges_achieving_high_performance_queries.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "references": [
@@ -584,5 +738,5 @@
   ],
   "createdBy": "cx12",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-23"
+  "updatedAt": "2026-12-25"
 }

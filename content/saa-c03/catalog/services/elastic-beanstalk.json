@@ -297,6 +297,50 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "elastic-beanstalk.worker-http-post",
+      "title": "ワーカーは HTTP POST で受け取る",
+      "kind": "integration",
+      "text": "Elastic Beanstalk のワーカー環境では、各インスタンスのデーモン（常駐プログラム）が SQS キューからメッセージを取り出し、その内容を本文に入れた HTTP POST を、同じインスタンスの http://localhost/ へポート 80 で送る。アプリケーションは、この POST に応じて処理をする。送り先のパスは設定で変えられるが、ポートは変えられない。アプリケーションかそのプロキシは、ポート 80 で待ち受ける必要がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Elastic Beanstalk worker environments",
+          "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "elastic-beanstalk.worker-response-handling",
+      "title": "ワーカーの応答で決まるメッセージの扱い",
+      "kind": "feature",
+      "text": "Elastic Beanstalk のワーカー環境で、アプリケーションが処理に成功して 200 OK を返すと、デーモンがメッセージを SQS キューから削除する。200 OK 以外を返すと、設定した ErrorVisibilityTimeout の時間のあとに、メッセージはキューへ戻る。応答がない場合は、InactivityTimeout の時間のあとに戻り、再び処理を試せる。環境の作成時にキューの自動生成を選ぶと、デッドレターキュー（処理できなかったメッセージを分けて置くキュー）が既定で有効になり、正常に処理されなかったメッセージは、Max retries（既定は 10。SQS の MaxReceiveCount に当たる）で定めた上限に従って、そこへ移される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Elastic Beanstalk worker environments",
+          "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "elastic-beanstalk.worker-periodic-tasks",
+      "title": "定期タスクは cron.yaml に書く",
+      "kind": "feature",
+      "text": "Elastic Beanstalk のワーカー環境では、ソースコードに含める cron.yaml に定期タスクを定義すると、ジョブを定期的にキューへ自動で追加できる。タスクごとに、名前、POST を送るパス（url）、実行時刻を決める CRON 式（schedule）を書く。実行時刻になると、デーモンがキューにメッセージを送り、環境内のどれかのインスタンスが処理する。既存の FIFO キューを使う環境では、定期タスクは使えない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Elastic Beanstalk worker environments",
+          "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [

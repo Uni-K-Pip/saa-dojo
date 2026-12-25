@@ -523,6 +523,57 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "eventbridge.s3-notification-overlap",
+      "title": "S3 の通知で絞り込みを重ねるときの制限",
+      "kind": "constraint",
+      "text": "S3 のイベント通知では、同じ種類のイベントに対して、プレフィックスやサフィックスが重なるフィルターの設定を、原則として作れない。プレフィックスやサフィックスを指定していない設定は、指定していない側が、どの値とも重なるとみなされる。1 つの文字列が両方のサフィックスで終われるとき（jpg と pg など）は、重なるとみなされる。プレフィックスが重なっていても、サフィックスが重ならなければ作れる。作成（s3:ObjectCreated:Put）と削除（s3:ObjectRemoved:*）のように、対象のイベントが重ならない別の種類なら、重なるフィルターを使える。一方、s3:ObjectCreated:* と s3:ObjectCreated:Put では、例えば、プレフィックスを指定せず、サフィックスを jpg と pg にした 2 つの設定は作れない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Configuring event notifications using object key name filtering",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-how-to-filtering.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "eventbridge.s3-event-multiple-receivers",
+      "title": "S3 のイベントを複数の相手へ配る",
+      "kind": "integration",
+      "text": "S3 のイベント通知では、1 つの通知に指定できる送り先は 1 つだけである。送り先を SNS の標準トピックにすると（FIFO トピックは指定できない）、トピックに発行されたメッセージを、SQS キューや Lambda 関数などの複数の購読先へ配れる。バケットで EventBridge への送信を有効にすると、すべてのイベントが EventBridge に送られ、EventBridge のルールで追加のターゲットへ振り分けられる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Event notification types and destinations",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-how-to-event-types-and-destinations.html"
+        },
+        {
+          "title": "What is Amazon SNS?",
+          "url": "https://docs.aws.amazon.com/sns/latest/dg/welcome.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "eventbridge.partner-event-bus",
+      "title": "SaaS のパートナーイベントバス",
+      "kind": "integration",
+      "text": "Amazon EventBridge の SaaS パートナー統合でイベントを受け取るには、パートナーが作るパートナーイベントソースが要る。Custom Event Bus - Classic で受け取る場合は、このバスを作って、パートナーイベントソースに対応付ける。対応付けたこのバスが、SaaS のパートナーのイベントバス（パートナーイベントバス）である。Classic ではない Custom Event Bus で受け取る場合は、状態が PENDING のパートナーイベントソースを発生元に指定したイベントソースを作る。このとき EventBridge は、パートナーイベントソースを有効にするための管理されたパートナーイベントバス（Custom Event Bus - Classic）をアカウントに作る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Receiving events from a SaaS partner with Amazon EventBridge",
+          "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-saas.html"
+        },
+        {
+          "title": "Event sources for a Custom Event Bus",
+          "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-custom-bus-event-sources.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "seeAlso": [

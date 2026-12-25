@@ -1009,6 +1009,221 @@
       ],
       "checkedAt": "2026-12-24",
       "recheck": "default-value"
+    },
+    {
+      "id": "dynamodb.reserved-capacity-region",
+      "title": "予約キャパシティは購入したリージョン専用で、解約できない",
+      "kind": "constraint",
+      "text": "DynamoDB の予約キャパシティは、購入したリージョンにだけ適用される。予約キャパシティは、売却もキャンセルもできず、別のリージョンやアカウントへ移すこともできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "DynamoDB reserved capacity",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/reserved-capacity.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "dynamodb.primary-key-types",
+      "title": "主キーは 2 種類",
+      "kind": "feature",
+      "text": "DynamoDB のテーブルの主キーには、パーティションキーだけで構成する単純な主キーと、パーティションキーとソートキーの 2 つの属性で構成する複合主キーの 2 種類がある。どちらも、パーティションキーの値を内部のハッシュ関数に入力した結果で、項目を保存するパーティションが決まる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Core components of Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.CoreComponents.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "dynamodb.gsi-sparse",
+      "title": "GSI に入る項目（スパース）",
+      "kind": "feature",
+      "text": "DynamoDB の GSI（グローバルセカンダリインデックス）に入るのは、インデックスのキーの属性を持つ項目だけである。項目にインデックスのパーティションキーがないか、ソートキーを定義していてその属性がないと、その項目はインデックスに現れない。テーブルの一部の項目だけが現れるインデックスは、スパース（まばらな）インデックスと呼ばれる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Take advantage of sparse indexes",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-indexes-general-sparse-indexes.html"
+        },
+        {
+          "title": "Using Global Secondary Indexes in DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "dynamodb.gsi-sparse-query",
+      "title": "スパースインデックスの使いどころ",
+      "kind": "feature",
+      "text": "DynamoDB のスパースインデックス（テーブルの一部の項目だけが入るインデックス）は、テーブルの小さな一部を Query するのに役立つ。たとえば、未出荷の注文の項目だけに属性 isOpen を付け、出荷したら削除する。CustomerId（顧客の ID）をパーティションキー、isOpen をソートキーにしたインデックスには、未出荷の注文だけが入る。注文が何千件もあり未出荷がわずかなら、テーブル全体を Scan するより、このインデックスを Query するほうが速く、費用も少ない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Take advantage of sparse indexes",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-indexes-general-sparse-indexes.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "dynamodb.gsi-provisioned-capacity",
+      "title": "GSI の容量はテーブルと別",
+      "kind": "feature",
+      "text": "DynamoDB のプロビジョンドモードのテーブルに GSI（グローバルセカンダリインデックス）を作るときは、GSI の読み取り容量と書き込み容量を指定する。この設定はテーブルの設定とは別である。GSI への Query は、テーブルではなく GSI の読み取り容量を使う。テーブルの項目の追加、更新、削除で GSI の更新が必要になると、テーブルの分に加えて GSI の書き込み容量も使う。GSI の更新が要らない書き込みでは使わない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using Global Secondary Indexes in DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "dynamodb.gsi-write-throttle",
+      "title": "GSI の容量不足とスロットリング",
+      "kind": "constraint",
+      "text": "DynamoDB のプロビジョンドモードでは、テーブルへの書き込みが成功するには、テーブルとそのすべての GSI（グローバルセカンダリインデックス）に、その書き込みを受けられる書き込み容量が必要である。GSI の書き込み容量が足りないと、テーブルへの書き込みがスロットリング（制限）される。GSI への Query が GSI の読み取り容量を超えた場合は、その Query のリクエストがスロットリングされる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using Global Secondary Indexes in DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "dynamodb.scheduled-scaling",
+      "title": "時刻を決めて容量を増減する",
+      "kind": "integration",
+      "text": "DynamoDB のテーブルと GSI のプロビジョンド容量は、Application Auto Scaling のスケジュールされたスケーリングで、予測できる負荷の変化に合わせて増減できる。指定した時刻にアクションが起動し、現在の容量が指定した最小容量より低ければ最小まで増やし、最大容量より高ければ最大まで減らす。たとえば、負荷が増える週の半ばに向けて水曜の朝に最小容量を引き上げ、金曜の夜に最大容量を引き下げる。1 回だけの実行も、繰り返しの実行も指定できる。起動から反映まで数秒遅れることがあり、開始時刻の近いアクションが複数あると、実行にさらに時間がかかることがある。対象がスケーリングできる状態でなければ、アクションは失敗する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon DynamoDB and Application Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/application/userguide/services-that-can-integrate-dynamodb.html"
+        },
+        {
+          "title": "Scheduled scaling for Application Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/application/userguide/application-auto-scaling-scheduled-scaling.html"
+        },
+        {
+          "title": "How scheduled scaling for Application Auto Scaling works",
+          "url": "https://docs.aws.amazon.com/autoscaling/application/userguide/scheduled-scaling-policy-overview.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "dynamodb.scheduled-scaling-target",
+      "title": "スケジュールは対象ごとに作る",
+      "kind": "constraint",
+      "text": "Application Auto Scaling で DynamoDB の容量を増減するスケジュールを作る前に、テーブルや GSI を、増減の対象（スケーラブルターゲット）として登録する必要がある。テーブルと GSI、読み取り容量と書き込み容量は、それぞれ別の対象になる。スケジュールされたアクションは、指定した対象に適用される。DynamoDB コンソールで Auto Scaling を設定する場合、対象の登録は自動で行われる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "PutScheduledAction",
+          "url": "https://docs.aws.amazon.com/autoscaling/application/APIReference/API_PutScheduledAction.html"
+        },
+        {
+          "title": "Amazon DynamoDB and Application Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/application/userguide/services-that-can-integrate-dynamodb.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "dynamodb.query-filter",
+      "title": "Query のフィルター式と読み取り容量",
+      "kind": "constraint",
+      "text": "DynamoDB の Query のフィルター式は、Query の読み取りが終わったあと、結果を返す前に適用される。そのため、フィルター式の有無にかかわらず、消費する読み取り容量は同じである。1 回の Query で取得できるデータは最大 1 MB で、この上限はフィルター式の評価前に適用される。パーティションキーとソートキーの属性はフィルター式に指定できず、キー条件式で指定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Filter expressions for the Query operation in DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Query.FilterExpression.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "dynamodb.query-key-condition",
+      "title": "Query の範囲はキー条件で絞る",
+      "kind": "feature",
+      "text": "DynamoDB API の Query でテーブルやローカルセカンダリインデックスを読むときは、パーティションキーの値を 1 つ、等しいという条件で指定する必要がある。この条件は、キー条件式（KeyConditionExpression）で指定できる。ソートキーがあれば、その条件もキー条件式に加えて、対象の範囲をさらに絞れる。範囲の条件は、可能ならソートキーへのキー条件式で指定できるようにデータを設計すると、効率のよい Query になる。Query は、GSI にも使える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Query",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_Query.html"
+        },
+        {
+          "title": "Differences in querying a table",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SQLtoNoSQL.ReadData.Query.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "dynamodb.restore-manual-settings",
+      "title": "復元したテーブルで手動で設定する物",
+      "kind": "constraint",
+      "text": "DynamoDB 自身の機能でテーブルを復元したときは、復元したテーブルに、Auto Scaling のポリシー、IAM ポリシー、タグ、ストリームの設定、TTL、削除保護、ポイントインタイムリカバリ（PITR）の設定を、手動で設定する必要がある。これは、オンデマンドバックアップからの復元でも、PITR での復元でも同じである。このほか、オンデマンドバックアップからの復元では Amazon CloudWatch のメトリクスとアラームを、PITR での復元では Amazon CloudWatch Events のメトリクスとアラームと、CloudWatch Contributor Insights の設定を、手動で設定する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Backing up and restoring DynamoDB tables with DynamoDB: How it works",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/CreateBackup.html"
+        },
+        {
+          "title": "Restore a table in DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/pointintimerecovery_restores.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "dynamodb.restore-override-settings",
+      "title": "復元のときに変えられる設定",
+      "kind": "feature",
+      "text": "DynamoDB 自身の機能でテーブルを復元するときは、請求モード、プロビジョンドの読み書き容量、暗号化の設定を変えられる。グローバルセカンダリインデックスとローカルセカンダリインデックスは、一部または全部を復元先に作らないこともできる。オンデマンドバックアップからの復元でインデックスを指定するなら、既存のインデックスと一致させるよう案内されている。復元のときに、新しいインデックスは作れない。オンデマンドバックアップを AWS CLI で別のリージョンに復元するときは、暗号化の設定の指定が必須である（同じリージョンなら任意）。容量やインデックスを上書きせずに、オンデマンドバックアップから全体を復元すると、インデックスも復元され、プロビジョンドの読み書き容量は、バックアップを要求した時点の元のテーブルと同じになる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Backing up and restoring DynamoDB tables with DynamoDB: How it works",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/CreateBackup.html"
+        },
+        {
+          "title": "Restore a table in DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/pointintimerecovery_restores.html"
+        },
+        {
+          "title": "Restoring a DynamoDB table from a backup",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Restore.Tutorial.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "dynamodb.on-demand-unpredictable-traffic",
+      "title": "予測できない負荷にはオンデマンド",
+      "kind": "feature",
+      "text": "DynamoDB の費用を最適化するとき、オンデマンドモードは、予測できない負荷や変動する負荷に向く。容量を予測したり調整したりせずに、変動するトラフィックを扱えるためである。オンデマンドを検討する目安には、リクエストの時刻を予測できず急増が起きること、バッチ処理でリクエストの量が変動すること、ある 1 時間のピークに対して 30% 未満かゼロまで下がることなどがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Evaluate your DynamoDB table's capacity mode",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/CostOptimization_TableCapacityMode.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "seeAlso": [
@@ -1027,5 +1242,5 @@
   ],
   "createdBy": "sc10",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-24"
+  "updatedAt": "2026-12-25"
 }

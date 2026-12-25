@@ -585,6 +585,141 @@
           "url": "https://aws.amazon.com/route53/what-is-dns/"
         }
       ]
+    },
+    {
+      "id": "route53.dns-firewall-rule-order",
+      "title": "DNS Firewall はルールを優先度順に調べる",
+      "kind": "feature",
+      "text": "Route 53 Resolver DNS Firewall は、ルールグループ内のルールを、優先度の数値が小さい順に DNS クエリと照らす。一致するルールが見つかると、そこで評価を終え、そのルールのアクションを適用する。Allow はクエリを通す。Alert はクエリを通し、アラートを記録する。Block はクエリが本来の宛先へ届かないように止め、そのことを記録する。記録先は、設定した Route 53 VPC Resolver のクエリログである。DNS トンネリングなどの脅威から守る DNS Firewall Advanced のルールでは、Allow を使えない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How Resolver DNS Firewall works",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-overview.html"
+        },
+        {
+          "title": "Rule actions in DNS Firewall",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-rule-actions.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "route53.dns-firewall-unmatched-query",
+      "title": "DNS Firewall のどのルールにも一致しないクエリの扱い",
+      "kind": "feature",
+      "text": "Route 53 Resolver DNS Firewall は、対象の VPC に関連付けたすべてのルールグループを調べても一致するルールがないクエリには、通常どおり応答する。信頼するドメイン以外をブロックする構成の例では、1 つのルールグループに 2 つのルールを作る。1 つは、すべてのドメインを表すアスタリスク（*）を入れたドメインリストを Block するルールである。もう 1 つは、信頼するドメインのリストを Allow するルールである。同じグループの中で、Allow のルールの優先度の数値を Block より小さくして、先に評価させ、残りのクエリを Block する。サブドメインも許可するには、許可したいサブドメインも、信頼するドメインのリストに加える。たとえば、*.example.com を加えると、example.com のすべてのサブドメインを許可できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How Resolver DNS Firewall works",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-overview.html"
+        },
+        {
+          "title": "Getting started with Resolver DNS Firewall",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-getting-started.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "route53.dns-firewall-fail-mode",
+      "title": "DNS Firewall が応答しないときの扱い",
+      "kind": "feature",
+      "text": "DNS Firewall のルールグループを関連付けた VPC では、DNS Firewall から応答がないときのクエリの扱いを設定できる。既定はフェイルクローズで、Route 53 VPC Resolver は応答がないクエリをブロックし、SERVFAIL という DNS 応答を返す。これは可用性よりセキュリティを優先する方式である。フェイルオープンを有効にすると、応答がないクエリを通す。これはセキュリティより可用性を優先する方式である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "DNS Firewall VPC configuration",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-vpc-configuration.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "route53.cloudwatch-alarm-insufficient-data",
+      "title": "データ不足のときのヘルスチェックの状態",
+      "kind": "feature",
+      "text": "CloudWatch アラームに基づく Route 53 のヘルスチェックでは、データが足りずアラームの状態を判定できないときに、ヘルスチェックをどの状態にするかを選ぶ。この設定は、コンソールでは Health check status、API では InsufficientDataHealthStatus という。選べるのは、正常、異常、直前の状態である。直前の状態は、判定に足りるデータが最後にあったときのヘルスチェックの状態を指す。これを選んでも、直前の状態がまだない新しいヘルスチェックは、既定で正常になる。ただし、ヘルスチェックの状態を反転する設定を選んだ場合、新しいヘルスチェックは、データがそろうまで異常とみなされる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How Amazon Route 53 determines whether a health check is healthy",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html"
+        },
+        {
+          "title": "Values that you specify when you create or update health checks",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-creating-values.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "route53.tcp-health-check",
+      "title": "TCP のヘルスチェックが確かめること",
+      "kind": "feature",
+      "text": "Route 53 の TCP のヘルスチェックは、エンドポイントとの TCP 接続の確立を試みる。パブリックなエンドポイントを監視する場合、各ヘルスチェッカーは、10 秒以内に TCP 接続を確立できることを条件にする。応答の本文から指定した文字列を探す「文字列一致」は、HTTP と HTTPS のヘルスチェックの設定で、TCP では使えない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How Amazon Route 53 determines whether a health check is healthy",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html"
+        },
+        {
+          "title": "Values that you specify when you create or update health checks",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-creating-values.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "route53.http-health-check",
+      "title": "HTTP・HTTPS のヘルスチェックが確かめること",
+      "kind": "feature",
+      "text": "パブリックなエンドポイントを監視する Route 53 の HTTP・HTTPS のヘルスチェックでは、4 秒以内に TCP 接続を確立できる必要がある。さらに、接続後 2 秒以内に、2xx か 3xx の HTTP ステータスコードが返る必要がある。文字列一致を使うと、HTTP ステータスコードを受け取ってから 2 秒以内に応答の本文も受け取る必要があり、その中から指定した文字列を探す。文字列の全体が本文の先頭 5,120 バイト以内にないと、ヘルスチェックは失敗する。HTTPS のヘルスチェックは SSL/TLS 証明書を検証しないため、証明書が無効や期限切れでも、それを理由に失敗にはならない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How Amazon Route 53 determines whether a health check is healthy",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "route53.weighted-routing-use-cases",
+      "title": "加重ルーティングの用途",
+      "kind": "feature",
+      "text": "Route 53 の加重ルーティングは、負荷分散や、ソフトウェアの新しいバージョンのテストに役立てられる。レコードの重みを変えることで、振り分けの割合を少しずつ（段階的に）切り替えられる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Weighted routing",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "route53.geolocation-compliance",
+      "title": "コンプライアンスや配信権に合わせた振り分け",
+      "kind": "feature",
+      "text": "コンプライアンスやローカライズの要件などで、特定の地域から特定のエンドポイントへの安定した振り分けが必要な場合は、Route 53 の位置情報ルーティング（Geo DNS）が推奨される。配信権を持つ場所だけにコンテンツを限定することにも使える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Route 53 FAQs",
+          "url": "https://aws.amazon.com/route53/faqs/"
+        },
+        {
+          "title": "Geolocation routing",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-geo.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "references": [
@@ -603,5 +738,5 @@
   ],
   "createdBy": "cx4",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-24"
+  "updatedAt": "2026-12-25"
 }

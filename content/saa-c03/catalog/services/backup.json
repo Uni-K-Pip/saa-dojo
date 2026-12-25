@@ -378,6 +378,223 @@
       ],
       "checkedAt": "2026-12-23",
       "recheck": "default-value"
+    },
+    {
+      "id": "backup.cross-account-management",
+      "title": "複数アカウントのバックアップ管理",
+      "kind": "feature",
+      "text": "AWS Backup のクロスアカウント管理を使うと、複数の AWS アカウントにわたるバックアップ、復元、コピーのジョブを管理し、全アカウントの状況を 1 か所で監視できる。組織の選んだアカウントに、共通のバックアップポリシーを適用することもできる。対象のアカウントは AWS Organizations の同じ組織に属している必要があり、事前に管理アカウントでこの機能を有効にする。一部の機能は、使えないリージョンがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Managing AWS Backup resources across multiple AWS accounts",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/manage-cross-account.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "backup.air-gapped-vault",
+      "title": "論理的にエアギャップされたボールト",
+      "kind": "feature",
+      "text": "AWS Backup の論理的にエアギャップされたボールト（logically air-gapped vault）は、標準のバックアップボールトより保護を強めた特別なボールトである。バックアップは、AWS Backup のサービスが所有するアカウントに保存される。ボールトには、Vault Lock のコンプライアンスモードのロックが常にかかっている。ロックされたボールトのバックアップは、どの利用者も、保持期間が終わるまで削除できない。暗号化には既定で AWS 所有キーを使い、カスタマーマネージドキーを指定することもできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Logically air-gapped vault - AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
+        },
+        {
+          "title": "AWS Backup Vault Lock - AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "backup.air-gapped-vault-copy-encryption",
+      "title": "エアギャップボールトへコピーする条件",
+      "kind": "constraint",
+      "text": "標準のバックアップボールトから、AWS Backup の論理的にエアギャップされたボールトへバックアップをコピーするとき、元のリソースの暗号化に使えるキーは、リソースの種類で決まる。Amazon S3 など、AWS Backup のフル管理に対応する種類では、カスタマーマネージドキーでも AWS マネージドキーでもよい。Amazon EBS など、フル管理でない種類では、カスタマーマネージドキーで暗号化されている必要があり、aws/ebs などの AWS マネージドキーには対応しない。また、保持期間がボールトの最小より短いバックアップと、最大より長いバックアップはコピーできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Logically air-gapped vault - AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
+        },
+        {
+          "title": "Encryption for backups in AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/encryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "backup.air-gapped-vault-sharing-mpa",
+      "title": "エアギャップボールトのバックアップを別アカウントから復元する",
+      "kind": "feature",
+      "text": "AWS Backup の論理的にエアギャップされたボールトは、AWS Resource Access Manager（RAM）で、別の組織のものも含む個々のアカウントに共有できる。バックアップは、必要な権限があれば、持ち主と共有先のどちらからも復元できる。マルチパーティー承認（MPA）と組み合わせると、持ち主のアカウントに入れなくても復旧できる（閉鎖後は猶予期間が終わるまで）。MPA では、承認チームをボールトに関連付けておく。別の復旧用アカウントで、承認セッションを始める権限も持つロールからアクセスを求め、チームの必要な人数が承認すると作られる復元アクセス用のボールトから元のバックアップを復元できる。カスタマーマネージドキーの共有ボールトから RDS の DB インスタンスを復元するには、復元用ロールと AWS Backup サービスリンクロールの両方に使用を許すキーポリシーが要る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Logically air-gapped vault - AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
+        },
+        {
+          "title": "Multi-party approval for logically air-gapped vaults - AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/multipartyapproval.html"
+        },
+        {
+          "title": "Requester tasks",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/multipartyapproval-tasks-requester.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "backup.organizations-backup-policy",
+      "title": "複数アカウントに適用するバックアップポリシー",
+      "kind": "integration",
+      "text": "AWS Backup のバックアッププランは、リージョンごとのリソースである。AWS Organizations のバックアップポリシーを使うと、組織内の複数のアカウントの AWS リソースに、バックアッププランをまとめて適用し、管理できる。ポリシーは、組織のルート、組織単位（OU）、個々のアカウントに付けられる。ポリシーには、対象のリソースを探すリージョンを指定する。バックアップを保存するボールトは、プランが動く前に、ポリシーが適用される各アカウントの、指定した各リージョンに用意しておく必要がある。適用されたプランは各アカウントの AWS Backup コンソールに表示され、閲覧はできるが、タグの追加と削除を除いて変更できない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Backup policies - AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_backup.html"
+        },
+        {
+          "title": "Backup policy syntax and examples - AWS Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_backup_syntax.html"
+        },
+        {
+          "title": "Multi-Region Architecture - AWS Prescriptive Guidance",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/multi-region-architecture.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "backup.audit-manager-compliance",
+      "title": "AWS Backup Audit Manager で準拠状況を監査",
+      "kind": "feature",
+      "text": "AWS Backup Audit Manager は、AWS Backup の方針が、利用者の定めたコントロール（バックアップの頻度や保持期間などの要件を調べる項目）に準拠しているかを監査する機能である。まだ準拠していないバックアップのアクティビティやリソースを見つけられる。バックアップと準拠の状況を示すレポートも作成できる。ただし、コントロールによる準拠の評価の対象は稼働中のリソースだけで、停止中の EC2 インスタンスは含まれない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Backup Audit Manager - AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/aws-backup-audit-manager.html"
+        },
+        {
+          "title": "Controls and remediation - AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/controls-and-remediation.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "backup.cold-storage-transition",
+      "title": "コールドストレージへの移行",
+      "kind": "feature",
+      "text": "AWS Backup のバックアップは、まずウォームストレージに保存される。クラウドのボールトにあるバックアップなら、対応するリソースでは、バックアップルールのライフサイクルの設定で、より料金の安いコールドストレージへ移せる。対応するのは、Amazon EFS、高度な機能を使う Amazon DynamoDB、Amazon Timestream、VMware 仮想マシンなどである。Amazon EBS も、バックアップの頻度が月 1 回以下なら、EBS のスナップショットアーカイブを使って移せる。ローカルボールトは、コールドストレージにもライフサイクルの移行にも対応しない。ライフサイクルルールを適用するには、復旧ポイントをクラウドのボールトへコピーする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Backup plan options and configuration - AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/plan-options-and-configuration.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "backup.cold-storage-minimum-duration",
+      "title": "コールドストレージには最低 90 日置く",
+      "kind": "constraint",
+      "text": "AWS Backup でコールドストレージに移したバックアップは、ウォームストレージに置いた期間とは別に、コールドストレージに最低 90 日置く必要がある。このため、バックアップルールのライフサイクルでは、保持期間は、コールドストレージへ移すまでの日数より 90 日以上長く設定する。移すまでの日数の設定は、バックアップがコールドストレージへ移ったあとは変更できない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Backup plan options and configuration - AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/plan-options-and-configuration.html"
+        },
+        {
+          "title": "Lifecycle",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/APIReference/API_Lifecycle.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "backup.efs-storage-class-vs-cold-storage",
+      "title": "EFS のライフサイクル管理とコールド移行は別",
+      "kind": "feature",
+      "text": "Amazon EFS のライフサイクル管理は、ファイルシステムのデータを、ストレージクラスの間で自動的に移す機能である。AWS Backup は、データがどのストレージクラスにあっても、ファイルシステムの全データをバックアップする。取ったバックアップをコールドストレージへ移す設定は、これとは別に、AWS Backup のバックアップルールのライフサイクルにある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managing storage lifecycle - Amazon Elastic File System",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html"
+        },
+        {
+          "title": "Backing up EFS file systems - Amazon Elastic File System",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/awsbackup.html"
+        },
+        {
+          "title": "Backup plan options and configuration - AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/plan-options-and-configuration.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "backup.legal-hold",
+      "title": "リーガルホールドで削除を防ぐ",
+      "kind": "feature",
+      "text": "AWS Backup のリーガルホールドは、付けている間、バックアップ（復旧ポイント）の削除を防ぐ仕組みである。保持期間が過ぎても消えず、十分な権限を持つユーザーが解除するまで続く。1 つのバックアップに複数のホールドを付けることもできる。すべて解除すると、バックアップは保持期間の設定に従う。ホールド中に期限が切れていたバックアップは、解除後 24 時間以内に削除される。ホールドは、付けた元のバックアップだけに効く。別のリージョンやアカウントへコピーしても、コピーには引き継がれない。継続的バックアップは対象外である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Legal holds and AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/legalhold.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "backup.air-gapped-vault-share-operator",
+      "title": "ボールトの共有と承認チームを設定する側",
+      "kind": "constraint",
+      "text": "AWS Backup の論理的にエアギャップされたボールトを AWS RAM で共有する設定は、ボールトを持つアカウントで行う。共有先のアカウントでは、届いた招待を受け入れる。マルチパーティー承認（信頼できる人たちのチームが、操作を承認する仕組み）の承認チームをボールトに関連付ける操作も、ボールトを持つアカウントに入れる利用者が行う。関連付けたあとは、復旧用アカウントの側から、ボールトへのアクセスを要求できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Logically air-gapped vault",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
+        },
+        {
+          "title": "Requester tasks",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/multipartyapproval-tasks-requester.html"
+        },
+        {
+          "title": "Multi-party approval for logically air-gapped vaults",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/multipartyapproval.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "backup.vault-lock-worm",
+      "title": "Vault Lock は WORM の構成にする",
+      "kind": "feature",
+      "text": "AWS Backup Vault Lock を使うと、バックアップボールトに保存するバックアップと、そこに作成するバックアップのすべてを、WORM（write-once, read-many、書き込みは 1 回で、読み取りは何度でもできる）の構成にできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Backup Vault Lock",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "references": [
@@ -396,5 +613,5 @@
   ],
   "createdBy": "cx21",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-23"
+  "updatedAt": "2026-12-25"
 }
