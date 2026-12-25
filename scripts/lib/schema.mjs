@@ -31,8 +31,9 @@ export const REVIEW_STATUSES = ['verified', 'pending', 'needs-fix', 'rejected'];
 // 判断軸: 問題文の制約語が何を最優先しているか
 export const QUALIFIERS = ['cost', 'operational', 'availability', 'performance', 'security', 'minimal-change', 'other'];
 export const PATTERN_QUALIFIERS = QUALIFIERS.filter((qualifier) => qualifier !== 'other');
-// basics: 基礎講座の確認問題 / practice: 演習 / mockA・mockB: 保留模試（演習には出さない）
+// basics: 基礎講座の確認問題 / practice: 演習 / mockA・mockB・mockC: 保留模試（演習には出さない）
 export { MOCK_COMPOSITION, POOLS };
+
 export function hostAllowed(url) {
   try {
     const host = new URL(url).hostname;

@@ -53,8 +53,7 @@ describe.each([
     const content = loadContent({ root });
     checkContent(content);
     expect(content.questions.filter(({ data }) => data.pool === 'mockC')).toHaveLength(count);
-    // 見本は同じ問題の写しなので、内容の重複の指摘は見ない
-    expect(content.issues.filter(({ level, code }) => level === 'error' && code.startsWith('question'))).toEqual([]);
+    expect(content.issues.filter(({ level }) => level === 'error')).toEqual([]);
   });
 
   it('件数に入れるのは、本番形式を組めるときだけ。本文は 1 問でもあれば書き出す', () => {

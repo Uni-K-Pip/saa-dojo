@@ -23,7 +23,7 @@
 3. サービス台帳（`services.json`）があれば、問題・レッスン・早見表・カード・用語集の `services` 欄を台帳の正規名にそろえる（同じサービスの別の表記を 1 つにまとめ、演習の条件や弱点分析で別の行にならないようにする）。台帳にない表記はそのまま残す
 4. サービス図鑑（`catalog/**`）を検査し、`catalog-status.json` の検証状態で絞る。`needs-fix`・`rejected` の事実と比較は出さず、エントリ本体がそうならエントリ全体を出さない。記録のない項目と、記録したあとに内容が変わった項目は `pending`（「未検証」バッジ）。参照切れ（存在しない事実・サービスなど）はビルドを止める。`catalog-needs.json`（監査の不足と保留模試の問題 ID）は検査だけ行い、出力しない
 5. `app/public/data/` に分割 JSON を書く: ドメイン別の演習問題、基礎講座、保留模試（`mockA`・`mockB`・`mockC`。問題があるプールだけ）、レッスン一覧と本文、フラッシュカード、用語集、早見表・ガイド、blueprint の要約、サービス台帳の要約（別名を展開したもの）、図鑑の索引（`catalog-index`。台帳の全サービスと、エントリ・事実の見出し・関連する教材の件数）、エントリごとの詳細（`catalog/<id>`）、比較（`catalog-compare`）、件数とハッシュを持つ `manifest.json`
-6. 保留模試（`mockA`・`mockB`・`mockC`。一覧は `scripts/lib/pools.mjs`）の問題は演習・ランダム模試・復習に一切出さない。3 本目の `mockC` は、検証済みの問題で本番形式の 65 問（ドメイン別 20/17/15/13）を組めるまで、画面に出さない。出さないあいだは、選べる所、`manifest.json` の件数（`counts.questions.mockC` は欄ごとない。`verified`・`pending` にも入れない）、説明の文、学習コースの項目のどれにも入らない（本文のファイルは書き出す）
+6. 保留模試（`mockA`・`mockB`・`mockC`。一覧は `scripts/lib/pools.mjs`）の問題は演習・ランダム模試・復習に一切出さない。3 本目の `mockC` は、検証済みの問題で本番形式の 65 問（ドメイン別 20/17/15/13）を組めるまで、画面に出さない。出さないあいだは、選べる所、`manifest.json` の件数（`counts.questions.mockC` は欄ごとない。`verified`・`pending` にも入れない）、説明の文、学習コースの項目のどれにも入らない（本文のファイルは書き出す。`counts.excluded` には、まだ出さない C の要修正・却下も入る）
 7. 学習コース（`course.json`）があれば検査し（`scripts/lib/course.mjs`。検査のエラーは、`content-guide.md` 15 章に挙げたものすべてがビルドを止める。ユニット演習の候補は、要修正・却下を除いた問題で数える）、`course` に書く。ユニットごとに、ユニット演習の候補（`practiceIds`）を出題できる問題から求めて持たせる
 8. 図（`diagrams/*.json`）を検査し（validate と同じ `scripts/lib/diagram.mjs`）、レイアウトを済ませた図（scene）を 1 枚ずつ `diagrams/<id>`（manifest のキーは `diagram:<id>`）に、一覧を `diagram-index` に書く。構成図は部品・入れ物・線・段階の座標、ほかの 4 種類は描く形（矩形・線・丸・文字）の一覧を持つ。図の検査のエラーと、本文の図の参照の切れはビルドを止める。レッスン・早見表・ガイドの本文ごとに、行単位の検査（`parseInlineChecks`・`parseDiagramRefs`）が通したその場の確認と図の参照を、表示と同じ remark の解析の判定と突き合わせ、ずれがあれば文書名と行を出してビルドを止める。あわせて、確認にならない引用の中のタスクリストと、確認の外の「その場の確認」の見出しに見えるもの（見出しと、段落の先頭の強調）も止める（正解の印が見えるのを防ぐ）。`material-status.json` の検証状態で絞る（判定は validate と同じ `scripts/lib/material-status.mjs`。図のハッシュは、図のデータとレイアウトした scene から作る（`scripts/lib/diagram.mjs` の `diagramHashSubject`）。記録のない図と、記録したあとに内容か scene が変わった図は `pending`）。既定では `verified` の図だけを出す。`--include-unverified`（`npm run dev` が付ける。`npm run content`・`npm run build`・CI・公開は付けない）のときは `pending` の図も「未検証」バッジつきで出す。`needs-fix`・`rejected` の図はどちらでも出さない。除く図にも検査はすべてかけ、除いた図を本文が指していてもビルドは止めない（文書名・行・図の id を警告に出す）。除いた図の数を状態ごとに出力に表示し、`manifest.json` の `counts.diagrams` は出した図の数、`counts.diagramsExcluded` は除いた数
 9. 実物（`artifacts/*.json`）を検査し（validate と同じ `scripts/lib/artifact.mjs`）、表示用に整えたもの（`json` は整形した行、`table` は表の行、`text` は行。どれも注目点の番号を付ける）を 1 件ずつ `artifacts/<id>`（manifest のキーは `artifact:<id>`）に、一覧を `artifact-index` に書く。検査のエラーと、本文の実物の参照の切れはビルドを止める。検証状態での絞り込み、除いた実物を本文が指すときの警告、`manifest.json` の件数（`counts.artifacts`・`counts.artifactsExcluded`）は図と同じ。除いたものを本文がリンクで指すときの警告は、リンクを開くと「見つかりません」になることを出す
@@ -76,7 +76,7 @@
 
 換算スコアは根拠がないので表示しない。次の4条件の達成度を示す。
 
-1. 保留模試 A・B がどちらも初回で80%以上（C の結果は数えない。画面でもそう伝える。C の回答は、ほかの回答と同じく条件 2〜4 には入る）
+1. 保留模試 A・B がどちらも初回で80%以上（C の結果は数えない。画面でも、条件 1 に使わないことと、解いた問題の正誤と自信度がほかの条件に入ることを伝える。C の回答は、ほかの回答と同じく条件 2〜4 には入る）
 2. すべてのドメインで、難易度2〜3の初回正答率が70%以上
 3. blueprint の項目の90%以上に回答済み
 4. 自信度「確信」で間違えた割合が10%以下

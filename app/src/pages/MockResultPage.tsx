@@ -90,7 +90,7 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
             <span className="stat-label">1問あたりの平均時間</span>
           </div>
         </div>
-        {held !== null && !counted && <p className="small">{mockKindLabel(held)}の結果は、合格準備度の判定には使いません。</p>}
+        {held !== null && !counted && <p className="small">{mockKindLabel(held)}の結果は、合格準備度の条件 1（保留模試 A・B の結果）には使いません。解いた問題の正誤と自信度は、ほかの条件に入ります。</p>}
         {held !== null && counted && (
           <p className="small">
             {isFirst

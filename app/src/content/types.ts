@@ -1,8 +1,8 @@
 // アプリが読むコンテンツの型（scripts/lib/schema.mjs と scripts/lib/content-build.mjs の出力に合わせる）
 
-export type Qualifier = 'cost' | 'operational' | 'availability' | 'performance' | 'security' | 'minimal-change' | 'other';
 import type { Pool } from '../../../scripts/lib/pools.mjs';
 
+export type Qualifier = 'cost' | 'operational' | 'availability' | 'performance' | 'security' | 'minimal-change' | 'other';
 export type { Pool };
 export type QuestionStatus = 'verified' | 'pending';
 /** レッスン・早見表・ガイドの検証状態（needs-fix・rejected でも出す）。カードと用語は QuestionStatus */
