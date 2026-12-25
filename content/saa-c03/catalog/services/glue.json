@@ -155,7 +155,7 @@
       "id": "glue.job-bookmarks",
       "title": "ジョブブックマークで処理済みのデータを追跡",
       "kind": "feature",
-      "text": "ジョブブックマークは、ETL ジョブの前回の実行で処理したデータの状態を保持する仕組みである。古いデータの再処理を防ぎ、スケジュールで再実行するたびに、新しいデータだけを処理できる。",
+      "text": "ジョブブックマークは、ETL ジョブの前回の実行で処理したデータの状態を保持する仕組みである。ブックマークに対応する入力で有効にすると、古いデータの再処理を防ぎ、スケジュールで再実行するたびに、新しいデータだけを処理できる。ただし、対応する形式の S3 の入力では、前回の実行のあとに変更されたファイルは処理し直される。",
       "trap": "ストリーミング ETL ジョブは、ジョブブックマークではなくチェックポイントで、読み取り済みのデータを追跡する。",
       "depth": "core",
       "sources": [
@@ -168,7 +168,7 @@
           "url": "https://docs.aws.amazon.com/glue/latest/dg/add-job-streaming.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-26"
     },
     {
       "id": "glue.job-bookmarks-default",
@@ -337,6 +337,66 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "glue.catalog-shared-metadata-layer",
+      "title": "分析サービスが共通で使うデータカタログ",
+      "kind": "integration",
+      "text": "AWS Glue Data Catalog は、AWS の分析サービスに 1 つの共通のメタデータの層を提供する。Amazon Athena と Amazon Redshift Spectrum はカタログのテーブルの情報を使って S3 のデータをクエリし、Amazon EMR はカタログに定義されたデータソースにアクセスする。AWS Lake Formation は、きめ細かいアクセスポリシーの定義と管理、データアクセスの監査に使われる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Data discovery and cataloging in AWS Glue",
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/catalog-and-crawler.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "glue.job-bookmarks-s3-modified-time",
+      "title": "ジョブブックマークは S3 の処理対象を最終更新時刻で判断",
+      "kind": "feature",
+      "depth": "core",
+      "checkedAt": "2026-12-26",
+      "text": "AWS Glue のジョブブックマーク（処理済みのデータを追跡する仕組み）は、対応する形式（JSON、CSV など）の Amazon S3 の入力では、オブジェクトの最終更新時刻を確かめて、どのオブジェクトを処理し直す必要があるかを判断する。新しいファイルの絞り込みには、タイムスタンプを使う。前回のジョブの実行のあとに入力データが変更されていると、次の実行でそのファイルは処理し直される。",
+      "sources": [
+        {
+          "title": "Tracking processed data using job bookmarks",
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/monitor-continuations.html"
+        }
+      ]
+    },
+    {
+      "id": "glue.job-bookmarks-commit",
+      "title": "ブックマークの状態は job.commit で保存",
+      "kind": "constraint",
+      "text": "AWS Glue のジョブブックマークの状態は、ユーザーのスクリプトが job.commit を呼び出したときに、まとめて一度に保存される。AWS Glue for Spark のスクリプトでブックマークを使うときは、適切に設定したパラメーターを付けて、最初に job.init を、最後に job.commit を必ず呼び出す。この 2 つを呼び出さないと、ブックマークは機能しない。PySpark の DynamicFrame のメソッドのうち、transformation_ctx（処理を見分ける識別子）を受け取るものでブックマークを使うときは、ジョブブックマークのパラメーターを有効にし、transformation_ctx も設定する。transformation_ctx を渡さないと、そのメソッドで使う DynamicFrame やテーブルでは、ブックマークが有効にならない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Tracking processed data using job bookmarks",
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/monitor-continuations.html"
+        },
+        {
+          "title": "Using job bookmarks",
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/programming-etl-connect-bookmarks.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "glue.job-bookmarks-reset-rewind",
+      "title": "ジョブブックマークのリセットと巻き戻し",
+      "kind": "feature",
+      "text": "AWS Glue の同じジョブで、すべてのデータを処理し直すときは、ジョブブックマーク（処理済みのデータを追跡する状態の記録）をリセットする。Spark の ETL ジョブでは、以前の任意の実行までブックマークを巻き戻すこともでき、次の実行は、巻き戻した先の実行からのデータだけを処理し直す。リセットや巻き戻しをしても、AWS Glue は出力先のファイルを消さない。ブックマークを巻き戻して入力ファイルを処理し直すときは、出力の重複を避けるために、別の出力先を作れる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Tracking processed data using job bookmarks",
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/monitor-continuations.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [

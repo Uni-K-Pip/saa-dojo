@@ -1060,6 +1060,91 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "ebs.ssd-cost-gp-vs-piops",
+      "title": "gp3 と io1・io2 の料金の比較",
+      "kind": "pricing",
+      "text": "Amazon EBS の SSD ストレージの料金は、一般に、耐久性と性能が高いほど上がる。AWS が SQL Server 向けの手引きで示す、容量（1 TB）、IOPS（16,000）、スループット（500 MiB/s）をそろえた例では、プロビジョンド IOPS SSD の io1 と io2 の料金は、汎用 SSD の gp3 より高い。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Optimize storage for SQL Server",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/optimize-costs-microsoft-workloads/storage-sql-server.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "ebs.ami-from-root-snapshot",
+      "title": "ルートボリュームのスナップショットから AMI を作る",
+      "kind": "feature",
+      "text": "インスタンスのルートボリュームの EBS スナップショットがあれば、そこから AMI を作れる。Windows、Red Hat、SUSE、SQL Server の AMI では、多くの場合、正しいライセンス情報が必要である。スナップショットから AMI を作るとき、RegisterImage の操作は、スナップショットのメタデータから正しい請求情報を取り出す。これには、適切なメタデータがそろっている必要がある。これらの AMI では、作った AMI の Platform details（プラットフォームの詳細）が空か、想定する OS のコードと一致しない場合は、作成に失敗している。AWS は、その AMI を破棄し、インスタンスから AMI を作り直すことを勧めている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Create an Amazon EBS-backed AMI",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/creating-an-ami-ebs.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "ebs.recycle-bin-tag-level-rule",
+      "title": "タグで対象を選ぶ保持ルール",
+      "kind": "feature",
+      "text": "Recycle Bin（ごみ箱）の保持ルールは、削除されたあとにごみ箱へ残すリソースを決めるもので、リソースを保護したいリージョンに作る。タグレベルの保持ルールは、リソースに付けたタグ（キーと値の組）で対象を選ぶ。ルールには、対象の種類（EBS ボリューム、EBS スナップショット、EBS を使う AMI）、1 つ以上のタグの組、削除のあとに残す期間を指定する。その種類のリソースのうち、指定したタグの組が 1 つでも付いた物は、削除すると自動でごみ箱に保持される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How does Recycle Bin work? - Amazon EBS",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin-concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ebs.recycle-bin-region-level-rule",
+      "title": "リージョン全体を対象にする保持ルール",
+      "kind": "feature",
+      "text": "Recycle Bin（ごみ箱）のリージョンレベルの保持ルールは、既定で、そのリージョンにある、指定した種類（EBS ボリューム、EBS スナップショット、EBS を使う AMI）のリソースすべてに適用される。タグのないリソースも対象になる。除外タグを指定して、そのタグが付いたリソースを対象から外すこともできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How does Recycle Bin work? - Amazon EBS",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin-concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ebs.gp3-use-case-examples",
+      "title": "汎用 SSD と gp3 の用途の例",
+      "kind": "feature",
+      "text": "Amazon EBS の汎用 SSD ボリュームは、コストと性能のバランスを取ったボリュームで、仮想デスクトップ、中規模のデータベース、分析クラスターを含む幅広いワークロードに向く。gp3 は、Microsoft SQL Server や Oracle などの中規模の単一インスタンスのデータベース、開発・テスト環境などを含む大半のアプリケーションについて、必要な IOPS とスループットを容易に、費用効率よく満たせる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS General Purpose Volumes",
+          "url": "https://aws.amazon.com/ebs/general-purpose/"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ebs.snapshot-share-encryption-key",
+      "title": "スナップショットの共有と暗号化のキー",
+      "kind": "constraint",
+      "text": "暗号化した EBS スナップショットのうち、そのまま別のアカウントと共有できるのは、カスタマーマネージドキーで暗号化した物だけで、暗号化に使ったキーも相手のアカウントと共有する。AWS マネージドキーで暗号化したスナップショットは、ボリュームの作成の許可を与えるだけでは共有できない。このスナップショットを共有するときや、暗号化に使ったキーを共有せずに済ませたいときは、カスタマーマネージドキーをスナップショットに関連付け、そのキーを相手のアカウントと共有してから、スナップショットを共有する。相手は、関連付けたキーを使って、スナップショットをコピーできる。すべてのアカウントに公開できるのは、暗号化していないスナップショットだけである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Share an Amazon EBS snapshot with other AWS accounts - Amazon EBS",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modifying-snapshot-permissions.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "seeAlso": [
@@ -1084,5 +1169,5 @@
   ],
   "createdBy": "sc13",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-24"
+  "updatedAt": "2026-12-25"
 }

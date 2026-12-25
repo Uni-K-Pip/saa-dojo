@@ -852,6 +852,216 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ec2-auto-scaling.launch-template-role-user-data",
+      "title": "起動テンプレートの IAM ロールとユーザーデータ",
+      "kind": "feature",
+      "text": "Auto Scaling グループで使う起動テンプレートには、詳細設定（任意）として、IAM ロールを含むインスタンスプロファイルと、ユーザーデータ（シェルスクリプトや cloud-init ディレクティブ）を指定できる。起動したインスタンスで動くアプリケーションには、その IAM ロールの権限が与えられる。ユーザーデータはインスタンスの最初の起動時に実行され、アプリケーションなどのインストールを自動化できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Create a launch template using advanced settings",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/advanced-settings-for-your-launch-template.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ec2-auto-scaling.target-tracking-first-choice",
+      "title": "ターゲット追跡を使うことの推奨",
+      "kind": "feature",
+      "text": "EC2 Auto Scaling の文書は、動的スケーリングにターゲット追跡スケーリングを使い、グループの容量に反比例して変わるメトリクス（容量が 2 倍になると値が半分になる。平均 CPU 使用率など）を選ぶことを強く推奨している。多くの場合、グループの自動の増減はこのポリシーで足りる。CloudWatch アラームと調整量を手動で定義する必要もない。ECS の文書も、ターゲット追跡を、メトリクスの目標値を設定するだけで済む最も簡単な方式としている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Dynamic scaling for Amazon EC2 Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html"
+        },
+        {
+          "title": "Automatically scale your Amazon ECS service",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "ec2-auto-scaling.stateless-design",
+      "title": "ステートレスな設計とスケール",
+      "kind": "feature",
+      "text": "ステートレスなコンポーネントは、セッションなどの利用者ごとのデータを、リクエストをまたいで手元のディスクやメモリに持たない。どのサーバー（計算ノード）でもどのリクエストも処理できるので、可用性に影響を与えずにサーバーを置き換えたり、台数を増減したりできる。セッションやユーザーのデータを共有のストアに移すと、水平スケーリングが可能になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "REL05-BP06 Make systems stateless where possible",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp06.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ec2-auto-scaling.graviton-price-performance",
+      "title": "Graviton 搭載 EC2 インスタンスの価格性能",
+      "kind": "pricing",
+      "text": "AWS Graviton プロセッサを搭載した Amazon EC2 インスタンスは、幅広いワークロードで、同等の x86 ベースのインスタンスより最大 40% 優れた価格性能を提供する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS EC2 Graviton Getting Started Step-by-Step Guide",
+          "url": "https://aws.amazon.com/ec2/graviton/getting-started/"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "ec2-auto-scaling.cpu-lags-queue",
+      "title": "スケーリングの指標に使う CPU 使用率とキューの深さ",
+      "kind": "constraint",
+      "text": "急な負荷を受ける広告配信向けの AWS の指針は、スケーリングのきっかけにする指標で、間に合うかどうかが決まるとする。この指針によると、CPU 使用率は負荷が届いたあとで上がり、そのころには待ち行列ができている。キューの深さは、それより先に動く。ただし、負荷が一気に跳ね上がると、先に動く指標でも追いつけない。広告配信の最も大きく価値の高いピークは予定が分かるので、容量を先に用意する。予測できない変動には、負荷に応じたスケーリングが適している。ECS の文書は、キューからジョブを受け取る非同期の処理では、適した指標はほぼ常にキューの深さだとしている。SQS を使う EC2 Auto Scaling のターゲット追跡では、キューのメッセージ数そのものは指標に適さないが、インスタンス 1 台あたりのメッセージ数を測るカスタムメトリクスなら使える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "ADVPERF01-BP02 Use appropriate scaling to handle burst traffic with cost considerations",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/video-streaming-advertising-lens/advperf01-bp02.html"
+        },
+        {
+          "title": "Optimizing Amazon ECS service auto scaling",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/capacity-autoscaling-best-practice.html"
+        },
+        {
+          "title": "Target tracking scaling policies for Amazon EC2 Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "ec2-auto-scaling.instance-refresh-auto-rollback",
+      "title": "インスタンスリフレッシュの自動ロールバック",
+      "kind": "feature",
+      "text": "インスタンスリフレッシュで自動ロールバック（auto rollback）を有効にすると、リフレッシュが失敗したときや、指定した CloudWatch アラームが ALARM 状態になったときに、展開した分が自動で元に戻る。戻し先は、リフレッシュを始める前にグループに最後に保存した構成である。この構成が安定した状態でないと、ロールバックは始まっても最終的に失敗する。使うには、開始時に望ましい構成（desired configuration）を指定しておく必要がある。アラームを指定しても、自動ロールバックを有効にしていなければ、アラームが ALARM 状態になったときにリフレッシュは失敗し、元には戻らない。完了したリフレッシュはロールバックできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Undo changes with a manual or auto rollback",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-rollback.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ec2-auto-scaling.instance-refresh-rollback-limits",
+      "title": "インスタンスリフレッシュをロールバックできない場合",
+      "kind": "constraint",
+      "text": "インスタンスリフレッシュのロールバックは、開始時に望ましい構成（desired configuration）を指定した場合にだけ使える。起動テンプレートの前のバージョンに戻せるのは、それが番号で指定したバージョンの場合だけである。グループが $Latest や $Default のバージョンを使う設定では、ロールバックは使えない。AWS Systems Manager Parameter Store の AMI エイリアスを使う設定の起動テンプレートにも戻せない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Undo changes with a manual or auto rollback",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-rollback.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ec2-auto-scaling.launch-insufficient-capacity",
+      "title": "容量が足りないと起動は失敗する",
+      "kind": "constraint",
+      "text": "Auto Scaling グループは希望容量を保とうとするが、要求したアベイラビリティーゾーンに、そのインスタンスタイプの容量が足りないと、インスタンスの起動は失敗する。EC2 で起動時に InsufficientInstanceCapacity エラーが出たときは、要求を満たせるだけのオンデマンドの空き容量が、その時点の AWS にない。グループでの対処には、有効にしてあるほかのアベイラビリティーゾーンで容量が見つかるのを数分待つ、アベイラビリティーゾーンを追加する、複数のインスタンスタイプを使う、などがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Set scaling limits for your Auto Scaling group",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-capacity-limits.html"
+        },
+        {
+          "title": "Troubleshoot Amazon EC2 Auto Scaling: EC2 instance launch failures",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ts-as-instancelaunchfailure.html"
+        },
+        {
+          "title": "Troubleshoot Amazon EC2 instance launch issues",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/troubleshooting-launch.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ec2-auto-scaling.capacity-reservation-preference",
+      "title": "グループからキャパシティ予約を使う",
+      "kind": "integration",
+      "text": "Auto Scaling グループは、キャパシティ予約で確保した容量にインスタンスを起動できる。予約は特定のアベイラビリティーゾーンの計算容量を押さえるもので、事前に作っておく必要がある。EC2 の文書は、現在または将来の業務上重要なワークロードに一定の容量の保証が必要で、容量の要件が厳しい場合に、予約の作成を推奨している。グループの設定 CapacityReservationPreference が capacity-reservations-only の場合は、予約にだけ起動し、予約の空きがなければ起動は失敗する。capacity-reservations-first の場合は、予約の空きがなければオンデマンドで起動する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Use Capacity Reservations in your Auto Scaling group",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/use-ec2-capacity-reservations.html"
+        },
+        {
+          "title": "Target Capacity Reservations from your Auto Scaling group",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/target-capacity-reservations.html"
+        },
+        {
+          "title": "Reserve compute capacity with EC2 On-Demand Capacity Reservations",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ec2-auto-scaling.sqs-backlog-per-instance",
+      "title": "SQS では 1 台あたりのバックログで増減する",
+      "kind": "integration",
+      "text": "SQS のキューで待っている仕事に比例して Auto Scaling グループを増減するには、ターゲット追跡スケーリングの指標に、1 台あたりのバックログ（処理待ちの数）を使う。これは、キューから取り出せるメッセージ数（キューの属性 ApproximateNumberOfMessages）を、InService 状態のインスタンス数で割った値である。目標値は、アプリケーションが許容できるレイテンシーを、1 台が 1 件を処理する平均時間で割って決める。許容できるレイテンシーが最長 10 秒、平均の処理時間が 0.1 秒なら、目標値は 100 件である。独自のメトリクスを公開する代わりに、metric math で計算することもできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Scaling policy based on Amazon SQS",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "ec2-auto-scaling.sqs-queue-length-target",
+      "title": "キューのメッセージ数だけを目標にした場合",
+      "kind": "constraint",
+      "text": "SQS のキューのメッセージ数だけを目標にするスケーリングポリシーは、使えるインスタンスの数を考慮しない。そのため、キューのメッセージが減っていく間に、必要より多くのインスタンスを追加することがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Scaling policy based on Amazon SQS",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ec2-auto-scaling.predictive-scaling-ml",
+      "title": "予測スケーリングは機械学習を使う",
+      "kind": "feature",
+      "text": "Amazon EC2 Auto Scaling の予測スケーリングは、定期的に起きる急増を含む将来のトラフィックを予測し、予測される変化の前に適切な数の EC2 インスタンスを用意する。機械学習のアルゴリズムが日次や週次の負荷パターンの変化を検出し、予測を自動で調整する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EC2 Auto Scaling Features",
+          "url": "https://aws.amazon.com/ec2/autoscaling/features/"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ec2-auto-scaling.terminate-hook-save-logs",
+      "title": "終了前のフックでログを退避する",
+      "kind": "feature",
+      "text": "Amazon EC2 Auto Scaling のライフサイクルフックは、スケールインのときに、インスタンスを終了前に一時停止できる。インスタンスが待機状態の間に、Lambda 関数を呼び出すか、インスタンスに接続して、完全に終了する前にログやほかのデータをダウンロードして退避できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EC2 Auto Scaling lifecycle hooks",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [
@@ -875,5 +1085,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-14"
+  "updatedAt": "2026-12-25"
 }

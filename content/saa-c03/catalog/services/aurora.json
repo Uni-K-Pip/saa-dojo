@@ -1033,6 +1033,98 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "aurora.global-endpoint-after-switchover",
+      "title": "リージョン切り替え後の接続先の変更",
+      "kind": "constraint",
+      "text": "Aurora Global Database で、アプリケーションが旧プライマリのクラスターエンドポイントに直接接続している場合は、Switchover でプライマリのリージョンが替わったあと、接続先を新しいプライマリのクラスターエンドポイントに変える。マネージドフェイルオーバーのあとも、旧プライマリのクラスターエンドポイントに直接接続していたアプリケーションでは、同じ変更が必要である。セカンダリクラスターのクラスターエンドポイントは、書き込みを受け付けない。グローバルライターエンドポイントを使っていれば、接続の設定は変えなくてよい。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using switchover or failover in Amazon Aurora Global Database",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-disaster-recovery.html"
+        },
+        {
+          "title": "Connecting to Amazon Aurora Global Database",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-connecting.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "aurora.serverless-auto-pause-rds-proxy",
+      "title": "RDS Proxy があると自動で一時停止しない",
+      "kind": "constraint",
+      "depth": "core",
+      "checkedAt": "2026-12-25",
+      "text": "Aurora serverless は、最小容量を 0 ACU にすると、ユーザーの接続がない状態が指定した時間続いたあとに、自動で一時停止できる。ただし、DB クラスターに RDS Proxy を関連付けると、プロキシがクラスターの各 DB インスタンスへの接続を開いたまま保つ。そのため、そのクラスターの Aurora serverless のインスタンスは、自動で一時停止しない。",
+      "sources": [
+        {
+          "title": "Scaling to Zero ACUs with automatic pause and resume for Aurora serverless",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html"
+        }
+      ]
+    },
+    {
+      "id": "aurora.serverless-auto-pause-use-cases",
+      "title": "自動一時停止が向く用途",
+      "kind": "feature",
+      "depth": "core",
+      "checkedAt": "2026-12-25",
+      "text": "Aurora serverless の自動一時停止は、厳しいサービスレベル目標（SLO）のないシステムの費用管理に役立つ。たとえば、開発やテストに使うクラスターや、データベースが再開するまでの短い停止を許容できる社内アプリケーションで、有効にすることが考えられる。",
+      "sources": [
+        {
+          "title": "Scaling to Zero ACUs with automatic pause and resume for Aurora serverless",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html"
+        }
+      ]
+    },
+    {
+      "id": "aurora.global-database-local-reads",
+      "title": "各リージョンのコピーから低遅延で読み取る",
+      "kind": "feature",
+      "text": "Aurora Global Database は、すべてのデータの完全なコピーを複数のリージョンに持つため、世界の離れた場所から接続するアプリケーションが、低遅延で読み取りできる。プライマリとは別のリージョンにある拠点も、そのリージョンのセカンダリクラスターに追加したリーダーインスタンスを使って、低遅延で読み取れる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using Amazon Aurora Global Database",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "aurora.io-optimized-predictable-pricing",
+      "title": "I/O-Optimized は料金を予測しやすい",
+      "kind": "pricing",
+      "text": "Aurora I/O-Optimized は、I/O の多いアプリケーション向けに価格性能を改善し、料金を予測しやすくする構成である。読み書きの I/O 操作に追加料金はかからない。ただし、Aurora Global Database では、プライマリからセカンダリのリージョンへレプリケートされる書き込み I/O に、この構成でも料金がかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Aurora Pricing",
+          "url": "https://aws.amazon.com/rds/aurora/pricing/"
+        },
+        {
+          "title": "Amazon Aurora storage",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.StorageReliability.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "aurora.global-managed-failover",
+      "title": "マネージドフェイルオーバー",
+      "kind": "feature",
+      "text": "Aurora Global Database のマネージドフェイルオーバーは、災害対策で推奨される Failover の方式である。利用者がセカンダリリージョンを選んで開始すると、Aurora がそのクラスターを新しいプライマリに昇格させ、ほかのセカンダリリージョンのクラスターを自動で再構築する。ただし、Aurora PostgreSQL で DB インスタンスのないクラスターを昇格させた場合は、新しいプライマリに最初の DB インスタンスを作るまで、再構築は進まない。旧プライマリのリージョンも、正常に戻って使えるようになると、Aurora が自動でセカンダリとして追加し直すため、元のレプリケーションの構成が保たれる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using switchover or failover in Amazon Aurora Global Database",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-disaster-recovery.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "seeAlso": [

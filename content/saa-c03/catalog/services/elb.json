@@ -748,7 +748,7 @@
       "id": "elb.gwlb-flow-stickiness",
       "title": "GWLB のフロースティッキネス",
       "kind": "feature",
-      "text": "GWLB は、同じフローを同じアプライアンスへ送り続けるフロースティッキネスを保つ。判定には 5 タプル（既定）、3 タプル、2 タプルのいずれかを使う。",
+      "text": "GWLB は、同じフローを同じアプライアンスへ送り続けるフロースティッキネスを保つ。判定には 5 タプル（既定）、3 タプル、2 タプルのいずれかを使う。既定では、アプライアンスが異常と判定されても、既存のフローは、タイムアウトするかリセットされるまで、同じアプライアンスへ送り続ける。",
       "depth": "detail",
       "sources": [
         {
@@ -758,9 +758,13 @@
         {
           "title": "How Elastic Load Balancing works - Elastic Load Balancing",
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html"
+        },
+        {
+          "title": "Health checks for Gateway Load Balancer target groups",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/health-checks.html"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-26",
       "recheck": "default-value"
     },
     {
@@ -1225,6 +1229,78 @@
       "kind": "feature",
       "depth": "detail",
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "elb.deregistration-connection-draining",
+      "title": "Connection Draining という呼び方",
+      "kind": "feature",
+      "text": "Elastic Load Balancing の機能の比較表は、登録解除の遅延（deregistration delay）を Connection draining と併記している。Classic Load Balancer（CLB）では、この機能の設定の名前が connection draining である。有効にすると、登録解除中のインスタンスへの接続を保つ最大の時間を指定できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Elastic Load Balancing features",
+          "url": "https://aws.amazon.com/elasticloadbalancing/features/"
+        },
+        {
+          "title": "Configure connection draining for your Classic Load Balancer - Elastic Load Balancing",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/config-conn-drain.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "elb.alb-http-to-https-redirect",
+      "title": "ALB で HTTP を HTTPS へリダイレクトする",
+      "kind": "feature",
+      "text": "Application Load Balancer は、リスナールールの redirect アクションで、クライアントの HTTP のリクエストを HTTPS の URL へリダイレクトできる。たとえば、HTTP のポート 80 のリスナーのルールで、リダイレクト先を HTTPS のポート 443 にする。リダイレクトは、恒久的なもの（HTTP 301）か一時的なもの（HTTP 302）として設定できる。HTTPS から HTTP へのリダイレクトはできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Action types for listener rules",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-action-types.html"
+        },
+        {
+          "title": "Security Hub CSPM controls for Elastic Load Balancing",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/elb-controls.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "elb.target-types-by-lb-type",
+      "title": "種類ごとのターゲットタイプ（Lambda は ALB だけ）",
+      "kind": "feature",
+      "text": "Elastic Load Balancing の機能の比較表で、ターゲットタイプに Lambda があるのは、Application Load Balancer（IP、インスタンス、Lambda）だけである。Network Load Balancer のターゲットタイプは、IP、インスタンス、Application Load Balancer の 3 つである。Gateway Load Balancer は、IP とインスタンスの 2 つである。Classic Load Balancer はターゲットタイプの記載がなく、登録済みの EC2 インスタンスにリクエストを転送する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Elastic Load Balancing features",
+          "url": "https://aws.amazon.com/elasticloadbalancing/features/"
+        },
+        {
+          "title": "What is a Classic Load Balancer?",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/introduction.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "elb.sticky-uneven-load",
+      "title": "スティッキーセッションと負荷の偏り",
+      "kind": "constraint",
+      "text": "Application Load Balancer で、アプリケーションベースの Cookie によるスティッキーセッションを使う場合、規模を広げてターゲットの数が大きく増えると、負荷が偏る可能性がある。Network Load Balancer でも、スティッキーセッションのために接続やフローが偏ることがあり、ターゲットの可用性に影響する場合がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Edit target group attributes for your Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html"
+        },
+        {
+          "title": "Edit target group attributes for your Network Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/edit-target-group-attributes.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "seeAlso": [
@@ -1248,5 +1324,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-24"
+  "updatedAt": "2026-12-25"
 }

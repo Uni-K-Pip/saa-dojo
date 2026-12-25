@@ -1068,6 +1068,103 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "rds.graviton-managed-services",
+      "title": "マネージドサービスでの Graviton",
+      "kind": "feature",
+      "text": "AWS Graviton は、EC2 のほかのサービスでも使える。Amazon RDS の MySQL・PostgreSQL・MariaDB と、Aurora の MySQL・PostgreSQL は、Graviton ベースのインスタンスに移せる。ElastiCache の Redis と Memcached は、Graviton2 ベースのインスタンスに移せる。Lambda の関数も Graviton に移行できる。Fargate では、Amazon ECS なら、Amazon ECR にある Arm 対応のコンテナイメージを使い、タスク定義で CPU アーキテクチャに Arm64 を指定すると、Graviton で動かせる。Amazon EKS の Arm のワークロードは、現時点では Fargate で動かせないので、EC2 で動かす。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Get started quickly and easily using AWS Graviton",
+          "url": "https://aws.amazon.com/ec2/graviton/fast-start/"
+        },
+        {
+          "title": "AWS Fargate FAQs",
+          "url": "https://aws.amazon.com/fargate/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "rds.postgresql-force-ssl",
+      "title": "PostgreSQL の SSL 接続の必須化",
+      "kind": "feature",
+      "text": "RDS for PostgreSQL では、パラメーター rds.force_ssl を 1（オン）にすると、DB インスタンスへの接続に SSL を必須にでき、SSL を使わない接続は拒否される。既定値はバージョン 15 以降が 1（オン）、14 以前が 0（オフ）である。値はカスタム DB パラメーターグループで変える。稼働中のインスタンスにそのグループを使わせるには、再起動が必要である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using SSL with a PostgreSQL DB instance",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Concepts.General.SSL.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "rds.ssl-ca-trust-store",
+      "title": "RDS の CA 証明書を信頼させる",
+      "kind": "feature",
+      "text": "RDS への SSL/TLS 接続で、接続先の DB サーバー証明書をクライアントに検証させるには、AWS が配る証明書バンドルをダウンロードして接続に使う。アプリケーションのトラストストア（信頼する証明書の保管場所）に登録するのは、ルート CA（認証局）証明書だけでよい。中間 CA 証明書は登録しない。登録すると、RDS がサーバー証明書を自動で入れ替えるときに、接続の問題が起きうる。RDS Proxy を使う場合は、このダウンロードは要らない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using SSL/TLS to encrypt a connection to a DB instance or cluster",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "rds.postgresql-sslmode",
+      "title": "PostgreSQL の sslmode の違い",
+      "kind": "feature",
+      "text": "PostgreSQL のクライアント psql の接続の設定 sslmode で、require は SSL/TLS の使用を強制する。verify-ca はそれに加えて認証局（CA）を、verify-full は CA とホスト名の両方を確かめる。psql で RDS for PostgreSQL に verify-full を指定して接続すると、DB インスタンスのエンドポイントが、証明書にあるエンドポイントと照らし合わされる。verify-ca か verify-full を指定する場合は、DB の証明書に署名した証明書チェーンを検証するために、RDS の CA 証明書を、クライアントのトラストストアに置くか、接続 URL で参照する必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managing Aurora serverless DB clusters",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-administration.html"
+        },
+        {
+          "title": "Using SSL with a PostgreSQL DB instance",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Concepts.General.SSL.html"
+        },
+        {
+          "title": "Connecting to your DB instance using IAM authentication from the command line: AWS CLI and psql client",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.Connecting.AWSCLI.PostgreSQL.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "rds.ec2-database-customer-managed",
+      "title": "EC2 上の DB はバックアップや高可用性も利用者が管理",
+      "kind": "constraint",
+      "text": "データベースを Amazon EC2 上で動かす場合は、高可用性、データベースのバックアップ、データベースソフトのインストールとパッチ適用、OS のインストールとパッチ適用を利用者が管理する。公式の比較表では、Amazon RDS の場合、これらは AWS の管理に分類される。ただし、RDS を複数の AZ で動かす Multi-AZ 配置は、利用者が選ぶオプションである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Relational Database Service (Amazon RDS)?",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "rds.customer-security-settings",
+      "title": "アクセスやログインの制御は利用者が設定する",
+      "kind": "feature",
+      "text": "Amazon RDS では、自分の用途に合わせたセキュリティの設定は利用者が行う。RDS が管理する処理（バックアップの作成など）のためのアクセスの設定は要らない。DB インスタンスのデータベースに接続できる IP アドレスや EC2 インスタンスはセキュリティグループで、データベースにログインできるユーザーは DB エンジンのセキュリティ機能で制御する。DB インスタンスとスナップショットの保管時の保護には、RDS の暗号化を使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Security in Amazon RDS - Amazon Relational Database Service",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "references": [

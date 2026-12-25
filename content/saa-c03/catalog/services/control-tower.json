@@ -107,7 +107,7 @@
       "id": "control-tower.preventive-control",
       "title": "予防コントロール",
       "kind": "feature",
-      "text": "予防コントロールは、アクションの実行そのものを防ぐ。禁止された操作を試みると拒否され、CloudTrail に記録される。AWS Control Tower では、予防コントロールはサービスコントロールポリシー（SCP）とリソースコントロールポリシー（RCP）で実装される。",
+      "text": "予防コントロールは、アクションの実行そのものを防ぐ。禁止された操作を試みると拒否され、CloudTrail に記録される。AWS Control Tower では、予防コントロールはサービスコントロールポリシー（SCP）、リソースコントロールポリシー（RCP）、宣言型ポリシーで実装される。",
       "examPoint": "禁止したい操作を拒否したいときは、予防コントロール（SCP や RCP で実装）を使う。",
       "depth": "core",
       "tags": [
@@ -118,9 +118,13 @@
         {
           "title": "How controls work - AWS Control Tower",
           "url": "https://docs.aws.amazon.com/controltower/latest/userguide/how-controls-work.html"
+        },
+        {
+          "title": "Control behavior and guidance",
+          "url": "https://docs.aws.amazon.com/controltower/latest/controlreference/control-behavior.html"
         }
       ],
-      "checkedAt": "2026-11-20"
+      "checkedAt": "2026-12-26"
     },
     {
       "id": "control-tower.detective-control",
@@ -215,7 +219,7 @@
       "id": "control-tower.control-ou-scope",
       "title": "コントロールの適用単位",
       "kind": "feature",
-      "text": "コントロールは OU 全体に適用され、その OU に属するすべての AWS アカウントが影響を受ける。ランディングゾーン内のどのアカウントで作業するときも、そのアカウントの OU を統制するコントロールの対象になる。",
+      "text": "コントロールは OU 全体に適用され、その OU に属する AWS アカウントが影響を受ける。ランディングゾーン内のアカウントで作業するときは、そのアカウントの OU を統制するコントロールの対象になる。ただし、管理アカウントのルートユーザーと管理者は、例外として、コントロールが本来は拒否する作業も行える。また、登録済みの OU の中でも、AWS Control Tower に未登録のアカウントには、検出コントロールとプロアクティブコントロールは適用されない。",
       "depth": "core",
       "tags": [
         "コントロール",
@@ -223,11 +227,15 @@
       ],
       "sources": [
         {
-          "title": "About controls in AWS Control Tower",
-          "url": "https://docs.aws.amazon.com/controltower/latest/userguide/controls.html"
+          "title": "About controls in AWS Control Tower - AWS Control Tower",
+          "url": "https://docs.aws.amazon.com/controltower/latest/controlreference/controls.html"
+        },
+        {
+          "title": "Terminology - AWS Control Tower",
+          "url": "https://docs.aws.amazon.com/controltower/latest/userguide/terminology.html"
         }
       ],
-      "checkedAt": "2026-11-20"
+      "checkedAt": "2026-12-25"
     },
     {
       "id": "control-tower.management-account-exception",
@@ -285,7 +293,7 @@
       "id": "control-tower.enroll-existing-account",
       "title": "既存アカウントの登録（エンロール）",
       "kind": "feature",
-      "text": "既存の AWS アカウントは、AWS Control Tower が統制する OU へ登録（エンロール）して、統制の対象にできる。対象になるのは、同じ AWS Organizations の組織内の、未登録の OU にあるアカウントである。登録時は、ベースラインの適用、OU への配置、必須コントロールの適用、AWS Config の有効化が行われる。",
+      "text": "既存の AWS アカウントは、AWS Control Tower が統制する OU へ登録（エンロール）して、統制の対象にできる。対象になるのは、同じ AWS Organizations の組織内のアカウントである。未登録の OU にあるアカウントのほか、登録済みの OU にある未登録のアカウントも、コンソールから登録できる。ただし、AWS Config のリソースがすでにあるアカウントは、そのままでは登録できない。設定レコーダーや配信チャネルが残っていれば、登録の前に削除か変更が要る。ランディングゾーンにドリフト（設定のずれ）があると、コンソールからの登録は成功しないことがある。登録時は、ベースラインの適用や OU への配置などが行われる。",
       "depth": "core",
       "tags": [
         "エンロール"
@@ -294,9 +302,13 @@
         {
           "title": "About enrolling existing accounts - AWS Control Tower",
           "url": "https://docs.aws.amazon.com/controltower/latest/userguide/enroll-account.html"
+        },
+        {
+          "title": "Enroll an existing account from the AWS Control Tower console - AWS Control Tower",
+          "url": "https://docs.aws.amazon.com/controltower/latest/userguide/quick-account-provisioning.html"
         }
       ],
-      "checkedAt": "2026-11-20"
+      "checkedAt": "2026-12-26"
     },
     {
       "id": "control-tower.enroll-audit-log-limit",
@@ -338,7 +350,7 @@
       "id": "control-tower.register-ou",
       "title": "既存の OU の登録",
       "kind": "feature",
-      "text": "AWS Organizations で作った既存の OU は、ランディングゾーンに登録して AWS Control Tower の統制下に置ける。登録すると、その OU のアカウントはランディングゾーンにエンロールされ、OU に適用されるコントロールの対象になり、必須コントロールが有効になる。",
+      "text": "AWS Organizations で作った既存の OU は、ランディングゾーンに登録して AWS Control Tower の統制下に置ける。登録すると、その OU のアカウントはランディングゾーンにエンロールされ、OU に適用されるコントロールの対象になる。ただし、登録の前提条件を満たさないアカウントは、OU の登録が成功しても、未登録のまま残ることがある。",
       "examPoint": "OU 単位でまとめて既存アカウントを統制下に置くときは、OU を登録する。",
       "depth": "core",
       "tags": [
@@ -355,7 +367,7 @@
           "url": "https://docs.aws.amazon.com/controltower/latest/userguide/organizations.html"
         }
       ],
-      "checkedAt": "2026-11-20"
+      "checkedAt": "2026-12-26"
     },
     {
       "id": "control-tower.register-ou-account-limit",
@@ -379,8 +391,8 @@
       "id": "control-tower.drift-detection",
       "title": "ドリフトの検出",
       "kind": "feature",
-      "text": "AWS Control Tower はドリフトを自動で検出する。ドリフトは、ランディングゾーンの統制の状態が、コントロールで決めた準拠の状態から変わることである。アカウントが OU 間で移動された場合や組織から外された場合、SCP の更新や OU からの切り離しなどが、検出される。",
-      "examPoint": "ランディングゾーンの統制からの逸脱は、ドリフトとして検出され、管理者が解消する。",
+      "text": "AWS Control Tower はドリフトを自動で検出する。検出には、AWSControlTowerAdmin ロールが、管理アカウントに継続してアクセスできることが必要である。ドリフトは、ランディングゾーンの統制の状態が、コントロールで決めた準拠の状態から変わることである。例には、アカウントの OU 間の移動や組織からの削除、SCP の更新や OU からの切り離しがある。ランディングゾーン 3.1 以降で自動登録（auto-enrollment）を有効にすると、AWS Control Tower の中の OU 間でアカウントを移しても、両方の OU のベースラインの構成と有効なコントロールが同じなら、継承のドリフトは生じない。AWS Control Tower の中の OU 間でも、構成が違えば、移動したメンバーアカウントのドリフトが表示されることがある。",
+      "examPoint": "AWS Control Tower はドリフトを自動で検出する。多くの種類のドリフトは、管理者が解消できる。",
       "depth": "core",
       "tags": [
         "ドリフト"
@@ -389,9 +401,13 @@
         {
           "title": "Detect and resolve drift in AWS Control Tower",
           "url": "https://docs.aws.amazon.com/controltower/latest/userguide/drift.html"
+        },
+        {
+          "title": "Move and enroll accounts with auto-enrollment",
+          "url": "https://docs.aws.amazon.com/controltower/latest/userguide/account-auto-enrollment.html"
         }
       ],
-      "checkedAt": "2026-11-20"
+      "checkedAt": "2026-12-26"
     },
     {
       "id": "control-tower.drift-policy-scan",
@@ -584,6 +600,68 @@
         }
       ],
       "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "control-tower.auto-enrollment",
+      "title": "自動登録では、登録済みの OU に移すと登録される",
+      "kind": "feature",
+      "text": "AWS Control Tower の自動登録（auto-enrollment）を有効にすると、登録済みの OU に移したアカウントは自動で登録される。移動は AWS Organizations のコンソールや API でもできる。移動先の OU のベースラインのリソースとコントロールが自動で適用され、登録済みの OU 間の移動では、前の OU のベースラインとコントロールは取り除かれる。ランディングゾーンのバージョン 3.1 以上で使える。登録にかかる時間は、移すアカウントの数によって変わり、ふつう数分、長いと数時間である。ただし、AWS Config のリソース（設定レコーダーなど）がすでにあるアカウントは、そのままでは登録できない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Move and enroll accounts with auto-enrollment",
+          "url": "https://docs.aws.amazon.com/controltower/latest/userguide/account-auto-enrollment.html"
+        },
+        {
+          "title": "Optionally configure auto-enrollment for accounts",
+          "url": "https://docs.aws.amazon.com/controltower/latest/userguide/configure-auto-enroll.html"
+        },
+        {
+          "title": "Prerequisites for enrollment",
+          "url": "https://docs.aws.amazon.com/controltower/latest/userguide/enrollment-prerequisites.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "control-tower.move-without-auto-enrollment",
+      "title": "未登録アカウントと、自動登録なしの移動でのコントロール",
+      "kind": "constraint",
+      "text": "AWS Control Tower に登録済みの OU に、未登録のアカウントがあることもある。その OU の予防コントロールは未登録のアカウントにも適用されるが、検出コントロールとプロアクティブコントロールは適用されない。自動登録を使わずに、登録済みのアカウントを OU 間で移すと、移動先の OU のコントロールが適用される。移動元の OU のコントロールの扱いは、実装で異なる。AWS Config ルールのものは残るので、手作業で削除する。SCP のものは取り除かれる。CloudFormation フックのものは、移動先でフックのコントロールが有効なら取り除かれ、有効なものがなければ、手作業で削除するまで残る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Terminology",
+          "url": "https://docs.aws.amazon.com/controltower/latest/userguide/terminology.html"
+        },
+        {
+          "title": "Update and move accounts with AWS Control Tower",
+          "url": "https://docs.aws.amazon.com/controltower/latest/userguide/updating-account-factory-accounts.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "control-tower.manual-enrollment-role",
+      "title": "自動登録なしの個別登録に必要な IAM ロールと操作",
+      "kind": "constraint",
+      "text": "AWS Control Tower のランディングゾーンで自動登録が有効になっていないとき、組織の既存アカウントをコンソールから個別に登録するには、そのアカウントに AWSControlTowerExecution ロールがあることが前提条件になる。このロールは、管理アカウントを信頼し、AdministratorAccess を持つ。ロールを作ったあと、AWS Control Tower のコンソールで登録済みの OU を選び、登録（Enroll）の操作をする。OU の登録の一部として登録する場合は、ロールの事前の追加は要らない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Prerequisites for enrollment",
+          "url": "https://docs.aws.amazon.com/controltower/latest/userguide/enrollment-prerequisites.html"
+        },
+        {
+          "title": "Manually add the required IAM role to an existing AWS account and enroll it",
+          "url": "https://docs.aws.amazon.com/controltower/latest/userguide/enroll-manually.html"
+        },
+        {
+          "title": "Enroll an existing account from the AWS Control Tower console",
+          "url": "https://docs.aws.amazon.com/controltower/latest/userguide/quick-account-provisioning.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "seeAlso": [
@@ -605,5 +683,5 @@
   ],
   "createdBy": "sc22",
   "createdAt": "2026-11-20",
-  "updatedAt": "2026-12-14"
+  "updatedAt": "2026-12-25"
 }

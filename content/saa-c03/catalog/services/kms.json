@@ -84,15 +84,19 @@
       "id": "kms.aws-managed-cross-account",
       "title": "AWS マネージドキーでは他アカウントへ共有できない",
       "kind": "constraint",
-      "text": "AWS マネージドキーを使って暗号化したリソースを、別の AWS アカウントに共有することはできない。このキーの利用は、キーが存在するアカウント内のプリンシパルに限られる。",
+      "text": "AWS マネージドキーの利用は、キーが存在するアカウント内のプリンシパルに限られるため、このキーで暗号化したリソースは、別の AWS アカウントに共有できない。ただし、EBS スナップショットは、カスタマーマネージドキーを関連付け、そのキーも共有すれば、別のアカウントと共有できる。",
       "depth": "core",
       "sources": [
         {
           "title": "AWS KMS keys",
           "url": "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html"
+        },
+        {
+          "title": "Share an Amazon EBS snapshot with other AWS accounts",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modifying-snapshot-permissions.html"
         }
       ],
-      "checkedAt": "2026-11-16"
+      "checkedAt": "2026-12-26"
     },
     {
       "id": "kms.aws-owned-no-audit",
@@ -685,6 +689,181 @@
       ],
       "checkedAt": "2026-12-24",
       "recheck": "default-value"
+    },
+    {
+      "id": "kms.default-key-policy",
+      "title": "既定のキーポリシーと IAM ポリシー",
+      "kind": "feature",
+      "text": "KMS キーの作成時にキーポリシーを指定しないと、AWS KMS が既定のキーポリシーを作る。API で作るときの既定のキーポリシーは 1 つのステートメントだけで、キーを所有する AWS アカウントが、IAM ポリシーでそのキーのすべての KMS 操作を許可できるようにする。コンソールで作るときの既定のキーポリシーも、このステートメントから始まる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Default key policy",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "kms.envelope-encryption-performance",
+      "title": "エンベロープ暗号化の性能面の利点",
+      "kind": "feature",
+      "text": "AWS KMS は 4 KB までのデータを直接暗号化できるが、その場合はデータをネットワーク越しに送る必要がある。エンベロープ暗号化では、ネットワークを通るのは、ずっと小さいデータキーの要求と受け渡しだけなので、ネットワークの負荷が減る。データキーはアプリケーションや暗号化する AWS サービスの中で使うので、データ全体を KMS に送ることによるネットワークの遅延を避けられ、性能が大きく良くなることがある。この説明は、中国（北京）と中国（寧夏）のリージョンの AWS KMS を対象にしていない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS Key Management Service FAQs",
+          "url": "https://aws.amazon.com/kms/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "kms.s3-require-sse-kms-policy",
+      "title": "S3 への保存で SSE-KMS を必須にする",
+      "kind": "integration",
+      "text": "S3 バケットのオブジェクトにサーバー側の暗号化を必須にするには、バケットポリシーを使える。たとえば、SSE-KMS を求める x-amz-server-side-encryption ヘッダーがないアップロード（s3:PutObject）のリクエストを拒否する。このポリシーでは、条件キー s3:x-amz-server-side-encryption の値が aws:kms かどうかを確かめる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using server-side encryption with AWS KMS keys (SSE-KMS)",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html"
+        },
+        {
+          "title": "Configure server-side encryption for artifacts stored in Amazon S3 for CodePipeline",
+          "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/S3-artifact-encryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "kms.s3-require-specific-kms-key",
+      "title": "S3 で使う KMS キーを指定して必須にする",
+      "kind": "integration",
+      "text": "S3 の汎用バケットで、オブジェクトの暗号化に特定の KMS キーを必須にするには、バケットポリシーで条件キー s3:x-amz-server-side-encryption-aws-kms-key-id を使える。キーは ARN で指定する必要がある。S3 が暗号化に使うキーがポリシーのキーと一致しなければ、リクエストは拒否される。汎用バケットへの PutObject のヘッダーで方式に aws:kms を指定し、キーを指定しないと、S3 は AWS マネージドキーを使うものとみなす。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using server-side encryption with AWS KMS keys (SSE-KMS)",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html"
+        },
+        {
+          "title": "PutObject",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html"
+        },
+        {
+          "title": "Using server-side encryption with AWS KMS keys (SSE-KMS) in directory buckets",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-UsingKMSEncryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "kms.s3-default-encryption-not-enforced",
+      "title": "既定の暗号化と、アップロードの拒否の違い",
+      "kind": "constraint",
+      "text": "S3 バケットの既定の暗号化は、サーバー側の暗号化を指定していない PUT リクエストに適用される。アップロード時の暗号化の指定を必須にするには、バケットポリシーを使える。たとえば、SSE-S3 だけを必須にするポリシーは、x-amz-server-side-encryption ヘッダーで SSE-S3（AES256）を求めていないアップロードを拒否する。この拒否は、ヘッダーを付けずにオブジェクトを届ける Elastic Load Balancing のアクセスログや CloudFront のログなどの書き込みも、止めることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "ServerSideEncryptionByDefault",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_ServerSideEncryptionByDefault.html"
+        },
+        {
+          "title": "Using server-side encryption with Amazon S3 managed keys (SSE-S3)",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingServerSideEncryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "kms.via-service-condition",
+      "title": "キーの利用を AWS サービス経由に絞る",
+      "kind": "feature",
+      "text": "kms:ViaService は、KMS キーの利用を、指定した AWS サービスからのリクエストに制限する条件キーで、キーポリシーと IAM ポリシーで使える。許可のステートメントに付けると、指定したサービスからのリクエストのときだけ、その許可でキーを使える。拒否のステートメントに付けて、特定のサービスからの利用を拒むこともできる。対象の操作は、特定の KMS キーに対して認可されるものに限る。指定できるのは、AWS KMS と連携し、この条件キーに対応するサービスで、値は、S3 なら s3.<リージョン>.amazonaws.com のように書き、複数のサービスも指定できる。この条件キーは、サービスが利用者に代わって出すリクエスト（転送アクセスセッション）だけに適用される。利用者には、KMS キーを使う権限と、そのサービスを使う権限の両方が必要である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS KMS condition keys",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/conditions-kms.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "kms.via-service-no-direct-use",
+      "title": "サービス経由の条件と直接の呼び出し",
+      "kind": "constraint",
+      "text": "キーポリシーの許可に kms:ViaService の条件を付けると、指定した AWS サービスからのリクエストのときだけ、その許可で KMS キーを使えるようにできる。たとえば、Lambda の Web Functions のキーポリシーの例では、Lambda を指定する。この例の条件付きの許可では、利用者が同じ認証情報で GenerateDataKey を自分で呼び出すと拒否されるが、Web Function の作成は、Lambda が代わりに AWS KMS を呼び出すので成功する。AWS マネージドキーのキーポリシーも、この条件を使い、キーを作ったサービスからのリクエストだけに利用を認めている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS KMS condition keys",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/conditions-kms.html"
+        },
+        {
+          "title": "Encryption at rest for Web Functions",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/web-functions-encryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "kms.fips-endpoints",
+      "title": "FIPS エンドポイント",
+      "kind": "feature",
+      "text": "一部の AWS サービスは、一部のリージョンで、FIPS 140（暗号モジュールのセキュリティ要件を定める米国とカナダの政府の規格）に対応する FIPS エンドポイント（接続先）を提供している。標準のエンドポイントと違い、FIPS 140 に準拠した TLS ソフトウェアライブラリを使う。コマンドラインインターフェイスや API で AWS にアクセスするときに FIPS 140-3 の検証済み暗号モジュールが必要な場合は、FIPS エンドポイントを使う。FIPS エンドポイントは転送中の暗号化のためのもので、S3 の保存時の暗号化と KMS のキーの保護には、それぞれ別の暗号モジュールが使われる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS service endpoints",
+          "url": "https://docs.aws.amazon.com/general/latest/gr/rande.html"
+        },
+        {
+          "title": "Data protection in AWS Key Management Service",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/data-protection.html"
+        },
+        {
+          "title": "Federal Information Processing Standard (FIPS) 140-3",
+          "url": "https://aws.amazon.com/compliance/fips/"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "kms.fips-endpoint-setting",
+      "title": "SDK と CLI で FIPS エンドポイントを使う設定",
+      "kind": "feature",
+      "text": "対応する AWS SDK と AWS CLI では、環境変数 AWS_USE_FIPS_ENDPOINT を true にするか、config ファイルに use_fips_endpoint=true を加えると、FIPS エンドポイント（FIPS 140 に対応する接続先）を使える。有効にしても、使うリージョンにそのサービスの FIPS エンドポイントがなければ、呼び出しが失敗することがある。サービス固有のエンドポイントの指定と、AWS CLI の --endpoint-url オプションは、この設定より優先される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS service endpoints",
+          "url": "https://docs.aws.amazon.com/general/latest/gr/rande.html"
+        },
+        {
+          "title": "Dual-stack and FIPS endpoints",
+          "url": "https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "kms.request-quota",
+      "title": "API の呼び出しには毎秒のクォータがある",
+      "kind": "quota",
+      "text": "AWS KMS には、1 秒あたりの API の呼び出し回数にクォータ（リクエストクォータ）があり、超えるとリクエストがスロットリング（制限）される。クォータは、API の操作やリージョン、KMS キーの種類などで異なる。SSE-KMS のオブジェクトのアップロードやダウンロードで、Amazon S3 が利用者に代わって出すリクエストも、このクォータに数えられる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Request quotas",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/requests-per-second.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [

@@ -477,6 +477,43 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "nat-gateway.regional-modes",
+      "title": "リージョン型の自動モードと手動モード",
+      "kind": "feature",
+      "text": "リージョン NAT ゲートウェイには 2 つのモードがある。自動モード（推奨）では、IP アドレスと、アベイラビリティーゾーン（AZ）への展開を AWS が自動で管理する。このモードで自分の IP アドレスを使いたいとき、Amazon VPC IPAM を使っていれば、IPAM のポリシーで、どのプールのパブリック IPv4 アドレスを割り当てるかを決められる。プールのアドレスを受け取るには、対象のアカウントがプールを所有しているか、AWS RAM でプールの共有を受けている必要がある。プールが空で、オーバーフローが有効なら、Amazon が提供する IP アドレスが使われる。手動モードでは、利用者が IP アドレスを管理し、AZ ごとのアドレス変換を制御する。AZ をまたいで NAT ゲートウェイを広げたり縮めたりすることも、利用者の責任になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Regional NAT gateways for automatic multi-AZ expansion",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html"
+        },
+        {
+          "title": "Defining a public IPv4 allocation strategy with IPAM policies",
+          "url": "https://docs.aws.amazon.com/vpc/latest/ipam/define-public-ipv4-allocation-strategy-with-ipam-policies.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "nat-gateway.regional-manual-eips",
+      "title": "リージョン型で AZ ごとの Elastic IP を指定する",
+      "kind": "feature",
+      "text": "リージョン NAT ゲートウェイを作るときは、対応させるアベイラビリティーゾーン（AZ）と、各 AZ で使う Elastic IP アドレス（静的なパブリック IPv4 アドレス）を指定できる。指定した Elastic IP アドレスは、その AZ からの外向き通信のアドレス変換に使われる。この指定をすると AZ への自動展開は無効になり、対応する AZ は利用者が手動で管理する。指定しなければ、NAT ゲートウェイは、Elastic Network Interface（ENI）を検出したときに、新しい AZ へ自動で広がり、Elastic IP アドレスを関連付ける。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CreateNatGateway",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateNatGateway.html"
+        },
+        {
+          "title": "Associate Elastic IP addresses with resources in your VPC",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-eips.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [
@@ -500,5 +537,5 @@
   ],
   "createdBy": "cx14",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-24"
+  "updatedAt": "2026-12-25"
 }

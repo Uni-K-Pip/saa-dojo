@@ -599,6 +599,42 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "elasticache.valkey-redis-snapshot",
+      "title": "Valkey・Redis OSS のスナップショット",
+      "kind": "feature",
+      "text": "ElastiCache の Valkey と Redis OSS のキャッシュは、スナップショットを作ってデータをバックアップできる（cache.i8ge.48xlarge のノードタイプを除く）。バックアップは、耐久性のあるストレージである Amazon S3 に書き込まれ、そのデータを入れた新しいキャッシュを作って復元できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Snapshot and restore",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/backups.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "elasticache.valkey-durability",
+      "title": "Valkey の耐久性オプションでの永続化",
+      "kind": "feature",
+      "text": "ElastiCache for Valkey 9.0 以降のノードベースのクラスターでは、耐久性（durability）の機能を有効にすると、データを Multi-AZ のトランザクションログに永続化できる。クラスターモードが無効の構成には対応しない。シャードごとに 1 つ以上のレプリカを持つ Multi-AZ の構成が必要で、使えるインスタンスファミリーも決まっている。グローバルデータストア、Outposts、Local Zones、データ階層化などとは併用できない。同期書き込みは、ログに保存してから応答するので、成功の応答を返した書き込みは障害でも失われないが、書き込みに 1 桁ミリ秒のレイテンシーがかかる。非同期書き込みは、保存の前に応答するので、書き込みのレイテンシーは耐久性がない場合と同等だが、障害時に、成功の応答を返した書き込みを、直近の最大 10 秒分失うことがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How ElastiCache works",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.corecomponents.html"
+        },
+        {
+          "title": "Durability options",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Durability.Options.html"
+        },
+        {
+          "title": "Limitations",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Durability.Limitations.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [

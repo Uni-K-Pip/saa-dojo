@@ -1,17 +1,19 @@
 {
   "id": "amplify",
   "tier": 3,
-  "summary": "ウェブとモバイルのアプリを作るための、フロントエンド開発者向けのサービス。Git ベースのワークフローでのフロントエンドのホスティングと、データ・認証・ストレージなどのバックエンドを、フロントエンドの開発体験で用意できる。",
+  "summary": "Web アプリやモバイルアプリを作るための開発基盤。フロントエンド開発者が、Web アプリのホスティングと、データや認証などのバックエンドをまとめて用意できる。作り直された新しい Amplify（Amplify Gen 3）と、前からある Amplify Hosting・Amplify Gen 2 があり、前からあるほうもサポートが続いている。",
   "chooseWhen": [
     {
-      "text": "ウェブアプリを、Git ベースのワークフローと継続的デプロイでホスティングしたい場合。",
+      "text": "Web アプリを、Git ベースのワークフローと継続的デプロイでホスティングしたい場合。",
       "factRefs": [
-        "amplify.hosting-git-cdn"
+        "amplify.hosting-git-cdn",
+        "amplify.new-managed-backend"
       ]
     },
     {
-      "text": "データ・認証・ストレージなどのバックエンドを、フロントエンド開発者向けの形で用意したい場合。",
+      "text": "データや認証などのバックエンドを、フロントエンド開発者がホスティングとまとめて用意したい場合。",
       "factRefs": [
+        "amplify.new-managed-backend",
         "amplify.backend-typescript"
       ]
     }
@@ -19,9 +21,9 @@
   "facts": [
     {
       "id": "amplify.hosting-git-cdn",
-      "title": "Git ベースのワークフローで継続的デプロイし、CDN で配信する",
+      "title": "Amplify Hosting は、Git と連携して継続的にデプロイし、CDN で配信する",
       "kind": "feature",
-      "text": "Amplify Hosting は、フルスタックのサーバーレスなウェブアプリケーションを、継続的デプロイ付きの Git ベースのワークフローでホスティングする。アプリは AWS のグローバルなコンテンツ配信ネットワーク（CDN）にデプロイされ、配信には Amazon CloudFront のグローバルエッジネットワークが使われる。",
+      "text": "Amplify Hosting は、フルスタックのサーバーレスな Web アプリを、継続的デプロイつきの Git ベースのワークフローでホスティングする。アプリは AWS のグローバルなコンテンツ配信ネットワーク（CDN）にデプロイされ、キャッシュの設定の管理には Amazon CloudFront が使われる。AWS は、Web アプリを新しくデプロイするなら、作り直された新しい Amplify を勧めている。Amplify Hosting のサポートは続き、既存のアプリはそのまま動く。",
       "depth": "core",
       "services": [
         "AWS Amplify",
@@ -30,31 +32,89 @@
       "sources": [
         {
           "title": "Welcome to AWS Amplify Hosting",
-          "url": "https://docs.aws.amazon.com/amplify/latest/userguide/welcome.html"
+          "url": "https://docs.aws.amazon.com/amplify/hosting/userguide/welcome.html"
+        },
+        {
+          "title": "Managing the cache configuration for an app - AWS Amplify Hosting",
+          "url": "https://docs.aws.amazon.com/amplify/hosting/userguide/caching.html"
         },
         {
           "title": "AWS Amplify FAQs",
           "url": "https://aws.amazon.com/amplify/faqs/"
         }
       ],
-      "checkedAt": "2026-11-22"
+      "checkedAt": "2026-12-25",
+      "recheck": "end-of-life"
     },
     {
       "id": "amplify.backend-typescript",
-      "title": "アプリの要件を TypeScript で書くとバックエンドを構成する",
+      "title": "Amplify Gen 2 では、バックエンドを TypeScript で定義する",
       "kind": "feature",
-      "text": "データモデル、ビジネスロジック、認証ルールといったアプリの要件を TypeScript で書くと、Amplify が必要なクラウドリソースを自動で構成する。データ、認証、ストレージなどのバックエンドの機能を、フロントエンドの開発者に慣れた形で追加できる。",
-      "depth": "core",
+      "text": "Amplify Gen 2 は、作り直された新しい Amplify より前の世代で、認証・データ・ストレージといったバックエンド（アプリの裏側の仕組み）を TypeScript のコードで定義する。Gen 2 のサポートは続いている。Gen 2 のバックエンドを残したまま、フロントエンドの Web アプリを新しい Amplify でホスティングすることもできる。",
+      "depth": "detail",
       "services": [
         "AWS Amplify"
       ],
       "sources": [
         {
-          "title": "Full Stack Development - Web and Mobile Apps - AWS Amplify",
-          "url": "https://aws.amazon.com/amplify/"
+          "title": "Deploy with an Amplify Gen 2 backend - AWS Amplify",
+          "url": "https://docs.aws.amazon.com/amplify/latest/userguide/build-with-amplifygen3-amplify-gen2-backend.html"
+        },
+        {
+          "title": "AWS Amplify FAQs",
+          "url": "https://aws.amazon.com/amplify/faqs/"
         }
       ],
-      "checkedAt": "2026-11-22"
+      "checkedAt": "2026-12-26",
+      "recheck": "end-of-life"
+    },
+    {
+      "id": "amplify.gen2-backend-resources",
+      "title": "Amplify Gen 2 が作るリソースと選ぶ場面",
+      "kind": "integration",
+      "text": "Amplify Gen 2 は TypeScript のツールキットで、自分の AWS アカウントに、AWS AppSync、Amazon DynamoDB、Amazon Cognito、Amazon S3、AWS Lambda のリソースを作る。このうち Cognito は Web・モバイルアプリの利用者を認証・認可するサービス、AppSync はアプリをデータにつなぐ GraphQL などの API のサービスである。PostgreSQL などを使う新しい Amplify とは、別のサービスである。AWS は、新しいプロジェクトには新しい Amplify を勧め、リアルタイムの GraphQL サブスクリプション、DynamoDB、Lambda 関数が必要な場合などには Gen 2 を選ぶよう案内している。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS Amplify FAQs",
+          "url": "https://aws.amazon.com/amplify/faqs/"
+        },
+        {
+          "title": "What is AWS AppSync?",
+          "url": "https://docs.aws.amazon.com/appsync/latest/devguide/what-is-appsync.html"
+        },
+        {
+          "title": "What is Amazon Cognito?",
+          "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "end-of-life"
+    },
+    {
+      "id": "amplify.new-managed-backend",
+      "title": "新しい Amplify は、ホスティングとバックエンドを 1 か所にまとめる",
+      "kind": "feature",
+      "text": "新しい AWS Amplify（Amplify Gen 3）は、Web アプリのビルドとホスティングを行い、必要になればバックエンドも加えられる。バックエンドは Amplify が運用し、PostgreSQL のデータベース、利用者のサインインなどを担う認証、データを読み書きする HTTPS の API の 3 つからなる。GitHub か GitLab のリポジトリをつなぐと、プッシュのたびにデプロイされる。リポジトリなしでも、CLI でデプロイできる。バックエンドは、設定ファイルにその設定を加えて CLI からデプロイする方法などで作れるが、Git へのプッシュで始まるデプロイでは作られない。Git からデプロイする既存のアプリに加えるには、フォークからのプルリクエストのデプロイを、すべての環境で無効にする必要がある。静的なコンテンツは、グローバルな CDN から配信される。",
+      "depth": "detail",
+      "services": [
+        "AWS Amplify"
+      ],
+      "sources": [
+        {
+          "title": "Getting started - AWS Amplify",
+          "url": "https://docs.aws.amazon.com/amplify/latest/userguide/welcome.html"
+        },
+        {
+          "title": "AWS Amplify FAQs",
+          "url": "https://aws.amazon.com/amplify/faqs/"
+        },
+        {
+          "title": "Add or remove a backend",
+          "url": "https://docs.aws.amazon.com/amplify/latest/userguide/backend-add-remove.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "seeAlso": [
@@ -63,16 +123,16 @@
   ],
   "references": [
     {
-      "title": "Welcome to AWS Amplify Hosting",
+      "title": "Getting started - AWS Amplify",
       "url": "https://docs.aws.amazon.com/amplify/latest/userguide/welcome.html"
-    },
-    {
-      "title": "Full Stack Development - Web and Mobile Apps - AWS Amplify",
-      "url": "https://aws.amazon.com/amplify/"
     },
     {
       "title": "AWS Amplify FAQs",
       "url": "https://aws.amazon.com/amplify/faqs/"
+    },
+    {
+      "title": "Front-end Web & Mobile on AWS",
+      "url": "https://aws.amazon.com/products/frontend-web-mobile/"
     }
   ],
   "createdBy": "sc51",

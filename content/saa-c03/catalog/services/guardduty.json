@@ -311,6 +311,76 @@
         }
       ],
       "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "guardduty.s3-malware-protection-scan",
+      "title": "S3 に届くファイルのマルウェア検査の対象と結果の発行先",
+      "kind": "feature",
+      "text": "GuardDuty の Malware Protection for S3 は、選んだ S3 バケットに新しくアップロードされたオブジェクトを自動でスキャンし、マルウェアが含まれる可能性を検出するのに役立つ。有効にできるのは自分のアカウントのバケットで、GuardDuty の委任管理者でも、メンバーアカウントのバケットには有効にできない。コンソールで選んでいるリージョンのバケットが対象で、別のリージョンのバケットには対応していない。範囲は、バケット全体か、指定したプレフィックスだけかを選べる。スキャン結果は Amazon EventBridge の既定のイベントバスに発行され、EventBridge のルールで別の AWS サービスへ送れる。GuardDuty サービスを有効にせず、この機能だけを使うこともできるが、その場合、GuardDuty の検出結果は作られない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "GuardDuty Malware Protection for S3",
+          "url": "https://docs.aws.amazon.com/guardduty/latest/ug/gdu-malware-protection-s3.html"
+        },
+        {
+          "title": "How does Malware Protection for S3 work?",
+          "url": "https://docs.aws.amazon.com/guardduty/latest/ug/how-malware-protection-for-s3-gdu-works.html"
+        },
+        {
+          "title": "Monitoring S3 object scans with Amazon EventBridge",
+          "url": "https://docs.aws.amazon.com/guardduty/latest/ug/monitor-with-eventbridge-s3-malware-protection.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "guardduty.s3-malware-on-demand-scan",
+      "title": "前からある S3 オブジェクトのオンデマンド検査",
+      "kind": "feature",
+      "text": "GuardDuty の Malware Protection for S3 は、S3 への新しいアップロードを継続的に監視する。保護を有効にする前からあるオブジェクトや、検査し直したいオブジェクトは、そのバケットで Malware Protection プランを有効にしたあとに、オンデマンドのマルウェアスキャンを始めて調べられる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "On-demand S3 malware scan in GuardDuty",
+          "url": "https://docs.aws.amazon.com/guardduty/latest/ug/malware-protection-s3-on-demand.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "guardduty.s3-malware-scan-status-tag",
+      "title": "検査結果のタグで読み取りを制限する",
+      "kind": "integration",
+      "text": "Malware Protection for S3 で、タグ付け（省略できる設定）を有効にすると、新しくアップロードされたオブジェクトの自動スキャンのあと、GuardDutyMalwareScanStatus タグが付く。値には NO_THREATS_FOUND、THREATS_FOUND、UNSUPPORTED、ACCESS_DENIED、FAILED がある。バケットポリシーでこのタグを条件にすると、たとえば NO_THREATS_FOUND でないオブジェクトの読み取りを、この機能に使う IAM ロール以外に拒否できる。この自動スキャンでタグを付けるには、アップロードの前に、タグ付けを有効にしておく必要がある。オブジェクトのタグが既定の上限の 10 個まで使われている場合や、この IAM ロールにタグ付けの権限がない場合は、タグが付かない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How does Malware Protection for S3 work?",
+          "url": "https://docs.aws.amazon.com/guardduty/latest/ug/how-malware-protection-for-s3-gdu-works.html"
+        },
+        {
+          "title": "Using tag-based access control (TBAC) with Malware Protection for S3",
+          "url": "https://docs.aws.amazon.com/guardduty/latest/ug/tag-based-access-s3-malware-protection.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "guardduty.s3-malware-tag-protection",
+      "title": "検査結果のタグを書き換えさせない",
+      "kind": "constraint",
+      "text": "Malware Protection for S3 の検査結果のタグでアクセスを制御するときは、バケットポリシーで、この機能に使う IAM ロール以外が GuardDutyMalwareScanStatus タグを付けること（s3:PutObjectTagging）を拒否できる。ただし、公式のポリシーのひな型では、アクセスを持つ特定の利用者がタグを上書きできる可能性がある。AWS Organizations で作った組織では、GuardDuty が付けたタグを誰も変更できないようにする必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using tag-based access control (TBAC) with Malware Protection for S3",
+          "url": "https://docs.aws.amazon.com/guardduty/latest/ug/tag-based-access-s3-malware-protection.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [

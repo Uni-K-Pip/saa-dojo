@@ -679,6 +679,66 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "api-gateway.http-api-jwt-validation",
+      "title": "HTTP API の JWT オーソライザーが確かめる項目",
+      "kind": "feature",
+      "text": "HTTP API の JWT オーソライザーを設定したルートでは、API Gateway が、発行者の jwks_uri から取得した公開鍵でトークンのアルゴリズムと署名を確かめる（現在は RSA 系のアルゴリズムだけに対応する）。クレーム（トークンに含まれる項目）では、iss が設定した発行者と一致すること、aud か client_id が設定した audience のいずれかと一致すること、exp（有効期限）が現在時刻より後であることなどを確かめる。client_id を確かめるのは aud がないときだけである。いずれかの確認に失敗すると、リクエストを拒否する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Control access to HTTP APIs with JWT authorizers in API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "api-gateway.http-api-jwt-route-scopes",
+      "title": "HTTP API のルートに設定する認可スコープ",
+      "kind": "feature",
+      "text": "HTTP API の JWT オーソライザーを使うルートには、任意で認可スコープを設定できる。設定すると、トークンには、そのルートのスコープが少なくとも 1 つ含まれている必要がある。JWT のアクセストークンを、ID トークンなどほかの種類の JWT と区別する標準の仕組みはない。API の認可に ID トークンが必要な場合を除き、ルートで認可スコープを必須にすることが推奨されている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Control access to HTTP APIs with JWT authorizers in API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "api-gateway.rest-request-validation",
+      "title": "REST API のリクエストの検証",
+      "kind": "feature",
+      "text": "API Gateway の REST API は、統合リクエストに進む前に、基本的な検証をするよう設定できる。確かめるのは、URI、クエリ文字列、ヘッダーの必須のパラメーターがあって空でないことと、本文が JSON スキーマ（draft 4）で定義したモデルに合うことの、一方か両方である。パラメーターの型や形式は確かめない。本文の content type に合うモデルが見つからないと、本文の検証は行われない。モデルの content type に $default を設定すると、どの content type でも同じモデルを使える。検証に失敗すると、すぐに 400 エラーを返すので、バックエンドへの不要な呼び出しが減る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Request validation for REST APIs in API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-method-request-validation.html"
+        },
+        {
+          "title": "Data models for REST APIs",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/models-mappings-models.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "api-gateway.usage-plan-quota-period",
+      "title": "使用量プランのクォータの期間",
+      "kind": "feature",
+      "text": "API Gateway の使用量プランのクォータでは、一定の期間に送れるリクエスト数の目標の上限と、その上限を適用する期間を設定できる。期間には、1 日（DAY）、1 週間（WEEK）、1 か月（MONTH）のどれかを指定する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "QuotaSettings",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/api/API_QuotaSettings.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [
@@ -696,5 +756,5 @@
   ],
   "createdBy": "sc9",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-24"
+  "updatedAt": "2026-12-25"
 }

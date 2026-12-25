@@ -432,6 +432,61 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "storage-gateway.refresh-cache",
+      "title": "取得済みの一覧に、S3 へ直接追加したファイルを反映するには更新が要る",
+      "kind": "constraint",
+      "text": "S3 File Gateway は、NFS や SMB の操作で、手元に持つオブジェクトの一覧を使う。ディレクトリの一覧を初めて表示するときは S3 から取得するが、そのあとに S3 へ直接アップロードしたファイルは、取得済みの一覧に自動では反映されない。ゲートウェイは一覧が古いかどうかを判定できず、今の内容を使い続ける。反映する方法には、コンソールか RefreshCache API による、ファイル共有ごとの手動の更新と、TTL による自動更新（TTL が過ぎたディレクトリへの NFS か SMB のアクセスで更新する）がある。RefreshCache API の要求は更新を始めるだけなので、新しいファイルを確かめる前に、更新完了の通知で、ファイルの更新が終わったことを確認する。この操作は一覧を更新するもので、ファイルをキャッシュに取り込むものではない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Troubleshooting: file share issues",
+          "url": "https://docs.aws.amazon.com/filegateway/latest/files3/troubleshooting-file-share-issues.html"
+        },
+        {
+          "title": "Refreshing Amazon S3 bucket object cache",
+          "url": "https://docs.aws.amazon.com/filegateway/latest/files3/refresh-cache.html"
+        },
+        {
+          "title": "AWS Storage Gateway FAQs",
+          "url": "https://aws.amazon.com/storagegateway/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "storage-gateway.automated-cache-refresh",
+      "title": "キャッシュの一覧を TTL で自動更新する",
+      "kind": "feature",
+      "text": "S3 File Gateway では、ファイル共有に TTL を設定して、キャッシュの一覧を自動で更新できる。TTL は、ディレクトリごとに、前回の更新からの経過時間と比べる。更新されるのは、TTL が過ぎたあとに NFS か SMB でアクセスされたディレクトリだけで、下の階層には及ばない。TTL が過ぎたディレクトリにアクセスする NFS や SMB の操作は、更新の間は待たされるので、TTL は無理のない範囲でできるだけ長くすることが推奨されている。この設定は、ゲートウェイを通さずに S3 バケットの中身を頻繁に直接更新する場合に限って推奨されている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Refreshing Amazon S3 bucket object cache",
+          "url": "https://docs.aws.amazon.com/filegateway/latest/files3/refresh-cache.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "storage-gateway.tape-physical-infrastructure",
+      "title": "物理テープの管理と社外保管が要らなくなる",
+      "kind": "feature",
+      "text": "AWS Storage Gateway の Tape Gateway を使うと、物理テープの基盤を管理するコストと複雑さをなくせる。テープのメディアを社外の施設に保管することや、次の世代のメディアへ手作業で移行することも要らなくなる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Tape Gateway",
+          "url": "https://aws.amazon.com/storagegateway/vtl/"
+        },
+        {
+          "title": "AWS Storage Gateway features",
+          "url": "https://aws.amazon.com/storagegateway/features/"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [
