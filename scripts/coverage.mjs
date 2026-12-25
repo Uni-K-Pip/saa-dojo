@@ -232,6 +232,12 @@ function unshownMockPools(content) {
   return new Set(HELD_OUT_POOLS.filter((pool) => !isMockShown(pool, questions)));
 }
 
+// 出題する問題か。条件に数えない保留模試は、画面に出ているプールの検証済みだけ
+function isOffered(content, unshown, q) {
+  if (!HELD_OUT_POOLS.includes(q.pool) || READINESS_POOLS.includes(q.pool)) return true;
+  return !unshown.has(q.pool) && statusOf(content, q.id) === 'verified';
+}
+
 export function computeMaterialCoverage(content) {
   const unshown = unshownMockPools(content);
   const { catalog } = content;
@@ -257,7 +263,7 @@ export function computeMaterialCoverage(content) {
 
   const labs = labUnitRows(content.course?.data ?? null, content.labs, statuses.labs);
 
-  const questionIds = new Set(content.questions.filter(({ data }) => !HIDDEN_STATUSES.has(statusOf(content, data.id)) && !unshown.has(data.pool)).map(({ data }) => data.id));
+  const questionIds = new Set(content.questions.filter(({ data }) => !HIDDEN_STATUSES.has(statusOf(content, data.id)) && isOffered(content, unshown, data)).map(({ data }) => data.id));
   const idsOf = (type) => new Set([...content.ids].filter(([, list]) => list.some((x) => x.type === type)).map(([id]) => id));
   const listsCoverage = lists
     ? listCoverage(lists, {
@@ -315,7 +321,7 @@ export function computeCoverage(content, { today } = {}) {
   for (const { data: q } of content.questions) {
     const status = statusOf(content, q.id);
     if (HIDDEN_STATUSES.has(status)) excluded[status]++;
-    else if (!unshown.has(q.pool)) live.push({ q, status });
+    else if (isOffered(content, unshown, q)) live.push({ q, status });
   }
 
   // タスク別・項目別

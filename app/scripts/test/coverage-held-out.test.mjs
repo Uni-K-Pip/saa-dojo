@@ -11,7 +11,7 @@ const NOTICE = 'mockC は、検証済みの問題が足りないので、画面�
 const need = { 1: 20, 2: 17, 3: 15, 4: 13 };
 
 /** 教材の mockC を、保留模試 A を写した見本 65 問に置き換える。verified は検証済みにする数 */
-function contentWithMockC(verified) {
+function contentWithMockC(verified, extra = 0) {
   const content = loadContent({ root });
   content.questions = content.questions.filter(({ data }) => data.pool !== 'mockC');
   const base = computeCoverage(content);
@@ -19,10 +19,12 @@ function contentWithMockC(verified) {
     content.questions.filter(({ data }) => data.pool === 'mockA' && data.domain === Number(d)).slice(0, n),
   );
   const status = { ...content.reviewStatus.data };
-  const added = sample.map(({ rel, data }, i) => {
+  const added = [...sample, ...sample.slice(0, extra)].map(({ rel, data }, i) => {
     const id = `sample-mockc-${i}`;
     status[id] = { status: i < verified ? 'verified' : 'pending' };
-    return { rel, data: { ...data, id, pool: 'mockC' } };
+    // 65 問を超える分は、全部の事実を指す（数えてしまうと、事実の到達が変わる）
+    const factRefs = i < 65 ? data.factRefs : content.catalog.entries.flatMap((e) => e.data.facts.map((f) => f.id));
+    return { rel, data: { ...data, id, pool: 'mockC', factRefs } };
   });
   content.questions = [...content.questions, ...added];
   content.reviewStatus = { ...content.reviewStatus, data: status };
@@ -46,6 +48,12 @@ describe('coverage の mockC', () => {
     expect(text).toContain(NOTICE);
     expect(text).toMatch(/\| \*\*計\*\* \| 65 \|/);
     expect(text).toMatch(/\| D4 \| 13 \|.*\| 不足 \d+ \|/);
+  });
+
+  it('検証済み 65 問に未検証が 1 問混ざっても、数えるのは 65 問', () => {
+    const { base, cov } = contentWithMockC(65, 1);
+    expect(cov.totals.questions).toBe(base.totals.questions + 65);
+    expect(cov.materials).toEqual(contentWithMockC(65).cov.materials);
   });
 
   it('65 問とも検証済み: 出題対象に数え、表は OK になる', () => {
