@@ -30,7 +30,7 @@
     {
       "id": "fc-w2c-004",
       "front": "Amazon Quick（現在の公式のページでは AWS Quick）と Amazon QuickSight の関係は？ BI ダッシュボードで使う機能は？",
-      "back": "Amazon QuickSight から Amazon Quick（現在の公式のページでは AWS Quick）が発展した。QuickSight は Quick の中の機能として続き（現在の公式のページでの名前は AWS Quick Sight）、BI（ダッシュボード作成・可視化・埋め込み）の機能を担い、既存の QuickSight の API や SDK はそのまま動く。試験の「可視化」の選択肢はこのサービス。",
+      "back": "Amazon QuickSight から Amazon Quick（現在の公式のページでは AWS Quick）が発展した。QuickSight は Quick の中の機能として続き（現在の公式のページでの名前は AWS Quick Sight）、BI（ダッシュボード作成・可視化・埋め込み）の機能を担い、既存の QuickSight の API や SDK はそのまま動く。試験で BI の可視化なら、このサービス。",
       "taskStatements": ["3.5"],
       "services": ["Amazon Quick"],
       "tags": ["可視化", "BI", "改称"]
@@ -198,7 +198,7 @@
     {
       "id": "fc-w2c-025",
       "front": "AWS マネジメントコンソールへのサインインで、日常運用とルートユーザーをどう使い分けるか。",
-      "back": "日常の操作は IAM Identity Center やフェデレーション、IAM ロールで行い、ルートユーザーは使わない。ルートユーザーが必要な作業（アカウント設定の変更や解約など、ルート限定の作業）だけに限定し、必ず MFA を有効にする。コンソールは Web UI で、同じ操作は CLI・SDK からも行える。",
+      "back": "日常の操作は IAM Identity Center やフェデレーション、IAM ロールで行い、ルートユーザーは使わない。ルートユーザーが必要な作業（ルートのメールアドレスやパスワードの変更、単独アカウントの解約など）だけに限定し、必ず MFA を有効にする。コンソールは Web UI で、同じ操作は CLI・SDK からも行える。",
       "taskStatements": ["1.1"],
       "services": ["AWS Management Console", "AWS Identity and Access Management (IAM)", "AWS IAM Identity Center"],
       "tags": ["ルートユーザー", "MFA", "ベストプラクティス"]
@@ -206,7 +206,7 @@
     {
       "id": "fc-w2c-026",
       "front": "AWS Proton はまだ使えるか。インフラのテンプレートを標準化して開発者に配る用途には何を使うか。",
-      "back": "使えない。AWS Proton は2026年10月7日にサポートが終了し、以後はコンソールやリソースにアクセスできない（デプロイ済みの CloudFormation スタックは残る）。代替は CloudFormation の Git 同期、AWS CodePipeline と AWS CodeBuild の組み合わせなど。試験では正解にしない。",
+      "back": "使えない。AWS Proton は2026年10月7日にサポートが終了し、以後はコンソールやリソースにアクセスできない（デプロイ済みの CloudFormation スタックは残る）。承認済みテンプレートを配るなら AWS Service Catalog。ほかに CloudFormation の Git 同期、CodePipeline と CodeBuild の組み合わせなど。試験では正解にしない。",
       "taskStatements": ["2.2"],
       "services": ["AWS Proton", "AWS CloudFormation"],
       "tags": ["提供終了", "IaC"]
@@ -262,7 +262,7 @@
     {
       "id": "fc-w2c-033",
       "front": "暗号鍵を自社専用の（他の顧客と共有しない）ハードウェアで管理したい、という要件で選ぶサービスは？",
-      "back": "AWS CloudHSM。専有（シングルテナント）の HSM を VPC 内に置き、鍵は利用者だけが管理する。AWS は鍵にアクセスできない。FIPS 140 に準拠した鍵管理が必要な場合や、独自の暗号 API を使う場合に選ぶ。要件がなければマネージドな AWS KMS が運用負荷の小さい標準的な選択。",
+      "back": "AWS CloudHSM。専有（シングルテナント）の HSM を VPC 内に置き、鍵は利用者だけが管理する。AWS は鍵にアクセスできない。シングルテナントの HSM が必須の場合や、PKCS #11 などの標準 API で HSM を直接使う場合に選ぶ。要件がなければマネージドな AWS KMS が運用負荷の小さい標準的な選択。",
       "taskStatements": ["1.3"],
       "services": ["AWS CloudHSM", "AWS Key Management Service (AWS KMS)"],
       "tags": ["暗号化", "鍵管理", "HSM"]
@@ -334,7 +334,7 @@
     {
       "id": "fc-w2c-042",
       "front": "画像の文字検出、帳票の項目抽出、会話ボット。Rekognition、Textract、Lex のどれを選ぶか。",
-      "back": "画像・動画の物体、顔、ラベルの検出は Amazon Rekognition。帳票やフォームの文字、表、キーと値の抽出は Amazon Textract。ユーザーと音声やテキストで対話するボットは Amazon Lex。入力が画像か、帳票か、会話かで決まる。機械学習の専門知識は不要で、API で使える。",
+      "back": "画像・動画の物体、顔、ラベル、写り込んだ文字の検出は Amazon Rekognition。帳票やフォームの文字、表、キーと値の抽出は Amazon Textract。ユーザーと音声やテキストで対話するボットは Amazon Lex。入力が画像か、帳票か、会話かで決まる。機械学習の専門知識は不要で、API で使える。",
       "taskStatements": ["2.1", "2.2"],
       "services": ["Amazon Rekognition", "Amazon Textract", "Amazon Lex"],
       "tags": ["機械学習", "使い分け"]
