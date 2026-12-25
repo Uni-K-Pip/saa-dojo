@@ -47,13 +47,16 @@ td:has(.fact-mark) { text-wrap: balance; } /* 名前の最後の 1 字だけが�
   color: color-mix(in srgb, var(--muted) 80%, transparent);
 }
 
+/* 「＋」は、SVG や文字ではなく枠線で描く。枠線の太さは画面の点に切りそろえられるので、画面の拡大が 90% や 110% でも、線がにじんで薄くならない */
 .fact-plus {
-  width: 9px;
-  height: 9px;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.2;
+  position: relative;
+  width: 6px;
+  height: 6px;
 }
+.fact-plus::before,
+.fact-plus::after { content: ""; position: absolute; inset: 0; }
+.fact-plus::before { top: 2.5px; border-top: 1px solid; }
+.fact-plus::after { left: 2.5px; border-left: 1px solid; }
 
 .fact-mark[aria-expanded='true'] .fact-mark-circle,
 .fact-line > button[aria-expanded='true'] .fact-mark-circle {
