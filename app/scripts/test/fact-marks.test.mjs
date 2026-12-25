@@ -83,6 +83,8 @@ describe('文の印', () => {
     const body = '東京の保存先は、料金と頻度で選んでください。\n\n大阪の保存先は、料金と頻度で選んでください。\n\n別の文です。';
     const marks = body.split('\n\n').map((text) => mark(body, text));
     expect(namesOf(render(body, marks))).toEqual(['東京の保存先は、料金と頻度で選んでください。', '大阪の保存先は、料金と頻度で選んでください。', '別の文です。']);
+    const twice = '同じ文です。\n\n同じ文です。';
+    expect(namesOf(render(twice, [mark(twice, '同じ文です。'), mark(twice, '同じ文です。', 1)]))).toEqual(['同じ文です。（1 つ目）', '同じ文です。（2 つ目）']);
   });
 
   it('文字参照、エスケープ、絵文字、途中の改行があっても位置がずれない', () => {

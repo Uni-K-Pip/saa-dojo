@@ -69,16 +69,22 @@ const ANCHOR_GAP = 12;
  */
 function useVisibleAnchor(dialog: RefObject<HTMLDialogElement | null>, anchor: () => Element | null, loaded: Loaded): () => void {
   const before = useRef<number | null>(null);
+  const [size, setSize] = useState('');
+  useEffect(() => {
+    const measure = () => setSize(`${window.innerWidth}x${window.innerHeight}`);
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
   useLayoutEffect(() => {
     const mark = anchor();
     if (!mark || !dialog.current) return;
     // 下から出る動きの途中でも、offsetHeight は動きに左右されない
     const hidden = mark.getBoundingClientRect().bottom + ANCHOR_GAP - (window.innerHeight - dialog.current.offsetHeight);
-    if (hidden <= 0) return;
+    if (hidden <= 0 && mark.getBoundingClientRect().top >= 64) return; // 64: 上の帯に隠れない高さ
     before.current ??= window.scrollY;
     document.body.style.minHeight = `${Math.ceil(window.scrollY + hidden + window.innerHeight)}px`;
     window.scrollTo(window.scrollX, window.scrollY + hidden);
-  }, [loaded]);
+  }, [loaded, size]);
   // 閉じたときと、開いたまま別の画面へ移ったときに、余白を外す
   useLayoutEffect(() => () => { document.body.style.minHeight = ''; }, []);
   return () => {
@@ -98,7 +104,7 @@ function FactArticle({ detail, showService, level: Heading, onLeave }: { detail:
       </Heading>
       <p>{fact.text}</p>
       <p className="fact-sheet-source">
-        <Link to={catalogPath(entryId, slug)} onClick={onLeave}>サービス図鑑で出典を見る<span className="visually-hidden">（{fact.title}）</span></Link>
+        <Link to={catalogPath(entryId, slug)} onClick={(e) => { if (!(e.ctrlKey || e.metaKey || e.shiftKey)) onLeave(); }}>サービス図鑑で出典を見る<span className="visually-hidden">（{fact.title}）</span></Link>
       </p>
     </article>
   );

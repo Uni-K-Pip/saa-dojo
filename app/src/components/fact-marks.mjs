@@ -43,6 +43,9 @@ function separateNames(ranges) {
       changed = true;
     }
   }
+  // 同じ文が 2 回出るときのように、候補を使い切っても同じなら、本文の順の番号を足す
+  const same = ranges.map(({ names: [name] }) => ranges.filter(({ names }) => names[0] === name));
+  ranges.forEach((range, i) => { if (same[i].length > 1) range.names = [`${range.names[0]}（${same[i].indexOf(range) + 1} つ目）`]; });
 }
 
 function decode(reference) {

@@ -152,6 +152,11 @@ test('ページの終わりでも、カードの「くわしい説明」の行�
   await expect.poll(() => bottom(sheet)).toBe(page.viewportSize()!.height); // 下から出る動きが終わるまで待つ
   expect(await bottom(line)).toBeLessThanOrEqual((await sheet.boundingBox())!.y);
   expect((await place())[1]).toBeGreaterThan(before[1]!); // 送れる量が足りず、余白を足した
+  await sheet.getByRole('link').first().click({ modifiers: ['ControlOrMeta'] }); // 別のタブで開いても、画面の大きさが変わっても、見えたまま
+  for (const height of [page.viewportSize()!.height, 500, page.viewportSize()!.height]) {
+    await page.setViewportSize({ width: page.viewportSize()!.width, height });
+    await expect.poll(async () => (await sheet.boundingBox())!.y - await bottom(line)).toBeGreaterThanOrEqual(0);
+  }
   await page.keyboard.press('Escape');
   await expect(line).toBeFocused();
   expect(await place()).toEqual(before);
