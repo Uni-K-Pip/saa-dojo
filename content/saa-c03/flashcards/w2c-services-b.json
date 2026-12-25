@@ -62,7 +62,7 @@
     {
       "id": "fc-w2c-053",
       "front": "DB のパスワードを自動ローテーションしたい。Secrets Manager と Parameter Store のどちらか。",
-      "back": "AWS Secrets Manager。Lambda を使った自動ローテーション（RDS などは組み込み対応）と、リージョン間のレプリケーションを備える。Systems Manager Parameter Store は設定値や SecureString の保管に向き、標準パラメータは追加料金なしだが、シークレットの自動ローテーションの機能はない。",
+      "back": "AWS Secrets Manager。自動ローテーション（RDS や Aurora のマスターユーザーの認証情報などは Lambda 不要のマネージドローテーション、それ以外は Lambda 関数を使う）と、リージョン間のレプリケーションを備える。Systems Manager Parameter Store は設定値や SecureString の保管に向き、標準パラメータは追加料金なしだが、シークレットの自動ローテーションの機能はない。",
       "taskStatements": ["1.2"],
       "services": ["AWS Secrets Manager", "AWS Systems Manager"],
       "tags": ["シークレット", "ローテーション", "使い分け"]
@@ -238,7 +238,7 @@
     {
       "id": "fc-w2c-075",
       "front": "RDS のマルチ AZ とリードレプリカは、目的と同期方式がどう違うか。",
-      "back": "マルチ AZ は可用性のためで、別 AZ のスタンバイへ同期レプリケーションし、障害時に自動フェイルオーバーする（同一リージョン。DB インスタンス配置のスタンバイは読み取り不可）。リードレプリカは読み取りのスケールのためで、非同期レプリケーション、別リージョンにも作れ、昇格して独立した DB にもできる。",
+      "back": "マルチ AZ は可用性のためで、別の AZ に複製を持ち、障害時に自動フェイルオーバーする（同一リージョン）。複製は、DB インスタンス配置では同期で、そのスタンバイは読み取り不可。DB クラスター配置では準同期。リードレプリカは読み取りのスケールのためで、非同期レプリケーション、別リージョンにも作れ、昇格して独立した DB にもできる。",
       "taskStatements": ["2.2", "2.1"],
       "services": ["Amazon RDS"],
       "tags": ["マルチAZ", "リードレプリカ", "使い分け"]
@@ -270,7 +270,7 @@
     {
       "id": "fc-w2c-079",
       "front": "Lambda から RDS へ接続が急増して DB の接続数が尽きる。フェイルオーバーも速くしたい。",
-      "back": "Amazon RDS Proxy。接続をプールして多重化し、DB の接続数と負荷を抑える。フェイルオーバー時はアプリの接続を保ったまま新しいライターにつなぎ替えるため、復旧が速い。IAM 認証や Secrets Manager との連携で認証情報の管理も楽になる。アプリの大幅な修正は不要。",
+      "back": "Amazon RDS Proxy。接続をプールして多重化し、DB の接続数と負荷を抑える。フェイルオーバー時は、アイドル状態の接続を保ったまま切り替えるので、復旧が速い。実行中のトランザクションや SQL 文は取り消される。IAM 認証や Secrets Manager との連携で認証情報の管理も楽になる。アプリの大幅な修正は不要。",
       "taskStatements": ["2.2", "2.1"],
       "services": ["Amazon RDS", "AWS Lambda", "Amazon Aurora"],
       "tags": ["RDS Proxy", "接続プール", "プロキシ"]
