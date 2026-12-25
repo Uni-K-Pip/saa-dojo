@@ -2,6 +2,7 @@
 import { use, useDeferredValue, useMemo } from 'react';
 import { loadGlossary } from '../content/loader';
 import { searchGlossary } from '../domain/search';
+import { FactLine } from '../components/FactSheet';
 import { ServiceLink } from '../components/ServiceLinks';
 import { useServiceLinker } from '../state/useContent';
 import { useSearchText } from '../state/useSearchText';
@@ -49,6 +50,7 @@ export default function GlossaryPage() {
               </dt>
               <dd>
                 {e.definition}
+                <FactLine kind="term" facts={e.facts} name={e.term} />
                 {(e.services.length > 0 || e.related.length > 0) && (
                   <span className="meta-row" style={{ marginTop: 4 }}>
                     {e.services.map((s) => (

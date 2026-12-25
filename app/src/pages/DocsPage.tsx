@@ -89,7 +89,7 @@ export function DocPage() {
         </p>}
       <RevisionNotice status={doc.status} label={KIND_LABELS[doc.kind]} />
       <div className="card">
-        <Markdown>{doc.body}</Markdown>
+        <Markdown marks={doc.marks}>{doc.body}</Markdown>
       </div>
       {doc.taskStatements.length > 0 && (
         <div className="btn-row">

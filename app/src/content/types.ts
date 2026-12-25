@@ -126,6 +126,17 @@ export interface LessonMeta {
 export interface LessonBody {
   id: string;
   body: string;
+  marks?: FactMark[];
+}
+
+/** 本文の文（row なら表の行）と、そのもとになった図鑑の事実。位置は本文の文字の位置（出してよいものだけが入る） */
+export interface FactMark {
+  start: number;
+  end: number;
+  /** 表の行だけ: 印を置く位置（第 1 列のセルの終わり）。文では end に置く */
+  at?: number;
+  row?: true;
+  facts: string[];
 }
 
 export interface Flashcard {
@@ -136,6 +147,8 @@ export interface Flashcard {
   services: string[];
   tags: string[];
   status: QuestionStatus;
+  /** もとになった図鑑の事実（あるときだけ） */
+  facts?: string[];
 }
 
 export interface FlashcardDeck {
@@ -152,6 +165,8 @@ export interface GlossaryEntry {
   services: string[];
   related: string[];
   status: QuestionStatus;
+  /** もとになった図鑑の事実（あるときだけ） */
+  facts?: string[];
 }
 
 export interface DocEntry {
@@ -164,6 +179,7 @@ export interface DocEntry {
   createdBy: string;
   body: string;
   status: ReviewStatus;
+  marks?: FactMark[];
 }
 
 export interface ManifestFile {

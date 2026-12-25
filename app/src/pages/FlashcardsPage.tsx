@@ -8,6 +8,7 @@ import { buildFlashcardSchedule, flashcardQueue } from '../domain/flashcards';
 import { Rating, formatDays, previewDays, type Grade, type SrsState } from '../domain/srs';
 import { useStudy } from '../state/study';
 import { useNow } from '../state/useNow';
+import { FactLine } from '../components/FactSheet';
 import { ReviewBadge } from '../components/ReviewStatus';
 
 const RATINGS: { grade: Grade; label: string; key: string }[] = [
@@ -82,6 +83,8 @@ function CardView({ card, isNew, state, now }: { card: Flashcard; isNew: boolean
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
+      // くわしい説明を開いているあいだは、後ろのカードを評価しない
+      if (document.querySelector('dialog[open]')) return;
       if (!shown && (e.key === ' ' || e.key === 'Enter')) {
         e.preventDefault();
         setShown(true);
@@ -112,6 +115,7 @@ function CardView({ card, isNew, state, now }: { card: Flashcard; isNew: boolean
             {card.back}
           </div>
         )}
+        {shown && <FactLine kind="card" facts={card.facts} />}
       </div>
       {!shown ? (
         <div className="btn-row end">

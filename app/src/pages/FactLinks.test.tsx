@@ -1,0 +1,151 @@
+// 文・表の行・カード・用語の「くわしい説明」を開いて読む操作
+import { beforeEach, describe, expect, it } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { setContentFetcher } from '../content/loader';
+import type { CatalogEntry, CatalogFact, DocEntry, FlashcardDeck, GlossaryEntry, LessonMeta, ServiceEntry } from '../content/types';
+import { db } from '../db/db';
+import { makeContentFiles } from '../test/fixtures';
+import { renderApp, resetDb, useFakeContent } from '../test/render';
+
+const fact = (id: string, over: Partial<CatalogFact> = {}): CatalogFact => ({
+  id, title: `題 ${id}`, kind: 'feature', text: `本文 ${id}`, depth: 'core', sources: [], checkedAt: '2026-12-01', status: 'verified', ...over,
+});
+const entry = (id: string, facts: CatalogFact[]): CatalogEntry => ({
+  id, tier: 1, status: 'verified', summary: `${id} の概要`, facts, seeAlso: [], references: [], createdBy: 't', createdAt: '2026-12-01',
+});
+const s3 = entry('s3', [fact('s3.minor', { depth: 'detail' }), fact('s3.a'), fact('s3.b'), fact('s3.c'), fact('s3.d')]);
+const ebs = entry('ebs', [fact('ebs.a'), fact('ebs.b')]);
+const services: ServiceEntry[] = [
+  { id: 's3', name: 'Amazon S3', aliases: [], category: 'ストレージ', source: 'inScope' },
+  { id: 'ebs', name: 'Amazon EBS', aliases: [], category: 'ストレージ', source: 'inScope' },
+];
+const BODY = '一つ目の文です。**二つ目**の文です。\n\n| 保存先 | 用途 |\n|---|---|\n| 標準 | よく読む |\n';
+const ROW = '| 標準 | よく読む |';
+const range = (text: string) => ({ start: BODY.indexOf(text), end: BODY.indexOf(text) + text.length });
+const marks = [
+  { ...range('一つ目の文です。'), facts: ['s3.a'] },
+  { start: BODY.indexOf('二つ目'), end: BODY.indexOf('二つ目') + '二つ目**の文です。'.length, facts: ['s3.minor', 'ebs.a', 's3.a'] },
+  { ...range(ROW), row: true as const, at: BODY.indexOf(ROW) + 4, facts: ['ebs.a', 's3.a', 's3.minor', 's3.b', 'ebs.b', 's3.c'] },
+];
+const lesson: LessonMeta = {
+  id: 'lesson-4.1-a', title: '保存先の選び方', domain: 4, taskStatement: '4.1', order: 1, knowledgeRefs: [], services: [], estimatedMinutes: 5, questionIds: [], checkIds: [], status: 'verified',
+};
+const doc: DocEntry = { id: 'cheatsheet-a', kind: 'cheatsheet', title: '早見表', order: 1, taskStatements: [], services: [], createdBy: 't', body: BODY, status: 'verified', marks };
+const card = { front: '保存先は？', back: 'S3 です', taskStatements: [], services: [], tags: [], status: 'verified' as const };
+const decks: FlashcardDeck[] = [{ deck: 'd', title: 'デッキ', createdBy: 't', cards: [{ ...card, id: 'fc-t-001', facts: ['s3.a', 's3.b'] }] }];
+const glossary: GlossaryEntry[] = [
+  { term: 'バケット', en: 'Bucket', definition: '入れ物のこと。', services: [], related: [], status: 'verified', facts: ['s3.a'] },
+  { term: '別の語', en: 'Other', definition: '別の説明。', services: [], related: [], status: 'verified' },
+];
+const files = () => makeContentFiles([], {
+  lessons: [lesson], [`lesson:${lesson.id}`]: { id: lesson.id, body: BODY, marks }, docs: [doc], flashcards: decks, glossary, services, 'catalog:s3': s3, 'catalog:ebs': ebs,
+});
+const sentenceButtons = () => screen.findAllByRole('button', { name: /この文のくわしい説明/ });
+
+beforeEach(async () => {
+  await resetDb();
+  useFakeContent(files());
+});
+
+describe('本文の印', () => {
+  it('押すと説明が開いて文に色が付き、閉じると押した印に戻る', async () => {
+    const user = userEvent.setup();
+    renderApp(`/lessons/${lesson.id}`);
+    const [first] = await sentenceButtons();
+    await user.click(first!);
+    const sheet = await screen.findByRole('dialog', { name: 'この文のくわしい説明' });
+    expect(await within(sheet).findByRole('heading', { name: '題 s3.a' })).toBeInTheDocument();
+    expect(within(sheet).getByText('本文 s3.a')).toBeInTheDocument();
+    expect(within(sheet).getByRole('link', { name: /^サービス図鑑で出典を見る/ })).toHaveAttribute('href', '/services/s3?f=a');
+    // 1 つのサービスだけなら、名前は添えない
+    expect(within(sheet).queryByText('Amazon S3')).not.toBeInTheDocument();
+    expect([...document.querySelectorAll('.fact-open')].map((el) => el.textContent)).toEqual(['一つ目の文です。']);
+    expect(first).toHaveAttribute('aria-expanded', 'true');
+    await user.click(within(sheet).getByRole('button', { name: '閉じる' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.querySelector('.fact-open')).toBeNull();
+    expect(first).toHaveFocus();
+  });
+
+  it('キーボードで開き、Esc で閉じる。強調をまたぐ文の全部に色が付く', async () => {
+    const user = userEvent.setup();
+    renderApp('/docs/cheatsheet-a');
+    const [, second] = await sentenceButtons();
+    second!.focus();
+    await user.keyboard('{Enter}');
+    const sheet = await screen.findByRole('dialog');
+    // 中心の説明が先、細かい説明は後ろに札つき。サービスが 2 つ以上なら名前を添える
+    expect((await within(sheet).findAllByRole('heading', { level: 3 })).map((h) => h.textContent)).toEqual(['題 ebs.a', '題 s3.a', '題 s3.minor 発展']);
+    expect(within(sheet).getAllByText('Amazon S3')).toHaveLength(2);
+    expect([...document.querySelectorAll('.fact-open')].map((el) => el.textContent)).toEqual(['二つ目', 'の文です。']);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(second).toHaveFocus();
+  });
+
+  it('6 件以上はサービスごとに分け、行の全体に色を付ける。外側を押すと閉じる', async () => {
+    const user = userEvent.setup();
+    renderApp('/docs/cheatsheet-a');
+    await user.click(await screen.findByRole('button', { name: 'この行のくわしい説明（6 件）' }));
+    const sheet = await screen.findByRole('dialog', { name: 'この行のくわしい説明' });
+    expect((await within(sheet).findAllByRole('heading')).map((h) => `${h.tagName} ${h.textContent}`)).toEqual([
+      'H2 この行のくわしい説明', 'H3 Amazon EBS', 'H4 題 ebs.a', 'H4 題 ebs.b', 'H3 Amazon S3', 'H4 題 s3.a', 'H4 題 s3.b', 'H4 題 s3.c', 'H4 題 s3.minor 発展',
+    ]);
+    expect(document.querySelector('.fact-open')?.tagName).toBe('TR');
+    await user.click(within(sheet).getByText('本文 s3.a'));
+    expect(sheet).toBeInTheDocument();
+    // 中を押し始めて外で離しても閉じない
+    fireEvent.pointerDown(within(sheet).getByText('本文 s3.a'));
+    fireEvent.click(sheet);
+    expect(sheet).toBeInTheDocument();
+    await user.click(sheet);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('説明を読めないときは、紙の中だけで知らせ、もう一度で取り直せる', async () => {
+    const user = userEvent.setup();
+    const data = files();
+    let online = false;
+    setContentFetcher(async (path) => {
+      if (!online && path.startsWith('catalog:')) throw new Error('通信できません');
+      return structuredClone(data[path]);
+    });
+    renderApp(`/lessons/${lesson.id}`);
+    await user.click((await sentenceButtons())[0]!);
+    const sheet = await screen.findByRole('dialog');
+    expect(await within(sheet).findByText(/説明を読み込めませんでした/)).toBeInTheDocument();
+    expect(screen.getByText('一つ目の文です。')).toBeInTheDocument();
+    online = true;
+    await user.click(within(sheet).getByRole('button', { name: 'もう一度' }));
+    expect(await within(sheet).findByText('本文 s3.a')).toBeInTheDocument();
+  });
+});
+
+describe('カードと用語', () => {
+  it('カードの裏にだけ 1 行を出す。開いているあいだは、数字のキーで評価しない', async () => {
+    const user = userEvent.setup();
+    renderApp('/flashcards');
+    const show = await screen.findByRole('button', { name: /答えを見る/ });
+    expect(screen.queryByRole('button', { name: /くわしい説明/ })).not.toBeInTheDocument();
+    await user.click(show);
+    const line = screen.getByRole('button', { name: 'くわしい説明 2 件' });
+    await user.click(line);
+    expect(await screen.findByRole('dialog', { name: 'このカードのくわしい説明' })).toBeInTheDocument();
+    await user.keyboard('3');
+    await user.keyboard('{Escape}');
+    expect(line).toHaveFocus();
+    expect(await db.events.count()).toBe(0);
+    await user.keyboard('3');
+    await waitFor(async () => expect(await db.events.count()).toBe(1));
+  });
+
+  it('用語の説明の下に、一覧のある語だけ 1 行を出す', async () => {
+    const user = userEvent.setup();
+    renderApp('/glossary');
+    await user.click(await screen.findByRole('button', { name: 'バケットのくわしい説明 1 件' }));
+    const sheet = await screen.findByRole('dialog', { name: 'この用語のくわしい説明' });
+    expect(await within(sheet).findByText('本文 s3.a')).toBeInTheDocument();
+    expect(document.querySelectorAll('.fact-line')).toHaveLength(1);
+  });
+});

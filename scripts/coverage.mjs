@@ -16,6 +16,7 @@ import { DEFAULT_ROOT, HIDDEN_STATUSES, loadContent, localToday, statusOf, textM
 import { RECHECK_DAYS, buildCatalogModel, daysBetween, effectiveStatus, entryIdFor, recheckLimit } from './lib/catalog.mjs';
 import { MATERIAL_SECTIONS, checkMaterialStatus, existingMaterialItems, materialKeyOf } from './lib/material-status.mjs';
 import { checkSimFiles, simContext } from './lib/sim.mjs';
+import { checkFactLinks } from './lib/fact-links.mjs';
 import {
   CHECKS_PER_LESSON,
   FIGURES_PER_LESSON,
@@ -23,6 +24,7 @@ import {
   artifactKindCounts,
   cheatsheetFigureRows,
   coreFactReach,
+  factLinkCoverage,
   labUnitRows,
   lessonMaterialRows,
   listCoverage,
@@ -281,7 +283,17 @@ export function computeMaterialCoverage(content) {
   // 図鑑の core の事実の到達。ミニラボ・設計パターンは、公開される（検証済みの）ものだけ数える
   const shown = (section, items) => items.filter(({ data }) => statuses[section].get(data.id).status === 'verified');
   const facts = catalog.entries.flatMap(({ data: e }) => e.facts.map((f) => ({ id: f.id, tier: e.tier, depth: f.depth })));
+  // 「くわしい説明」は、ビルドが画面に出すのと同じ物だけを数える
+  const existing = existingMaterialItems(content);
+  const { links: factLinks } = checkFactLinks({
+    data: content.factLinks.data,
+    items: existing,
+    materialStatus: content.materialStatus.data,
+    catalogEntries: catalog.entries,
+    catalogStatus: catalog.status.data,
+  });
   const reach = coreFactReach(facts, {
+    factLinks,
     texts: [...content.lessons, ...cheatsheets, ...shown('labs', content.labs), ...shown('patterns', content.patterns)].map((x) => x.body),
     questionFactRefs: content.questions.filter(({ data }) => questionIds.has(data.id)).flatMap(({ data }) => data.factRefs ?? []),
     entryOf: (id) => entryIdFor(content.serviceIndex, id),
@@ -299,7 +311,8 @@ export function computeMaterialCoverage(content) {
     labs,
     lists: listsCoverage,
     facts: reach,
-    status: statusBreakdown(statusesByItem(statuses, existingMaterialItems(content)), Object.fromEntries(Object.entries(MATERIAL_SECTIONS).map(([k, v]) => [k, v.label]))),
+    factLinks: factLinkCoverage(factLinks, facts, Object.fromEntries(Object.entries(existing).map(([section, items]) => [section, items.length]))),
+    status: statusBreakdown(statusesByItem(statuses, existing), Object.fromEntries(Object.entries(MATERIAL_SECTIONS).map(([k, v]) => [k, v.label]))),
   };
 }
 
@@ -866,8 +879,9 @@ function renderMaterialsMarkdown(m, { full, push }) {
   const f = m.facts;
   const pctOf = (s) => (s.percent === null ? '-' : `${s.reached} / ${s.total}（${s.percent}%）`);
   push(
-    '到達は、レッスン・早見表・公開される（検証済みの）ミニラボと設計パターンの本文の図鑑へのリンク（`?f=` つき）か、出題対象の問題の factRefs から指される core の事実の割合です。' +
-      '想起は、問題の factRefs で問われる割合です。暗記カードは事実を指す欄がないため、どちらにも含めていません（カードの分だけ低く出ます）。',
+    '到達は、レッスン・早見表・公開される（検証済みの）ミニラボと設計パターンの本文の図鑑へのリンク（`?f=` つき）か、出題対象の問題の factRefs から指されるか、' +
+      '検証済みのレッスン・早見表・ガイド・暗記カード・用語の「くわしい説明」で開ける core の事実の割合です。' +
+      '想起は、問題の factRefs で問われるか、暗記カードの表の問いの答えを支える事実の割合です（カードの裏の補足だけを支えた事実と、用語の事実は入れません）。',
     '',
   );
   push(
@@ -876,13 +890,27 @@ function renderMaterialsMarkdown(m, { full, push }) {
       [
         ['到達（区分 1 の core）', pctOf(f.reach.tier1), `${f.targets.reachTier1}%`],
         ['到達（全体の core）', pctOf(f.reach.all), `${f.targets.reachAll}%`],
-        ['想起（区分 1 の core。問題のみ）', pctOf(f.recall.tier1), `${f.targets.recallTier1}%`],
+        ['想起（区分 1 の core。問題と暗記カード）', pctOf(f.recall.tier1), `${f.targets.recallTier1}%`],
       ],
       'lrr',
     ),
     '',
   );
   push(`注: 参考として、図・実物・シナリオの factRefs も加えると、全体の core の到達は ${pctOf(f.withOtherRefs.all)} です（目標の定義には入れていません）。`, '');
+  const range = (s) => (s.max === null ? '-' : `${s.median} / ${s.max}`);
+  const linkRow = (label, r) => [label, `${r.materials} / ${r.total}`, r.marks, range(r.perMaterial), range(r.perMark), r.core];
+  push('「くわしい説明」の内わけです。文（表は行）の終わりの印を 1 つと数え、カードと用語は 1 枚（1 語）を 1 つと数えます。', '');
+  push(
+    table(
+      ['教材', '印のある教材', '印', '1 教材の印（中央 / 最大）', '1 つの印の件数（中央 / 最大）', '開ける core の事実'],
+      [
+        ...m.factLinks.rows.map((r) => linkRow(MATERIAL_SECTIONS[r.section].label, r)),
+        linkRow('合計', m.factLinks.all),
+      ],
+      'lrrrrr',
+    ),
+    '',
+  );
 
   push('## 教材の検証状態（material-status.json）', '');
   push('記録がない、または記録のあとに内容が変わったものは、未検証（pending）に数えます。', '');
