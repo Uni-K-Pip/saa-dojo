@@ -1,7 +1,9 @@
 // アプリが読むコンテンツの型（scripts/lib/schema.mjs と scripts/lib/content-build.mjs の出力に合わせる）
 
+import type { Pool } from '../../../scripts/lib/pools.mjs';
+
 export type Qualifier = 'cost' | 'operational' | 'availability' | 'performance' | 'security' | 'minimal-change' | 'other';
-export type Pool = 'basics' | 'practice' | 'mockA' | 'mockB';
+export type { Pool };
 export type QuestionStatus = 'verified' | 'pending';
 /** レッスン・早見表・ガイドの検証状態（needs-fix・rejected でも出す）。カードと用語は QuestionStatus */
 export type ReviewStatus = 'verified' | 'pending' | 'needs-fix' | 'rejected';
@@ -124,6 +126,17 @@ export interface LessonMeta {
 export interface LessonBody {
   id: string;
   body: string;
+  marks?: FactMark[];
+}
+
+/** 本文の文（row なら表の行）と、そのもとになった図鑑の事実。位置は本文の文字の位置（出してよいものだけが入る） */
+export interface FactMark {
+  start: number;
+  end: number;
+  /** 表の行だけ: 印を置く位置（第 1 列のセルの終わり）。文では end に置く */
+  at?: number;
+  row?: true;
+  facts: string[];
 }
 
 export interface Flashcard {
@@ -134,6 +147,8 @@ export interface Flashcard {
   services: string[];
   tags: string[];
   status: QuestionStatus;
+  /** もとになった図鑑の事実（あるときだけ） */
+  facts?: string[];
 }
 
 export interface FlashcardDeck {
@@ -150,6 +165,8 @@ export interface GlossaryEntry {
   services: string[];
   related: string[];
   status: QuestionStatus;
+  /** もとになった図鑑の事実（あるときだけ） */
+  facts?: string[];
 }
 
 export interface DocEntry {
@@ -162,6 +179,7 @@ export interface DocEntry {
   createdBy: string;
   body: string;
   status: ReviewStatus;
+  marks?: FactMark[];
 }
 
 export interface ManifestFile {
@@ -178,7 +196,8 @@ export interface Manifest {
   /** 未検証を含める設定で書き出したか（古いデータにはない） */
   includeUnverified?: boolean;
   counts: {
-    questions: Record<Pool, number>;
+    /** mockC は、その保留模試を画面に出すときだけある */
+    questions: Record<Exclude<Pool, 'mockC'>, number> & { mockC?: number };
     verified: number;
     pending: number;
     excluded: { 'needs-fix': number; rejected: number };

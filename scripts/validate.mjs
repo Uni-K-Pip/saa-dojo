@@ -31,7 +31,9 @@ import {
   ArtifactSchema,
   LabFrontSchema,
   PatternFrontSchema,
+  FactLinksSchema,
 } from './lib/schema.mjs';
+import { POOLS } from './lib/pools.mjs';
 import { checkArtifact, checkArtifactRefs } from './lib/artifact.mjs';
 import { checkSimFiles, checkSimReadings, simContext, simReadingItems } from './lib/sim.mjs';
 import { buildServiceIndex, normName } from './lib/service-registry.mjs';
@@ -42,6 +44,7 @@ import { MATERIAL_STATUS_FILE, STATUS_LABELS, checkMaterialStatus, existingMater
 import { CourseSchema, WARN_UNITS_WITHOUT_LAB, checkCourse as checkCourseData, courseMaterialContext } from './lib/course.mjs';
 import { checkLab, checkLessonLength, checkPattern, labPatternContext, labPatternPathMessage, labPatternTexts } from './lib/lab-pattern.mjs';
 import { COVERAGE_LISTS_FILE, CoverageListsSchema, checkCoverageLists } from './lib/coverage-lists.mjs';
+import { FACT_LINKS_FILE, checkFactLinks } from './lib/fact-links.mjs';
 
 export const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -116,6 +119,7 @@ function classify(rel) {
   if (rel === CATALOG_NEEDS_FILE) return { kind: 'catalog-needs' };
   if (rel === MATERIAL_STATUS_FILE) return { kind: 'material-status' };
   if (rel === COVERAGE_LISTS_FILE) return { kind: 'coverage-lists' };
+  if (rel === FACT_LINKS_FILE) return { kind: 'fact-links' };
   if (p[0] === 'catalog' && n === 3 && ext === '.json') {
     if (p[1] === 'services') return { kind: 'catalog-entry', stem };
     if (p[1] === 'comparisons') return { kind: 'catalog-comparison', stem };
@@ -151,7 +155,7 @@ export const LAYOUT_HELP = [
   '  flashcards/<デッキ>.json   glossary/<名前>.json',
   '  cheatsheets/<id>.md   guides/<id>.md',
   '  catalog/services/<サービスid>.json   catalog/comparisons/<cmp-…>.json',
-  '  catalog-status.json / catalog-needs.json / material-status.json / coverage-lists.json',
+  '  catalog-status.json / catalog-needs.json / material-status.json / coverage-lists.json / fact-links.json',
   '  diagrams/<dg-…>.json   artifacts/<ar-…>.json',
   '  sims/<シミュレーターid>/<sim-…>.json',
   '  labs/<lab-…>.md   patterns/<pattern-…>.md',
@@ -326,6 +330,7 @@ export function loadContent({ root = DEFAULT_ROOT } = {}) {
     reviewStatus: { present: false, data: null },
     materialStatus: { present: false, data: null }, // 教材の検証状態（material-status.json）
     coverageLists: { present: false, data: null }, // 網羅の一覧（coverage-lists.json）
+    factLinks: { present: false, data: null }, // 文と図鑑の事実の対応（fact-links.json）
     // サービス図鑑: { rel, data }（スキーマに通ったものだけ）。status・needs は存在の有無と中身
     catalog: {
       entries: [],
@@ -583,6 +588,12 @@ export function loadContent({ root = DEFAULT_ROOT } = {}) {
         content.coverageLists.present = true;
         const j = readJson(rel);
         if (j) content.coverageLists.data = validateWith(CoverageListsSchema, j.value, rel);
+        break;
+      }
+      case 'fact-links': {
+        content.factLinks.present = true;
+        const j = readJson(rel);
+        if (j) content.factLinks.data = validateWith(FactLinksSchema, j.value, rel);
         break;
       }
       case 'catalog-needs': {
@@ -1190,6 +1201,21 @@ function checkCoverageListsFile(content) {
   for (const m of warnings) report.warn('coverage-lists-ref', COVERAGE_LISTS_FILE, m);
 }
 
+// 文と図鑑の事実の対応（scripts/lib/fact-links.mjs。ビルド・coverage と同じ判定）。検証状態が読めないときは、そちらのエラーに任せる
+function checkFactLinksFile(content) {
+  const { report, materialStatus, catalog } = content;
+  if ((materialStatus.present && !materialStatus.data) || (catalog.status.present && !catalog.status.data)) return;
+  const { issues } = checkFactLinks({
+    data: content.factLinks.data,
+    items: existingMaterialItems(content),
+    materialStatus: materialStatus.data,
+    catalogEntries: catalog.entries,
+    catalogStatus: catalog.status.data,
+    presentIds: existingPresentIds(content),
+  });
+  for (const i of issues) report[i.level === 'error' ? 'error' : 'warn'](i.code, i.rel, i.message);
+}
+
 function checkCourse(content, materialStatuses) {
   if (!content.course) return;
   const { rel, data } = content.course;
@@ -1259,6 +1285,7 @@ export function checkContent(content) {
   checkInlineChecks(content);
   checkCourse(content, materialStatuses);
   checkCoverageListsFile(content);
+  checkFactLinksFile(content);
   checkLongestCorrect(content);
   return content;
 }
@@ -1387,6 +1414,9 @@ const CODE_LABELS = {
   'diagram-same-position': '位置づけ図の項目が同じ位置に重なる',
   'inline-check': 'その場の確認の形の誤り',
   'inline-check-few': 'その場の確認が少ない',
+  'fact-links': 'くわしい説明の印の不整合',
+  'fact-links-stale': 'くわしい説明の印を出さない教材',
+  'fact-links-stale-fact': 'くわしい説明の印から外す事実',
   course: '学習コースの不整合',
   'course-no-lab': 'ミニラボのないユニット',
   'course-material-unverified': '学習コースが検証済みでない教材を指す',
@@ -1429,7 +1459,7 @@ function renderText(result, opts) {
     if (c.catalog) {
       L.push(`  図鑑 エントリ ${c.catalog.entryFiles} 件（有効 ${c.catalog.entries}・事実 ${c.catalog.facts} 件） / 比較 ${c.catalog.comparisonFiles} 件（有効 ${c.catalog.comparisons}）`);
     }
-    const pools = ['basics', 'practice', 'mockA', 'mockB'].map((p) => `${p} ${s.questionsByPool[p] ?? 0}`).join(' / ');
+    const pools = POOLS.map((p) => `${p} ${s.questionsByPool[p] ?? 0}`).join(' / ');
     L.push(`  問題のプール: ${pools}`);
     const st = s.reviewStatus;
     L.push(`  検証状況: verified ${st.verified} / pending ${st.pending} / needs-fix ${st['needs-fix']} / rejected ${st.rejected}（出典の再確認が必要な問題 ${s.needsSourceCheck} 問）`);

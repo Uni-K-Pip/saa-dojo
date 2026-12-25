@@ -1,0 +1,75 @@
+{
+  "id": "saa-1.2-ind-012",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K3",
+    "1.2-K6",
+    "1.2-S1"
+  ],
+  "services": [
+    "Amazon Route 53",
+    "Amazon VPC"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "DNS Firewall",
+    "許可リスト",
+    "フェイルクローズ"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "産業廃水の監視会社では、監視アプリケーションが既存の Route 53 VPC Resolver を使って、承認済みの管理サーバーと保守先のドメイン名を解決しています。承認先の名前解決は維持しつつ、一覧にない名前は拒否する必要があります。この制御には Route 53 Resolver DNS Firewall を使います。DNS Firewall から検査結果が返らない場合は、監視アプリケーションの接続が一時的に止まっても構いません。許可リストには CNAME などで参照される名前も含まれます。対象は Resolver に届く DNS クエリです。可用性よりも DNS フィルタリングの確実性を優先する場合、どの構成が最も適切ですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "承認済みドメインの ALLOW を先に、全ドメインに一致する BLOCK を後に評価するルールグループを VPC に関連付けます。フェイルオープンは無効にします。",
+      "correct": true,
+      "rationale": "承認済みドメインだけが先に許可され、残りは全件に一致するルールで拒否されます。DNS Firewall が応答できない場合も Resolver は該当クエリを拒否します。"
+    },
+    {
+      "id": "b",
+      "text": "承認済みドメインの ALLOW だけを含むルールグループを VPC に関連付けます。フェイルオープンを無効にし、許可ルールに一致しないクエリの処理を Resolver に任せます。",
+      "correct": false,
+      "rationale": "どのルールにも一致しないクエリは通常どおり処理されます。フェイルオープンを無効にしても、正常時に一覧外の名前を拒否するルールの代わりにはなりません。"
+    },
+    {
+      "id": "c",
+      "text": "全ドメインに一致する BLOCK を先に、承認済みドメインの ALLOW を後に評価するルールグループを VPC に関連付けます。フェイルオープンは無効にします。",
+      "correct": false,
+      "rationale": "最初の全件拒否で承認済みドメインも一致し、そこで評価が終わります。後続の許可ルールまで進みません。"
+    },
+    {
+      "id": "d",
+      "text": "承認済みドメインの ALLOW を先に、全ドメインに一致する BLOCK を後に評価するルールグループを VPC に関連付けます。フェイルオープンは有効にします。",
+      "correct": false,
+      "rationale": "正常時には承認済みドメインだけを許可できますが、DNS Firewall が応答しないときは Resolver が検査結果なしでクエリを通します。"
+    }
+  ],
+  "explanation": "通常時のルール評価と、DNS Firewall から応答がない場合の動作は別の設定です。ルールグループ内では優先順位の数値が小さいルールから順に調べ、最初に一致した時点で評価を終えます。承認済みドメインの許可を先に評価し、最後に全ドメインに一致する拒否ルールを置くと、一覧外のクエリが通常の名前解決に進むのを防げます。VPC のフェイルオープンは既定で無効なので、検査結果が返らないクエリに Resolver は SERVFAIL を返します。",
+  "keyPoints": [
+    "許可リスト方式では、許可ルールの後ろに一覧外の名前を拒否するルールを置く",
+    "ルールに一致しない場合と、DNS Firewall が応答できない場合の動作を分けて設計する"
+  ],
+  "references": [
+    {
+      "title": "How Resolver DNS Firewall works",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-overview.html"
+    },
+    {
+      "title": "DNS Firewall VPC configuration",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-vpc-configuration.html"
+    },
+    {
+      "title": "Getting started with Resolver DNS Firewall",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-getting-started.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

@@ -4,9 +4,8 @@ import type { CourseItem, CourseUnit } from '../content/course-types';
 import { loadCourse, loadDocs, loadLabIndex, loadLessons, loadPatternIndex, loadSimIndex } from '../content/loader';
 import type { DocEntry, LabMeta, LessonMeta, PatternMeta, ReviewStatus, SimIndexEntry } from '../content/types';
 import { nextStep } from '../domain/course';
+import { mockKindLabel } from '../domain/labels';
 import { useStudy } from '../state/study';
-
-const MOCK_TITLES = { random: 'ランダム模試', mockA: '保留模試 A', mockB: '保留模試 B' };
 
 export function unitTitle(unit: CourseUnit): string {
   return `U${unit.id.slice(1)} ${unit.title}`;
@@ -55,7 +54,7 @@ export function courseItemDetails(
     case 'analysis':
       return { label: '弱点分析', title: '弱点分析', to: '/analysis', action: '弱点分析へ' };
     case 'mock':
-      return { label: '模擬試験', title: MOCK_TITLES[item.mock], to: '/mock', action: '模擬試験へ' };
+      return { label: '模擬試験', title: mockKindLabel(item.mock), to: '/mock', action: '模擬試験へ' };
   }
 }
 

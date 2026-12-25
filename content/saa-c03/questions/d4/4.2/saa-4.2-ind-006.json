@@ -1,0 +1,75 @@
+{
+  "id": "saa-4.2-ind-006",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.2",
+  "knowledgeRefs": [
+    "4.2-K8",
+    "4.2-S3",
+    "4.2-S6"
+  ],
+  "services": [
+    "Amazon ECS",
+    "AWS Fargate"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "Linux タスク",
+    "最低課金時間",
+    "コンテナイメージ"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "見本市運営会社は、Amazon ECS で AWS Fargate の Linux タスクを実行し、入場記録を集計しています。集計依頼は 5 分ごとに 4 件まとまって届き、受け付けから 2 分以内に結果が必要です。各件の処理には同じリソース構成で約 8 秒かかります。新規タスクのイメージ取得は現行版で約 45 秒ですが、試作した軽量版では約 8 秒です。ほかの起動と終了の時間は合わせて数秒です。現在のリソース構成と集計期限を維持しながら、Fargate のコンピューティング費用を最も抑えられる案はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "軽量版のイメージに切り替えます。集計依頼が届くたびに個別のタスクを起動し、各依頼を処理し終わったタスクから停止します。",
+      "correct": false,
+      "rationale": "個々の集計は早く終わりますが、Linux タスクの最低課金が 4 件それぞれに適用されます。"
+    },
+    {
+      "id": "b",
+      "text": "現行のイメージを使い、同じ時刻に届いた 4 件を 1 つのタスクで順に処理します。集計結果を出し終えたらタスクを停止します。",
+      "correct": false,
+      "rationale": "最低課金が適用される起動回数は減りますが、イメージの取得だけで約 45 秒かかり、4 件分の処理を加えるとタスクの課金時間は 1 分を超えます。"
+    },
+    {
+      "id": "c",
+      "text": "軽量版のイメージに切り替え、同じ時刻に届いた 4 件を 1 つのタスクで順に処理します。集計結果を出し終えたらタスクを停止します。",
+      "correct": true,
+      "rationale": "4 件の処理と軽量イメージの取得を合計して約 40 秒なので、集計期限を守りつつ 4 件分を 1 タスク分の最低課金時間内で処理できます。"
+    },
+    {
+      "id": "d",
+      "text": "軽量版のイメージで Amazon ECS サービスを運用し、タスクを 1 つ常時起動します。集計依頼を順に処理し、次の依頼を待ちます。",
+      "correct": false,
+      "rationale": "再起動によるイメージの取得は減りますが、集計依頼を待つ時間もタスクの vCPU とメモリの課金が続きます。"
+    }
+  ],
+  "explanation": "Fargate の課金対象時間はイメージのダウンロード開始からタスクが終了するまでです。Linux タスクは秒単位で、起動ごとに 1 分の最低課金が適用されます。軽量イメージでも個別起動では 4 件で合計 4 分相当の課金です。4 件を現行イメージのタスクにまとめると、取得と処理だけで約 77 秒かかります。軽量イメージで 4 件をまとめると約 40 秒に起動・終了の残り数秒を加えても 1 分以内です。1 件ずつの起動と、集計の合間にもタスクを動かし続ける費用を減らせます。",
+  "keyPoints": [
+    "短い Linux Fargate タスクでは、タスク単位の最低課金とイメージ取得開始からの合計時間をどちらも比較する",
+    "実行期限に収まる単位で処理を束ねると、最低課金の適用回数を減らせる"
+  ],
+  "references": [
+    {
+      "title": "AWS Fargate Pricing",
+      "url": "https://aws.amazon.com/fargate/pricing/"
+    },
+    {
+      "title": "Linux containers on Fargate container image pull behavior for Amazon ECS",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-pull-behavior.html"
+    },
+    {
+      "title": "Amazon ECS services",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

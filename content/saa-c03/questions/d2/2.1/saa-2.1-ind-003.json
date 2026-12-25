@@ -1,0 +1,79 @@
+{
+  "id": "saa-2.1-ind-003",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K1",
+    "2.1-K10",
+    "2.1-S1",
+    "2.1-S7"
+  ],
+  "services": [
+    "Amazon API Gateway"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "REST API",
+    "使用量プラン",
+    "リクエスト検証"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "青果市場が、認証済みの卸売業者から入荷予約を受け付ける API を Amazon API Gateway で公開します。業者ごとに一定期間のリクエスト数と送信レートの目安を設定します。一時的な超過は許容します。予約は JSON で受け取り、必須項目が欠けている場合は予約処理を呼び出す前に拒否する必要があります。既存の認証は引き続き使います。業者ごとの利用量の管理と入力チェックにかかる運用上の負担が最も少ない構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "REST API で、必須項目を定義したリクエストモデルと本文を検証するバリデーターを使います。スロットリングの目標は、全業者共通のステージ設定にまとめます。",
+      "correct": false,
+      "rationale": "不正な本文は予約処理の呼び出し前に拒否できますが、ステージ単位の設定では同じ API を使う業者別に利用量の目安を設定できません。"
+    },
+    {
+      "id": "b",
+      "text": "REST API で、業者ごとの API キーを使用量プランに関連付けます。本文は変換せずに予約処理へ渡し、必須項目の確認を予約処理に組み込みます。",
+      "correct": false,
+      "rationale": "業者別の目標を設定できますが、本文の検証が実行されるのは予約処理の呼び出し後です。"
+    },
+    {
+      "id": "c",
+      "text": "HTTP API で、認証済みの各業者を同じルートに通し、ルートでスロットリングを設定します。欠落した項目は統合先の入力検証で検出します。",
+      "correct": false,
+      "rationale": "HTTP API のルート単位のスロットリングでは、使用量プランを使って業者別の利用量を設定できません。本文の検証も統合先の呼び出し後になります。"
+    },
+    {
+      "id": "d",
+      "text": "REST API で、業者ごとの API キーを使用量プランに関連付けます。必須項目を定義したリクエストモデルと、本文を検証するバリデーターをメソッドに設定します。",
+      "correct": true,
+      "rationale": "使用量プランで認証とは別に業者ごとの利用量の目安を管理でき、本文がモデルに合わないリクエストは予約処理を呼ぶ前に拒否されます。"
+    }
+  ],
+  "explanation": "REST API の API キーは利用量を業者単位で識別するために使い、認証は既存の仕組みで行います。メソッドで API キーを必須にして、該当するステージと各キーを使用量プランに関連付けます。使用量プランのクォータとスロットリングは厳密な上限ではなく、設定値を超えるリクエストが通ることもあります。今回は一時的な超過を許容するので、この方法を使えます。JSON の必須項目はモデルのスキーマで定義し、本文を検証するバリデーターを有効にすると、統合先の呼び出し前に拒否できます。対象メソッドに $default のモデルを設定すれば、Content-Type の違いによる検証漏れも避けられます。",
+  "keyPoints": [
+    "同じステージの利用者を個別に制御するには、ステージ単位の設定とは別に利用者を区別する仕組みが必要",
+    "リクエスト本文の検証には、スキーマと検証を有効にする設定の両方を確認する"
+  ],
+  "references": [
+    {
+      "title": "Usage plans and API keys for REST APIs in API Gateway",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html"
+    },
+    {
+      "title": "Request validation for REST APIs in API Gateway",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-method-request-validation.html"
+    },
+    {
+      "title": "Choose between REST APIs and HTTP APIs",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html"
+    },
+    {
+      "title": "Throttle requests to your REST APIs for better throughput in API Gateway",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

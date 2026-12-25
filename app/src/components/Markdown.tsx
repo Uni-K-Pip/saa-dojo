@@ -3,8 +3,11 @@ import type { ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { artifactRefOf, diagramRefOf } from '../../../scripts/lib/diagram-refs.mjs';
+import type { FactMark } from '../content/types';
 import { ArtifactRef } from './ArtifactRef';
 import { DiagramRef } from './DiagramRef';
+import { FactMarkButton, FactMarks, FactRow, FactText } from './FactMarks';
+import { remarkFactMarks } from './fact-marks.mjs';
 import { CheckAnswerContext, InlineCheck, InlineCheckOption, InlineCheckReason, type CheckAnswer } from './InlineCheck';
 import { rehypeShortFirstCells, remarkCallouts, remarkInlineChecks } from './markdown-plugins';
 import { TableWrap } from './TableWrap';
@@ -16,6 +19,8 @@ interface Props {
   /** 本文中の問題 ID（`saa-…`）を差し替えて表示する（null を返せばそのまま） */
   renderQuestionRef?: (id: string) => ReactNode | null;
   onCheckAnswer?: (answer: CheckAnswer) => void;
+  /** 文（表は行）の終わりに置く「くわしい説明」の印 */
+  marks?: readonly FactMark[];
 }
 
 function isExternal(href: string | undefined): boolean {
@@ -39,21 +44,33 @@ const image: Components['img'] = ({ node: _node, src, alt, ...props }) => {
   return <img src={src} alt={alt} {...props} />;
 };
 
-export function Markdown({ children, renderQuestionRef, onCheckAnswer }: Props) {
+const link: Components['a'] = ({ href, children }) =>
+  isExternal(href) ? (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  ) : (
+    <a href={href}>{children}</a>
+  );
+
+const table: Components['table'] = ({ children }) => (
+  <TableWrap>
+    <table>{children}</table>
+  </TableWrap>
+);
+
+export function Markdown({ children, renderQuestionRef, onCheckAnswer, marks }: Props) {
   const components: Components = {
     p: paragraph,
     img: image,
     section: InlineCheck,
     li: InlineCheckOption,
     div: InlineCheckReason,
-    a: ({ href, children: c }) =>
-      isExternal(href) ? (
-        <a href={href} target="_blank" rel="noopener noreferrer">
-          {c}
-        </a>
-      ) : (
-        <a href={href}>{c}</a>
-      ),
+    a: link,
+    table,
+    button: FactMarkButton,
+    span: FactText,
+    tr: FactRow,
     code: ({ className, children: c }) => {
       const text = typeof c === 'string' ? c : Array.isArray(c) && c.length === 1 && typeof c[0] === 'string' ? c[0] : null;
       if (renderQuestionRef && text && QUESTION_ID.test(text)) {
@@ -62,19 +79,19 @@ export function Markdown({ children, renderQuestionRef, onCheckAnswer }: Props) 
       }
       return <code className={className}>{c}</code>;
     },
-    table: ({ children: c }) => (
-      <TableWrap>
-        <table>{c}</table>
-      </TableWrap>
-    ),
   };
-  return (
-    <div className="markdown">
-      <CheckAnswerContext.Provider value={onCheckAnswer}>
-        <ReactMarkdown remarkPlugins={[remarkGfm, remarkInlineChecks, remarkCallouts]} rehypePlugins={[rehypeShortFirstCells]} components={components} skipHtml>
-          {children}
-        </ReactMarkdown>
-      </CheckAnswerContext.Provider>
-    </div>
+  const body = (
+    <CheckAnswerContext.Provider value={onCheckAnswer}>
+      <ReactMarkdown
+        // 印は本文の位置で置くので、本文を組み替えるほかの変換より先に置く
+        remarkPlugins={[remarkGfm, [remarkFactMarks, marks], remarkInlineChecks, remarkCallouts]}
+        rehypePlugins={[rehypeShortFirstCells]}
+        components={components}
+        skipHtml
+      >
+        {children}
+      </ReactMarkdown>
+    </CheckAnswerContext.Provider>
   );
+  return <div className="markdown">{marks?.length ? <FactMarks marks={marks}>{body}</FactMarks> : body}</div>;
 }

@@ -1,0 +1,78 @@
+{
+  "id": "saa-2.2-ind-009",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K4",
+    "2.2-K11",
+    "2.2-S5"
+  ],
+  "services": [
+    "Amazon DynamoDB"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "グローバルテーブル",
+    "マルチリージョン強整合性",
+    "RPO ゼロ"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "木版画の原版を管理する会社は、原版の貸出状況を Amazon DynamoDB に記録する新しいサービスを開発しています。普段使うリージョン全体が停止しても、DynamoDB が成功を返した更新は失ってはなりません。アプリケーションは別リージョンに切り替えた直後から、原版 ID を指定して貸出状況の最新の確定値を取得する必要があります。リージョン間通信による平常時のレイテンシー増加は許容できます。リージョン障害時の可用性を優先し、この要件を満たす構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "マルチリージョン結果整合性のグローバルテーブルを構成します。切り替え先のレプリカから ConsistentRead を true にした GetItem で読み取ります。",
+      "correct": false,
+      "rationale": "マルチリージョン結果整合性の書き込みは非同期で複製されます。切り替え先で強力な整合性の読み取りをしても、まだ届いていない更新は取得できません。"
+    },
+    {
+      "id": "b",
+      "text": "マルチリージョン強整合性のグローバルテーブルを構成します。切り替え先のレプリカから ConsistentRead を false にした GetItem で読み取ります。",
+      "correct": false,
+      "rationale": "成功済みの更新を守れる構成ですが、結果整合性の読み取りでは直前に確定した値より古い値を返す可能性があります。"
+    },
+    {
+      "id": "c",
+      "text": "マルチリージョン強整合性のグローバルテーブルを構成します。切り替え先のレプリカから ConsistentRead を true にした GetItem で読み取ります。",
+      "correct": true,
+      "rationale": "マルチリージョン強整合性で更新の損失を防ぎ、切り替え先のレプリカへの強力な整合性の読み取りで最新の確定値を取得できます。"
+    },
+    {
+      "id": "d",
+      "text": "単一リージョンの DynamoDB テーブルを使います。アプリケーションが別リージョンに切り替わった後も、元のテーブルに強力な整合性の読み取りを行います。",
+      "correct": false,
+      "rationale": "強力な整合性の読み取りを指定しても、テーブルが置かれたリージョン全体が停止した場合に読み取れる別リージョンのレプリカがありません。"
+    }
+  ],
+  "explanation": "DynamoDB のマルチリージョン強整合性（MRSC）は、書き込み成功を返す前に別の参加リージョンにも同期複製し、成功が通知された書き込みの RPO をゼロにします。サポート対象から 3 リージョンを使い、3 レプリカ、または 2 レプリカと 1 ウィットネス（複製された書き込みを保持するが、アプリケーションからは読み書きできない）の構成を選びます。切り替え先には読み取り可能なレプリカを配置し、GetItem で ConsistentRead を true にします。結果整合性での読み取りは MRSC でも古い値を返す可能性があります。マルチリージョン結果整合性では、切り替え先での読み取り設定を変えても非同期複製中の更新は補えません。",
+  "keyPoints": [
+    "書き込みが別リージョンへ届く条件と、読み取りで最新値を返す条件は別に確認する",
+    "ウィットネスは読み取り先にできないため、切り替え先にはレプリカを置く"
+  ],
+  "references": [
+    {
+      "title": "Multi-Region strong consistency (MRSC)",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/global-tables-mrsc.html"
+    },
+    {
+      "title": "How DynamoDB global tables work",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_HowItWorks.html"
+    },
+    {
+      "title": "DynamoDB read consistency",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+    },
+    {
+      "title": "Resilience and disaster recovery in Amazon DynamoDB",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/disaster-recovery-resiliency.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

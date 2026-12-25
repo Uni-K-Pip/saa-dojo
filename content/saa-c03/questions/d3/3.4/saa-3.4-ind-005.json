@@ -1,0 +1,79 @@
+{
+  "id": "saa-3.4-ind-005",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.4",
+  "knowledgeRefs": [
+    "3.4-K2",
+    "3.4-S1",
+    "3.4-S2"
+  ],
+  "services": [
+    "Amazon VPC",
+    "AWS Resource Access Manager"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "VPC IPAM",
+    "CIDR 割り当て",
+    "リージョン別プール"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "介護サービスの持株会社では、複数の子会社が同じ AWS Organizations 組織内にある自社の AWS アカウントで、複数リージョンに VPC を作ります。将来の VPC 間接続に備え、ネットワーク管理部門は新規 VPC のプライベート IPv4 CIDR が子会社間で重複しないようにし、リージョンごとのアドレス範囲を一元管理したいと考えています。子会社は引き続き自らのアカウントで VPC を作成します。CIDR を 1 件ずつ調整する運用負担が最も少ない構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "子会社ごとに独立したプライベートスコープとリージョン別プールを用意します。各社は共通のアドレス範囲を元に独自のプールから VPC の CIDR を取得します。",
+      "correct": false,
+      "rationale": "別々のプライベートスコープでは同じアドレスを繰り返し利用できます。共通範囲から独立したプールで割り当てると、子会社間での重複は防げません。"
+    },
+    {
+      "id": "b",
+      "text": "管理部門がリージョン別に VPC とサブネットを用意し、AWS RAM で各子会社のアカウントへサブネットを共有します。各社は共有先に業務リソースを配置します。",
+      "correct": false,
+      "rationale": "共有先は既存の VPC の共有サブネットにリソースを配置できます。子会社ごとの新しい VPC に CIDR を割り当てる要件は満たしません。"
+    },
+    {
+      "id": "c",
+      "text": "各子会社はリージョン別の指針を参照して CIDR を選び、VPC を作成します。管理部門は VPC IPAM で作成後の CIDR を監視し、重複があれば調整します。",
+      "correct": false,
+      "rationale": "監視によって重複は見つけられますが、すでに手作業で選んだ CIDR を使って VPC が作られた後です。作成時点の重複も、調整作業もなくなりません。"
+    },
+    {
+      "id": "d",
+      "text": "VPC IPAM の 1 つのプライベートスコープにリージョン別のプールを作り、AWS RAM で各社に共有します。各社は VPC の作成時に、プールから CIDR の割り当てを受けます。",
+      "correct": true,
+      "rationale": "リージョンごとの重複しないアドレス範囲を中央で管理し、子会社は共有されたプールから自社アカウントの VPC に作成時点で CIDR を割り当てられます。"
+    }
+  ],
+  "explanation": "Amazon VPC IP Address Manager（IPAM）を AWS Organizations と統合し、ネットワーク管理部門が共通のプライベートスコープ内に重複しないリージョン別のプールを作ります。各プールのロケールは割り当て先の VPC のリージョンに合わせます。AWS RAM でそのプールを共有すると、子会社は自社アカウントで VPC を作る際に、共有プールから CIDR の割り当てを受けられます。アドレスを決めた後に IPAM で監視する方法では、重複の解消が事後作業として残ります。",
+  "keyPoints": [
+    "VPC の所有権を各アカウントに残す場合はサブネットの共有と IPAM プールの共有を区別する",
+    "将来つなぐ VPC の CIDR の重複を防ぐには、割り当て元のプールを同じプライベートスコープにまとめる"
+  ],
+  "references": [
+    {
+      "title": "How IPAM works",
+      "url": "https://docs.aws.amazon.com/vpc/latest/ipam/how-it-works-ipam.html"
+    },
+    {
+      "title": "Share your VPC subnets with other accounts",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-sharing.html"
+    },
+    {
+      "title": "Share an IPAM pool using AWS RAM",
+      "url": "https://docs.aws.amazon.com/vpc/latest/ipam/share-pool-ipam.html"
+    },
+    {
+      "title": "Create a Regional IPv4 pool",
+      "url": "https://docs.aws.amazon.com/vpc/latest/ipam/create-reg-ipam.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

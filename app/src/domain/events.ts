@@ -1,9 +1,11 @@
 // 端末内の学習記録（追記専用のイベントログ）。統計・復習予定・設定はすべてここから再計算する。
 
+import type { HeldOutPool } from '../../../scripts/lib/pools.mjs';
+
 export type Confidence = 'sure' | 'maybe' | 'guess';
 export type MissReason = 'knowledge' | 'misread' | 'two-choice' | 'timeout';
-export type AnswerMode = 'practice' | 'basics' | 'review' | 'lesson' | 'mock' | 'mockA' | 'mockB' | 'unit';
-export type MockKind = 'random' | 'mockA' | 'mockB';
+export type AnswerMode = 'practice' | 'basics' | 'review' | 'lesson' | 'mock' | HeldOutPool | 'unit';
+export type MockKind = 'random' | HeldOutPool;
 export type FlashcardRating = 1 | 2 | 3 | 4;
 
 export interface EventBase {

@@ -1,0 +1,76 @@
+{
+  "id": "saa-1.1-ind-006",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.1",
+  "knowledgeRefs": [
+    "1.1-K1",
+    "1.1-K4",
+    "1.1-S5"
+  ],
+  "services": [
+    "Amazon S3",
+    "AWS Identity and Access Management (IAM)",
+    "AWS Organizations"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "クロスアカウントアクセス",
+    "バケットポリシー",
+    "IAM パス"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "映画配給グループは、共有アカウントの Amazon S3 バケットに納品素材を保管しています。別アカウントの制作チームが素材を取得します。バケットポリシーで、グループの AWS Organizations 組織に属するアカウントのうち、IAM パスが /delivery/ 配下のロールだけに取得を許可します。利用側の納品ロールにも s3:GetObject を許可します。新設アカウントはバケットポリシーを更新せずに利用を始める必要があります。最小権限を満たす許可の設定はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "aws:PrincipalOrgID を条件に使い、グループの組織 ID と一致する利用側のプリンシパルに対象オブジェクトの取得を許可します。",
+      "correct": false,
+      "rationale": "新設アカウントは組織への追加で条件を満たします。組織内で読み取り権限を設定された納品担当外のプリンシパルも、バケット側の許可を満たしてしまいます。"
+    },
+    {
+      "id": "b",
+      "text": "Principal に既存の納品ロールの ARN を個別に列挙し、指定したロールに対象オブジェクトの取得を許可します。",
+      "correct": false,
+      "rationale": "列挙済みのロールに許可を限定できます。新設アカウントの納品ロールには別の ARN が割り当てられるため、利用開始にはバケットポリシーの更新が必要です。"
+    },
+    {
+      "id": "c",
+      "text": "aws:PrincipalArn を条件に使い、任意のアカウントの /delivery/ 配下の IAM ロールに対象オブジェクトの取得を許可します。",
+      "correct": false,
+      "rationale": "ロールのパスは検査できます。組織への所属は検査しないため、組織外のアカウントが同じパスに作ったロールも、バケット側の許可を満たしてしまいます。"
+    },
+    {
+      "id": "d",
+      "text": "組織 ID とロール ARN のパスを同じ許可ステートメントの条件に指定し、両方が一致するプリンシパルに対象オブジェクトの取得を許可します。",
+      "correct": true,
+      "rationale": "組織の条件でアカウントを絞り、ARN の条件で対象ロールを絞れます。アカウント ID の追加登録が不要で、ロール側の許可によりクロスアカウント取得が成立します。"
+    }
+  ],
+  "explanation": "バケットポリシーの許可ステートメントで Principal を * とし、StringEquals の aws:PrincipalOrgID と ArnLike の aws:PrincipalArn を同じ Condition に置きます。ARN のパターンにはアカウント部をワイルドカードにした IAM ロール ARN（arn:aws:iam::*:role/delivery/*）を使います。ロールを引き受けたリクエストでも aws:PrincipalArn には IAM ロール自体の ARN が入り、許可には両条件の成立が必要です。組織条件があるため、新設アカウントごとの ARN の列挙も不要です。対象オブジェクトの s3:GetObject は、利用側のロールのポリシーにも設定します。",
+  "keyPoints": [
+    "クロスアカウントアクセスでは、リソース側と利用側の両方の許可を確認する",
+    "組織への所属とロールの用途を同じ許可ステートメントの別々の条件で検査できる"
+  ],
+  "references": [
+    {
+      "title": "AWS global condition context keys",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+    },
+    {
+      "title": "Conditions with multiple context keys or values",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-logic-multiple-context-keys-or-values.html"
+    },
+    {
+      "title": "AWS JSON policy elements: Principal",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

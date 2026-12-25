@@ -1,0 +1,76 @@
+{
+  "id": "saa-3.5-ind-001",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.5",
+  "knowledgeRefs": [
+    "3.5-K2",
+    "3.5-K6",
+    "3.5-K7",
+    "3.5-S2"
+  ],
+  "services": [
+    "Amazon Kinesis"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "Kinesis Data Streams",
+    "拡張ファンアウト",
+    "保持期間",
+    "再読込"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "空調メーカーは、機器の計測値を Amazon Kinesis Data Streams の単一ストリームに送っています。3 つのチームが独立したコンシューマーで全レコードを処理し、他チームの読み取り量が増えても、自チームの読み取り帯域が減らないようにする必要があります。各チームは通常、到着したレコードを順次処理し、最後に処理した位置を記録しています。最長 48 時間停止した後も、そこから未処理レコードを読み直せるようにします。これらを満たす構成のうち、運用上の負担が最も少ないものはどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "単一ストリームの保持期間を 72 時間に設定します。各チームは共有スループットのコンシューマーを使い、自分の処理位置から読み取りを再開します。",
+      "correct": false,
+      "rationale": "停止後の読み直しはできますが、同じシャードを読むコンシューマーが読み取りスループットを共有するため、他チームの読み取り量の影響を受けます。"
+    },
+    {
+      "id": "b",
+      "text": "単一ストリームの保持期間を 72 時間に設定します。チームごとに拡張ファンアウトのコンシューマーを登録し、自分の処理位置から読み取りを再開します。",
+      "correct": true,
+      "rationale": "必要な再読込期間を確保し、コンシューマーごとにシャードの専用読み取り帯域を使えます。プロデューサーは引き続き単一ストリームに送信します。"
+    },
+    {
+      "id": "c",
+      "text": "単一ストリームの保持期間を 24 時間に設定します。チームごとに拡張ファンアウトのコンシューマーを登録し、自分の処理位置から読み取りを再開します。",
+      "correct": false,
+      "rationale": "チームごとの帯域は確保できますが、48 時間後の再開時には 24 時間を超えた未処理レコードが保持されていません。"
+    },
+    {
+      "id": "d",
+      "text": "保持期間が 72 時間のストリームをチーム別に用意し、それぞれにコンシューマーを 1 つ置きます。送信側で全ストリームに同じ計測値を書き込みます。",
+      "correct": false,
+      "rationale": "チームごとの帯域と再読込期間は確保できますが、送信側の複製処理と送信先ストリームの監視、管理が追加で必要です。"
+    }
+  ],
+  "explanation": "Kinesis Data Streams の保持期間は個々のレコードを再取得できる期間です。72 時間に設定すれば、最長 48 時間の停止後も保存した位置から読み取りを再開できます。さらに各チームのコンシューマーを拡張ファンアウトに登録すると、同じシャードから独立した専用スループットで読み取れます。共有読み取りでは保持期間を十分に延ばしてもチーム間の帯域競合は残ります。チーム別のストリームを作る方法でも分離できますが、同じレコードを複数の送信先に書き込む運用が増えます。",
+  "keyPoints": [
+    "読み取り帯域の分離はコンシューマーの方式、再読込できる期間はストリームの保持設定で決まる",
+    "読み取り再開に備えて処理位置を記録し、保持期間に停止と復旧に必要な余裕を含める"
+  ],
+  "references": [
+    {
+      "title": "Develop enhanced fan-out consumers with dedicated throughput",
+      "url": "https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html"
+    },
+    {
+      "title": "Change the data retention period",
+      "url": "https://docs.aws.amazon.com/streams/latest/dev/kinesis-extended-retention.html"
+    },
+    {
+      "title": "PutRecords",
+      "url": "https://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutRecords.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

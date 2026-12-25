@@ -1,0 +1,74 @@
+{
+  "id": "saa-1.1-ind-012",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.1",
+  "knowledgeRefs": [
+    "1.1-K4",
+    "1.1-S2"
+  ],
+  "services": [
+    "AWS Identity and Access Management (IAM)",
+    "Amazon EC2"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "IAM",
+    "PassRole",
+    "インスタンスプロファイル"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "靴工場では、検証環境の担当者が同一 AWS アカウント内で検証用の Amazon EC2 インスタンスを起動します。担当者には起動に必要な EC2 権限があり、アプリ用として承認された IAM ロールはインスタンスプロファイルに登録済みです。同じアカウントには、EC2 が引き受けられる管理用ロールもあります。担当者が起動時にアプリ用ロールだけを EC2 に渡せるようにするには、最小権限の観点からどの設定が適切ですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "起動に必要な ec2:RunInstances などの EC2 権限を使い、起動時に承認済みのインスタンスプロファイルを選びます。",
+      "correct": false,
+      "rationale": "EC2 の起動を許可しても、起動時に含める IAM ロールを EC2 に渡す権限は別途必要です。"
+    },
+    {
+      "id": "b",
+      "text": "担当者に iam:PassRole を許可し、リソースを承認済みロールの ARN、渡す先を EC2 に限定します。",
+      "correct": true,
+      "rationale": "iam:PassRole のリソース指定が渡せるロールを限定し、iam:PassedToService が渡す先を EC2 に限定します。"
+    },
+    {
+      "id": "c",
+      "text": "担当者に iam:PassRole を許可し、渡す先を EC2 に限定します。ロールのリソース指定にはワイルドカードを使います。",
+      "correct": false,
+      "rationale": "渡す先を EC2 に限定しても、対象ロールがワイルドカードなら、同じく EC2 が引き受けられる管理用ロールまで渡せます。"
+    },
+    {
+      "id": "d",
+      "text": "承認済みロールの信頼ポリシーに担当者の IAM ロールを追加し、担当者にそのロールの sts:AssumeRole を許可します。",
+      "correct": false,
+      "rationale": "担当者が承認済みロールの一時認証情報を得る権限です。担当者が起動時にロールを EC2 に渡すための iam:PassRole は得られません。"
+    }
+  ],
+  "explanation": "EC2 の起動を許可する操作と、起動するインスタンスに IAM ロールを付けるための委譲は別々に評価されます。担当者のポリシーで iam:PassRole のリソースに承認済みロールの ARN を指定し、iam:PassedToService を ec2.amazonaws.com に絞ります。インスタンスはプロファイルを通じてロールを利用します。担当者自身に sts:AssumeRole を付与すると、その担当者がロールの認証情報を取得できるようになりますが、EC2 への委譲権限は付与されません。",
+  "keyPoints": [
+    "ロールを使用する権限と、サービスにロールを渡す権限を区別する",
+    "PassRole ではロールの ARN と委譲先サービスの両方を確認する"
+  ],
+  "references": [
+    {
+      "title": "Grant permissions to attach an IAM role to an instance",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/permission-to-pass-iam-roles.html"
+    },
+    {
+      "title": "Grant a user permissions to pass a role to an AWS service",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html"
+    },
+    {
+      "title": "Switch to an IAM role (AWS API)",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-api.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

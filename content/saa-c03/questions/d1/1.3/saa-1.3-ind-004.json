@@ -1,0 +1,74 @@
+{
+  "id": "saa-1.3-ind-004",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-K2",
+    "1.3-S5",
+    "1.3-S6"
+  ],
+  "services": [
+    "Amazon DynamoDB"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "ポイントインタイムリカバリ",
+    "DynamoDB Streams",
+    "復旧時の切り替え"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "カーシェア会社は、予約台帳を Amazon DynamoDB に保存し、DynamoDB Streams で更新を精算処理に渡しています。昨夜のオンデマンドバックアップ取得後に正規の変更があり、その後に誤更新が発生しました。誤更新の直前はポイントインタイムリカバリで指定でき、書き込みは停止済みです。元のテーブルを調査用に残し、正規の変更を復旧します。書き込み再開後も精算処理を継続できる復旧手順はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "昨夜のオンデマンドバックアップを新規テーブルに復元します。復元先で Streams を有効にし、精算処理の参照先を新しいストリームに切り替えてから書き込みを再開します。",
+      "correct": false,
+      "rationale": "書き込み再開後の更新は受け取れますが、昨夜のバックアップから誤更新の直前までに行われた正規の変更は復旧されません。"
+    },
+    {
+      "id": "b",
+      "text": "ポイントインタイムリカバリで誤更新の直前を新規テーブルに復元します。復元先の Streams の設定は変更せず、精算処理を復元先のストリームにつないでから書き込みを再開します。",
+      "correct": false,
+      "rationale": "テーブルデータは希望する時点に戻せます。Streams 設定は復元時に引き継がれないため、精算処理が接続できるストリームは作成されません。"
+    },
+    {
+      "id": "c",
+      "text": "ポイントインタイムリカバリで誤更新の直前を新規テーブルに復元します。復元先で Streams を有効にし、精算処理を新しいストリームにつないでから書き込みを再開します。",
+      "correct": true,
+      "rationale": "正規の変更を含む台帳を元のテーブルと別に復旧し、書き込み再開前に復元先の変更を精算処理が読み取れるようにできます。"
+    },
+    {
+      "id": "d",
+      "text": "ポイントインタイムリカバリで誤更新の直前を新規テーブルに復元して Streams を有効にします。精算処理は元のストリームの参照を維持し、書き込み先だけを切り替えます。",
+      "correct": false,
+      "rationale": "復元先の更新は新しいストリームに記録されます。元のストリームを参照する精算処理には、切り替え後の予約更新が届きません。"
+    }
+  ],
+  "explanation": "ポイントインタイムリカバリは指定した時点のデータを新規テーブルへ復元するため、元のテーブルを調査用に残せます。オンデマンドバックアップは取得時点のスナップショットなので、その後に入った正規の変更の復旧には使えません。Streams やポイントインタイムリカバリなどの設定は復元先に引き継がれないので、新規テーブルで有効にし直します。新しいストリームは元のものと異なるため、精算処理の参照先を更新し、必要な読み取り権限も設定してから、アプリの書き込み先を切り替えて再開します。",
+  "keyPoints": [
+    "復元で引き継がれるデータと、自分で設定し直す機能を確認する",
+    "ストリームの利用側は、新規テーブルで有効にしたストリームを参照する"
+  ],
+  "references": [
+    {
+      "title": "Restoring a DynamoDB table to a point in time",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/PointInTimeRecovery.Tutorial.html"
+    },
+    {
+      "title": "Recovery by initiating a table restore",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-pitr-recovery-table-restore.html"
+    },
+    {
+      "title": "Backup and restore for DynamoDB",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Backup-and-Restore.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

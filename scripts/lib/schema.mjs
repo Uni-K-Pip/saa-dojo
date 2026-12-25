@@ -1,6 +1,7 @@
 // コンテンツのスキーマ。validate.mjs / coverage.mjs が使い、app 側の型もこれに合わせる。
 // 互換性を保つため、項目の削除・必須化はしない（任意項目の追加のみ）。
 import { z } from 'zod';
+import { MOCK_COMPOSITION, POOLS } from './pools.mjs';
 
 export const EXAM = 'SAA-C03';
 export const CONTENT_ROOT = 'content/saa-c03';
@@ -30,10 +31,8 @@ export const REVIEW_STATUSES = ['verified', 'pending', 'needs-fix', 'rejected'];
 // 判断軸: 問題文の制約語が何を最優先しているか
 export const QUALIFIERS = ['cost', 'operational', 'availability', 'performance', 'security', 'minimal-change', 'other'];
 export const PATTERN_QUALIFIERS = QUALIFIERS.filter((qualifier) => qualifier !== 'other');
-// basics: 基礎講座の確認問題 / practice: 演習 / mockA・mockB: 保留模試（演習には出さない）
-export const POOLS = ['basics', 'practice', 'mockA', 'mockB'];
-// 本番の65問をドメイン比重（30/26/24/20%）で割り振った数
-export const MOCK_COMPOSITION = { 1: 20, 2: 17, 3: 15, 4: 13 };
+// basics: 基礎講座の確認問題 / practice: 演習 / mockA・mockB・mockC: 保留模試（演習には出さない）
+export { MOCK_COMPOSITION, POOLS };
 
 export function hostAllowed(url) {
   try {
@@ -867,5 +866,37 @@ export const MaterialStatusSchema = z
     guides: z.record(z.string().regex(DOC_ID).startsWith('guide-', { message: 'ガイドの id ではない' }), MaterialStatusRecordSchema).optional(),
     flashcards: z.record(z.string().regex(FLASHCARD_ID, { message: 'カードの id ではない' }), MaterialStatusRecordSchema).optional(),
     glossary: z.record(z.string().min(1).max(80), MaterialStatusRecordSchema).optional(),
+  })
+  .strict();
+
+// 文と図鑑の事実の対応（content/saa-c03/fact-links.json。道具だけが書く。検査は scripts/lib/fact-links.mjs）。
+// 位置は、front matter を除いた本文の文字列の、JavaScript の文字の位置（UTF-16）
+const linkedFacts = (min) => z.array(z.string().regex(FACT_ID)).min(min)
+  .superRefine((ids, ctx) => {
+    const repeated = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+    if (repeated.length) ctx.addIssue({ code: 'custom', message: `同じ事実が 2 つ以上あります: ${repeated.join(', ')}` });
+  });
+const materialHashText = z.string().regex(/^[0-9a-f]{12}$/);
+const position = z.number().int().min(0);
+const FactMarkSchema = z
+  .object({
+    row: z.literal(true).optional(), // 表の行の印。印を置く位置（第 1 列のセルの終わり）は at
+    start: position,
+    end: position,
+    at: position.optional(),
+    tail: z.string().min(1).refine((s) => [...s].length <= 12, { message: '12 字までにしてください' }), // at の直前の、見える文字
+    facts: linkedFacts(1),
+  })
+  .strict()
+  .refine((m) => (m.row === true) === (m.at !== undefined), { message: 'at は、表の行（row）の印にだけ書きます' });
+const MarkedBodySchema = z.object({ hash: materialHashText, marks: z.array(FactMarkSchema) }).strict();
+export const FactLinksSchema = z
+  .object({
+    facts: z.record(z.string().regex(FACT_ID), materialHashText), // 対応を作った時の、事実の中身のハッシュ
+    lessons: z.record(MarkedBodySchema),
+    cheatsheets: z.record(MarkedBodySchema),
+    guides: z.record(MarkedBodySchema),
+    flashcards: z.record(z.object({ hash: materialHashText, answer: linkedFacts(0), facts: linkedFacts(1) }).strict()),
+    glossary: z.record(z.object({ hash: materialHashText, facts: linkedFacts(1) }).strict()),
   })
   .strict();

@@ -1,0 +1,86 @@
+{
+  "id": "saa-2.1-ind-001",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K5",
+    "2.1-K11",
+    "2.1-S1",
+    "2.1-S3"
+  ],
+  "services": [
+    "Amazon SNS",
+    "Amazon SQS"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "ファンアウト",
+    "FIFO",
+    "メッセージグループ"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "電力会社は、設備ごとの点検状態の変更を、作業計画システムと監査システムへ通知します。両システムがすべての変更を独立に受け取り、片方が停止しても、もう片方は受信を続けられる必要があります。同じ設備の通知は発行順に受信し、ある設備の処理が滞っても、別の設備の通知は受信を続けます。通知元は各変更を一度だけ発行し、送信先ごとの配信や受信側での並べ替えは実装しません。組み合わせる対応を 2 つ選んでください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon SNS の FIFO トピックを作成し、メッセージグループ ID に設備 ID を指定して各変更を発行します。",
+      "correct": true,
+      "rationale": "設備 ID でメッセージグループを分けると、同じ設備内の発行順を維持しながら、異なる設備のメッセージを並行して配信できます。"
+    },
+    {
+      "id": "b",
+      "text": "Amazon SNS の FIFO トピックを作成し、全設備の変更に共通のメッセージグループ ID を指定して発行します。",
+      "correct": false,
+      "rationale": "すべての設備を 1 つのメッセージグループに含めると、設備間にも順序制約がかかり、同じ受信システム内で設備ごとに独立して受信できません。"
+    },
+    {
+      "id": "c",
+      "text": "Amazon SQS の FIFO キューを 1 つ作成してトピックを購読させ、両システムが同じキューから受信します。",
+      "correct": false,
+      "rationale": "両システムは同じキューのコンシューマーとしてメッセージを取り合います。各システムに個別のコピーが配信される構成ではありません。"
+    },
+    {
+      "id": "d",
+      "text": "システムごとに Amazon SQS の FIFO キューを作成し、各キューで同じトピックを購読します。",
+      "correct": true,
+      "rationale": "各キューに変更が配信され、両システムがそれぞれのキューから発行順を維持して受信できます。一方のシステムの停止は他方の受信を妨げません。"
+    },
+    {
+      "id": "e",
+      "text": "システムごとに Amazon SQS の標準キューを作成し、各キューで同じトピックを購読します。",
+      "correct": false,
+      "rationale": "システムごとにキューを用意すると受信を分離できますが、標準キューは同じ設備の通知が発行順に届くことを保証しません。"
+    }
+  ],
+  "explanation": "設備 ID をメッセージグループ ID に指定して、各変更を Amazon SNS の FIFO トピックに発行し、各システム専用の Amazon SQS FIFO キューで購読します。トピックが同じ変更を各キューに配り、受信の進み具合はキューごとに分かれます。グループ内では順序を維持でき、グループが異なれば他の設備の処理を待たずに受信できます。キューを共有すると同じ変更を両システムに届けられず、標準キューを使うと順序を保証できません。",
+  "keyPoints": [
+    "全購読者への配信はトピック、購読者ごとの受信の分離は専用キューで実現する",
+    "FIFO のグループには、業務上の順序を保証したい単位を指定する"
+  ],
+  "references": [
+    {
+      "title": "Amazon SNS message grouping for FIFO topics",
+      "url": "https://docs.aws.amazon.com/sns/latest/dg/fifo-message-grouping.html"
+    },
+    {
+      "title": "Amazon SQS FIFO queue delivery logic",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html"
+    },
+    {
+      "title": "Amazon SQS visibility timeout",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+    },
+    {
+      "title": "Amazon SNS message ordering details for FIFO topics",
+      "url": "https://docs.aws.amazon.com/sns/latest/dg/fifo-topic-message-ordering.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

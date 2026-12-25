@@ -1,0 +1,75 @@
+{
+  "id": "saa-2.1-ind-011",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K5",
+    "2.1-K11",
+    "2.1-S3"
+  ],
+  "services": [
+    "Amazon SNS",
+    "Amazon SQS"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "本文フィルター",
+    "SNS 購読",
+    "デッドレターキュー"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "複数の保育施設を運営する法人の給食管理システムは、1 つの Amazon SNS トピックに配送通知を発行しています。通知先を決める施設コードは JSON 本文にだけ含まれ、発行側のアプリケーションは変更できません。施設ごとに Amazon SQS の受信キューがあり、SNS が届けられなかった通知は、施設別の専用キューに保管する必要があります。サブスクリプション（購読）のフィルターポリシーと SQS のデッドレターキューを使う場合、どの設定が要件を満たし、運用上の負担も最も少なくなりますか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "メッセージ本文をフィルター対象に指定し、施設ごとの受信キューに専用のデッドレターキューを設定します。",
+      "correct": false,
+      "rationale": "本文による振り分けはできます。受信キューのデッドレターキューは、その受信キューに入った後で処理できなかった通知を扱うため、SNS が届けられなかった通知は保管できません。"
+    },
+    {
+      "id": "b",
+      "text": "メッセージ属性をフィルター対象に指定し、施設ごとの購読に専用のデッドレターキューを設定します。",
+      "correct": false,
+      "rationale": "配信失敗を購読ごとに隔離できますが、メッセージ属性を対象とするフィルターは JSON 本文だけにある施設コードを評価できません。"
+    },
+    {
+      "id": "c",
+      "text": "メッセージ本文をフィルター対象に指定し、全施設の購読に共通のデッドレターキューを設定します。",
+      "correct": false,
+      "rationale": "本文による振り分けと配信失敗の保管はできますが、異なる施設の失敗通知が同じキューに入るため、施設別の専用キューに隔離する要件を満たしません。"
+    },
+    {
+      "id": "d",
+      "text": "メッセージ本文をフィルター対象に指定し、施設ごとの購読に専用のデッドレターキューを設定します。",
+      "correct": true,
+      "rationale": "本文の施設コードで通知を振り分け、SNS から各購読先に配信できなかった通知を個別のキューに保管できます。発行側の変更や独自の振り分け処理の追加が不要です。"
+    }
+  ],
+  "explanation": "SNS のフィルターポリシーの適用範囲（FilterPolicyScope）を MessageBody に設定すると、発行側でメッセージ属性を追加しなくても、JSON 本文の施設コードを使って振り分けられます。SNS が受信キューに配信できなかった通知を記録するには、購読の RedrivePolicy で、施設ごとに異なるデッドレターキューを指定します。受信キューに設定する SQS のデッドレターキューは、配信後にコンシューマーが処理できなかった通知を扱います。",
+  "keyPoints": [
+    "SNS のフィルターで使う値が、本文とメッセージ属性のどちらに含まれるかを確認する",
+    "デッドレターキューは、SNS からの配信と SQS からの消費のうち、失敗を記録したい側に設定する"
+  ],
+  "references": [
+    {
+      "title": "Amazon SNS subscription filter policy scope",
+      "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-message-filtering-scope.html"
+    },
+    {
+      "title": "Amazon SNS dead-letter queues",
+      "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-dead-letter-queues.html"
+    },
+    {
+      "title": "Using dead-letter queues in Amazon SQS",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

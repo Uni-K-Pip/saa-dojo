@@ -1,0 +1,82 @@
+{
+  "id": "saa-1.3-ind-010",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-K2",
+    "1.3-S1",
+    "1.3-S4",
+    "1.3-S5"
+  ],
+  "services": [
+    "AWS Backup",
+    "AWS Resource Access Manager",
+    "AWS Key Management Service (AWS KMS)",
+    "Amazon EBS"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "論理的にエアギャップされたボールト",
+    "クロスアカウント復元",
+    "カスタマーマネージドキー"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "家電修理事業者は Amazon EBS の暗号化済みバックアップを AWS Backup の論理的にエアギャップされたボールト（以下、隔離ボールト）に隔離することにしました。現在のボリュームは AWS マネージドキーの aws/ebs で暗号化されています。障害時に本番アカウントへログインできなくても、指定した復旧アカウントから同じリージョンに復元できるようにします。必要なキーと権限は事前に構成でき、障害時にも利用できる前提です。障害発生後の管理者の作業を最も少なくするには、どうすべきですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "aws/ebs で暗号化した既存のボリュームを使います。隔離ボールトへのコピーを設定し、AWS RAM で復旧アカウントに事前共有します。",
+      "correct": false,
+      "rationale": "共有の方法は適切ですが、EBS など AWS Backup の完全管理対象外のリソースを AWS マネージドキーで暗号化している場合、その復旧ポイントは隔離ボールトへコピーできません。"
+    },
+    {
+      "id": "b",
+      "text": "AWS KMS のカスタマーマネージドキーで暗号化した EBS ボリュームに切り替え、その復旧ポイントを隔離ボールトへコピーします。障害が起きた後に AWS RAM で復旧アカウントへ共有します。",
+      "correct": false,
+      "rationale": "コピーは可能ですが、障害発生後にボールトを所有する本番アカウントで共有手続きが必要です。本番アカウントにログインできない場合の要件を満たしません。"
+    },
+    {
+      "id": "c",
+      "text": "AWS KMS のカスタマーマネージドキーで暗号化した EBS ボリュームに切り替え、その復旧ポイントを隔離ボールトへコピーします。隔離ボールトに承認チームを設定し、障害時は復旧アカウントからマルチパーティー承認（MPA）でアクセスを申請します。",
+      "correct": false,
+      "rationale": "マルチパーティー承認を事前に設定すれば、本番アカウントにログインできなくても復旧できます。ただし、障害発生後に復旧アカウントからの申請と承認チームの承認が必要なため、事前共有より作業が増えます。"
+    },
+    {
+      "id": "d",
+      "text": "AWS KMS のカスタマーマネージドキーで暗号化した EBS ボリュームに切り替え、その復旧ポイントを隔離ボールトへコピーします。AWS RAM で復旧アカウントを指定して事前共有します。",
+      "correct": true,
+      "rationale": "EBS のコピーに対応するキーを使用し、復旧アカウントが事前に共有を利用できるようにします。必要な権限を持つ復旧アカウントから直接復元できます。"
+    }
+  ],
+  "explanation": "EBS は AWS Backup の完全管理対象ではないため、aws/ebs で暗号化したままでは論理的にエアギャップされたボールトにコピーできません。元ボリュームのスナップショットをコピーする際にカスタマーマネージドキーを指定し、そのコピーから作ったボリュームに切り替えます。隔離ボールトへコピーするときは、AWS Backup のコピーロールに元ボリュームのキーの利用とグラントの作成を許可します。コピー後の復旧ポイントは隔離ボールトの作成時に選んだキーで暗号化されます。ボールトをカスタマーマネージドキーで暗号化する場合は、キーのポリシーで復旧アカウントの復元ロールと AWS Backup のサービスリンクロールにそのキーの利用とグラントの作成を許可します。復旧アカウントを個別に指定して事前に共有を有効にし、招待が必要なときは復旧側で承認を済ませます。さらに、そのアカウントの復元ロールを準備すれば、障害発生後に本番アカウントから共有を開始する作業が省けます。マルチパーティー承認を使う構成も本番アカウントにログインせずに復元できますが、障害時にアクセスの申請と承認が必要です。",
+  "keyPoints": [
+    "EBS の復旧ポイントを隔離ボールトへコピーする際は、元ボリュームのキーの種類とコピーロールの権限を確認する",
+    "クロスアカウント復元では、ボールトの事前共有と復元ロールの準備を済ませる"
+  ],
+  "references": [
+    {
+      "title": "Primary backups to logically air-gapped vaults",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/lag-vault-primary-backup.html"
+    },
+    {
+      "title": "Logically air-gapped vault",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
+    },
+    {
+      "title": "Multi-party approval for logically air-gapped vaults",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/multipartyapproval.html"
+    },
+    {
+      "title": "Amazon EBS encryption",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

@@ -1,0 +1,76 @@
+{
+  "id": "saa-4.1-ind-006",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.1",
+  "knowledgeRefs": [
+    "4.1-K5",
+    "4.1-K7",
+    "4.1-S6",
+    "4.1-S9"
+  ],
+  "services": [
+    "AWS Backup",
+    "Amazon EFS"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "バックアップライフサイクル",
+    "ウォームストレージ",
+    "コールドストレージ"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "舞台美術の制作会社は、制作データを保存する Amazon EFS ファイルシステムを AWS Backup で保護しています。制作中のファイルは日々更新され、不要になったファイルは削除されます。日次の復旧ポイントは作成後 21 日間、すぐに復元を開始できるようウォームストレージで保持し、月末分を除き期限切れにする必要があります。月末の復旧ポイントも最初の 21 日間は同じように使い、その後は取り出すことがほとんどない監査用として数年間だけ保存します。これらの保持要件を満たし、バックアップの保管コストを最も抑えられる設定はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "日次分も月末分も作成から 21 日後にコールドストレージへ移します。日次分は作成から 21 日で期限切れにし、月末分は監査期間の満了まで保持します。",
+      "correct": false,
+      "rationale": "短期の復元に必要なウォーム期間は考慮していますが、日次分にはコールド移行後の保持期間がありません。AWS Backup の最低保管期間を満たせない設定です。"
+    },
+    {
+      "id": "b",
+      "text": "日次分はウォームのまま 21 日で期限切れにします。月末分は 21 日間ウォームで保持してからコールドストレージへ移し、監査期間の満了まで保持します。",
+      "correct": true,
+      "rationale": "日次分は短期復元のためウォームに置き、月末分だけは短期復元の期間を過ぎてからコールドに移せます。数年間の保持ならコールドの最低保管期間も満たします。"
+    },
+    {
+      "id": "c",
+      "text": "日次分と月末分をウォームに置き、日次分は 21 日、月末分は監査期間の満了まで保持します。Amazon EFS 側でアクセス頻度の低いファイルを EFS Archive に移します。",
+      "correct": false,
+      "rationale": "EFS Archive に移るのは稼働中のファイルシステム内のデータです。AWS Backup の月末復旧ポイントはウォームに残り、その保管コストは下がりません。"
+    },
+    {
+      "id": "d",
+      "text": "日次分と月末分を別のバックアップルールで保持します。日次分は 21 日で期限切れにし、月末分は監査期間の満了までウォームで保持します。",
+      "correct": false,
+      "rationale": "保持期間と復元の要件は満たしますが、監査用復旧ポイントを全期間ウォームに置くため、コールドへ移行可能なデータの長期保管の費用を削減できません。"
+    }
+  ],
+  "explanation": "AWS Backup の保持と階層移行はバックアップルールごとに設定できます。21 日で期限切れにする日次分はウォームに置き、月末分は 21 日経過後にコールドストレージへ移します。コールドに移行したバックアップには、ウォーム期間とは別に最低 90 日の保管期間が必要です。Amazon EFS の増分バックアップでは、ウォームの復旧ポイントからも参照されるデータはウォームのまま課金され、コールドの復旧ポイントだけが参照するデータがコールド課金になります。稼働中の EFS ファイルを Archive に移しても、バックアップルールの階層設定は変わりません。",
+  "keyPoints": [
+    "コールド移行を設定するときは、短期復元に必要な期間と移行後の最低保管期間を別々に確保する",
+    "EFS のファイルのストレージクラスと、AWS Backup の復旧ポイントの保管階層は別の設定"
+  ],
+  "references": [
+    {
+      "title": "Backup plan options and configuration",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/plan-options-and-configuration.html"
+    },
+    {
+      "title": "Backing up EFS file systems",
+      "url": "https://docs.aws.amazon.com/efs/latest/ug/awsbackup.html"
+    },
+    {
+      "title": "Amazon EFS lifecycle management",
+      "url": "https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

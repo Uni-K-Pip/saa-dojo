@@ -1,4 +1,5 @@
 // 進行中のセッション（端末内だけに保存する。同期・書き出しの対象外）
+import type { HeldOutPool } from '../../../scripts/lib/pools.mjs';
 import type { AnswerMode, Confidence, MockKind } from './events';
 
 export interface PracticeResult {
@@ -12,7 +13,7 @@ export interface PracticeResult {
 export interface PracticeSession {
   id: string;
   kind: 'practice';
-  mode: Exclude<AnswerMode, 'mock' | 'mockA' | 'mockB'>;
+  mode: Exclude<AnswerMode, 'mock' | HeldOutPool>;
   unitId?: string;
   title: string;
   questionIds: string[];

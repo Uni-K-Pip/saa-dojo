@@ -1,0 +1,75 @@
+{
+  "id": "saa-3.5-ind-004",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.5",
+  "knowledgeRefs": [
+    "3.5-K2",
+    "3.5-K4",
+    "3.5-S6"
+  ],
+  "services": [
+    "AWS Glue",
+    "Amazon S3"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "増分 ETL",
+    "ジョブブックマーク",
+    "遅延到着"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "ある自転車レースの計時会社は、公式計時の JSON ファイルを Amazon S3 に保存し、AWS Glue の日次ジョブで変換します。ファイルはレース開催日を含むプレフィックスに保存し、保存後は上書きしません。過去の開催日のファイルが遅れて届くことがあり、それらも次の変換に含める必要があります。以前の実行で処理済みのファイルの再読み込みを避けながら、処理履歴の管理にかかる運用負担を最も減らせる方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "AWS Glue クローラーを増分モードで実行し、データカタログのテーブルを参照する変換ジョブは、ブックマークを使用せずに実行します。",
+      "correct": false,
+      "rationale": "増分クローラーは新しいパーティションのカタログ登録を効率化します。変換ジョブがすでに処理した入力ファイルは記録しないため、変換時の再読み込みを防げません。"
+    },
+    {
+      "id": "b",
+      "text": "変換ジョブの対象を、前日に開催されたレースのプレフィックスに絞ります。変換ジョブ側では処理済みファイルの履歴を管理しません。",
+      "correct": false,
+      "rationale": "プレフィックスの開催日と実際の到着日は別です。開催日から遅れて到着したファイルは過去のプレフィックスに入るため、次の変換から漏れます。"
+    },
+    {
+      "id": "c",
+      "text": "変換ジョブでジョブブックマークを有効にし、各実行の開始前にリセットします。すべての開催日のプレフィックスを入力元にします。",
+      "correct": false,
+      "rationale": "遅れて到着したファイルも読み込めますが、毎回リセットすると以前に成功した実行の進捗が失われるため、処理済みファイルも再読み込みします。"
+    },
+    {
+      "id": "d",
+      "text": "すべての開催日のプレフィックスを変換ジョブの入力範囲にします。AWS Glue のジョブブックマークを有効にし、処理の正常完了時に進捗を保存します。",
+      "correct": true,
+      "rationale": "AWS Glue が S3 オブジェクトの最終更新時刻に基づいて増分入力を選びます。保存済みファイルに上書きがなければ、開催日に依存せず、遅れて追加された入力も次の実行で処理できます。"
+    }
+  ],
+  "explanation": "AWS Glue のジョブブックマークを使うと、S3 入力の最終更新時刻を基に、次に読み込むオブジェクトを選べます。開催日のプレフィックスを固定条件で絞らないため、過去の開催日用に新しく置かれたファイルも対象になります。スクリプトでは、入力元ごとの進捗を識別する名前（transformation_ctx）を実行のたびに変えずに使い、処理に成功した時点で job.commit を呼び出して進捗を保存します。増分クローラーが管理するのはカタログのパーティションであり、変換の実行履歴とは用途が異なります。",
+  "keyPoints": [
+    "S3 のキーに付けた業務日付と、オブジェクトの最終更新時刻を区別する",
+    "クローラーの増分検出と ETL ジョブの処理済み入力の追跡は、それぞれ別の機能"
+  ],
+  "references": [
+    {
+      "title": "Tracking processed data using job bookmarks",
+      "url": "https://docs.aws.amazon.com/glue/latest/dg/monitor-continuations.html"
+    },
+    {
+      "title": "Scheduling incremental crawls for adding new partitions",
+      "url": "https://docs.aws.amazon.com/glue/latest/dg/incremental-crawls.html"
+    },
+    {
+      "title": "Using job bookmarks",
+      "url": "https://docs.aws.amazon.com/glue/latest/dg/programming-etl-connect-bookmarks.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}
