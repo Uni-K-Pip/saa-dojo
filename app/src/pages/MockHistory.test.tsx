@@ -46,6 +46,16 @@ describe('この版が知らない種類の模試の結果', () => {
     }
   });
 
+  it('1 時間に満たない所要時間のセルにだけ、段で「時間」と添えるための印が付く', async () => {
+    const long = result('s-long', 'random', Date.now());
+    await db.events.add({ ...long, elapsedMs: 3_600_000 } as typeof long);
+    renderApp('/mock');
+    expect(await screen.findByRole('cell', { name: '1:00:00' })).not.toHaveAttribute('data-under-hour');
+    const short = screen.getAllByRole('cell', { name: '01:00' });
+    expect(short).toHaveLength(2);
+    for (const cell of short) expect(cell).toHaveAttribute('data-under-hour');
+  });
+
   it('結果の画面は「模試の結果」として開き、合格準備度の説明は出さない', async () => {
     renderApp('/mock/result/s-new');
     expect(await screen.findByRole('heading', { name: '模試の結果' })).toBeInTheDocument();

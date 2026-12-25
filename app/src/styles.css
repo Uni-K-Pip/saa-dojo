@@ -626,14 +626,22 @@ table.data td > a:not(:has(.keep)) {
 }
 
 /* 段では見出しが見えないので、所要時間の前に「時間」と添える（段でなければ --history-time-label がなく、出ない）。
-   15.4em は、添えても段の行数が増えすぎない枠の幅（これより狭いと、添えない）。
+   1 時間に満たない「分:秒」は提出の時刻と紛れるので、行が増えても添える。「時:分:秒」は、段の行数が増えすぎない 15.4em 以上の枠でだけ添える。
    2 つ目の content は、見出しと二重に読み上げないための空の代わりの文。この書き方を知らないブラウザーでは 1 つ目が残る */
+.history-wrap tbody td.num:not(.wraps)::before {
+  display: none;
+  content: '時間 ';
+  content: '時間 ' / '';
+}
+
 @container (min-width: 15.4em) {
   .history-wrap tbody td.num:not(.wraps)::before {
     display: var(--history-time-label, none);
-    content: '時間 ';
-    content: '時間 ' / '';
   }
+}
+
+.history-wrap tbody td.num:not(.wraps)[data-under-hour]::before {
+  display: var(--history-time-label, none);
 }
 
 /* 幅 600px 以上では 2 段にしない（<wbr> は nowrap の中でも折れるので、消す） */
