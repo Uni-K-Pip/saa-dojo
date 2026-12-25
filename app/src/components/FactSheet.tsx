@@ -79,8 +79,9 @@ function useVisibleAnchor(dialog: RefObject<HTMLDialogElement | null>, anchor: (
     const mark = anchor();
     if (!mark || !dialog.current) return;
     // 下から出る動きの途中でも、offsetHeight は動きに左右されない
-    const hidden = mark.getBoundingClientRect().bottom + ANCHOR_GAP - (window.innerHeight - dialog.current.offsetHeight);
-    if (hidden <= 0 && mark.getBoundingClientRect().top >= 64) return; // 64: 上の帯に隠れない高さ
+    const { top, bottom } = mark.getBoundingClientRect();
+    const hidden = Math.max(bottom + ANCHOR_GAP - (window.innerHeight - dialog.current.offsetHeight), Math.min(0, top - 64)); // 64: 上の帯に隠れない高さ
+    if (hidden === 0) return;
     before.current ??= window.scrollY;
     document.body.style.minHeight = `${Math.ceil(window.scrollY + hidden + window.innerHeight)}px`;
     window.scrollTo(window.scrollX, window.scrollY + hidden);
