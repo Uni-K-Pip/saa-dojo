@@ -60,7 +60,7 @@
     {
       "term": "ヘルスチェック",
       "en": "Health check",
-      "definition": "リソースが正常に応答しているかを定期的に確かめる仕組みです。ELB は異常なターゲットに通信を送らず、Auto Scaling は異常なインスタンスを置き換え、Route 53 は異常な送り先を DNS の応答から外します。",
+      "definition": "リソースが正常に応答しているかを定期的に確かめる仕組みです。ELB は異常なターゲットに通信を送らず、Auto Scaling は異常なインスタンスを置き換え（ELB の判定を使うには有効化が必要）、Route 53 は異常な送り先を DNS の応答から外します。",
       "services": ["Elastic Load Balancing", "Amazon EC2 Auto Scaling", "Amazon Route 53"],
       "related": ["ロードバランサー", "Auto Scaling グループ", "フェイルオーバールーティング"]
     },
@@ -179,14 +179,14 @@
     {
       "term": "スロットリング",
       "en": "Throttling",
-      "definition": "決められた量を超えるリクエストを制限することです。Amazon API Gateway では、1 秒あたりのリクエスト数とバーストの上限を設定し、使用量プランで利用者ごとに制限できます。上限を超えると、API Gateway はリクエストを制限し始め、429 エラーが返ることがあります。制限はベストエフォートの目標値で、必ずそこで止まるとは限りません。",
+      "definition": "決められた量を超えるリクエストを制限することです。Amazon API Gateway では、1 秒あたりのリクエスト数とバーストの上限を設定し、使用量プラン（REST API）で利用者ごとに制限できます。上限を超えると、API Gateway はリクエストを制限し始め、429 エラーが返ることがあります。制限はベストエフォートの目標値で、必ずそこで止まるとは限りません。",
       "services": ["Amazon API Gateway", "AWS Lambda"],
       "related": ["使用量プラン", "予約された同時実行"]
     },
     {
       "term": "使用量プラン",
       "en": "Usage plan",
-      "definition": "Amazon API Gateway で、API キーごとに 1 秒あたりのリクエスト数や、1 日・1 か月のリクエストの上限を決める仕組みです。API を外部の利用者に提供するときに使います。",
+      "definition": "Amazon API Gateway の REST API で、API キーごとに 1 秒あたりのリクエスト数や、1 日・1 か月のリクエストの上限を決める仕組みです。API を外部の利用者に提供するときに使います。",
       "services": ["Amazon API Gateway"],
       "related": ["スロットリング"]
     },
