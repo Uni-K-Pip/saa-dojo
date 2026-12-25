@@ -418,7 +418,7 @@
     {
       "id": "fc-w2c-160",
       "front": "Direct Connect の通信を暗号化したい。または VPN の速度が足りない。どうする？",
-      "back": "Direct Connect は既定では暗号化されない。VPN over Direct Connect（パブリック VIF か、トランジット VIF のプライベート IP VPN）で暗号化するか、対応する接続で MACsec を使う。VPN は標準で 1 トンネル最大 1.25 Gbps（Transit Gateway などにつなぐ大帯域トンネルでは最大 5 Gbps）なので、Transit Gateway の ECMP で複数トンネルを束ねて帯域を増やす方法もある。",
+      "back": "Direct Connect は既定では暗号化されない。Direct Connect の上に VPN を重ねて暗号化するか（パブリック VIF、またはプライベート IP だけで済むトランジット VIF）、対応する接続で MACsec を使う。VPN は標準で 1 トンネル最大 1.25 Gbps（Transit Gateway などにつなぐ大帯域トンネルでは最大 5 Gbps）なので、Transit Gateway の ECMP で複数トンネルを束ねて帯域を増やす方法もある。",
       "taskStatements": [
         "3.4"
       ],
@@ -437,7 +437,7 @@
     {
       "id": "fc-w2c-161",
       "front": "自社の SaaS を、CIDR が重複する他の VPC・他の AWS アカウントのみに安全に提供したい。ピアリングは使えない。どうする？",
-      "back": "AWS PrivateLink。提供側は NLB（または GWLB）の背後にサービスを置いてエンドポイントサービスとして公開し、利用側は自分の VPC にインターフェイスエンドポイント（GWLB なら GWLB エンドポイント）を作る。VPC 全体はつながらず、CIDR が重複していても使える。",
+      "back": "AWS PrivateLink。提供側は NLB の背後にサービスを置いてエンドポイントサービスとして公開し、利用側は自分の VPC にインターフェイスエンドポイントを作る。VPC 全体はつながらず、CIDR が重複していても使える。",
       "taskStatements": [
         "3.4",
         "1.2"
@@ -510,7 +510,7 @@
     {
       "id": "fc-w2c-165",
       "front": "IPv6 のみで、インターネットへの送信だけを許可したい。NAT ゲートウェイは必要？",
-      "back": "相手が IPv6 なら不要で、Egress-only インターネットゲートウェイを使う。外からの接続は受けない。時間料金などはかからない。IPv4 の通信や IPv4 だけの相手には NAT ゲートウェイ（後者は NAT64 と DNS64）。",
+      "back": "不要。Egress-only インターネットゲートウェイを使う。IPv6 の送信専用で、外からの接続は受けない。NAT ゲートウェイのような時間料金やデータ処理料金がかからない。相手が IPv4 なら、NAT ゲートウェイが必要。",
       "taskStatements": [
         "4.4",
         "1.2"
