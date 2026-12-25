@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { DOC_ID, LAB_ID, LESSON_ID, PATTERN_ID, SIM_SCENARIO_ID } from './schema.mjs';
 import { STATUS_LABELS } from './material-status.mjs';
+import { HELD_OUT_POOLS } from './pools.mjs';
 
 // ミニラボの量産が始まったら true にする。
 export const WARN_UNITS_WITHOUT_LAB = false;
@@ -17,7 +18,7 @@ const itemSchemas = [
   item('practice'),
   item('drill'),
   item('analysis'),
-  item('mock', { mock: z.enum(['random', 'mockA', 'mockB']) }),
+  item('mock', { mock: z.enum(['random', ...HELD_OUT_POOLS]) }),
   item('lab', { ref: z.string().regex(LAB_ID) }),
   item('pattern', { ref: z.string().regex(PATTERN_ID) }),
   item('sim', { ref: z.string().regex(SIM_SCENARIO_ID) }),

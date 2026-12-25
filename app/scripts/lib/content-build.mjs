@@ -18,6 +18,7 @@ import { buildCourseOutput, checkCourseForBuild } from './course-build.mjs';
 import { labPatternTexts } from '../../../scripts/lib/lab-pattern.mjs';
 import { buildLabPatternOutputs, checkLabsAndPatternsForBuild } from './lab-pattern-build.mjs';
 import { PRECACHE_MAX_BYTES } from './precache-limit.mjs';
+import { HELD_OUT_POOLS, isHeldOutPool, isMockShown, mockFileKey } from '../../../scripts/lib/pools.mjs';
 
 export const FORMAT = 'saa-dojo-content';
 export const FORMAT_VERSION = 1;
@@ -497,8 +498,11 @@ export function buildOutputs(parsed, schema, { includeUnverified = false } = {})
   add('index', 'question-index', questions.map(questionMeta));
   for (const d of [1, 2, 3, 4]) add(`practice-d${d}`, `practice-d${d}`, practice.filter((q) => q.domain === d));
   add('basics', 'basics-questions', byPool('basics'));
-  add('mock-a', 'mock-a', byPool('mockA'));
-  add('mock-b', 'mock-b', byPool('mockB'));
+  // 保留模試は、問題があるプールだけを書き出す。まだ画面に出さないプールも本文は含める
+  // （一度出したあとで 1 問が欠けても、受けた回の解説が読めるように）
+  for (const pool of HELD_OUT_POOLS) {
+    if (byPool(pool).length) add(mockFileKey(pool), mockFileKey(pool), byPool(pool));
+  }
   add(
     'lessons',
     'lessons',
@@ -609,6 +613,9 @@ export function buildOutputs(parsed, schema, { includeUnverified = false } = {})
       .join('\n'),
   );
   const count = (pool) => byPool(pool).length;
+  // まだ画面に出さない保留模試の問題は、件数にも入れない
+  const shownPools = new Set(HELD_OUT_POOLS.filter((pool) => isMockShown(pool, questions)));
+  const counted = questions.filter((q) => !isHeldOutPool(q.pool) || shownPools.has(q.pool));
   const manifest = {
     format: FORMAT,
     version: FORMAT_VERSION,
@@ -616,9 +623,13 @@ export function buildOutputs(parsed, schema, { includeUnverified = false } = {})
     contentHash,
     includeUnverified,
     counts: {
-      questions: { practice: count('practice'), basics: count('basics'), mockA: count('mockA'), mockB: count('mockB') },
-      verified: questions.filter((q) => q.status === 'verified').length,
-      pending: questions.filter((q) => q.status === 'pending').length,
+      questions: {
+        practice: count('practice'),
+        basics: count('basics'),
+        ...Object.fromEntries([...shownPools].map((pool) => [pool, count(pool)])),
+      },
+      verified: counted.filter((q) => q.status === 'verified').length,
+      pending: counted.filter((q) => q.status === 'pending').length,
       excluded,
       lessons: lessons.filter((l) => l.data.domain !== 0).length,
       basicsLessons: lessons.filter((l) => l.data.domain === 0).length,

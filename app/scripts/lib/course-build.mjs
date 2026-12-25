@@ -1,3 +1,4 @@
+import { isHeldOutPool, isMockShown } from '../../../scripts/lib/pools.mjs';
 import { WARN_UNITS_WITHOUT_LAB, checkCourse, courseMaterialContext, unitPracticePool } from '../../../scripts/lib/course.mjs';
 
 // hiddenStatuses: 出題しない検証状態。ユニット演習の候補は、validate と同じく出題できる問題で数える
@@ -25,6 +26,7 @@ export function buildCourseOutput(parsed, questions, { labIds = new Set(), patte
           if (item.kind === 'lab') return labIds.has(item.ref);
           if (item.kind === 'pattern') return patternIds.has(item.ref);
           if (item.kind === 'sim') return simIds.has(item.ref);
+          if (item.kind === 'mock' && isHeldOutPool(item.mock)) return isMockShown(item.mock, questions);
           return true;
         }),
         stage: stage.id,

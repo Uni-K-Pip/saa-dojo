@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MOCK_COMPOSITION, POOLS, QUALIFIERS } from './lib/schema.mjs';
+import { HELD_OUT_POOLS, READINESS_POOLS, isMockShown } from './lib/pools.mjs';
 import { DEFAULT_ROOT, HIDDEN_STATUSES, loadContent, localToday, statusOf, textMatcher } from './validate.mjs';
 import { RECHECK_DAYS, buildCatalogModel, daysBetween, effectiveStatus, entryIdFor, recheckLimit } from './lib/catalog.mjs';
 import { MATERIAL_SECTIONS, checkMaterialStatus, existingMaterialItems, materialKeyOf } from './lib/material-status.mjs';
@@ -225,7 +226,20 @@ export function computeCatalogCoverage(content, { serviceRows = [], today = loca
 
 // ---------- 図・実物・その場の確認・ミニラボ・網羅の一覧・事実の到達・検証状態（docs/visual-materials-design.md 11.4） ----------
 // 読み方は validate・ビルドと同じ関数（scripts/lib）を使い、数え方は scripts/lib/coverage-materials.mjs にある。
+// 画面に出していない保留模試のプール（アプリと同じ判定）
+function unshownMockPools(content) {
+  const questions = content.questions.map(({ data: q }) => ({ pool: q.pool, domain: q.domain, status: statusOf(content, q.id) }));
+  return new Set(HELD_OUT_POOLS.filter((pool) => !isMockShown(pool, questions)));
+}
+
+// 出題する問題か。条件に数えない保留模試は、画面に出ているプールの検証済みだけ
+function isOffered(content, unshown, q) {
+  if (!HELD_OUT_POOLS.includes(q.pool) || READINESS_POOLS.includes(q.pool)) return true;
+  return !unshown.has(q.pool) && statusOf(content, q.id) === 'verified';
+}
+
 export function computeMaterialCoverage(content) {
+  const unshown = unshownMockPools(content);
   const { catalog } = content;
   const lists = content.coverageLists?.data ?? null;
 
@@ -249,7 +263,7 @@ export function computeMaterialCoverage(content) {
 
   const labs = labUnitRows(content.course?.data ?? null, content.labs, statuses.labs);
 
-  const questionIds = new Set(content.questions.filter(({ data }) => !HIDDEN_STATUSES.has(statusOf(content, data.id))).map(({ data }) => data.id));
+  const questionIds = new Set(content.questions.filter(({ data }) => !HIDDEN_STATUSES.has(statusOf(content, data.id)) && isOffered(content, unshown, data)).map(({ data }) => data.id));
   const idsOf = (type) => new Set([...content.ids].filter(([, list]) => list.some((x) => x.type === type)).map(([id]) => id));
   const listsCoverage = lists
     ? listCoverage(lists, {
@@ -301,12 +315,13 @@ export function computeCoverage(content, { today } = {}) {
   const { blueprint, bpIndex, serviceIndex } = content;
 
   // 出題対象の問題
+  const unshown = unshownMockPools(content);
   const live = [];
   const excluded = { 'needs-fix': 0, rejected: 0 };
   for (const { data: q } of content.questions) {
     const status = statusOf(content, q.id);
     if (HIDDEN_STATUSES.has(status)) excluded[status]++;
-    else live.push({ q, status });
+    else if (isOffered(content, unshown, q)) live.push({ q, status });
   }
 
   // タスク別・項目別
@@ -375,8 +390,12 @@ export function computeCoverage(content, { today } = {}) {
   // 模試プール（ドメインごとの必要数との比較）
   const mock = Object.entries(MOCK_COMPOSITION).map(([d, target]) => {
     const dom = domains.find((x) => x.id === Number(d));
-    return { domain: Number(d), target, mockA: dom?.pools.mockA ?? 0, mockB: dom?.pools.mockB ?? 0 };
+    // 条件に数えない保留模試は、画面に出るかを決めるのと同じ、検証済みの数で比べる
+    const verified = (p) => content.questions.filter(({ data: q }) => q.pool === p && q.domain === Number(d) && statusOf(content, q.id) === 'verified').length;
+    return { domain: Number(d), target, ...Object.fromEntries(HELD_OUT_POOLS.map((p) => [p, READINESS_POOLS.includes(p) ? (dom?.pools[p] ?? 0) : verified(p)])) };
   });
+  // 問題はあるのに、画面に出ていない保留模試
+  const unshownMocks = [...unshown].filter((p) => content.questions.some(({ data }) => data.pool === p));
 
   // サービスの登場回数（台帳の ID ごと。hostedBy のあるサービスは親にまとめて数える）
   const parentName = new Map(
@@ -446,6 +465,7 @@ export function computeCoverage(content, { today } = {}) {
     domains,
     overall,
     mock,
+    ...(unshownMocks.length ? { unshownMocks } : {}),
     services: {
       registry: serviceIndex.hasRegistry,
       inScopeTotal: serviceRows.length,
@@ -501,7 +521,7 @@ export function renderMarkdown(cov, { full = false } = {}) {
       [
         ['問題（出題対象）', t.questions],
         ['　basics / practice', `${t.pools.basics} / ${t.pools.practice}`],
-        ['　mockA / mockB', `${t.pools.mockA} / ${t.pools.mockB}`],
+        [`　${HELD_OUT_POOLS.join(' / ')}`, HELD_OUT_POOLS.map((p) => t.pools[p]).join(' / ')],
         ['　verified', t.verified],
         ['出題から除外（needs-fix / rejected）', `${t.excluded['needs-fix']} / ${t.excluded.rejected}`],
         ['レッスン', `${t.lessons}（学習時間 約 ${t.lessonMinutes} 分）`],
@@ -520,7 +540,7 @@ export function renderMarkdown(cov, { full = false } = {}) {
     table(
       ['タスク', '名称', ...POOLS, '計', 'verified'],
       scopes(cov).map(({ key, name, stats: s, strong }) => [bold(key, strong), bold(name, strong), ...POOLS.map((p) => s.pools[p]), s.total, s.verified]),
-      'llrrrrrr',
+      `ll${'r'.repeat(POOLS.length + 2)}`,
     ),
     '',
   );
@@ -561,22 +581,23 @@ export function renderMarkdown(cov, { full = false } = {}) {
 
   // 模試
   push('## 模試プール', '');
-  push('mockA・mockB それぞれで、ドメインごとに次の問題数が必要です（本番 65 問の比重配分）。', '');
+  push(`${HELD_OUT_POOLS.join('・')} それぞれで、ドメインごとに次の問題数が必要です（本番 65 問の比重配分）。`, '');
   const judgeMock = (n, target) => (n === target ? 'OK' : n < target ? `不足 ${target - n}` : `超過 ${n - target}`);
   push(
     table(
-      ['ドメイン', '必要数', 'mockA', '判定', 'mockB', '判定'],
+      ['ドメイン', '必要数', ...HELD_OUT_POOLS.flatMap((p) => [p, '判定'])],
       [
-        ...cov.mock.map((m) => [`D${m.domain}`, m.target, m.mockA, judgeMock(m.mockA, m.target), m.mockB, judgeMock(m.mockB, m.target)]),
+        ...cov.mock.map((m) => [`D${m.domain}`, m.target, ...HELD_OUT_POOLS.flatMap((p) => [m[p], judgeMock(m[p], m.target)])]),
         (() => {
           const sum = (f) => cov.mock.reduce((n, m) => n + f(m), 0);
-          return ['**計**', sum((m) => m.target), sum((m) => m.mockA), '', sum((m) => m.mockB), ''];
+          return ['**計**', sum((m) => m.target), ...HELD_OUT_POOLS.flatMap((p) => [sum((m) => m[p]), ''])];
         })(),
       ],
-      'lrrlrl',
+      `lr${'rl'.repeat(HELD_OUT_POOLS.length)}`,
     ),
     '',
   );
+  for (const p of cov.unshownMocks ?? []) push(`${p} は、検証済みの問題が足りないので、画面に出ていません。`, '');
 
   // 項目のカバー
   push('## 出題範囲の項目のカバー', '');
@@ -598,11 +619,11 @@ export function renderMarkdown(cov, { full = false } = {}) {
     push('### 項目別の問題数', '');
     push(
       table(
-        ['項目', '内容', '合計', 'basics', 'practice', 'mockA', 'mockB', 'レッスン'],
+        ['項目', '内容', '合計', ...POOLS, 'レッスン'],
         cov.tasks.flatMap((x) =>
-          x.items.rows.map((r) => [r.id, r.textJa, r.total, r.basics, r.practice, r.mockA, r.mockB, r.lessons]),
+          x.items.rows.map((r) => [r.id, r.textJa, r.total, ...POOLS.map((p) => r[p]), r.lessons]),
         ),
-        'llrrrrrr',
+        `ll${'r'.repeat(POOLS.length + 2)}`,
       ),
       '',
     );
