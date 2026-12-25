@@ -73,7 +73,7 @@ AWS Shield Advanced は有料の DDoS 対策で、保護対象のリソースに
 |---|---|
 | Amazon GuardDuty | CloudTrail の管理イベント、EC2 の VPC フローログ、DNS クエリログ（EC2 が AWS の DNS リゾルバーを使う場合）などを分析し、不審な通信や認証情報の悪用などの脅威を検出する。Malware Protection for S3 の機能では、選んだ S3 バケットに新しくアップロードされたオブジェクトのマルウェアも検査する |
 | Amazon Macie | S3 汎用バケットにある、対応するストレージクラスとファイル形式のオブジェクトから、個人情報などの機密データを検出する |
-| Amazon Inspector | EC2、Amazon ECR のコンテナイメージ、Lambda 関数のソフトウェアの脆弱性と、EC2 のネットワーク到達可能性の問題を検出する |
+| Amazon Inspector | EC2、Amazon ECR のコンテナイメージ、Lambda 関数のソフトウェアパッケージの脆弱性と、EC2 のネットワーク到達可能性の問題を検出する |
 | Amazon Detective | 検出結果をきっかけにした調査と根本原因の特定を助ける |
 | AWS Security Hub | GuardDuty、Inspector、Macie などの検出結果を受け取り、相関付けして優先順位を付ける（設定のチェックは Security Hub CSPM） |
 
@@ -89,9 +89,9 @@ AWS Shield Advanced は有料の DDoS 対策で、保護対象のリソースに
 
 ### 多層防御の Web アプリケーション
 
-1. CloudFront や ALB に AWS WAF のウェブ ACL を関連付け、マネージドルールグループとレートベースのルールで攻撃を入り口で止めます。大きな DDoS 攻撃に備えるなら Shield Advanced で保護します。組織の複数のアカウントに同じ WAF や Shield Advanced の設定を適用するときは、Firewall Manager を使います（AWS Organizations の全機能の有効化が必要です）。なお、Firewall Manager を置き換えていくサービスとして、別のサービスの AWS Network Security Manager が登場しています。Firewall Manager で作った既存のポリシーは、利用者が終了させないかぎり動き続けますが、Firewall Manager はいずれ販売と稼働を終えるとされています。
+1. CloudFront や ALB に AWS WAF のウェブ ACL を関連付け、マネージドルールグループとレートベースのルールで攻撃を入り口で止めます。DDoS 攻撃への備えを強めるなら、CloudFront や ALB を Shield Advanced の保護対象に指定します。組織の複数のアカウントに同じ WAF や Shield Advanced の設定を適用するときは、Firewall Manager を使います（AWS Organizations の全機能の有効化が必要です）。なお、Firewall Manager を置き換えていくサービスとして、別のサービスの AWS Network Security Manager が登場しています。Firewall Manager で作った既存のポリシーは、利用者が終了させないかぎり動き続けますが、Firewall Manager はいずれ販売と稼働を終えるとされています。
 2. 従業員向けのアプリケーションなら、ALB の HTTPS リスナーの認証アクションでサインインを必須にします。
-3. アプリケーションは IAM ロールで Secrets Manager からデータベースの認証情報を取得します。Lambda 関数で 2 人の DB ユーザーのパスワードを交互に更新する「交代ユーザー」戦略なら、ローテーション中も有効な認証情報を得られ、可用性が高まります。
+3. アプリケーションは IAM ロールで Secrets Manager からデータベースの認証情報を取得します。Lambda 関数で 2 人の DB ユーザーのパスワードを交互に更新する「交代ユーザー」戦略は、ローテーション中に取得しても有効な認証情報を得られるので、高可用性が必要なアプリケーションに向きます。呼び出しが拒否される可能性は、1 人のユーザーだけを更新する「単一ユーザー」戦略より低いものの残るので、適切な再試行で減らします。
 4. GuardDuty、Macie、Inspector を有効にし、検出結果を Security Hub に集めて対応の優先順位を決めます。
 
 ## 試験のポイント
@@ -111,7 +111,7 @@ AWS Shield Advanced は有料の DDoS 対策で、保護対象のリソースに
 > Cognito ID プールは一時的な AWS の認証情報を発行する仕組みです。Web アプリケーションのサインイン画面を用意したいときは、ユーザープールのマネージドログインを使います（ALB の認証アクションからユーザープールを使うこともできます。認証アクションは HTTPS リスナーでだけ使え、Cognito との統合は対応するリージョンで利用できます）。
 
 > **ひっかけ注意**
-> GuardDuty は脅威を検出して報告するサービスです。検出結果は、Amazon EventBridge を使って AWS Lambda などによる自動対応のきっかけにできます。通信の遮断には、AWS WAF やネットワーク ACL などの防御の仕組みを組み合わせます。S3 のマルウェア検査では、結果のタグを付ける設定にし、「脅威なし」のタグがないオブジェクトの読み取りを、この検査に使う IAM ロール以外にはバケットポリシーで拒否できます。
+> GuardDuty は脅威を検出して報告するサービスです。検出結果は、Amazon EventBridge を使って AWS Lambda などによる自動対応のきっかけにできます。通信の遮断には、AWS WAF やネットワーク ACL などの防御の仕組みを組み合わせます。GuardDuty の Malware Protection for S3 では、アップロードの前にタグ付けを有効にしておくと、検査の結果がオブジェクトのタグに付きます。タグの値が「脅威なし」（NO_THREATS_FOUND）でないオブジェクトの読み取りを、この検査に使う IAM ロール以外にはバケットポリシーで拒否できます。
 
 > **ひっかけ注意**
 > セキュリティグループやネットワーク ACL のルールは、ポートや IP アドレスを指定するものです。HTTP リクエストの中身（SQL インジェクションなど）を検査して防ぐには、AWS WAF を使います。
