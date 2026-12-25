@@ -6,6 +6,7 @@ import { artifactRefOf, diagramRefOf, materialKindOf } from '../../../scripts/li
 import { inlineCheckId, isInlineCheckBlockquote, isInlineCheckHeading, parseInlineChecks } from '../../../scripts/lib/inline-check.mjs';
 import { headingsInSection, parseSections } from '../../../scripts/lib/lab-pattern.mjs';
 import { calloutBodyChildren, calloutOf } from '../../src/components/markdown-callouts.mjs';
+import { placeFactMarks } from '../../src/components/fact-marks.mjs';
 
 const unclosedFences = new WeakSet();
 const fencedCode = new WeakSet();
@@ -252,6 +253,11 @@ export function inspectMarkdown(markdown) {
 
 export function crosscheckMarkdown(markdown) {
   return inspectMarkdown(markdown).differences;
+}
+
+/** くわしい説明の印を、画面と同じ解析と同じ置き方で本文に置き、置けない印の理由を返します。 */
+export function factMarkProblems(markdown, marks) {
+  return placeFactMarks(parser.runSync(parser.parse(markdown)), markdown, marks);
 }
 
 /** 固定の見出しとミニラボの手順を、表示と同じ解析で確かめます。 */

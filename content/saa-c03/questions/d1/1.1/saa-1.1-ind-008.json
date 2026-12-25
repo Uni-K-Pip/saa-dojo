@@ -1,0 +1,74 @@
+{
+  "id": "saa-1.1-ind-008",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.1",
+  "knowledgeRefs": [
+    "1.1-K4",
+    "1.1-S5"
+  ],
+  "services": [
+    "Amazon S3",
+    "Amazon VPC"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "S3 アクセスポイント",
+    "VPC",
+    "最小権限"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "製粉会社では、品質管理部門と分析部門が同じ Amazon S3 バケットを使用しています。現在、分析用 IAM ロールはバケット内の全オブジェクトを直接読み取れます。今後は、このロールによる取得を承認済みの VPC からのアクセスに限定し、キーが analysis/ で始まるオブジェクトだけを取得できるようにします。品質管理部門のアクセスには影響を与えず、分析用ロールには専用の入口を設けます。最小権限を満たす構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "ネットワークオリジンがインターネットの S3 アクセスポイントを作成します。analysis/ だけを許可し、分析用ロールの直接読み取りを取り消します。",
+      "correct": false,
+      "rationale": "アクセス先のキーは限定できますが、ネットワークオリジンをインターネットに設定し、別途接続元を制限しなければ、承認済み VPC 以外からもアクセスできます。"
+    },
+    {
+      "id": "b",
+      "text": "承認済み VPC に限定した S3 アクセスポイントで analysis/ の取得を許可します。既存のバケットへの直接読み取り権限を残します。",
+      "correct": false,
+      "rationale": "アクセスポイントの制限が適用されるのはそれを経由するリクエストです。既存の権限でバケットに直接アクセスすると、両方の制限を経由せずに取得できます。"
+    },
+    {
+      "id": "c",
+      "text": "VPC 限定の S3 アクセスポイントで analysis/ の取得を許可します。バケット側で分析用ロールに許す取得は、そのアクセスポイント経由に絞ります。",
+      "correct": true,
+      "rationale": "アクセスポイントで接続元 VPC と取得できるキーを制限します。バケット側は必要な経路での取得を認め、分析用ロールの既存の直接許可を外すため、別経路は残りません。"
+    },
+    {
+      "id": "d",
+      "text": "分析用ロールの既存の許可を置き換え、承認済み VPC からのリクエストに限って、バケット内の全オブジェクトの直接読み取りを許可します。",
+      "correct": false,
+      "rationale": "VPC 条件が接続元を制限しても、取得対象はポリシーのリソース指定で決まります。全キーを対象にすると、承認済み VPC から分析用以外のデータも取得できます。"
+    }
+  ],
+  "explanation": "S3 アクセスポイントを作成するときに VPC を指定すると、Amazon S3 はその VPC からでないリクエストをアクセスポイントで拒否します。アクセスポイントのポリシーでは、分析用ロールに対する s3:GetObject の対象を analysis/ 配下に絞ります。バケットポリシーでは、s3:DataAccessPointArn などの条件キーを使い、アクセスポイントを経由したリクエストに許可を絞ります。VPC エンドポイントのポリシーでは、アクセスポイントとバケットの両方へのアクセスを許可します。バケットに直接アクセスするリクエストにはアクセスポイントの制限が及ばないため、分析用ロールに付いていた直接許可は取り消します。",
+  "keyPoints": [
+    "接続元の制限と、許可するオブジェクトキーの範囲を別々に確認する",
+    "アクセスポイントを追加したら、同じ主体がバケットを直接使える権限も確認する"
+  ],
+  "references": [
+    {
+      "title": "Creating access points restricted to a virtual private cloud",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-vpc.html"
+    },
+    {
+      "title": "Configuring IAM policies for using access points",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-policies.html"
+    },
+    {
+      "title": "Controlling access from VPC endpoints with bucket policies",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies-vpc-endpoint.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

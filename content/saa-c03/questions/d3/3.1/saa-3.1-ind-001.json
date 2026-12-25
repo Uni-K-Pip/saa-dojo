@@ -1,0 +1,82 @@
+{
+  "id": "saa-3.1-ind-001",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.1",
+  "knowledgeRefs": [
+    "3.1-K2",
+    "3.1-K3",
+    "3.1-S1",
+    "3.1-S2"
+  ],
+  "services": [
+    "Amazon FSx",
+    "Amazon S3",
+    "Amazon EBS"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "FSx for Lustre",
+    "パーシステント",
+    "自動インポート",
+    "POSIX"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "地質調査会社は、Amazon S3 に新しいオブジェクトとして随時届く地盤データを、複数の Linux 計算ノードで解析します。既存の解析プログラムは POSIX のファイル操作を使い、どのノードも共通のディレクトリから入力を読み、中間成果を共有します。入力が届くたびに一覧を手動更新することはできません。まだ Amazon S3 に書き戻していない中間成果は、ファイルサーバーが 1 台故障しても保持する必要があります。これらの要件を満たし、高い並列読み取り性能を得るには、どの構成を選ぶべきですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon FSx for Lustre の Scratch 2 に S3 の入力先を関連付け、新規オブジェクトの自動インポートを有効にします。中間成果は共有ファイルシステムに書き込みます。",
+      "correct": false,
+      "rationale": "並列アクセスと入力の自動反映はできますが、スクラッチ（Scratch）はデータを複製しないため、故障したファイルサーバー上の中間成果を保持できません。"
+    },
+    {
+      "id": "b",
+      "text": "Amazon FSx for Lustre の Persistent 2 の SSD を使い、S3 の入力先を関連付けます。関連付け時にメタデータを読み込み、以降の自動インポートは無効にします。",
+      "correct": false,
+      "rationale": "高い並列性能と障害時の中間成果の保持は可能ですが、初回読み込み後に S3 に届いた入力がファイル一覧に自動で追加されません。"
+    },
+    {
+      "id": "c",
+      "text": "Amazon FSx for Lustre の Persistent 2 の SSD に S3 の入力先を関連付け、新規オブジェクトの自動インポートを有効にします。中間成果は共有ファイルシステムに書き込みます。",
+      "correct": true,
+      "rationale": "新しい入力を共通の POSIX 名前空間に反映し、複数ノードから並列に読み取れます。パーシステント（Persistent）のデータ複製によってサーバー障害時にも中間成果が保持されます。"
+    },
+    {
+      "id": "d",
+      "text": "計算ノードごとに専用の Amazon EBS SSD ボリュームをマウントします。S3 から各ノードに新しい入力をコピーし、中間成果は各ノードのボリュームに書き込みます。",
+      "correct": false,
+      "rationale": "各ノードが自分のボリュームから読み取る処理は高速にできますが、別々のボリュームを使うため、共通のファイルパスからほかのノードの中間成果を読めません。"
+    }
+  ],
+  "explanation": "同じ AWS リージョンにある S3 バケットの入力プレフィックスを Amazon FSx for Lustre に関連付け、新規オブジェクトの自動インポートを有効にします。新たな入力のメタデータがファイルシステムに反映され、計算ノードは同じ POSIX パスから並列にアクセスできます。中間成果は入力用の関連付けと分けたパスに書き込めます。パーシステントの SSD 構成はデータを同一アベイラビリティーゾーン内で複製し、故障したファイルサーバーを自動で置き換えます。スクラッチも高速ですが、この複製がないため、S3 に未退避の成果を保持する要件を満たしません。",
+  "keyPoints": [
+    "S3 との関連付け、S3 に追加されたデータの自動反映、ファイルシステム内データの耐障害性を個別に確認する",
+    "スクラッチとパーシステントは、性能に加えて、障害時にデータを保持できるかで比較する"
+  ],
+  "references": [
+    {
+      "title": "Deployment and storage class options for FSx for Lustre file systems",
+      "url": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/using-fsx-lustre.html"
+    },
+    {
+      "title": "Automatically import updates from your S3 bucket",
+      "url": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/autoimport-data-repo-dra.html"
+    },
+    {
+      "title": "What is Amazon FSx for Lustre?",
+      "url": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html"
+    },
+    {
+      "title": "What is Amazon Elastic Block Store?",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

@@ -136,6 +136,7 @@ export function makeContentFiles(questions: Question[], extra: Record<string, un
   put('basics', 'basics.json', questions.filter((q) => q.pool === 'basics'));
   put('mock-a', 'mock-a.json', questions.filter((q) => q.pool === 'mockA'));
   put('mock-b', 'mock-b.json', questions.filter((q) => q.pool === 'mockB'));
+  if (questions.some((q) => q.pool === 'mockC')) put('mock-c', 'mock-c.json', questions.filter((q) => q.pool === 'mockC'));
   put('lessons', 'lessons.json', []);
   put('flashcards', 'flashcards.json', []);
   put('glossary', 'glossary.json', []);
@@ -148,7 +149,7 @@ export function makeContentFiles(questions: Question[], extra: Record<string, un
     exam: 'SAA-C03',
     contentHash: 'test',
     counts: {
-      questions: { practice: count('practice'), basics: count('basics'), mockA: count('mockA'), mockB: count('mockB') },
+      questions: { practice: count('practice'), basics: count('basics'), mockA: count('mockA'), mockB: count('mockB'), ...(count('mockC') ? { mockC: count('mockC') } : {}) },
       verified: 0,
       pending: questions.length,
       excluded: { 'needs-fix': 0, rejected: 0 },

@@ -1,0 +1,81 @@
+{
+  "id": "saa-1.2-ind-011",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K1",
+    "1.2-K4",
+    "1.2-S3"
+  ],
+  "services": [
+    "AWS Systems Manager",
+    "Amazon EC2",
+    "Amazon CloudWatch",
+    "AWS CloudTrail"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "Session Manager",
+    "セッションログ",
+    "シェル操作"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "舞台照明会社は、公演ごとの設定を配布する Linux サーバーを Amazon EC2 で運用しています。すべてのサーバーは AWS Systems Manager のマネージドノードです。担当者は障害対応時に Session Manager で接続し、対話型シェルを使います。受信 SSH ポートを開けず、セッションで入力したコマンドとその出力を共通の Amazon CloudWatch Logs ロググループに保管する必要があります。運用上の負担を最も小さくできる方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Session Manager を経由する SSH 接続を許可し、セッション設定で終了時にセッションログを共通ロググループに送ります。",
+      "correct": false,
+      "rationale": "Session Manager は SSH 接続のトンネルとして機能します。SSH でやり取りしたコマンドや出力は、Session Manager のログ機能では記録できません。"
+    },
+    {
+      "id": "b",
+      "text": "Session Manager のポート転送を使い、担当者は従来の端末ソフトを使います。セッション設定でログを共通ロググループに送ります。",
+      "correct": false,
+      "rationale": "ポート転送は通信を中継します。転送先で使う対話型シェルのコマンドと出力は、Session Manager のセッションログに残りません。"
+    },
+    {
+      "id": "c",
+      "text": "標準シェルを許可し、セッション開始と終了に関する AWS CloudTrail のイベントを共通ロググループに送ります。",
+      "correct": false,
+      "rationale": "AWS CloudTrail はセッション開始などの API 操作を記録します。接続後にシェルで実行したコマンドとその出力は、これらのイベントには含まれません。"
+    },
+    {
+      "id": "d",
+      "text": "標準シェルを許可し、セッション設定で終了時にセッションログを共通ロググループに送ります。",
+      "correct": true,
+      "rationale": "標準シェルは受信 SSH ポートを必要としません。セッションログを有効にすると、シェルで入力したコマンドとその出力を指定したロググループに保管できます。"
+    }
+  ],
+  "explanation": "Session Manager の標準シェルを利用し、セッション設定で共通のロググループへの出力を有効にします。マネージドノードにログ送信に必要な権限を付与すれば、受信 SSH ポートを開けずに、コマンドと出力をセッション単位で保管できます。AWS CloudTrail の記録で確認できるのはセッション開始などの API 操作です。SSH やポート転送を通したシェルの内容も Session Manager のセッションログの対象外です。",
+  "keyPoints": [
+    "接続操作の監査記録と、対話型シェルのコマンドおよび出力の記録を区別する",
+    "Session Manager のセッションログが必要なら、SSH やポート転送の代わりに標準シェルを使う"
+  ],
+  "references": [
+    {
+      "title": "AWS Systems Manager Session Manager",
+      "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html"
+    },
+    {
+      "title": "Enabling and disabling session logging",
+      "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-logging.html"
+    },
+    {
+      "title": "Logging session data using Amazon CloudWatch Logs (console)",
+      "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-logging-cloudwatch-logs.html"
+    },
+    {
+      "title": "Logging AWS Systems Manager API calls with AWS CloudTrail",
+      "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/monitoring-cloudtrail-logs.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

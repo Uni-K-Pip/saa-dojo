@@ -1,0 +1,71 @@
+{
+  "id": "saa-4.4-ind-004",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.4",
+  "knowledgeRefs": [
+    "4.4-K3",
+    "4.4-K6",
+    "4.4-S3",
+    "4.4-S5"
+  ],
+  "services": [
+    "Elastic Load Balancing"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "Network Load Balancer",
+    "クロスゾーン負荷分散",
+    "AZ 間データ転送"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "電力会社は、スマートメーターの集約サーバーからの TCP 接続を、複数のアベイラビリティーゾーン（AZ）にある Network Load Balancer（NLB）で受けています。集約サーバーごとに接続先のノードの AZ は決まっていて、ほかの AZ のノードには切り替わりません。保守でターゲットを 1 台ずつ停止する間も、各 AZ でピーク時の新規接続を処理できる必要があります。EC2 インスタンスを登録したターゲットグループのクロスゾーン負荷分散とターゲットの配置をどう設定すれば、NLB のノードからターゲットまでの AZ 間データ転送料を最も抑えられますか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "クロスゾーン負荷分散は無効にし、どの AZ にも、その AZ のピークの処理に必要な台数より 1 台多くターゲットを配置します。",
+      "correct": true,
+      "rationale": "別の AZ への転送をなくし、各 AZ の残りのターゲットだけで保守中のピーク負荷を処理できます。"
+    },
+    {
+      "id": "b",
+      "text": "どの AZ にもターゲットを配置し、クロスゾーン負荷分散を有効にしたうえで、ターゲットを 1 台ずつ登録解除して保守します。",
+      "correct": false,
+      "rationale": "保守中も複数のターゲットに転送できますが、クロスゾーン負荷分散により別の AZ のターゲットにも転送され、その通信には AZ 間データ転送料がかかります。"
+    },
+    {
+      "id": "c",
+      "text": "保守を見込んだ台数のターゲットを一部の AZ に集約し、クロスゾーン負荷分散を無効にします。",
+      "correct": false,
+      "rationale": "クロスゾーン負荷分散を無効にすると、ターゲットを配置しなかった AZ のノードは別の AZ へ転送できません。この会社の集約サーバーは接続先のノードを切り替えないので、その AZ への接続を処理できません。"
+    },
+    {
+      "id": "d",
+      "text": "各 AZ に通常のピーク負荷を処理するのに必要な台数だけ配置し、クロスゾーン負荷分散を無効にします。",
+      "correct": false,
+      "rationale": "別の AZ への転送はなくなりますが、保守で 1 台を外すとその AZ の容量が不足し、ピーク時の新規接続をさばけません。"
+    }
+  ],
+  "explanation": "ターゲットタイプがインスタンスの NLB のターゲットグループでは、クロスゾーン負荷分散の設定を明示的に無効にできます。この設定では NLB の各ノードが同じ AZ のターゲットだけに送るため、ノードからターゲットへの AZ 間転送が発生しません。その代わり、各 AZ の台数は、保守で 1 台を外した後の容量でゾーン内のピークを処理できるように決めます。クロスゾーン負荷分散を使えば別 AZ の余力を利用できますが、その AZ への転送には料金がかかります。",
+  "keyPoints": [
+    "NLB のノードからターゲットまでのデータ転送では、両者が同じ AZ かを確認する",
+    "クロスゾーン負荷分散を無効にした場合は、平常時に加え保守中の容量も AZ ごとに見積もる"
+  ],
+  "references": [
+    {
+      "title": "Edit target group attributes for your Network Load Balancer",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/edit-target-group-attributes.html"
+    },
+    {
+      "title": "Elastic Load Balancing FAQs",
+      "url": "https://aws.amazon.com/elasticloadbalancing/faqs/"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

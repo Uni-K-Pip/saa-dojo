@@ -1,0 +1,84 @@
+{
+  "id": "saa-1.2-ind-009",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K2",
+    "1.2-S1",
+    "1.2-S2"
+  ],
+  "services": [
+    "Amazon ECS",
+    "AWS Fargate",
+    "Amazon Elastic Container Registry",
+    "Amazon VPC",
+    "Amazon S3"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "イメージ取得",
+    "VPC エンドポイント",
+    "プライベート接続"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "ある時計工房は、インターネットへの経路がない IPv4 サブネットで、Amazon ECS の Linux タスクを AWS Fargate のプラットフォームバージョン 1.4.0 で起動します。同じリージョンの Amazon ECR にイメージを登録済みで、タスク実行ロールにも取得権限があります。タスク用と管理用のサブネットは別々のルートテーブルを使います。インターネットに出る経路を加えず、イメージ取得に必要な接続だけを設けるために、組み合わせる手順を 2 つ選んでください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon S3 のゲートウェイエンドポイントを作成し、管理用サブネットのルートテーブルだけに関連付けます。",
+      "correct": false,
+      "rationale": "タスク用サブネットのルートテーブルに関連付けなければ、タスクのレイヤー取得通信はそのゲートウェイエンドポイントを利用できません。"
+    },
+    {
+      "id": "b",
+      "text": "Amazon ECR の API 用とレジストリ用のインターフェイスエンドポイントを作成し、両方でプライベート DNS を有効にします。",
+      "correct": true,
+      "rationale": "ecr.api は Amazon ECR API への経路を、ecr.dkr はレジストリへの経路を提供します。両方を構成すると、タスクは Amazon ECR との通信をプライベートに行えます。"
+    },
+    {
+      "id": "c",
+      "text": "Amazon ECR のレジストリ用インターフェイスエンドポイントを作成し、プライベート DNS を有効にします。API 用のエンドポイントは作成しません。",
+      "correct": false,
+      "rationale": "指定されたプラットフォームバージョンでは、レジストリへの接続に加えて ECR API にも接続する必要があります。S3 への経路を用意しても API 用エンドポイントを補えません。"
+    },
+    {
+      "id": "d",
+      "text": "Amazon S3 のゲートウェイエンドポイントを作成し、タスク用サブネットのルートテーブルに関連付けます。",
+      "correct": true,
+      "rationale": "Amazon ECR が Amazon S3 に保存するイメージレイヤーへの経路をタスクに提供します。レジストリからのマニフェスト取得には別途 Amazon ECR への経路を使います。"
+    },
+    {
+      "id": "e",
+      "text": "Amazon ECS のコントロールプレーン用インターフェイスエンドポイントを作成し、プライベート DNS を有効にします。",
+      "correct": false,
+      "rationale": "Fargate のタスクは Amazon ECS 用のインターフェイスエンドポイントを必要としません。このエンドポイントでは ECR や S3 への接続も提供できません。"
+    }
+  ],
+  "explanation": "指定された Fargate のバージョンでプライベートイメージを取得するには、ECR API、ECR レジストリ、S3 に到達できる必要があります。ECR では API 用とレジストリ用のインターフェイスエンドポイントを使い、タスクからの HTTPS 通信を許可します。実際のレイヤーは S3 から取得するため、タスク用サブネットのルートテーブルに S3 ゲートウェイエンドポイントを関連付けます。ECR 用のエンドポイントだけではレイヤーの取得まで完了しません。",
+  "keyPoints": [
+    "イメージを取得する経路は、レジストリへの接続と、イメージレイヤーの保存先への接続に分けて確認する",
+    "ゲートウェイエンドポイントを利用するサブネットのルートテーブルを関連付ける"
+  ],
+  "references": [
+    {
+      "title": "Amazon ECR interface VPC endpoints (AWS PrivateLink)",
+      "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html"
+    },
+    {
+      "title": "Gateway endpoints",
+      "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html"
+    },
+    {
+      "title": "Amazon ECS interface VPC endpoints (AWS PrivateLink)",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/vpc-endpoints.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

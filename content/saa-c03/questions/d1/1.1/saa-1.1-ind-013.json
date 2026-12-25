@@ -1,0 +1,75 @@
+{
+  "id": "saa-1.1-ind-013",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.1",
+  "knowledgeRefs": [
+    "1.1-K1",
+    "1.1-K2",
+    "1.1-S3"
+  ],
+  "services": [
+    "AWS IAM Identity Center",
+    "AWS Command Line Interface"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "一時認証情報",
+    "SSO セッション",
+    "名前付きプロファイル"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "リユース店の基盤チームは、社内の認証基盤と連携した AWS IAM Identity Center を使っています。担当者は AWS アクセスポータルで、開発アカウントの運用権限と本番アカウントの参照権限を切り替えています。今後は AWS CLI でも既存の割り当てを使い分けます。長期アクセスキーを発行せず、CLI 用の認証情報を維持する運用負担を最も小さくする方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "共通の IAM Identity Center サインインセッションを設定し、既存のアカウントとロールの組み合わせごとに CLI プロファイルを用意します。",
+      "correct": true,
+      "rationale": "同じサインインセッションを参照する各プロファイルから、割り当てに対応する一時認証情報が取得されます。長期キーの配布や、一時認証情報の手入力が不要です。"
+    },
+    {
+      "id": "b",
+      "text": "アカウントごとに IAM ユーザーを作り、既存の割り当てと同等の権限を設定します。発行したアクセスキーを CLI プロファイルに保存します。",
+      "correct": false,
+      "rationale": "AWS CLI は IAM ユーザーのアクセスキーで動作しますが、長期キーの発行と管理が必要になり、社内認証の割り当てもそのまま使えません。"
+    },
+    {
+      "id": "c",
+      "text": "アカウントとロールごとに AWS アクセスポータルから一時認証情報を取得し、期限が切れるたびに各 CLI プロファイルへコピーします。",
+      "correct": false,
+      "rationale": "既存の割り当てと短期認証の条件は満たしますが、期限切れのたびに一時認証情報を再取得して手で更新する作業が残ります。"
+    },
+    {
+      "id": "d",
+      "text": "開発アカウントの運用ロール用に IAM Identity Center の CLI プロファイルを 1 つ作り、全環境の操作でそのプロファイルを使います。",
+      "correct": false,
+      "rationale": "開発アカウントの運用ロールを指定したプロファイルだけでは、本番アカウントに割り当てられた参照ロールを選べません。"
+    }
+  ],
+  "explanation": "AWS IAM Identity Center（旧称 AWS Single Sign-On）のサインイン設定を複数の名前付きプロファイルで共有し、各プロファイルに、使うアカウントとロール（割り当てられた権限セットに対応するもの）を指定します。有効なサインインセッションがある間は AWS CLI が必要に応じて一時的な AWS 認証情報を更新し、セッション自体が失効した時点で再ログインします。ポータルからの手動コピーでも一時認証情報は使えますが、認証情報の期限ごとに更新作業が発生します。",
+  "keyPoints": [
+    "共通化するのはサインイン設定で、プロファイルはアカウントとロールの組み合わせで分ける",
+    "人が AWS CLI を使う場合は、既存のフェデレーションで短期認証情報を取得できるか確認する"
+  ],
+  "references": [
+    {
+      "title": "Configuring IAM Identity Center authentication with the AWS CLI",
+      "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html"
+    },
+    {
+      "title": "Authenticating with short-term credentials for the AWS CLI",
+      "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-authentication-short-term.html"
+    },
+    {
+      "title": "Manage access keys for IAM users",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

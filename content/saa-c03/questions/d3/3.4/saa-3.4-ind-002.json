@@ -1,0 +1,76 @@
+{
+  "id": "saa-3.4-ind-002",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.4",
+  "knowledgeRefs": [
+    "3.4-K2",
+    "3.4-S1",
+    "3.4-S2"
+  ],
+  "services": [
+    "AWS Transit Gateway",
+    "Amazon VPC",
+    "AWS Site-to-Site VPN"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "経路の関連付け",
+    "経路の伝播",
+    "ネットワーク分離"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "鉄道会社は、既設の AWS Transit Gateway に本番と開発の VPC を追加します。指令所は BGP を使う AWS Site-to-Site VPN で接続済みです。指令所と各 VPC は双方向で通信し、本番と開発の間の通信は遮断します。CIDR は重複せず、指令所は VPC 間の中継を行いません。VPC のサブネットには必要な経路を設定済みで、Transit Gateway では既定の関連付けと伝播を無効にしています。本番、開発、指令所にはそれぞれ専用のルートテーブルを関連付けます。分離を維持する経路の伝播設定はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "全アタッチメントの経路を 3 つすべてのテーブルへ伝播します。",
+      "correct": false,
+      "rationale": "指令所は両環境と通信できますが、本番と開発のテーブルに相手の CIDR が入るため、両環境間にも Transit Gateway を通る経路ができます。"
+    },
+    {
+      "id": "b",
+      "text": "各 VPC の経路は同じ環境のテーブルへ、指令所の経路は両環境のテーブルへ伝播します。",
+      "correct": false,
+      "rationale": "指令所側のテーブルに本番と開発の VPC の経路がありません。指令所から VPC への通信や、指令所が VPC への応答を返す経路を確保できません。"
+    },
+    {
+      "id": "c",
+      "text": "各 VPC の経路は同じ環境と指令所のテーブルへ、指令所の経路は両環境のテーブルへ伝播します。",
+      "correct": true,
+      "rationale": "指令所のテーブルは本番と開発への経路を持ち、各環境のテーブルは指令所に到達できます。各環境のテーブルに相手環境への経路は入りません。"
+    },
+    {
+      "id": "d",
+      "text": "各 VPC の経路を同じ環境と指令所のテーブルへ伝播し、指令所の経路は伝播しません。",
+      "correct": false,
+      "rationale": "指令所側のテーブルには両環境の経路が入りますが、各環境のテーブルに指令所の CIDR への経路が入らず、双方向通信は成立しません。"
+    }
+  ],
+  "explanation": "Transit Gateway は、パケットが到着したアタッチメントに関連付けられたルートテーブルで転送先を決めます。伝播は、アタッチメントから学習した経路を指定したテーブルへ載せる機能です。指令所の VPN アタッチメントに関連付けたテーブルには両環境の経路を載せ、両環境のテーブルには指令所と同じ環境の経路だけを載せます。テーブルを分けたうえで、3 つすべてに全経路を伝播してしまうと、開発と本番が相互に到達できます。片方向のテーブルだけに経路を追加した場合も、往復の通信は成立しません。",
+  "keyPoints": [
+    "関連付けは、その接続から入ったパケットが使うテーブルを決める",
+    "通信させる相手の経路は、往路と復路の両方について関連付け先のテーブルを確認する"
+  ],
+  "references": [
+    {
+      "title": "How AWS Transit Gateway works",
+      "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html"
+    },
+    {
+      "title": "Tutorial: Create an AWS Transit Gateway using the Amazon VPC Console",
+      "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-getting-started-console.html"
+    },
+    {
+      "title": "Transit gateway configuration",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/robust-network-design-control-tower/transit-gateway.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

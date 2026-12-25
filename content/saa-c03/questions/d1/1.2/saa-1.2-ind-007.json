@@ -1,0 +1,79 @@
+{
+  "id": "saa-1.2-ind-007",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K5",
+    "1.2-S3"
+  ],
+  "services": [
+    "Amazon Macie",
+    "Amazon S3",
+    "Amazon GuardDuty"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "機密データ検出ジョブ",
+    "サンプリング",
+    "個人情報"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "会員制スポーツクラブは、既存の入会申込書を指定の Amazon S3 汎用バケットに保管しています。監査の前に、バケット内の検査対象となる文書を全件調べ、監査で指定された種類の個人情報が含まれるオブジェクトを特定する必要があります。対象文書は検査サービスが読み取れる形式と状態で保存され、読み取り権限を付与できます。今回の調査を行うために、運用上の負担が最も少ない方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon Macie の自動機密データ検出を有効にし、対象バケットから検出された機密データの結果を集計します。",
+      "correct": false,
+      "rationale": "自動機密データ検出は代表的なオブジェクトを抽出して調べるため、指定された対象文書を全件検査できるとは限りません。"
+    },
+    {
+      "id": "b",
+      "text": "Amazon GuardDuty の Malware Protection for S3 を対象バケットで有効にし、既存文書をオンデマンドでスキャンして結果を集計します。",
+      "correct": false,
+      "rationale": "既存のオブジェクトもオンデマンドでスキャンできますが、結果が示すのはマルウェアの検査結果です。文書内の個人情報を分類する要件を満たしません。"
+    },
+    {
+      "id": "c",
+      "text": "S3 Inventory で対象を一覧にし、文書を読み取って個人情報を検出する処理を独自に実装して実行します。",
+      "correct": false,
+      "rationale": "全件を処理する仕組みは構築できますが、一覧はオブジェクトの内容を分類しないため、文書の読み取り処理と検出ルールを自社で実装する必要があります。"
+    },
+    {
+      "id": "d",
+      "text": "Amazon Macie で対象バケットの機密データ検出ジョブを一度実行します。サンプリングの深さを 100% にし、必要なデータ識別子を選択します。",
+      "correct": true,
+      "rationale": "サンプリングの深さが 100% のジョブは、対象バケットの検査可能なオブジェクトを全件分析し、選択したデータ識別子で個人情報を検出できます。"
+    }
+  ],
+  "explanation": "Amazon Macie の機密データ検出ジョブは、調べるバケット、検査対象の割合、探すデータの種類を指定して実行できます。今回はバケットを指定し、既存の対象オブジェクトを 100% の深さで一度検査します。自動機密データ検出は代表サンプルから機密データの所在を継続的に把握する用途に向いています。S3 Inventory はオブジェクトとそのメタデータの一覧を作るため、文書の内容を判定するには別の処理が必要です。",
+  "keyPoints": [
+    "指定範囲の全件検査には、対象範囲とサンプリングの深さを指定できる検出ジョブを使う",
+    "機密データの分類、マルウェアの検査、オブジェクト一覧の作成は用途が異なる"
+  ],
+  "references": [
+    {
+      "title": "Performing automated sensitive data discovery",
+      "url": "https://docs.aws.amazon.com/macie/latest/user/discovery-asdd.html"
+    },
+    {
+      "title": "Capabilities of Malware Protection for S3",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/s3-malware-protection-capability.html"
+    },
+    {
+      "title": "Cataloging and analyzing your data with S3 Inventory",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-inventory.html"
+    },
+    {
+      "title": "Scope options for sensitive data discovery jobs",
+      "url": "https://docs.aws.amazon.com/macie/latest/user/discovery-jobs-scope.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

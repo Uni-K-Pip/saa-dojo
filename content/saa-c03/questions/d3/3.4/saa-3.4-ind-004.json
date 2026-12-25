@@ -1,0 +1,69 @@
+{
+  "id": "saa-3.4-ind-004",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.4",
+  "knowledgeRefs": [
+    "3.4-K3",
+    "3.4-S4"
+  ],
+  "services": [
+    "Elastic Load Balancing"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "Application Load Balancer",
+    "ルーティングアルゴリズム",
+    "処理中のリクエスト"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "産業用カメラの画像判定 API は、Application Load Balancer の 1 つのターゲットグループに、同じ処理能力のサーバーを複数登録しています。どのサーバーでも各 HTTP リクエストを独立して処理できますが、画像によって処理時間が大きく異なり、定常運転中でも処理中のリクエストが一部のサーバーに偏ります。台数やアプリケーションを変更せず、処理中の件数の偏りを最も直接的に抑える設定はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "ターゲットグループでラウンドロビンを使用し、新しいリクエストを正常なターゲットに順番に振り分けます。",
+      "correct": false,
+      "rationale": "到着したリクエストを順番に振り分ける方式なので、すでに処理中のリクエストが何件残っているかを判断に使いません。"
+    },
+    {
+      "id": "b",
+      "text": "ターゲットグループでスティッキーセッションを有効にし、同じクライアントのリクエストを同じターゲットに送ります。",
+      "correct": false,
+      "rationale": "セッションが続く間は同じターゲットに割り当てられるため、そのターゲットに処理中のリクエストが集中していても振り分け先が変わりません。"
+    },
+    {
+      "id": "c",
+      "text": "ラウンドロビンを使い、ターゲットグループでスロースタートを有効にして、新しいターゲットへの割り当てを段階的に増やします。",
+      "correct": false,
+      "rationale": "スロースタートは登録直後のターゲットに徐々にリクエストを送る機能です。稼働が安定した後の処理中の件数は振り分けに反映されません。"
+    },
+    {
+      "id": "d",
+      "text": "スティッキーセッションを無効にし、ターゲットグループのルーティングアルゴリズムを最小未処理リクエスト数に設定します。",
+      "correct": true,
+      "rationale": "新規リクエストの振り分けに、その時点で各ターゲットが処理中のリクエスト数を使います。処理が長引いているターゲットへの集中を抑えられます。"
+    }
+  ],
+  "explanation": "最小未処理リクエスト数のアルゴリズムは、その時点で処理中の件数が最も少ないターゲットにリクエストを振り分けます。ラウンドロビンでは到着件数を均等に割り当てても、処理時間が異なると同時に処理する件数には偏りが生じます。この API には同じクライアントを特定のターゲットに戻す必要がないため、分散方式を各リクエストに適用できるようにスティッキーセッションを無効にします。",
+  "keyPoints": [
+    "リクエストの割り当て件数と、ターゲット上で現在処理中の件数を区別する",
+    "処理時間にばらつきがあるステートレスな API では、最小未処理リクエスト数による振り分けを検討する"
+  ],
+  "references": [
+    {
+      "title": "Edit target group attributes for your Application Load Balancer",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html"
+    },
+    {
+      "title": "How Elastic Load Balancing works",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

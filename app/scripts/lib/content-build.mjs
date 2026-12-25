@@ -12,12 +12,14 @@ import { buildDiagramOutputs, checkDiagramsForBuild } from './diagram-build.mjs'
 import { buildArtifactOutputs, checkArtifactsForBuild } from './artifact-build.mjs';
 import { buildSimOutputs, checkSimsForBuild } from './sim-build.mjs';
 import { checkMaterialsForBuild, excludedRefWarnings, existingStatuses } from './material-build.mjs';
-import { inspectMarkdown } from './markdown-crosscheck.mjs';
+import { factMarkProblems, inspectMarkdown } from './markdown-crosscheck.mjs';
+import { FACT_LINKS_FILE, MARKED_SECTIONS, checkFactLinks } from '../../../scripts/lib/fact-links.mjs';
 import { CourseSchema } from '../../../scripts/lib/course.mjs';
 import { buildCourseOutput, checkCourseForBuild } from './course-build.mjs';
 import { labPatternTexts } from '../../../scripts/lib/lab-pattern.mjs';
 import { buildLabPatternOutputs, checkLabsAndPatternsForBuild } from './lab-pattern-build.mjs';
 import { PRECACHE_MAX_BYTES } from './precache-limit.mjs';
+import { HELD_OUT_POOLS, isHeldOutPool, isMockShown, mockFileKey } from '../../../scripts/lib/pools.mjs';
 
 export const FORMAT = 'saa-dojo-content';
 export const FORMAT_VERSION = 1;
@@ -62,6 +64,7 @@ export function classify(rel) {
   if (rel === 'catalog-status.json') return { kind: 'catalog-status' };
   if (rel === 'catalog-needs.json') return { kind: 'catalog-needs' };
   if (rel === 'material-status.json') return { kind: 'material-status' };
+  if (rel === FACT_LINKS_FILE) return { kind: 'fact-links' };
   if (rel === 'coverage-lists.json') return { kind: 'coverage-lists' }; // coverage の入力。ビルドは読まない（検査は validate）
   if (p[0] === 'catalog' && n === 3 && ext === '.json') {
     if (p[1] === 'services') return { kind: 'catalog-entry' };
@@ -128,6 +131,8 @@ export function parseContent(files, schema) {
     // 教材の検証状態（material-status.json）。なければ、どの図も未検証
     materialStatus: null,
     materialStatusPresent: false,
+    // 文と図鑑の事実の対応（fact-links.json）。なければ、くわしい説明の印を出さない
+    factLinks: null,
     // 実物（content/saa-c03/artifacts）。スキーマに通ったものだけ
     artifacts: [],
     labs: [],
@@ -203,6 +208,11 @@ export function parseContent(files, schema) {
         const j = json(rel, text);
         const data = j && schema.MaterialStatusSchema && validate(schema.MaterialStatusSchema, j.value, rel);
         if (data) parsed.materialStatus = data;
+        break;
+      }
+      case 'fact-links': {
+        const j = json(rel, text);
+        if (j) parsed.factLinks = validate(schema.FactLinksSchema, j.value, rel);
         break;
       }
       case 'catalog-needs': {
@@ -358,6 +368,7 @@ function crossCheck(parsed, err, warn) {
   };
   for (const lesson of parsed.lessons) lesson.checkIds = inspectBody(lesson);
   for (const item of [...parsed.docs, ...labPatternTexts(parsed)]) inspectBody(item);
+  checkFactLinksForBuild(parsed, err, warn);
   const course = checkCourseForBuild(parsed, HIDDEN_STATUSES, materials.statuses);
   for (const m of course.errors) err(parsed.course.rel, m);
   for (const w of course.warnings) warn(parsed.course.rel, w.message);
@@ -388,6 +399,28 @@ function crossCheck(parsed, err, warn) {
   const questionIds = new Set(parsed.questions.map((q) => q.data.id));
   const unknown = Object.keys(parsed.reviewStatus).filter((id) => !questionIds.has(id));
   if (unknown.length) warn('review-status.json', `存在しない問題の記録があります: ${unknown.slice(0, 5).join(', ')}`);
+}
+
+// 文と図鑑の事実の対応の検査（判定は scripts/lib/fact-links.mjs。validate・coverage と同じ）。
+// 出してよい印の全部を、画面と同じ解析で実際に置けるかも確かめ、置けない印があればビルドを止める
+function checkFactLinksForBuild(parsed, err, warn) {
+  const items = existingMaterialItems(parsed);
+  const { issues, links } = checkFactLinks({
+    data: parsed.factLinks,
+    items,
+    materialStatus: parsed.materialStatus,
+    catalogEntries: parsed.catalogEntries,
+    catalogStatus: parsed.catalogStatus,
+    presentIds: parsed.materialStems,
+  });
+  for (const { level, rel, message } of issues) (level === 'error' ? err : warn)(rel, message);
+  for (const section of MARKED_SECTIONS) {
+    for (const { rel, data, body } of items[section]) {
+      const marks = links[section].get(data.id);
+      if (marks) for (const message of factMarkProblems(body, marks)) err(rel, `くわしい説明の印を画面に置けません: ${message}`);
+    }
+  }
+  parsed.checkedFactLinks = links;
 }
 
 // ---------- 出力の組み立て ----------
@@ -490,6 +523,17 @@ export function buildOutputs(parsed, schema, { includeUnverified = false } = {})
     }).sort();
   };
 
+  // 出してよい、くわしい説明の印と事実（検査のときに選んだもの）。ない教材には欄を足さない
+  const factLinks = parsed.checkedFactLinks;
+  const marksOf = (section, id) => {
+    const marks = factLinks?.[section].get(id);
+    return marks ? { marks } : {};
+  };
+  const factsOf = (section, key) => {
+    const facts = factLinks?.[section].get(key)?.facts;
+    return facts ? { facts } : {};
+  };
+
   const files = [];
   const add = (key, name, data) => files.push({ key, name, data });
 
@@ -497,8 +541,11 @@ export function buildOutputs(parsed, schema, { includeUnverified = false } = {})
   add('index', 'question-index', questions.map(questionMeta));
   for (const d of [1, 2, 3, 4]) add(`practice-d${d}`, `practice-d${d}`, practice.filter((q) => q.domain === d));
   add('basics', 'basics-questions', byPool('basics'));
-  add('mock-a', 'mock-a', byPool('mockA'));
-  add('mock-b', 'mock-b', byPool('mockB'));
+  // 保留模試は、問題があるプールだけを書き出す。まだ画面に出さないプールも本文は含める
+  // （一度出したあとで 1 問が欠けても、受けた回の解説が読めるように）
+  for (const pool of HELD_OUT_POOLS) {
+    if (byPool(pool).length) add(mockFileKey(pool), mockFileKey(pool), byPool(pool));
+  }
   add(
     'lessons',
     'lessons',
@@ -516,7 +563,7 @@ export function buildOutputs(parsed, schema, { includeUnverified = false } = {})
       status: statusIn('lessons', data.id),
     })),
   );
-  for (const { data, body } of lessons) add(`lesson:${data.id}`, `lessons/${data.id}`, { id: data.id, body });
+  for (const { data, body } of lessons) add(`lesson:${data.id}`, `lessons/${data.id}`, { id: data.id, body, ...marksOf('lessons', data.id) });
   const decks = [...parsed.decks]
     .map((d) => ({
       ...d.data,
@@ -526,7 +573,7 @@ export function buildOutputs(parsed, schema, { includeUnverified = false } = {})
           flashcardsExcluded[status]++;
           return [];
         }
-        return [{ ...c, services: canon(c.services), status }];
+        return [{ ...c, services: canon(c.services), status, ...factsOf('flashcards', c.id) }];
       }),
     }))
     .filter((d) => d.cards.length > 0)
@@ -543,12 +590,12 @@ export function buildOutputs(parsed, schema, { includeUnverified = false } = {})
         glossaryExcluded[status]++;
         return [];
       }
-      return [{ ...e, services: canon(e.services), related: e.related.filter((r) => !hiddenTerms.has(normName(r))), status }];
+      return [{ ...e, services: canon(e.services), related: e.related.filter((r) => !hiddenTerms.has(normName(r))), status, ...factsOf('glossary', e.term) }];
     })
     .sort((a, b) => a.term.localeCompare(b.term, 'ja') || cmp(a.en, b.en));
   add('glossary', 'glossary', glossary);
   const docs = [...parsed.docs]
-    .map(({ data, body, docKind }) => ({ ...data, services: canon(data.services), kind: docKind, body, status: statusIn(`${docKind}s`, data.id) }))
+    .map(({ data, body, docKind }) => ({ ...data, services: canon(data.services), kind: docKind, body, status: statusIn(`${docKind}s`, data.id), ...marksOf(`${docKind}s`, data.id) }))
     .sort((a, b) => cmp(a.kind, b.kind) || a.order - b.order || cmp(a.id, b.id));
   add('docs', 'docs', docs);
   const services = serviceIndex ? registrySummary(serviceIndex) : null;
@@ -609,6 +656,9 @@ export function buildOutputs(parsed, schema, { includeUnverified = false } = {})
       .join('\n'),
   );
   const count = (pool) => byPool(pool).length;
+  // まだ画面に出さない保留模試の問題は、件数にも入れない
+  const shownPools = new Set(HELD_OUT_POOLS.filter((pool) => isMockShown(pool, questions)));
+  const counted = questions.filter((q) => !isHeldOutPool(q.pool) || shownPools.has(q.pool));
   const manifest = {
     format: FORMAT,
     version: FORMAT_VERSION,
@@ -616,9 +666,13 @@ export function buildOutputs(parsed, schema, { includeUnverified = false } = {})
     contentHash,
     includeUnverified,
     counts: {
-      questions: { practice: count('practice'), basics: count('basics'), mockA: count('mockA'), mockB: count('mockB') },
-      verified: questions.filter((q) => q.status === 'verified').length,
-      pending: questions.filter((q) => q.status === 'pending').length,
+      questions: {
+        practice: count('practice'),
+        basics: count('basics'),
+        ...Object.fromEntries([...shownPools].map((pool) => [pool, count(pool)])),
+      },
+      verified: counted.filter((q) => q.status === 'verified').length,
+      pending: counted.filter((q) => q.status === 'pending').length,
       excluded,
       lessons: lessons.filter((l) => l.data.domain !== 0).length,
       basicsLessons: lessons.filter((l) => l.data.domain === 0).length,

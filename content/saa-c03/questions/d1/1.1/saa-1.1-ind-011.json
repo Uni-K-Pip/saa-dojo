@@ -1,0 +1,79 @@
+{
+  "id": "saa-1.1-ind-011",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.1",
+  "knowledgeRefs": [
+    "1.1-K1",
+    "1.1-S4",
+    "1.1-S5"
+  ],
+  "services": [
+    "AWS Organizations",
+    "Amazon S3"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "RCP",
+    "組織外アクセス",
+    "バケットポリシー"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "ある金融持株会社は、AWS Organizations の子会社用 OU に属するメンバーアカウントで、取引書類を Amazon S3 に保管しています。自社組織と承認済みの取引先組織の IAM プリンシパルには、既存の権限に従って書類の読み取りを引き続き許可します。子会社がバケットポリシーを誤って設定しても、他の社外 IAM プリンシパルに書類を読み取られないようにする必要があります。新規バケットにも中央から制限を適用するには、どの設計が最も安全ですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "子会社用 OU にサービスコントロールポリシー（SCP）を適用し、自社組織と取引先組織以外の IAM プリンシパルによるオブジェクトの読み取りを拒否します。",
+      "correct": false,
+      "rationale": "子会社用 OU の SCP が制限するのは、その配下のアカウントで管理される IAM プリンシパルです。バケットポリシーで権限を得た組織外の IAM プリンシパルには、この SCP は適用されません。"
+    },
+    {
+      "id": "b",
+      "text": "各バケットのバケットポリシーに、自社組織と取引先組織以外の IAM プリンシパルによるオブジェクトの読み取りを拒否する文を追加します。",
+      "correct": false,
+      "rationale": "拒否を設定したバケットは保護できますが、新規バケットのバケットポリシーに拒否を追加し忘れた場合は、そのバケットに制限が適用されません。"
+    },
+    {
+      "id": "c",
+      "text": "子会社用 OU にリソースコントロールポリシー（RCP）を適用し、自社組織と取引先組織以外の IAM プリンシパルによるオブジェクトの読み取りを拒否します。",
+      "correct": true,
+      "rationale": "RCP は対象アカウントの S3 リソースへの要求を制限します。自社と取引先の組織 ID を拒否条件から外すと、両組織の既存の権限を維持しながら、許可対象外の読み取りを拒否できます。"
+    },
+    {
+      "id": "d",
+      "text": "子会社用 OU にリソースコントロールポリシー（RCP）を適用し、自社組織以外の IAM プリンシパルによるオブジェクトの読み取りを拒否します。",
+      "correct": false,
+      "rationale": "自社組織だけを例外にすると、承認済みの取引先も拒否対象になります。既存のバケットポリシーに取引先への許可があっても、明示的な拒否が優先します。"
+    }
+  ],
+  "explanation": "RCP は、対象 OU 配下のメンバーアカウントが所有する S3 オブジェクトに対して、組織外のプリンシパルからの要求も制限できます。例えば、読み取り操作の拒否条件で aws:PrincipalOrgID を評価し、自社と取引先の組織 ID を例外にします。組織 ID だけを条件にすると AWS サービスによる読み取りのリクエストも拒否しうるため、拒否文の BoolIfExists に aws:PrincipalIsAWSService を false として指定し、AWS サービスプリンシパルからの直接のリクエストを除外します。例外のプリンシパルが実際に読み取れるかは既存のポリシーで決まります。子会社用 OU の SCP は子会社側のプリンシパルを制限し、個々のバケットポリシーの変更は設定済みのバケットに作用します。",
+  "keyPoints": [
+    "組織外からのリソースアクセスを中央で制限する場合は、アクセスされるリソースの所有アカウントに適用される RCP を検討する",
+    "明示的な拒否の例外は、アクセス権限の付与とは別に設計する"
+  ],
+  "references": [
+    {
+      "title": "Resource control policies (RCPs)",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html"
+    },
+    {
+      "title": "Service control policies (SCPs)",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+    },
+    {
+      "title": "Bucket policies for Amazon S3",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-policies.html"
+    },
+    {
+      "title": "AWS global condition context keys",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

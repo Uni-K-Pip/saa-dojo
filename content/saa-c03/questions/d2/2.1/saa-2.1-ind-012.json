@@ -1,0 +1,75 @@
+{
+  "id": "saa-2.1-ind-012",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K1",
+    "2.1-K12",
+    "2.1-S5"
+  ],
+  "services": [
+    "Amazon API Gateway",
+    "AWS Lambda"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "HTTP API",
+    "JWT オーソライザー",
+    "OAuth 2.0 スコープ"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "製菓教室は Amazon API Gateway の HTTP API で、受講案内の取得と教材の登録を提供しています。案内はログインしていない利用者にも公開します。教材を登録できるのは、既存の ID 基盤がこの API 向けに発行した RSA 署名付き JWT アクセストークンに materials:write スコープがある利用者だけです。両方のルートの要件を満たし、認証・認可の運用負担を最も少なくする方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "両方のルートに同じ JWT オーソライザーを設定し、発行者（issuer）と audience を検証します。教材登録のルートだけに materials:write を要求します。",
+      "correct": false,
+      "rationale": "教材登録は制限できますが、案内のルートにも有効なトークンが必要になり、ログインしていない利用者が取得できません。"
+    },
+    {
+      "id": "b",
+      "text": "案内のルートを公開し、教材登録だけに JWT オーソライザーを設定します。発行者（issuer）と audience を検証し、登録ルートのスコープ指定は省きます。",
+      "correct": false,
+      "rationale": "発行者と audience が正しいトークンでも、materials:write スコープが含まれるとは限りません。登録ルートにスコープを設定しないと、登録の権限がない利用者も登録できます。"
+    },
+    {
+      "id": "c",
+      "text": "案内のルートは認証なしとし、教材登録だけに JWT オーソライザーを設定します。発行者（issuer）と audience を検証し、登録ルートに materials:write を要求します。",
+      "correct": true,
+      "rationale": "公開ルートと保護するルートを分け、トークンと必要なスコープの検証には API Gateway の標準機能を使うため、独自の検証コードを保守する必要がありません。"
+    },
+    {
+      "id": "d",
+      "text": "案内のルートを公開し、教材登録だけに AWS Lambda オーソライザーを設定します。関数でトークンの発行者（issuer）、audience、署名、期限、materials:write スコープを検証します。",
+      "correct": false,
+      "rationale": "要件に合わせて実装できますが、標準の JWT オーソライザーで行える検証のために、関数のコードや依存ライブラリを運用する負担が増えます。"
+    }
+  ],
+  "explanation": "HTTP API ではルートごとに認可方式を設定できます。案内は認証なしで公開し、教材登録では既存の ID 基盤の発行者（issuer）と、この API を示す audience（トークンの宛先）を JWT オーソライザーに設定します。登録ルートに materials:write を要求すると、API Gateway はトークンの検証に加え、そのスコープを持つかも確認します。登録時の権限判定にはスコープの検査が必要です。AWS Lambda でも同等の認可規則を実装できますが、この条件は標準機能で表現できます。",
+  "keyPoints": [
+    "トークンが有効であることと、操作に必要な権限が含まれることを個別に確認する",
+    "認証が不要なルートとスコープが必要なルートで認可設定を分ける"
+  ],
+  "references": [
+    {
+      "title": "Control access to HTTP APIs with JWT authorizers in API Gateway",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html"
+    },
+    {
+      "title": "Routes",
+      "url": "https://docs.aws.amazon.com/apigatewayv2/latest/api-reference/apis-apiid-routes.html"
+    },
+    {
+      "title": "Control access to HTTP APIs with AWS Lambda authorizers",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-lambda-authorizer.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

@@ -1,0 +1,85 @@
+{
+  "id": "saa-4.1-ind-003",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.1",
+  "knowledgeRefs": [
+    "4.1-K5",
+    "4.1-K6",
+    "4.1-S6",
+    "4.1-S10"
+  ],
+  "services": [
+    "Amazon EBS"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "EBS スナップショット",
+    "データ整合性",
+    "割り当て済み容量"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "海洋調査団体は、Amazon EC2 で行った解析を完了しました。最終成果は Amazon EBS の汎用 SSD（gp3）データボリュームにあり、前夜のスナップショットには含まれない更新があります。今後数週間は同じリージョンで最終状態を復元できればよく、元のボリュームをすぐアタッチし直す必要はありません。ボリュームは、削除したリソースを一定期間残す Recycle Bin（ごみ箱）の保持ルールの対象外です。この要件を最も低い保管コストで満たすために、組み合わせて行う手順を 2 つ選んでください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "解析用の EC2 インスタンスから元の EBS ボリュームをデタッチし、復元に備えてそのボリュームを保持します。",
+      "correct": false,
+      "rationale": "ボリューム自体を残せば最終状態は保持できますが、デタッチしただけでは割り当て済みの容量に対する料金が続きます。"
+    },
+    {
+      "id": "b",
+      "text": "最終状態のスナップショットが完了していることを確認し、元のデータボリュームをデタッチして削除します。",
+      "correct": true,
+      "rationale": "スナップショットから復元できる状態を確保しつつ、元のボリュームに割り当てられた容量の費用をなくせます。"
+    },
+    {
+      "id": "c",
+      "text": "前夜に作成したスナップショットを、最終状態を復元するための唯一のバックアップとして保管します。",
+      "correct": false,
+      "rationale": "前夜のスナップショットは取得時点のデータを保持しており、その後の更新が含まれません。"
+    },
+    {
+      "id": "d",
+      "text": "解析アプリケーションの書き込みを止めて未反映のデータを書き出し、最終状態の EBS スナップショットを作成して必要な期間だけ保管します。",
+      "correct": true,
+      "rationale": "書き込みを反映した後にスナップショットを取得するため、必要な期間は最終状態から新しいボリュームを作成できます。"
+    },
+    {
+      "id": "e",
+      "text": "最終状態のスナップショットを保管し、元のボリュームも必要な保管期間が終わるまで EC2 インスタンスに接続して残します。",
+      "correct": false,
+      "rationale": "2 つの手段で最終状態を保持できますが、すぐに再利用しないボリュームの容量料金まで保管期間中にかかります。"
+    }
+  ],
+  "explanation": "解析アプリケーションの書き込みを止め、アプリケーションと OS のキャッシュにある変更をボリュームに反映してからスナップショットを取得します。完了を確認して元の gp3 ボリュームをデタッチし、削除します。最終時点のデータは必要な期間だけスナップショットとして保管し、その後の復元時には新しいボリュームを作成できます。gp3 は割り当て済み容量に対して課金されるため、デタッチしたボリュームを保持する場合も容量料金が続きます。",
+  "keyPoints": [
+    "EBS スナップショットには取得時点でボリュームに反映済みのデータが含まれる",
+    "gp3 ボリュームの容量料金を止めるには、保持ルールを確認したうえで不要なボリュームを削除する"
+  ],
+  "references": [
+    {
+      "title": "Create Amazon EBS snapshots",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-creating-snapshot.html"
+    },
+    {
+      "title": "Amazon EBS snapshots",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html"
+    },
+    {
+      "title": "Delete an Amazon EBS volume",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-deleting-volume.html"
+    },
+    {
+      "title": "Amazon EBS pricing",
+      "url": "https://aws.amazon.com/ebs/pricing/"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

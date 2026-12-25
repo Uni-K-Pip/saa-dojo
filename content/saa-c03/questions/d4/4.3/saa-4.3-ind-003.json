@@ -1,0 +1,78 @@
+{
+  "id": "saa-4.3-ind-003",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.3",
+  "knowledgeRefs": [
+    "4.3-K2",
+    "4.3-K4",
+    "4.3-S1"
+  ],
+  "services": [
+    "Amazon RDS"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "自動バックアップ",
+    "ポイントインタイムリカバリ",
+    "手動スナップショット"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "楽器レンタル会社は、予約データを Amazon RDS の DB インスタンスで管理しています。過去 14 日間を対象にポイントインタイムリカバリができるようにし、各年度の締め処理直後の復元点を監査用に数年間保存する必要があります。復元の要件はこの 2 つだけです。現在は年度末の復元点に加えて毎週の手動スナップショットもすべて残しており、バックアップストレージは無償枠を超えています。この会社が復元要件を満たしつつ、バックアップストレージの費用を最も効率よく抑える方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "自動バックアップを 14 日間保持します。年度末の手動スナップショットは作成と保存を続け、不要な週次分は作成をやめて保存済みの分も削除します。",
+      "correct": true,
+      "rationale": "直近の任意時点への復元には自動バックアップを、年度末の復元点には期限を別に管理できる手動スナップショットを使い、不要な保管量を減らせます。"
+    },
+    {
+      "id": "b",
+      "text": "過去 14 日間は日次の手動スナップショットを残し、年度末の手動スナップショットは数年間保存します。自動バックアップは無効にします。",
+      "correct": false,
+      "rationale": "年度末の復元点を残せますが、日次の手動スナップショットだけでは取得時点の間にある任意の時点に復元できません。"
+    },
+    {
+      "id": "c",
+      "text": "年度末の締め処理の直後に手動スナップショットを作成し、週次の手動スナップショットもすべて数年間保存します。自動バックアップは 14 日間保持します。",
+      "correct": false,
+      "rationale": "復元要件は満たせますが、不要な週次スナップショットの保持によって、バックアップストレージの使用量を減らす機会を逃します。"
+    },
+    {
+      "id": "d",
+      "text": "既存の手動スナップショットを削除し、新規作成も取りやめます。直近の復元と年度末の復元には、14 日間保持する自動バックアップを使います。",
+      "correct": false,
+      "rationale": "自動バックアップで直近の復元はできますが、14 日間の保持期間を超えた年度末の復元点を数年間保存できません。"
+    }
+  ],
+  "explanation": "Amazon RDS の自動バックアップは、指定した保持期間内でポイントインタイムリカバリを行うために使います。14 日間の保持に設定し、締め処理を終えた年度末の状態は手動スナップショットとして保存します。手動スナップショットは自動バックアップの保持期間の対象外なので、数年間残す復元点を個別に管理できます。毎週のスナップショットが不要なら、新規作成をやめて保存済みの不要分も削除し、課金対象となるバックアップストレージの使用量を抑えます。なお、エンジンのメジャーバージョンのサポートが終わると、スナップショットからそのバージョンへは復元できません。MariaDB、MySQL、PostgreSQL の非常に長い保管には、スナップショットのデータを Amazon S3 へエクスポートする方法が勧められています。",
+  "keyPoints": [
+    "期間内の任意時点への復元と、特定の復元点の長期保管には、それぞれ対応するバックアップ方式を選ぶ",
+    "復元要件を満たしたうえで、業務上不要なバックアップの保持を減らす"
+  ],
+  "references": [
+    {
+      "title": "Introduction to backups",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html"
+    },
+    {
+      "title": "Creating a DB snapshot for a Single-AZ DB instance for Amazon RDS",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_CreateSnapshot.html"
+    },
+    {
+      "title": "DB instance billing for Amazon RDS",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/User_DBInstanceBilling.html"
+    },
+    {
+      "title": "Backup retention period",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}
