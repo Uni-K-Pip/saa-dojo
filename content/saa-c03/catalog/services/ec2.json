@@ -1524,7 +1524,26 @@
       "id": "ec2.burstable-unlimited",
       "title": "T 系の Unlimited モード",
       "kind": "feature",
-      "text": "バーストパフォーマンスインスタンスを Unlimited モードにすると、CPU クレジットを使い切っても、余剰クレジットでベースラインを超えて使い続けられる。24 時間の平均 CPU 使用率がベースラインを超えると、超えた分に追加料金がかかる。T3、T3a、T4g などは、既定で Unlimited モードで起動する。",
+      "text": "バーストパフォーマンスインスタンスを Unlimited モードにすると、CPU クレジットを使い切っても、余剰クレジットでベースラインを超えて使い続けられる。既定では、T3、T3a、T4g、T8i、T9g は Unlimited モードで、T2 は Standard モードで起動する。Dedicated Hosts（専有ホスト）上の T3 は、Standard モードでだけ起動できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Unlimited mode concepts for burstable instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-unlimited-mode-concepts.html"
+        },
+        {
+          "title": "Configure burstable performance instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-how-to.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ec2.burstable-unlimited-charge",
+      "title": "Unlimited モードの追加料金",
+      "kind": "pricing",
+      "text": "Unlimited モードでは、獲得した CPU クレジットで返しきれなかった余剰クレジットに、追加料金がかかる。24 時間の平均 CPU 使用率がベースライン以下なら、追加料金はかからない。T2 では、直近の 24 時間と、起動してからの期間の、短いほうで平均をとる。余剰クレジットが 24 時間で獲得できる上限を超えると、超えた分は、超えた 1 時間の終わりに課金される。インスタンスの停止や終了、Standard モードへの切り替えでも、返しきれていない分が課金される。",
       "depth": "core",
       "sources": [
         {
