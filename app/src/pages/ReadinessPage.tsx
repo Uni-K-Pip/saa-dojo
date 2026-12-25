@@ -7,6 +7,9 @@ import { domainName } from '../domain/blueprint';
 import { percent } from '../domain/progress';
 import { fixedMockShortage } from '../domain/mock';
 import { computeReadiness, type Condition } from '../domain/readiness';
+import { mockKindLabel } from '../domain/labels';
+import { unlockKey } from '../domain/settings';
+import type { HeldOutPool } from '../../../scripts/lib/pools.mjs';
 import { useStudy } from '../state/study';
 import { TableWrap } from '../components/TableWrap';
 import { Keep } from '../components/Keep';
@@ -45,7 +48,7 @@ export default function ReadinessPage() {
   const index = use(loadQuestionIndex());
   const blueprint = use(loadBlueprint());
   const { events, history, settings } = useStudy();
-  const [confirming, setConfirming] = useState<'mockA' | 'mockB' | null>(null);
+  const [confirming, setConfirming] = useState<HeldOutPool | null>(null);
   const r = computeReadiness(events, index, history, blueprint);
 
   return (
@@ -102,11 +105,13 @@ export default function ReadinessPage() {
       <section className="card" aria-labelledby="unlock-h">
         <h2 id="unlock-h">保留模試の解放</h2>
         <p className="small muted">
-          保留模試 A・B は演習に出ない本番レベルの問題で、初回の結果だけが条件 1 の判定に使われます。ほかの条件が達成に近づいてから解放するのがおすすめです。
+          保留模試 A・B は演習に出ない本番レベルの問題で、初回の結果だけが条件 1 の判定に使われます。
+          {r.mocks.filter((m) => !m.counted).map((m) => `${mockKindLabel(m.kind)} も演習に出ない問題ですが、結果は条件 1 の判定に使いません。`)}
+          ほかの条件が達成に近づいてから解放するのがおすすめです。
         </p>
         {r.mocks.map((m) => {
-          const unlocked = m.kind === 'mockA' ? settings.unlockMockA : settings.unlockMockB;
-          const name = m.kind === 'mockA' ? '保留模試 A' : '保留模試 B';
+          const unlocked = settings[unlockKey(m.kind)];
+          const name = mockKindLabel(m.kind);
           return (
             <div key={m.kind} style={{ padding: '8px 0', borderTop: '1px solid var(--border)' }}>
               <div className="row-between">
@@ -129,7 +134,7 @@ export default function ReadinessPage() {
                       className="btn small primary"
                       onClick={() => {
                         setConfirming(null);
-                        void appendEvent({ type: 'setting', key: m.kind === 'mockA' ? 'unlockMockA' : 'unlockMockB', value: true });
+                        void appendEvent({ type: 'setting', key: unlockKey(m.kind), value: true });
                       }}
                     >
                       解放する

@@ -1,4 +1,5 @@
 // 模擬試験の出題と採点
+import { HELD_OUT_POOLS, MOCK_COMPOSITION, isMockShown, type HeldOutPool } from '../../../scripts/lib/pools.mjs';
 import type { Question, QuestionMeta } from '../content/types';
 import type { AppEvent, AnswerEvent, MockKind, MockResultEvent, NewEvent } from './events';
 import { isCorrectSelection } from './grading';
@@ -8,7 +9,7 @@ import { pickQuestions } from './selection';
 import type { MockSession } from './session';
 
 /** 本番の 65 問をドメイン比重（30/26/24/20%）で割り振った数 */
-export const DEFAULT_COMPOSITION: Record<number, number> = { 1: 20, 2: 17, 3: 15, 4: 13 };
+export const DEFAULT_COMPOSITION: Record<number, number> = MOCK_COMPOSITION;
 export const FULL_MOCK_SIZE = 65;
 export const FULL_MOCK_MINUTES = 130;
 export const MINUTES_PER_QUESTION = FULL_MOCK_MINUTES / FULL_MOCK_SIZE;
@@ -113,12 +114,12 @@ export interface FixedMockPlan {
 }
 
 /**
- * 保留模試（mockA・mockB）の構成。検証済み（verified）の問題だけを使う。
+ * 保留模試の構成。検証済み（verified）の問題だけを使う。
  * 各ドメインの枠を、タスクごとの問題数に比例して配分し（最大剰余法）、タスクの中は ID 順に取る。
  */
 export function planFixedMock(
   index: readonly QuestionMeta[],
-  kind: 'mockA' | 'mockB',
+  kind: HeldOutPool,
   composition: Record<number, number> = DEFAULT_COMPOSITION,
 ): FixedMockPlan {
   const all = index.filter((q) => q.pool === kind);
@@ -146,6 +147,11 @@ export function planFixedMock(
   return { ids, ready, verified: pool.length, total: all.length, byDomain };
 }
 
+/** 画面に出す保留模試。条件に数えないプールは、本番形式を組めるまで出さない */
+export function shownMockPools(index: readonly QuestionMeta[]): HeldOutPool[] {
+  return HELD_OUT_POOLS.filter((pool) => isMockShown(pool, index));
+}
+
 /** 準備中の理由（検証済みの問題が足りないドメイン） */
 export function fixedMockShortage(plan: FixedMockPlan): string {
   const short = plan.byDomain.filter((b) => b.count < b.need).map((b) => `ドメイン ${b.domain}: ${b.count}/${b.need} 問`);
@@ -155,7 +161,7 @@ export function fixedMockShortage(plan: FixedMockPlan): string {
 /** 保留模試の問題（並びはランダム、組み合わせは毎回同じ） */
 export function buildFixedMock(
   index: readonly QuestionMeta[],
-  kind: 'mockA' | 'mockB',
+  kind: HeldOutPool,
   rng: Rng,
   composition: Record<number, number> = DEFAULT_COMPOSITION,
 ): string[] {
@@ -258,7 +264,7 @@ export function mockResults(events: readonly AppEvent[], kind?: MockKind): MockR
 }
 
 /** 保留模試の初回の結果（本番形式の 65 問に満たない回と、1問も答えていない回は数えない） */
-export function firstAttempt(events: readonly AppEvent[], kind: 'mockA' | 'mockB'): MockResultEvent | null {
+export function firstAttempt(events: readonly AppEvent[], kind: HeldOutPool): MockResultEvent | null {
   const list = events.filter((e): e is MockResultEvent => e.type === 'mock-result' && e.kind === kind && e.total >= FULL_MOCK_SIZE && e.answered > 0).sort((a, b) => a.at - b.at || (a.eventId < b.eventId ? -1 : 1));
   return list[0] ?? null;
 }

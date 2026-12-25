@@ -32,6 +32,7 @@ import {
   LabFrontSchema,
   PatternFrontSchema,
 } from './lib/schema.mjs';
+import { POOLS } from './lib/pools.mjs';
 import { checkArtifact, checkArtifactRefs } from './lib/artifact.mjs';
 import { checkSimFiles, checkSimReadings, simContext, simReadingItems } from './lib/sim.mjs';
 import { buildServiceIndex, normName } from './lib/service-registry.mjs';
@@ -1429,7 +1430,7 @@ function renderText(result, opts) {
     if (c.catalog) {
       L.push(`  図鑑 エントリ ${c.catalog.entryFiles} 件（有効 ${c.catalog.entries}・事実 ${c.catalog.facts} 件） / 比較 ${c.catalog.comparisonFiles} 件（有効 ${c.catalog.comparisons}）`);
     }
-    const pools = ['basics', 'practice', 'mockA', 'mockB'].map((p) => `${p} ${s.questionsByPool[p] ?? 0}`).join(' / ');
+    const pools = POOLS.map((p) => `${p} ${s.questionsByPool[p] ?? 0}`).join(' / ');
     L.push(`  問題のプール: ${pools}`);
     const st = s.reviewStatus;
     L.push(`  検証状況: verified ${st.verified} / pending ${st.pending} / needs-fix ${st['needs-fix']} / rejected ${st.rejected}（出典の再確認が必要な問題 ${s.needsSourceCheck} 問）`);

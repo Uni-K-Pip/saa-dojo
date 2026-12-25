@@ -1,13 +1,14 @@
 // 合格準備度。換算スコアは根拠がないので出さず、4つの条件の達成度を示す。
-//  1. 保留模試 A・B がどちらも初回で 80% 以上
+//  1. 保留模試 A・B がどちらも初回で 80% 以上（ほかの保留模試は数えない）
 //  2. すべてのドメインで、難易度 2〜3 の初回正答率が 70% 以上
 //  3. blueprint の項目の 90% 以上に回答済み
 //  4. 自信度「確信」で間違えた割合が 10% 以下
+import { READINESS_POOLS, mockLetter, type HeldOutPool } from '../../../scripts/lib/pools.mjs';
 import type { BlueprintSummary, QuestionMeta } from '../content/types';
 import { domainItemIds } from './blueprint';
 import type { AppEvent } from './events';
 import type { History } from './history';
-import { firstAttempt, planFixedMock, type FixedMockPlan } from './mock';
+import { firstAttempt, planFixedMock, shownMockPools, type FixedMockPlan } from './mock';
 import { answeredItems } from './progress';
 
 export const MOCK_PASS = 0.8;
@@ -43,7 +44,8 @@ export interface Readiness {
   conditions: Condition[];
   achievedCount: number;
   domains: DomainStat[];
-  mocks: { kind: 'mockA' | 'mockB'; rate: number | null; available: number; plan: FixedMockPlan }[];
+  /** 画面に出す保留模試。counted は条件 1 に数えるか */
+  mocks: { kind: HeldOutPool; counted: boolean; rate: number | null; available: number; plan: FixedMockPlan }[];
   overconfidence: { sure: number; wrong: number };
 }
 
@@ -52,14 +54,14 @@ const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 export function computeReadiness(events: readonly AppEvent[], index: readonly QuestionMeta[], history: History, bp: BlueprintSummary | null): Readiness {
   // 1. 保留模試
-  const mocks = (['mockA', 'mockB'] as const).map((kind) => {
+  const mocks = shownMockPools(index).map((kind) => {
     const r = firstAttempt(events, kind);
     const plan = planFixedMock(index, kind);
-    return { kind, rate: r ? r.correct / Math.max(1, r.total) : null, available: plan.ready ? plan.ids.length : 0, plan };
+    return { kind, counted: READINESS_POOLS.includes(kind), rate: r ? r.correct / Math.max(1, r.total) : null, available: plan.ready ? plan.ids.length : 0, plan };
   });
-  const mockProgress = mocks.reduce((s, m) => s + (m.rate === null ? 0 : clamp(m.rate / MOCK_PASS)), 0) / mocks.length;
-  const mocksOk = mocks.every((m) => m.rate !== null && m.rate >= MOCK_PASS);
-  const label = (k: string) => (k === 'mockA' ? 'A' : 'B');
+  const counted = mocks.filter((m) => m.counted);
+  const mockProgress = counted.reduce((s, m) => s + (m.rate === null ? 0 : clamp(m.rate / MOCK_PASS)), 0) / counted.length;
+  const mocksOk = counted.every((m) => m.rate !== null && m.rate >= MOCK_PASS);
 
   // 2. ドメイン別（基礎講座を除く）
   const covered = answeredItems(index, history);
@@ -122,7 +124,7 @@ export function computeReadiness(events: readonly AppEvent[], index: readonly Qu
       label: '保留模試 A・B がどちらも初回で 80% 以上',
       achieved: mocksOk,
       progress: mocksOk ? 1 : mockProgress,
-      detail: mocks.map((m) => `模試 ${label(m.kind)}: ${m.rate === null ? '未受験' : pct(m.rate)}`).join('・'),
+      detail: counted.map((m) => `模試 ${mockLetter(m.kind)}: ${m.rate === null ? '未受験' : pct(m.rate)}`).join('・'),
     },
     {
       id: 'domains',

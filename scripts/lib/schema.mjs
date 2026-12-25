@@ -1,6 +1,7 @@
 // コンテンツのスキーマ。validate.mjs / coverage.mjs が使い、app 側の型もこれに合わせる。
 // 互換性を保つため、項目の削除・必須化はしない（任意項目の追加のみ）。
 import { z } from 'zod';
+import { MOCK_COMPOSITION, POOLS } from './pools.mjs';
 
 export const EXAM = 'SAA-C03';
 export const CONTENT_ROOT = 'content/saa-c03';
@@ -31,10 +32,7 @@ export const REVIEW_STATUSES = ['verified', 'pending', 'needs-fix', 'rejected'];
 export const QUALIFIERS = ['cost', 'operational', 'availability', 'performance', 'security', 'minimal-change', 'other'];
 export const PATTERN_QUALIFIERS = QUALIFIERS.filter((qualifier) => qualifier !== 'other');
 // basics: 基礎講座の確認問題 / practice: 演習 / mockA・mockB: 保留模試（演習には出さない）
-export const POOLS = ['basics', 'practice', 'mockA', 'mockB'];
-// 本番の65問をドメイン比重（30/26/24/20%）で割り振った数
-export const MOCK_COMPOSITION = { 1: 20, 2: 17, 3: 15, 4: 13 };
-
+export { MOCK_COMPOSITION, POOLS };
 export function hostAllowed(url) {
   try {
     const host = new URL(url).hostname;

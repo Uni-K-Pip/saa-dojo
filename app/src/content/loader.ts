@@ -17,7 +17,6 @@ import type {
   Manifest,
   MaterialBody,
   PatternMeta,
-  Pool,
   Question,
   QuestionMeta,
   ServiceEntry,
@@ -25,6 +24,7 @@ import type {
   SimScenario,
 } from './types';
 import type { Course } from './course-types';
+import { isHeldOutPool, mockFileKey } from '../../../scripts/lib/pools.mjs';
 import { MANIFEST, cached, clearContentCache, keepOnlyManifest } from './cache';
 
 export { clearContentCache };
@@ -94,13 +94,8 @@ export const loadPattern = (id: string) => loadKey<MaterialBody | null>(`pattern
 
 /** 問題の本文が入っているファイルのキー */
 export function questionFileKey(meta: Pick<QuestionMeta, 'pool' | 'domain'>): string {
-  const byPool: Record<Pool, string> = {
-    practice: `practice-d${meta.domain}`,
-    basics: 'basics',
-    mockA: 'mock-a',
-    mockB: 'mock-b',
-  };
-  return byPool[meta.pool];
+  if (isHeldOutPool(meta.pool)) return mockFileKey(meta.pool);
+  return meta.pool === 'basics' ? 'basics' : `practice-d${meta.domain}`;
 }
 
 export function loadQuestionFile(key: string): Promise<Question[]> {

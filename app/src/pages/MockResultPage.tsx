@@ -12,6 +12,7 @@ import { useCatalogContext } from '../state/useContent';
 import { loadLessons } from '../content/loader';
 import { TableWrap } from '../components/TableWrap';
 import { mockKindLabel } from '../domain/labels';
+import { READINESS_POOLS, isHeldOutPool } from '../../../scripts/lib/pools.mjs';
 
 export default function MockResultPage() {
   const { id = '' } = useParams();
@@ -43,8 +44,9 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
   const [filter, setFilter] = useState<Filter>('all');
   const pct = Math.round((result.correct / Math.max(1, result.total)) * 100);
   const domainName = (d: number) => blueprint?.domains.find((x) => x.id === d)?.nameJa ?? (d === 0 ? '基礎' : `ドメイン ${d}`);
-  // 保留模試だけが合格準備度の判定に使われる。知らない種類の結果には、その説明を出さない
-  const held = result.kind === 'mockA' || result.kind === 'mockB' ? result.kind : null;
+  // 保留模試のうち条件に数えるものだけが、合格準備度の判定に使われる。知らない種類の結果には、その説明を出さない
+  const held = isHeldOutPool(result.kind) ? result.kind : null;
+  const counted = held !== null && READINESS_POOLS.includes(held);
   const isFirst = held !== null && firstAttempt(events, held)?.sessionId === result.sessionId;
 
   const rows = report.questions
@@ -88,7 +90,8 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
             <span className="stat-label">1問あたりの平均時間</span>
           </div>
         </div>
-        {held !== null && (
+        {held !== null && !counted && <p className="small">{mockKindLabel(held)}の結果は、合格準備度の判定には使いません。</p>}
+        {held !== null && counted && (
           <p className="small">
             {isFirst
               ? `初回の結果として合格準備度に反映されます（基準は 80% 以上）。${pct >= 80 ? '基準を満たしました。' : '基準に届きませんでした。'}`

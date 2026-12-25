@@ -1,4 +1,4 @@
-// 模擬試験: ランダム模試（演習プールから未回答を優先）と保留模試 A・B
+// 模擬試験: ランダム模試（演習プールから未回答を優先）と保留模試
 import { use, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -12,10 +12,13 @@ import {
   formatDuration,
   mockResults,
   planFixedMock,
+  shownMockPools,
   timeLimitMsFor,
 } from '../domain/mock';
 import { randomRng } from '../domain/rng';
 import { mockKindLabel, mockKindParts } from '../domain/labels';
+import { unlockKey } from '../domain/settings';
+import { READINESS_POOLS, mockLetter, type HeldOutPool } from '../../../scripts/lib/pools.mjs';
 import { activeSessions, createMockSession } from '../state/sessions';
 import { useStudy } from '../state/study';
 import { TableWrap } from '../components/TableWrap';
@@ -43,10 +46,12 @@ export default function MockPage() {
   const navigate = useNavigate();
   const [size, setSize] = useState<number>(65);
   const [busy, setBusy] = useState(false);
-  const [confirming, setConfirming] = useState<'mockA' | 'mockB' | null>(null);
+  const [confirming, setConfirming] = useState<HeldOutPool | null>(null);
   const active = useLiveQuery(async () => (await activeSessions()).filter((s) => s.kind === 'mock'), []);
   const practiceCount = index.filter((q) => q.pool === 'practice').length;
   const results = mockResults(events);
+  const pools = shownMockPools(index);
+  const uncounted = pools.filter((kind) => !READINESS_POOLS.includes(kind));
 
   async function startRandom() {
     if (busy) return;
@@ -57,7 +62,7 @@ export default function MockPage() {
     navigate(`/mock/session/${id}`);
   }
 
-  async function startFixed(kind: 'mockA' | 'mockB') {
+  async function startFixed(kind: HeldOutPool) {
     if (busy || !planFixedMock(index, kind).ready) return;
     setBusy(true);
     setConfirming(null);
@@ -116,13 +121,16 @@ export default function MockPage() {
       </section>
 
       <section className="card" aria-labelledby="fixed-h">
-        <h2 id="fixed-h">保留模試 A・B</h2>
+        <h2 id="fixed-h">保留模試 {pools.map(mockLetter).join('・')}</h2>
         <p className="small muted">
-          演習には出てこない本番レベルの問題です。初回の結果が合格準備度の判定に使われます。十分に準備してから、合格準備度の画面で解放してください。
+          演習には出てこない本番レベルの問題です。{uncounted.length > 0 ? `${READINESS_POOLS.map(mockLetter).join('・')} の` : ''}初回の結果が合格準備度の判定に使われます。
+          {uncounted.map((kind) => `${mockLetter(kind)} の結果は使いません。`)}
+          十分に準備してから、合格準備度の画面で解放してください。
         </p>
-        {(['mockA', 'mockB'] as const).map((kind) => {
+        {pools.map((kind) => {
           const plan = planFixedMock(index, kind);
-          const unlocked = kind === 'mockA' ? settings.unlockMockA : settings.unlockMockB;
+          const unlocked = settings[unlockKey(kind)];
+          const counted = READINESS_POOLS.includes(kind);
           const first = firstAttempt(events, kind);
           return (
             <div key={kind} style={{ padding: '8px 0', borderTop: '1px solid var(--border)' }}>
@@ -153,7 +161,9 @@ export default function MockPage() {
                 <div className="notice warn" role="alertdialog" aria-label={`${mockKindLabel(kind)}を始める前の確認`}>
                   <p style={{ marginTop: 0 }}>
                     {plan.ids.length} 問・{Math.round(timeLimitMsFor(plan.ids.length) / 60000)} 分のタイマーは、画面を閉じても止まりません。
-                    {first
+                    {!counted
+                      ? 'この模試の結果は、合格準備度の判定には使われません。'
+                      : first
                       ? 'この回は初回ではないため、合格準備度の判定には使われません。'
                       : 'この回が初回として記録され、合格準備度の判定に使われます（あとから取り消せません）。'}
                   </p>

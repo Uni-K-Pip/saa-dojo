@@ -31,6 +31,7 @@ export default function AboutPage() {
         <ul>
           <li>
             演習問題 {c.questions.practice} 問、基礎講座の問題 {c.questions.basics} 問、保留模試 A {c.questions.mockA} 問・B {c.questions.mockB} 問
+            {c.questions.mockC ? `・C ${c.questions.mockC} 問` : ''}
           </li>
           <li>
             レッスン {c.lessons} 本、基礎講座のレッスン {c.basicsLessons} 本
