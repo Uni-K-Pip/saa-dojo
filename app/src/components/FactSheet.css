@@ -34,28 +34,33 @@ td:has(.fact-mark) { text-wrap: balance; } /* 名前の最後の 1 字だけが�
   td .fact-mark { top: 0; margin: 0; }
 }
 
+/* 本文を読む邪魔にならないように、押せる範囲（24px）より小さく、塗らずに細い枠で描く。
+   「＋」の色は、明るい配色でも暗い配色でも、本文・表・囲みの地の色との明るさの比が 3:1 以上になる濃さ */
 .fact-mark-circle {
   display: inline-grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   flex: none;
-  border: 1px solid var(--primary);
+  border: 1px solid var(--border);
   border-radius: 50%;
-  background: var(--primary-soft);
-  color: var(--primary);
+  color: color-mix(in srgb, var(--muted) 80%, transparent);
 }
 
+/* 「＋」は、SVG や文字ではなく枠線で描く。枠線の太さは画面の点に切りそろえられるので、画面の拡大が 90% や 110% でも、線がにじんで薄くならない */
 .fact-plus {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.2;
+  position: relative;
+  width: 6px;
+  height: 6px;
 }
+.fact-plus::before,
+.fact-plus::after { content: ""; position: absolute; inset: 0; }
+.fact-plus::before { top: 2.5px; border-top: 1px solid; }
+.fact-plus::after { left: 2.5px; border-left: 1px solid; }
 
 .fact-mark[aria-expanded='true'] .fact-mark-circle,
 .fact-line > button[aria-expanded='true'] .fact-mark-circle {
+  border-color: var(--primary);
   background: var(--primary);
   color: var(--on-primary);
 }
@@ -64,6 +69,7 @@ td:has(.fact-mark) { text-wrap: balance; } /* 名前の最後の 1 字だけが�
 @media (hover: hover) {
   .fact-mark:hover .fact-mark-circle,
   .fact-line > button:hover .fact-mark-circle {
+    border-color: var(--primary);
     background: var(--primary);
     color: var(--on-primary);
   }

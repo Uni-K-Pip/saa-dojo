@@ -1,4 +1,4 @@
-// 設定: 試験日、1日の目標、テーマ、文字サイズ、フラッシュカード、書き出し・読み込み、リセット、同期
+// 設定: 試験日、1日の目標、テーマ、文字サイズ、くわしい説明の印、フラッシュカード、書き出し・読み込み、リセット、同期
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { appendEvent, getAllEvents, getDeviceId, LAST_BACKUP_KEY, mergeEvents, resetAllData, setMeta } from '../db/repo';
 import { backupFileName, makeBackup, parseBackup } from '../domain/backup';
@@ -89,6 +89,20 @@ function AppearanceSection() {
             </label>
           ))}
         </div>
+      </fieldset>
+      <fieldset aria-describedby="fact-marks-note">
+        <legend>文と表の「＋」の印</legend>
+        <div className="chips">
+          {[true, false].map((shown) => (
+            <label key={String(shown)} className="chip">
+              <input type="radio" name="fact-marks" checked={settings.factMarks === shown} onChange={() => set('factMarks', shown)} />
+              {shown ? '出す' : '出さない'}
+            </label>
+          ))}
+        </div>
+        <p id="fact-marks-note" className="small muted">
+          レッスン・早見表・ガイドの文と表に付く印です。押すと、くわしい説明が開きます。「出さない」にしても、フラッシュカードと用語集の「くわしい説明」はそのまま使えます。
+        </p>
       </fieldset>
     </section>
   );

@@ -7,6 +7,7 @@ import { AppRoutes } from '../App';
 import { setContentFetcher } from '../content/loader';
 import type { CatalogEntry, CatalogFact, DocEntry, FlashcardDeck, GlossaryEntry, LessonMeta, ServiceEntry } from '../content/types';
 import { db } from '../db/db';
+import type { SettingEvent } from '../domain/events';
 import { StudyProvider } from '../state/study';
 import { makeContentFiles } from '../test/fixtures';
 import { renderApp, resetDb, useFakeContent } from '../test/render';
@@ -191,5 +192,59 @@ describe('カードと用語', () => {
     const sheet = await screen.findByRole('dialog', { name: 'この用語のくわしい説明' });
     expect(await within(sheet).findByText('本文 s3.a')).toBeInTheDocument();
     expect(document.querySelectorAll('.fact-line')).toHaveLength(1);
+  });
+});
+
+describe('印を出さない設定', () => {
+  const hidden: SettingEvent = { type: 'setting', key: 'factMarks', value: false, eventId: 'ev-set-000001', deviceId: 'd', at: 1 };
+
+  it('既定は「出す」。「出さない」を選ぶと、レッスンと早見表の本文から印だけが消え、「出す」で戻る', async () => {
+    const user = userEvent.setup();
+    const choose = async (name: string) => {
+      const settings = renderApp('/settings');
+      const group = await screen.findByRole('group', { name: '文と表の「＋」の印' });
+      expect(within(group).getByRole('radio', { name: name === '出す' ? '出さない' : '出す' })).toBeChecked();
+      await user.click(within(group).getByRole('radio', { name }));
+      await waitFor(() => expect(within(group).getByRole('radio', { name })).toBeChecked());
+      settings.unmount();
+    };
+    const read = async (path: string) => {
+      const page = renderApp(path);
+      await screen.findByText('よく読む');
+      const got = { marks: document.querySelectorAll('.fact-mark').length, text: document.querySelector('.markdown')!.textContent };
+      page.unmount();
+      return got;
+    };
+    const paths = [`/lessons/${lesson.id}`, '/docs/cheatsheet-a'];
+    await choose('出さない');
+    for (const path of paths) expect(await read(path)).toEqual({ marks: 0, text: expect.stringContaining('一つ目の文です。二つ目の文です。') });
+    await choose('出す');
+    for (const path of paths) expect(await read(path)).toEqual({ marks: 3, text: expect.stringContaining('一つ目の文です。二つ目の文です。') });
+  });
+
+  it('「出さない」にしても、カードの裏と用語の説明の 1 行は残る', async () => {
+    await db.events.add(hidden);
+    const user = userEvent.setup();
+    const cards = renderApp('/flashcards');
+    await user.click(await screen.findByRole('button', { name: /答えを見る/ }));
+    expect(screen.getByRole('button', { name: 'くわしい説明 2 件' })).toBeInTheDocument();
+    cards.unmount();
+    renderApp('/glossary');
+    expect(await screen.findByRole('button', { name: 'バケットのくわしい説明 1 件' })).toBeInTheDocument();
+  });
+
+  it('読んでいる途中に、別のタブや同期で設定が変わっても、答えたその場の確認とフォーカスは残る', async () => {
+    const check = '\n> **その場の確認**\n> どちらですか？\n>\n> - [x] 標準\n> - [ ] 低頻度\n>\n> よく読むためです。\n';
+    useFakeContent(files({ [`lesson:${lesson.id}`]: { id: lesson.id, body: BODY + check, marks } }));
+    const user = userEvent.setup();
+    renderApp(`/lessons/${lesson.id}`);
+    const answer = await screen.findByRole('button', { name: /低頻度/ });
+    await user.click(answer);
+    expect(document.querySelectorAll('.fact-mark')).toHaveLength(3);
+    await act(async () => void (await db.events.add(hidden)));
+    await waitFor(() => expect(document.querySelectorAll('.fact-mark')).toHaveLength(0));
+    expect(answer).toHaveFocus();
+    expect(answer).toHaveTextContent('あなたの答え');
+    expect(screen.getByText('よく読むためです。')).toBeVisible();
   });
 });

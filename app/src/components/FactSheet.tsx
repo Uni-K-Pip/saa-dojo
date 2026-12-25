@@ -12,11 +12,7 @@ const SUBJECTS: Record<FactSheetKind, string> = { sentence: 'この文', row: '�
 
 /** 印と、下に置く 1 行の「＋」。文字にしないので、写した文や画面内の検索に混ざらない */
 export function PlusIcon() {
-  return (
-    <svg className="fact-plus" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-      <path d="M6 2v8M2 6h8" />
-    </svg>
-  );
+  return <span className="fact-plus" aria-hidden="true" />;
 }
 
 type Loaded = { state: 'loading' } | { state: 'failed' } | { state: 'ready'; details: FactDetail[] };
