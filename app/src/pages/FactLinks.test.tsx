@@ -1,10 +1,13 @@
 // 文・表の行・カード・用語の「くわしい説明」を開いて読む操作
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter, useNavigate, type NavigateFunction } from 'react-router';
+import { AppRoutes } from '../App';
 import { setContentFetcher } from '../content/loader';
 import type { CatalogEntry, CatalogFact, DocEntry, FlashcardDeck, GlossaryEntry, LessonMeta, ServiceEntry } from '../content/types';
 import { db } from '../db/db';
+import { StudyProvider } from '../state/study';
 import { makeContentFiles } from '../test/fixtures';
 import { renderApp, resetDb, useFakeContent } from '../test/render';
 
@@ -41,7 +44,9 @@ const glossary: GlossaryEntry[] = [
 const files = () => makeContentFiles([], {
   lessons: [lesson], [`lesson:${lesson.id}`]: { id: lesson.id, body: BODY, marks }, docs: [doc], flashcards: decks, glossary, services, 'catalog:s3': s3, 'catalog:ebs': ebs,
 });
-const sentenceButtons = () => screen.findAllByRole('button', { name: /この文のくわしい説明/ });
+const sentenceButtons = () => screen.findAllByRole('button', { name: /文です。」のくわしい説明/ });
+/** 開いてすぐは外側を押しても閉じないので、その時間を待つ */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 350));
 
 beforeEach(async () => {
   await resetDb();
@@ -87,12 +92,16 @@ describe('本文の印', () => {
   it('6 件以上はサービスごとに分け、行の全体に色を付ける。外側を押すと閉じる', async () => {
     const user = userEvent.setup();
     renderApp('/docs/cheatsheet-a');
-    await user.click(await screen.findByRole('button', { name: 'この行のくわしい説明（6 件）' }));
+    await user.click(await screen.findByRole('button', { name: '「標準」のくわしい説明（6 件）' }));
     const sheet = await screen.findByRole('dialog', { name: 'この行のくわしい説明' });
     expect((await within(sheet).findAllByRole('heading')).map((h) => `${h.tagName} ${h.textContent}`)).toEqual([
       'H2 この行のくわしい説明', 'H3 Amazon EBS', 'H4 題 ebs.a', 'H4 題 ebs.b', 'H3 Amazon S3', 'H4 題 s3.a', 'H4 題 s3.b', 'H4 題 s3.c', 'H4 題 s3.minor 発展',
     ]);
     expect(document.querySelector('.fact-open')?.tagName).toBe('TR');
+    // 開いてすぐの 2 回目の操作では閉じない
+    await user.click(sheet);
+    expect(sheet).toBeInTheDocument();
+    await settle();
     await user.click(within(sheet).getByText('本文 s3.a'));
     expect(sheet).toBeInTheDocument();
     // 中を押し始めて外で離しても閉じない
@@ -100,6 +109,31 @@ describe('本文の印', () => {
     fireEvent.click(sheet);
     expect(sheet).toBeInTheDocument();
     await user.click(sheet);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('長い説明の欄は、キーボードで選んで送れる', async () => {
+    const user = userEvent.setup();
+    renderApp('/docs/cheatsheet-a');
+    await user.click((await sentenceButtons())[0]!);
+    await within(await screen.findByRole('dialog')).findByText('本文 s3.a');
+    await user.tab();
+    expect(screen.getByRole('region', { name: '説明の本文' })).toHaveFocus();
+  });
+
+  it('開いたまま別の早見表へ移ると、説明は閉じている', async () => {
+    useFakeContent(makeContentFiles([], { docs: [doc, { ...doc, id: 'cheatsheet-b', title: '別の早見表' }], services, 'catalog:s3': s3, 'catalog:ebs': ebs }));
+    let go: NavigateFunction | undefined;
+    const Grab = () => {
+      go = useNavigate();
+      return null;
+    };
+    const user = userEvent.setup();
+    render(<StudyProvider><MemoryRouter initialEntries={['/docs/cheatsheet-a']}><Grab /><AppRoutes /></MemoryRouter></StudyProvider>);
+    await user.click((await sentenceButtons())[0]!);
+    await screen.findByRole('dialog');
+    await act(async () => { await go!('/docs/cheatsheet-b'); });
+    expect(await screen.findByRole('heading', { name: '別の早見表' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 

@@ -9,6 +9,15 @@ const REFERENCES = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: '\u00a0' };
 // 強調と取り消し線は、終わりに来た印を外へ出します。リンクの中には押せる物を置けないので、どこにあっても外へ出します。
 const EMPHASIS = new Set(['strong', 'emphasis', 'delete']);
 const isBlank = (char) => /\s/.test(char);
+// 文の始めは、段落や項目の頭か、前の文の終わり（「。」と、そのあとの閉じ括弧）の直後
+const SENTENCE_END = /[。！？][」』）)]*$/;
+const NAME_LENGTH = 12;
+
+/** 読み上げの名前に使う、文の終わりの文字（表は、行の名前の全部） */
+function nameOf(text, whole) {
+  const chars = [...text.replace(/\s+/g, ' ').trim()];
+  return whole || chars.length <= NAME_LENGTH ? chars.join('') : `…${chars.slice(-NAME_LENGTH).join('')}`;
+}
 
 function decode(reference) {
   const body = reference.slice(1, -1);
@@ -103,7 +112,7 @@ function placesOf(tree, source) {
   return { blocks, rows };
 }
 
-const factMark = (index) => ({ type: 'factMark', data: { hName: 'button', hProperties: { dataFactMark: index } }, children: [] });
+const factMark = ({ index, name }) => ({ type: 'factMark', data: { hName: 'button', hProperties: { dataFactMark: index, dataFactName: name } }, children: [] });
 const factText = (index, child) => ({ type: 'factText', data: { hName: 'span', hProperties: { dataFactText: index } }, children: [child] });
 
 /** 終わりに並ぶ印を取り除いて返します。 */
@@ -124,7 +133,7 @@ function takeAllMarks(node) {
   return taken;
 }
 
-/** 範囲（[{ index, start, at, wrap }]。本文の順）に合わせて、文字を分けて包み、印を足します。 */
+/** 範囲（[{ index, start, at, wrap, name }]。本文の順）に合わせて、文字を分けて包み、印を足します。 */
 function rebuild(parent, ranges, spansOf) {
   parent.children = parent.children.flatMap((child) => {
     if (child.type !== 'text' && child.type !== 'inlineCode') {
@@ -139,7 +148,7 @@ function rebuild(parent, ranges, spansOf) {
     if (!own.length) return [child];
     if (child.type === 'inlineCode') {
       const [{ index, wrap }] = own;
-      return [wrap ? factText(index, child) : child, ...own.filter(({ at }) => at === spans.at(-1).end).map((range) => factMark(range.index))];
+      return [wrap ? factText(index, child) : child, ...own.filter(({ at }) => at === spans.at(-1).end).map(factMark)];
     }
     const out = [];
     const text = (from, to) => ({ type: 'text', value: child.value.slice(from, to) });
@@ -148,12 +157,13 @@ function rebuild(parent, ranges, spansOf) {
       return found < 0 ? spans.length : found;
     };
     let done = 0;
-    for (const { index, start, at, wrap } of own) {
+    for (const range of own) {
+      const { index, start, at, wrap } = range;
       const from = wrap ? Math.max(done, indexFrom(start)) : done;
       const to = indexFrom(at);
       if (from > done) out.push(text(done, from));
       if (to > from) out.push(wrap ? factText(index, text(from, to)) : text(from, to));
-      if (spans[to - 1].end === at) out.push(factMark(index));
+      if (spans[to - 1].end === at) out.push(factMark(range));
       done = to;
     }
     if (done < spans.length) out.push(text(done, spans.length));
@@ -170,38 +180,47 @@ export function placeFactMarks(tree, source, marks) {
   const { blocks, rows } = placesOf(tree, source);
   const targets = new Map(); // 段落かセル → 範囲の配列
   const spansOf = new Map();
-  /** 見える文字（空白を除く）と、その本文での位置 */
+  /** 見える文字と、その本文での位置 */
   const charsOf = (container, title) => {
     const skipped = new Set(title ? leavesOf(title) : []);
     return leavesOf(container).filter((leaf) => !skipped.has(leaf)).flatMap((leaf) => {
       if (!spansOf.has(leaf)) spansOf.set(leaf, sourceSpans(leaf, source));
-      return (spansOf.get(leaf) ?? []).filter((_span, i) => !isBlank(leaf.value[i]));
+      return (spansOf.get(leaf) ?? []).map((span, i) => ({ ...span, char: leaf.value[i] }));
     });
   };
+  const visible = (chars) => chars.filter(({ char }) => !isBlank(char));
+  const textOf = (chars) => chars.map(({ char }) => char).join('');
   const inside = (node, offset) => node.position.start.offset <= offset && offset <= node.position.end.offset;
 
   marks.forEach((mark, index) => {
     const at = mark.at ?? mark.end;
     const fail = (message) => problems.push(`${mark.start}〜${mark.end}「${source.slice(Math.max(0, at - 12), at).replace(/\s+/g, ' ')}」: ${message}`);
     let container;
+    let name;
     if (mark.row) {
       const row = rows.find((node) => inside(node, at));
       if (!row) return void fail('表の行（見出しの行を除く）ではありません');
       const { start, end } = row.position;
       if (source.slice(mark.start, mark.end).trim() !== source.slice(start.offset, end.offset).trim() || !inside(row, mark.end)) return void fail('範囲が表の行の全体と合いません');
       container = row.children[0];
-      if (charsOf(container).at(-1)?.end !== at) return void fail('印の位置が、第 1 列のセルの見える最後の文字のすぐ後ろではありません');
+      const chars = charsOf(container);
+      if (visible(chars).at(-1)?.end !== at) return void fail('印の位置が、第 1 列のセルの見える最後の文字のすぐ後ろではありません');
+      name = nameOf(textOf(chars), true);
       row.data = { ...row.data, hProperties: { ...row.data?.hProperties, dataFactRow: index } };
     } else {
       const block = blocks.find(({ node }) => inside(node, mark.start) && inside(node, at));
       if (!block) return void fail('1 つの段落か箇条書きの項目の中にありません（見出し、その場の確認、コードには置けません）');
       container = block.node;
       const chars = charsOf(container, block.title);
-      if (!chars.some(({ start }) => start === mark.start)) return void fail('始めの位置に、見える文字がありません');
-      if (!chars.some(({ end }) => end === at)) return void fail('終わりの位置の前に、見える文字がありません');
+      const shown = visible(chars);
+      if (!shown.some(({ start }) => start === mark.start)) return void fail('始めの位置に、見える文字がありません');
+      if (!shown.some(({ end }) => end === at)) return void fail('終わりの位置の前に、見える文字がありません');
+      const before = textOf(shown.filter(({ start }) => start < mark.start));
+      if (before && !SENTENCE_END.test(before)) return void fail(`始めの位置が文の途中です（前の文字は「${before.slice(-8)}」）`);
+      name = nameOf(textOf(chars.filter(({ start, end }) => start >= mark.start && end <= at)), false);
     }
     if (!targets.has(container)) targets.set(container, []);
-    targets.get(container).push({ index, start: mark.start, at, wrap: !mark.row });
+    targets.get(container).push({ index, start: mark.start, at, wrap: !mark.row, name });
   });
   for (const [container, ranges] of targets) rebuild(container, ranges, spansOf);
   return problems;

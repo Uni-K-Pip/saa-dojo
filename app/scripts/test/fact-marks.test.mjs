@@ -39,7 +39,7 @@ describe('文の印', () => {
     const body = '一つ目の文です。二つ目の文です。三つ目。';
     const root = render(body, [mark(body, '一つ目の文です。'), mark(body, '三つ目。')]);
     expect(wrapped(root)).toEqual(['一つ目の文です。', '三つ目。']);
-    expect(root.querySelectorAll('button')[0]).toHaveAccessibleName('この文のくわしい説明（1 件）');
+    expect(root.querySelectorAll('button')[0]).toHaveAccessibleName('「一つ目の文です。」のくわしい説明（1 件）');
     expect(outline(root)).toBe('一つ目の文です。＋二つ目の文です。三つ目。＋');
   });
 
@@ -61,6 +61,20 @@ describe('文の印', () => {
     expect(join.closest('a')).toBeNull();
     expect(join.previousElementSibling.tagName).toBe('A');
     expect(outline(root)).toBe('前の文。Get* は 読み取り で、図鑑の説明。＋後ろの文。');
+  });
+
+  it('コードの両端の空白（表示では除かれる）があっても位置がずれない', () => {
+    const body = '名前は `` a`b `` です。次の文です。最後は ` x `';
+    const marks = [mark(body, '名前は `` a`b `` です。'), { start: body.indexOf('最後'), end: body.length - 2, facts: FACTS }];
+    expect(factMarkProblems(body, marks)).toEqual([]);
+    const root = render(body, marks);
+    expect(wrapped(root)).toEqual(['名前は ', 'a`b', ' です。', '最後は ', 'x']);
+    expect(outline(root)).toBe('名前は a`b です。＋次の文です。最後は x＋');
+  });
+
+  it('読み上げの名前は、強調やリンクをまたいだ文の終わりの 12 字', () => {
+    const body = '保存先は、**読み取り** の頻度と [料金](#/services/s3) で選びます。';
+    expect(render(body, [mark(body, body)]).querySelector('button')).toHaveAccessibleName('「…度と 料金 で選びます。」のくわしい説明（1 件）');
   });
 
   it('文字参照、エスケープ、絵文字、途中の改行があっても位置がずれない', () => {
@@ -93,7 +107,7 @@ describe('表の行の印', () => {
     expect(factMarkProblems(body, marks)).toEqual([]);
     const root = render(body, marks);
     expect([...root.querySelectorAll('td:first-child')].map((cell) => [cell.className, cell.querySelectorAll('button').length])).toEqual([['cell-short', 1], ['cell-short', 1]]);
-    expect(root.querySelector('button')).toHaveAccessibleName('この行のくわしい説明（1 件）');
+    expect(root.querySelector('button')).toHaveAccessibleName('「標準」のくわしい説明（1 件）');
     expect(root.querySelector('strong button')).toBeNull();
   });
 
@@ -119,6 +133,14 @@ describe('置けない印', () => {
     const root = render(source, marks);
     expect(root.querySelectorAll('button.fact-mark')).toHaveLength(1);
     expect(outline(root).endsWith('最後の文です。＋')).toBe(true);
+  });
+
+  it('文の途中から始まる範囲は断る。前の文の終わりの閉じ括弧の直後は通す', () => {
+    const body = '一つ目（括弧の中です。）二つ目の文です。';
+    expect(factMarkProblems(body, [mark(body, '二つ目の文です。')])).toEqual([]);
+    expect(factMarkProblems(body, [mark(body, 'つ目の文です。')])).toEqual([expect.stringMatching(/文の途中/)]);
+    const callout = '> **ひっかけ注意**\n> 注意の文です。';
+    expect(factMarkProblems(callout, [mark(callout, '意の文です。')])).toEqual([expect.stringMatching(/文の途中/)]);
   });
 
   it('強調の閉じ記号を含む終わりと、途中の字でない位置は断る', () => {

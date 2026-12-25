@@ -17,13 +17,27 @@
   display: inline-block;
   width: 24px;
   height: 24px;
-  margin: -3px 2px;
+  margin: -3px 8px -3px 2px; /* 右を広くして、前の文の印だと分かるようにする */
   padding: 0;
   border: 0;
   background: none;
   vertical-align: middle;
   line-height: 0;
   cursor: pointer;
+}
+
+/* 表では、名前の下の行に置く。名前の横に置くと、第 1 列が印の分だけ広がり、狭い画面でほかの列がつぶれて横にはみ出す */
+td .fact-mark-join {
+  display: block;
+  margin-top: 4px;
+  line-height: 0;
+}
+
+td .fact-mark-join::before { content: none; }
+
+td .fact-mark {
+  top: 0;
+  margin: 0;
 }
 
 .fact-mark-circle {
@@ -154,6 +168,8 @@ tr.fact-open > td { background: color-mix(in srgb, var(--primary) 20%, transpare
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+.fact-sheet-body:focus-visible { outline-offset: -3px; }
 
 .fact-sheet-body :is(h3, h4) { margin: 0; font-size: 1.05rem; }
 .fact-sheet-body p { margin: 0.3em 0; }

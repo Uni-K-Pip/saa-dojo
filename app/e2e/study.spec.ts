@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 // 保留模試（mockA・mockB・mockC）はテストで開かない
 
@@ -56,17 +56,33 @@ test('ナビからサービス図鑑を開き、S3 を検索して詳細を見�
   await expect(page.getByRole('link', { name: 'このサービスの問題を演習する' })).toBeVisible();
 });
 
-test('レッスンの文の終わりの印から説明を開き、閉じると印に戻る', async ({ page }) => {
-  await page.goto('./#/lessons/lesson-4.1-s3-storage-classes');
-  const mark = page.getByRole('button', { name: /この文のくわしい説明/ }).nth(3);
-  await mark.scrollIntoViewIfNeeded();
-  const before = await page.evaluate(() => window.scrollY);
+type Marked = { id: string; marks?: { row?: true }[] };
+/** 印がいちばん多い教材を、ビルドの出力から選ぶ（教材を直すと印が一時的に消えるので、決まった教材を名指ししない） */
+async function mostMarked(request: APIRequestContext, kind: 'lesson' | 'doc', row: boolean): Promise<string> {
+  const read = async <T>(path: string) => (await (await request.get(`./data/${path}`)).json()) as T;
+  const { files } = await read<{ files: Record<string, { path: string }> }>('manifest.json');
+  const materials = kind === 'doc'
+    ? await read<Marked[]>(files.docs!.path)
+    : await Promise.all(Object.entries(files).filter(([key]) => key.startsWith('lesson:')).map(([, file]) => read<Marked>(file.path)));
+  const count = ({ marks = [] }: Marked) => marks.filter((mark) => !!mark.row === row).length;
+  const best = materials.reduce((a, b) => (count(b) > count(a) ? b : a));
+  if (count(best) < 5) throw new Error(`くわしい説明の印（${row ? '表の行' : '文'}）が 5 つ以上ある${kind === 'doc' ? '早見表・ガイド' : 'レッスン'}が、ビルドの出力にありません。content/saa-c03/fact-links.json と npm run validate の警告を確かめてください`);
+  return `${kind === 'doc' ? 'docs' : 'lessons'}/${best.id}`;
+}
+const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
+
+test('レッスンの文の終わりの印から説明を開き、閉じると印に戻る', async ({ page, request }) => {
+  await page.goto(`./#/${await mostMarked(request, 'lesson', false)}`);
+  const mark = page.locator('p .fact-mark, li .fact-mark').nth(3);
+  await mark.waitFor();
+  const height = page.viewportSize()!.height;
+  const placeAt = (y: number) => mark.evaluate((el, top) => window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - top), y);
+  await placeAt(120);
+  const before = await scrollY(page);
   await mark.click();
   const sheet = page.getByRole('dialog', { name: 'この文のくわしい説明' });
   await expect(sheet.getByRole('link', { name: /サービス図鑑で出典を見る/ }).first()).toBeVisible();
-  await expect(sheet.getByRole('heading', { level: 3 }).first()).toBeVisible();
   await expect(page.locator('.fact-open').first()).toBeAttached();
-  const height = page.viewportSize()!.height;
   const bottom = async () => {
     const box = (await sheet.boundingBox())!;
     return Math.round(box.y + box.height);
@@ -77,53 +93,81 @@ test('レッスンの文の終わりの印から説明を開き、閉じると�
   await page.mouse.move(100, 50);
   await page.mouse.wheel(0, 600);
   await page.waitForTimeout(200);
-  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  expect(await scrollY(page)).toBe(before);
 
   await page.keyboard.press('Escape');
   await expect(sheet).toHaveCount(0);
   await expect(mark).toBeFocused();
-  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  expect(await scrollY(page)).toBe(before);
 
-  // 外側を押しても閉じる
+  // 外側を押しても閉じる。開いてすぐの 2 回目の操作では閉じない
   await mark.click();
+  await page.mouse.click(100, 50);
   await expect(sheet).toBeVisible();
+  await page.waitForTimeout(350);
   await page.mouse.click(100, 50);
   await expect(sheet).toHaveCount(0);
   await expect(mark).toBeFocused();
+
+  // 紙に隠れる所の印は、紙のすぐ上に見える所まで送り、閉じると元の位置に戻す
+  await placeAt(height - 140);
+  const low = await scrollY(page);
+  await mark.click();
+  await expect(sheet.getByRole('link').first()).toBeVisible();
+  await expect.poll(bottom).toBe(height);
+  const box = (await mark.boundingBox())!;
+  expect(box.y).toBeGreaterThan(56); // 上の帯の下
+  expect(box.y + box.height).toBeLessThanOrEqual((await sheet.boundingBox())!.y);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  expect(await scrollY(page)).toBe(low);
 });
 
-test('印だけが次の行の頭に落ちず、写した文に印が混ざらない', async ({ page }) => {
-  for (const [path, width] of [
-    ['lessons/lesson-4.1-s3-storage-classes', 320], ['lessons/lesson-4.1-s3-storage-classes', 375],
-    ['docs/cheatsheet-databases', 375], ['docs/cheatsheet-databases', 1280],
-  ] as const) {
+test('文の印は最後の文字と同じ行に、表の印は名前の下にあり、写した文に印が混ざらない', async ({ page, request }) => {
+  const lesson = await mostMarked(request, 'lesson', false);
+  const doc = await mostMarked(request, 'doc', true);
+  for (const [path, width] of [[lesson, 320], [lesson, 375], [doc, 320], [doc, 375], [doc, 1280]] as const) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(`./#/${path}`);
     await page.locator('.fact-mark').first().waitFor();
     const result = await page.evaluate(() => {
       const root = document.querySelector('.markdown')!;
-      const alone: string[] = [];
+      const misplaced: string[] = [];
       const marks = Array.from(root.querySelectorAll('.fact-mark'));
       for (const mark of marks) {
-        // 印の直前の文字を探して、同じ行にあるかを見る
-        const walker = document.createTreeWalker(mark.closest('p, li, td')!, NodeFilter.SHOW_TEXT);
+        const cell = mark.closest('td');
+        // 印の直前の文字
+        const walker = document.createTreeWalker(cell ?? mark.closest('p, li')!, NodeFilter.SHOW_TEXT);
         let last: Text | null = null;
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           if (!(mark.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING)) break;
           if (node.textContent!.trim()) last = node as Text;
         }
+        const end = last!.textContent!.trimEnd().length;
         const range = document.createRange();
-        range.setStart(last!, last!.length - 1);
-        range.setEnd(last!, last!.length);
+        range.setStart(last!, end - 1);
+        range.setEnd(last!, end);
         const text = range.getBoundingClientRect();
         const box = mark.getBoundingClientRect();
-        if (Math.abs((text.top + text.bottom) / 2 - (box.top + box.bottom) / 2) > 10 || box.width < 24 || box.height < 24) alone.push(last!.textContent!.slice(-12));
+        const inCell = cell?.getBoundingClientRect();
+        const placed = inCell
+          ? box.top >= text.bottom - 6 && box.left >= inCell.left && box.right <= inCell.right && box.bottom <= inCell.bottom
+          : Math.abs((text.top + text.bottom) / 2 - (box.top + box.bottom) / 2) <= 10;
+        if (!placed || box.width < 24 || box.height < 24) misplaced.push(`${cell ? '表' : '文'}: ${last!.textContent!.slice(-12)}`);
       }
       getSelection()!.selectAllChildren(root);
-      return { count: marks.length, alone, copied: getSelection()!.toString() };
+      const copied = getSelection()!.toString();
+      // 印のために、表が横にはみ出していないか
+      const over = () => Array.from(root.querySelectorAll('.table-wrap'), (wrap) => wrap.scrollWidth - wrap.clientWidth);
+      const withMarks = over();
+      for (const mark of marks) (mark.parentElement as HTMLElement).style.display = 'none';
+      const without = over();
+      for (const mark of marks) (mark.parentElement as HTMLElement).style.display = ''; // 次の幅でも同じ画面を使う
+      return { count: marks.length, misplaced, copied, widened: withMarks.filter((value, i) => value > without[i]! + 1) };
     });
-    expect(result.count).toBeGreaterThan(10);
-    expect(result.alone).toEqual([]);
-    expect(result.copied).not.toMatch(/[＋+\u2060]|くわしい説明/);
+    expect(result.count).toBeGreaterThan(4);
+    expect(result.misplaced, `${path} 幅 ${width}`).toEqual([]);
+    expect(result.widened, `${path} 幅 ${width}`).toEqual([]);
+    expect(result.copied).not.toMatch(/\u2060|くわしい説明/);
   }
 });

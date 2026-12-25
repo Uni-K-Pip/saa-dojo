@@ -89,7 +89,8 @@ export function DocPage() {
         </p>}
       <RevisionNotice status={doc.status} label={KIND_LABELS[doc.kind]} />
       <div className="card">
-        <Markdown marks={doc.marks}>{doc.body}</Markdown>
+        {/* 別の早見表へ移ったときに、開いていた説明を引き継がない */}
+        <Markdown key={doc.id} marks={doc.marks}>{doc.body}</Markdown>
       </div>
       {doc.taskStatements.length > 0 && (
         <div className="btn-row">

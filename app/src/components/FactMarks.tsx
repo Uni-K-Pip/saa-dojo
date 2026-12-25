@@ -15,14 +15,15 @@ export function FactMarks({ marks, children }: { marks: readonly FactMark[]; chi
   const root = useRef<HTMLDivElement>(null);
   const value = useMemo(() => ({ marks, open, show: setOpen }), [marks, open]);
   const mark = open === null ? undefined : marks[open];
+  const pressed = () => root.current?.querySelector<HTMLButtonElement>(`button[data-fact-mark="${open}"]`) ?? null;
   const close = () => {
     setOpen(null);
-    root.current?.querySelector<HTMLButtonElement>(`button[data-fact-mark="${open}"]`)?.focus({ preventScroll: true });
+    pressed()?.focus({ preventScroll: true });
   };
   return (
     <FactMarksContext.Provider value={value}>
       <div ref={root}>{children}</div>
-      {mark && <FactSheet kind={mark.row ? 'row' : 'sentence'} facts={mark.facts} onClose={close} />}
+      {mark && <FactSheet kind={mark.row ? 'row' : 'sentence'} facts={mark.facts} anchor={pressed} onClose={close} />}
     </FactMarksContext.Provider>
   );
 }
@@ -35,13 +36,14 @@ export function FactMarkButton({ node, children, ...props }: ComponentProps<'but
   const mark = index === null ? undefined : context?.marks[index];
   if (!context || index === null || !mark) return <button {...props}>{children}</button>;
   return (
+    // 名前は、文の終わりの文字か行の名前（fact-marks.mjs が付ける）。1 つの教材に多く並ぶので、ボタンの一覧で区別できるようにする。
     // 印だけが次の行の頭に落ちないように、CSS で改行を禁じる字（見えない。本文には入らない）を前に置く
     <span className="fact-mark-join">
       <button
         type="button"
         className="fact-mark"
         data-fact-mark={index}
-        aria-label={`${mark.row ? 'この行' : 'この文'}のくわしい説明（${mark.facts.length} 件）`}
+        aria-label={`「${String(node?.properties.dataFactName ?? '')}」のくわしい説明（${mark.facts.length} 件）`}
         aria-haspopup="dialog"
         aria-expanded={context.open === index}
         onClick={() => context.show(index)}

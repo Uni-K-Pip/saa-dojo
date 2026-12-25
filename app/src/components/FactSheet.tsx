@@ -1,5 +1,5 @@
 // 文・表の行・カード・用語の「くわしい説明」を、画面の下から出す紙。中身は、いまのサービス図鑑のデータから読む
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router';
 import { dropFailedContent } from '../content/cache';
 import { loadCatalogEntry, loadServices } from '../content/loader';
@@ -61,7 +61,29 @@ function useStillPage(): void {
   }, []);
 }
 
-function FactArticle({ detail, showService, level: Heading }: { detail: FactDetail; showService: boolean; level: 'h3' | 'h4' }) {
+const ANCHOR_GAP = 12;
+/**
+ * 押した印が紙の下に隠れるときだけ、紙のすぐ上に見える所まで後ろの画面を送る。戻す関数を返す。
+ * 紙の高さは中身を読み込むと変わるので、中身（loaded）が変わるたびに見直す。
+ */
+function useVisibleAnchor(dialog: RefObject<HTMLDialogElement | null>, anchor: () => Element | null, loaded: Loaded): () => void {
+  const before = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const mark = anchor();
+    if (!mark || !dialog.current) return;
+    // 下から出る動きの途中でも、offsetHeight は動きに左右されない
+    const hidden = mark.getBoundingClientRect().bottom + ANCHOR_GAP - (window.innerHeight - dialog.current.offsetHeight);
+    if (hidden <= 0) return;
+    before.current ??= window.scrollY;
+    window.scrollTo(window.scrollX, window.scrollY + hidden);
+  }, [loaded]);
+  return () => {
+    if (before.current !== null) window.scrollTo(window.scrollX, before.current);
+    before.current = null;
+  };
+}
+
+function FactArticle({ detail, showService, level: Heading, onLeave }: { detail: FactDetail; showService: boolean; level: 'h3' | 'h4'; onLeave: () => void }) {
   const { fact, entryId, slug, serviceName } = detail;
   return (
     <article className="fact-sheet-item">
@@ -72,20 +94,20 @@ function FactArticle({ detail, showService, level: Heading }: { detail: FactDeta
       </Heading>
       <p>{fact.text}</p>
       <p className="fact-sheet-source">
-        <Link to={catalogPath(entryId, slug)}>サービス図鑑で出典を見る<span className="visually-hidden">（{fact.title}）</span></Link>
+        <Link to={catalogPath(entryId, slug)} onClick={onLeave}>サービス図鑑で出典を見る<span className="visually-hidden">（{fact.title}）</span></Link>
       </p>
     </article>
   );
 }
 
-function FactList({ details }: { details: FactDetail[] }): ReactNode {
+function FactList({ details, onLeave }: { details: FactDetail[]; onLeave: () => void }): ReactNode {
   const groups = groupFacts(details);
   const several = new Set(details.map(({ entryId }) => entryId)).size > 1;
   return groups.map(({ entryId, heading, items }) => (
     <section key={entryId}>
       {heading && <h3 className="fact-sheet-group">{heading}</h3>}
       {items.map((detail) => (
-        <FactArticle key={detail.fact.id} detail={detail} showService={several && !heading} level={heading ? 'h4' : 'h3'} />
+        <FactArticle key={detail.fact.id} detail={detail} showService={several && !heading} level={heading ? 'h4' : 'h3'} onLeave={onLeave} />
       ))}
     </section>
   ));
@@ -94,15 +116,21 @@ function FactList({ details }: { details: FactDetail[] }): ReactNode {
 interface Props {
   kind: FactSheetKind;
   facts: readonly string[];
+  /** 押した印（隠れるときに、紙の上へ送るため） */
+  anchor: () => Element | null;
   /** 閉じたあとに呼ぶ。呼び出し側は紙を外し、押した印へフォーカスを戻す */
   onClose: () => void;
 }
 
-export function FactSheet({ kind, facts, onClose }: Props) {
+/** 開いてすぐは、外側を押しても閉じない（印を続けて 2 回押したときの 2 回目が、外側に当たるため） */
+const OUTSIDE_DELAY = 300;
+
+export function FactSheet({ kind, facts, anchor, onClose }: Props) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const pressedOutside = useRef(false);
+  const openedAt = useRef(Infinity);
   const [loaded, retry] = useFactDetails(facts);
   useStillPage();
 
@@ -112,12 +140,15 @@ export function FactSheet({ kind, facts, onClose }: Props) {
     if (typeof el.showModal === 'function') el.showModal();
     else el.setAttribute('open', '');
     closeButton.current?.focus({ preventScroll: true });
+    openedAt.current = performance.now();
   }, []);
+  const restore = useVisibleAnchor(dialog, anchor, loaded);
 
   // 先に dialog を閉じる（開いたままだと、後ろの印はフォーカスを受け取れない）
   const close = () => {
     const el = dialog.current;
     if (el?.open && typeof el.close === 'function') el.close();
+    restore();
     onClose();
   };
 
@@ -131,7 +162,7 @@ export function FactSheet({ kind, facts, onClose }: Props) {
       onClose={onClose}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } }}
       // 紙の外側は dialog 自身への操作として届く。中の文字を選び始めて外で離したときは閉じない
-      onPointerDown={(e) => { pressedOutside.current = e.target === e.currentTarget; }}
+      onPointerDown={(e) => { pressedOutside.current = e.target === e.currentTarget && performance.now() - openedAt.current > OUTSIDE_DELAY; }}
       onClick={(e) => { if (e.target === e.currentTarget && pressedOutside.current) close(); }}
     >
       <div className="fact-sheet-panel">
@@ -139,7 +170,8 @@ export function FactSheet({ kind, facts, onClose }: Props) {
           <h2 id={titleId}>{SUBJECTS[kind]}のくわしい説明</h2>
           <button type="button" className="btn small" ref={closeButton} onClick={close}>閉じる</button>
         </div>
-        <div className="fact-sheet-body">
+        {/* 長い説明を、中のリンクへ移らなくても矢印や PageDown で送れるようにする */}
+        <div className="fact-sheet-body" role="region" aria-label="説明の本文" tabIndex={0}>
           {loaded.state === 'loading' && <p className="muted" role="status">読み込んでいます…</p>}
           {loaded.state === 'failed' && (
             <>
@@ -148,7 +180,7 @@ export function FactSheet({ kind, facts, onClose }: Props) {
               <button type="button" className="btn small" onClick={() => { closeButton.current?.focus(); retry(); }}>もう一度</button>
             </>
           )}
-          {loaded.state === 'ready' && <FactList details={loaded.details} />}
+          {loaded.state === 'ready' && <FactList details={loaded.details} onLeave={restore} />}
         </div>
       </div>
     </dialog>
@@ -174,7 +206,7 @@ export function FactLine({ kind, facts, name }: { kind: 'card' | 'term'; facts?:
         <span className="fact-mark-circle"><PlusIcon /></span>
         {label}
       </button>
-      {open && <FactSheet kind={kind} facts={facts} onClose={() => { setOpen(false); button.current?.focus({ preventScroll: true }); }} />}
+      {open && <FactSheet kind={kind} facts={facts} anchor={() => button.current} onClose={() => { setOpen(false); button.current?.focus({ preventScroll: true }); }} />}
     </div>
   );
 }
