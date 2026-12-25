@@ -42,7 +42,7 @@ AWS Storage Gateway は、NFS、SMB、iSCSI などの標準プロトコルで、
 | Volume Gateway（保管型） | iSCSI のブロックボリューム | 主データはオンプレミス。AWS へ非同期にバックアップ |
 | Tape Gateway | iSCSI の仮想テープライブラリ | 仮想テープは S3 に保存。アーカイブ先は S3 Glacier Flexible Retrieval または S3 Glacier Deep Archive |
 
-**S3 File Gateway** は、[書き込みを先にローカルのディスクに保存](#/services/storage-gateway?f=local-cache)し、非同期に S3 に送ります。ローカルキャッシュにあれば低レイテンシーで読め、なければ S3 から取得します。S3 に保存されたデータは AWS 上の分析サービスからも直接読めます。バケットのライフサイクルポリシーやバージョニングも利用できます。ただし、ライフサイクルで S3 Glacier Flexible Retrieval に移したファイルが、キャッシュ経由でファイル共有のクライアントに見えている場合は、更新すると I/O エラーになります。S3 で復元すると更新できます。
+**S3 File Gateway** は、[書き込みを先にローカルのディスクに保存](#/services/storage-gateway?f=local-cache)し、非同期に S3 に送ります。ローカルキャッシュにあれば低レイテンシーで読め、なければ S3 から取得します。S3 に保存されたデータは AWS 上の分析サービスからも直接読めます。反対に、S3 へ直接置いたファイルは共有に自動では現れないので、一覧を更新する操作（RefreshCache）か、自動更新の設定が要ります。バケットのライフサイクルポリシーやバージョニングも利用できます。ただし、ライフサイクルで S3 Glacier Flexible Retrieval に移したファイルが、キャッシュ経由でファイル共有のクライアントに見えている場合は、更新すると I/O エラーになります。S3 で復元すると更新できます。
 
 **Volume Gateway** は、どちらの型でも増分スナップショットを Amazon EBS のスナップショットとして保存できます。キャッシュ型の主データは S3 にありますが、S3 の API やコンソールから直接は見えません。
 

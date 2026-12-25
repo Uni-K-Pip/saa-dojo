@@ -72,7 +72,7 @@ VPN を選ぶ前に、必要な帯域と遅延の揺れの要件を満たせる�
 
 ### 帯域の決め方
 
-Direct Connect の専用接続は、ポート速度を 1 Gbps、10 Gbps、100 Gbps、400 Gbps から選びます。ホスト型接続（AWS Direct Connect パートナーが用意する接続）は、50 Mbps から 25 Gbps までの決まった値から選びます。
+Direct Connect の専用接続は、ポート速度を 1 Gbps、10 Gbps、100 Gbps、400 Gbps から選びます。ホスト型接続（AWS Direct Connect パートナーが用意する接続）は、50 Mbps から 25 Gbps までの決まった値から選びます。従量課金のポート時間の単価は、50〜500 Mbps のホスト型接続なら 1 Gbps の専用接続より低いです（パートナーなどの料金が別にかかることがあります）。
 
 標準の VPN トンネル 1 本の帯域は最大 1.25 Gbps です。Transit Gateway か AWS Cloud WAN にアタッチした VPN 接続では、一部のリージョンを除き、トンネル 1 本あたり最大 5 Gbps の大帯域トンネルも選べます。
 
