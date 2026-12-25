@@ -1,0 +1,76 @@
+{
+  "id": "saa-1.3-ind-002",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-K4",
+    "1.3-S1",
+    "1.3-S2",
+    "1.3-S4"
+  ],
+  "services": [
+    "Amazon S3",
+    "AWS Key Management Service (AWS KMS)"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "SSE-KMS",
+    "バケットポリシー",
+    "KMS キーポリシー"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "特許事務所は、出願ファイルを Amazon S3 の汎用バケットに保存しています。書き込み担当は IAM ロールを使い、ファイルを 1 回の PutObject リクエストでアップロードします。監査要件により、各リクエストで暗号化方式に SSE-KMS を指定し、バケットと同じリージョンにある指定のカスタマーマネージドキーの ARN も明示する必要があります。また、書き込み担当によるそのキーの利用は、このアップロードに必要な Amazon S3 経由の操作に限定します。最小権限でこれらの要件を満たす設定はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "指定のキーをバケットの SSE-KMS デフォルト暗号化に設定します。書き込み担当には、Amazon S3 経由の場合だけ、そのキーでデータキーを生成できるようにします。",
+      "correct": false,
+      "rationale": "キーの利用経路は絞れますが、バケットのデフォルト暗号化では、暗号化の指定を省いたアップロードを拒否できません。"
+    },
+    {
+      "id": "b",
+      "text": "バケットポリシーで SSE-KMS と指定キーの ARN がそろわないリクエストを拒否します。書き込み担当には、そのキーでのデータキー生成を条件なしで許可します。",
+      "correct": false,
+      "rationale": "バケットの条件は PutObject に適用されます。KMS 側の許可に経由サービスの条件がないため、担当者は KMS API を直接呼んでデータキーを生成できます。"
+    },
+    {
+      "id": "c",
+      "text": "バケットポリシーで SSE-KMS と指定キーの ARN がそろわないリクエストを拒否します。書き込み担当には、Amazon S3 経由の場合だけ、そのキーでデータキーを生成できるようにします。",
+      "correct": true,
+      "rationale": "S3 は各リクエストの暗号化方式とキーを検査します。指定キーでのデータキー生成は S3 が担当者に代わって行う場合に限って許可されます。"
+    },
+    {
+      "id": "d",
+      "text": "バケットポリシーで SSE-KMS を明示しないリクエストを拒否します。書き込み担当には、Amazon S3 経由の場合だけ、指定のキーでデータキーを生成できるようにします。",
+      "correct": false,
+      "rationale": "SSE-KMS の方式だけを検査する設定では、リクエストに指定キーの ARN があるかを確認できません。キーの指定を省いたリクエストは、AWS マネージドキー（aws/s3）で暗号化されて通ります。"
+    }
+  ],
+  "explanation": "Amazon S3 のバケットポリシーで、s3:x-amz-server-side-encryption が aws:kms でない場合と、s3:x-amz-server-side-encryption-aws-kms-key-id が指定のキー ARN でない場合を、それぞれ明示的に拒否します。指定のない場合も拒否対象にします。単一の PutObject で必要な kms:GenerateDataKey の許可は、そのキーに絞り、kms:ViaService に同じリージョンの S3 を指定します。書き込み担当に別経路のキー使用を許可しないことで、直接の KMS 呼び出しも防げます。バケットのデフォルト暗号化は、リクエストへの明示を検査するバケットポリシーとは異なる役割を持ちます。",
+  "keyPoints": [
+    "暗号化の明示を必須にする要件は、保存時のデフォルト設定と区別する",
+    "呼び出し経路を制御する条件は、制限したいキー操作の許可に付ける"
+  ],
+  "references": [
+    {
+      "title": "Using server-side encryption with AWS KMS keys (SSE-KMS)",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html"
+    },
+    {
+      "title": "AWS KMS condition keys",
+      "url": "https://docs.aws.amazon.com/kms/latest/developerguide/conditions-kms.html"
+    },
+    {
+      "title": "Specifying server-side encryption with AWS KMS (SSE-KMS)",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/specifying-kms-encryption.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

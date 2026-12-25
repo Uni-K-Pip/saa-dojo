@@ -1,0 +1,79 @@
+{
+  "id": "saa-1.2-ind-002",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K2",
+    "1.2-K4",
+    "1.2-S2"
+  ],
+  "services": [
+    "AWS PrivateLink",
+    "Elastic Load Balancing"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "エンドポイントサービス",
+    "接続承認",
+    "重複 CIDR"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "人材紹介 SaaS を運営する企業は、顧客の VPC から社内 API を利用できるようにします。自社の VPC と一部の顧客の VPC で IPv4 CIDR が重複しており、アドレス範囲は変更できません。API はインターネットに公開せず、契約顧客の指定した AWS プリンシパルだけに接続を申請させます。同じ顧客から追加の申請があった場合も、担当者が接続ごとに承認する必要があります。接続元を制限し、接続ごとの承認を徹底できる構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "内部 Network Load Balancer に API サーバーを登録します。契約顧客と VPC ピアリングを作成し、個別に承認した接続から API に到達するための経路を設定します。",
+      "correct": false,
+      "rationale": "接続の承認はできますが、IPv4 CIDR が重複する顧客とは VPC ピアリングを作成できません。"
+    },
+    {
+      "id": "b",
+      "text": "内部 Network Load Balancer を使う AWS PrivateLink エンドポイントサービスを作成します。契約顧客の指定プリンシパルに申請を許可し、接続要求は自動で受理します。",
+      "correct": false,
+      "rationale": "CIDR の重複を回避しつつ申請元を絞れますが、自動受理では担当者による接続ごとの承認が行われません。"
+    },
+    {
+      "id": "c",
+      "text": "内部 Network Load Balancer を使う AWS PrivateLink エンドポイントサービスを作成します。契約顧客の指定プリンシパルに申請を許可し、接続要求を個別に承認します。",
+      "correct": true,
+      "rationale": "AWS PrivateLink で重複するアドレス範囲から API にプライベート接続を確立でき、プリンシパルの許可と接続の個別承認をそれぞれ設定できます。"
+    },
+    {
+      "id": "d",
+      "text": "内部 Network Load Balancer を使う AWS PrivateLink エンドポイントサービスを作成します。すべての AWS プリンシパルに申請を許可し、接続要求を個別に承認します。",
+      "correct": false,
+      "rationale": "担当者が承認した接続だけが使えますが、契約顧客以外も接続要求を出せるため、申請元を限定する要件を満たしません。"
+    }
+  ],
+  "explanation": "AWS PrivateLink を使うと、顧客は自分の VPC 内のインターフェイス VPC エンドポイントに接続し、提供側の Network Load Balancer を経由して API を呼び出せます。両 VPC の CIDR を経路として相互に公開する構成ではないため、アドレス範囲の重複を回避できます。エンドポイントサービスで申請できるプリンシパルを制限し、別の設定で各接続要求を手動承認します。自動受理では接続単位の審査がなく、全プリンシパルへの許可と手動承認の組み合わせでは申請元を絞れません。",
+  "keyPoints": [
+    "重複する CIDR を使う VPC に特定のサービスだけを提供する場合は、AWS PrivateLink のインターフェイスエンドポイントを検討する",
+    "接続を申請できる主体の制限と、各接続要求の承認は別々の設定"
+  ],
+  "references": [
+    {
+      "title": "How VPC peering connections work",
+      "url": "https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html"
+    },
+    {
+      "title": "Configure an endpoint service",
+      "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/configure-endpoint-service.html"
+    },
+    {
+      "title": "Share your services through AWS PrivateLink",
+      "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-share-your-services.html"
+    },
+    {
+      "title": "AWS PrivateLink - Building a Scalable and Secure Multi-VPC AWS Network Infrastructure",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/aws-privatelink.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

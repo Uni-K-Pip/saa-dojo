@@ -1,0 +1,78 @@
+{
+  "id": "saa-1.3-ind-007",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-K1",
+    "1.3-S6"
+  ],
+  "services": [
+    "Amazon EFS",
+    "AWS Identity and Access Management (IAM)"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "EFS アクセスポイント",
+    "POSIX ID",
+    "IAM 認可"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "ある気球製造会社では、設計と検査のアプリケーションが 1 つの Amazon EFS ファイルシステムを共有しています。アプリケーションごとに専用の IAM ロールと担当ディレクトリがあり、専用の EFS アクセスポイントを設ける予定です。担当ディレクトリをマウントのルートにし、実行ユーザーが変わっても、ファイル操作にはアプリケーションごとに指定した非 root の POSIX ユーザー ID とグループ ID を使う必要があります。各ロールには、担当ディレクトリ以外をマウントさせません。これらの要件をすべて満たす設定はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "担当ディレクトリをルートに設定し、各ロールを対応するアクセスポイントに限定します。ファイル操作にはクライアントが送る POSIX ID を使います。",
+      "correct": false,
+      "rationale": "マウント先は限定できますが、アクセスポイントで POSIX ID を指定しないと、実行ユーザーが変わったときに所定の ID を使わせることができません。"
+    },
+    {
+      "id": "b",
+      "text": "担当ディレクトリをルートにし、所定の POSIX ID を設定します。IAM 認可で各ロールのマウントを対応するアクセスポイント経由に限定します。",
+      "correct": true,
+      "rationale": "アクセスポイントでマウントのルートとファイル操作時の ID を強制できます。IAM でロールごとにアクセスポイントを制限することで、直接マウントや別のアクセスポイントの利用を防ぎます。"
+    },
+    {
+      "id": "c",
+      "text": "所定の POSIX ID を設定し、各ロールを対応するアクセスポイントに限定します。マウントのルートにはファイルシステム全体のルートを指定します。",
+      "correct": false,
+      "rationale": "ファイル操作の POSIX ID は固定されますが、マウントしたときのルートはファイルシステム全体です。担当ディレクトリを起点にする要件を満たしません。"
+    },
+    {
+      "id": "d",
+      "text": "担当ディレクトリをルートにし、所定の POSIX ID を設定します。各ロールには、対応するアクセスポイント経由と直接のマウントを許可します。",
+      "correct": false,
+      "rationale": "直接マウントの経路では、アクセスポイントのルートと POSIX ID が適用されません。アクセスポイントを用意しても、アプリケーションが必ず使う構成にはなりません。"
+    }
+  ],
+  "explanation": "EFS アクセスポイントにはマウントのルートとなるパスと、ファイル操作に使う POSIX ユーザーおよびグループを設定できます。EFS マウントヘルパーで IAM 認可を使用し、各アプリケーションのマウント権限を elasticfilesystem:AccessPointArn で対応するアクセスポイントに限定します。ルート設定とユーザー設定は独立しており、片方の設定で両方が強制されるわけではありません。ファイルシステム側でも匿名マウントや条件なしの許可が残らないようにします。",
+  "keyPoints": [
+    "EFS のマウント先、ファイル操作時の POSIX ID、マウントを許可する IAM ロールは個別に確認する",
+    "EFS のアクセスポイントを必須にするには、マウント権限にアクセスポイントの条件を設定する"
+  ],
+  "references": [
+    {
+      "title": "Working with access points",
+      "url": "https://docs.aws.amazon.com/efs/latest/ug/efs-access-points.html"
+    },
+    {
+      "title": "Enforcing a user identity using an access point",
+      "url": "https://docs.aws.amazon.com/efs/latest/ug/enforce-identity-access-points.html"
+    },
+    {
+      "title": "Enforcing a root directory with an access point",
+      "url": "https://docs.aws.amazon.com/efs/latest/ug/enforce-root-directory-access-point.html"
+    },
+    {
+      "title": "Using access points in IAM policies",
+      "url": "https://docs.aws.amazon.com/efs/latest/ug/access-points-iam-policy.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

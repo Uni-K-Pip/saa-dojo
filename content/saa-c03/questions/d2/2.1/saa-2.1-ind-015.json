@@ -1,0 +1,80 @@
+{
+  "id": "saa-2.1-ind-015",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K4",
+    "2.1-K11",
+    "2.1-S3"
+  ],
+  "services": [
+    "AWS Elastic Beanstalk",
+    "Amazon SQS",
+    "Amazon EC2"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "ワーカー環境",
+    "非同期処理",
+    "HTTP ハンドラー"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "ある住宅模型会社の受注サイトは、注文ごとに製作用データを生成します。処理には数分かかり、現在は Linux 上のアプリケーションが HTTP POST を受け取って実行しています。注文が集中しても、生成の依頼を失わないように保存した時点で利用者に応答し、生成は後から実行する必要があります。既存の HTTP ハンドラーを再利用し、キューのポーリングや再試行を独自に実装する負担を最も抑えられる構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "受付から Amazon SQS に依頼を登録します。Elastic Beanstalk のワーカー環境に既存のアプリケーションを配置し、ハンドラーのパスにキューのメッセージを送るように設定します。",
+      "correct": true,
+      "rationale": "受付はキューへの登録後に応答できます。ワーカー環境のデーモンがキューを読み取り、設定したパスに HTTP POST を送るため、既存のハンドラーを使いながらポーリングを任せられます。"
+    },
+    {
+      "id": "b",
+      "text": "Elastic Beanstalk の Web サーバー環境に既存のアプリケーションを配置します。注文のリクエストを受けた処理の中でハンドラーを呼び出し、生成結果を受け取った時点で利用者に応答します。",
+      "correct": false,
+      "rationale": "既存のハンドラーは使えますが、生成が完了するまで受付の応答を返せません。処理時間や処理の混雑がそのまま受付に影響します。"
+    },
+    {
+      "id": "c",
+      "text": "受付から Amazon SQS に依頼を登録します。既存のアプリケーションは Elastic Beanstalk の Web サーバー環境に配置し、キューを読むコンシューマーは追加しません。",
+      "correct": false,
+      "rationale": "キューへの登録と受付の応答はできますが、メッセージを受信してハンドラーに依頼を渡すコンシューマーがありません。"
+    },
+    {
+      "id": "d",
+      "text": "受付から Amazon SQS に依頼を登録します。Amazon EC2 でコンシューマーを動かし、既存のハンドラーに依頼を POST する処理と、失敗時の再試行を実装します。",
+      "correct": false,
+      "rationale": "依頼の非同期化と既存のハンドラーの再利用はできますが、コンシューマーのポーリングや再試行を独自に実装し、運用する必要があります。"
+    }
+  ],
+  "explanation": "受付が Amazon SQS に依頼を登録すると、製作用データの生成を待たずに応答できます。Elastic Beanstalk のワーカー環境では、デーモンがキューからメッセージを取得し、それをリクエスト本文として既存のパスに HTTP POST します。ハンドラーが処理成功を応答するとデーモンがメッセージを削除し、失敗時は設定に従って再処理できるようにします。ワーカーが応答を待つ時間（Inactivity timeout）とキューの可視性タイムアウトは、想定される処理時間より長く設定します。Amazon SQS の標準キューでは同じ依頼が 2 回以上届くことがあるため、同じ依頼を再処理しても結果に影響しないようにします。Web サーバー環境にハンドラーを配置するだけでは、キューから HTTP への橋渡しがありません。",
+  "keyPoints": [
+    "長時間の処理は、依頼をキューに登録した時点と実際の完了時点を分けて受付の応答を早める",
+    "既存処理が HTTP POST を受け付ける場合は、Elastic Beanstalk ワーカー環境のキュー連携を利用できる"
+  ],
+  "references": [
+    {
+      "title": "Elastic Beanstalk worker environments",
+      "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features-managing-env-tiers.html"
+    },
+    {
+      "title": "What is Amazon Simple Queue Service?",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+    },
+    {
+      "title": "Elastic Beanstalk worker environments",
+      "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts-worker.html"
+    },
+    {
+      "title": "Amazon SQS at-least-once delivery",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

@@ -1,0 +1,74 @@
+{
+  "id": "saa-1.1-ind-009",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.1",
+  "knowledgeRefs": [
+    "1.1-K4",
+    "1.1-S2"
+  ],
+  "services": [
+    "AWS Service Catalog",
+    "AWS Identity and Access Management (IAM)"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "起動制約",
+    "起動ロール",
+    "最小権限"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "農業機械メーカーでは、基盤チームが検証用の構成を AWS Service Catalog の製品として承認し、ポートフォリオで管理しています。検証担当者は必要なときに自分で製品を起動できる必要があります。セキュリティ方針では、検証担当者が Amazon EC2 などの基盤リソースをカタログを経由せずに作成できる権限を持つことを禁じています。最小権限の原則に沿って、この要件を満たす構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "ポートフォリオへのアクセスを許可し、製品の起動に必要な基盤リソースの作成権限を検証担当者の IAM ロールに付与します。",
+      "correct": false,
+      "rationale": "起動制約がなければ担当者自身の権限で起動します。担当者に付与した基盤リソースの作成権限は、カタログ外の操作にも使用できます。"
+    },
+    {
+      "id": "b",
+      "text": "製品に起動制約を設定し、AWS Service Catalog と検証担当者の両方が作成権限のある起動ロールを引き受けられるようにします。",
+      "correct": false,
+      "rationale": "検証担当者が起動ロールを直接引き受けられるため、その一時認証情報でカタログを経由せずにリソースを作成できます。"
+    },
+    {
+      "id": "c",
+      "text": "製品の起動制約に、AWS Service Catalog が引き受ける作成権限付きのロールを指定します。担当者には製品へのアクセスと起動を許可します。",
+      "correct": true,
+      "rationale": "AWS Service Catalog が起動ロールの権限で製品を展開します。担当者はポートフォリオ内の製品を起動できますが、基盤リソースを直接作成する権限は得ません。"
+    },
+    {
+      "id": "d",
+      "text": "承認済み製品を専用ポートフォリオで公開し、検証担当者にポートフォリオへのアクセスと製品の起動操作だけを許可します。製品に起動制約は設定しません。",
+      "correct": false,
+      "rationale": "ポートフォリオへのアクセスを許可しても、展開時に使うリソース作成権限は供給されません。起動制約がないため、この構成のままでは製品を展開できません。"
+    }
+  ],
+  "explanation": "製品を起動する担当者の権限と、製品に含まれるリソースを作成する権限を分けます。担当者にポートフォリオへのアクセスと製品の起動を許可し、製品とポートフォリオの組み合わせに起動制約を設定します。起動時には AWS Service Catalog が起動ロールを引き受けます。ポートフォリオへのアクセスは利用できる製品を決める設定で、それだけでは作成権限を委譲できません。",
+  "keyPoints": [
+    "カタログ製品へのアクセス許可と、展開時に使う IAM ロールを分ける",
+    "起動ロールを担当者が直接引き受けられると、カタログを経由する制約が失われる"
+  ],
+  "references": [
+    {
+      "title": "AWS Service Catalog Launch Constraints",
+      "url": "https://docs.aws.amazon.com/servicecatalog/latest/adminguide/constraints-launch.html"
+    },
+    {
+      "title": "IAM roles",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html"
+    },
+    {
+      "title": "Identity and Access Management in AWS Service Catalog",
+      "url": "https://docs.aws.amazon.com/servicecatalog/latest/adminguide/controlling_access.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

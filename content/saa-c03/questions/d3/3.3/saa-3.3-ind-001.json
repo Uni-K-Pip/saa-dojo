@@ -1,0 +1,78 @@
+{
+  "id": "saa-3.3-ind-001",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.3",
+  "knowledgeRefs": [
+    "3.3-K3",
+    "3.3-K8",
+    "3.3-S2"
+  ],
+  "services": [
+    "Amazon DynamoDB"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "スパースインデックス",
+    "GSI",
+    "読み取りパターン"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "不動産管理会社は、修繕依頼を Amazon DynamoDB に保存しています。既存テーブルのパーティションキーは物件 ID、ソートキーは依頼 ID で、物件ごとに受付時刻で検索できるローカルセカンダリインデックスもあります。新しい担当者画面では、指定した営業地域の未対応の依頼を、物件をまたいで受付時刻の古い順に表示します。完了済みの依頼が大半を占め、状態変更が画面へ反映されるまでの短い遅延は許容されます。既存テーブルの主キーを維持し、一覧表示で読む項目数を抑えるにはどの設計が適切ですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "未対応の依頼だけに付けるインデックス用の営業地域属性をパーティションキー、受付時刻をソートキーとするグローバルセカンダリインデックスを追加し、地域で Query します。",
+      "correct": true,
+      "rationale": "未対応の依頼だけがインデックスに入り、営業地域をパーティションキー、受付時刻をソートキーとして、地域内の依頼を時刻順に直接取得できます。"
+    },
+    {
+      "id": "b",
+      "text": "既存テーブルを並列 Scan し、営業地域と未対応の状態でフィルターをかけて、返された依頼をアプリケーション内で受付時刻順に並べます。",
+      "correct": false,
+      "rationale": "Scan はフィルターで返す項目を減らせますが、完了済みを含むテーブル全体を読みます。並列に読んでも、読み取り対象の項目は絞れません。"
+    },
+    {
+      "id": "c",
+      "text": "営業地域の物件ごとに既存のローカルセカンダリインデックスを Query し、未対応の状態で絞り込んで結果を受付時刻順に結合します。",
+      "correct": false,
+      "rationale": "ローカルセカンダリインデックスの Query は物件 ID ごとに必要です。地域だけで未対応の依頼を取得できず、各物件の完了済み依頼も読み取ります。"
+    },
+    {
+      "id": "d",
+      "text": "全依頼の営業地域属性をパーティションキー、受付時刻をソートキーとするグローバルセカンダリインデックスを追加し、Query のフィルターで未対応の状態に絞ります。",
+      "correct": false,
+      "rationale": "営業地域と時刻で検索できますが、状態のフィルターは Query で読み取った後に適用されます。地域内の完了済み依頼の読み取りを避けられません。"
+    }
+  ],
+  "explanation": "未対応の依頼にだけインデックス用の営業地域属性を設定し、未対応でなくなったら属性を削除します。グローバルセカンダリインデックスはキー属性を持つ項目だけを含むため、1 つの営業地域の未対応依頼を Query し、ソートキーの受付時刻で昇順に取得できます。一覧に必要な属性もインデックスに投影します。既存テーブルに追加でき、結果整合性も許容されています。全依頼をインデックスに入れて状態でフィルターする構成では、フィルター前に完了済みの項目も読み取ります。",
+  "keyPoints": [
+    "少数の状態だけを繰り返し検索する場合は、対象項目だけにインデックスキー属性を付ける",
+    "Query のキー条件で読む範囲を決め、フィルターで読み取った後の結果を絞る"
+  ],
+  "references": [
+    {
+      "title": "Take advantage of sparse indexes",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-indexes-general-sparse-indexes.html"
+    },
+    {
+      "title": "Improving data access with secondary indexes in DynamoDB",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SecondaryIndexes.html"
+    },
+    {
+      "title": "Scanning tables in DynamoDB",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Scan.html"
+    },
+    {
+      "title": "Filter expressions for the Query operation in DynamoDB",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Query.FilterExpression.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

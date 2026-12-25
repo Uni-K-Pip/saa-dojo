@@ -1,0 +1,78 @@
+{
+  "id": "saa-3.2-ind-005",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.2",
+  "knowledgeRefs": [
+    "3.2-K1",
+    "3.2-S1",
+    "3.2-S3"
+  ],
+  "services": [
+    "AWS Batch"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "配列ジョブ",
+    "ジョブ依存関係",
+    "並列処理"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "ある種苗会社は、複数の品種の画像を AWS Batch で前処理し、その出力を品種ごとに判定します。前処理にかかる時間は品種によって異なり、各判定に必要なのは同じ品種の前処理結果だけです。両工程で配列ジョブを使う場合は、同じ順序に並べた品種一覧を各工程の入力にします。最優先の要件は、前処理が成功した品種の判定を、他の品種の前処理を待たずに実行できることです。この要件を満たす設計のうち、運用の負担が最も少ないものはどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "判定の配列ジョブに、前処理の親配列ジョブの成功を待つ依存関係を設定します。",
+      "correct": false,
+      "rationale": "親配列ジョブの完了を条件にすると、前処理が早く終わった品種の判定も、ほかの前処理が終わるまで実行可能になりません。1 つの品種の前処理が失敗すると親配列ジョブも失敗するため、前処理が成功した品種の判定も実行されません。"
+    },
+    {
+      "id": "b",
+      "text": "判定の配列ジョブに、各子ジョブが前処理側の同じ添字の子ジョブの成功を待つ依存関係を設定します。",
+      "correct": true,
+      "rationale": "同じ品種の前処理が成功すると、対応する判定が実行可能になります。別の品種の前処理や判定の進捗には依存しません。"
+    },
+    {
+      "id": "c",
+      "text": "前処理と判定の各配列ジョブで、子ジョブが同じ配列内の直前の添字の子ジョブの成功を待つように設定します。",
+      "correct": false,
+      "rationale": "各配列の中で品種を順に処理する依存関係です。同じ品種の前処理と判定は結び付かず、配列内で並列に処理できる品種まで待機します。"
+    },
+    {
+      "id": "d",
+      "text": "前処理の子ジョブの成功を Amazon EventBridge で検知し、AWS Lambda 関数から対応する品種の判定ジョブを投入します。",
+      "correct": false,
+      "rationale": "前処理が成功した品種から個別に判定ジョブを投入できます。品種の特定やイベントの重複による二重投入の防止を担う関数の実装と保守が必要です。"
+    }
+  ],
+  "explanation": "各配列ジョブで同じ添字を同じ品種に対応させ、判定側の配列ジョブに N_TO_N の依存関係を設定します。これにより、判定の各子ジョブは同じ添字の前処理が成功すると実行可能になり、前処理全体の完了を待たずに済みます。成功イベントに応じて判定ジョブを個別に投入する方法でも、品種ごとの待機条件を満たせます。N_TO_N なら、対応するジョブの実行可否を AWS Batch の設定だけで管理できるため、運用の負担を抑えられます。配列内の順次実行は直前の添字の成功待ちで、工程をまたぐ依存関係にはなりません。実際に判定が開始する時刻は、依存関係の解消に加えて実行リソースの空きにも左右されます。",
+  "keyPoints": [
+    "依存先の単位を、工程全体と同じ入力の処理のどちらにするかを考える",
+    "必要な待機条件をサービスの設定だけで指定できるかを確認する"
+  ],
+  "references": [
+    {
+      "title": "Array jobs",
+      "url": "https://docs.aws.amazon.com/batch/latest/userguide/array_jobs.html"
+    },
+    {
+      "title": "Job dependencies",
+      "url": "https://docs.aws.amazon.com/batch/latest/userguide/job_dependencies.html"
+    },
+    {
+      "title": "Job states",
+      "url": "https://docs.aws.amazon.com/batch/latest/userguide/job_states.html"
+    },
+    {
+      "title": "AWS Batch event stream for Amazon EventBridge",
+      "url": "https://docs.aws.amazon.com/batch/latest/userguide/cloudwatch_event_stream.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

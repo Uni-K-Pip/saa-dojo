@@ -1,0 +1,85 @@
+{
+  "id": "saa-2.2-ind-008",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K4",
+    "2.2-K10",
+    "2.2-S6"
+  ],
+  "services": [
+    "Amazon EC2",
+    "Amazon EC2 Auto Scaling"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "災害復旧",
+    "サービスクォータ",
+    "オンデマンドキャパシティ予約"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "資材の共同購入を受け付ける会社は、障害に備えて別の AWS リージョンに小規模な待機環境を置いています。切り替え時には、決められた仕様の Amazon EC2 オンデマンドインスタンスをピーク台数まで増やします。追加分は、待機リージョンの指定されたアベイラビリティーゾーン（AZ）で直ちに起動できる必要があります。待機環境の稼働台数は平常時には増やせません。切り替え時に追加分を確実に起動できるようにするために、事前に行う対策を 2 つ選んでください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "指定された仕様のオンデマンドキャパシティ予約を、待機リージョン内の別の AZ で必要台数分作成します。",
+      "correct": false,
+      "rationale": "キャパシティ予約は AZ が一致するインスタンスに使えます。別の AZ で予約しても、指定された AZ の起動には使えません。"
+    },
+    {
+      "id": "b",
+      "text": "待機リージョンの該当するオンデマンド vCPU クォータを確認し、既存の使用分と追加で必要な分に対して不足する場合は事前に引き上げます。",
+      "correct": true,
+      "rationale": "リージョンの vCPU クォータには使用していないキャパシティ予約分も数えられるため、既存の使用分と追加分の両方を収容できる上限が必要です。"
+    },
+    {
+      "id": "c",
+      "text": "待機リージョンの指定 AZ に Auto Scaling グループを作り、最大台数をピーク台数に設定します。切り替え時に希望台数を引き上げます。",
+      "correct": false,
+      "rationale": "グループの最大台数は増設の上限を設定するだけです。事前に対象の EC2 容量を予約する効果はないため、切り替え時の空き容量に依存します。"
+    },
+    {
+      "id": "d",
+      "text": "同じ仕様のリージョン単位のリザーブドインスタンスを、待機リージョンでピーク時の追加台数分購入します。",
+      "correct": false,
+      "rationale": "リージョン単位のリザーブドインスタンスの効果は料金割引です。指定 AZ のインスタンス容量は確保されません。"
+    },
+    {
+      "id": "e",
+      "text": "指定 AZ と起動仕様に合うオンデマンドキャパシティ予約を追加台数分確保し、切り替え時にその予約を指定して起動できるようにします。",
+      "correct": true,
+      "rationale": "AZ、インスタンスタイプ、プラットフォーム、テナンシーが一致する予約を対象ワークロードに指定することで、追加起動に使う容量を事前に確保できます。"
+    }
+  ],
+  "explanation": "クォータは、アカウントが待機リージョンで使えるオンデマンド vCPU 数の上限です。未使用のキャパシティ予約も数えられるので、必要なら予約を作成する前にクォータの引き上げを済ませます。キャパシティ予約は、指定 AZ で条件の合う EC2 インスタンスを実際に起動するための容量を確保します。Auto Scaling グループの最大台数やリージョン単位のリザーブドインスタンスを設定しても、この物理容量は確保されません。",
+  "keyPoints": [
+    "待機リージョンの起動クォータと、AZ ごとの起動用キャパシティを別々に確認する",
+    "割引を目的とする購入と、指定 AZ の容量を確保する手段を区別する"
+  ],
+  "references": [
+    {
+      "title": "Purchasing On-Demand Instances for Amazon EC2",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html"
+    },
+    {
+      "title": "Reserve compute capacity with EC2 On-Demand Capacity Reservations",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html"
+    },
+    {
+      "title": "Regional and zonal Reserved Instances (scope)",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/reserved-instances-scope.html"
+    },
+    {
+      "title": "Set scaling limits for your Auto Scaling group",
+      "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-capacity-limits.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

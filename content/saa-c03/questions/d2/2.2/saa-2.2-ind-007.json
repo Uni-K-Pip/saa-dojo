@@ -1,0 +1,80 @@
+{
+  "id": "saa-2.2-ind-007",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K6",
+    "2.2-K12",
+    "2.2-S3",
+    "2.2-S8"
+  ],
+  "services": [
+    "Amazon Route 53",
+    "Amazon CloudWatch"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "DNS フェイルオーバー",
+    "カスタムメトリクス",
+    "欠測"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "港湾の構内端末は、Amazon Route 53 のプライベートホストゾーンにある共通の名前で、貨物を照会する内部 API に接続します。VPC 内の監視プロセスは、認証が必要な試験照会の成否を Amazon CloudWatch に定期送信します。観測結果が不足すると、CloudWatch アラームはデータ不足の状態になります。主系の照会が失敗した場合や、観測結果が途絶えた場合に待機系へ切り替え、主系が正常な間は待機系に振り分けません。照会の可用性を高めながら、この切り替え条件を満たす構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "試験照会の失敗を検知する CloudWatch アラームを参照する Route 53 ヘルスチェックを作成します。欠測時は異常とし、主系のフェイルオーバーレコードに関連付けます。",
+      "correct": true,
+      "rationale": "照会失敗とメトリクス欠測の両方で主系が異常になり、正常時は主系を優先する DNS 応答になります。"
+    },
+    {
+      "id": "b",
+      "text": "Route 53 のプライベートエンドポイントヘルスチェックで主系の TCP ポートを監視します。主系のフェイルオーバーレコードにそのヘルスチェックを関連付けます。",
+      "correct": false,
+      "rationale": "VPC 内の接続先も監視できますが、ポートへの TCP 接続が成立すると、認証後の照会が失敗していても正常と判定されます。試験照会の結果も使いません。"
+    },
+    {
+      "id": "c",
+      "text": "試験照会の失敗を検知する CloudWatch アラームを参照する Route 53 ヘルスチェックを作成します。欠測時は正常とし、主系のフェイルオーバーレコードに関連付けます。",
+      "correct": false,
+      "rationale": "照会の失敗を示すデータが届けば切り替えられますが、観測結果が届かなくなった場合は主系が正常と判定されます。"
+    },
+    {
+      "id": "d",
+      "text": "試験照会の失敗と欠測を異常とするヘルスチェックを主系に関連付けます。主系と待機系は等しい正の重みの加重レコードで設定します。",
+      "correct": false,
+      "rationale": "異常な主系を DNS 応答から外せますが、両系が正常な時間帯にも待機系が DNS 応答に選ばれます。"
+    }
+  ],
+  "explanation": "試験照会の結果を単一の CloudWatch メトリクスとして送り、失敗に反応するアラームを作成します。Route 53 はこのアラームのメトリクスデータを評価するため、データ不足時は Route 53 のヘルスチェックで明示的に異常を選びます。プライベートホストゾーンのフェイルオーバーレコードでは、主系をプライマリ、待機系をセカンダリとして登録します。正常時は主系を返し、主系の異常時に待機系へ切り替えます。ヘルスチェックで試験照会の成否を判定できても、等しい正の重みの加重レコードでは、正常時から両系に振り分けます。",
+  "keyPoints": [
+    "監視では、接続の成立、業務処理の成否、観測データの欠測を区別する",
+    "主系のみを通常時に返す要件では、同じ重みの加重ルーティングよりフェイルオーバールーティングが適する"
+  ],
+  "references": [
+    {
+      "title": "How Amazon Route 53 determines whether a health check is healthy",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html"
+    },
+    {
+      "title": "Values that you specify when you create or update health checks",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-creating-values.html"
+    },
+    {
+      "title": "Failover routing",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-failover.html"
+    },
+    {
+      "title": "Weighted routing",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

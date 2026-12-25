@@ -1,0 +1,75 @@
+{
+  "id": "saa-1.2-ind-010",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K1",
+    "1.2-K5",
+    "1.2-S3"
+  ],
+  "services": [
+    "Amazon GuardDuty",
+    "Amazon S3"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "Malware Protection for S3",
+    "オブジェクトタグ",
+    "アクセス制御"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "建設工事の電子入札を運営する団体は、提出された設計図を Amazon S3 に保存し、審査アプリに審査用 IAM ロールで読み取らせています。新しく届いた設計図は、検査用 IAM ロールを割り当てた GuardDuty の Malware Protection for S3 で検査し、脅威が見つからなかった場合にだけ読めるようにします。検査待ちや検査に失敗した設計図も審査に回せません。提出者は現在、アップロード時にオブジェクトタグを指定できます。この要件を満たす最も安全な構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "結果タグを有効にし、NO_THREATS_FOUND のオブジェクトだけを審査側に許可します。提出者にはアップロード時に結果タグも指定できる権限を残します。",
+      "correct": false,
+      "rationale": "読み取り条件は絞れますが、提出者自身が安全判定のタグを付けると、検査が終わる前に審査アプリが読み取れてしまいます。"
+    },
+    {
+      "id": "b",
+      "text": "検査結果のイベントを Amazon EventBridge で受け取り、運用担当に通知します。審査用ロールには既存の読み取り権限を維持します。",
+      "correct": false,
+      "rationale": "通知は検査結果を伝えますが、審査用ロールのアクセス権限は変わりません。検査が終わる前の読み取りを防げません。"
+    },
+    {
+      "id": "c",
+      "text": "結果タグを有効にし、THREATS_FOUND の場合だけ審査側の読み取りを拒否します。結果タグを設定できるのは検査用ロールに限定します。",
+      "correct": false,
+      "rationale": "タグの設定者を限定しても、検査待ちでタグがないオブジェクトや、失敗を示すタグが付いたオブジェクトは拒否の対象外です。"
+    },
+    {
+      "id": "d",
+      "text": "結果タグを有効にし、タグの値が NO_THREATS_FOUND の場合だけ審査側の取得を許可します。タグの設定や変更を検査用ロールに限定します。",
+      "correct": true,
+      "rationale": "審査側の読み取りに安全判定を必須にするため、結果がない場合も拒否できます。アップロード時を含めて結果タグを保護することで、提出者による判定の偽装も防げます。"
+    }
+  ],
+  "explanation": "GuardDuty の Malware Protection for S3 は、新しくアップロードされたオブジェクトを自動で検査し、タグ付けを有効にすると結果を GuardDutyMalwareScanStatus に設定します。バケットポリシーでは、オブジェクトのタグ値が NO_THREATS_FOUND と一致しない場合の取得を明示的に拒否します。タグがない場合も拒否される条件を使います。検査に必要な読み取りまで止めないように、検査用ロールはこの拒否の対象から外します。提出者にアップロード時の結果タグ付与権限を残すと、審査側の読み取り条件を満たせてしまいます。検査用ロール以外が結果タグを設定、上書き、削除できないように制御します。",
+  "keyPoints": [
+    "検査結果を使ったアクセス制御では、許可する状態を明示し、未判定も拒否する",
+    "読み取りの条件に使うタグは、アップロード時を含めて設定できる主体を限定する"
+  ],
+  "references": [
+    {
+      "title": "Using tag-based access control (TBAC) with Malware Protection for S3",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/tag-based-access-s3-malware-protection.html"
+    },
+    {
+      "title": "How does Malware Protection for S3 work?",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/how-malware-protection-for-s3-gdu-works.html"
+    },
+    {
+      "title": "Tagging and access control policies",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging-and-policies.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

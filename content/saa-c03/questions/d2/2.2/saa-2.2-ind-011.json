@@ -1,0 +1,81 @@
+{
+  "id": "saa-2.2-ind-011",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K3",
+    "2.2-K6",
+    "2.2-S4"
+  ],
+  "services": [
+    "AWS Site-to-Site VPN",
+    "Amazon VPC"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "Site-to-Site VPN",
+    "BGP",
+    "障害時の経路切り替え"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "鮮魚の加工会社は、工場から Amazon VPC の在庫管理システムに AWS Site-to-Site VPN で接続しています。現在は構内の VPN 機器 1 台とインターネット回線 1 本を使い、AWS 側では仮想プライベートゲートウェイを使用しています。工場のネットワーク機器は BGP に対応しています。機器か回線のどちらか一方に障害が起きても、担当者による経路変更を待たずに通信を再開できるようにします。接続の可用性を高めるために組み合わせる対策はどれですか。2 つ選んでください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "別の VPN 機器と独立したインターネット回線を用意し、同じ仮想プライベートゲートウェイに 2 つ目の VPN 接続を作成します。",
+      "correct": true,
+      "rationale": "機器と回線を分けた別接続を設ければ、既存の機器または回線が故障した場合に使える別経路ができます。"
+    },
+    {
+      "id": "b",
+      "text": "既存の VPN 接続の両トンネルを常時稼働させます。両トンネルとも現在の VPN 機器と回線を利用します。",
+      "correct": false,
+      "rationale": "トンネル単体の障害には備えられますが、同じ構内機器と回線を通るため、構内機器または回線の停止で両方とも使えなくなります。"
+    },
+    {
+      "id": "c",
+      "text": "現在のインターネット回線に 2 台目の VPN 機器を接続し、機器ごとに別々の VPN 接続を作成します。",
+      "correct": false,
+      "rationale": "一方の機器が故障しても別の機器を使えますが、共用する回線が切断されると両方の VPN 接続が失われます。"
+    },
+    {
+      "id": "d",
+      "text": "VPN 接続を 2 つにしたうえで、両方の接続で BGP を使い、同じ工場側の IP 範囲を広告します。工場側でも BGP で到達可能な経路を選択するように設定します。",
+      "correct": true,
+      "rationale": "機器や回線の障害で一方の経路が利用できなくなると、BGP で交換した経路情報を使って生きている経路に切り替えられます。"
+    },
+    {
+      "id": "e",
+      "text": "工場側に固定経路を設定し、通常は既存の VPN 接続を使います。通信断を検知したら当番が経路を予備接続に変更します。",
+      "correct": false,
+      "rationale": "予備経路が利用可能でも、担当者が設定を変えるまで通信は再開しません。障害時に自動で切り替える要件を満たせません。"
+    }
+  ],
+  "explanation": "仮想プライベートゲートウェイに、別のカスタマーゲートウェイ機器と物理経路を分けた回線から 2 つ目の VPN 接続を設けます。これによって片側の機器や回線に障害が起きても、別の接続が使えます。両接続で同じ工場側の IP 範囲を BGP で広告し、AWS 側と工場側の双方が有効な経路を選べるようにします。Site-to-Site VPN の 1 接続には 2 トンネルありますが、構内の機器や回線を共用している限り、その障害は両トンネルに及びます。",
+  "keyPoints": [
+    "論理的なトンネルの冗長性に加えて、構内機器と物理回線の共有箇所を確認する",
+    "予備経路を用意したうえで、両方向の経路選択が自動で行われることを確かめる"
+  ],
+  "references": [
+    {
+      "title": "Redundant AWS Site-to-Site VPN connections for failover",
+      "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-redundant-connection.html"
+    },
+    {
+      "title": "How AWS Site-to-Site VPN works",
+      "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/how_it_works.html"
+    },
+    {
+      "title": "REL02-BP02 Provision redundant connectivity between private networks in the cloud and on-premises environments",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel02-bp02.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}

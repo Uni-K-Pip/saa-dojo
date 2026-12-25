@@ -1,0 +1,71 @@
+{
+  "id": "saa-4.3-ind-002",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.3",
+  "knowledgeRefs": [
+    "4.3-K5",
+    "4.3-K7",
+    "4.3-K9",
+    "4.3-S3"
+  ],
+  "services": [
+    "Amazon Aurora Serverless"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "Aurora Serverless",
+    "0 ACU",
+    "自動一時停止"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "家具の設計事務所は、MySQL と互換性のある検証用データベースを用意します。検証は不定期に実行され、作業の合間には数時間にわたり接続がありません。データは保持し、次の検証でアプリケーションが接続を試みたら、担当者が起動操作をしなくても利用できる必要があります。最初の接続で再開を待つことは許容できます。これらの要件を満たし、アイドル時間のコンピューティング料金を最も抑える構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "対応する MySQL 互換エンジンの Aurora serverless を使い、最小容量を 0 ACU より大きい値に設定します。アプリケーションは DB に直接接続します。",
+      "correct": false,
+      "rationale": "需要が減れば容量は下がりますが、最小容量が正の値だと DB インスタンスが自動一時停止せず、その間もインスタンス料金がかかります。"
+    },
+    {
+      "id": "b",
+      "text": "Aurora MySQL の小さいプロビジョンド DB インスタンスを常時起動します。検証中だけアプリケーションが DB に直接接続します。",
+      "correct": false,
+      "rationale": "データを保持して接続を受けられますが、プロビジョンドの DB インスタンスが稼働している間は、未接続でもインスタンス料金が発生します。"
+    },
+    {
+      "id": "c",
+      "text": "対応する MySQL 互換エンジンの Aurora serverless を使い、最小容量を 0 ACU に設定します。検証アプリケーションは RDS Proxy を経由して接続します。",
+      "correct": false,
+      "rationale": "RDS Proxy が DB インスタンスへの接続を維持するため、最小容量が 0 ACU でも自動一時停止が妨げられます。"
+    },
+    {
+      "id": "d",
+      "text": "対応する MySQL 互換エンジンの Aurora serverless を使い、最小容量を 0 ACU、自動一時停止までの時間を検証の空き時間より短く設定します。アプリケーションは DB に直接接続します。",
+      "correct": true,
+      "rationale": "利用者の接続がない時間が設定期間を超えると自動で一時停止し、次の接続試行で再開するため、一時停止中のインスタンス料金をなくせます。"
+    }
+  ],
+  "explanation": "Amazon Aurora serverless（旧称 Aurora Serverless v2）では、対応するエンジンバージョンでクラスターの最小容量を 0 ACU（ACU は Aurora の処理能力の単位）に設定すると、利用者の接続がない状態が続いたときに自動で一時停止できます。アプリケーションからの次の接続試行でインスタンスが再開します。一時停止中のインスタンス料金はゼロですが、ストレージ料金は続きます。最小容量を正の値にした場合や、RDS Proxy が接続を維持している場合は、アイドル時も自動一時停止しません。",
+  "keyPoints": [
+    "Aurora serverless の自動一時停止には、対応エンジンとクラスターの最小容量 0 ACU が必要",
+    "接続を維持するプロキシやプールがある場合は、アイドル時に本当に DB 側の接続がなくなるかを確認する"
+  ],
+  "references": [
+    {
+      "title": "Scaling to Zero ACUs with automatic pause and resume for Aurora serverless",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html"
+    },
+    {
+      "title": "Amazon Aurora Pricing",
+      "url": "https://aws.amazon.com/rds/aurora/pricing/"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "mockC",
+  "needsSourceCheck": false,
+  "createdBy": "ind",
+  "createdAt": "2026-12-25"
+}
