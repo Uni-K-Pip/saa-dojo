@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 
 // 保留模試（mockA・mockB・mockC）はテストで開かない
 
@@ -125,6 +125,36 @@ test('レッスンの文の終わりの印から説明を開き、閉じると�
   await expect.poll(() => scrollY(page)).toBeGreaterThan(low);
   await sheet.evaluate((el: HTMLDialogElement) => el.close()); // 画面の操作以外で閉じられたときも戻す
   await expect.poll(() => scrollY(page)).toBe(low);
+});
+
+test('ページの終わりでも、カードの「くわしい説明」の行は紙の上に見え、閉じると元に戻る', async ({ page, request }) => {
+  const read = async (path: string) => (await request.get(`./data/${path}`)).json();
+  const { files } = await read('manifest.json');
+  const facts = (await read(files.docs.path)).flatMap(({ marks = [] }: { marks?: { facts: string[] }[] }) => marks.flatMap((mark) => mark.facts)).slice(0, 5);
+  expect(facts, '早見表の印の事実').toHaveLength(5);
+  // カードの対応のデータの代わり
+  await page.route(`**/${files.flashcards.path}`, async (route) => {
+    const decks = await (await route.fetch()).json();
+    for (const deck of decks) for (const card of deck.cards) card.facts = facts;
+    await route.fulfill({ json: decks });
+  });
+  await page.goto('./#/flashcards');
+  await page.getByRole('button', { name: /答えを見る/ }).click();
+  const line = page.locator('.fact-line > button');
+  await line.waitFor();
+  const place = () => page.evaluate(() => [window.scrollY, document.documentElement.scrollHeight]);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const before = await place();
+  await line.click();
+  const sheet = page.getByRole('dialog', { name: 'このカードのくわしい説明' });
+  await expect(sheet.getByRole('link').first()).toBeVisible();
+  const bottom = async (of: Locator) => of.boundingBox().then((box) => Math.round(box!.y + box!.height));
+  await expect.poll(() => bottom(sheet)).toBe(page.viewportSize()!.height); // 下から出る動きが終わるまで待つ
+  expect(await bottom(line)).toBeLessThanOrEqual((await sheet.boundingBox())!.y);
+  expect((await place())[1]).toBeGreaterThan(before[1]!); // 送れる量が足りず、余白を足した
+  await page.keyboard.press('Escape');
+  await expect(line).toBeFocused();
+  expect(await place()).toEqual(before);
 });
 
 test('文の印は最後の文字と同じ行に、表の印は狭い画面で名前の下にあり、写した文に印が混ざらない', async ({ page, request }) => {

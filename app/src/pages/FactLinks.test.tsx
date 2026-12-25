@@ -41,8 +41,8 @@ const glossary: GlossaryEntry[] = [
   { term: 'バケット', en: 'Bucket', definition: '入れ物のこと。', services: [], related: [], status: 'verified', facts: ['s3.a'] },
   { term: '別の語', en: 'Other', definition: '別の説明。', services: [], related: [], status: 'verified' },
 ];
-const files = () => makeContentFiles([], {
-  lessons: [lesson], [`lesson:${lesson.id}`]: { id: lesson.id, body: BODY, marks }, docs: [doc], flashcards: decks, glossary, services, 'catalog:s3': s3, 'catalog:ebs': ebs,
+const files = (over = {}) => makeContentFiles([], {
+  lessons: [lesson], [`lesson:${lesson.id}`]: { id: lesson.id, body: BODY, marks }, docs: [doc], flashcards: decks, glossary, services, 'catalog:s3': s3, 'catalog:ebs': ebs, ...over,
 });
 const sentenceButtons = () => screen.findAllByRole('button', { name: /文です。」のくわしい説明/ });
 /** 開いてすぐは外側を押しても閉じないので、その時間を待つ */
@@ -135,6 +135,16 @@ describe('本文の印', () => {
     await act(async () => { await go!('/docs/cheatsheet-b'); });
     expect(await screen.findByRole('heading', { name: '別の早見表' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('検証済みでなくなった説明は並べない', async () => {
+    useFakeContent(files({ 'catalog:ebs': entry('ebs', [fact('ebs.a', { status: 'pending' }), fact('ebs.b')]) }));
+    const user = userEvent.setup();
+    renderApp('/docs/cheatsheet-a');
+    await user.click((await sentenceButtons())[1]!);
+    const sheet = await screen.findByRole('dialog');
+    expect(await within(sheet).findByText('本文 s3.a')).toBeInTheDocument();
+    expect(within(sheet).queryByText('本文 ebs.a')).not.toBeInTheDocument();
   });
 
   it('説明を読めないときは、紙の中だけで知らせ、もう一度で取り直せる', async () => {

@@ -13,10 +13,36 @@ const isBlank = (char) => /\s/.test(char);
 const SENTENCE_END = /[。！？][」』）)]*$/;
 const NAME_LENGTH = 12;
 
-/** 読み上げの名前に使う、文の終わりの文字（表は、行の名前の全部） */
-function nameOf(text, whole) {
-  const chars = [...text.replace(/\s+/g, ' ').trim()];
-  return whole || chars.length <= NAME_LENGTH ? chars.join('') : `…${chars.slice(-NAME_LENGTH).join('')}`;
+const charsIn = (text) => [...text.replace(/\s+/g, ' ').trim()];
+
+/** 読み上げの名前の候補。文の終わりの 12 字から、12 字ずつ延ばす */
+function sentenceNames(text) {
+  const chars = charsIn(text);
+  return Array.from({ length: Math.ceil(chars.length / NAME_LENGTH) }, (_, i) => {
+    const length = NAME_LENGTH * (i + 1);
+    return chars.length <= length ? chars.join('') : `…${chars.slice(-length).join('')}`;
+  });
+}
+
+/** 読み上げの名前の候補。行の名前（第 1 列の全部）に、次の列の始めの 12 字を 1 列ずつ足す */
+function rowNames(cells) {
+  const [first, ...rest] = cells.map(charsIn);
+  const heads = rest.filter((chars) => chars.length).map((chars) => chars.slice(0, NAME_LENGTH).join('') + (chars.length > NAME_LENGTH ? '…' : ''));
+  return [first.join(''), ...heads.map((_, i) => [first.join(''), ...heads.slice(0, i + 1)].join('、'))];
+}
+
+/** 1 つの教材の中で名前が重なる印だけ、重ならなくなるまで次の候補に替える（names の先頭が、使う名前） */
+function separateNames(ranges) {
+  for (let changed = true; changed;) {
+    const count = new Map();
+    for (const { names } of ranges) count.set(names[0], (count.get(names[0]) ?? 0) + 1);
+    changed = false;
+    for (const { names } of ranges) {
+      if (count.get(names[0]) < 2 || names.length < 2) continue;
+      names.shift();
+      changed = true;
+    }
+  }
 }
 
 function decode(reference) {
@@ -112,8 +138,11 @@ function placesOf(tree, source) {
   return { blocks, rows };
 }
 
-const factMark = ({ index, name }) => ({ type: 'factMark', data: { hName: 'button', hProperties: { dataFactMark: index, dataFactName: name } }, children: [] });
+const factMark = ({ index, names }) => ({ type: 'factMark', data: { hName: 'button', hProperties: { dataFactMark: index, dataFactName: names[0] } }, children: [] });
 const factText = (index, child) => ({ type: 'factText', data: { hName: 'span', hProperties: { dataFactText: index } }, children: [child] });
+
+/** 中にある印の番号 */
+const marksIn = (node) => (node.type === 'factMark' ? [node.data.hProperties.dataFactMark] : (node.children ?? []).flatMap(marksIn));
 
 /** 終わりに並ぶ印を取り除いて返します。 */
 function takeLastMarks(parent) {
@@ -133,7 +162,7 @@ function takeAllMarks(node) {
   return taken;
 }
 
-/** 範囲（[{ index, start, at, wrap, name }]。本文の順）に合わせて、文字を分けて包み、印を足します。 */
+/** 範囲（[{ index, start, at, wrap, names }]。本文の順）に合わせて、文字を分けて包み、印を足します。 */
 function rebuild(parent, ranges, spansOf) {
   parent.children = parent.children.flatMap((child) => {
     if (child.type !== 'text' && child.type !== 'inlineCode') {
@@ -192,11 +221,16 @@ export function placeFactMarks(tree, source, marks) {
   const textOf = (chars) => chars.map(({ char }) => char).join('');
   const inside = (node, offset) => node.position.start.offset <= offset && offset <= node.position.end.offset;
 
+  const failAt = (mark, message) => {
+    const at = mark.at ?? mark.end;
+    problems.push(`${mark.start}〜${mark.end}「${source.slice(Math.max(0, at - 12), at).replace(/\s+/g, ' ')}」: ${message}`);
+  };
+
   marks.forEach((mark, index) => {
     const at = mark.at ?? mark.end;
-    const fail = (message) => problems.push(`${mark.start}〜${mark.end}「${source.slice(Math.max(0, at - 12), at).replace(/\s+/g, ' ')}」: ${message}`);
+    const fail = (message) => failAt(mark, message);
     let container;
-    let name;
+    let names;
     if (mark.row) {
       const row = rows.find((node) => inside(node, at));
       if (!row) return void fail('表の行（見出しの行を除く）ではありません');
@@ -205,7 +239,7 @@ export function placeFactMarks(tree, source, marks) {
       container = row.children[0];
       const chars = charsOf(container);
       if (visible(chars).at(-1)?.end !== at) return void fail('印の位置が、第 1 列のセルの見える最後の文字のすぐ後ろではありません');
-      name = nameOf(textOf(chars), true);
+      names = rowNames(row.children.map((cell) => leavesOf(cell).map(({ value }) => value).join('')));
       row.data = { ...row.data, hProperties: { ...row.data?.hProperties, dataFactRow: index } };
     } else {
       const block = blocks.find(({ node }) => inside(node, mark.start) && inside(node, at));
@@ -217,12 +251,18 @@ export function placeFactMarks(tree, source, marks) {
       if (!shown.some(({ end }) => end === at)) return void fail('終わりの位置の前に、見える文字がありません');
       const before = textOf(shown.filter(({ start }) => start < mark.start));
       if (before && !SENTENCE_END.test(before)) return void fail(`始めの位置が文の途中です（前の文字は「${before.slice(-8)}」）`);
-      name = nameOf(textOf(chars.filter(({ start, end }) => start >= mark.start && end <= at)), false);
+      names = sentenceNames(textOf(chars.filter(({ start, end }) => start >= mark.start && end <= at)));
     }
     if (!targets.has(container)) targets.set(container, []);
-    targets.get(container).push({ index, start: mark.start, at, wrap: !mark.row, name });
+    targets.get(container).push({ index, start: mark.start, at, wrap: !mark.row, names });
   });
-  for (const [container, ranges] of targets) rebuild(container, ranges, spansOf);
+  separateNames([...targets.values()].flat());
+  for (const [container, ranges] of targets) {
+    rebuild(container, ranges, spansOf);
+    // 位置の検査を通っても、コードの途中のように印を足せない所がある。できた印を数えて確かめる
+    const made = marksIn(container);
+    for (const { index } of ranges) if (made.filter((own) => own === index).length !== 1) failAt(marks[index], '印を 1 つだけ置ける位置ではありません（コードの途中など）');
+  }
   return problems;
 }
 

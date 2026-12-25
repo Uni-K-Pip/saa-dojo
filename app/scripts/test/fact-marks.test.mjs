@@ -32,6 +32,8 @@ const outline = (root) => {
   for (const button of root.querySelectorAll('.fact-mark-join')) button.replaceWith('＋');
   return root.textContent.replace(/\s+/g, ' ').trim();
 };
+/** 読み上げの名前の、印ごとに違う所 */
+const namesOf = (root) => [...root.querySelectorAll('button')].map((button) => /^「(.*)」のくわしい説明/.exec(button.getAttribute('aria-label'))[1]);
 const wrapped = (root) => [...root.querySelectorAll('.markdown span')].filter((span) => !span.className).map((span) => span.textContent);
 
 describe('文の印', () => {
@@ -77,6 +79,12 @@ describe('文の印', () => {
     expect(render(body, [mark(body, body)]).querySelector('button')).toHaveAccessibleName('「…度と 料金 で選びます。」のくわしい説明（1 件）');
   });
 
+  it('同じ名前になる文だけ、区別できるまで字数を延ばす', () => {
+    const body = '東京の保存先は、料金と頻度で選んでください。\n\n大阪の保存先は、料金と頻度で選んでください。\n\n別の文です。';
+    const marks = body.split('\n\n').map((text) => mark(body, text));
+    expect(namesOf(render(body, marks))).toEqual(['東京の保存先は、料金と頻度で選んでください。', '大阪の保存先は、料金と頻度で選んでください。', '別の文です。']);
+  });
+
   it('文字参照、エスケープ、絵文字、途中の改行があっても位置がずれない', () => {
     const body = '- 記号は A &amp; B と \\*星\\* と 👍 です。\n  次の行の文です。\n- 別の項目です。';
     const marks = ['記号は A &amp; B と \\*星\\* と 👍 です。', '次の行の文です。', '別の項目です。'].map((text) => mark(body, text));
@@ -111,6 +119,14 @@ describe('表の行の印', () => {
     expect(root.querySelector('strong button')).toBeNull();
   });
 
+  it('同じ名前の行だけ、次の列の文字を足して区別する', () => {
+    const lines = ['| 通信 | 東京の仮想ネットワークを作って使う |', '| 通信 | 分散 |', '| 保存 | 分散 |'];
+    const source = `| 分類 | 用途 |\n|---|---|\n${lines.join('\n')}`;
+    const marks = lines.map((line) => ({ ...mark(source, line), row: true, at: source.indexOf(line) + 4 }));
+    expect(factMarkProblems(source, marks)).toEqual([]);
+    expect(namesOf(render(source, marks))).toEqual(['通信、東京の仮想ネットワークを…', '通信、分散', '保存']);
+  });
+
   it('見出しの行、行の一部だけの範囲、第 1 列でない位置は断る', () => {
     expect(factMarkProblems(body, [row('| 保存先 | 用途 |', '保存先')])).toEqual([expect.stringMatching(/表の行/)]);
     expect(factMarkProblems(body, [row('| 低頻度 | 月に', '低頻度')])).toEqual([expect.stringMatching(/行の全体と合いません/)]);
@@ -141,6 +157,12 @@ describe('置けない印', () => {
     expect(factMarkProblems(body, [mark(body, 'つ目の文です。')])).toEqual([expect.stringMatching(/文の途中/)]);
     const callout = '> **ひっかけ注意**\n> 注意の文です。';
     expect(factMarkProblems(callout, [mark(callout, '意の文です。')])).toEqual([expect.stringMatching(/文の途中/)]);
+  });
+
+  it('コードの途中で終わる文のように、印を足せない位置は断る', () => {
+    const body = '`説明です。補足です。`';
+    expect(factMarkProblems(body, [mark(body, '説明です。')])).toEqual([expect.stringMatching(/1 つだけ置ける位置/)]);
+    expect(factMarkProblems(body, [mark(body, '説明です。補足です。')])).toEqual([]);
   });
 
   it('強調の閉じ記号を含む終わりと、途中の字でない位置は断る', () => {

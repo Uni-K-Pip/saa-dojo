@@ -64,6 +64,7 @@ function useStillPage(): void {
 const ANCHOR_GAP = 12;
 /**
  * 押した印が紙の下に隠れるときだけ、紙のすぐ上に見える所まで後ろの画面を送る。戻す関数を返す。
+ * ページの終わりで送れる量が足りないときは、閉じるまで body を伸ばして、下に余白を作る。
  * 紙の高さは中身を読み込むと変わるので、中身（loaded）が変わるたびに見直す。
  */
 function useVisibleAnchor(dialog: RefObject<HTMLDialogElement | null>, anchor: () => Element | null, loaded: Loaded): () => void {
@@ -75,8 +76,11 @@ function useVisibleAnchor(dialog: RefObject<HTMLDialogElement | null>, anchor: (
     const hidden = mark.getBoundingClientRect().bottom + ANCHOR_GAP - (window.innerHeight - dialog.current.offsetHeight);
     if (hidden <= 0) return;
     before.current ??= window.scrollY;
+    document.body.style.minHeight = `${Math.ceil(window.scrollY + hidden + window.innerHeight)}px`;
     window.scrollTo(window.scrollX, window.scrollY + hidden);
   }, [loaded]);
+  // 閉じたときと、開いたまま別の画面へ移ったときに、余白を外す
+  useLayoutEffect(() => () => { document.body.style.minHeight = ''; }, []);
   return () => {
     if (before.current !== null) window.scrollTo(window.scrollX, before.current);
     before.current = null;

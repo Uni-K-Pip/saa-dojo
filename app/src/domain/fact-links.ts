@@ -22,14 +22,14 @@ export interface FactGroup {
 /** 事実の id から、読み込むエントリの id（重複なし、出てきた順） */
 export const entryIdsOf = (facts: readonly string[]): string[] => [...new Set(facts.flatMap((id) => splitFactId(id)?.entryId ?? []))];
 
-/** 事実の id を、図鑑の中身に引き当てる（図鑑にないものは捨てる）。中心の事実が先で、その中は渡された順 */
+/** 事実の id を、図鑑の中身に引き当てる（図鑑にないものと、検証済みでないものは捨てる。教材を開いたまま新しい版が公開されると、新しい図鑑を読むことがある）。中心の事実が先で、その中は渡された順 */
 export function factDetails(ids: readonly string[], entries: readonly (CatalogEntry | null)[], registry: readonly ServiceEntry[]): FactDetail[] {
   const byId = new Map(entries.flatMap((entry) => entry?.facts.map((fact) => [fact.id, fact] as const) ?? []));
   const names = new Map(registry.map((service) => [service.id, service.name]));
   const found = ids.flatMap((id) => {
     const fact = byId.get(id);
     const parts = splitFactId(id);
-    return fact && parts ? [{ fact, ...parts, serviceName: names.get(parts.entryId) ?? parts.entryId }] : [];
+    return fact?.status === 'verified' && parts ? [{ fact, ...parts, serviceName: names.get(parts.entryId) ?? parts.entryId }] : [];
   });
   return [...found.filter(({ fact }) => fact.depth === 'core'), ...found.filter(({ fact }) => fact.depth !== 'core')];
 }
