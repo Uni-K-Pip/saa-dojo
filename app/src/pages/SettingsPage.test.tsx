@@ -58,6 +58,14 @@ describe('設定画面', () => {
     await waitFor(async () => expect(deriveSettings(await db.events.toArray())).toMatchObject({ examDate: '2026-12-20', theme: 'dark', dailyGoal: 25 }));
   });
 
+  it('くわしい説明の印の設定は、知らない値を無視する', () => {
+    const at = (value: unknown, n: number) => ({ type: 'setting' as const, key: 'factMarks', value, eventId: `ev-set-00000${n}`, deviceId: 'd', at: n });
+    expect(deriveSettings([]).factMarks).toBe(true);
+    expect(deriveSettings([at(false, 1)]).factMarks).toBe(false);
+    expect(deriveSettings([at(false, 1), at('出す', 2)]).factMarks).toBe(false);
+    expect(deriveSettings([at(false, 1), at(true, 2)]).factMarks).toBe(true);
+  });
+
   it('書き出し、読み込み（重複しない）、リセット', async () => {
     const user = userEvent.setup();
     const existing = answer('saa-1.1-t-001', true);

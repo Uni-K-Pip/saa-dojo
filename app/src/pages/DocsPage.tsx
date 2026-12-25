@@ -9,6 +9,7 @@ import { Markdown } from '../components/Markdown';
 import { ReviewBadge, RevisionBadge, RevisionNotice, needsRevision } from '../components/ReviewStatus';
 import { ServiceLinkList } from '../components/ServiceLinks';
 import { useServiceLinker } from '../state/useContent';
+import { useStudy } from '../state/study';
 
 const KIND_LABELS: Record<DocEntry['kind'], string> = { cheatsheet: '早見表', guide: 'ガイド' };
 
@@ -64,6 +65,7 @@ export default function DocsPage() {
 export function DocPage() {
   const { id = '' } = useParams();
   const docs = use(loadDocs());
+  const { settings } = useStudy();
   const { link } = useServiceLinker();
   const doc = docs.find((d) => d.id === id);
   if (!doc) {
@@ -90,7 +92,7 @@ export function DocPage() {
       <RevisionNotice status={doc.status} label={KIND_LABELS[doc.kind]} />
       <div className="card">
         {/* 別の早見表へ移ったときに、開いていた説明を引き継がない */}
-        <Markdown key={doc.id} marks={doc.marks}>{doc.body}</Markdown>
+        <Markdown key={doc.id} marks={settings.factMarks ? doc.marks : undefined}>{doc.body}</Markdown>
       </div>
       {doc.taskStatements.length > 0 && (
         <div className="btn-row">
