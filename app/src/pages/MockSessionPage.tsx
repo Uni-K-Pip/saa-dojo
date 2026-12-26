@@ -149,8 +149,8 @@ function MockRunner({ session }: { session: MockSession }) {
     <div className="nav-grid" role="list" aria-label="問題一覧">
       {session.questionIds.map((id, i) => {
         const cls = [
-          (session.answers[id]?.length ?? 0) > 0 ? 'answered' : '',
-          session.flags[id] ? 'flagged' : '',
+          questions.has(id) && (session.answers[id]?.length ?? 0) > 0 ? 'answered' : '',
+          questions.has(id) && session.flags[id] ? 'flagged' : '',
           questions.has(id) ? '' : 'ungraded',
           view === 'question' && i === session.index ? 'current' : '',
         ].join(' ');
