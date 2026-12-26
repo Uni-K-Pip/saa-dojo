@@ -10,6 +10,8 @@ import { checkContent, loadContent } from '../../../scripts/validate.mjs';
 import { computeMaterialCoverage } from '../../../scripts/coverage.mjs';
 import * as schema from '../../../scripts/lib/schema.mjs';
 import { catalogHash } from '../../../scripts/lib/catalog.mjs';
+import { questionLinkHash } from '../../../scripts/lib/fact-links.mjs';
+import { placeQuestionMarks } from '../../../scripts/lib/question-marks.mjs';
 import { materialHash } from '../../../scripts/lib/material-status.mjs';
 import { buildContent } from '../lib/content-build.mjs';
 
@@ -77,12 +79,13 @@ const tmp = [];
 afterEach(() => {
   for (const root of tmp.splice(0)) fs.rmSync(root, { recursive: true, force: true });
 });
-function fixture({ data = links(), text = body, facts = FACTS, material = materialStatus(), catalog = catalogStatus(facts) } = {}) {
+function fixture({ data = links(), questions = [], review = {}, text = body, facts = FACTS, material = materialStatus(), catalog = catalogStatus(facts) } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'saa-fact-links-'));
   tmp.push(root);
   const contentDir = path.join(root, 'content', 'saa-c03');
   const files = {
-    'blueprint.json': read('blueprint.json'), 'services.json': read('services.json'), 'review-status.json': {},
+    'blueprint.json': read('blueprint.json'), 'services.json': read('services.json'), 'review-status.json': review,
+    ...Object.fromEntries(questions.map((q) => [`questions/${q.pool === 'basics' ? 'basics' : 'd1/1.1'}/${q.id}.json`, q])),
     [`cheatsheets/${front.id}.md`]: `---\n${YAML.stringify(front)}---\n${text}`,
     'flashcards/tst.json': { deck: 'tst', title: '試しのデッキ', createdBy: 'v1', cards: [card] },
     'glossary/test.json': { createdBy: 'v1', entries: [term] },
@@ -208,5 +211,172 @@ describe('coverage', () => {
     });
     expect(factLinks.all).toMatchObject({ materials: 3, total: 3, marks: 5, core: 2 });
     expect(coverage({ material: {} }).facts.reach.tier1.reached).toBe(0);
+  });
+});
+
+const part1 = '最初の説明です。';
+const part2 = '次の説明です。';
+const explanation = part1 + part2 + '\n\n' + '最後の段落では保存先を選ぶ理由と補足を説明します。'.repeat(3);
+const question = {
+  ...JSON.parse(read('questions/d1/1.1/saa-1.1-ex-001.json')),
+  services: ['Amazon S3'], explanation, factRefs: ['s3.extra'], lessonRefs: [],
+};
+const qFacts = [...FACTS, fact('s3.extra'), fact('s3.mock'), fact('s3.legacy')];
+const mark1 = { start: 0, end: part1.length, tail: part1, facts: ['s3.first'] };
+const mark2 = { start: part1.length, end: part1.length + part2.length, tail: part2, facts: ['s3.second'] };
+const recordFor = (q, over = {}) => ({
+  hash: questionLinkHash(q), options: { a: ['s3.first'], c: ['s3.second'] }, marks: [mark2], answer: ['s3.second'], ...over,
+});
+function questionFixture(over = {}, questions = [question]) {
+  const data = links({
+    facts: Object.fromEntries(qFacts.map((f) => [f.id, catalogHash('fact', f)])),
+    cheatsheets: {}, flashcards: {}, glossary: {},
+    questions: { [question.id]: recordFor(question, over) },
+  });
+  const review = Object.fromEntries(questions.map((q) => [q.id, { status: 'verified', checkedAt: '2026-12-02' }]));
+  return { data, questions, review, facts: qFacts };
+}
+
+describe('問題の理由と解説の対応', () => {
+  it('ハッシュは問題文、選択肢の全項目、解説だけで決まる', () => {
+    const hash = questionLinkHash(question);
+    expect(hash).toMatch(/^[0-9a-f]{12}$/);
+    expect(questionLinkHash({ ...question, tags: [], references: [], keyPoints: [], factRefs: [] })).toBe(hash);
+    for (const field of ['stem', 'explanation']) expect(questionLinkHash({ ...question, [field]: '変更' })).not.toBe(hash);
+    for (const field of ['id', 'text', 'correct', 'rationale']) {
+      const options = question.options.map((o, i) => i === 0 ? { ...o, [field]: field === 'correct' ? !o.correct : '変更' } : o);
+      expect(questionLinkHash({ ...question, options })).not.toBe(hash);
+    }
+  });
+
+  it.each([
+    ['空の記録', { options: {}, marks: [], answer: [] }],
+    ['選択肢に 0 件', { options: { a: [] } }],
+    ['選択肢に 4 件', { options: { a: qFacts.slice(0, 4).map((f) => f.id) } }],
+    ['選択肢に同じ事実', { options: { a: ['s3.first', 's3.first'] } }],
+    ['解説に同じ事実', { marks: [{ ...mark1, facts: ['s3.first', 's3.first'] }] }],
+    ['解説に 4 件', { marks: [{ ...mark1, facts: qFacts.slice(0, 4).map((f) => f.id) }] }],
+    ['決め手に同じ事実', { answer: ['s3.second', 's3.second'] }],
+    ['決め手に 4 件', { answer: qFacts.slice(0, 4).map((f) => f.id) }],
+    ['表の印', { marks: [{ ...mark2, row: true, at: mark2.end }] }],
+    ['選択肢の範囲外', { options: { g: ['s3.first'] } }],
+  ])('スキーマで断る（%s）', (_name, over) => {
+    const opts = questionFixture(over);
+    expect(schema.FactLinksSchema.safeParse(opts.data).success).toBe(false);
+    expect(issues(opts)).toContainEqual(expect.objectContaining({ level: 'error', code: 'fact-links' }));
+  });
+
+  it.each([
+    ['ない選択肢', { options: { f: ['s3.first'] } }, /選択肢はありません: f/],
+    ['ない事実', { options: { a: ['s3.none'] } }, /図鑑にない事実/],
+    ['対応にない決め手', { answer: ['s3.extra'] }, /answer の事実/],
+    ['位置が解説の外', { marks: [{ ...mark1, end: explanation.length + 1 }] }, /解説の外/],
+    ['段落をまたぐ', { marks: [{ ...mark1, end: explanation.length, tail: '説明します。' }] }, /段落/],
+    ['文の途中', { marks: [{ ...mark2, start: mark2.start + 1 }] }, /始めの位置が文の途中/],
+    ['文の途中で終わる', { marks: [{ ...mark1, end: 3, tail: part1.slice(0, 3) }] }, /終わりの位置が文の途中/],
+    ['末尾の違い', { marks: [{ ...mark2, tail: '異なります。' }] }, /tail/],
+    ['重なる範囲', { marks: [{ ...mark2, start: 0 }, mark2] }, /重なって/],
+    ['順が逆', { marks: [mark2, mark1] }, /順に並んで/],
+  ])('%s は検査もビルドも止める', (_name, over, message) => {
+    const opts = questionFixture(over);
+    expect(issues(opts)).toContainEqual(expect.objectContaining({ level: 'error', code: 'fact-links', message: expect.stringMatching(message) }));
+    expect(build(opts).ok).toBe(false);
+  });
+
+  it('文の終わりのあとの閉じ括弧までを、1 つの文として印を置ける', () => {
+    const text = '【S3 を使います。】次に設定を確認します。';
+    const end = text.indexOf('次に');
+    expect(placeQuestionMarks(text, [{ start: 0, end, tail: '使います。】' }, { start: end, end: text.length, tail: '確認します。' }]).problems).toEqual([]);
+  });
+
+  it('ない問題とハッシュのない事実を断る', () => {
+    expect(messages(questionFixture({}, [])).join()).toMatch(/この問題はありません/);
+    const opts = questionFixture();
+    delete opts.data.facts['s3.first'];
+    expect(messages(opts).join()).toMatch(/ハッシュが facts にありません: s3.first/);
+  });
+
+  it('問題のファイルの形が違うときは、そのエラーだけを出し、対応の問題がないとは言わない', () => {
+    const broken = questionFixture({}, [{ ...question, difficulty: '形が違う' }]);
+    expect(messages(broken).join()).not.toMatch(/この問題はありません/);
+    const { ok, errors } = build(broken);
+    expect(ok).toBe(false);
+    expect(JSON.stringify(errors)).not.toMatch(/この問題はありません/);
+  });
+
+  it('演習・基礎・模試は本文だけに印が入り、一覧・対応のない問題には入らない', () => {
+    const mock = { ...question, id: 'saa-1.1-ex-002', pool: 'mockA' };
+    const basics = { ...question, id: 'saa-basics-ex-001', domain: 0, taskStatement: 'basics', knowledgeRefs: ['basics-K1'], pool: 'basics' };
+    const opts = questionFixture({}, [question, mock, basics, { ...question, id: 'saa-1.1-ex-003' }]);
+    for (const q of [mock, basics]) opts.data.questions[q.id] = recordFor(q);
+    expect(messages(opts)).toEqual([]);
+    const built = build(opts);
+    expect(built.errors).toEqual([]);
+    for (const key of ['practice-d1', 'basics', 'mock-a']) {
+      expect(built.output(key)[0].factLinks).toEqual({
+        options: { a: ['s3.first'], c: ['s3.second'] },
+        marks: [{ start: mark2.start, end: mark2.end, facts: ['s3.second'] }],
+      });
+    }
+    expect(built.output('practice-d1')[1]).not.toHaveProperty('factLinks');
+    for (const row of built.output('index')) expect(row).not.toHaveProperty('factLinks');
+  });
+
+  it('古い形式を読める。本文の変更後は位置を見ずに外し、未検証の問題も外す', () => {
+    const old = questionFixture();
+    delete old.data.questions;
+    expect(messages(old)).toEqual([]);
+    expect(build(old).output('practice-d1')[0]).not.toHaveProperty('factLinks');
+    const changed = questionFixture({}, [{ ...question, explanation: '変更後の説明です。'.repeat(10) }]);
+    const pending = { ...questionFixture(), review: {} };
+    for (const opts of [changed, pending]) {
+      expect(issues(opts)).toEqual([expect.objectContaining({ level: 'warning', code: 'fact-links-stale' })]);
+      expect(build(opts).output('practice-d1')[0]).not.toHaveProperty('factLinks');
+    }
+  });
+
+  it('変更・未検証の事実だけを外し、空の選択肢・文・決め手・問題を残さない。外した事実は factRefs からも外す', () => {
+    const opts = questionFixture({}, [{ ...question, factRefs: ['s3.first', 's3.second'] }]);
+    opts.facts = qFacts.map((f) => f.id === 's3.second' ? { ...f, text: f.text + '追記。' } : f);
+    expect(issues(opts)).toEqual([expect.objectContaining({ level: 'warning', code: 'fact-links-stale-fact' })]);
+    expect(build(opts).output('practice-d1')[0]).toMatchObject({ factLinks: { options: { a: ['s3.first'] }, marks: [] }, factRefs: ['s3.first'] });
+    expect(computeMaterialCoverage(loaded(opts)).facts.recall.tier1.reached).toBe(0);
+    opts.catalog = catalogStatus(opts.facts);
+    delete opts.catalog['s3.first'];
+    expect(issues(opts)).toHaveLength(1);
+    for (const key of ['factLinks', 'factRefs']) expect(build(opts).output('practice-d1')[0]).not.toHaveProperty(key);
+    expect(computeMaterialCoverage(loaded(opts)).facts).toMatchObject({ reach: { tier1: { reached: 0 } }, recall: { tier1: { reached: 0 } } });
+  });
+
+  it('外した事実は、問題の文が変わっても、未検証に戻っても factRefs から戻さない。問題ファイルに書かれた数は変えない', () => {
+    const referred = { ...question, factRefs: ['s3.first', 's3.second'] };
+    const changed = questionFixture({}, [{ ...referred, explanation: '変更後の説明です。'.repeat(10) }]);
+    const pending = { ...questionFixture({}, [referred]), review: {} };
+    for (const opts of [changed, pending]) {
+      opts.facts = qFacts.map((f) => f.id === 's3.second' ? { ...f, text: f.text + '追記。' } : f);
+      expect(build(opts).output('practice-d1')[0]).toMatchObject({ factRefs: ['s3.first'] });
+      expect(computeMaterialCoverage(loaded(opts)).facts).toMatchObject({ recall: { tier1: { reached: 1 } }, questionFacts: 2 });
+    }
+  });
+
+  it('誤答の理由と補足は到達だけ、決め手は想起にも数え、対応がない問題だけ factRefs を使う', () => {
+    const mock = { ...question, id: 'saa-1.1-ex-002', pool: 'mockA' };
+    const legacy = { ...question, id: 'saa-1.1-ex-003', factRefs: ['s3.legacy'] };
+    const hidden = { ...question, id: 'saa-1.1-ex-004', pool: 'mockC' };
+    const opts = questionFixture({ options: { a: ['s3.first'] }, marks: [mark2] }, [question, mock, legacy, hidden]);
+    opts.data.questions[mock.id] = recordFor(mock, { options: { c: ['s3.mock'] }, marks: [], answer: ['s3.mock'] });
+    opts.data.questions[hidden.id] = recordFor(hidden, { options: { c: ['s3.extra'] }, marks: [], answer: ['s3.extra'] });
+    const { facts, factLinks } = computeMaterialCoverage(loaded(opts));
+    expect(facts.reach.tier1).toEqual({ total: 5, reached: 4, percent: 80 });
+    expect(facts.recall.tier1.reached).toBe(3);
+    expect(facts.recall.tier1WithoutMocks.reached).toBe(2);
+    expect(factLinks.rows.find((r) => r.section === 'questions')).toEqual({
+      section: 'questions', materials: 2, total: 3, marks: 3, perMaterial: { median: 1.5, max: 2 }, perMark: { median: 1, max: 1 }, facts: 3, core: 3,
+    });
+    expect(facts.questionFacts).toBe(2);
+    delete opts.data.questions[mock.id];
+    const fallback = computeMaterialCoverage(loaded(opts)).facts;
+    expect(fallback.recall.tier1.reached).toBe(3);
+    expect(fallback.recall.tier1WithoutMocks.reached).toBe(2);
   });
 });

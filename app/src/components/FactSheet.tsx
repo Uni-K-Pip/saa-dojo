@@ -7,8 +7,8 @@ import { catalogPath } from '../domain/catalog';
 import { entryIdsOf, factDetails, groupFacts, type FactDetail } from '../domain/fact-links';
 import './FactSheet.css';
 
-export type FactSheetKind = 'sentence' | 'row' | 'card' | 'term';
-const SUBJECTS: Record<FactSheetKind, string> = { sentence: 'この文', row: 'この行', card: 'このカード', term: 'この用語' };
+export type FactSheetKind = 'sentence' | 'row' | 'option' | 'card' | 'term';
+const SUBJECTS: Record<FactSheetKind, string> = { sentence: 'この文', row: 'この行', option: 'この選択肢', card: 'このカード', term: 'この用語' };
 
 /** 印と、下に置く 1 行の「＋」。文字にしないので、写した文や画面内の検索に混ざらない */
 export function PlusIcon() {

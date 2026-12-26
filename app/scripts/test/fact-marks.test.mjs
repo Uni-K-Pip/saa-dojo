@@ -5,6 +5,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { existingMaterialItems } from '../../../scripts/lib/material-status.mjs';
+import { placeQuestionMarks } from '../../../scripts/lib/question-marks.mjs';
+import { sentenceMarkNames } from '../../src/components/fact-marks.mjs';
 import { MARKED_SECTIONS } from '../../../scripts/lib/fact-links.mjs';
 import * as schema from '../../../scripts/lib/schema.mjs';
 import { Markdown } from '../../src/components/Markdown';
@@ -174,11 +176,53 @@ describe('置けない印', () => {
   });
 });
 
+describe('問題の解説の段落と印', () => {
+  it('絵文字は UTF-16 で位置を数え、閉じ括弧の後から文をまとめられる。段落内の改行は残す', () => {
+    const first = '「絵文字です😀！」';
+    const next = 'この文です。\n次の文です。';
+    const text = ' \n ' + first + '  ' + next + ' \n\n\n　別の段落です。　\n\n ';
+    const result = placeQuestionMarks(text, [mark(text, first), mark(text, next)]);
+    expect(result.problems).toEqual([]);
+    expect(result.paragraphs).toEqual([
+      [{ text: first, index: 0 }, { text: '  ' }, { text: next, index: 1 }],
+      [{ text: '別の段落です。' }],
+    ]);
+    expect(placeQuestionMarks(text, [{ start: 3, end: text.indexOf('😀') + 1 }]).problems).toHaveLength(1);
+  });
+
+  it('箇条書きの行では、行の頭から始められる。行の途中からは始められない', () => {
+    const text = '次の順に選びます。\n・一つ目の条件\n  ・二つ目の条件。続き';
+    const { problems, paragraphs } = placeQuestionMarks(text, [mark(text, '・一つ目の条件'), mark(text, '・二つ目の条件。'), mark(text, '続き')]);
+    expect(problems).toEqual([]);
+    expect(paragraphs[0].map((p) => p.text)).toEqual(['次の順に選びます。\n', '・一つ目の条件', '\n  ', '・二つ目の条件。', '続き']);
+    for (const part of ['一つ目の条件', '条件\n', '順に選びます。']) {
+      const start = text.indexOf(part);
+      expect(placeQuestionMarks(text, [{ start, end: start + part.trimEnd().length }]).problems).toHaveLength(1);
+    }
+  });
+
+  it('文末が同じなら名前を延ばし、同じ文は順に番号を付ける', () => {
+    const suffix = '同じ文字が十二字続きます。';
+    const a = '一番目の' + suffix;
+    const b = '二番目の' + suffix;
+    expect(sentenceMarkNames([a, b, a])).toEqual([a + '（1 つ目）', b, a + '（2 つ目）']);
+  });
+});
+
 describe('リポジトリの教材', () => {
   let content;
   beforeAll(() => {
     const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../content/saa-c03');
     content = parseContent(readContentFiles(repo), schema);
+  });
+
+  it('全問題の印なしの解説は、これまでの Paragraphs と段落ごとに 1 字も違わない', () => {
+    expect(content.questions.length).toBeGreaterThan(0);
+    for (const { data: q } of content.questions) {
+      const before = q.explanation.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+      const { paragraphs } = placeQuestionMarks(q.explanation);
+      expect(paragraphs.map((parts) => parts.map((p) => p.text).join('')), q.id).toEqual(before);
+    }
   });
 
   it('全部の印が画面に出て、印を除いた画面は、印のない画面と 1 字も違わない', () => {

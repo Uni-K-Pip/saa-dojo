@@ -395,7 +395,7 @@ export function loadContent({ root = DEFAULT_ROOT } = {}) {
     return fm;
   }
 
-  function validateWith(schema, value, rel) {
+  function validateWith(schema, value, rel, code = 'schema') {
     let result;
     try {
       result = schema.safeParse(value);
@@ -405,9 +405,9 @@ export function loadContent({ root = DEFAULT_ROOT } = {}) {
     }
     if (result.success) return result.data;
     const messages = uniq(result.error.issues.map((i) => formatZodIssue(i, value)));
-    for (const msg of messages.slice(0, MAX_SCHEMA_ISSUES_PER_FILE)) report.error('schema', rel, msg);
+    for (const msg of messages.slice(0, MAX_SCHEMA_ISSUES_PER_FILE)) report.error(code, rel, msg);
     if (messages.length > MAX_SCHEMA_ISSUES_PER_FILE) {
-      report.error('schema', rel, `ほか ${messages.length - MAX_SCHEMA_ISSUES_PER_FILE} 件のスキーマ違反があります`);
+      report.error(code, rel, `ほか ${messages.length - MAX_SCHEMA_ISSUES_PER_FILE} 件のスキーマ違反があります`);
     }
     return null;
   }
@@ -593,7 +593,7 @@ export function loadContent({ root = DEFAULT_ROOT } = {}) {
       case 'fact-links': {
         content.factLinks.present = true;
         const j = readJson(rel);
-        if (j) content.factLinks.data = validateWith(FactLinksSchema, j.value, rel);
+        if (j) content.factLinks.data = validateWith(FactLinksSchema, j.value, rel, 'fact-links');
         break;
       }
       case 'catalog-needs': {
@@ -1095,6 +1095,7 @@ function existingPresentIds(content) {
     guides: idsOf('doc', 'guide-'),
     flashcards: idsOf('flashcard'),
     glossary: content.glossaryTerms,
+    questions: idsOf('question'),
   };
 }
 
@@ -1207,6 +1208,8 @@ function checkFactLinksFile(content) {
   if ((materialStatus.present && !materialStatus.data) || (catalog.status.present && !catalog.status.data)) return;
   const { issues } = checkFactLinks({
     data: content.factLinks.data,
+    questions: content.questions,
+    reviewStatus: content.reviewStatus.data,
     items: existingMaterialItems(content),
     materialStatus: materialStatus.data,
     catalogEntries: catalog.entries,

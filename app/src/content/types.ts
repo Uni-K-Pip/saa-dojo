@@ -41,6 +41,8 @@ export interface Question {
   lessonRefs: string[];
   /** 図鑑の事実への参照（任意） */
   factRefs?: string[];
+  /** 採点後に開ける説明。選択肢の理由は id ごと、解説は文の範囲ごと。 */
+  factLinks?: { options: Record<string, string[]>; marks: Pick<FactMark, 'start' | 'end' | 'facts'>[] };
   pool: Pool;
   needsSourceCheck: boolean;
   createdBy: string;
