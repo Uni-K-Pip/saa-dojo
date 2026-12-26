@@ -1,5 +1,10 @@
 // 採点後の表示: 正誤、選択肢ごとの理由、解説、要点、出典、関連レッスン、誤答理由、外部リンク
+import { Fragment } from 'react';
 import { Link } from 'react-router';
+import { placeOptionMarks, placeQuestionMarks } from '../../../scripts/lib/question-marks.mjs';
+import { useStudy } from '../state/study';
+import { FactMarks, MarkButton, MarkedText } from './FactMarks';
+import { sentenceMarkNames } from './fact-marks.mjs';
 import type { CatalogIndex, LessonMeta, Question, ServiceEntry } from '../content/types';
 import { catalogPath, makeServiceLinker, questionCatalogLinks, resolveFactLinks } from '../domain/catalog';
 import { relatedLessons } from '../domain/progress';
@@ -34,18 +39,23 @@ interface Props {
   unanswered?: boolean;
 }
 
-export function Paragraphs({ text }: { text: string }) {
-  return (
-    <>
-      {text
-        .split(/\n{2,}/)
-        .map((p) => p.trim())
-        .filter(Boolean)
-        .map((p, i) => (
-          <p key={i}>{p}</p>
-        ))}
-    </>
-  );
+export function Paragraphs({ text, marks = [], offset = 0 }: {
+  text: string;
+  marks?: NonNullable<Question['factLinks']>['marks'];
+  offset?: number;
+}) {
+  const { paragraphs } = placeQuestionMarks(text, marks);
+  const names = sentenceMarkNames(marks.map(({ start, end }) => text.slice(start, end)));
+  return paragraphs.map((parts, i) => (
+    <p key={i}>
+      {parts.map(({ text, index }, j) => index === undefined ? text : (
+        <Fragment key={j}>
+          <MarkedText index={offset + index}>{text}</MarkedText>
+          <MarkButton index={offset + index} name={`「${names[index]}」`} />
+        </Fragment>
+      ))}
+    </p>
+  ));
 }
 
 export function AnswerFeedback({
@@ -63,13 +73,17 @@ export function AnswerFeedback({
   position,
   unanswered,
 }: Props) {
+  const { settings } = useStudy();
+  const links = settings.factMarks ? q.factLinks : undefined;
+  const options = placeOptionMarks(order, links?.options);
+  const marks = [...options.marks, ...(links?.marks ?? [])];
   const byId = new Map(q.options.map((o) => [o.id, o]));
   const right = correctIds(q);
   const ask = askText(q, order, selected);
   const lessons = allLessons ? relatedLessons(q, allLessons) : [];
   const catalogLinks = catalog ? questionCatalogLinks(q.services, catalog.registry, makeServiceLinker(catalog.registry)) : [];
-  const factLinks = catalog ? resolveFactLinks(q.factRefs, catalog.index) : [];
-  return (
+  const factLinks = catalog && !q.factLinks ? resolveFactLinks(q.factRefs, catalog.index) : [];
+  const feedback = (
     <div className="feedback">
       <div className="question-head">
         {position && <strong>{position}</strong>}
@@ -91,6 +105,7 @@ export function AnswerFeedback({
         {order.map((id, i) => {
           const o = byId.get(id);
           if (!o) return null;
+          const index = options.indices.get(id);
           const picked = selected.includes(id);
           const cls = o.correct ? 'is-correct' : picked ? 'is-picked-wrong' : '';
           return (
@@ -103,7 +118,14 @@ export function AnswerFeedback({
                 {o.correct && <span className="badge ok">正解</span>}
                 {picked && <span className={`badge ${o.correct ? 'ok' : 'ng'}`}>あなたの回答</span>}
               </div>
-              <div className="rationale">{o.rationale}</div>
+              <div className="rationale">
+                {index === undefined ? o.rationale : (
+                  <>
+                    <MarkedText index={index}>{o.rationale}</MarkedText>
+                    <MarkButton index={index} name={`選択肢 ${LETTERS[i]}`} />
+                  </>
+                )}
+              </div>
             </div>
           );
         })}
@@ -125,7 +147,7 @@ export function AnswerFeedback({
 
       <h3>解説</h3>
       <div className="explanation">
-        <Paragraphs text={q.explanation} />
+        <Paragraphs text={q.explanation} marks={links?.marks} offset={options.marks.length} />
       </div>
 
       <h3>要点</h3>
@@ -196,4 +218,5 @@ export function AnswerFeedback({
       <p className="small muted">問題 ID: {q.id}</p>
     </div>
   );
+  return marks.length ? <FactMarks key={q.id} marks={marks}>{feedback}</FactMarks> : feedback;
 }

@@ -287,15 +287,19 @@ export function computeMaterialCoverage(content) {
   const existing = existingMaterialItems(content);
   const { links: factLinks } = checkFactLinks({
     data: content.factLinks.data,
+    questions: content.questions,
+    reviewStatus: content.reviewStatus.data,
     items: existing,
     materialStatus: content.materialStatus.data,
     catalogEntries: catalog.entries,
     catalogStatus: catalog.status.data,
   });
+  // 検査は全問が対象。印の内わけと到達・想起は、出題する問題に限る。
+  for (const id of factLinks.questions.keys()) if (!questionIds.has(id)) factLinks.questions.delete(id);
   const reach = coreFactReach(facts, {
     factLinks,
     texts: [...content.lessons, ...cheatsheets, ...shown('labs', content.labs), ...shown('patterns', content.patterns)].map((x) => x.body),
-    questionFactRefs: content.questions.filter(({ data }) => questionIds.has(data.id)).flatMap(({ data }) => data.factRefs ?? []),
+    questions: content.questions.filter(({ data }) => questionIds.has(data.id)).map(({ data }) => data),
     entryOf: (id) => entryIdFor(content.serviceIndex, id),
     extraRefs: [
       ...content.diagrams.flatMap(({ data }) => data.factRefs ?? []),
@@ -311,7 +315,10 @@ export function computeMaterialCoverage(content) {
     labs,
     lists: listsCoverage,
     facts: reach,
-    factLinks: factLinkCoverage(factLinks, facts, Object.fromEntries(Object.entries(existing).map(([section, items]) => [section, items.length]))),
+    factLinks: factLinkCoverage(factLinks, facts, {
+      ...Object.fromEntries(Object.entries(existing).map(([section, items]) => [section, items.length])),
+      questions: questionIds.size,
+    }),
     status: statusBreakdown(statusesByItem(statuses, existing), Object.fromEntries(Object.entries(MATERIAL_SECTIONS).map(([k, v]) => [k, v.label]))),
   };
 }
@@ -879,9 +886,10 @@ function renderMaterialsMarkdown(m, { full, push }) {
   const f = m.facts;
   const pctOf = (s) => (s.percent === null ? '-' : `${s.reached} / ${s.total}（${s.percent}%）`);
   push(
-    '到達は、レッスン・早見表・公開される（検証済みの）ミニラボと設計パターンの本文の図鑑へのリンク（`?f=` つき）か、出題対象の問題の factRefs から指されるか、' +
-      '検証済みのレッスン・早見表・ガイド・暗記カード・用語の「くわしい説明」で開ける core の事実の割合です。' +
-      '想起は、問題の factRefs で問われるか、暗記カードの表の問いの答えを支える事実の割合です（カードの裏の補足だけを支えた事実と、用語の事実は入れません）。',
+    '到達は、レッスン・早見表・検証済みのミニラボと設計パターンの本文の図鑑へのリンク（`?f=` つき）や、' +
+      '検証済みのレッスン・早見表・ガイド・暗記カード・用語・出題対象の問題の「くわしい説明」で開ける core の事実の割合です。' +
+      '想起は、問題の正解の決め手か、暗記カードの表の問いの答えを支える事実の割合です。' +
+      '「くわしい説明」の対応がない出題対象の問題では、factRefs を両方に数えます。',
     '',
   );
   push(
@@ -891,6 +899,7 @@ function renderMaterialsMarkdown(m, { full, push }) {
         ['到達（区分 1 の core）', pctOf(f.reach.tier1), `${f.targets.reachTier1}%`],
         ['到達（全体の core）', pctOf(f.reach.all), `${f.targets.reachAll}%`],
         ['想起（区分 1 の core。問題と暗記カード）', pctOf(f.recall.tier1), `${f.targets.recallTier1}%`],
+        ['模擬試験の問題を除いた想起（区分 1 の core）', pctOf(f.recall.tier1WithoutMocks), '-'],
       ],
       'lrr',
     ),
@@ -899,12 +908,12 @@ function renderMaterialsMarkdown(m, { full, push }) {
   push(`注: 参考として、図・実物・シナリオの factRefs も加えると、全体の core の到達は ${pctOf(f.withOtherRefs.all)} です（目標の定義には入れていません）。`, '');
   const range = (s) => (s.max === null ? '-' : `${s.median} / ${s.max}`);
   const linkRow = (label, r) => [label, `${r.materials} / ${r.total}`, r.marks, range(r.perMaterial), range(r.perMark), r.core];
-  push('「くわしい説明」の内わけです。文（表は行）の終わりの印を 1 つと数え、カードと用語は 1 枚（1 語）を 1 つと数えます。', '');
+  push('「くわしい説明」の内わけです。文（表は行）の終わりの印を 1 つと数え、カードと用語は 1 枚（1 語）を 1 つと数えます。問題は選択肢の理由と解説の印を合わせます。', '');
   push(
     table(
       ['教材', '印のある教材', '印', '1 教材の印（中央 / 最大）', '1 つの印の件数（中央 / 最大）', '開ける core の事実'],
       [
-        ...m.factLinks.rows.map((r) => linkRow(MATERIAL_SECTIONS[r.section].label, r)),
+        ...m.factLinks.rows.map((r) => linkRow(r.section === 'questions' ? '問題' : MATERIAL_SECTIONS[r.section].label, r)),
         linkRow('合計', m.factLinks.all),
       ],
       'lrrrrr',

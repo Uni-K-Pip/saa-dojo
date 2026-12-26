@@ -7,9 +7,10 @@ import { AppRoutes } from '../App';
 import { setContentFetcher } from '../content/loader';
 import type { CatalogEntry, CatalogFact, DocEntry, FlashcardDeck, GlossaryEntry, LessonMeta, ServiceEntry } from '../content/types';
 import { db } from '../db/db';
+import type { MockSession, PracticeSession } from '../domain/session';
 import type { SettingEvent } from '../domain/events';
 import { StudyProvider } from '../state/study';
-import { makeContentFiles } from '../test/fixtures';
+import { makeContentFiles, makeQuestion } from '../test/fixtures';
 import { renderApp, resetDb, useFakeContent } from '../test/render';
 
 const fact = (id: string, over: Partial<CatalogFact> = {}): CatalogFact => ({
@@ -246,5 +247,130 @@ describe('印を出さない設定', () => {
     expect(answer).toHaveFocus();
     expect(answer).toHaveTextContent('あなたの答え');
     expect(screen.getByText('よく読むためです。')).toBeVisible();
+  });
+});
+
+describe('問題の採点後の印', () => {
+  const sentence = 'この文の説明です。';
+  const base = makeQuestion({ id: 'saa-1.1-t-001', status: 'verified' });
+  const q = makeQuestion({
+    ...base, type: 'multiple', selectCount: 2,
+    options: [...base.options, { id: 'e', text: 'もう一つの正解', correct: true, rationale: 'もう一つの正解になる理由です。' }],
+    explanation: '  ' + sentence + '\n次の文です。\n\n' + sentence + ' ',
+    factRefs: ['s3.c'],
+    factLinks: {
+      options: { b: ['s3.b', 's3.c'], e: ['s3.d'] },
+      marks: [
+        { start: 2, end: 2 + sentence.length, facts: ['s3.a'] },
+        { start: 2 + sentence.length + '\n次の文です。\n\n'.length, end: 2 + 2 * sentence.length + '\n次の文です。\n\n'.length, facts: ['s3.b'] },
+      ],
+    },
+  });
+  const next = makeQuestion({ id: 'saa-1.1-t-002', factRefs: q.factRefs });
+  const catalog = { services, 'catalog:s3': s3, 'catalog-index': { services: [s3], comparisons: [] } };
+  const noMarks = () => {
+    expect(document.querySelector('.fact-mark')).toBeNull();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  };
+
+  async function practice() {
+    const paths: string[] = [];
+    const data = makeContentFiles([q, next], catalog);
+    setContentFetcher(async (path) => {
+      paths.push(path);
+      return structuredClone(data[path]);
+    });
+    const session: PracticeSession = {
+      id: 'practice-links', kind: 'practice', mode: 'practice', title: '演習', questionIds: [q.id, next.id],
+      index: 0, results: {}, createdAt: 1, updatedAt: 1,
+    };
+    await db.sessions.put(session);
+    const user = userEvent.setup();
+    renderApp('/session/practice-links');
+    const choice = await screen.findByRole('checkbox', { name: /もう一つの正解/ });
+    noMarks();
+    await user.click(choice);
+    noMarks();
+    await user.click(screen.getByRole('checkbox', { name: /正しい選択肢/ }));
+    await user.click(screen.getByRole('radio', { name: '確信' }));
+    noMarks();
+    await user.click(screen.getByRole('button', { name: '回答する' }));
+    await screen.findByRole('heading', { name: '解説' });
+    return { user, paths };
+  }
+
+  it('複数選択の採点後だけ、並べ替えた理由・文から開く。閉じると元の印に戻り、次の問題に残らない', async () => {
+    const { user, paths } = await practice();
+    expect(paths).not.toContain('catalog:s3.json');
+    expect(document.querySelectorAll('.fact-mark')).toHaveLength(4);
+    expect(document.querySelectorAll('.rationale .fact-mark')).toHaveLength(2);
+    expect([...document.querySelectorAll('.explanation p')].map((p) => p.textContent)).toEqual([sentence + '\n次の文です。', sentence]);
+    expect(screen.queryByRole('link', { name: '題 s3.c' })).not.toBeInTheDocument();
+    expect(document.querySelector('a[href="/services/s3"]')).toHaveTextContent('Amazon S3');
+
+    // このセッションでは b が E、e が C に並ぶ。
+    const option = screen.getByRole('button', { name: '選択肢 E のくわしい説明（2 件）' });
+    expect(option.closest('.option-review')).toHaveTextContent('誤りの選択肢1');
+    await user.click(option);
+    const sheet = await screen.findByRole('dialog', { name: 'この選択肢のくわしい説明' });
+    expect(await within(sheet).findByText('本文 s3.b')).toBeInTheDocument();
+    expect(within(sheet).getByText('本文 s3.c')).toBeInTheDocument();
+    expect(document.querySelector('.fact-open')?.textContent).toBe(q.options[1]!.rationale);
+    await user.click(within(sheet).getByRole('button', { name: '閉じる' }));
+    expect(option).toHaveFocus();
+    expect(document.querySelector('.fact-open')).toBeNull();
+
+    const first = screen.getByRole('button', { name: '「この文の説明です。（1 つ目）」のくわしい説明（1 件）' });
+    await user.click(first);
+    const explanation = await screen.findByRole('dialog', { name: 'この文のくわしい説明' });
+    expect(await within(explanation).findByText('本文 s3.a')).toBeInTheDocument();
+    expect(document.querySelector('.fact-open')?.textContent).toBe(sentence);
+    await user.keyboard('{Escape}');
+    expect(first).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: '次の問題へ' }));
+    await user.click(await screen.findByRole('radio', { name: /正しい選択肢/ }));
+    noMarks();
+    await user.click(screen.getByRole('radio', { name: '確信' }));
+    await user.click(screen.getByRole('button', { name: '回答する' }));
+    expect(await screen.findByRole('link', { name: '題 s3.c' })).toHaveAttribute('href', '/services/s3?f=c');
+    noMarks();
+  });
+
+  it('出さない設定では理由と解説の文字だけを残し、factRefs も重ねない', async () => {
+    const hidden: SettingEvent = { type: 'setting', key: 'factMarks', value: false, eventId: 'ev-set-000002', deviceId: 'd', at: 1 };
+    await db.events.add(hidden);
+    await practice();
+    noMarks();
+    expect(document.querySelector('.explanation')?.textContent).toBe(sentence + '\n次の文です。' + sentence);
+    expect(screen.getByText(q.options[4]!.rationale)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: '題 s3.c' })).not.toBeInTheDocument();
+  });
+
+  it('模試の回答済み・一覧・見直し・提出確認には出さず、結果の解説から開く', async () => {
+    const user = userEvent.setup();
+    useFakeContent(makeContentFiles([{ ...q, pool: 'mockA' }], catalog));
+    const now = Date.now();
+    const session: MockSession = {
+      id: 'mock-links', kind: 'mock', mockKind: 'mockA', title: '保留模試 A', questionIds: [q.id],
+      index: 0, answers: {}, confidence: {}, flags: {}, timeSpent: {},
+      startedAt: now, timeLimitMs: 600000, createdAt: now, updatedAt: now,
+    };
+    await db.sessions.put(session);
+    renderApp('/mock/session/mock-links');
+    await user.click(await screen.findByRole('checkbox', { name: /もう一つの正解/ }));
+    await user.click(screen.getByRole('checkbox', { name: /正しい選択肢/ }));
+    await user.click(await screen.findByText('問題一覧（回答済み 1 / 1）'));
+    noMarks();
+    await user.click(screen.getByRole('button', { name: '見直しへ' }));
+    await screen.findByRole('heading', { name: '見直し' });
+    noMarks();
+    await user.click(screen.getByRole('button', { name: '提出する' }));
+    noMarks();
+    await user.click(screen.getByRole('button', { name: '提出を確定する' }));
+    await screen.findByRole('heading', { name: '全問の解説' });
+    await user.click(document.querySelector('details.card summary')!);
+    await user.click(screen.getByRole('button', { name: /選択肢 .*くわしい説明（1 件）/ }));
+    const sheet = await screen.findByRole('dialog', { name: 'この選択肢のくわしい説明' });
+    expect(await within(sheet).findByText('本文 s3.d')).toBeInTheDocument();
   });
 });

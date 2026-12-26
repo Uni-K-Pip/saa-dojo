@@ -6,6 +6,7 @@ import { ARTIFACT_KINDS } from './schema.mjs';
 import { parseMaterialRefs } from './diagram.mjs';
 import { parseInlineChecks } from './inline-check.mjs';
 import { parseCatalogLinks } from './catalog.mjs';
+import { isHeldOutPool } from './pools.mjs';
 import { LIST_KINDS } from './coverage-lists.mjs';
 
 const REVIEW_STATES = ['verified', 'pending', 'needs-fix', 'rejected'];
@@ -188,21 +189,34 @@ export function listCoverage(lists, ctx) {
 /**
  * 図鑑の core の事実の到達と想起（learning-design.md の 6 章 C3）。
  *   到達: レッスン・早見表・ミニラボ・設計パターンの本文の図鑑へのリンク（`#/services/<id>?f=<スラッグ>` が指す事実。hostedBy のサービスは親のエントリの事実）か、
- *         問題の factRefs から指されるか、検証済みのレッスン・早見表・ガイド・暗記カード・用語の「くわしい説明」で開ける。
+ *         対応のない問題の factRefs から指されるか、検証済みのレッスン・早見表・ガイド・暗記カード・用語・問題の「くわしい説明」で開ける。
  *         区分 1 の core は 100%、全体は 90% が目標。
- *   想起: 問題の factRefs で問われるか、暗記カードの表の問いの答えを支える。区分 1 の core の 80% が目標。
- * facts: [{ id, tier, depth }]、texts: 本文の文字列、questionFactRefs: 問題が指す事実の ID の配列
+ *   想起: 問題の正解の決め手（対応がないときは factRefs）か、暗記カードの表の問いの答えを支える。区分 1 の core の 80% が目標。
+ * facts: [{ id, tier, depth }]、texts: 本文の文字列、questions: 出題する問題（questionFactRefs だけを渡す場合はすべて演習扱い）
  * entryOf: リンクのサービス id を、事実を持つエントリの id に直す関数（validate と同じ entryIdFor。省くとそのまま）
  * extraRefs: 目標の定義に入らない参照（図・実物・シナリオの factRefs）。参考の数だけに使う
  * factLinks: 画面に出してよい「くわしい説明」（scripts/lib/fact-links.mjs の checkFactLinks の links。ビルドと同じ物）
  */
-export function coreFactReach(facts, { texts = [], questionFactRefs = [], extraRefs = [], factLinks = null, entryOf = (id) => id }) {
+export function coreFactReach(facts, { texts = [], questionFactRefs = [], questions = [], extraRefs = [], factLinks = null, entryOf = (id) => id }) {
   const linked = new Set();
   for (const text of texts) {
     for (const l of parseCatalogLinks(text)) if (l.kind === 'entry' && l.slug) linked.add(`${entryOf(l.id)}.${l.slug}`);
   }
   const opened = new Set(factLinkRows(factLinks).flatMap(({ facts }) => [...facts]));
-  const asked = new Set([...questionFactRefs, ...[...(factLinks?.flashcards.values() ?? [])].flatMap(({ answer }) => answer)]);
+  const cards = [...(factLinks?.flashcards?.values() ?? [])].flatMap(({ answer }) => answer);
+  const asked = new Set([...cards, ...questionFactRefs]);
+  const withoutMocks = new Set(asked);
+  // 従来の questionFacts は問題そのものに書かれた factRefs の件数。到達・想起とは別に集計する。
+  const refs = new Set(questionFactRefs);
+  for (const q of questions) {
+    for (const id of q.factRefs ?? []) refs.add(id);
+    // 対応があれば、決め手が 0 件でも factRefs には戻らない。
+    const answer = factLinks?.questions?.get(q.id)?.answer ?? q.factRefs ?? [];
+    for (const id of answer) {
+      asked.add(id);
+      if (!isHeldOutPool(q.pool)) withoutMocks.add(id);
+    }
+  }
   const extra = new Set(extraRefs);
   const core = facts.filter((f) => f.depth === 'core');
   const stat = (rows, pred) => {
@@ -214,17 +228,23 @@ export function coreFactReach(facts, { texts = [], questionFactRefs = [], extraR
   return {
     targets: FACT_TARGETS,
     reach: { tier1: stat(tier1, reached), all: stat(core, reached) },
-    recall: { tier1: stat(tier1, (f) => asked.has(f.id)) },
+    recall: {
+      tier1: stat(tier1, (f) => asked.has(f.id)),
+      tier1WithoutMocks: stat(tier1, (f) => withoutMocks.has(f.id)),
+    },
     withOtherRefs: { all: stat(core, (f) => reached(f) || extra.has(f.id)) },
     linkedFacts: [...linked].filter((id) => facts.some((f) => f.id === id)).length,
-    questionFacts: [...new Set(questionFactRefs)].filter((id) => facts.some((f) => f.id === id)).length,
+    questionFacts: [...refs].filter((id) => facts.some((f) => f.id === id)).length,
   };
 }
 
 /** 「くわしい説明」の区分ごとの、印の件数の並びと事実。カードと用語は、1 枚（1 語）を 1 つの印に数える */
 function factLinkRows(links) {
   return Object.entries(links ?? {}).map(([section, map]) => {
-    const materials = [...map.values()].map((value) => (Array.isArray(value) ? value : [value]));
+    const materials = [...map.values()].map((value) => {
+      if (section === 'questions') return [...Object.values(value.options).map((facts) => ({ facts })), ...value.marks];
+      return Array.isArray(value) ? value : [value];
+    });
     return {
       section,
       perMaterial: materials.map((marks) => marks.length),

@@ -1,16 +1,17 @@
-// 本文の「くわしい説明」の印。印を置くのは fact-marks.mjs（remark の段）で、ここは押したときの動きと色を受け持つ
+// 本文の「くわしい説明」の印。Markdown と問題の解説に共通で、ここは押したときの動きと色を受け持つ
 import { createContext, useContext, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import type { ExtraProps } from 'react-markdown';
 import type { FactMark } from '../content/types';
 import { FactSheet, PlusIcon } from './FactSheet';
 
-const FactMarksContext = createContext<{ marks: readonly FactMark[]; open: number | null; show: (index: number) => void } | null>(null);
+type Mark = Pick<FactMark, 'facts' | 'row'> & { option?: true };
+const FactMarksContext = createContext<{ marks: readonly Mark[]; open: number | null; show: (index: number) => void } | null>(null);
 
 /**
  * 本文を包み、開いた印の紙を出す。開いた印はここの状態だけに持ち、本文（children）は描き直さない
  * （描き直すと、答えたその場の確認や表の横の位置に触れる）。
  */
-export function FactMarks({ marks, children }: { marks: readonly FactMark[]; children: ReactNode }) {
+export function FactMarks({ marks, children }: { marks: readonly Mark[]; children: ReactNode }) {
   const [open, setOpen] = useState<number | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const value = useMemo(() => ({ marks, open, show: setOpen }), [marks, open]);
@@ -23,7 +24,7 @@ export function FactMarks({ marks, children }: { marks: readonly FactMark[]; chi
   return (
     <FactMarksContext.Provider value={value}>
       <div ref={root}>{children}</div>
-      {mark && <FactSheet kind={mark.row ? 'row' : 'sentence'} facts={mark.facts} anchor={pressed} onClose={close} />}
+      {mark && <FactSheet kind={mark.option ? 'option' : mark.row ? 'row' : 'sentence'} facts={mark.facts} anchor={pressed} onClose={close} />}
     </FactMarksContext.Provider>
   );
 }
@@ -31,19 +32,23 @@ export function FactMarks({ marks, children }: { marks: readonly FactMark[]; chi
 const indexOf = (value: unknown) => (typeof value === 'number' ? value : null);
 
 export function FactMarkButton({ node, children, ...props }: ComponentProps<'button'> & ExtraProps) {
-  const context = useContext(FactMarksContext);
   const index = indexOf(node?.properties.dataFactMark);
-  const mark = index === null ? undefined : context?.marks[index];
-  if (!context || index === null || !mark) return <button {...props}>{children}</button>;
+  if (index === null) return <button {...props}>{children}</button>;
+  return <MarkButton index={index} name={`「${String(node?.properties.dataFactName ?? '')}」`} />;
+}
+
+export function MarkButton({ index, name }: { index: number; name: string }) {
+  const context = useContext(FactMarksContext);
+  const mark = context?.marks[index];
+  if (!context || !mark) return null;
   return (
-    // 名前は、文の終わりの文字か行の名前（fact-marks.mjs が付ける）。1 つの教材に多く並ぶので、ボタンの一覧で区別できるようにする。
     // 印だけが次の行の頭に落ちないように、CSS で改行を禁じる字（見えない。本文には入らない）を前に置く
     <span className="fact-mark-join">
       <button
         type="button"
         className="fact-mark"
         data-fact-mark={index}
-        aria-label={`「${String(node?.properties.dataFactName ?? '')}」のくわしい説明（${mark.facts.length} 件）`}
+        aria-label={`${name}${mark.option ? ' ' : ''}のくわしい説明（${mark.facts.length} 件）`}
         aria-haspopup="dialog"
         aria-expanded={context.open === index}
         onClick={() => context.show(index)}
@@ -55,9 +60,13 @@ export function FactMarkButton({ node, children, ...props }: ComponentProps<'but
 }
 
 export function FactText({ node, children, ...props }: ComponentProps<'span'> & ExtraProps) {
-  const context = useContext(FactMarksContext);
   const index = indexOf(node?.properties.dataFactText);
   if (index === null) return <span {...props}>{children}</span>;
+  return <MarkedText index={index}>{children}</MarkedText>;
+}
+
+export function MarkedText({ index, children }: { index: number; children: ReactNode }) {
+  const context = useContext(FactMarksContext);
   return <span className={context?.open === index ? 'fact-open' : undefined}>{children}</span>;
 }
 
