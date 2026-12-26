@@ -1,0 +1,85 @@
+{
+  "id": "saa-4.4-mx-005",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.4",
+  "knowledgeRefs": [
+    "4.4-S4",
+    "4.4-K7"
+  ],
+  "services": [
+    "Amazon CloudFront"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "ファイル名のバージョン管理",
+    "無効化",
+    "キャッシュ期間",
+    "TTL"
+  ],
+  "difficulty": 1,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "教材出版社は、従量課金の Amazon CloudFront で図版を配信しています。現在は同じ名前で図版を差し替え、キャッシュを無効化するパス数が毎月の無料枠を超えています。今後は公開済みの版の内容を変えません。改訂時には教材内の参照先を更新できます。旧版のキャッシュが有効な間も、改訂した教材にはすぐに新版を表示する必要があります。授業中は同じ図版が繰り返し開かれ、キャッシュの期限が何度も切れます。更新の確認を含め、配信元へのリクエスト数を今より減らす必要があります。最もコスト効率の高い方法はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "ファイル名を変えずに URL の末尾に版番号をクエリ文字列で付け、クエリ文字列はキャッシュキーから除外します。",
+      "correct": false,
+      "rationale": "版番号をキャッシュキーから除外すると、版番号だけが違う URL でも同じキャッシュを参照します。旧版が残っていると、新版を指定しても旧版が返ることがあります。"
+    },
+    {
+      "id": "b",
+      "text": "配信元と CloudFront の設定を調整し、各版に実際に適用されるキャッシュ期間を現在より短くします。",
+      "correct": false,
+      "rationale": "キャッシュの有効期限が早く来るため、保存した図版をそのまま返せる期間が短くなります。授業中に同じ図版を繰り返し開くときに、配信元への確認を減らせません。"
+    },
+    {
+      "id": "c",
+      "text": "図版の配信にマネージドキャッシュポリシーの CachingDisabled を適用します。",
+      "correct": false,
+      "rationale": "CloudFront のキャッシュを使わずに配信できますが、同じ版を繰り返し開くときも配信元から図版を取得するため、配信元へのアクセスを減らせません。"
+    },
+    {
+      "id": "d",
+      "text": "版番号を含む新しいファイル名で図版を公開し、改訂した教材からそのファイルを参照します。",
+      "correct": true,
+      "rationale": "新版と旧版を別のファイルとして指定できるので、旧版のキャッシュが残っていても新しい教材は新版を参照します。旧版を無効化する料金はかかりません。"
+    },
+    {
+      "id": "e",
+      "text": "配信元と CloudFront の設定を調整し、各版に実際に適用されるキャッシュ期間を現在より長くします。",
+      "correct": true,
+      "rationale": "公開済みの版の内容は変わりません。現在より長くキャッシュを有効にすれば、CloudFront が保存済みの図版をそのまま返せる機会が増え、配信元への確認を減らせます。"
+    }
+  ],
+  "explanation": "CloudFront は、配信元（オリジン）から取得した図版のコピーを配信拠点に保存します。このコピーがキャッシュです。有効期限が来る前にキャッシュから図版を取り除く操作を無効化と呼びます。従量課金では、月の無料枠を超えると無効化したパスごとに料金がかかります。\n\n例えば、旧版の map-v1.png を残したまま、新版を map-v2.png として公開します。改訂した教材から新しいファイルを参照すれば、旧版を無効化する費用をかけずに新版を表示できます。\n\nCloudFront が保存したコピーを区別するための識別子をキャッシュキーと呼びます。ファイル名を変えず、URL の末尾に ?v=2 のようなクエリ文字列を付けても、その部分をキーから除外すると、版番号だけが違う図版を区別できません。\n\n公開済みの図版は内容が変わらないので、キャッシュの有効期間（TTL）を延ばせます。配信元が指定する有効期間も考慮し、実際に適用される TTL を今より長くすると、保存したコピーを再利用できる機会が増えます。TTL を短くすると配信元への確認が増え、CachingDisabled でキャッシュを無効にするとコピーを再利用できません。",
+  "keyPoints": [
+    "版ごとに別のファイル名を使えば、旧版のキャッシュを無効化せずに新版を指定できる",
+    "URL のクエリ文字列でキャッシュを分けるには、区別したい値をキャッシュキーに含める",
+    "内容が変わらないファイルは、配信元の指定も考慮して実際の TTL を延ばすと、配信元への確認を減らせる"
+  ],
+  "references": [
+    {
+      "title": "Invalidate files to remove content - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html"
+    },
+    {
+      "title": "Control the cache key with a policy - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html"
+    },
+    {
+      "title": "Increase the proportion of requests that are served directly from the CloudFront caches (cache hit ratio)",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cache-hit-ratio.html"
+    },
+    {
+      "title": "Use managed cache policies - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

@@ -1,0 +1,89 @@
+{
+  "id": "saa-3.1-mx-002",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.1",
+  "knowledgeRefs": [
+    "3.1-K1",
+    "3.1-S2",
+    "3.1-K3"
+  ],
+  "services": [
+    "AWS Storage Gateway",
+    "Amazon EBS",
+    "Amazon S3"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "iSCSI",
+    "キャッシュ型ボリューム",
+    "保管型ボリューム",
+    "増分バックアップ"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "クリーニング工場の伝票管理ソフトは、iSCSI でディスクに接続します。工場にはゲートウェイの運用に必要な容量とは別に、よく使う伝票を置ける空きがあります。全件は収まらず、ディスクも増設できません。接続方式を保ったまま主な保存先を AWS に移し、よく使う伝票は工場にも残します。毎晩の締め処理後にバックアップを取り、2 回目からは変更分だけを保存します。災害時には、指定した日の状態を Amazon EBS ボリュームとして復元します。復旧予定のアベイラビリティーゾーン（AZ）が使えなければ、同じリージョンの別の AZ に復元します。ソフトの変更を最小限に抑えるには、どの方法を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Volume Gateway で、毎晩の締め処理後にボリュームのスナップショットを取るように設定する。",
+      "correct": true,
+      "rationale": "Volume Gateway では、前回からの変更分を Amazon EBS スナップショットとして保存できます。必要な日のスナップショットから、同じリージョンの別の AZ に新しいボリュームを復元できます。"
+    },
+    {
+      "id": "b",
+      "text": "キャッシュ型ボリュームのデータを Amazon S3 の API で直接読み出し、変更分を毎晩別のバケットにコピーする。",
+      "correct": false,
+      "rationale": "キャッシュ型の主データは Amazon S3 に保存されますが、S3 の API からはアクセスできません。コピー元を直接読み出せないため、この方法で変更分を保存できません。"
+    },
+    {
+      "id": "c",
+      "text": "AWS Storage Gateway の Volume Gateway でキャッシュ型ボリュームを作成し、伝票の保存先にする。",
+      "correct": true,
+      "rationale": "キャッシュ型では、iSCSI 接続を維持しながら主データを Amazon S3 に置けます。よく読む伝票は工場内に一時保存されるので、手元の容量を節約しながらすばやく開けます。"
+    },
+    {
+      "id": "d",
+      "text": "AWS Storage Gateway の Volume Gateway で保管型ボリュームを作成し、伝票の保存先にする。",
+      "correct": false,
+      "rationale": "保管型でも iSCSI で接続し、AWS にバックアップを取れます。ただし、伝票の全データを工場のディスクに置くため、工場にある容量では足りません。"
+    },
+    {
+      "id": "e",
+      "text": "AWS Storage Gateway の S3 File Gateway で工場にキャッシュを用意し、NFS ファイル共有を伝票の保存先にする。",
+      "correct": false,
+      "rationale": "S3 File Gateway はよく読むデータを工場に残せますが、NFS で提供するのはファイル共有です。ディスクとして接続する iSCSI を使い続けることができません。"
+    }
+  ],
+  "explanation": "iSCSI は、ネットワーク越しにストレージをディスクとして使うための接続方式です。AWS Storage Gateway の Volume Gateway なら、今のソフトから iSCSI でディスク（ボリューム）に接続できます。S3 File Gateway の NFS は、ネットワーク越しにファイルを共有する方式なので、接続方法が変わります。\n\n保管型ボリュームでは、工場に全伝票を置く容量が必要です。キャッシュ型ボリュームなら主データを Amazon S3 に置き、よく読む伝票の一時的なコピー（キャッシュ）を工場に残せます。読み取り時にはまずキャッシュを調べ、そこにないデータを Amazon S3 から取得します。\n\nキャッシュ型のデータは、Amazon S3 を操作するための窓口（API）から直接読み出せません。毎晩の締め処理後に Volume Gateway でボリュームの状態を記録すると、Amazon EBS スナップショットとして保存されます。2 回目以降に保存するのは前回からの変更分だけですが、各スナップショットにはその日の状態を復元するための情報がそろっています。\n\nスナップショットのデータはリージョン内のすべての AZ に自動で複製されます。そのため、予定した AZ が使えなくても、同じリージョンの別の AZ に新しい Amazon EBS ボリュームを復元できます。",
+  "keyPoints": [
+    "iSCSI でディスクに接続するソフトには、Volume Gateway のボリュームを使える",
+    "現地に全データを置けない場合は、主データを Amazon S3 に置くキャッシュ型ボリュームが適している",
+    "Volume Gateway の増分バックアップは Amazon EBS スナップショットとして保存される",
+    "Amazon EBS スナップショットは、同じリージョン内のどの AZ にも新しいボリュームとして復元できる"
+  ],
+  "references": [
+    {
+      "title": "How Volume Gateway works",
+      "url": "https://docs.aws.amazon.com/storagegateway/latest/vgw/StorageGatewayConcepts.html"
+    },
+    {
+      "title": "AWS Storage Gateway FAQs | Amazon Web Services",
+      "url": "https://aws.amazon.com/storagegateway/faqs/"
+    },
+    {
+      "title": "What is Amazon S3 File Gateway",
+      "url": "https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html"
+    },
+    {
+      "title": "Amazon EBS snapshots",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

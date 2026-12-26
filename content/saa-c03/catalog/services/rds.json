@@ -4,7 +4,7 @@
   "summary": "MySQL・PostgreSQL・MariaDB・Oracle・SQL Server・Db2 のリレーショナルデータベースを、バックアップ、パッチ適用、障害検知と復旧を AWS に任せて運用できるマネージドサービス。Aurora も RDS の一部だが、別のユーザーガイドで扱われる。",
   "chooseWhen": [
     {
-      "text": "既存のアプリケーションが使う商用・オープンソースのエンジンをそのまま、運用を AWS に任せて動かしたい",
+      "text": "既存のアプリケーションが使うエンジンに RDS が対応していて、バックアップやパッチ適用を AWS に任せたい",
       "factRefs": [
         "rds.managed-service",
         "rds.engines"
@@ -24,7 +24,7 @@
       ]
     },
     {
-      "text": "開発・テスト用のデータベースを、使わない時間だけ止めて費用を抑えたい",
+      "text": "停止に対応する開発・テスト用のオンデマンド DB インスタンスを一時停止して、インスタンスの時間料金を抑えたい",
       "factRefs": [
         "rds.stop-instance"
       ]
@@ -32,13 +32,13 @@
   ],
   "avoidWhen": [
     {
-      "text": "MySQL・PostgreSQL 互換のまま、より高いスループットと自動で拡張するストレージが要るなら Aurora を検討する",
+      "text": "MySQL または PostgreSQL との互換性が必要で、同等のハードウェアで動く標準の MySQL や PostgreSQL より高いスループットを求めるなら、Aurora を検討する",
       "alternatives": [
         "aurora"
       ]
     },
     {
-      "text": "読み取りのスタンバイとして Multi-AZ DB インスタンス配置のスタンバイを当てにしてはいけない（読み取りに使えない）",
+      "text": "読み取りの負荷を分散したいとき、Multi-AZ DB インスタンス配置のスタンバイは使えない",
       "factRefs": [
         "rds.multi-az-standby-no-read"
       ]

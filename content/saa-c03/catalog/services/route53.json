@@ -606,9 +606,9 @@
     },
     {
       "id": "route53.dns-firewall-unmatched-query",
-      "title": "DNS Firewall のどのルールにも一致しないクエリの扱い",
+      "title": "DNS Firewall は、どのルールにも一致しない DNS クエリをブロックしない",
       "kind": "feature",
-      "text": "Route 53 Resolver DNS Firewall は、対象の VPC に関連付けたすべてのルールグループを調べても一致するルールがないクエリには、通常どおり応答する。信頼するドメイン以外をブロックする構成の例では、1 つのルールグループに 2 つのルールを作る。1 つは、すべてのドメインを表すアスタリスク（*）を入れたドメインリストを Block するルールである。もう 1 つは、信頼するドメインのリストを Allow するルールである。同じグループの中で、Allow のルールの優先度の数値を Block より小さくして、先に評価させ、残りのクエリを Block する。サブドメインも許可するには、許可したいサブドメインも、信頼するドメインのリストに加える。たとえば、*.example.com を加えると、example.com のすべてのサブドメインを許可できる。",
+      "text": "Route 53 Resolver DNS Firewall は、VPC Resolver から受け取った DNS クエリを、VPC に関連付けられたすべてのルールグループで評価しても一致がなければ、ブロックしない。信頼するドメインへのクエリだけを許可する構成の例では、VPC にルールグループを 1 つ関連付け、その中で、許可するドメインの ALLOW のルールを、すべてのドメインに一致する BLOCK のルールより先に評価させる。",
       "depth": "core",
       "sources": [
         {
@@ -620,7 +620,7 @@
           "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-getting-started.html"
         }
       ],
-      "checkedAt": "2026-12-25",
+      "checkedAt": "2026-12-26",
       "recheck": "default-value"
     },
     {
@@ -720,6 +720,36 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "route53.multivalue-answer",
+      "title": "複数値回答ルーティングが DNS の応答に含めるレコード",
+      "kind": "feature",
+      "text": "Route 53 の複数値回答ルーティングでは、リソースごとにレコードを 1 つ作り、それぞれにヘルスチェックを関連付けられる。ヘルスチェックを関連付けないレコードは、正常とみなされる。DNS の応答には、正常なレコードを最大 8 件含める。すべてのレコードが異常なら、異常なレコードを最大 8 件返す。ロードバランサーの代わりになるものではない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Multivalue answer routing",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-multivalue.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "route53.failover-secondary-health-optional",
+      "title": "エイリアスではない待機系のヘルスチェックを省いた場合の応答",
+      "kind": "feature",
+      "text": "Route 53 のフェイルオーバールーティングで、エイリアスではないセカンダリ（待機系）のレコードにヘルスチェックを関連付けないと、プライマリ（主系）が異常なとき、Route 53 は、セカンダリのエンドポイントの状態にかかわらず、常にセカンダリの値を応答する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "ResourceRecordSet",
+          "url": "https://docs.aws.amazon.com/Route53/latest/APIReference/API_ResourceRecordSet.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
     }
   ],
   "references": [

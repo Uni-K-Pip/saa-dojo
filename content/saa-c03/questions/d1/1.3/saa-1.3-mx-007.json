@@ -1,0 +1,87 @@
+{
+  "id": "saa-1.3-mx-007",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-S6",
+    "1.3-K3"
+  ],
+  "services": [
+    "Amazon S3",
+    "AWS Command Line Interface"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "条件付き書き込み",
+    "S3 バージョニング",
+    "MFA 削除",
+    "AWS CLI"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "陸上競技の記録を認定する団体では、複数の計測端末が記録番号をキーにして、計測結果を Amazon S3 に書き込みます。バケットでは S3 バージョニングが有効で、ライフサイクル設定はありません。複数の端末が同じ番号の記録を同時に送ることがあります。書き込み（PUT）の時点で同じキーに現行のデータがあれば、その PUT を失敗させる必要があります。また、記録の特定のバージョンを完全に削除するときと、バケットのバージョニングの状態を変更するときには、多要素認証を求めます。両方のセキュリティ要件を満たす対応はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "各端末が記録を登録する際、PUT リクエストに If-None-Match: * ヘッダーを付ける。",
+      "correct": true,
+      "rationale": "Amazon S3 が書き込み時に同じキーの現行バージョンを確認します。現行のデータがあると条件が成立せず、同じ番号での重複登録は失敗します。"
+    },
+    {
+      "id": "b",
+      "text": "各端末が登録前に同じキーのデータの有無を調べ、見つからなければ無条件で PUT する。",
+      "correct": false,
+      "rationale": "端末が確認を終えてから PUT するまでに、別の端末が先に登録する可能性があります。その場合も、無条件で PUT すると同じキーに新しいバージョンが作られます。"
+    },
+    {
+      "id": "c",
+      "text": "バケット所有者のルートアカウントで AWS CLI を使い、バケットの MFA 削除を有効にする。",
+      "correct": true,
+      "rationale": "MFA 削除を有効にできるのはバケット所有者のルートアカウントだけです。設定後はバージョンの完全な削除とバージョニングの状態変更の両方に多要素認証が必要です。"
+    },
+    {
+      "id": "d",
+      "text": "バケットの S3 バージョニングを有効にしたまま、各端末から同じ記録番号のキーに無条件で PUT する。",
+      "correct": false,
+      "rationale": "バージョニングが有効なら、同じキーに書き込んでも以前の記録は残ります。ただし、新しいバージョンが作成されるため、重複登録をその場で拒否できません。"
+    },
+    {
+      "id": "e",
+      "text": "バケットの管理権限を持つ IAM ロールを引き受け、AWS CLI でバケットの MFA 削除を有効にする。",
+      "correct": false,
+      "rationale": "AWS CLI は MFA 削除の設定に使えますが、有効にできるのはバケット所有者のルートアカウントだけです。バケットを管理できる IAM ロールでも有効にできません。"
+    }
+  ],
+  "explanation": "Amazon S3 では、保存したデータをオブジェクトと呼び、バケット内でその名前に当たるのがキーです。バージョニングが有効な場合、同じキーにもう一度書き込むと、以前の記録を残したまま新しいバージョンができます。\n\n例えば、2 台の端末がほぼ同時に登録状況を調べると、どちらも同じ番号を未登録と判断することがあります。そこで、PUT に書き込みの条件を示すヘッダー If-None-Match: * を付け、S3 に書き込み時点の状態を判定させます。書き込めるのは、現行バージョンがない場合か、現行バージョンが削除済みを示す印（削除マーカー）の場合です。\n\n各バージョンを区別するバージョン ID を指定せずに削除すると、削除マーカーが追加されます。ID を指定して削除すると、そのバージョンは完全に削除されます。MFA 削除を有効にすると、この完全な削除とバージョニングの状態変更の両方に多要素認証（MFA）が必要になります。データの移行や削除を自動化するライフサイクル設定とは併用できません。\n\nMFA 削除を有効にできるのはバケット所有者のルートアカウントだけです。バケットを管理する権限を一時的に得られる IAM ロールでも有効にできません。設定には、コマンドで AWS を操作するツールである AWS Command Line Interface（AWS CLI）か API を使います。",
+  "keyPoints": [
+    "同じキーに現行のデータがあるときに書き込みを拒否するには、PUT に If-None-Match: * を付ける",
+    "S3 バージョニングは過去の版を残すが、同じキーへの新しい版の追加は防がない",
+    "MFA 削除はバージョンの完全な削除とバージョニングの状態変更に多要素認証を求める",
+    "MFA 削除は、バケット所有者のルートアカウントで AWS CLI か API を使って有効にし、ライフサイクル設定とは併用できない"
+  ],
+  "references": [
+    {
+      "title": "How to prevent object overwrites with conditional writes",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html"
+    },
+    {
+      "title": "Configuring MFA delete",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/MultiFactorAuthenticationDelete.html"
+    },
+    {
+      "title": "Deleting object versions from a versioning-enabled bucket - Amazon Simple Storage Service",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectVersions.html"
+    },
+    {
+      "title": "What is Amazon S3? - Amazon Simple Storage Service",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

@@ -1,0 +1,82 @@
+{
+  "id": "saa-4.1-mx-001",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.1",
+  "knowledgeRefs": [
+    "4.1-K6",
+    "4.1-S10"
+  ],
+  "services": [
+    "Amazon EBS",
+    "Amazon EC2"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "起動ボリューム",
+    "IOPS",
+    "汎用 SSD",
+    "コールド HDD"
+  ],
+  "difficulty": 1,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "地質調査会社は、Amazon EC2 インスタンスに起動用と解析用の Amazon EBS ボリュームを接続します。起動用の容量は 100 GiB です。昼夜を問わず、この容量で 1 回あたり 16 KiB の読み書きを毎秒 3,000 回（3,000 IOPS）維持する必要があります。インスタンスの性能には余裕があります。解析用には地層データを保存する 4 TiB の HDD を使います。数か月に一度、先頭から順に読み出すだけなので、速度よりも保存単価を重視します。最もコスト効率の高い構成にするには、どのボリュームを選ぶべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "起動用に 100 GiB の汎用 SSD（gp2）を使用します。",
+      "correct": false,
+      "rationale": "100 GiB の gp2 の基本性能は、1 GiB あたり 3 IOPS で計 300 IOPS です。3,000 IOPS を出せるのは、蓄えた I/O クレジットが残っている間です。"
+    },
+    {
+      "id": "b",
+      "text": "解析用にコールド HDD（sc1）を使用します。",
+      "correct": true,
+      "rationale": "sc1 はアクセス頻度の低いデータを低コストで保存するための HDD です。同じ 4 TiB の地層データを保存するなら、st1 よりも保存料金を抑えられます。"
+    },
+    {
+      "id": "c",
+      "text": "起動用に 100 GiB の汎用 SSD（gp3）を基本性能のまま使用します。",
+      "correct": true,
+      "rationale": "gp3 は起動用に使える SSD です。容量に関係なく 3,000 IOPS が料金に含まれるため、100 GiB のまま追加料金なしで必要な性能を維持できます。"
+    },
+    {
+      "id": "d",
+      "text": "起動用にスループット最適化 HDD（st1）を使用します。",
+      "correct": false,
+      "rationale": "st1 は大きなデータを順に処理するための HDD です。Amazon EBS では、st1 をインスタンスの起動ボリュームに指定できません。"
+    },
+    {
+      "id": "e",
+      "text": "解析用にスループット最適化 HDD（st1）を使用します。",
+      "correct": false,
+      "rationale": "st1 は、大きなデータを頻繁に順次処理する場合に向きます。数か月に一度の解析で読み取り速度を重視しない場合は、sc1 の方が保存単価を抑えられます。"
+    }
+  ],
+  "explanation": "Amazon EBS のボリュームは、Amazon EC2 インスタンスに接続してディスクのように使います。起動用には、細かな読み書きが続いても毎秒 3,000 回を維持できるものが必要です。\n\n汎用 SSD の gp3 は容量に関係なく、基本性能の 3,000 IOPS を維持できます。100 GiB の gp2 の基本性能は、1 GiB あたり 3 IOPS で計 300 IOPS です。蓄えた I/O クレジットを消費して一時的に性能を引き上げることをバーストと呼びます。この gp2 もバーストで 3,000 IOPS まで出せますが、クレジットが尽きると 300 IOPS に戻ります。\n\n解析用の HDD は、データを先頭から順に読み出す頻度で選びます。頻繁に読み出し、単位時間に転送できるデータ量（スループット）を重視するなら st1 が適しています。今回は数か月に一度しか読まないため、保存単価の低い sc1 が適しています。どちらの HDD も起動用には使えません。",
+  "keyPoints": [
+    "負荷が長く続く場合は、バースト時の最大 IOPS と持続できる基本 IOPS を区別する",
+    "gp3 は小容量でも基本性能に 3,000 IOPS が含まれる",
+    "大きなデータを順に読む場合は、頻繁に読むなら st1、低頻度で保存単価を重視するなら sc1 が適している"
+  ],
+  "references": [
+    {
+      "title": "Amazon EBS General Purpose SSD volumes",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"
+    },
+    {
+      "title": "Amazon EBS Throughput Optimized HDD and Cold HDD volumes",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/hdd-vols.html"
+    },
+    {
+      "title": "Amazon EBS volume types",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

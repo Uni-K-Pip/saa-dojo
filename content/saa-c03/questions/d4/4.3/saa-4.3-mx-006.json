@@ -1,0 +1,82 @@
+{
+  "id": "saa-4.3-mx-006",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.3",
+  "knowledgeRefs": [
+    "4.3-S2",
+    "4.3-K7",
+    "4.3-K8"
+  ],
+  "services": [
+    "Amazon RDS"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "SQL Server",
+    "リードレプリカ",
+    "リザーブド DB インスタンス",
+    "サイズ柔軟性"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "食品卸会社は、Microsoft SQL Server 専用の仕入れ管理ソフトのデータベースを Amazon RDS に移します。コードは変えず、帳票作成用にリードレプリカを 1 台使います。候補のバージョンはリードレプリカの対応範囲内で、各インスタンスは仮想 CPU（vCPU）が 4 つ以上です。複製元となる本番機で自動バックアップを有効にします。本番機と検証機のうち、1 年間にわたって割引を使い続けられる分だけリザーブド DB インスタンスを購入します。本番機は構成を変えずに常時稼働します。検証機は途中で同じファミリーの別のサイズに変え、元のサイズを使う DB は残りません。最もコスト効率の高い構成と、割引額の正しい見積もり方はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon RDS for SQL Server Standard Edition を選び、帳票用のリードレプリカを 1 台作成します。",
+      "correct": false,
+      "rationale": "バージョン、vCPU 数、自動バックアップの条件を満たしても、Standard Edition では RDS for SQL Server のリードレプリカを作成できません。"
+    },
+    {
+      "id": "b",
+      "text": "本番機の構成に合う予約を 1 台分購入し、DB インスタンスの時間料金だけに割引を適用して試算します。",
+      "correct": true,
+      "rationale": "構成を変えずに稼働する本番機なら、契約期間を通じて同じ予約の割引を使えます。割引の対象はオンデマンドの DB インスタンスの時間料金に限られます。"
+    },
+    {
+      "id": "c",
+      "text": "本番機と検証機の両方を予約し、検証機のサイズを変えた後も両方の時間料金に割引を適用して試算します。",
+      "correct": false,
+      "rationale": "SQL Server の予約では、同じファミリーでも別のサイズに割引が引き継がれません。購入済みの予約は取り消せず、サイズ変更後は検証機の分の割引を使えなくなります。"
+    },
+    {
+      "id": "d",
+      "text": "本番機の構成に合う予約を 1 台分購入し、DB インスタンスの時間料金とストレージ料金の合計に割引を適用して試算します。",
+      "correct": false,
+      "rationale": "構成が変わらない本番機を予約する点は適切です。ストレージ料金は割引の対象外なので、合計に割引を適用すると削減額を過大に見積もることになります。"
+    },
+    {
+      "id": "e",
+      "text": "Amazon RDS for SQL Server Enterprise Edition を選び、帳票用のリードレプリカを 1 台作成します。",
+      "correct": true,
+      "rationale": "RDS for SQL Server のリードレプリカには Enterprise Edition が必要です。今回はバージョンと vCPU 数の条件を満たし、複製元の自動バックアップも有効にします。"
+    }
+  ],
+  "explanation": "帳票の集計を本番機から切り離すには、読み取り専用の複製（リードレプリカ）を使います。Amazon RDS for SQL Server でリードレプリカを使えるのは Enterprise Edition だけです。対応するバージョン、4 vCPU 以上のクラス、複製元の自動バックアップという条件をそろえても、Standard Edition では作成できません。\n\nリザーブド DB インスタンスは、一定期間の利用を約束して料金の割引を受ける仕組みです。予約はリージョンとインスタンスタイプに結び付いています。一部のデータベースエンジンでは、同じリージョン、エンジン、ファミリーのままサイズを変えても、自動で割引が引き継がれます。これをサイズ柔軟性と呼びます。SQL Server は対象外です。\n\n検証機のサイズを変えると、元のサイズの予約を使える DB が残りません。購入した予約は取り消せないため、今回は構成が変わらない本番機の分だけ予約します。割引額を見積もるときは、DB インスタンスの時間料金にだけ割引を適用します。ストレージやバックアップの料金まで割り引くと、削減額を実際より大きく見積もってしまいます。",
+  "keyPoints": [
+    "RDS for SQL Server のリードレプリカには、Enterprise Edition、対応バージョン、4 vCPU 以上のクラス、複製元の自動バックアップが必要",
+    "SQL Server の予約にはサイズ柔軟性がなく、購入後に取り消せないため、同じサイズを使い続けるか確認する",
+    "リザーブド DB インスタンスの割引は時間料金に限られ、ストレージやバックアップの料金は対象外"
+  ],
+  "references": [
+    {
+      "title": "Working with read replicas for Microsoft SQL Server in Amazon RDS - Amazon Relational Database Service",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/SQLServer.ReadReplicas.html"
+    },
+    {
+      "title": "Reserved DB instances for Amazon RDS",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html"
+    },
+    {
+      "title": "Working with DB instance read replicas",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

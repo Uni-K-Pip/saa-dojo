@@ -1,0 +1,90 @@
+{
+  "id": "saa-4.4-mx-007",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.4",
+  "knowledgeRefs": [
+    "4.4-S5",
+    "4.4-S3",
+    "4.4-K7"
+  ],
+  "services": [
+    "VPC endpoints",
+    "Amazon S3",
+    "Amazon Route 53",
+    "Amazon VPC"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "Amazon S3",
+    "プライベート DNS",
+    "ゲートウェイエンドポイント",
+    "インターフェイスエンドポイント",
+    "Route 53 VPC Resolver"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "醸造所は社内と VPC 内から、VPC と同じリージョンの Amazon S3 に仕込み記録を送ります。S3 の標準のリージョン別 URL は変えられません。社内と VPC は AWS Direct Connect で接続済みです。VPC の DNS 解決と DNS ホスト名は有効です。VPC 内の端末は S3 の名前解決に Route 53 VPC Resolver を直接使います。S3 のインターフェイスエンドポイントと、対象サブネットから S3 のゲートウェイエンドポイントへの経路は設定済みです。社内 DNS から S3 の問い合わせを VPC に転送し、両環境で VPC エンドポイントを使います。データ処理料金を最小限に抑える設定はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "社内 DNS から対象の S3 ドメインの問い合わせを Route 53 VPC Resolver のアウトバウンドエンドポイントに転送します。",
+      "correct": false,
+      "rationale": "アウトバウンドエンドポイントは VPC から社内の DNS に問い合わせを転送するために使います。社内から VPC に問い合わせる今回の方向とは逆です。"
+    },
+    {
+      "id": "b",
+      "text": "S3 のインターフェイスエンドポイントで、プライベート DNS を「インバウンド Resolver エンドポイントのみ」に設定します。",
+      "correct": true,
+      "rationale": "社内 DNS から転送された問い合わせには、インターフェイスエンドポイントのアドレスが返ります。VPC 内で Resolver に直接問い合わせる端末は、追加料金のないゲートウェイエンドポイントを使えます。"
+    },
+    {
+      "id": "c",
+      "text": "社内 DNS から対象の S3 ドメインの問い合わせを Route 53 VPC Resolver のインバウンドエンドポイントに転送します。",
+      "correct": true,
+      "rationale": "インバウンドエンドポイントは、社内 DNS から VPC に転送された問い合わせを受け付けます。これにより、社内の端末は標準の URL のまま AWS 側で接続先を調べられます。"
+    },
+    {
+      "id": "d",
+      "text": "S3 のインターフェイスエンドポイントで、インバウンドに限定せずに VPC 全体でプライベート DNS を有効にします。",
+      "correct": false,
+      "rationale": "社内からの通信に加えて、VPC 内から標準の名前で接続する通信もインターフェイスエンドポイントを通ります。ゲートウェイへの経路があってもデータ処理料金がかかります。"
+    },
+    {
+      "id": "e",
+      "text": "S3 のゲートウェイエンドポイントだけを残し、社内からの通信にも AWS Direct Connect 経由でその経路を使います。",
+      "correct": false,
+      "rationale": "ゲートウェイエンドポイントを利用できる範囲には、AWS Direct Connect の先にある社内端末は含まれません。社内から記録を送るための経路が不足します。"
+    }
+  ],
+  "explanation": "DNS は、接続先の名前から IP アドレスを調べる仕組みです。AWS 上の仮想ネットワーク（VPC）では、Route 53 VPC Resolver（旧称 Route 53 Resolver）がこの問い合わせに答えます。社内 DNS からの問い合わせを VPC で受け付ける窓口がインバウンドエンドポイントです。アウトバウンドエンドポイントは VPC から社内へ問い合わせるときに使います。\n\nS3 のインターフェイスエンドポイントでプライベート DNS を有効にすると、S3 の標準の名前でそのエンドポイントのプライベート IP アドレスを取得できます。今回はこの設定を「インバウンド Resolver エンドポイントのみ」に限定します。社内の端末は、社内 DNS が転送した問い合わせの回答を使い、専用線経由でインターフェイスエンドポイントに接続します。社内端末からゲートウェイエンドポイントは利用できません。\n\nVPC 内の端末は Resolver に直接問い合わせるため、インバウンドエンドポイントを経由しません。S3 への通信は、サブネットのルートテーブル（通信の経路を決める表）に従って、追加料金のないゲートウェイエンドポイントを通ります。プライベート DNS を VPC 全体に適用すると、VPC 内からの通信もインターフェイスエンドポイントを通り、データ処理料金がかかります。",
+  "keyPoints": [
+    "Resolver のインバウンドとアウトバウンドは、VPC から見た DNS の問い合わせの向きで選ぶ",
+    "S3 のゲートウェイエンドポイントは Direct Connect でつながる社内端末からは利用できない",
+    "S3 のプライベート DNS をインバウンドに限定するときは、DNS の問い合わせ経路とゲートウェイエンドポイントへの経路を確認する"
+  ],
+  "references": [
+    {
+      "title": "Gateway endpoints for Amazon S3",
+      "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"
+    },
+    {
+      "title": "What is Route 53 VPC Resolver?",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html"
+    },
+    {
+      "title": "AWS PrivateLink for Amazon S3 - Amazon Simple Storage Service",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/privatelink-interface-endpoints.html"
+    },
+    {
+      "title": "Gateway endpoints - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

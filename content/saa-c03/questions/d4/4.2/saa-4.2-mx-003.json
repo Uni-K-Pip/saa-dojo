@@ -1,0 +1,86 @@
+{
+  "id": "saa-4.2-mx-003",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.2",
+  "knowledgeRefs": [
+    "4.2-K5",
+    "4.2-S3"
+  ],
+  "services": [
+    "Amazon CloudFront",
+    "AWS Lambda"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "CloudFront Functions",
+    "Lambda@Edge",
+    "リダイレクト",
+    "オリジンレスポンス"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "料理教室は従量課金の Amazon CloudFront でレシピを配信しています。受講者から HTTPS のリクエストが届くと、キャッシュを調べる前に軽量な JavaScript で URL のパスを確認します。旧 URL なら新しい URL に案内します。配信元は HTTP 404 などのエラーを含むすべての応答に X-Recipe-Version ヘッダーを付けます。配信元から応答が届いたときだけ、キャッシュに保存する前に既存の Python ライブラリでこの値を解析します。両方の処理を同じ配信設定のエッジで実行します。関数の料金を最も低く抑えられる組み合わせはどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "応答ヘッダーの解析には、オリジンレスポンスで実行する Lambda@Edge を使います。",
+      "correct": true,
+      "rationale": "配信元から応答が届くと、キャッシュに保存する前に Python で X-Recipe-Version を解析できます。配信元がエラーを返した場合も実行され、有効なキャッシュから返すときには実行されません。"
+    },
+    {
+      "id": "b",
+      "text": "旧 URL の判定には、ビューアーリクエストで実行する Lambda@Edge を使います。",
+      "correct": false,
+      "rationale": "キャッシュを調べる前に旧 URL を判定できます。ただし、パスを調べて転送先を知らせる軽い処理なら、CloudFront Functions の方が実行料金を抑えられます。"
+    },
+    {
+      "id": "c",
+      "text": "旧 URL の判定には、ビューアーリクエストで実行する CloudFront Functions を使います。",
+      "correct": true,
+      "rationale": "利用者からリクエストを受けた時点で、キャッシュを調べる前にパスを判定できます。軽量な JavaScript でのリダイレクトに向き、Lambda@Edge より低料金です。"
+    },
+    {
+      "id": "d",
+      "text": "応答ヘッダーの解析には、ビューアーレスポンスで実行する Lambda@Edge を使います。",
+      "correct": false,
+      "rationale": "配信元が HTTP 404 を返すと関数は実行されず、ヘッダーを解析できません。逆に、キャッシュから正常なページを返すときにも関数が実行されます。"
+    },
+    {
+      "id": "e",
+      "text": "旧 URL の判定には、オリジンリクエストで実行する Lambda@Edge を使います。",
+      "correct": false,
+      "rationale": "配信元にリクエストを転送するときにだけ実行されます。旧 URL に対応するページが有効なキャッシュに残っていれば、転送先を判定する機会がありません。"
+    }
+  ],
+  "explanation": "CloudFront は、利用者（ビューアー）に近い配信拠点（エッジ）にページのコピーを一時保存します。これがキャッシュです。古い教材のリンクを開いたとき、以前のレシピがキャッシュに残っていても、新しい URL に案内する必要があります。\n\nビューアーリクエストの関数は、利用者からの要求を受けてキャッシュを調べる前に動きます。配信元（オリジン）への転送時に動くオリジンリクエストの関数では、キャッシュから返すときに判定できません。ブラウザに別の URL への移動を促すリダイレクトのような軽い処理には、Lambda@Edge より低料金の CloudFront Functions が適しています。\n\n応答に添える情報をヘッダーと呼びます。今回は、配信元がエラー時にも付ける X-Recipe-Version が解析の対象です。オリジンレスポンスの Lambda@Edge なら、配信元から応答を受け取った後、キャッシュに保存する前に Python でこの値を解析できます。配信元がエラーを返したときも実行されます。\n\n一方、利用者に応答を返す直前のビューアーレスポンスでは、配信元が 400 以上のステータスコードを返すと関数は動きません。同じ配信設定でも、ビューアーリクエストの CloudFront Functions とオリジンレスポンスの Lambda@Edge は併用できます。",
+  "keyPoints": [
+    "キャッシュから返す場合も URL を判定するには、ビューアーリクエストを使う",
+    "軽い JavaScript によるリダイレクトには CloudFront Functions が低コスト",
+    "配信元がエラーを返したときも応答ヘッダーを解析するには、オリジンレスポンスで Lambda@Edge を実行する"
+  ],
+  "references": [
+    {
+      "title": "Differences between CloudFront Functions and Lambda@Edge - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html"
+    },
+    {
+      "title": "Amazon CloudFront FAQs",
+      "url": "https://aws.amazon.com/cloudfront/faqs/"
+    },
+    {
+      "title": "CloudFront events that can trigger a Lambda@Edge function",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-cloudfront-trigger-events.html"
+    },
+    {
+      "title": "Restrictions on all edge functions - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-function-restrictions-all.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

@@ -1713,7 +1713,7 @@
       "id": "s3.lifecycle-newer-noncurrent-versions",
       "title": "残す非現行バージョンの数の指定",
       "kind": "feature",
-      "text": "S3 ライフサイクルの NoncurrentVersionExpiration アクションには、非現行になってからの日数（NoncurrentDays）に加えて、残す新しい非現行バージョンの数（NewerNoncurrentVersions、1〜100）を指定できる。数も指定すると、新しい方から指定した数の非現行バージョンは残る。それより古い非現行バージョンのうち、日数の値も超えたものが、完全に削除される。数を指定するには、ルールに Filter 要素も必要である。",
+      "text": "S3 ライフサイクルで、非現行バージョンを別のストレージクラスへ移す NoncurrentVersionTransition アクションと、完全に削除する NoncurrentVersionExpiration アクションには、それぞれ、非現行になってからの日数（NoncurrentDays）に加えて、残す新しい非現行バージョンの数（NewerNoncurrentVersions、1〜100）を指定できる。数を指定したアクションは、ルールの対象のオブジェクトごとに、新しい方からその数までの非現行バージョンには適用されない。それより古く、非現行になってからの日数が、そのアクションに指定した値を超えた非現行バージョンが、そのアクションの対象になる。数を指定するには、ルールに Filter 要素も必要である。",
       "depth": "detail",
       "sources": [
         {

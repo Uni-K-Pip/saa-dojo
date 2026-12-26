@@ -1,0 +1,85 @@
+{
+  "id": "saa-3.3-mx-001",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.3",
+  "knowledgeRefs": [
+    "3.3-S2",
+    "3.3-K3"
+  ],
+  "services": [
+    "Amazon DynamoDB"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "ローカルセカンダリインデックス",
+    "強力な整合性のある読み取り",
+    "キー条件式",
+    "範囲検索"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "自転車部品の検査会社は、Amazon DynamoDB に検査記録のテーブルを新設します。工場 ID をパーティションキー、検査番号をソートキーとする設計は変更できません。検査番号の順序と検査時刻の順序は一致しません。各記録には検査時刻も数値で保存します。工場ごとのデータ量は索引を含めても 10 GB 未満に収まります。確認画面で工場と時間帯を指定すると、該当する検査番号を検査時刻が早い順に表示します。登録に成功した検査は、直後の照会にも反映する必要があります。指定した時間帯以外の記録を読み取らずに検索性能を高めるには、どの設計と読み取り方法を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "テーブルの作成時に、工場 ID をパーティションキー、検査時刻をソートキーとするグローバルセカンダリインデックスを作成する。",
+      "correct": false,
+      "rationale": "この索引で工場ごとに検査時刻の範囲を指定できますが、テーブルからの反映は非同期です。結果整合性のある読み取りしか使えず、登録したばかりの検査が結果に含まれないことがあります。"
+    },
+    {
+      "id": "b",
+      "text": "索引に対する Query で、工場 ID の一致と検査時刻の範囲をキー条件式に指定し、ConsistentRead を true にする。",
+      "correct": true,
+      "rationale": "工場 ID の一致と検査時刻の範囲をキー条件式に指定すると、該当する記録に読み取りを絞れます。ローカルセカンダリインデックスで ConsistentRead を true にすれば、直前に成功した書き込みも反映されます。"
+    },
+    {
+      "id": "c",
+      "text": "元のテーブルを工場 ID で Query し、ConsistentRead を true にする。フィルター式で検査時刻を絞り、画面側で時刻順に並べる。",
+      "correct": false,
+      "rationale": "直前の書き込みは反映されますが、フィルター式を適用するのは読み取りの後です。対象の工場で別の時間帯に行った検査の記録も読み取るため、画面に表示しない分にも読み取り容量を使います。"
+    },
+    {
+      "id": "d",
+      "text": "テーブルの運用開始後に、工場 ID をパーティションキー、検査時刻をソートキーとするローカルセカンダリインデックスを追加する。",
+      "correct": false,
+      "rationale": "キーの構成は時刻による範囲検索に合い、強力な整合性のある読み取りも使えます。ただし、ローカルセカンダリインデックスを定義できるのはテーブルの作成時に限られます。"
+    },
+    {
+      "id": "e",
+      "text": "テーブルの作成時に、工場 ID をパーティションキー、検査時刻をソートキーとするローカルセカンダリインデックスを作成する。",
+      "correct": true,
+      "rationale": "テーブルの作成時にこの索引を定義すると、工場ごとに検査時刻順に検索して検査番号を取得できます。直前の書き込みを反映できる強力な整合性のある読み取りにも対応します。"
+    }
+  ],
+  "explanation": "パーティションキーは記録をまとめる単位を決め、ソートキーはその中の並び順を決めます。元のテーブルでは同じ工場の記録が検査番号順に並びます。例えば午前中の検査を探すとき、検査番号からはどの範囲を読めばよいか分かりません。\n\nローカルセカンダリインデックス（LSI）は、元のテーブルと同じパーティションキーで、別のソートキーを使える索引です。テーブルの作成時に、検査時刻をソートキーとする LSI を定義します。元のテーブルのソートキーである検査番号も自動的に索引に含まれます。LSI を使う場合、工場 ID ごとのデータ量はテーブルと索引を合わせて 10 GB までです。今回の規模なら上限に収まります。\n\nキーを指定して検索する操作を Query と呼びます。読み取る対象を決めるキー条件式に、工場 ID の一致と検査時刻の範囲を指定します。この索引では、既定で検査時刻の数値が小さい順に結果が返ります。元のテーブルを工場 ID で検索し、フィルター式で対象外の時間帯を除く方法では、除いた分も読み取り容量を消費します。\n\n既定の結果整合性では、直前に成功した書き込みがまだ見えないことがあります。LSI の Query で ConsistentRead を true にすると、強力な整合性のある読み取りを選べます。これで直前の登録も結果に反映されます。グローバルセカンダリインデックスで使えるのは結果整合性のある読み取りだけです。",
+  "keyPoints": [
+    "同じパーティションキーで別の並び順を使う LSI は、テーブルの作成時に定義する",
+    "直前の書き込みを反映するには、強力な整合性のある読み取りに対応したテーブルや LSI で ConsistentRead を true にする",
+    "読み取り範囲を絞る条件はキー条件式に入れる（フィルター式は、読み取ったあとに適用される）"
+  ],
+  "references": [
+    {
+      "title": "Local secondary indexes",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/LSI.html"
+    },
+    {
+      "title": "DynamoDB read consistency",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+    },
+    {
+      "title": "Query - Amazon DynamoDB API Reference",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_Query.html"
+    },
+    {
+      "title": "Filter expressions for the Query operation in DynamoDB",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Query.FilterExpression.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

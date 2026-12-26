@@ -1,0 +1,89 @@
+{
+  "id": "saa-4.2-mx-002",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.2",
+  "knowledgeRefs": [
+    "4.2-K1",
+    "4.2-K2"
+  ],
+  "services": [
+    "AWS Cost and Usage Report",
+    "AWS Organizations",
+    "Amazon S3",
+    "Amazon EC2"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "一括請求",
+    "CUR 2.0",
+    "AWS Data Exports",
+    "レポートの上書き"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "ゲーム配信会社は AWS Organizations の一括請求を利用し、制作部門ごとにメンバーアカウントを 1 つずつ持っています。経理は AWS Data Exports で、指定した 3 部門の Amazon EC2 の利用明細を 1 つのエクスポートにまとめます。配信先はバージョニングが無効な共用の Amazon S3 バケットです。対象外の部門の行や不要な列は、このバケットに置けません。経理は各請求期間の明細を集計します。同じ期間の更新履歴は不要です。S3 の保存コストを最も低く抑えるには、どの設定を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "管理アカウントで CUR 2.0 を作成し、エクスポートの SQL で対象の 3 部門の EC2 の行と必要な列を選びます。",
+      "correct": true,
+      "rationale": "一括請求の管理アカウントからは全メンバーアカウントの明細を扱えます。エクスポートの SQL で 3 部門の EC2 の明細に絞り、そのうち必要な列だけを S3 に届けられます。"
+    },
+    {
+      "id": "b",
+      "text": "明細ファイルの配信には新規作成を選び、請求期間ごとに上書きされるマニフェストで集計対象を特定します。",
+      "correct": false,
+      "rationale": "請求期間ごとのマニフェストを参照すれば、最新の明細を特定できます。ただし、新規作成では以前の明細ファイルも S3 に残るため、保存量が増えます。"
+    },
+    {
+      "id": "c",
+      "text": "対象部門のメンバーアカウントの 1 つで CUR 2.0 を作成し、エクスポートの SQL で 3 部門の EC2 の行と必要な列を選びます。",
+      "correct": false,
+      "rationale": "メンバーアカウントの CUR 2.0 に含まれるのは自分のアカウントの明細だけです。SQL に残りの 2 部門のアカウントを指定しても、その明細は取得できません。"
+    },
+    {
+      "id": "d",
+      "text": "管理アカウントで CUR 2.0 の全明細を共用バケットに配信し、集計時の SQL で 3 部門の EC2 の行と必要な列を選びます。",
+      "correct": false,
+      "rationale": "集計するデータは絞れますが、SQL を実行する時点で、対象外の部門の行や不要な列がすでに共用バケットに届いています。"
+    },
+    {
+      "id": "e",
+      "text": "明細ファイルの配信には上書きを選び、マニフェストが届いてから該当する請求期間の明細を集計します。",
+      "correct": true,
+      "rationale": "上書きは同じ請求期間の明細に適用されます。バージョニングが無効なので、請求期間ごとに最新の明細を残しながら、過去の更新分の保存コストを抑えられます。"
+    }
+  ],
+  "explanation": "AWS Data Exports の Cost and Usage Report 2.0（CUR 2.0）は、AWS の料金と使用量の明細を出力するレポートです。一括請求では、管理アカウントで作ると組織全体の明細を扱えます。メンバーアカウントで作ると、その部門の明細しか扱えません。\n\nSQL は、表から必要な行や列を選ぶときなどに使う言語です。エクスポートを作るときに SQL で部門やサービス、必要な列を指定すると、絞り込んだ結果が S3 に届きます。集計時に絞り込む方法では、対象外の部門の明細や不要な列も共用バケットに届いてしまいます。\n\n明細ファイルの配信が完了すると、ファイルの場所などを記したマニフェストが届きます。明細ファイルを新規作成する場合も、請求期間ごとのマニフェストは上書きされます。そこから最新の明細を特定できますが、以前の明細ファイルも残り、保存量が増えます。\n\n明細ファイル自体の上書きを選ぶと、同じ請求期間の明細が更新されます。今回は複数の版を残す S3 バージョニングが無効なので、請求期間ごとに最新の明細を保ちながら保存量を抑えられます。",
+  "keyPoints": [
+    "複数のメンバーアカウントの明細を 1 つの CUR 2.0 にまとめるときは、管理アカウントで作成する",
+    "共用の配信先に置けないデータは、エクスポートの SQL で除外する",
+    "マニフェストで最新の明細を特定できても、明細ファイルの新規作成を選ぶと以前の更新分も残る",
+    "更新分の保存コストを抑えるには、明細ファイルの上書きと S3 バージョニングの設定を確認する"
+  ],
+  "references": [
+    {
+      "title": "Cost and Usage Report (CUR) 2.0",
+      "url": "https://docs.aws.amazon.com/cur/latest/userguide/table-dictionary-cur2.html"
+    },
+    {
+      "title": "What is AWS Data Exports?",
+      "url": "https://docs.aws.amazon.com/cur/latest/userguide/what-is-data-exports.html"
+    },
+    {
+      "title": "Understanding export delivery",
+      "url": "https://docs.aws.amazon.com/cur/latest/userguide/dataexports-export-delivery.html"
+    },
+    {
+      "title": "What is Amazon S3? - Amazon Simple Storage Service",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

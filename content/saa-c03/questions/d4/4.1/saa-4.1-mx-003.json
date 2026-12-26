@@ -1,0 +1,82 @@
+{
+  "id": "saa-4.1-mx-003",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.1",
+  "knowledgeRefs": [
+    "4.1-S6",
+    "4.1-K7"
+  ],
+  "services": [
+    "Amazon S3",
+    "Amazon S3 Glacier"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "S3 Glacier Deep Archive",
+    "取り出しの種類",
+    "一時的なコピー",
+    "保存料金"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "美術館は収蔵品の画像を Amazon S3 の S3 Glacier Deep Archive に保管しています。学芸員は企画展の図録に載せる作品を選びます。画像ごとに、復元が完了してから 48 時間はいつでも閲覧できるようにする必要があります。その後は長期間、画像を使いません。取り出し時間の目安は通常 12 時間以内とし、原本は今のストレージクラスに残します。保存コストを最小限に抑えるには、取り出しの種類と一時的なコピーの有効日数をどう指定すべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "画像の復元には標準（Standard）を使います。",
+      "correct": true,
+      "rationale": "S3 Glacier Deep Archive で標準を選ぶと、通常 12 時間以内に取り出せます。復元の完了までにかかる時間の目安が要件に合います。"
+    },
+    {
+      "id": "b",
+      "text": "画像の復元には大容量（Bulk）を使います。",
+      "correct": false,
+      "rationale": "S3 Glacier Deep Archive で大容量を選んだ場合、取り出し時間の目安は通常 48 時間以内です。通常 12 時間以内という条件には合いません。"
+    },
+    {
+      "id": "c",
+      "text": "一時的なコピーの有効日数を 7 日に設定します。",
+      "correct": false,
+      "rationale": "7 日なら閲覧に必要な期間を確保できます。ただし、閲覧を終えてもコピーが残っている間は原本とコピーの両方に保存料金がかかり、余分な費用が発生します。"
+    },
+    {
+      "id": "d",
+      "text": "一時的なコピーの有効日数を 2 日に設定します。",
+      "correct": true,
+      "rationale": "各画像の復元後に必要な 48 時間は、2 日の指定で確保できます。原本をそのまま残し、7 日を指定する場合よりもコピーの保存料金を抑えられます。"
+    },
+    {
+      "id": "e",
+      "text": "画像の復元には迅速（Expedited）を使います。",
+      "correct": false,
+      "rationale": "迅速は S3 Glacier Flexible Retrieval で利用できますが、今回の原本を保存している S3 Glacier Deep Archive では選べません。"
+    }
+  ],
+  "explanation": "S3 Glacier Deep Archive は、めったに使わないデータの長期保管に向くストレージクラスです。保管中の画像を読むには、まず復元を依頼し、Amazon S3 の保存先（バケット）に一時的なコピーが用意されるのを待ちます。\n\n復元を待つ時間は、原本のストレージクラスと取り出しの種類によって変わります。大容量で取り出す場合、S3 Glacier Flexible Retrieval（旧称 S3 Glacier）では通常 5〜12 時間ですが、S3 Glacier Deep Archive では通常 48 時間以内です。S3 Glacier Deep Archive では迅速は選べません。通常 12 時間以内という目安に合うのは標準です。\n\nコピーの有効日数は、復元後に画像を利用する期間に合わせます。今回は画像ごとに復元が完了してから 48 時間、つまり 2 日間読めれば十分です。原本は元のストレージクラスに残り、コピーがある間は両方に保存料金がかかります。7 日を指定すると、閲覧を終えた後もコピーを長く保存する分だけ費用が増えます。",
+  "keyPoints": [
+    "取り出し方法の名前が同じでも、保存先のストレージクラスによって所要時間は変わる",
+    "取り出しにかかる時間と、個々のデータを復元後に利用する期間を分けて考える",
+    "原本と復元したコピーは両方とも課金対象になるため、閲覧に必要な日数を指定する"
+  ],
+  "references": [
+    {
+      "title": "Understanding archive retrieval options",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/restoring-objects-retrieval-options.html"
+    },
+    {
+      "title": "Restoring an archived object",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/restoring-objects.html"
+    },
+    {
+      "title": "Understanding S3 Glacier storage classes for long-term data storage",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/glacier-storage-classes.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

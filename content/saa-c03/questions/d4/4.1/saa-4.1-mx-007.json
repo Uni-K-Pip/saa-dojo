@@ -1,0 +1,87 @@
+{
+  "id": "saa-4.1-mx-007",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.1",
+  "knowledgeRefs": [
+    "4.1-K8",
+    "4.1-K11",
+    "4.1-S10"
+  ],
+  "services": [
+    "AWS Storage Gateway",
+    "Amazon S3"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "Volume Gateway",
+    "S3 File Gateway",
+    "キャッシュ型ボリューム",
+    "一覧の自動更新"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "楽譜販売会社では、店舗の在庫管理サーバーが iSCSI でディスクに接続します。店舗のディスク増設を抑えるため、在庫データの全量は置かず、よく読む分を手元に残します。在庫管理とは別に、店舗では S3 File Gateway の SMB ファイル共有で楽譜を閲覧します。本部は毎日何度も Amazon S3 に新しい楽譜を直接追加しますが、店舗で一度開いたフォルダーでは、ファイル一覧に新しい楽譜が表示されません。ファイル一覧はフォルダーごとに、前回の更新から一定時間が過ぎた後、次にそのフォルダーを開いたときだけ更新する必要があります。手作業や自作の処理を避けつつ、AWS Storage Gateway で要件を満たす最もコスト効率の高い方法はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "在庫管理サーバーを Volume Gateway のキャッシュ型ボリュームに接続します。",
+      "correct": true,
+      "rationale": "キャッシュ型は、主データを Amazon S3 に置き、よく使う分を店舗に残します。在庫管理サーバーは iSCSI で接続でき、店舗に全量を保存するためのディスクは不要です。"
+    },
+    {
+      "id": "b",
+      "text": "楽譜用の S3 File Gateway にローカルキャッシュ用のディスクを増設します。",
+      "correct": false,
+      "rationale": "ディスクを増やすと、店舗に保持できるファイルのデータ量が増えます。容量を増やすだけでは、フォルダーを開いたときに取得済みの一覧を更新する仕組みは働きません。"
+    },
+    {
+      "id": "c",
+      "text": "在庫管理サーバーを Volume Gateway の保管型ボリュームに接続します。",
+      "correct": false,
+      "rationale": "保管型も iSCSI で接続できますが、店舗に主データを置き、AWS にバックアップを保存します。そのため、店舗に在庫データ全体を保存する容量が必要です。"
+    },
+    {
+      "id": "d",
+      "text": "楽譜用のファイル共有に対して、一定間隔で RefreshCache API を呼び出します。",
+      "correct": false,
+      "rationale": "RefreshCache は呼び出すと一覧の更新を開始します。一定間隔で呼び出す方法では、店員がフォルダーを開いたときだけ更新するという条件を満たせません。"
+    },
+    {
+      "id": "e",
+      "text": "楽譜用のファイル共有で、キャッシュした一覧の有効期間（TTL）を設定します。",
+      "correct": true,
+      "rationale": "前回の更新から TTL が過ぎたフォルダーに SMB でアクセスすると、そのフォルダーの一覧が更新されます。共有の設定で自動化でき、手動操作や独自のプログラムは不要です。"
+    }
+  ],
+  "explanation": "iSCSI は、ネットワーク越しにディスクを読み書きする仕組みです。Volume Gateway のキャッシュ型ボリュームは、主データを Amazon S3 に保存します。店舗にはよく使うデータのコピー（キャッシュ）を残すため、ディスク容量を節約できます。保管型では店舗に全量を置きます。\n\n楽譜は、SMB というファイル共有の仕組みで読みます。S3 File Gateway は一度取得したファイルの一覧を手元に保持します。本部が S3 に直接追加した楽譜を表示するには、この一覧の更新が必要です。ディスクを増設しても、保持できるデータ量が増えるだけで、一覧の更新にはつながりません。\n\nRefreshCache は、一覧の更新を依頼するための操作（API）です。一定間隔で呼び出すと、誰もフォルダーを開いていないときにも更新が始まります。\n\n一方、ファイル共有に一覧の有効期間（TTL）を設定すると、ゲートウェイは前回の更新からの経過時間をフォルダーごとに調べます。期限が過ぎた後に店員がフォルダーを開くと、その一覧を自動で更新します。下の階層のフォルダーまでは更新しません。",
+  "keyPoints": [
+    "iSCSI で使うデータのうち、手元に全量を置くなら保管型、よく使う分を残すならキャッシュ型を選ぶ",
+    "S3 File Gateway では、ファイルの内容を手元に保持することと一覧を更新することを区別する",
+    "S3 に直接ファイルを頻繁に追加する場合、TTL が過ぎた後に開いたフォルダーの一覧を自動で更新できる"
+  ],
+  "references": [
+    {
+      "title": "How Volume Gateway works",
+      "url": "https://docs.aws.amazon.com/storagegateway/latest/vgw/StorageGatewayConcepts.html"
+    },
+    {
+      "title": "Refreshing Amazon S3 bucket object cache",
+      "url": "https://docs.aws.amazon.com/filegateway/latest/files3/refresh-cache.html"
+    },
+    {
+      "title": "Troubleshooting: file share issues",
+      "url": "https://docs.aws.amazon.com/filegateway/latest/files3/troubleshooting-file-share-issues.html"
+    },
+    {
+      "title": "AWS Storage Gateway FAQs",
+      "url": "https://aws.amazon.com/storagegateway/faqs/"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}
