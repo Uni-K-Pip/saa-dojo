@@ -167,7 +167,7 @@ export default function MockPage() {
                     {!counted
                       ? `この模試の結果は、合格準備度の条件 1（保留模試 ${countedLetters} の結果）には使われません。解いた問題の正誤と自信度は、演習と同じくほかの条件に入ります。`
                       : first
-                      ? 'この回は初回ではないため、合格準備度の判定には使われません。'
+                      ? 'この回は初回ではないため、合格準備度の条件 1（保留模試 A・B の結果）には使われません。'
                       : 'この回が初回として記録され、合格準備度の判定に使われます（あとから取り消せません）。'}
                   </p>
                   <div className="btn-row" style={{ margin: 0 }}>
@@ -220,7 +220,7 @@ export default function MockPage() {
                           </span>
                         </td>
                         <td role="cell" className="num wraps">
-                          <Keep parts={[`${Math.round((r.correct / Math.max(1, r.total)) * 100)}%`, `（${r.correct}/${r.total}）`]} />
+                          {r.total > 0 ? <Keep parts={[`${Math.round((r.correct / r.total) * 100)}%`, `（${r.correct}/${r.total}）`]} /> : '—'}
                         </td>
                         <td role="cell" className="num" data-under-hour={underHour || undefined}>
                           {duration}

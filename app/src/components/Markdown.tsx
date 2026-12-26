@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { artifactRefOf, diagramRefOf } from '../../../scripts/lib/diagram-refs.mjs';
+import { QUESTION_ID } from '../../../scripts/lib/question-id.mjs';
 import type { FactMark } from '../content/types';
 import { ArtifactRef } from './ArtifactRef';
 import { DiagramRef } from './DiagramRef';
@@ -11,8 +12,6 @@ import { remarkFactMarks } from './fact-marks.mjs';
 import { CheckAnswerContext, InlineCheck, InlineCheckOption, InlineCheckReason, type CheckAnswer } from './InlineCheck';
 import { rehypeShortFirstCells, remarkCallouts, remarkInlineChecks } from './markdown-plugins';
 import { TableWrap } from './TableWrap';
-
-const QUESTION_ID = /^saa-(?:basics|[1-4]\.[1-5])-[a-z][a-z0-9]{0,5}-\d{3}$/;
 
 interface Props {
   children: string;

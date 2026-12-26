@@ -1,5 +1,6 @@
 // 模擬試験の出題と採点
-import { HELD_OUT_POOLS, MOCK_COMPOSITION, isMockShown, type HeldOutPool } from '../../../scripts/lib/pools.mjs';
+import { HELD_OUT_POOLS, MOCK_COMPOSITION, isMockShown, planFixedMock, type FixedMockPlan, type HeldOutPool } from '../../../scripts/lib/pools.mjs';
+import { QUESTION_ID } from '../../../scripts/lib/question-id.mjs';
 import type { Question, QuestionMeta } from '../content/types';
 import type { AppEvent, AnswerEvent, MockKind, MockResultEvent, NewEvent } from './events';
 import { isCorrectSelection } from './grading';
@@ -7,6 +8,8 @@ import type { History } from './history';
 import { shuffle, type Rng } from './rng';
 import { pickQuestions } from './selection';
 import type { MockSession } from './session';
+
+export { largestRemainder, planFixedMock, type FixedMockPlan } from '../../../scripts/lib/pools.mjs';
 
 /** 本番の 65 問をドメイン比重（30/26/24/20%）で割り振った数 */
 export const DEFAULT_COMPOSITION: Record<number, number> = MOCK_COMPOSITION;
@@ -79,74 +82,6 @@ export function buildRandomMock(
   return shuffle(chosen, rng);
 }
 
-/** 最大剰余法: total を重みに比例して配分する（重みの合計より多くは配らない） */
-export function largestRemainder<K extends string | number>(total: number, weights: readonly (readonly [K, number])[]): Map<K, number> {
-  const out = new Map<K, number>(weights.map(([k]) => [k, 0]));
-  const sum = weights.reduce((n, [, w]) => n + Math.max(0, w), 0);
-  const want = Math.min(Math.max(0, total), sum);
-  if (want === 0) return out;
-  const raw = weights.map(([k, w], i) => ({ k, i, exact: (want * Math.max(0, w)) / sum }));
-  let assigned = 0;
-  for (const r of raw) {
-    const f = Math.floor(r.exact);
-    out.set(r.k, f);
-    assigned += f;
-  }
-  const order = [...raw].sort((a, b) => b.exact - Math.floor(b.exact) - (a.exact - Math.floor(a.exact)) || a.i - b.i);
-  for (let i = 0; assigned < want; i = (i + 1) % order.length) {
-    const r = order[i]!;
-    out.set(r.k, out.get(r.k)! + 1);
-    assigned++;
-  }
-  return out;
-}
-
-export interface FixedMockPlan {
-  /** 出題する問題（タスク内は ID 順。毎回同じ組み合わせ） */
-  ids: string[];
-  /** 本番形式（65 問、ドメイン別 20/17/15/13）で組めるか */
-  ready: boolean;
-  /** 検証済みの問題数 / プール全体の問題数 */
-  verified: number;
-  total: number;
-  /** ドメイン別: 出題する数 / 必要な数 */
-  byDomain: { domain: number; count: number; need: number }[];
-}
-
-/**
- * 保留模試の構成。検証済み（verified）の問題だけを使う。
- * 各ドメインの枠を、タスクごとの問題数に比例して配分し（最大剰余法）、タスクの中は ID 順に取る。
- */
-export function planFixedMock(
-  index: readonly QuestionMeta[],
-  kind: HeldOutPool,
-  composition: Record<number, number> = DEFAULT_COMPOSITION,
-): FixedMockPlan {
-  const all = index.filter((q) => q.pool === kind);
-  const pool = all.filter((q) => q.status === 'verified').sort((a, b) => (a.id < b.id ? -1 : 1));
-  const ids: string[] = [];
-  const byDomain: FixedMockPlan['byDomain'] = [];
-  for (const d of Object.keys(composition).map(Number).sort((a, b) => a - b)) {
-    const need = composition[d] ?? 0;
-    const inDomain = pool.filter((q) => q.domain === d);
-    const tasks = [...new Set(inDomain.map((q) => q.taskStatement))].sort();
-    const quota = largestRemainder(
-      need,
-      tasks.map((t) => [t, inDomain.filter((q) => q.taskStatement === t).length] as const),
-    );
-    let count = 0;
-    for (const t of tasks) {
-      const take = inDomain.filter((q) => q.taskStatement === t).slice(0, quota.get(t) ?? 0);
-      ids.push(...take.map((q) => q.id));
-      count += take.length;
-    }
-    byDomain.push({ domain: d, count, need });
-  }
-  const size = Object.values(composition).reduce((n, x) => n + x, 0);
-  const ready = ids.length === size && byDomain.every((b) => b.count === b.need);
-  return { ids, ready, verified: pool.length, total: all.length, byDomain };
-}
-
 /** 画面に出す保留模試。条件に数えないプールは、本番形式を組めるまで出さない */
 export function shownMockPools(index: readonly QuestionMeta[]): HeldOutPool[] {
   return HELD_OUT_POOLS.filter((pool) => isMockShown(pool, index));
@@ -177,14 +112,17 @@ export function gradeMock(session: MockSession, questions: Map<string, Question>
   // 締切を過ぎてから開いたときも、締切の時刻で採点する
   const at = Math.min(now, session.startedAt + session.timeLimitMs);
   const events: NewEvent[] = [];
+  const questionIds: string[] = [];
   let answered = 0;
   let correct = 0;
   for (const qid of session.questionIds) {
-    const selected = session.answers[qid] ?? [];
     const q = questions.get(qid);
+    if (!q) continue;
+    questionIds.push(qid);
+    const selected = session.answers[qid] ?? [];
     if (selected.length === 0) continue;
     answered++;
-    const ok = q ? isCorrectSelection(q, selected) : false;
+    const ok = isCorrectSelection(q, selected);
     if (ok) correct++;
     const confidence = session.confidence[qid];
     events.push({
@@ -200,14 +138,16 @@ export function gradeMock(session: MockSession, questions: Map<string, Question>
       at,
     });
   }
+  const ungraded = session.questionIds.length - questionIds.length;
   events.push({
     type: 'mock-result',
     sessionId: session.id,
     kind: session.mockKind,
-    questionIds: session.questionIds,
+    questionIds,
+    ...(ungraded > 0 ? { ungraded } : {}),
     answered,
     correct,
-    total: session.questionIds.length,
+    total: questionIds.length,
     startedAt: session.startedAt,
     elapsedMs: Math.max(0, at - session.startedAt),
     timeLimitMs: session.timeLimitMs,
@@ -242,7 +182,8 @@ export function mockReport(events: readonly AppEvent[], sessionId: string, index
   });
   const domains = new Map<number, { correct: number; total: number }>();
   for (const q of questions) {
-    const d = meta.get(q.questionId)?.domain ?? 0;
+    const task = QUESTION_ID.exec(q.questionId)?.[1];
+    const d = meta.get(q.questionId)?.domain ?? (task && task !== 'basics' ? Number(task[0]) : 0);
     const row = domains.get(d) ?? { correct: 0, total: 0 };
     row.total++;
     if (q.correct) row.correct++;
@@ -252,7 +193,8 @@ export function mockReport(events: readonly AppEvent[], sessionId: string, index
     result,
     questions,
     byDomain: [...domains].sort((a, b) => a[0] - b[0]).map(([domain, r]) => ({ domain, ...r })),
-    averageMs: result.total ? result.elapsedMs / result.total : 0,
+    // かかった時間には、途中で外れた問題に使った分も入っている
+    averageMs: result.total ? result.elapsedMs / (result.total + (result.ungraded ?? 0)) : 0,
   };
 }
 

@@ -163,6 +163,21 @@ describe('置けない印', () => {
     expect(factMarkProblems(callout, [mark(callout, '意の文です。')])).toEqual([expect.stringMatching(/文の途中/)]);
   });
 
+  it('閉じ括弧の直前で終わる印と、閉じ括弧から始まる印は断り、括弧まで含めた印は通す', () => {
+    const body = '【保存します。】続けます。';
+    expect(factMarkProblems(body, [mark(body, '【保存します。')])).toEqual([expect.stringMatching(/終わりの位置が文の途中/)]);
+    expect(factMarkProblems(body, [mark(body, '】続けます。')])).toEqual([expect.stringMatching(/始めの位置が文の途中/)]);
+    const whole = mark(body, '【保存します。】');
+    expect(factMarkProblems(body, [whole])).toEqual([]);
+    expect(outline(render(body, [whole]))).toBe('【保存します。】＋続けます。');
+  });
+
+  it('強調の直後に閉じ括弧が続くときも、画面の文字で終わりを確かめる', () => {
+    const body = '「**保存します。**」続けます。';
+    expect(factMarkProblems(body, [mark(body, '「**保存します。')])).toEqual([expect.stringMatching(/閉じ括弧の直前/)]);
+    expect(factMarkProblems(body, [mark(body, '「**保存します。**」')])).toEqual([]);
+  });
+
   it('コードの途中で終わる文のように、印を足せない位置は断る', () => {
     const body = '`説明です。補足です。`';
     expect(factMarkProblems(body, [mark(body, '説明です。')])).toEqual([expect.stringMatching(/1 つだけ置ける位置/)]);

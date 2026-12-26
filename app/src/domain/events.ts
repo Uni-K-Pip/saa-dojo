@@ -61,7 +61,10 @@ export interface MockResultEvent extends EventBase {
   type: 'mock-result';
   sessionId: string;
   kind: MockKind;
+  /** 提出時に採点できた問題（未回答を含む） */
   questionIds: string[];
+  /** 模試の途中で教材から外れ、採点できなかった問題数。該当する回だけ記録する */
+  ungraded?: number;
   answered: number;
   correct: number;
   total: number;
