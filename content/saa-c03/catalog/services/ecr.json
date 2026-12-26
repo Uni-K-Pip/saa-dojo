@@ -321,6 +321,38 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ecr.endpoint-roles",
+      "title": "ecr.api と ecr.dkr と S3 の役割",
+      "kind": "integration",
+      "text": "Amazon ECR の VPC エンドポイントのうち、ecr.api は認証トークンの取得などの ECR API の呼び出しに、ecr.dkr は Docker のプッシュやプルに使う。Amazon ECS のタスクが ECR のプライベートイメージをプルするときは、マニフェストを ECR から、ECR が保存したイメージのレイヤーを Amazon S3 から取得する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon ECR interface VPC endpoints (AWS PrivateLink)",
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html"
+        },
+        {
+          "title": "GetAuthorizationToken",
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/APIReference/API_GetAuthorizationToken.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ecr.public-unauthenticated-pull",
+      "title": "ECR Public の無料リポジトリは認証なしでプル可",
+      "kind": "feature",
+      "text": "Amazon ECR Public の無料リポジトリのイメージは、認証なしでも、認証してからでもプルできる。プレミアムリポジトリからのプルには、認証と、リポジトリに対応する AWS Marketplace の製品の利用資格が必要になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Pulling an image from the Amazon ECR Public Gallery",
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/public/docker-pull-ecr-image.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

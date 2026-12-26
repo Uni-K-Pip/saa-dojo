@@ -443,6 +443,28 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "eks.add-cidr-for-pods",
+      "title": "VPC に足した IPv4 の範囲をノードや Pod に使う",
+      "kind": "feature",
+      "text": "EKS クラスターの VPC には、クラスターの作成後でも IPv4 アドレスの範囲（CIDR ブロック）を追加でき、その範囲を使うノードも追加できる。IPv4 クラスターの Linux の EC2 ノードでは、Amazon VPC CNI プラグインのカスタムネットワーキングで、追加した範囲に作った別のサブネットを使い、Pod に使える IPv4 アドレスを増やせる。このサブネットは、ノードと同じ VPC に置く必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "View Amazon EKS networking requirements for VPC and subnets",
+          "url": "https://docs.aws.amazon.com/eks/latest/userguide/network-reqs.html"
+        },
+        {
+          "title": "Deploy Pods in alternate subnets with custom networking",
+          "url": "https://docs.aws.amazon.com/eks/latest/userguide/cni-custom-network.html"
+        },
+        {
+          "title": "Customize the secondary network interface in Amazon EKS nodes",
+          "url": "https://docs.aws.amazon.com/eks/latest/userguide/cni-custom-network-tutorial.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -463,5 +485,5 @@
   ],
   "createdBy": "sc12",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }
