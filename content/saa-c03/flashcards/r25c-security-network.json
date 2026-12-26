@@ -1,0 +1,677 @@
+{
+  "deck": "r25c-security-network",
+  "title": "守りとネットワークの選び分け",
+  "createdBy": "r25c",
+  "cards": [
+    {
+      "id": "fc-r25c-001",
+      "front": "組織のメンバーアカウントで行われた管理操作を CloudTrail のイベント履歴で探したい。どこを見ればよいか。",
+      "back": "そのメンバーアカウントにサインインし、操作が発生したリージョンの履歴を見る。イベント履歴に出るのはサインインしたアカウント自身の操作で、検索結果は 1 リージョン分。管理アカウントには集約されない。",
+      "taskStatements": [
+        "1.3"
+      ],
+      "services": [
+        "AWS CloudTrail"
+      ],
+      "tags": [
+        "イベント履歴",
+        "監査"
+      ]
+    },
+    {
+      "id": "fc-r25c-002",
+      "front": "昨日 IAM ロールにポリシーを付けた。CloudTrail を何も設定していなくても、この操作の記録は確認できるか。",
+      "back": "イベント履歴で確認できる。CloudTrail は既定で有効で、直近 90 日分の管理イベント（リソースの管理操作の記録）が表示される。ロールへのポリシーの関連付けも管理イベントに当たる。",
+      "taskStatements": [
+        "1.3"
+      ],
+      "services": [
+        "AWS CloudTrail"
+      ],
+      "tags": [
+        "イベント履歴",
+        "管理イベント"
+      ]
+    },
+    {
+      "id": "fc-r25c-003",
+      "front": "AWS Config の事前対応型（デプロイ前）の評価でリソースが非準拠と判定された。そのデプロイは自動で阻止されるか。",
+      "back": "阻止されない。事前対応型の評価はデプロイ前に準拠しているかを調べるもので、非準拠と判定してもデプロイは止めない。準拠を評価することと、非準拠のリソースの作成を禁止することは分けて考える。",
+      "taskStatements": [
+        "1.3"
+      ],
+      "services": [
+        "AWS Config"
+      ],
+      "tags": [
+        "事前評価",
+        "コンプライアンス"
+      ]
+    },
+    {
+      "id": "fc-r25c-004",
+      "front": "Auto Scaling グループが増減させる EC2 を、ALB（Application Load Balancer）へ自動で登録・解除するには？",
+      "back": "ALB のターゲットグループを Auto Scaling グループに関連付ける。Auto Scaling グループが起動したインスタンスは自動で登録され、終了すると自動で登録が解除される。",
+      "taskStatements": [
+        "2.1"
+      ],
+      "services": [
+        "Elastic Load Balancing",
+        "Amazon EC2 Auto Scaling"
+      ],
+      "tags": [
+        "ターゲットグループ"
+      ]
+    },
+    {
+      "id": "fc-r25c-005",
+      "front": "暗号化した EBS ボリュームでは、ボリュームを何の鍵で暗号化し、KMS キーは何を暗号化する？",
+      "back": "ボリュームはデータキーで暗号化し、KMS キーはそのデータキーを暗号化する。データキーは AWS KMS（AWS Key Management Service）が生成し、暗号化された状態で、ボリュームの情報と一緒に保存される。",
+      "taskStatements": [
+        "1.3"
+      ],
+      "services": [
+        "AWS Key Management Service (AWS KMS)"
+      ],
+      "tags": [
+        "エンベロープ暗号化",
+        "EBS"
+      ]
+    },
+    {
+      "id": "fc-r25c-006",
+      "front": "AWS KMS で対称暗号キーを作った。アプリが KMS の外でデータ本体を暗号化するには、どの鍵を使う？",
+      "back": "KMS で生成したデータキーを使う。作った対称暗号 KMS キー自体は、暗号化されていない状態で AWS KMS の外に出ることがなく、ダウンロードしてアプリ内で使うことはできない。",
+      "taskStatements": [
+        "1.3"
+      ],
+      "services": [
+        "AWS Key Management Service (AWS KMS)"
+      ],
+      "tags": [
+        "データキー"
+      ]
+    },
+    {
+      "id": "fc-r25c-007",
+      "front": "NAT インスタンスより NAT ゲートウェイが勧められるのは、なぜ？",
+      "back": "可用性と帯域に優れ、管理の手間が少ないから。NAT インスタンスでは、利用者がソフトウェア更新や OS のパッチ適用を行い、帯域もインスタンスタイプで決まる。NAT ゲートウェイは AWS が管理し、利用者が保守する必要はない。",
+      "taskStatements": [
+        "1.2"
+      ],
+      "services": [
+        "NAT gateway"
+      ],
+      "tags": [
+        "運用負荷",
+        "NAT"
+      ]
+    },
+    {
+      "id": "fc-r25c-008",
+      "front": "NAT ゲートウェイの背後にあるインスタンスの送受信を制限したい。セキュリティグループはどこに関連付ける？",
+      "back": "背後のインスタンスに関連付けて、インバウンドとアウトバウンドの通信を制御する。NAT（ネットワークアドレス変換）ゲートウェイそのものには、セキュリティグループを関連付けられない。",
+      "taskStatements": [
+        "1.2"
+      ],
+      "services": [
+        "NAT gateway"
+      ],
+      "tags": [
+        "セキュリティグループ"
+      ]
+    },
+    {
+      "id": "fc-r25c-009",
+      "front": "ゾーン型のパブリック NAT ゲートウェイを作る。どのサブネットに置き、どの種類の IP アドレスを関連付ける？",
+      "back": "パブリックサブネットに置き、Elastic IP アドレスを関連付ける。ゾーン型は 1 つのアベイラビリティーゾーン（AZ）で動く。耐障害性を高めるには、AZ ごとに作り、通信を同じ AZ の NAT ゲートウェイに送る。",
+      "taskStatements": [
+        "1.2"
+      ],
+      "services": [
+        "NAT gateway"
+      ],
+      "tags": [
+        "Elastic IP",
+        "ゾーン型"
+      ]
+    },
+    {
+      "id": "fc-r25c-010",
+      "front": "Route 53 Resolver DNS Firewall を VPC に適用した。HTTPS の通信そのものは、検査の対象になる？",
+      "back": "ならない。対象は、VPC の Resolver（DNS サーバー）を通る DNS の問い合わせで、ドメイン名に基づいてフィルタリングする。解決した先の IP アドレスを遮断する機能でもない。",
+      "taskStatements": [
+        "1.2"
+      ],
+      "services": [
+        "Amazon Route 53"
+      ],
+      "tags": [
+        "DNS Firewall"
+      ]
+    },
+    {
+      "id": "fc-r25c-011",
+      "front": "オンプレミスの DNS サーバーから、VPC 内の名前を解決したい。問い合わせはどこへ転送する？",
+      "back": "Route 53 VPC Resolver のインバウンドエンドポイント（外からの問い合わせの受け口）へ転送する。VPC のプライマリ IPv4 CIDR の先頭に 2 を足したアドレスにある Amazon の DNS サーバーへ、オンプレミスから直接転送することはサポートされない。",
+      "taskStatements": [
+        "3.4"
+      ],
+      "services": [
+        "Amazon VPC",
+        "Amazon Route 53"
+      ],
+      "tags": [
+        "DNS",
+        "ハイブリッド接続"
+      ]
+    },
+    {
+      "id": "fc-r25c-012",
+      "front": "サブネットにネットワーク ACL を指定しなかった。自動で付くデフォルトのネットワーク ACL は、既定のルールのままなら IPv4 通信をどう扱う？",
+      "back": "サブネットに出入りする IPv4 通信をすべて許可する。VPC へのアクセスを制御する主な手段にはセキュリティグループを使い、ネットワーク ACL は必要に応じて使うことが推奨されている。",
+      "taskStatements": [
+        "1.2"
+      ],
+      "services": [
+        "Amazon VPC"
+      ],
+      "tags": [
+        "ネットワーク ACL",
+        "デフォルト"
+      ]
+    },
+    {
+      "id": "fc-r25c-013",
+      "front": "アドレス範囲が重ならない VPC A、B、C がある。A と B、A と C はピアリング済み。B と C もピアリングで通信するには、どの接続を追加する？",
+      "back": "B と C を直接つなぐピアリング接続を追加する。VPC ピアリングでは、B と C がそれぞれ A とつながっていても、A を経由して互いに通信することはできない。",
+      "taskStatements": [
+        "3.4"
+      ],
+      "services": [
+        "Amazon VPC"
+      ],
+      "tags": [
+        "VPC ピアリング"
+      ]
+    },
+    {
+      "id": "fc-r25c-014",
+      "front": "2 つの VPC で、通信に使わない IPv6 のアドレス範囲だけが重なっている。IPv4 通信用にピアリングできる？",
+      "back": "できない。IPv4 か IPv6 のアドレス範囲（CIDR ブロック）が一部でも重なると、ピアリング接続を作れない。使わない範囲も判定に含まれる。",
+      "taskStatements": [
+        "3.4"
+      ],
+      "services": [
+        "Amazon VPC"
+      ],
+      "tags": [
+        "VPC ピアリング",
+        "CIDR"
+      ]
+    },
+    {
+      "id": "fc-r25c-015",
+      "front": "1 つの VPC でアベイラビリティーゾーン（AZ）の障害に備えたい。サブネットはどう配置する？",
+      "back": "複数の AZ にそれぞれサブネットを作り、リソースを分けて置く。VPC はリージョンのすべての AZ にまたがるが、サブネットは 1 つの AZ に収まる。同じ AZ にいくつ作っても、AZ の障害には備えられない。",
+      "taskStatements": [
+        "2.2"
+      ],
+      "services": [
+        "Amazon VPC"
+      ],
+      "tags": [
+        "サブネット",
+        "マルチ AZ"
+      ]
+    },
+    {
+      "id": "fc-r25c-016",
+      "front": "VPC にサブネットを作り、ルートテーブルを指定しなかった。どのルートテーブルが使われる？",
+      "back": "VPC のメインルートテーブルが使われる。作成時に指定を省いても、サブネットには必ず 1 つのルートテーブルが関連付けられる。",
+      "taskStatements": [
+        "3.4"
+      ],
+      "services": [
+        "Amazon VPC"
+      ],
+      "tags": [
+        "ルートテーブル"
+      ]
+    },
+    {
+      "id": "fc-r25c-017",
+      "front": "Route 53 で、ドメインの頂点（example.com）の名前を、CloudFront やロードバランサーなどの AWS リソースへ向けたい。CNAME レコードで作れる？",
+      "back": "作れない。CNAME レコードは、ホストゾーンと同じ名前（ゾーンの頂点）には作れない。代わりにエイリアスレコードを使うと、頂点の名前を CloudFront ディストリビューションや ELB のロードバランサーなど、対応する AWS リソースへ向けられる。",
+      "taskStatements": [
+        "3.4"
+      ],
+      "services": [
+        "Amazon Route 53"
+      ],
+      "tags": [
+        "DNS",
+        "エイリアス"
+      ]
+    },
+    {
+      "id": "fc-r25c-018",
+      "front": "Route 53 の位置情報ルーティングで、地域別のレコードを用意していない場所からの問い合わせにも答えたい。何を作る？",
+      "back": "デフォルトのレコードを作る。地域別のレコードがない場所と、IP アドレスから場所を特定できない問い合わせを受け持つ。一致する地域のレコードもデフォルトのレコードもなければ、DNS の応答は「no answer」（回答なし）になる。",
+      "taskStatements": [
+        "3.4"
+      ],
+      "services": [
+        "Amazon Route 53"
+      ],
+      "tags": [
+        "DNS",
+        "位置情報ルーティング"
+      ]
+    },
+    {
+      "id": "fc-r25c-019",
+      "front": "ALB（Application Load Balancer）の 1 つのターゲットグループの中で、同じ利用者のリクエストを同じターゲットへ送り続けたい。どの機能を有効にする？",
+      "back": "スティッキーセッションを、ターゲットグループで有効にする。クライアントが Cookie に対応している必要がある。期間は 1 秒〜7 日の間で決められる。",
+      "taskStatements": [
+        "2.1"
+      ],
+      "services": [
+        "Elastic Load Balancing"
+      ],
+      "tags": [
+        "ALB",
+        "スティッキーセッション"
+      ]
+    },
+    {
+      "id": "fc-r25c-020",
+      "front": "ALB（Application Load Balancer）の後ろにある Web アプリで、クライアントの IP アドレスを知りたい。アプリは何を読む？",
+      "back": "X-Forwarded-For ヘッダーを読む。HTTP を扱う ALB は、既定で、このヘッダーを使ってクライアントの IP アドレスをターゲットへ伝える。HTTP のヘッダーなので、HTTP を理解しない TCP のロードバランサー向きの方法ではない。",
+      "taskStatements": [
+        "3.4"
+      ],
+      "services": [
+        "Elastic Load Balancing"
+      ],
+      "tags": [
+        "ALB",
+        "HTTP ヘッダー"
+      ]
+    },
+    {
+      "id": "fc-r25c-021",
+      "front": "ALB（Application Load Balancer）のターゲットグループに、オンプレミスのサーバーを登録したい。ターゲットタイプは何を選ぶ？",
+      "back": "ip を選ぶ。IP アドレスでターゲットを指定するタイプで、オンプレミスのサーバーも登録できる。ただし、パブリックな IP アドレスは指定できない。ターゲットタイプは、ターゲットグループの作成後に変更できない。",
+      "taskStatements": [
+        "2.1",
+        "3.4"
+      ],
+      "services": [
+        "Elastic Load Balancing"
+      ],
+      "tags": [
+        "ALB",
+        "ハイブリッド"
+      ]
+    },
+    {
+      "id": "fc-r25c-022",
+      "front": "クロスゾーン負荷分散（アベイラビリティーゾーンをまたぐ分散）は、Application Load Balancer と Network Load Balancer で、既定では有効か無効か？",
+      "back": "Application Load Balancer（ALB）は有効、Network Load Balancer（NLB）は無効。ALB はロードバランサーのレベルでは常に有効で、無効にできるのはターゲットグループ単位だけである。NLB の設定は、作成後にいつでも変えられる。",
+      "taskStatements": [
+        "2.2"
+      ],
+      "services": [
+        "Elastic Load Balancing"
+      ],
+      "tags": [
+        "クロスゾーン",
+        "ALB",
+        "NLB"
+      ]
+    },
+    {
+      "id": "fc-r25c-023",
+      "front": "API の呼び出し頻度がふだんの傾向から外れたことを、AWS CloudTrail で検出したい。何を使う？",
+      "back": "CloudTrail Insights を使う。過去のイベントから呼び出し頻度やエラー率の平常時の傾向を求め、そこから逸脱すると Insights イベントを生成する。Insights イベントは既定では記録されないので、記録する設定が要る。",
+      "taskStatements": [
+        "1.2"
+      ],
+      "services": [
+        "AWS CloudTrail"
+      ],
+      "tags": [
+        "Insights",
+        "異常検知"
+      ]
+    },
+    {
+      "id": "fc-r25c-024",
+      "front": "組織の多数のアカウントに、AWS Config のルールと修復の操作を一式にして配りたい。何を使う？",
+      "back": "コンフォーマンスパックを使う。Config ルールと修復アクションをまとめ、1 つの単位としてデプロイする。AWS Organizations との連携で、組織のメンバーアカウントへ一元的に配れる。",
+      "taskStatements": [
+        "1.2"
+      ],
+      "services": [
+        "AWS Config"
+      ],
+      "tags": [
+        "コンフォーマンスパック",
+        "複数アカウント"
+      ]
+    },
+    {
+      "id": "fc-r25c-025",
+      "front": "オンプレミスと AWS を 500 Mbps の Direct Connect でつなぎたい。どの種類の接続を、だれに頼む？",
+      "back": "ホスト型接続を、AWS Direct Connect パートナーに依頼する。パートナーが利用者に代わって接続を用意する。単一の利用者向けの物理回線である専用接続は、ポート速度を 1 Gbps 以上の決まった値から選ぶので、500 Mbps は選べない。",
+      "taskStatements": [
+        "3.4"
+      ],
+      "services": [
+        "AWS Direct Connect"
+      ],
+      "tags": [
+        "ホスト型接続",
+        "帯域"
+      ]
+    },
+    {
+      "id": "fc-r25c-026",
+      "front": "Direct Connect で、中国以外の複数のリージョンにある各 VPC の仮想プライベートゲートウェイへつなぎたい。何を使う？",
+      "back": "Direct Connect ゲートウェイを、プライベート仮想インターフェイス（プライベート IP アドレスで VPC につなぐ接続口）と組み合わせて使う。グローバルに利用できるリソースで、つなぐ VPC は別のアカウントにあってもよい。",
+      "taskStatements": [
+        "3.4"
+      ],
+      "services": [
+        "AWS Direct Connect"
+      ],
+      "tags": [
+        "Direct Connect ゲートウェイ",
+        "複数リージョン"
+      ]
+    },
+    {
+      "id": "fc-r25c-027",
+      "front": "Amazon GuardDuty の分析を始める前に、利用者は VPC フローログや CloudTrail の出力を有効にする必要がある？",
+      "back": "必要ない。GuardDuty は、分析に使うこれらのデータを、利用者のログの出力とは独立したデータストリームから取得する。分析に取り込んだログの原本は保持しないので、ログの保管先にはならない。",
+      "taskStatements": [
+        "1.2"
+      ],
+      "services": [
+        "Amazon GuardDuty"
+      ],
+      "tags": [
+        "脅威検出",
+        "ログ"
+      ]
+    },
+    {
+      "id": "fc-r25c-028",
+      "front": "組織で GuardDuty を複数のリージョンで使う。1 つのリージョンで委任管理者を指定すれば、全リージョンのメンバーアカウントを管理できる？",
+      "back": "できない。GuardDuty はリージョン単位のサービスで、委任管理者の管理範囲もリージョン単位。利用する各リージョンで指定し、どのリージョンでも同じアカウントにする。検出結果も、元のデータが生成されたリージョンに残る。",
+      "taskStatements": [
+        "1.2"
+      ],
+      "services": [
+        "Amazon GuardDuty"
+      ],
+      "tags": [
+        "リージョン",
+        "委任管理者"
+      ]
+    },
+    {
+      "id": "fc-r25c-029",
+      "front": "IAM の棚卸しで、パスワードやアクセスキーの状態を一覧にする機能と、使われていない権限を見つける機能は、それぞれ何？",
+      "back": "前者は認証情報レポート、後者は最終アクセス情報。レポートは、IAM ユーザーとルートユーザーの、パスワードや最初の 2 つのアクセスキーなどの状態を並べた CSV。最終アクセス情報は、ユーザーやロールなどに付けたポリシーが許可したサービスへ、最後にアクセスを試みた日時を示す。リソース側のポリシーによる許可は対象外である。",
+      "taskStatements": [
+        "1.1"
+      ],
+      "services": [
+        "AWS Identity and Access Management (IAM)"
+      ],
+      "tags": [
+        "監査",
+        "最小権限"
+      ]
+    },
+    {
+      "id": "fc-r25c-030",
+      "front": "開発者に AWS の広い操作を許可したいが、IAM のユーザーやグループは管理させたくない。どの AWS 管理ポリシーを使う？",
+      "back": "PowerUserAccess。IAM、Organizations、アカウント管理（account）の操作を原則として除き、ほぼすべての操作を許可する。例外として、サービスにリンクされたロールの作成・削除やロールの一覧表示など、限られた IAM の操作はできる。",
+      "taskStatements": [
+        "1.1"
+      ],
+      "services": [
+        "AWS Identity and Access Management (IAM)"
+      ],
+      "tags": [
+        "管理ポリシー",
+        "最小権限"
+      ]
+    },
+    {
+      "id": "fc-r25c-031",
+      "front": "数 MB のファイルを、対称暗号の KMS キーを使って暗号化したい。KMS の Encrypt 操作にファイルをそのまま渡せる？",
+      "back": "渡せない。対称暗号 KMS キーの Encrypt で直接暗号化できる平文は、最大 4,096 バイト。大きなデータは、GenerateDataKey で得たデータキーで暗号化し、KMS キーで暗号化されたデータキーをデータと一緒に保存する（エンベロープ暗号化）。",
+      "taskStatements": [
+        "1.3"
+      ],
+      "services": [
+        "AWS Key Management Service (AWS KMS)"
+      ],
+      "tags": [
+        "エンベロープ暗号化"
+      ]
+    },
+    {
+      "id": "fc-r25c-032",
+      "front": "データの暗号化で、キーポリシーを自分で決め、キーの利用も監査したい。どの種類の KMS キーを選ぶ？",
+      "back": "カスタマーマネージドキー。自分のアカウントに作り、キーポリシーを自分で設定する。キーの利用は CloudTrail で監査できる。AWS マネージドキーは、ポリシーを閲覧できるが変更できない。AWS 所有のキーは、利用者が管理できず、利用の監査もできない。",
+      "taskStatements": [
+        "1.3"
+      ],
+      "services": [
+        "AWS Key Management Service (AWS KMS)"
+      ],
+      "tags": [
+        "キーの種類",
+        "監査"
+      ]
+    },
+    {
+      "id": "fc-r25c-033",
+      "front": "Organizations と連携するセキュリティサービスを組織全体で運用したい。管理アカウントの利用を減らすには、どう構成する？",
+      "back": "サービスが対応していれば、メンバーアカウントを委任管理者に登録し、組織内の管理を任せる。サービスに組織のアカウントで管理作業を代行させるには、Organizations の信頼されたアクセスを有効にする。",
+      "taskStatements": [
+        "1.1"
+      ],
+      "services": [
+        "AWS Organizations"
+      ],
+      "tags": [
+        "委任管理者",
+        "信頼されたアクセス"
+      ]
+    },
+    {
+      "id": "fc-r25c-034",
+      "front": "インターネットに出られないサブネットのアプリから、Secrets Manager の API を呼びたい。NAT デバイスを置かずに実現するには？",
+      "back": "インターフェイス VPC エンドポイントを使う。VPC 内から Secrets Manager の API をプライベートに呼び出す接続で、インターネットゲートウェイも NAT デバイスも必要としない。",
+      "taskStatements": [
+        "1.2"
+      ],
+      "services": [
+        "AWS Secrets Manager"
+      ],
+      "tags": [
+        "VPCエンドポイント",
+        "プライベート接続"
+      ]
+    },
+    {
+      "id": "fc-r25c-035",
+      "front": "DB のパスワードを AWS Secrets Manager に保存した。ローテーション（定期的な変更）のたびにアプリをデプロイし直さずに済ませるには、どう取得する？",
+      "back": "アプリが必要なときに、実行時の呼び出し（GetSecretValue）で取得する。バージョンもラベルも指定しなければ、現行のパスワードが返る。ソースコードにパスワードを埋め込まないので、アプリを調べた人に知られるおそれを避けるのにも役立つ。",
+      "taskStatements": [
+        "1.2"
+      ],
+      "services": [
+        "AWS Secrets Manager"
+      ],
+      "tags": [
+        "認証情報",
+        "ローテーション"
+      ]
+    },
+    {
+      "id": "fc-r25c-036",
+      "front": "可用性と帯域に備えて、1 つの VPC にインターネットゲートウェイを 2 つ同時にアタッチしたい。できる？",
+      "back": "できない。1 つの VPC に同時にアタッチできるのは 1 つだけである。インターネットゲートウェイは、それ自体が冗長化され、水平にスケールする（処理を分散して拡張する）ので、可用性の危険や帯域の制約を生まない。",
+      "taskStatements": [
+        "2.2",
+        "3.4"
+      ],
+      "services": [
+        "Amazon VPC"
+      ],
+      "tags": [
+        "インターネットゲートウェイ"
+      ]
+    },
+    {
+      "id": "fc-r25c-037",
+      "front": "同じ VPC の別々のサブネットにあるサーバーどうしを通信させたい。そのためのルートを、ルートテーブルに追加する必要はある？",
+      "back": "追加する必要はない。どのルートテーブルにも、VPC の中で通信するための local ルートがある。このルートは、VPC の CIDR ブロック（アドレス範囲）が宛先になっている。",
+      "taskStatements": [
+        "3.4"
+      ],
+      "services": [
+        "Amazon VPC"
+      ],
+      "tags": [
+        "ルートテーブル"
+      ]
+    },
+    {
+      "id": "fc-r25c-038",
+      "front": "VPC が増えて IP アドレスの管理が大変になった。ルールに沿ったアドレス範囲（CIDR）の自動割り当てと、使用状況の監視をまとめて行うには？",
+      "back": "Amazon VPC IP Address Manager（IPAM）を使う。AWS のワークロードの IP アドレスを計画・追跡・監視しやすくする VPC の機能である。VPC にアドレス範囲を自動で割り当てられ、割り当て履歴も確認できる。",
+      "taskStatements": [
+        "3.4"
+      ],
+      "services": [
+        "Amazon VPC"
+      ],
+      "tags": [
+        "IPAM",
+        "CIDR"
+      ]
+    },
+    {
+      "id": "fc-r25c-039",
+      "front": "100 個の VPC を、VPC ピアリングだけですべて互いに直接つなぐ。接続の本数と、運用への影響はどうなる？",
+      "back": "4,950 本のピアリング接続が要り、管理と拡張が難しくなることがある。ピアリングは 2 つの VPC を 1 対 1 でつなぐもので、別の VPC を経由した通信はできない。そのため、通信する組ごとに接続が必要になる。",
+      "taskStatements": [
+        "3.4"
+      ],
+      "services": [
+        "Amazon VPC"
+      ],
+      "tags": [
+        "VPC ピアリング",
+        "フルメッシュ"
+      ]
+    },
+    {
+      "id": "fc-r25c-040",
+      "front": "ウェブのリクエストを、送信元の国で分けたい場合と、特定の IP アドレス範囲で分けたい場合、AWS WAF ではそれぞれどの条件を使う？",
+      "back": "国で分けるなら地理的一致条件、IP アドレスの範囲で分けるなら IP セット一致条件を使う。前者はリクエストの IP アドレスから判定した国を国コードと照合し、後者は IP アドレスを登録済みの集合と照合する。",
+      "taskStatements": [
+        "1.2"
+      ],
+      "services": [
+        "AWS WAF"
+      ],
+      "tags": [
+        "地理的一致",
+        "IP セット"
+      ]
+    },
+    {
+      "id": "fc-r25c-041",
+      "front": "ウェブアプリの一般的な脆弱性を突く攻撃を AWS WAF で防ぎたいが、ルールを自分で書いて保守する手間は避けたい。何を使う？",
+      "back": "マネージドルールグループを使う。AWS や AWS Marketplace の販売者が作成・保守する、すぐに使える定義済みルールの集合である。一般的な Web アプリケーションの脆弱性や、特定のアプリケーション向けの防御に利用する。",
+      "taskStatements": [
+        "1.2"
+      ],
+      "services": [
+        "AWS WAF"
+      ],
+      "tags": [
+        "マネージドルール"
+      ]
+    },
+    {
+      "id": "fc-r25c-042",
+      "front": "AppSync の GraphQL API と Cognito ユーザープールを守りたい。AWS WAF のウェブ ACL（ルールのまとまり）を関連付けられる？",
+      "back": "どちらにも関連付けられる。2 つとも、ウェブ ACL で保護できるリージョンのリソースである。AWS WAF の検査は、ルールを定義したウェブ ACL を保護対象に関連付けると適用される。",
+      "taskStatements": [
+        "1.2"
+      ],
+      "services": [
+        "AWS WAF",
+        "Amazon Cognito"
+      ],
+      "tags": [
+        "ウェブ ACL"
+      ]
+    },
+    {
+      "id": "fc-r25c-043",
+      "front": "AWS Organizations の組織にある複数のアカウントで、AWS WAF の保護をまとめて管理したい。どのサービスと組み合わせる？",
+      "back": "AWS Firewall Manager と組み合わせる。複数のアカウントやリソースにわたる AWS WAF の保護をまとめて管理できる。使うには、組織で Organizations の全機能を有効にしておく必要がある。置き換えていくサービスとして、AWS Network Security Manager もある。",
+      "taskStatements": [
+        "1.2"
+      ],
+      "services": [
+        "AWS WAF",
+        "AWS Firewall Manager"
+      ],
+      "tags": [
+        "マルチアカウント"
+      ]
+    },
+    {
+      "id": "fc-r25c-044",
+      "front": "CloudFront から ALB（Application Load Balancer）へ HTTPS で接続したい。ALB に設定する証明書は、どのドメイン名に合わせる？",
+      "back": "CloudFront でオリジン（転送先）に指定したドメイン名に合わせる。利用者の Host ヘッダーをオリジンへ転送する設定なら、そのヘッダーのドメイン名に合わせる。合わないと CloudFront は 502 を返す。ALB の既定の DNS 名のパブリック証明書はリクエストできないので、別のドメイン名を使う。",
+      "taskStatements": [
+        "1.3"
+      ],
+      "services": [
+        "Amazon CloudFront",
+        "Elastic Load Balancing"
+      ],
+      "tags": [
+        "HTTPS",
+        "証明書"
+      ]
+    },
+    {
+      "id": "fc-r25c-045",
+      "front": "AWS Global Accelerator の標準アクセラレーターを使う。転送先として直接登録できるリソースの種類は？",
+      "back": "Network Load Balancer、Application Load Balancer、EC2 インスタンス、Elastic IP アドレスを登録できる。オンプレミスのリソースは、直接登録することはできない。",
+      "taskStatements": [
+        "3.4"
+      ],
+      "services": [
+        "AWS Global Accelerator"
+      ],
+      "tags": [
+        "エンドポイント"
+      ]
+    }
+  ]
+}
