@@ -1145,6 +1145,96 @@
         }
       ],
       "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "ebs.encryption-optional-default-off",
+      "title": "空の EBS ボリュームの暗号化は、既定が無効なら任意",
+      "kind": "constraint",
+      "text": "EBS の既定の暗号化が無効なリージョンでは、スナップショットを使わずに作る空のボリュームの暗号化は任意である。暗号化したい場合は、ボリュームを作るときに暗号化を有効にする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Create an Amazon EBS volume",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-creating-volume.html"
+        },
+        {
+          "title": "Enable Amazon EBS encryption by default",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html"
+        },
+        {
+          "title": "Amazon EBS encryption",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ebs.multi-attach-nvme-reservations",
+      "title": "Multi-Attach の書き込みは NVMe 予約で制御",
+      "kind": "feature",
+      "text": "EBS の Multi-Attach を有効にした io1・io2・io2a のボリュームは、NVMe リザベーション（予約）に対応する。予約を作成・管理すると、複数のインスタンスから共有ボリュームへのアクセスを制御できる。これは、共有ストレージへの書き込みを制御してデータの整合性を保つ I/O フェンシングの仕組みである。使うには、対応する OS が必要である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Use NVMe reservations with Multi-Attach enabled Amazon EBS volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/nvme-reservations.html"
+        },
+        {
+          "title": "Attach an EBS volume to multiple EC2 instances using Multi-Attach",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ebs.fsr-volume-credits",
+      "title": "FSR で初期化済みにできる数はクレジットで決まる",
+      "kind": "constraint",
+      "text": "EBS のファストスナップショットリストア（FSR）では、スナップショットと AZ の組ごとに、ボリューム作成クレジットがたまる。FSR で初期化済みのボリュームを作るには 1 以上の残高が必要で、1 個につき 1 クレジットを使う。残高が 1 未満のときに作ったボリュームには、FSR の効果がない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS fast snapshot restore volume creation credits",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html"
+        },
+        {
+          "title": "Amazon EBS fast snapshot restore",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ebs.init-rate-overrides-fsr",
+      "title": "初期化レートを指定すると FSR より優先",
+      "kind": "constraint",
+      "text": "ファストスナップショットリストア（FSR）が有効なスナップショットからでも、EBS ボリュームの作成時に初期化レートを指定すると、FSR ではなく、指定したレートで初期化される。初期化レートは、スナップショットのデータを S3 からボリュームに読み込む速さである。FSR を使って作るには、初期化レートを指定しない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CreateVolume",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateVolume.html"
+        },
+        {
+          "title": "Amazon EBS fast snapshot restore",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ebs.st1-baseline-throughput",
+      "title": "st1 の基本スループットは 500 MiB/秒まで容量に比例",
+      "kind": "quota",
+      "text": "EBS の st1（スループット最適化 HDD）では、ためたクレジットを使い切ると、スループットが基本値までに制限される。基本値は 1 TiB あたり 40 MiB/秒で、12.5 TiB で上限の 500 MiB/秒に達する。たとえば 10 TiB のボリュームの基本値は 400 MiB/秒である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS Throughput Optimized HDD and Cold HDD volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/hdd-vols.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -1169,5 +1259,5 @@
   ],
   "createdBy": "sc13",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

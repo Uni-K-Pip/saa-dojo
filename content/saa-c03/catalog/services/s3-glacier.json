@@ -345,6 +345,64 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "s3-glacier.replica-archive-class",
+      "title": "レプリカだけをアーカイブのクラスにする",
+      "kind": "feature",
+      "text": "S3 レプリケーションのルールでは、レプリカ（複製先のコピー）に、複製元とは別のストレージクラスとして S3 Glacier Flexible Retrieval や S3 Glacier Deep Archive を指定できる。どちらもアーカイブ用のクラスで、データをすぐには読み出せない。複製元のオブジェクトがすでにこの 2 つのクラスにある場合は、復元して別のクラスへコピーするまで複製できない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Replication configuration file elements",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-add-config.html"
+        },
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        },
+        {
+          "title": "What does Amazon S3 replicate?",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-what-is-isnot-replicated.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3-glacier.expedited-vs-standard-cost",
+      "title": "迅速な取り出しは標準より費用が高い",
+      "kind": "pricing",
+      "text": "S3 Glacier Flexible Retrieval では、復元に時間がかかる取り出しの種類ほど費用が低い。速く復元できる迅速（Expedited）は、標準（Standard）より費用が高い。どちらも、取り出すデータの量（GB）とリクエストの回数に応じて料金がかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding S3 Glacier storage classes for long-term data storage",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/glacier-storage-classes.html"
+        },
+        {
+          "title": "Amazon S3 FAQs",
+          "url": "https://aws.amazon.com/s3/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3-glacier.storage-price-vs-standard",
+      "title": "Glacier は Standard より保存コストが低い",
+      "kind": "pricing",
+      "text": "S3 Glacier Instant Retrieval、S3 Glacier Flexible Retrieval、S3 Glacier Deep Archive は、いずれも S3 Standard より保存コストが低い。S3 Standard-IA と S3 One Zone-IA は、アクセスの頻度が低いデータ向けで、GB あたりの保存料金が低い。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding S3 Glacier storage classes for long-term data storage",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/glacier-storage-classes.html"
+        },
+        {
+          "title": "Object Storage Classes",
+          "url": "https://aws.amazon.com/s3/storage-classes/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -368,5 +426,5 @@
   ],
   "createdBy": "sc36",
   "createdAt": "2026-11-21",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

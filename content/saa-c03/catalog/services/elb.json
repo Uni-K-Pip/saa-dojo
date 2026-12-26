@@ -1301,6 +1301,110 @@
         }
       ],
       "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "elb.alb-unauthenticated-request",
+      "title": "ALB の認証は既定でサインインへ誘導する",
+      "kind": "feature",
+      "text": "ALB の HTTPS リスナーで OIDC または Amazon Cognito による認証を使うと、既定では、未認証の利用者は ID プロバイダー（IdP）へリダイレクトされ、サインインを求められる。認証に成功すると、ALB は IdP から受け取った利用者の情報をターゲットへ送る。未認証時の動作を allow に変えると、未認証のリクエストもターゲットへ転送する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Authenticate users using an Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-authenticate-users.html"
+        },
+        {
+          "title": "AuthenticateOidcActionConfig",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_AuthenticateOidcActionConfig.html"
+        },
+        {
+          "title": "AuthenticateCognitoActionConfig",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_AuthenticateCognitoActionConfig.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "elb.gwlb-flow-tuple-fields",
+      "title": "GWLB がフローを見分けるのに使う情報",
+      "kind": "feature",
+      "text": "GWLB は、同じフロー（ひと続きの通信）を同じ仮想アプライアンスへ送り続ける。TCP・UDP のフローは、既定では 5 タプル（送信元と宛先の IP アドレスとポート、トランスポートプロトコル）で見分ける。設定を変えると、ポートを使わない 3 タプルや、送信元と宛先の IP アドレスだけを使う 2 タプルも選べる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "What is a Gateway Load Balancer?",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html"
+        },
+        {
+          "title": "Edit target group attributes for your Gateway Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/edit-target-group-attributes.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "elb.nlb-cross-zone-target-group",
+      "title": "NLB のクロスゾーンを上書きできるターゲットタイプ",
+      "kind": "constraint",
+      "text": "NLB のクロスゾーン負荷分散は、ターゲットグループでは既定でロードバランサーの設定を使うが、グループ単位で有効か無効を指定して上書きできる。ロードバランサーで有効でもグループで無効にすると、そのグループへの通信は AZ をまたいで転送されない。グループ単位で指定できるのはターゲットタイプが instance か ip の場合で、alb の場合は常にロードバランサーの設定を引き継ぐ。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Edit target group attributes for your Network Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/edit-target-group-attributes.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "elb.shallow-health-check-gap",
+      "title": "データベースに接続できなくても正常と判定される場合",
+      "kind": "constraint",
+      "text": "ALB のヘルスチェックでは、確認するパスと、成功とみなす応答コードを指定できる。EC2 インスタンス自体の状態しか確認していないと、AZ の障害で別の AZ のデータベースに接続できなくなっても、ヘルスチェックに通り、インスタンスが転送先から外されないことがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Health checks for Application Load Balancer target groups",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html"
+        },
+        {
+          "title": "Reducing MTTR",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/reducing-mttr.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "elb.round-robin-vs-outstanding",
+      "title": "ALB のラウンドロビンと最小未処理リクエスト数",
+      "kind": "feature",
+      "text": "ALB が転送先のターゲットを新たに選ぶとき、既定のラウンドロビンは、正常なターゲットを順番に選ぶ。最小未処理リクエスト数の方式は、処理中のリクエストが最も少ないターゲットを選ぶ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Edit target group attributes for your Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "elb.nlb-alb-target-tcp-port",
+      "title": "NLB から ALB へ転送するプロトコルとポート",
+      "kind": "constraint",
+      "text": "NLB で ALB をターゲットにするターゲットグループ（タイプ alb）のプロトコルは TCP で、ポートは ALB のリスナーのポートと一致させる必要がある。このターゲットグループのヘルスチェックのプロトコルには、HTTP か HTTPS を選ぶ。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Use an Application Load Balancer as a target of a Network Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/application-load-balancer-target.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -1324,5 +1428,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

@@ -595,6 +595,60 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "backup.s3-backup-separate-charge",
+      "title": "S3 のバックアップ料金は S3 の料金と別",
+      "kind": "pricing",
+      "text": "S3 では、保存しているオブジェクトのバージョンごとに通常の S3 料金がかかる。AWS Backup で S3 をバックアップすると、S3 の料金とは別に、使ったバックアップストレージの量などに応じた AWS Backup の料金がかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Retaining multiple versions of objects with S3 Versioning",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+        },
+        {
+          "title": "AWS Backup Pricing",
+          "url": "https://aws.amazon.com/backup/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "backup.cross-account-restore-copy-first",
+      "title": "標準ボールトから別アカウントへはコピーして復元",
+      "kind": "constraint",
+      "text": "AWS Backup の標準のバックアップボールトにある EBS ボリュームや RDS DB インスタンスのバックアップは、別のアカウントへ直接は復元できない。コピーに対応していれば、同じ組織の復元先のアカウントへコピーし、そこで復元する。EBS や RDS のように AWS Backup のフル管理に対応しないリソースでは、コピー先のボールトにカスタマーマネージドキーが必要である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Creating backup copies across AWS accounts",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
+        },
+        {
+          "title": "Vault access policies",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-a-vault-access-policy.html"
+        },
+        {
+          "title": "AWS Backup feature availability",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "backup.efs-item-restore-directory",
+      "title": "EFS の復元先は復旧用ディレクトリ",
+      "kind": "feature",
+      "text": "AWS Backup で EFS のファイルやディレクトリを項目単位で復元すると、復元先が元のファイルシステムでも新しいファイルシステムでも、ルート直下に新しく作る復旧用ディレクトリに置かれる。元の場所で使うには、復元したファイルを手動で移動する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Restoring an Amazon EFS file system",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/restoring-efs.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [
@@ -613,5 +667,5 @@
   ],
   "createdBy": "cx21",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

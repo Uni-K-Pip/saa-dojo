@@ -739,6 +739,38 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "api-gateway.public-types-over-internet",
+      "title": "リージョン型とエッジ型は VPC エンドポイント非対応",
+      "kind": "constraint",
+      "text": "API Gateway のリージョン型とエッジ最適化型の REST API は、インターフェイス VPC エンドポイント経由では呼び出せない。プライベート API は公開インターネットから切り離されていて、アクセスを許可された VPC エンドポイント経由でのみ呼び出せる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "REST API",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/best-practices-api-gateway-private-apis-integration/rest-api.html"
+        },
+        {
+          "title": "Amazon API Gateway concepts",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-basic-concept.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "api-gateway.stage-method-throttle",
+      "title": "ステージのスロットリングはメソッドごとに適用",
+      "kind": "feature",
+      "text": "API Gateway の REST API のステージに設定するスロットリング（リクエストの制限）は、メソッドごとに適用される。全メソッドに同じ値を設定することも、メソッドごとに違う値を設定することもできる。設定した値は目標値で、保証された上限ではない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Throttle requests to your REST APIs for better throughput in API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -756,5 +788,5 @@
   ],
   "createdBy": "sc9",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

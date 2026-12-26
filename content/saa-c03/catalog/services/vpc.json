@@ -1589,6 +1589,110 @@
         }
       ],
       "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "vpc.public-ipv4-assignment-control",
+      "title": "パブリック IP の割り当てを制御する設定",
+      "kind": "feature",
+      "text": "セキュリティグループは、EC2 インスタンスに出入りする通信を制御する。インスタンスがパブリック IP アドレスを受け取るかは、サブネットの設定や起動時の指定で制御でき、起動時の指定がサブネットの設定より優先される。起動後に割り当てを解除することもできる。インスタンスに関連付けられる Elastic IP アドレスも、パブリック IPv4 アドレスである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 instance IP addressing",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html"
+        },
+        {
+          "title": "Elastic IP addresses",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html"
+        },
+        {
+          "title": "Control traffic to your AWS resources using security groups",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "vpc.sg-only-allowed-reaches",
+      "title": "セキュリティグループが拒否した通信は EC2 に届かない",
+      "kind": "feature",
+      "text": "セキュリティグループが EC2 インスタンスへの受信通信を拒否すると、その通信はインスタンスに届かない。AWS の例では、ping に使う ICMP の受信をセキュリティグループが拒否すると、VPC フローログに REJECT（拒否）のレコードが表示される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Control traffic to your AWS resources using security groups",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+        },
+        {
+          "title": "Flow log record examples",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-records-examples.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "vpc.nacl-rule-cidr",
+      "title": "ネットワーク ACL のルールは CIDR で範囲を指定",
+      "kind": "constraint",
+      "text": "ネットワーク ACL のルールでは、許可または拒否する IP アドレスの範囲を CIDR 表記で指定する。受信ルールには送信元、送信ルールには宛先の範囲を書く。TCP のルールでは、受信でも送信でも、通信の宛先ポートの範囲を指定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "CreateNetworkAclEntry",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateNetworkAclEntry.html"
+        },
+        {
+          "title": "Custom network ACLs for your VPC",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "vpc.prefix-list-update",
+      "title": "プレフィックスリストを参照するルールは最新版を使う",
+      "kind": "feature",
+      "text": "カスタマーマネージドプレフィックスリストは、利用者が定義して管理する IP アドレス範囲の集まりである。範囲を追加・削除するとリストの新しい版が作られ、リストを参照するリソースは常に最新の版を使う。別の CIDR ブロックを許可したいときは、リストを更新すれば、それを使うすべてのセキュリティグループが更新される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Consolidate and manage network CIDR blocks with managed prefix lists",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/managed-prefix-lists.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "vpc.cidr-secondary-no-overlap",
+      "title": "同じ VPC に重複する IPv4 CIDR は追加できない",
+      "kind": "constraint",
+      "text": "VPC に追加で関連付ける IPv4 CIDR ブロックは、その VPC にすでに関連付けてある CIDR ブロックと重なってはならない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "VPC CIDR blocks",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "vpc.flow-logs-no-api-caller",
+      "title": "VPC フローログに API の実行者の項目はない",
+      "kind": "constraint",
+      "text": "VPC フローログに記録できる項目の一覧には、AWS の API を呼び出した IAM ユーザーやロールを示すものがない。どのユーザーやロールが呼び出したかは、CloudTrail のイベントに含まれる userIdentity（呼び出し元の情報）で調べられる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Flow log records",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html"
+        },
+        {
+          "title": "CloudTrail userIdentity element",
+          "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-user-identity.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -1607,5 +1711,5 @@
   ],
   "createdBy": "sc5",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

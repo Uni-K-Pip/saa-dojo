@@ -1248,6 +1248,183 @@
         }
       ],
       "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "dynamodb.restore-new-stream",
+      "title": "復元先のストリームは固有の ARN を持つ",
+      "kind": "constraint",
+      "text": "DynamoDB のテーブルをポイントインタイムリカバリ（PITR）やオンデマンドのバックアップから復元すると、新しいテーブルができる。テーブルでストリームを有効にすると、固有の ARN を持つ新しいストリームが作られる。ストリームの記録は、そのストリームが属するテーブルの変更を表すので、復元先の変更は、復元先のストリームの ARN を特定して読み取る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Restore a table in DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/pointintimerecovery_restores.html"
+        },
+        {
+          "title": "Change data capture for DynamoDB Streams",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.stream-notification",
+      "title": "テーブル更新後の通知は Lambda 関数から送れる",
+      "kind": "integration",
+      "text": "DynamoDB の TransactWriteItems は、同じアカウント・同じリージョンの DynamoDB テーブルの項目に対する複数の書き込みを、すべて成功するか、どれも成功しないかのどちらかにする。テーブルの変更を受けて外部に通知するには、DynamoDB Streams の記録で起動する Lambda 関数から送る方法がある。Lambda は、同じ記録を重複して処理することがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon DynamoDB Transactions: How it works",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html"
+        },
+        {
+          "title": "DynamoDB Streams and AWS Lambda triggers",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.Lambda.html"
+        },
+        {
+          "title": "Using AWS Lambda with Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.mrsc-three-regions",
+      "title": "MRSC の 3 リージョンとウィットネス",
+      "kind": "constraint",
+      "text": "DynamoDB のグローバルテーブルでマルチリージョン強整合性（MRSC）を使う場合、決められたリージョンの組の 1 つから、ちょうど 3 つのリージョンに配置する。構成は、3 つのレプリカか、2 つのレプリカと 1 つのウィットネスのどちらかである。ウィットネスは、レプリカに書かれた直近のデータを持つが、読み書きの操作はできない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using DynamoDB global tables",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-global-table-design.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.mrsc-eventual-read",
+      "title": "MRSC でも結果整合性で読むと古い値が返ることがある",
+      "kind": "constraint",
+      "text": "DynamoDB のグローバルテーブルでマルチリージョン強整合性（MRSC）を選んでも、結果整合性で読むと、別のリージョンでの最近の変更が反映されていないことがある。同じリージョンでのごく最近の変更も、反映されていないことがある。強力な整合性の読み取りは、どのレプリカでも項目の最新の内容を返す。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using DynamoDB global tables",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-global-table-design.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.global-request-routing",
+      "title": "グローバルテーブルでは要求の振り分けも管理する",
+      "kind": "feature",
+      "text": "DynamoDB のグローバルテーブルを使う構成では、利用者の要求をどのリージョンに送るかの振り分けも管理する。例えば Route 53 のフェイルオーバールーティングを使うと、ヘルスチェックに失敗したリージョンを避けて要求を送れる。あるリージョンに問題が起きたときは、利用者の要求を別のリージョンのアプリケーションに送り、そこから同じリージョンの DynamoDB に接続する構成が勧められる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Routing strategies in DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-global-table-design.prescriptive-guidance.request-routing.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.custom-replication",
+      "title": "Streams での独自の複製は重複した処理に備える",
+      "kind": "integration",
+      "text": "DynamoDB のグローバルテーブルは、独自の複製の仕組みを作って保守しなくても、テーブルのデータをリージョン間で自動的に複製する。DynamoDB Streams を使って、リージョン間の複製を実現することもできる。ストリームを Lambda 関数で処理する場合は、同じ記録が重複して処理されることがあるため、関数をべき等（何度処理しても結果が同じ）にすることが強く推奨される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Global tables - multi-active, multi-Region replication",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html"
+        },
+        {
+          "title": "Core components of Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.CoreComponents.html"
+        },
+        {
+          "title": "Using AWS Lambda with Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.batch-write-capacity",
+      "title": "BatchWriteItem も容量は項目ごとに計算する",
+      "kind": "constraint",
+      "text": "DynamoDB の BatchWriteItem は、まとめて受け取った各項目を、個別の PutItem（書き込み）か DeleteItem（削除）の要求として処理する。書き込み容量は、各項目のサイズを 1 KB 単位に切り上げてから合計して計算する。書き込みの要求も削除の要求も、書き込み容量を消費する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "DynamoDB read and write operations",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/read-write-operations.html"
+        },
+        {
+          "title": "BatchWriteItem",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_BatchWriteItem.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.read-after-write",
+      "title": "書き込み直後に最新の値を読むには強力な整合性",
+      "kind": "feature",
+      "text": "DynamoDB のテーブルやローカルセカンダリインデックス（LSI）を強力な整合性で読むと、同じリージョンでそれ以前に成功した書き込みがすべて反映された、最新のデータが返る。既定の結果整合性で読むと、直前に完了した書き込みの結果が反映されていないことがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "DynamoDB read consistency",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+        },
+        {
+          "title": "How DynamoDB global tables work",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_HowItWorks.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "dynamodb.own-api",
+      "title": "DynamoDB の API で読み書きする",
+      "kind": "feature",
+      "text": "アプリケーションから DynamoDB を操作するには、DynamoDB の API を使う。データの読み書きには、SQL 互換の言語 PartiQL か、PutItem や GetItem などの操作ごとの API を使える。一方、Amazon DocumentDB では MongoDB と同じドライバーを使える。Amazon Keyspaces は、Cassandra のクエリ言語（CQL）と互換性がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "DynamoDB API",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.API.html"
+        },
+        {
+          "title": "What is Amazon DocumentDB (with MongoDB compatibility)",
+          "url": "https://docs.aws.amazon.com/documentdb/latest/devguide/what-is.html"
+        },
+        {
+          "title": "Supported Cassandra APIs, operations, functions, and data types",
+          "url": "https://docs.aws.amazon.com/keyspaces/latest/devguide/cassandra-apis.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.burst-capacity",
+      "title": "バースト容量はすぐに消費されることがある",
+      "kind": "constraint",
+      "text": "DynamoDB のプロビジョンドモードでは、使い切っていない容量の一部を、後の急な負荷に使うバースト容量として取っておく。これにより、本来ならスロットリング（制限）される要求が成功することがある。ただし、バースト容量はすぐに消費されることがあり、DynamoDB が予告なく保守などに使うこともある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "DynamoDB burst and adaptive capacity",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/burst-adaptive-capacity.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -1266,5 +1443,5 @@
   ],
   "createdBy": "sc10",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

@@ -980,6 +980,82 @@
         }
       ],
       "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "lambda.serverless-java-container",
+      "title": "Java アプリを少ない変更で移すライブラリ",
+      "kind": "feature",
+      "text": "オープンソースの Serverless Java Container は、既存の Java アプリケーションを最小限の変更で Lambda で実行するためのライブラリである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Open-source repositories",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/runtimes-open-source.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "lambda.function-url-auth-types",
+      "title": "関数 URL の認証タイプと JWT の検証",
+      "kind": "constraint",
+      "text": "Lambda 関数 URL の認証タイプは、AWS_IAM と NONE の 2 種類である。NONE では、Lambda は関数を呼び出す前に認証をしない。関数のコードで Amazon Cognito ユーザープールの JSON Web トークン（JWT）を処理する場合は、そのコードで署名などを検証する必要がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Creating and managing Lambda function URLs",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html"
+        },
+        {
+          "title": "Control access to Lambda function URLs",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html"
+        },
+        {
+          "title": "Verifying JSON web tokens",
+          "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-verifying-a-jwt.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "lambda.iterator-age",
+      "title": "IteratorAge で読み取りの遅れを見る",
+      "kind": "feature",
+      "text": "Kinesis Data Streams を読む Lambda の IteratorAge は、バッチの最後のレコードをストリームが受け取ってから、そのバッチが関数に送られるまでの時間を表すメトリクスである。データ量の変動が大きく IteratorAge が高いときは、1 つのシャードから同時に処理するバッチの数（並列化係数）を増やすと、処理のスループットを上げるのに役立つ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Types of metrics for Lambda Event Functions",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html"
+        },
+        {
+          "title": "Using Lambda to process records from Amazon Kinesis Data Streams",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "lambda.arm64-on-demand-pricing",
+      "title": "arm64 の Lambda にもオンデマンド料金がある",
+      "kind": "pricing",
+      "text": "Lambda 関数のオンデマンド料金は、リクエストの数と実行時間に応じて決まり、x86 と Arm（arm64）のそれぞれに料金がある。1 年または 3 年の利用額の約束は、Compute Savings Plans でオンデマンドより低い料金を受けるための条件である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS Lambda Pricing",
+          "url": "https://aws.amazon.com/lambda/pricing/"
+        },
+        {
+          "title": "Selecting and configuring an instruction set architecture for your Lambda function",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html"
+        },
+        {
+          "title": "Savings Plans FAQ",
+          "url": "https://aws.amazon.com/savingsplans/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -1003,5 +1079,5 @@
   ],
   "createdBy": "sc9",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

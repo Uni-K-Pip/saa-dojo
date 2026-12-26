@@ -409,6 +409,38 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "cloudtrail.put-event-selectors",
+      "title": "証跡の停止と記録対象の変更は別の操作",
+      "kind": "constraint",
+      "text": "CloudTrail の証跡の記録を止める操作は StopLogging で、記録するイベントを選ぶイベントセレクターを設定する操作は PutEventSelectors である。証跡は、止めなくても更新できる。どのイベントセレクターにも一致しないイベントは、その証跡に記録されない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "PutEventSelectors",
+          "url": "https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_PutEventSelectors.html"
+        },
+        {
+          "title": "StopLogging",
+          "url": "https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_StopLogging.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudtrail.member-local-trail",
+      "title": "メンバーは組織の証跡とは別に証跡を作れる",
+      "kind": "feature",
+      "text": "CloudTrail の組織の証跡があっても、メンバーアカウントは、自分のアカウント用の証跡を別に作成できる。管理イベントやデータイベントの記録を、組織の証跡とは違う設定にしたい場合に使える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Security OU - Security Tooling account",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/security-tooling.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -429,5 +461,5 @@
   ],
   "createdBy": "cx6",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-24"
+  "updatedAt": "2026-12-27"
 }

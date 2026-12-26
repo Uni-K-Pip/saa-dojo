@@ -514,6 +514,34 @@
       ],
       "checkedAt": "2026-12-25",
       "recheck": "default-value"
+    },
+    {
+      "id": "nat-gateway.no-vgw-ingress",
+      "title": "拠点から NAT ゲートウェイへの経路の制限",
+      "kind": "constraint",
+      "text": "Site-to-Site VPN や Direct Connect から来る通信は、仮想プライベートゲートウェイを使って NAT ゲートウェイへルーティングすることはできない。仮想プライベートゲートウェイの代わりにトランジットゲートウェイを使えば、ルーティングできる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "NAT gateway basics",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "nat-gateway.nat64-routes",
+      "title": "DNS64 と NAT64 で使うルート",
+      "kind": "integration",
+      "text": "IPv6 だけを使うワークロードから、インターネット上の IPv4 専用サービスに接続する例では、ワークロードのサブネットで DNS64 を有効にする。DNS64 が合成した IPv6 アドレス（64:ff9b::/96）宛ての通信は、ルートで NAT ゲートウェイに送り、IPv4 に変換させる。NAT ゲートウェイは別のパブリックサブネットに置き、そのサブネットにはインターネットゲートウェイに向ける 0.0.0.0/0 のルートを持たせる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "DNS64 and NAT64",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-nat64-dns64.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -537,5 +565,5 @@
   ],
   "createdBy": "cx14",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

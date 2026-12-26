@@ -438,6 +438,38 @@
         }
       ],
       "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "waf.challenge-token-evaluation",
+      "title": "Challenge はトークンで評価が分かれる",
+      "kind": "feature",
+      "text": "AWS WAF は、Challenge アクションのルールに一致したリクエストに有効なトークンがあれば、Count と同じように扱い、後続のルールの評価を続ける。トークンがない、無効、または期限切れの場合は、そこで評価を終え、リクエストを宛先へ通さずにチャレンジの応答を返す。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CAPTCHA and Challenge action behavior",
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-captcha-and-challenge-actions.html"
+        },
+        {
+          "title": "How AWS WAF handles rule and rule group actions",
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/web-acl-rule-actions.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "waf.rate-limit-detection-delay",
+      "title": "レート制限の開始と解除は遅れることがある",
+      "kind": "constraint",
+      "text": "AWS WAF のレートベースのルールは、リクエストレートが上限を下回ったことを検出すると、制限をやめる。レートが上限を超えてから制限がかかるまでや、下回ってから制限が解除されるまでには、遅れが生じることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Rate-based rule caveats in AWS WAF",
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-caveats.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

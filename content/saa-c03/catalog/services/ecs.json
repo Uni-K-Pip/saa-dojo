@@ -818,6 +818,96 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ecs.task-image-reference",
+      "title": "Fargate タスクの image に指定するイメージ",
+      "kind": "feature",
+      "text": "ECS の Fargate タスクでは、タスク定義の image に、コンテナの起動に使うイメージを指定する。Docker Hub のイメージのほか、Amazon ECR などのリポジトリにあるイメージも指定できる。ECR のイメージは「レジストリ/リポジトリ:タグ」などの形で書く。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon ECS task definition parameters for Fargate",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ecs.efs-security-group",
+      "title": "タスクから EFS への NFS 通信を許可する",
+      "kind": "integration",
+      "text": "ECS の Fargate タスクから Amazon EFS をマウントするには、EFS のマウントターゲット（接続先）の TCP ポート 2049 に接続できる必要がある。マウントターゲットのセキュリティグループでは、タスクのセキュリティグループからの NFS 通信（ポート 2049）を許可できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using VPC security groups",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/network-access.html"
+        },
+        {
+          "title": "Best practices for using Amazon EFS volumes with Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/efs-best-practices.html"
+        },
+        {
+          "title": "Amazon ECS task definition differences for Fargate",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ecs.anywhere-customer-managed",
+      "title": "ECS Anywhere のサーバーは利用者が管理する",
+      "kind": "feature",
+      "text": "ECS Anywhere では、自社のサーバーや仮想マシンなど、利用者が管理するインフラでコンテナを動かす。コンテナの実行を指示する ECS のコントロールプレーンは AWS のリージョンで動くので、利用者が自社の側で管理する必要はない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Compute - Overview of Amazon Web Services",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/compute-services.html"
+        },
+        {
+          "title": "Choosing an AWS container service",
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html"
+        },
+        {
+          "title": "Amazon ECS Anywhere FAQs",
+          "url": "https://aws.amazon.com/ecs/anywhere/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ecs.memory-reservation-soft-limit",
+      "title": "コンテナのメモリ予約量とタスク全体の上限",
+      "kind": "constraint",
+      "text": "ECS の Fargate で動かす Linux のタスクでは、タスクレベルの memory が、タスク全体で使えるメモリの上限になる。コンテナごとの memoryReservation は予約するメモリの量（ソフトリミット）で、コンテナは必要に応じてこれを超えて使える。コンテナにも memory を指定した場合は、その値がコンテナの上限になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon ECS task definition parameters for Fargate",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ecs.placement-instance-requirements",
+      "title": "要件を満たすインスタンスにタスクを置く",
+      "kind": "constraint",
+      "text": "EC2 起動タイプの ECS は、タスク定義の CPU、GPU、メモリ、ポートの要件を満たすコンテナインスタンスを選んで、タスクを配置する。GPU の数を指定する場合、タスク内の全コンテナに予約する GPU の数は、配置先のインスタンス 1 台で使える GPU の数を超えられない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Use strategies to define Amazon ECS task placement",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-placement-strategies.html"
+        },
+        {
+          "title": "ResourceRequirement",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_ResourceRequirement.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -838,5 +928,5 @@
   ],
   "createdBy": "sc12",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

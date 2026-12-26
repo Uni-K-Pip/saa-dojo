@@ -879,6 +879,114 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "kms.sse-kms-over-sse-s3-control",
+      "title": "SSE-KMS は SSE-S3 より鍵の制御の幅が広い",
+      "kind": "feature",
+      "text": "SSE-S3 では、Amazon S3 が管理する鍵でオブジェクトを暗号化する。SSE-KMS でカスタマーマネージドキーを使うと、利用者がその鍵へのアクセス制御を定義したり、鍵を無効化したりできる。SSE-KMS での KMS キーの使用は、AWS CloudTrail で監査できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Encryption at rest",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/encryption.html"
+        },
+        {
+          "title": "Using server-side encryption with AWS KMS keys (SSE-KMS)",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "kms.s3-bucket-key-data-keys",
+      "title": "S3 バケットキーからデータキーを作る",
+      "kind": "feature",
+      "text": "SSE-KMS で S3 バケットキーを使うと、AWS KMS から作られた有効期間の短いバケットキーを、S3 が一時的に保持する。新しいオブジェクトの暗号化に使う一意のデータキーは、このバケットキーを使って作られる。標準の SSE-KMS がデータに適用する暗号化は 1 層である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Reducing the cost of SSE-KMS with Amazon S3 Bucket Keys",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html"
+        },
+        {
+          "title": "Using dual-layer server-side encryption with AWS KMS keys (DSSE-KMS)",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingDSSEncryption.html"
+        },
+        {
+          "title": "Using server-side encryption with AWS KMS keys (SSE-KMS)",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "kms.s3-bucket-key-copy-scope",
+      "title": "コピー時のバケットキー指定が及ぶ範囲",
+      "kind": "constraint",
+      "text": "汎用バケットどうしの CopyObject では、コピー先のオブジェクトに SSE-KMS を使う場合、そのオブジェクトで S3 バケットキーを有効にできる。コピーのリクエストでこの指定をしても、バケット側の S3 バケットキーの設定は変わらない。新しいオブジェクトの SSE-KMS で S3 バケットキーを使うように、バケット側で設定することもできる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CopyObject",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_CopyObject.html"
+        },
+        {
+          "title": "Reducing the cost of SSE-KMS with Amazon S3 Bucket Keys",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "kms.s3-sse-kms-tls-and-https-policy",
+      "title": "SSE-KMS の通信の条件と HTTPS の強制",
+      "kind": "constraint",
+      "text": "AWS KMS の鍵で暗号化した S3 オブジェクトへの GET と PUT のリクエストは、TLS（または SSL）を使い、有効な認証情報で署名する必要がある。HTTPS を使わない S3 の操作は、バケットポリシーで、aws:SecureTransport が false のリクエストを拒否すると防げる。拒否の条件に aws:PrincipalIsAWSService が false であることも加えると、AWS サービスプリンシパル（AWS のサービス自身）は拒否の対象から外れる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using server-side encryption with AWS KMS keys (SSE-KMS)",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html"
+        },
+        {
+          "title": "Bucket policy examples using condition keys",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/amazon-s3-policy-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "kms.alias-change-keeps-key",
+      "title": "エイリアスの変更は KMS キー自体を変えない",
+      "kind": "feature",
+      "text": "AWS KMS のエイリアスは KMS キーの属性ではなく独立したリソースで、作成、別のキーへの付け替え、削除をしても、KMS キー自体には影響しない。ただし、エイリアスの追加、削除、付け替えによって、KMS キーへの権限が許可または拒否に変わることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Aliases in AWS KMS",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/kms-alias.html"
+        },
+        {
+          "title": "UpdateAlias",
+          "url": "https://docs.aws.amazon.com/kms/latest/APIReference/API_UpdateAlias.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "kms.imported-material-not-interop",
+      "title": "単一リージョンの対称暗号キーは同じ素材でも互換でない",
+      "kind": "constraint",
+      "text": "単一リージョンの対称暗号 KMS キーを別々に作り、同じ鍵の素材をインポートしても、キーどうしは相互運用できない。一方のキーで暗号化したデータを、もう一方のキーで復号することはできない。インポートした鍵の素材でリージョン間の相互運用をするには、マルチリージョンキーを作り、プライマリキーと各レプリカキーに同じ素材をインポートする。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Special considerations for imported key material",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys-considerations.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -896,5 +1004,5 @@
   ],
   "createdBy": "cx7",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-26"
+  "updatedAt": "2026-12-27"
 }

@@ -372,6 +372,20 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "rds-proxy.reader-failure-pinned",
+      "title": "リーダー停止時、ピン留めなら再接続が要る",
+      "kind": "constraint",
+      "text": "Aurora で RDS Proxy の読み取り専用エンドポイントを使うと、接続先のリーダーが利用できなくなっても、多重化された接続なら、以降のクエリはほかの利用可能なリーダーに送られる。接続がそのリーダーにピン留め（固定）されていた場合は、次のクエリでエラーが返り、アプリケーションは再接続する必要がある。利用可能なリーダーが 1 つもなければ、RDS Proxy は利用可能になるのを待ち、時間内に現れなければエラーになる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Working with Amazon RDS Proxy endpoints",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy-endpoints.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

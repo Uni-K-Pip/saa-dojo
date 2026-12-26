@@ -522,6 +522,46 @@
         }
       ],
       "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "fargate.image-region-reference",
+      "title": "ECR のプライベートイメージはリージョン入りの名前",
+      "kind": "constraint",
+      "text": "ECS の Fargate タスクで ECR のプライベートイメージを使うとき、タスク定義の image に書くイメージの名前にはリージョンが入る。別のリージョンに複製してもリポジトリ名は変わらず、複製先のイメージは複製先のリージョンを入れた名前で指定する。指定したイメージを取得できないと、タスクの起動に失敗することがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon ECS task definition parameters for Fargate",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html"
+        },
+        {
+          "title": "Private image replication in Amazon ECR",
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html"
+        },
+        {
+          "title": "CannotPullContainer task errors in Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_cannot_pull_image.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "fargate.ephemeral-storage-deleted",
+      "title": "タスクが停止すると一時領域のデータは消える",
+      "kind": "constraint",
+      "text": "ECS の Fargate タスクの一時領域（エフェメラルストレージ）は、バインドマウントとしてコンテナから使う。バインドマウントのデータは、タスクの停止などで、それを使うコンテナがすべて停止すると削除される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Use bind mounts with Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/bind-mounts.html"
+        },
+        {
+          "title": "AWS Fargate FAQs",
+          "url": "https://aws.amazon.com/fargate/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

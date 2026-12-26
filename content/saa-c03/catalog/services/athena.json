@@ -316,6 +316,52 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "athena.workgroup-data-usage-alert",
+      "title": "ワークグループ全体のスキャン量の通知",
+      "kind": "constraint",
+      "text": "Athena のワークグループ全体のデータ使用量の制限は、指定した期間に、そのワークグループで実行した全クエリがスキャンしたデータ量の合計を対象にする。しきい値を超えたときは Amazon SNS で通知できる。しきい値に達しても、クエリが自動でキャンセルされることはない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Configure per-query and per-workgroup data usage controls",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/workgroups-setting-control-limits-cloudwatch.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "athena.partition-definition-load",
+      "title": "パーティションキーの定義とパーティションの追加",
+      "kind": "feature",
+      "text": "Athena の外部テーブル（CREATE EXTERNAL TABLE）をパーティションに分けるには、作成時に PARTITIONED BY 句で、分割に使うキーを定義する。作成後に、MSCK REPAIR TABLE や ALTER TABLE ADD PARTITION のコマンドで、パーティションをテーブルに追加してからクエリする。パーティション射影を使う場合は、テーブルに設定したプロパティからパーティションの値と場所が計算されるため、手作業での追加は要らない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Partition your data",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/partitions.html"
+        },
+        {
+          "title": "Use partition projection with Amazon Athena",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/partition-projection.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "athena.uncompressed-text-full-scan",
+      "title": "非圧縮テキストは 1 列だけでも全体をスキャン",
+      "kind": "pricing",
+      "text": "Amazon Athena は、S3 に 1 つの非圧縮テキストファイルとして置いた表から 1 つの列だけを取り出すクエリでも、ファイル全体をスキャンする。スキャンしたデータ量に応じて支払う料金では、このファイル全体の分がかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Athena Pricing",
+          "url": "https://aws.amazon.com/athena/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -337,5 +383,5 @@
   ],
   "createdBy": "cx29",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }
