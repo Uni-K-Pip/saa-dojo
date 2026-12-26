@@ -606,9 +606,9 @@
     },
     {
       "id": "route53.dns-firewall-unmatched-query",
-      "title": "DNS Firewall のどのルールにも一致しないクエリには、通常どおり応答する",
+      "title": "DNS Firewall は、どのルールにも一致しない DNS クエリをブロックしない",
       "kind": "feature",
-      "text": "Route 53 Resolver DNS Firewall は、VPC に関連付けたすべてのルールグループを調べても一致するルールがないクエリには、通常どおり応答する。信頼するドメインへのクエリだけを通すには、同じルールグループの中で、信頼するドメインへのクエリを許可するルールを先に評価させ、残りのクエリを次のルールでブロックする。この許可のルールをサブドメインにも使うには、サブドメインもリストに加える。たとえば、example.com のすべてのサブドメインをリストに入れるには、*.example.com を加える。",
+      "text": "Route 53 Resolver DNS Firewall は、VPC Resolver から受け取った DNS クエリを、VPC に関連付けられたすべてのルールグループで評価しても一致がなければ、ブロックしない。信頼するドメインへのクエリだけを許可する構成の例では、VPC にルールグループを 1 つ関連付け、その中で、許可するドメインの ALLOW のルールを、すべてのドメインに一致する BLOCK のルールより先に評価させる。",
       "depth": "core",
       "sources": [
         {
@@ -620,7 +620,8 @@
           "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-getting-started.html"
         }
       ],
-      "checkedAt": "2026-12-26"
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
     },
     {
       "id": "route53.dns-firewall-fail-mode",
@@ -719,6 +720,20 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "route53.multivalue-answer",
+      "title": "複数値回答ルーティングで、正常なレコードの値をまとめて返す",
+      "kind": "feature",
+      "text": "Route 53 の複数値回答ルーティングは、DNS クエリに、ウェブサーバーの IP アドレスなどの複数の値を返す。リソースごとに複数値回答のレコードを 1 つずつ作り、それぞれに Route 53 のヘルスチェックを関連付けられる。応答に含めるのは、最大 8 件の正常なレコードである。すべてのレコードが異常なときは、異常なレコードを最大 8 件返す。ロードバランサーの代わりになるものではない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Multivalue answer routing",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-multivalue.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "references": [
