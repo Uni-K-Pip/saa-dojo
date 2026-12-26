@@ -1,0 +1,81 @@
+{
+  "id": "saa-2.2-mx-008",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-S6",
+    "2.2-K4",
+    "2.2-S7"
+  ],
+  "services": [
+    "AWS Elastic Disaster Recovery"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "災害復旧",
+    "ポイントインタイム",
+    "レプリケーション",
+    "フェイルバック"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "楽器工場は、AWS Elastic Disaster Recovery で生産指示システムを AWS に継続的に複製しています。午前 9 時に未着手の指示を誤って一括削除し、10 分後に工場のサーバーが故障しました。利用できる復旧時点は午前 8 時 55 分と午前 9 時 5 分です。午前 8 時 55 分から故障までの変更はこの削除だけで、AWS にも反映済みです。修理中は AWS で未着手の指示を参照し、新しい指示も受け付けます。修理後は新しい指示も引き継いで工場に業務を戻します。切り替え時は受付を一時停止できます。システムの可用性を最も高める手順の組み合わせはどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "午前 9 時 5 分の最新の複製から AWS 上に復旧用インスタンスを起動し、指示の受付を再開する。",
+      "correct": false,
+      "rationale": "継続的な複製では、削除も複製先に伝わることがあります。午前 9 時 5 分の時点ではすでに未着手の指示が消えているため、起動しても必要な指示を参照できません。"
+    },
+    {
+      "id": "b",
+      "text": "修理後は、工場のサーバーを障害直前のディスクから起動し、動作を確認して接続先を工場に戻す。",
+      "correct": false,
+      "rationale": "障害直前の工場のディスクからは、未着手の指示がすでに消えています。修理中に AWS で受け付けた指示も記録されていないため、そのまま業務を戻すとどちらの指示も参照できません。"
+    },
+    {
+      "id": "c",
+      "text": "午前 8 時 55 分の復旧時点から AWS 上に復旧用インスタンスを起動し、指示の受付を再開する。",
+      "correct": true,
+      "rationale": "午前 8 時 55 分の状態には未着手の指示がすべて残っています。この時点を指定して復旧用インスタンスを起動すれば、指示を参照しながら新しい指示も受け付けられます。"
+    },
+    {
+      "id": "d",
+      "text": "修理後は、工場のサーバーから AWS への複製を再開する。受付を一時停止し、複製の完了を確認して工場に切り戻す。",
+      "correct": false,
+      "rationale": "工場を複製元にすると、工場のディスクの変更が AWS に送られます。業務再開後の指示は AWS 側で追加されているため、この方向の複製では工場に届きません。"
+    },
+    {
+      "id": "e",
+      "text": "修理後は、AWS から工場への複製を開始する。受付を一時停止し、最後の指示まで反映されたら工場に切り戻す。",
+      "correct": true,
+      "rationale": "AWS で業務を再開した後は、復旧用インスタンスに新しい指示が記録されます。そこから工場に向けて複製すれば、追加された指示を引き継いで工場での業務に戻れます。"
+    }
+  ],
+  "explanation": "復旧時点を選ぶときは、サーバーが故障する前にデータがどう変わったかを確認します。AWS Elastic Disaster Recovery は、工場のサーバーのディスクに書き込まれた変更を AWS に継続的に複製します。今回は午前 9 時の誤削除も複製されたので、最新の復旧時点である午前 9 時 5 分の状態では未着手の指示を参照できません。\n\nAWS 上で工場のサーバーの代わりを務める復旧用インスタンスは、過去の時点を選んで起動できます。これをポイントインタイム復旧と呼びます。午前 8 時 55 分の状態に戻すと、未着手の指示がすべてそろいます。それ以降、故障までに追加された指示もありません。\n\n復旧先で続けた業務を元の拠点に戻すことをフェイルバックと呼びます。修理中に受け付けた指示は AWS 側にあるため、今度は AWS から工場へデータを複製します。切り替え時に受付をいったん止め、最後の指示まで工場に届いたことを確認して業務を戻します。",
+  "keyPoints": [
+    "誤削除が複製された場合は、削除前の復旧時点を探し、そこまで戻すと失われる更新も確認する",
+    "フェイルバックでは、復旧先で受け付けた更新を元の拠点に反映してから業務を戻す"
+  ],
+  "references": [
+    {
+      "title": "What is Elastic Disaster Recovery?",
+      "url": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+    },
+    {
+      "title": "AWS Elastic Disaster Recovery FAQs",
+      "url": "https://aws.amazon.com/disaster-recovery/faqs/"
+    },
+    {
+      "title": "High availability is not disaster recovery - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/high-availability-is-not-disaster-recovery.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

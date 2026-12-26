@@ -13,7 +13,8 @@ import { buildArtifactOutputs, checkArtifactsForBuild } from './artifact-build.m
 import { buildSimOutputs, checkSimsForBuild } from './sim-build.mjs';
 import { checkMaterialsForBuild, excludedRefWarnings, existingStatuses } from './material-build.mjs';
 import { factMarkProblems, inspectMarkdown } from './markdown-crosscheck.mjs';
-import { FACT_LINKS_FILE, MARKED_SECTIONS, checkFactLinks } from '../../../scripts/lib/fact-links.mjs';
+import { placeOptionMarks, placeQuestionMarks } from '../../../scripts/lib/question-marks.mjs';
+import { FACT_LINKS_FILE, MARKED_SECTIONS, checkFactLinks, withoutDroppedRefs } from '../../../scripts/lib/fact-links.mjs';
 import { CourseSchema } from '../../../scripts/lib/course.mjs';
 import { buildCourseOutput, checkCourseForBuild } from './course-build.mjs';
 import { labPatternTexts } from '../../../scripts/lib/lab-pattern.mjs';
@@ -142,7 +143,7 @@ export function parseContent(files, schema) {
     // 区分ごとのファイル名（スキーマに通らなかったものを含む。検証状態の記録の検査で使う）
     materialStems: {
       diagrams: new Set(), artifacts: new Set(), labs: new Set(), patterns: new Set(), sims: new Set(),
-      lessons: new Set(), cheatsheets: new Set(), guides: new Set(), flashcards: new Set(), glossary: new Set(),
+      lessons: new Set(), cheatsheets: new Set(), guides: new Set(), flashcards: new Set(), glossary: new Set(), questions: new Set(),
     },
   };
 
@@ -270,6 +271,7 @@ export function parseContent(files, schema) {
       }
       case 'question': {
         const j = json(rel, text);
+        if (typeof j?.value?.id === 'string') parsed.materialStems.questions.add(j.value.id);
         const data = j && validate(schema.QuestionSchema, j.value, rel);
         if (data) parsed.questions.push({ rel, data });
         break;
@@ -405,8 +407,10 @@ function crossCheck(parsed, err, warn) {
 // 出してよい印の全部を、画面と同じ解析で実際に置けるかも確かめ、置けない印があればビルドを止める
 function checkFactLinksForBuild(parsed, err, warn) {
   const items = existingMaterialItems(parsed);
-  const { issues, links } = checkFactLinks({
+  const { issues, links, droppedRefs } = checkFactLinks({
     data: parsed.factLinks,
+    questions: parsed.questions,
+    reviewStatus: parsed.reviewStatus,
     items,
     materialStatus: parsed.materialStatus,
     catalogEntries: parsed.catalogEntries,
@@ -420,7 +424,16 @@ function checkFactLinksForBuild(parsed, err, warn) {
       if (marks) for (const message of factMarkProblems(body, marks)) err(rel, `くわしい説明の印を画面に置けません: ${message}`);
     }
   }
+  for (const { rel, data } of parsed.questions) {
+    const question = links.questions.get(data.id);
+    if (!question) continue;
+    const { missing } = placeOptionMarks(data.options.map((o) => o.id), question.options);
+    const { problems } = placeQuestionMarks(data.explanation, question.marks);
+    for (const id of missing) problems.push(`選択肢 ${id} がありません`);
+    for (const message of problems) err(rel, `くわしい説明の印を画面に置けません: ${message}`);
+  }
   parsed.checkedFactLinks = links;
+  parsed.droppedRefs = droppedRefs;
 }
 
 // ---------- 出力の組み立て ----------
@@ -483,7 +496,9 @@ export function buildOutputs(parsed, schema, { includeUnverified = false } = {})
       excluded[status]++;
       continue;
     }
-    questions.push({ ...data, services: canon(data.services), status });
+    const links = parsed.checkedFactLinks?.questions.get(data.id);
+    const extra = links ? { factLinks: { options: links.options, marks: links.marks } } : {};
+    questions.push({ ...withoutDroppedRefs(data, parsed.droppedRefs ?? new Map()), services: canon(data.services), status, ...extra });
   }
   questions.sort((a, b) => cmp(a.id, b.id));
   const byPool = (pool) => questions.filter((q) => q.pool === pool);

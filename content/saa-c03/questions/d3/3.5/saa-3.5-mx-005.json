@@ -1,0 +1,89 @@
+{
+  "id": "saa-3.5-mx-005",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.5",
+  "knowledgeRefs": [
+    "3.5-S7",
+    "3.5-K1",
+    "3.5-K6"
+  ],
+  "services": [
+    "Amazon Athena",
+    "Amazon S3",
+    "AWS Glue"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "オンデマンド SQL",
+    "CREATE TABLE AS SELECT",
+    "Parquet",
+    "ワークグループ",
+    "データスキャン量"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "コンサート会場の運営会社は、Amazon S3 に保存した JSON 形式の入場記録を Amazon Athena のオンデマンド SQL で分析しています。料金は読み取ったデータ量に応じて決まります。毎日の混雑調査で使うのは入場時刻とゲート番号だけですが、ほかの項目も読み取るため費用がかさんでいます。Athena の SQL で、過去の入場記録の全項目を含む集計用テーブルを新たに作ります。このテーブルでは、クエリごとに必要な列だけを読み取り、ほかの列は読み飛ばせるようにします。また、臨時調査では 1 回の実行で読み取り量が 1 GB を超えたクエリを自動で中止します。最もコスト効率よく要件を満たすには、どの対応を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Athena の CREATE TABLE AS SELECT で、保存形式に Parquet を指定して集計用テーブルを作る。",
+      "correct": true,
+      "rationale": "CREATE TABLE AS SELECT は既存の JSON を列指向形式の Parquet に変換できます。全項目を残しても、混雑調査では入場時刻とゲート番号の列だけを読み取れます。"
+    },
+    {
+      "id": "b",
+      "text": "臨時調査専用のワークグループで実行履歴を分け、全クエリの 1 時間ごとの合計スキャン量に 1 GB のアラートを設定する。",
+      "correct": false,
+      "rationale": "実行履歴を分け、グループ内のスキャン量の合計が設定値に達したことを通知できます。ただし、アラートだけでは 1 件で 1 GB を超えたクエリは自動で中止されません。"
+    },
+    {
+      "id": "c",
+      "text": "Athena の CREATE TABLE AS SELECT で、保存形式に JSON を指定してデータを圧縮し、集計用テーブルを作る。",
+      "correct": false,
+      "rationale": "圧縮すれば読み取り量を減らせますが、JSON は 1 件分の項目をまとめて保存する行指向形式です。全項目を残したまま、必要な列だけを読み取る形式には変わりません。"
+    },
+    {
+      "id": "d",
+      "text": "臨時調査専用のワークグループを作り、そのグループで実行するクエリごとのデータスキャン量の制限を 1 GB に設定する。",
+      "correct": true,
+      "rationale": "制限はそのワークグループで実行するクエリ 1 件ごとに適用されます。読み取ったデータ量が 1 GB を超えると、Athena がそのクエリをキャンセルします。"
+    },
+    {
+      "id": "e",
+      "text": "S3 上の既存の入場記録に対して AWS Glue のクローラーを再実行し、データカタログのテーブル定義を更新する。",
+      "correct": false,
+      "rationale": "クローラーは入場記録の形式や項目の構成を調べ、テーブル定義を更新します。データ自体は JSON のままで、列ごとに読み取れる新しいファイルは作られません。"
+    }
+  ],
+  "explanation": "SQL でデータを検索したり集計したりする命令をクエリと呼びます。クエリの実行時に読み取るデータ量がスキャン量です。今回はスキャン量に応じて料金が決まるので、日々の集計で使わない列を読み飛ばすことが費用の削減につながります。\n\nAthena の CREATE TABLE AS SELECT（CTAS）は、検索結果から新しいテーブルを作る操作です。保存形式に Parquet を指定すると、データが列ごとにまとまる列指向形式になります。例えば、入場時刻とゲート番号を指定して集計すれば、ほかの列を読み飛ばせます。\n\nJSON を圧縮しても、記録を 1 件ずつまとめる行指向形式のままです。AWS Glue のクローラーは、ファイルの形式や項目の構成を調べて、テーブル定義の保管場所であるデータカタログに登録します。元のファイルは変換しません。\n\n臨時調査には、用途別にクエリを管理する単位であるワークグループを使います。クエリごとに 1 GB の制限を設けると、Athena は 1 GB を超えて読み取ったクエリをキャンセルします。一方、グループ全体のアラートは一定期間の合計を監視します。例えば、同じ 1 時間に 2 件のクエリがそれぞれ 600 MB を読み取ると、合計は 1 GB を超えます。通知はできますが、アラートだけではクエリは止まりません。",
+  "keyPoints": [
+    "Athena の SQL で既存の JSON を列指向形式に変換するには、CTAS で Parquet や ORC を指定する",
+    "圧縮はデータの容量を減らし、列指向形式はクエリに使わない列を読み飛ばせるようにする",
+    "クエリごとのスキャン量制限は超過した実行を中止し、ワークグループ全体のアラートは一定期間の合計を監視する"
+  ],
+  "references": [
+    {
+      "title": "Use columnar storage formats - Amazon Athena",
+      "url": "https://docs.aws.amazon.com/athena/latest/ug/columnar-storage.html"
+    },
+    {
+      "title": "CREATE TABLE AS - Amazon Athena",
+      "url": "https://docs.aws.amazon.com/athena/latest/ug/create-table-as.html"
+    },
+    {
+      "title": "Configure per-query and per-workgroup data usage controls - Amazon Athena",
+      "url": "https://docs.aws.amazon.com/athena/latest/ug/workgroups-setting-control-limits-cloudwatch.html"
+    },
+    {
+      "title": "Using crawlers to populate the Data Catalog",
+      "url": "https://docs.aws.amazon.com/glue/latest/dg/add-crawler.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

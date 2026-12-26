@@ -1,0 +1,86 @@
+{
+  "id": "saa-3.2-mx-003",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.2",
+  "knowledgeRefs": [
+    "3.2-S2",
+    "3.2-K4"
+  ],
+  "services": [
+    "Amazon EC2 Auto Scaling",
+    "Amazon CloudWatch"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "ステップスケーリング",
+    "ライフサイクルフック",
+    "終了ポリシー"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "仮想試着サービスは、Amazon EC2 Auto Scaling で画像処理サーバーを増減しています。新作の発売直後は増設が追いつきません。増設には平均 CPU 使用率が 70% 以上になると作動する Amazon CloudWatch アラームを 1 つ使います。増設幅は 70% 以上 80% 未満で 1 台、80% 以上で 4 台とし、起動後のウォームアップ中の台数も含めます。台数を減らす際は、終了直前の診断ログを退避してからサーバーを終了する必要があります。退避用のスクリプトは短時間で完了します。ログを確保しながら繁忙時の処理性能を高めるには、どの設定を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "平均 CPU 使用率の目標値を 70% とするターゲット追跡スケーリングを設定する。",
+      "correct": false,
+      "rationale": "ターゲット追跡スケーリングは、平均 CPU 使用率が目標値に近づくように台数を自動調整します。この設定では、使用率の範囲ごとに 1 台、4 台と追加台数を指定できません。"
+    },
+    {
+      "id": "b",
+      "text": "終了ポリシーに OldestInstance を指定し、古いサーバーから順にログを退避する。",
+      "correct": false,
+      "rationale": "OldestInstance は、終了候補の中で古いサーバーを優先する設定です。ログの退避を古い順に始めても、終了ポリシーには退避の完了まで終了処理を待たせる働きがありません。"
+    },
+    {
+      "id": "c",
+      "text": "ステップスケーリングのポリシーをアラームに関連付け、各段階の調整量を台数で指定する。",
+      "correct": true,
+      "rationale": "ステップスケーリングなら、しきい値との差に応じて増設幅を切り替えられます。次の増設時には、前回追加したサーバーのうち、まだウォームアップ中の台数も増設幅に含まれます。"
+    },
+    {
+      "id": "d",
+      "text": "シンプルスケーリングで 1 台ずつ追加するポリシーをアラームに関連付け、クールダウンを短くする。",
+      "correct": false,
+      "rationale": "シンプルスケーリングでは、1 つのポリシーに指定できる調整量は 1 つです。次の増設までの待ち時間を短くしても、使用率に応じて増設幅を切り替えることはできません。"
+    },
+    {
+      "id": "e",
+      "text": "終了時のライフサイクルフックでサーバーを待機させ、ログの退避が済んだら完了を通知する。",
+      "correct": true,
+      "rationale": "終了対象となったインスタンスを待機状態にして、その間に直前の診断ログを取り出せます。退避後に完了を通知すると、終了処理が再開します。"
+    }
+  ],
+  "explanation": "Amazon EC2 Auto Scaling で増減するサーバーをインスタンスと呼びます。ステップスケーリングでは、監視する値がアラームのしきい値をどれだけ超えたかに応じて、調整量を変えられます。今回のしきい値は 70% です。平均 CPU 使用率が 75% なら差は 5 ポイントで、増設幅は 1 台です。80% なら差は 10 ポイントで、増設幅は 4 台です。\n\n起動直後のインスタンスは、ウォームアップという待ち時間が終わるまで平均 CPU 使用率の計算から外れます。例えば、75% のときに追加した 1 台のウォームアップ中に、使用率が 80% に上がったとします。増設幅の 4 台にその 1 台を含めるので、新たに追加するのは 3 台です。\n\nシンプルスケーリングで次の調整までの待ち時間（クールダウン）を短くしても、調整量は 1 種類のままです。ターゲット追跡スケーリングでは、指定した目標値に使用率が近づくように台数を自動調整します。\n\n台数を減らすとき、終了ポリシーは終了対象を選ぶ基準を定めます。対象が決まった後に処理の時間を確保するには、終了時のライフサイクルフックを使います。待機時間内にログを退避して完了を通知すると、終了処理が再開します。",
+  "keyPoints": [
+    "同じアラームでしきい値との差に応じて増設幅を変えるには、ステップスケーリングを使う",
+    "ステップスケーリングで続けて増設するときは、まだウォームアップ中の台数を増設幅に含める",
+    "目標の使用率を保つ自動調整にはターゲット追跡スケーリングが向く",
+    "終了対象の選定には終了ポリシー、終了前に処理時間を確保するにはライフサイクルフックを使う"
+  ],
+  "references": [
+    {
+      "title": "Step and simple scaling policies for Amazon EC2 Auto Scaling",
+      "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html"
+    },
+    {
+      "title": "Target tracking scaling policies for Amazon EC2 Auto Scaling",
+      "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"
+    },
+    {
+      "title": "Amazon EC2 Auto Scaling lifecycle hooks",
+      "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html"
+    },
+    {
+      "title": "Configure termination policies for Amazon EC2 Auto Scaling",
+      "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-termination-policies.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

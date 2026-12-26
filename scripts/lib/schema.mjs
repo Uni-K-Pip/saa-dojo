@@ -871,28 +871,36 @@ export const MaterialStatusSchema = z
 
 // 文と図鑑の事実の対応（content/saa-c03/fact-links.json。道具だけが書く。検査は scripts/lib/fact-links.mjs）。
 // 位置は、front matter を除いた本文の文字列の、JavaScript の文字の位置（UTF-16）
-const linkedFacts = (min) => z.array(z.string().regex(FACT_ID)).min(min)
+const linkedFacts = (min, max = Infinity) => z.array(z.string().regex(FACT_ID)).min(min).max(max)
   .superRefine((ids, ctx) => {
     const repeated = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
     if (repeated.length) ctx.addIssue({ code: 'custom', message: `同じ事実が 2 つ以上あります: ${repeated.join(', ')}` });
   });
 const materialHashText = z.string().regex(/^[0-9a-f]{12}$/);
 const position = z.number().int().min(0);
+const markTail = z.string().min(1).refine((s) => [...s].length <= 12, { message: '12 字までにしてください' });
 const FactMarkSchema = z
   .object({
     row: z.literal(true).optional(), // 表の行の印。印を置く位置（第 1 列のセルの終わり）は at
     start: position,
     end: position,
     at: position.optional(),
-    tail: z.string().min(1).refine((s) => [...s].length <= 12, { message: '12 字までにしてください' }), // at の直前の、見える文字
+    tail: markTail, // at の直前の、見える文字
     facts: linkedFacts(1),
   })
   .strict()
   .refine((m) => (m.row === true) === (m.at !== undefined), { message: 'at は、表の行（row）の印にだけ書きます' });
 const MarkedBodySchema = z.object({ hash: materialHashText, marks: z.array(FactMarkSchema) }).strict();
+const QuestionLinksSchema = z.object({
+  hash: materialHashText,
+  options: z.record(OptionSchema.shape.id, linkedFacts(1, 3)),
+  marks: z.array(z.object({ start: position, end: position, tail: markTail, facts: linkedFacts(1, 3) }).strict()),
+  answer: linkedFacts(0, 3),
+}).strict().refine((q) => Object.keys(q.options).length || q.marks.length, { message: '選択肢か解説に印が 1 つ以上必要です' });
 export const FactLinksSchema = z
   .object({
     facts: z.record(z.string().regex(FACT_ID), materialHashText), // 対応を作った時の、事実の中身のハッシュ
+    questions: z.record(QuestionLinksSchema).optional(),
     lessons: z.record(MarkedBodySchema),
     cheatsheets: z.record(MarkedBodySchema),
     guides: z.record(MarkedBodySchema),

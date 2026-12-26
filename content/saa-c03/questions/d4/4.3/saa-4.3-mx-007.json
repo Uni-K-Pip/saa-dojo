@@ -1,0 +1,81 @@
+{
+  "id": "saa-4.3-mx-007",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.3",
+  "knowledgeRefs": [
+    "4.3-K5",
+    "4.3-S3"
+  ],
+  "services": [
+    "Amazon DynamoDB"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "プロビジョンドモード",
+    "結果整合性",
+    "RCU",
+    "WCU"
+  ],
+  "difficulty": 1,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "レンタサイクル会社は、Amazon DynamoDB のテーブルで自転車 1 台の貸出状況を 1 項目として管理しています。プロビジョンドモードを使い、各項目は 1 KB 以下です。表示への反映が少し遅れてもよいため、結果整合性のある読み取りを使います。読み取りは毎秒 80 回、通常の書き込みは毎秒 30 回で一定です。どちらも 1 回に 1 項目を扱い、アクセスに偏りはありません。セカンダリインデックスやトランザクションは使いません。余裕分を見込まず、この負荷を最小のコストで処理するには、どの容量を指定すべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "読み取り容量に 40 RCU を指定します。",
+      "correct": true,
+      "rationale": "4 KB までの項目なら、1 RCU で結果整合性のある読み取りを毎秒 2 回処理できます。毎秒 80 回を処理する最小の容量は 40 RCU です。"
+    },
+    {
+      "id": "b",
+      "text": "書き込み容量に 15 WCU を指定します。",
+      "correct": false,
+      "rationale": "1 KB 以下の項目では、1 WCU で処理できる通常の書き込みは毎秒 1 回です。15 WCU では毎秒 15 回分となり、必要な容量の半分です。"
+    },
+    {
+      "id": "c",
+      "text": "書き込み容量に 30 WCU を指定します。",
+      "correct": true,
+      "rationale": "各リクエストで書き込むのは 1 KB 以下の 1 項目です。毎秒 1 回につき 1 WCU が必要なので、毎秒 30 回なら 30 WCU で過不足なく処理できます。"
+    },
+    {
+      "id": "d",
+      "text": "読み取り容量に 80 RCU を指定します。",
+      "correct": false,
+      "rationale": "このサイズなら、1 RCU で結果整合性のある読み取りを毎秒 2 回行えます。80 RCU は毎秒 160 回分に相当し、必要量の 2 倍の容量に対して課金されます。"
+    },
+    {
+      "id": "e",
+      "text": "読み取り容量に 20 RCU を指定します。",
+      "correct": false,
+      "rationale": "項目が 1 KB 以下でも、1 件ずつ読む場合は 1 RCU で毎秒 2 回の結果整合性のある読み取りができます。20 RCU では毎秒 40 回分しかなく、必要量の半分です。"
+    }
+  ],
+  "explanation": "プロビジョンドモードでは、テーブルが 1 秒間に処理する読み取りと書き込みの容量を別々に指定します。指定した容量に対して時間単位で料金がかかるため、必要な容量をそれぞれ計算します。\n\n読み取りの単位は、読み取りキャパシティユニット（RCU）です。1 項目が 4 KB 以下なら、1 RCU で強力な整合性のある読み取りを毎秒 1 回、または結果整合性のある読み取りを毎秒 2 回行えます。例えば自転車 4 台分のデータが合計 4 KB に収まっても、1 台ずつ照会すれば読み取りは 4 回です。今回は結果整合性のある読み取りが毎秒 80 回なので、80 ÷ 2 で 40 RCU が必要です。20 RCU では毎秒 40 回分しかなく、80 RCU では半分が余ります。\n\n書き込みの単位は、書き込みキャパシティユニット（WCU）です。1 WCU で 1 KB 以下の項目を毎秒 1 回書き込めます。読み取りで選んだ整合性はこの計算に影響しません。通常の書き込みが毎秒 30 回なので、30 ÷ 1 で 30 WCU が必要です。15 WCU では毎秒 15 回分しかありません。",
+  "keyPoints": [
+    "プロビジョンドモードでは指定した容量に対して課金されるため、読み書きの必要量を別々に見積もる",
+    "4 KB 以下の項目を 1 件ずつ読む場合、1 RCU で強力な整合性なら毎秒 1 回、結果整合性なら毎秒 2 回読み取れる",
+    "1 KB 以下の項目を 1 件ずつ書き込む場合、通常の書き込みが毎秒 1 回なら 1 WCU が必要"
+  ],
+  "references": [
+    {
+      "title": "DynamoDB provisioned capacity mode",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/provisioned-capacity-mode.html"
+    },
+    {
+      "title": "DynamoDB throughput capacity",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/capacity-mode.html"
+    },
+    {
+      "title": "DynamoDB read consistency",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

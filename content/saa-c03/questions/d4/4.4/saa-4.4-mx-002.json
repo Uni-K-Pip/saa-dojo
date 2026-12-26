@@ -1,0 +1,87 @@
+{
+  "id": "saa-4.4-mx-002",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.4",
+  "knowledgeRefs": [
+    "4.4-S6",
+    "4.4-K7"
+  ],
+  "services": [
+    "AWS WAF",
+    "Elastic Load Balancing"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "レートベースのルール",
+    "URI パス",
+    "Count all",
+    "Count アクション"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "天文台のサイトでは、星図の生成（/chart）と観測会の予約（/reserve）に POST を使います。/chart に届くのは星図の生成依頼だけです。流星群の観測日には、個々の送信元からの依頼が少なくても、星図の生成が追いつきません。Application Load Balancer に関連付けた AWS WAF のウェブ ACL にレートベースのルールを追加します。直近の一定期間に届いた星図の生成依頼をまとめて数え、処理能力を目安に制限します。予約は対象外です。試験中は通信を遮断せずに該当件数を調べ、運用開始後は過剰な依頼を遮断します。サイトの可用性を保つには、どの設定を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "ルールのアクションを試験中は Count に設定し、運用開始時に Block に切り替えます。",
+      "correct": true,
+      "rationale": "Count を使うと、ルールに一致したリクエストをこのルールで遮断せずに数えられます。影響を確認した後で Block に切り替えると、制限を実施できます。"
+    },
+    {
+      "id": "b",
+      "text": "スコープダウンステートメントで URI パスを /chart に絞り、送信元 IP アドレスごとに集約します。",
+      "correct": false,
+      "rationale": "対象のパスは合っていますが、送信元ごとに別々の件数で判定されます。各 IP アドレスからの件数が少ないまま全体の負荷が高まる場合を捉えられません。"
+    },
+    {
+      "id": "c",
+      "text": "スコープダウンステートメントで HTTP メソッドを POST に絞り、集約方法に Count all を選びます。",
+      "correct": false,
+      "rationale": "星図の生成も観測会の予約も POST を使います。Count all でこの条件に合う依頼をまとめると、星図の生成が集中したときに予約まで制限されるおそれがあります。"
+    },
+    {
+      "id": "d",
+      "text": "スコープダウンステートメントで URI パスを /chart に絞り、集約方法に Count all を選びます。",
+      "correct": true,
+      "rationale": "Count all は、絞り込みの条件に合うすべてのリクエストをまとめて数えます。送信元が異なっても、星図生成のパスに届いた合計で判定できます。"
+    },
+    {
+      "id": "e",
+      "text": "ルールのアクションを試験中は Block に設定し、運用開始時に Count に切り替えます。",
+      "correct": false,
+      "rationale": "Block では試験中に該当するリクエストが遮断されます。運用開始時に Count に変えると、過剰な依頼が来てもこのルールでは件数を数えるだけです。"
+    }
+  ],
+  "explanation": "AWS WAF でリクエストを検査するルールの集まりをウェブ ACL と呼びます。レートベースのルールは、直近の一定期間にリクエストがどれほど集中したかを推定し、設定した件数を目安に制限します。指定した件数ぴったりで遮断が始まる保証はありません。\n\n集約方法の Count all は、条件に合うリクエストをひとまとめにして数えます。対象を絞る条件（スコープダウンステートメント）が必須です。送信方法を示す HTTP メソッドで POST を選ぶと、予約も集計に入ります。そこで、URL のうち処理の行き先を示す URI パスが /chart のものに絞ります。送信元 IP アドレスごとに分けると、各送信元の件数が少ない場合に全体の集中を見落としかねません。\n\n制限の対象になったリクエストをどう扱うかは、ルールのアクションで決めます。試験中は Count で該当件数を調べます。このルールでは通信を遮断しません。影響を確認してから Block に切り替えると、星図の生成依頼が集中したときに該当するリクエストを遮断できます。",
+  "keyPoints": [
+    "同じ HTTP メソッドを使う複数の処理から 1 つを選ぶときは、URI パスで区別できるかを確認する",
+    "集約方法の Count all と、ルールに一致した件数を調べる Count アクションを区別する",
+    "Count all ではスコープダウンステートメントで対象を絞り、条件に合うリクエストをまとめて数える",
+    "AWS WAF のレート制限は指定した件数を目安に動作する"
+  ],
+  "references": [
+    {
+      "title": "Rate-based rule high-level settings in AWS WAF",
+      "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-high-level-settings.html"
+    },
+    {
+      "title": "Rate-based rule aggregation instances and counts",
+      "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-aggregation-instances.html"
+    },
+    {
+      "title": "Using rule actions in AWS WAF",
+      "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-action.html"
+    },
+    {
+      "title": "Rate-based rule caveats in AWS WAF",
+      "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-caveats.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

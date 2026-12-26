@@ -1,0 +1,87 @@
+{
+  "id": "saa-4.2-mx-005",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.2",
+  "knowledgeRefs": [
+    "4.2-K6",
+    "4.2-S3"
+  ],
+  "services": [
+    "Amazon EKS",
+    "Amazon EKS Anywhere",
+    "Amazon EKS Distro"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "Kubernetes",
+    "Amazon EKS Hybrid Nodes",
+    "Amazon EKS Anywhere",
+    "コントロールプレーン"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "水産加工会社は、本社と離島の加工場で魚の画像を分類するアプリケーションを Kubernetes で動かします。画像の処理には各拠点にある自社のサーバーを使います。本社は AWS リージョンに常時接続できるため、処理の割り当てを担うコントロールプレーンの管理を AWS に任せます。加工場はリージョンとの通信がたびたび途切れるため、コントロールプレーンも現地で管理する必要があります。両拠点の要件を満たし、運用の負担を最も少なくする構成はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "本社のサーバーに Amazon EKS Anywhere のクラスターを構築します。",
+      "correct": false,
+      "rationale": "既存のサーバーを使えますが、Amazon EKS Anywhere では自社でコントロールプレーンも保守します。本社でその管理を AWS に任せる要件に合いません。"
+    },
+    {
+      "id": "b",
+      "text": "加工場では、既存のサーバーを Amazon EKS Hybrid Nodes として登録します。",
+      "correct": false,
+      "rationale": "画像は加工場で処理できますが、コントロールプレーンは AWS 側にあり、安定した接続が必要です。回線がたびたび切れる加工場でコントロールプレーンも運用する要件に合いません。"
+    },
+    {
+      "id": "c",
+      "text": "加工場のサーバーに Amazon EKS Anywhere のクラスターを構築します。",
+      "correct": true,
+      "rationale": "自社のサーバーにコントロールプレーンを含むクラスターを置き、加工場で管理できます。AWS への安定した接続を確保しにくい環境でも選べる構成です。"
+    },
+    {
+      "id": "d",
+      "text": "本社では、既存のサーバーを Amazon EKS Hybrid Nodes として登録します。",
+      "correct": true,
+      "rationale": "安定した回線があるので、本社のサーバーを処理用のノードにできます。ノードは自社で管理し、コントロールプレーンの管理は AWS に任せられます。"
+    },
+    {
+      "id": "e",
+      "text": "本社のサーバーに Amazon EKS Distro を導入し、自社でクラスターを構築します。",
+      "correct": false,
+      "rationale": "Amazon EKS と同じ Kubernetes と関連ソフトウェアを入手できます。これを使って自社でクラスターを構築する場合は、コントロールプレーンの運用も自社が担います。"
+    }
+  ],
+  "explanation": "Kubernetes では、アプリケーションを動かすサーバーをノードと呼びます。どのノードに処理を割り当てるかを決めるのがコントロールプレーンです。この管理の仕組みとノードをまとめたものがクラスターです。\n\n本社では Amazon EKS Hybrid Nodes を使い、既存のサーバーをノードにします。ノードは自社で管理し、AWS 側にあるコントロールプレーンの管理は AWS に任せられます。両者の間には安定した接続が必要です。\n\n回線がたびたび切れる加工場では、Amazon EKS Anywhere でクラスター全体を現地に置きます。これならコントロールプレーンも加工場で管理できます。本社でも同じ構成にすると、本社で AWS に任せたい保守まで自社で行うことになります。\n\nAmazon EKS Distro は、Amazon EKS と同じ Kubernetes と関連ソフトウェアをまとめて提供します。これを使って自社のサーバーにクラスターを構築しても、AWS がその運用を引き受けるわけではありません。",
+  "keyPoints": [
+    "アプリケーションをどこで動かすかと、コントロールプレーンを誰が管理するかを分けて考える",
+    "Amazon EKS Hybrid Nodes では自社でノードを管理し、AWS が管理するコントロールプレーンとの安定した接続を確保する",
+    "通信が途切れる拠点でクラスター全体を自社管理する場合は、Amazon EKS Anywhere が選択肢になる"
+  ],
+  "references": [
+    {
+      "title": "Amazon EKS Hybrid Nodes overview",
+      "url": "https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-overview.html"
+    },
+    {
+      "title": "Deploy Amazon EKS clusters across cloud and on-premises environments",
+      "url": "https://docs.aws.amazon.com/eks/latest/userguide/eks-deployment-options.html"
+    },
+    {
+      "title": "Amazon EKS Distro FAQs",
+      "url": "https://aws.amazon.com/eks/eks-distro/faqs/"
+    },
+    {
+      "title": "What is Amazon EKS?",
+      "url": "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

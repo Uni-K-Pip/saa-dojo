@@ -1,0 +1,90 @@
+{
+  "id": "saa-3.4-mx-003",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.4",
+  "knowledgeRefs": [
+    "3.4-S2",
+    "3.4-K2",
+    "3.4-S3"
+  ],
+  "services": [
+    "Amazon VPC",
+    "Elastic Load Balancing",
+    "Amazon ECS",
+    "AWS Fargate"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "Application Load Balancer",
+    "IPv4 CIDR",
+    "予約アドレス",
+    "ターゲットタイプ",
+    "awsvpc"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "水道の検針会社は、AWS Fargate 上の Amazon ECS サービスで検針データを処理しています。月末に集中するリクエストを各タスクに振り分けるため、内部 Application Load Balancer（ALB）を新設します。ALB 用に、同じ Amazon VPC 内の 2 つのアベイラビリティーゾーン（AZ）から通常のプライベート IPv4 サブネットを 1 つずつ選びます。使用中のアドレス数に AWS の予約分は含みません。両 AZ で ALB が負荷に応じて拡張できるようにします。高可用性を確保するには、どの設定を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "各 AZ で /28 のサブネット（使用中のアドレスは 2 個）を選ぶ。",
+      "correct": false,
+      "rationale": "/28 のアドレスは 16 個です。AWS の予約分 5 個と使用中の 2 個を引くと 9 個空いていますが、範囲が ALB の拡張に必要な /27 より狭いため条件を満たしません。"
+    },
+    {
+      "id": "b",
+      "text": "ALB のターゲットグループを作成するときに、ターゲットタイプに ip を指定する。",
+      "correct": true,
+      "rationale": "Fargate ではタスクごとにネットワークインターフェイスが割り当てられます。ip を選ぶと、その IP アドレスを使って各タスクを ALB の転送先に登録できます。"
+    },
+    {
+      "id": "c",
+      "text": "各 AZ で /27 のサブネット（使用中のアドレスは 16 個）を選ぶ。",
+      "correct": true,
+      "rationale": "/27 は ALB の拡張に必要な最小の大きさです。各 AZ で 32 個から予約分 5 個と使用中の 16 個を引くと 11 個が残り、必要な 8 個以上の空きがあります。"
+    },
+    {
+      "id": "d",
+      "text": "ALB のターゲットグループを作成するときに、ターゲットタイプに instance を指定する。",
+      "correct": false,
+      "rationale": "instance は EC2 インスタンスの ID で転送先を指定する方式です。Fargate のタスクは個別のネットワークインターフェイスに対応するため、この方式では登録できません。"
+    },
+    {
+      "id": "e",
+      "text": "各 AZ で /26 のサブネット（使用中のアドレスは 52 個）を選ぶ。",
+      "correct": false,
+      "rationale": "/26 は /27 より広いものの、64 個から予約分 5 個と使用中の 52 個を引くと空きは 7 個です。各サブネットで必要な 8 個に届きません。"
+    }
+  ],
+  "explanation": "ALB はリクエストを複数の転送先に振り分けます。サブネットは仮想ネットワーク（VPC）を区切った範囲です。ALB の作成時には、障害に備えて異なる 2 つ以上の AZ からサブネットを選ぶ必要があります。ALB が負荷に応じて拡張するには、各サブネットに /27 と同じかそれより広い範囲と、8 個以上の空き IP アドレスが必要です。\n\nアドレスの範囲を示す CIDR 表記では、スラッシュの後の数が先頭から固定するビット数です。IPv4 は 32 ビットなので、/27 では残り 5 ビットで 2 の 5 乗、つまり 32 個のアドレスを表せます。通常の IPv4 サブネットで AWS が予約する 5 個と使用中の 16 個を引くと、空きは 11 個です。/28 は 9 個空いていても範囲が狭く、/26 は範囲が広くても 7 個しか空いていません。\n\n転送先をまとめて登録するのがターゲットグループです。Amazon ECS でアプリケーションを実行する単位をタスクと呼びます。Fargate では awsvpc ネットワークモードを使い、タスクごとにネットワークへの接続口（ネットワークインターフェイス）が割り当てられます。この接続口の IP アドレスで転送先を指定するので、ターゲットタイプに ip を選びます。instance は仮想サーバーである EC2 インスタンスの ID で指定する方式です。",
+  "keyPoints": [
+    "ALB の拡張には、各 AZ のサブネットで /27 以上の広さと 8 個以上の空き IP アドレスが必要",
+    "通常の IPv4 サブネットでは、アドレス総数から AWS の予約分 5 個と使用中の個数を引いて空きを求める",
+    "Fargate 上の Amazon ECS タスクを ALB の転送先にする場合は、ターゲットタイプに ip を選ぶ"
+  ],
+  "references": [
+    {
+      "title": "Application Load Balancers - Elastic Load Balancing",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/application-load-balancers.html"
+    },
+    {
+      "title": "Subnet CIDR blocks - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html"
+    },
+    {
+      "title": "Architect for AWS Fargate for Amazon ECS",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html"
+    },
+    {
+      "title": "Target groups for your Application Load Balancers",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

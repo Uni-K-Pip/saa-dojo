@@ -1,0 +1,83 @@
+{
+  "id": "saa-2.2-mx-006",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K5",
+    "2.2-S4"
+  ],
+  "services": [
+    "Amazon EventBridge",
+    "Amazon SQS"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "再試行ポリシー",
+    "デッドレターキュー",
+    "配信失敗",
+    "標準キュー"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "生花の競り市場では、Amazon EventBridge のルールで落札情報を精算システムに送ります。現在、再試行ポリシーは既定の設定です。精算システムが短時間停止したときは、引き続き自動で再送します。ただし、古い落札情報を送り続けないように、今より早く再送を打ち切ります。精算システムの負荷を抑えるため、期限内に同じイベントを再送できる回数の上限も下げます。調査用に残すのは、精算先に届かなかったイベントだけです。再送を打ち切った分も、呼び出し権限の不足で送れなかった分も調査します。短時間の停止に備えつつ、再送の負荷を抑え、未配信のイベントを調査できるようにするには、どの設定を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "ルールと同じリージョンの Amazon SQS FIFO キューで EventBridge からの送信を許可し、精算用ターゲットのデッドレターキューにする。",
+      "correct": false,
+      "rationale": "リージョンと送信権限の条件は満たしますが、EventBridge のルールのターゲットに設定できるデッドレターキューは SQS の標準キューに限られます。"
+    },
+    {
+      "id": "b",
+      "text": "精算用ターゲットの再試行ポリシーで、イベントの最大経過時間を 1 時間、再試行回数の上限を 185 回に設定する。",
+      "correct": false,
+      "rationale": "既定の再試行期間は 24 時間で、再試行回数の上限は 185 回です。1 時間に短縮すると実際の再送回数が減ることはありますが、設定上の回数の上限は変わりません。"
+    },
+    {
+      "id": "c",
+      "text": "精算用ターゲットの再試行ポリシーで、イベントの最大経過時間を 2 時間、再試行回数の上限を 90 回に設定する。",
+      "correct": true,
+      "rationale": "再試行できるエラーの場合、時間か回数のどちらかが上限に達すると再送を打ち切ります。2 時間、最大 90 回なら、短い停止に備えて再試行を残しながら両方の上限を下げられます。"
+    },
+    {
+      "id": "d",
+      "text": "ルールと同じリージョンの Amazon SQS 標準キューで EventBridge からの送信を許可し、精算用ターゲットのデッドレターキューにする。",
+      "correct": true,
+      "rationale": "精算先を呼び出す権限がない場合、EventBridge は再試行せずにこのキューにイベントを送ります。時間や回数の上限まで再試行しても配信できなかったイベントも保存できます。"
+    },
+    {
+      "id": "e",
+      "text": "ルールとは別のリージョンの Amazon SQS 標準キューで EventBridge からの送信を許可し、精算用ターゲットのデッドレターキューにする。",
+      "correct": false,
+      "rationale": "EventBridge のルールのターゲットに使うデッドレターキューは、ルールと同じリージョンに置く必要があります。別のリージョンでは、標準キューに送信を許可しても指定できません。"
+    }
+  ],
+  "explanation": "Amazon EventBridge のルールがイベントを届ける先をターゲットと呼びます。再試行できるエラーで配信に失敗すると、既定では 24 時間、最大 185 回まで配信をやり直します。ターゲットの再試行ポリシーでは、再送を続ける期限を決める「イベントの最大経過時間」と、再試行回数の上限を別々に指定できます。\n\n再送は、時間か回数のどちらかが上限に達すると終了します。1 時間に短縮しても、185 回のままでは回数の上限は下がりません。2 時間、最大 90 回なら両方の上限が既定値より低くなります。\n\n再送を打ち切ったイベントを残すには、ターゲットにデッドレターキュー（DLQ）を設定します。DLQ は配信できなかったイベントの保管先です。精算先を呼び出す権限がない場合、EventBridge は再試行せずにイベントを直接 DLQ へ送ります。\n\nAmazon SQS は、メッセージをためて受け手に渡すサービスです。この DLQ には、ルールと同じリージョンにある Amazon SQS の標準キューを使います。順序の維持が重要な場合に使う FIFO キューは指定できません。精算先への権限とは別に、キュー側で EventBridge からのメッセージ送信を許可します。",
+  "keyPoints": [
+    "ターゲットへの再試行は、イベントの最大経過時間か再試行回数のどちらかが上限に達すると終了する",
+    "再試行を打ち切ったイベントを残すには、ターゲットにデッドレターキュー（DLQ）を設定する",
+    "ターゲットを呼び出す権限がない場合は、再試行せずに設定済みの DLQ に直接送る",
+    "EventBridge のルールの DLQ には、同じリージョンで EventBridge からの送信を許可した Amazon SQS の標準キューを使う"
+  ],
+  "references": [
+    {
+      "title": "How EventBridge retries delivering events",
+      "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html"
+    },
+    {
+      "title": "Using dead-letter queues to process undelivered events in EventBridge",
+      "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html"
+    },
+    {
+      "title": "RetryPolicy",
+      "url": "https://docs.aws.amazon.com/eventbridge/latest/APIReference/API_RetryPolicy.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

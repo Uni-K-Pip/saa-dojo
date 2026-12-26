@@ -3,14 +3,13 @@
 // 表は、行に番号を付け、第 1 列のセルの終わりに印を足します。
 // 位置は、front matter を除いた本文の文字列の、文字の位置（UTF-16）です。
 import { isInlineCheckBlockquote, parseInlineChecks } from '../../../scripts/lib/inline-check.mjs';
+import { SENTENCE_END } from '../../../scripts/lib/question-marks.mjs';
 import { calloutOf } from './markdown-callouts.mjs';
 
 const REFERENCES = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: '\u00a0' };
 // 強調と取り消し線は、終わりに来た印を外へ出します。リンクの中には押せる物を置けないので、どこにあっても外へ出します。
 const EMPHASIS = new Set(['strong', 'emphasis', 'delete']);
 const isBlank = (char) => /\s/.test(char);
-// 文の始めは、段落や項目の頭か、前の文の終わり（「。」と、そのあとの閉じ括弧）の直後
-const SENTENCE_END = /[。！？][」』）)]*$/;
 const NAME_LENGTH = 12;
 
 const charsIn = (text) => [...text.replace(/\s+/g, ' ').trim()];
@@ -46,6 +45,13 @@ function separateNames(ranges) {
   // 同じ文が 2 回出るときのように、候補を使い切っても同じなら、本文の順の番号を足す
   const same = ranges.map(({ names: [name] }) => ranges.filter(({ names }) => names[0] === name));
   ranges.forEach((range, i) => { if (same[i].length > 1) range.names = [`${range.names[0]}（${same[i].indexOf(range) + 1} つ目）`]; });
+}
+
+/** 問題の解説でも、Markdown と同じ決まりで文の名前を付ける。 */
+export function sentenceMarkNames(sentences) {
+  const ranges = sentences.map((text) => ({ names: sentenceNames(text) }));
+  separateNames(ranges);
+  return ranges.map(({ names }) => names[0]);
 }
 
 function decode(reference) {

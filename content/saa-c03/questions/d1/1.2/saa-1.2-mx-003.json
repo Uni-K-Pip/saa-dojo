@@ -1,0 +1,87 @@
+{
+  "id": "saa-1.2-mx-003",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K6",
+    "1.2-S3"
+  ],
+  "services": [
+    "AWS WAF",
+    "Amazon CloudWatch",
+    "AWS CloudTrail"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "ウェブ ACL",
+    "クロスサイトスクリプティング",
+    "Count",
+    "ロギング"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "チケット販売会社は、公演検索サイトを AWS WAF で保護しています。URL のクエリ文字列で受け取るのは検索語だけです。リクエスト本文は使いません。現在、検査したリクエストの記録は残していません。担当者はウェブ ACL の先頭で新しいルールを試し、検索語に悪意のあるスクリプトが含まれると判定した件数を調べます。今の許可とブロックの判定を維持しながら、リクエストごとの受信時刻と一致したルールを後で確認できるようにします。既存の構成への変更を最小限に抑えるには、どの設定を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "AWS CloudTrail の証跡で管理イベントを記録し、Amazon CloudWatch Logs のロググループに配信する。",
+      "correct": false,
+      "rationale": "管理イベントは、AWS リソースの設定変更などの管理操作を記録します。検索サイトに届いたリクエストごとの受信時刻や、一致したルールは分かりません。"
+    },
+    {
+      "id": "b",
+      "text": "クエリ文字列にクロスサイトスクリプティング一致条件を設定し、アクションに Count を指定する。",
+      "correct": true,
+      "rationale": "検索語が入る部分を対象に、悪意のあるスクリプトを検査できます。Count は一致したリクエストを数えた後もルールの評価を続けるので、既存の判定を維持できます。"
+    },
+    {
+      "id": "c",
+      "text": "リクエスト本文にクロスサイトスクリプティング一致条件を設定し、アクションに Count を指定する。",
+      "correct": false,
+      "rationale": "AWS WAF は指定された部分を検査します。このサイトでは検索語は URL のクエリ文字列で受け取るため、本文だけを調べても検索語に混入したスクリプトを検出できません。"
+    },
+    {
+      "id": "d",
+      "text": "ウェブ ACL のロギングを有効にし、Amazon CloudWatch Logs のロググループに配信する。",
+      "correct": true,
+      "rationale": "ウェブ ACL のログには、AWS WAF がリクエストを受信した時刻や一致したルールが記録されます。試験後に、どのリクエストが新しいルールに一致したかを確認できます。"
+    },
+    {
+      "id": "e",
+      "text": "クエリ文字列にクロスサイトスクリプティング一致条件を設定し、アクションに Challenge を指定する。",
+      "correct": false,
+      "rationale": "Challenge は通常のブラウザーからのアクセスかを確認します。確認済みであることを示すトークンが無効か期限切れの場合、既存のルールを評価する前にリクエストがブロックされます。"
+    }
+  ],
+  "explanation": "AWS WAF では、ウェブサイトへのリクエストを検査するルールをウェブ ACL にまとめます。検索語に悪意のあるスクリプトが紛れ込んでいないかを調べるには、クロスサイトスクリプティング（XSS）一致条件を使います。このサイトでは URL の「?」に続く部分（クエリ文字列）に検索語が入るため、本文を検査しても検索語は調べられません。\n\n先頭のルールに Count を指定すると、一致したリクエストを数えた後も既存のルールの評価が続きます。Challenge は通常のブラウザーからのアクセスかどうかを確認します。確認済みであることを示す情報（トークン）が無効か期限切れの場合、そこでリクエストがブロックされ、既存のルールまで評価が進みません。\n\n件数だけでは、どのリクエストがいつ届き、どのルールに一致したかは分かりません。そこでウェブ ACL のロギングを有効にし、検査結果を Amazon CloudWatch Logs に送ります。同じ保存先でも、AWS CloudTrail の証跡から管理イベントを送った場合に確認できるのは、AWS リソースの設定変更などの管理操作です。",
+  "keyPoints": [
+    "検索語が入る場所に合わせて、クロスサイトスクリプティング一致条件の検査対象を選ぶ",
+    "許可とブロックの判定を変えずにルールを試すときは、評価を続ける Count を使う",
+    "設定変更を追うには CloudTrail の管理イベントを、リクエストごとの検査結果を追うにはウェブ ACL のログを使う"
+  ],
+  "references": [
+    {
+      "title": "Cross-site scripting attack rule statement",
+      "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-xss-match.html"
+    },
+    {
+      "title": "Using rule actions in AWS WAF",
+      "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-action.html"
+    },
+    {
+      "title": "Logging AWS WAF protection pack (web ACL) traffic",
+      "url": "https://docs.aws.amazon.com/waf/latest/developerguide/logging.html"
+    },
+    {
+      "title": "Logging management events",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-management-events-with-cloudtrail.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

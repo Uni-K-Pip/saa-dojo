@@ -1,0 +1,83 @@
+{
+  "id": "saa-3.3-mx-004",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.3",
+  "knowledgeRefs": [
+    "3.3-S5",
+    "3.3-K2",
+    "3.3-K3"
+  ],
+  "services": [
+    "Amazon DynamoDB",
+    "Amazon DynamoDB Accelerator (DAX)"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "ライトスルー",
+    "項目キャッシュ",
+    "クエリキャッシュ",
+    "強力な整合性のある読み取り"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "美術館の電子図録は、展示室 ID をパーティションキーとする Amazon DynamoDB テーブルを使います。作品の詳細は GetItem で、展示室ごとの一覧はこのテーブルへの Query で取得します。通常は結果整合性のある読み取りを使い、Amazon DynamoDB Accelerator（DAX）で両方をキャッシュします。テーブルに直接 UpdateItem を送って作品名を訂正しても、DAX 経由で読み取ると訂正前の作品名が表示されることがあります。保存成功時には DAX のプライマリノードの項目キャッシュにも訂正を反映させます。DAX クライアントは維持し、編集者の確認用一覧だけは保存直後にキャッシュを使わずに読み取ります。一般向けの読み取り性能を維持するには、どの変更を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "確認時は DAX 経由の GetItem で ConsistentRead を true にし、一覧は結果整合性のある Query で取得する。",
+      "correct": false,
+      "rationale": "強力な整合性のある読み取りで作品の詳細を取得しても、一覧を保存したクエリキャッシュには反映されません。通常の Query では古い作品名を含む一覧が返ることがあります。"
+    },
+    {
+      "id": "b",
+      "text": "編集画面からの UpdateItem の送信先を DAX に変更し、DAX から成功の応答を受けたら保存完了とする。",
+      "correct": true,
+      "rationale": "DAX は UpdateItem を受けると、先に DynamoDB のテーブルを更新し、続いてプライマリノードの項目キャッシュを更新します。両方への書き込みが成功してから編集画面に成功を返します。"
+    },
+    {
+      "id": "c",
+      "text": "編集者の確認用に限り、DAX 経由で元のテーブルに送る Query の ConsistentRead を true にする。",
+      "correct": true,
+      "rationale": "元のテーブルへの Query で強力な整合性のある読み取りを指定すると、DAX は保存していた一覧を使わずに DynamoDB に問い合わせます。DAX クライアントのまま、直前の訂正を反映した一覧を取得できます。"
+    },
+    {
+      "id": "d",
+      "text": "作品名の UpdateItem は引き続きテーブルへ直接送り、DAX の項目キャッシュの有効期間を短くする。",
+      "correct": false,
+      "rationale": "項目キャッシュの有効期間を短くしても、テーブルに直接書き込んだ内容はキャッシュに反映されません。保存後も期限が切れるまで古い作品名が残ることがあります。"
+    },
+    {
+      "id": "e",
+      "text": "項目キャッシュに訂正が反映されたら、保存前と同じ条件で結果整合性のある Query を DAX に再送して一覧を取得する。",
+      "correct": false,
+      "rationale": "項目キャッシュを更新しても、クエリキャッシュにある一覧は無効になりません。保存前と同じ条件で一覧を取得すると、訂正前の作品名が表示されることがあります。"
+    }
+  ],
+  "explanation": "DAX は読み取り結果をメモリに一時保存し、再利用して応答を速めます。この仕組みがキャッシュです。結果整合性のある読み取りでは、直前の更新が見えない場合があります。この方式で作品を 1 件ずつ読む GetItem の結果は、項目キャッシュに保存されます。展示室 ID を指定して一覧を取得する Query の結果は、クエリキャッシュに保存されます。\n\nDynamoDB に直接書き込むと、DAX の項目キャッシュは更新されません。有効期間を短くしても、期限が切れる前に古い名前が返ることがあります。そこで、作品名を変更する UpdateItem を DAX に送ります。DAX はテーブルに書き込んだ後、書き込みを担当するプライマリノードの項目キャッシュを更新してから成功を返します。この仕組みをライトスルーと呼びます。他のノードへの反映には遅れが生じることがあります。\n\n項目キャッシュとクエリキャッシュは独立しています。作品を更新しても、詳細を読み直しても、保存済みの一覧は変わりません。同じ条件で通常の Query を繰り返すと、訂正前の一覧が返ることがあります。\n\n編集者の確認用の一覧に限り、元のテーブルへの Query で ConsistentRead を true にします。これは、直前に成功した書き込みも反映する「強力な整合性のある読み取り」の指定です。DAX は要求を DynamoDB に渡し、結果をキャッシュせずに返します。一般の閲覧には引き続きキャッシュを活用できます。",
+  "keyPoints": [
+    "DAX 経由の UpdateItem は、テーブルとプライマリノードの項目キャッシュを更新してから成功を返す",
+    "項目キャッシュを更新しても、クエリキャッシュに保存された一覧は更新されない",
+    "DAX 経由でも、元のテーブルへの Query に強力な整合性を指定すると、保存済みの一覧を使わずに読み取れる"
+  ],
+  "references": [
+    {
+      "title": "DAX: How it works",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.concepts.html"
+    },
+    {
+      "title": "DAX and DynamoDB consistency models",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.consistency.html"
+    },
+    {
+      "title": "DynamoDB read consistency",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

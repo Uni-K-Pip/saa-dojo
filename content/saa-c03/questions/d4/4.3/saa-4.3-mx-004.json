@@ -1,0 +1,87 @@
+{
+  "id": "saa-4.3-mx-004",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.3",
+  "knowledgeRefs": [
+    "4.3-K8",
+    "4.3-K5",
+    "4.3-S3"
+  ],
+  "services": [
+    "Amazon Aurora",
+    "Amazon Aurora Serverless"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "Aurora serverless",
+    "昇格ティア",
+    "Aurora レプリカ",
+    "コピーオンライト"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "製本会社は、Amazon Aurora の本番クラスターで、書き込み用のライターと集計用のリーダーに Aurora serverless を使っています。毎晩、ライターは大量の注文を更新します。集計は日中だけです。夜間はライターの容量が増えても、リーダーは自身の負荷に応じて容量を減らせるようにします。クラスターの最小容量は十分に低く設定済みです。価格改定の検証のため、初めて本番データを複製し、複製先で価格を書き換えます。どちらの環境で変更しても他方に反映されず、変更のないデータは保存領域を共有できることが条件です。最もコスト効率の高い対策はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "本番クラスターの集計用リーダーの昇格ティアを 2 に設定します。",
+      "correct": true,
+      "rationale": "昇格ティアが 2 のリーダーは、ライターとは独立して容量を調整できます。夜間の注文更新でライターの容量が増えても、リーダーの負荷が低ければ容量を減らせます。"
+    },
+    {
+      "id": "b",
+      "text": "本番とは別のリージョンに、コピーオンライト方式の Aurora クローンを作成します。",
+      "correct": false,
+      "rationale": "Aurora クローンでは、データを共有しながら本番と検証用の変更を分けられます。ただし、元のクラスターと別のリージョンにはクローンを作成できません。"
+    },
+    {
+      "id": "c",
+      "text": "本番クラスターの集計用リーダーの昇格ティアを 1 に設定します。",
+      "correct": false,
+      "rationale": "昇格ティアが 1 のリーダーは、すぐに書き込みを引き継げるように最小容量がライターの容量に追従します。夜間の負荷が低くても、ライターの容量に応じた下限があるため、独立して縮小できません。"
+    },
+    {
+      "id": "d",
+      "text": "本番と同じリージョンに、コピーオンライト方式の Aurora クローンを作成します。",
+      "correct": true,
+      "rationale": "同じリージョンに作るコピーオンライト方式のクローンは、本番とデータページを共有します。変更したページにだけ追加の領域を使い、本番と検証環境のどちらの変更も他方には反映されません。"
+    },
+    {
+      "id": "e",
+      "text": "本番クラスターに Aurora レプリカを追加し、検証用の接続先に指定します。",
+      "correct": false,
+      "rationale": "Aurora レプリカはライターと同じ保存領域を読むため、本番の更新内容も読み取ります。接続先を分けても、検証用の価格だけを独立して書き換えることはできません。"
+    }
+  ],
+  "explanation": "Aurora serverless（旧称 Aurora Serverless v2）は、設定した最小容量と最大容量の範囲で、負荷に応じて処理能力を自動調整します。ここでいう容量は、処理に使うメモリなどの量を指します。\n\nライターに障害が起きたとき、どのリーダーを優先して次のライターにするかを決めるのが昇格ティアです。この設定は平常時の容量にも影響します。ティア 0 と 1 では、リーダーの最小容量がライターの容量に追従します。ティア 2〜15 なら、夜間にライターが注文を更新している間も、集計用リーダーは自身の負荷に応じて容量を減らせます。\n\n検証用には、本番と同じリージョンに Aurora クローンを作ります。別のリージョンには作れません。クローンは独立したクラスターなので、検証用に価格を変更しても本番には反映されず、本番の更新も検証結果に影響しません。今回のように初めて複製するときは、データの保存単位であるページを本番と共有し、変更したページにだけ追加の領域を使います。これがコピーオンライトです。\n\n本番に追加した Aurora レプリカは、ライターと同じ保存領域を使う読み取り専用のインスタンスです。接続先を分けても、検証用の価格を独立して保存できません。",
+  "keyPoints": [
+    "Aurora serverless でライターと独立して容量を増減させたいリーダーは、昇格ティアを 2〜15 にする",
+    "本番のデータを読むには Aurora レプリカ、検証用に独立して書き換えるには Aurora クローンが使える",
+    "コピーオンライトの Aurora クローンは、元のクラスターと同じリージョンで未変更のページを共有する"
+  ],
+  "references": [
+    {
+      "title": "How Aurora serverless works",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.how-it-works.html"
+    },
+    {
+      "title": "Cloning a volume for an Amazon Aurora DB cluster",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Managing.Clone.html"
+    },
+    {
+      "title": "Replication with Amazon Aurora",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Replication.html"
+    },
+    {
+      "title": "High availability for Amazon Aurora",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

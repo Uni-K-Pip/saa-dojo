@@ -1,0 +1,79 @@
+{
+  "id": "saa-3.1-mx-003",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.1",
+  "knowledgeRefs": [
+    "3.1-S1",
+    "3.1-K3"
+  ],
+  "services": [
+    "Amazon EBS",
+    "Amazon EC2"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "マルチ AZ ボリューム",
+    "フェイルオーバー",
+    "Multi-Attach",
+    "アタッチ",
+    "マウント"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "染色工場では、染料の配合記録を Amazon EBS のマルチ AZ ボリュームに保存しています。待機側のアベイラビリティーゾーン（AZ）では、このボリュームに対応する Nitro ベースの Amazon EC2 インスタンスが稼働しています。設備の停止時間を短縮するため、平常時に待機用インスタンスへのディスクの接続を済ませておく必要があります。障害時には、待機側の複製が引き継げる状態なら、同じボリューム ID のまま配合記録の読み書きを再開します。システムの可用性を最も高める手順の組み合わせはどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "平常時にマルチ AZ ボリュームで Multi-Attach を有効にし、両方の AZ のインスタンスに同時に接続する。",
+      "correct": false,
+      "rationale": "Multi-Attach でボリュームを共有できるのは、同じ AZ にあるインスタンス間です。マルチ AZ ボリュームはこの機能に対応していません。"
+    },
+    {
+      "id": "b",
+      "text": "障害時に FailoverVolumes API を呼び出し、切り替えの完了を確認してから待機側でファイルシステムをマウントする。",
+      "correct": true,
+      "rationale": "EBS は要求を受けて待機側の複製が引き継げるかを確認し、準備ができていなければ要求を拒否します。切り替えの完了を確認すれば、新たに有効になった側でマウントできます。"
+    },
+    {
+      "id": "c",
+      "text": "障害を検知したら、Amazon EBS が待機側の複製に自動で切り替えるのを待ち、待機側でファイルシステムをマウントする。",
+      "correct": false,
+      "rationale": "EBS はマルチ AZ ボリュームのデータを同期して複製しますが、自動ではフェイルオーバーしません。待っているだけでは待機側で読み書きを再開できません。"
+    },
+    {
+      "id": "d",
+      "text": "平常時に待機側の複製を読み取り専用でマウントし、障害時に書き込みも許可するようマウントの設定を変更する。",
+      "correct": false,
+      "rationale": "待機側の複製は、フェイルオーバーが完了するまで読み取りも受け付けません。読み取り専用に設定しても、あらかじめマウントしておくことはできません。"
+    },
+    {
+      "id": "e",
+      "text": "平常時に有効側の接続を保ったまま、マルチ AZ ボリュームを待機用インスタンスにもアタッチする。",
+      "correct": true,
+      "rationale": "待機側の AZ にある対応する Nitro ベースのインスタンスには、同じマルチ AZ ボリュームを事前に接続できます。障害時にアタッチする作業を省けます。"
+    }
+  ],
+  "explanation": "ディスクをインスタンスに接続する操作をアタッチ、ディスク上のファイルシステムを OS から使えるようにする操作をマウントと呼びます。障害に備えて待機側で先に済ませられるのはアタッチです。\n\nAmazon EBS のマルチ AZ ボリュームは、2 つの AZ にデータを同期して複製します。通常は一方の AZ（有効側）で読み書きします。もう一方の AZ（待機側）にある対応インスタンスにも、同じボリューム ID で事前にアタッチできます。ただし、待機側の複製は切り替えが完了するまで読み書きを受け付けず、読み取り専用でもマウントできません。\n\nMulti-Attach は、同じ AZ 内の複数のインスタンスから 1 つのボリュームを読み書きするための機能です。マルチ AZ ボリュームはこの機能に対応していません。\n\n障害時に待機側へ処理を引き継ぐことをフェイルオーバーと呼びます。Amazon EBS は自動で切り替えないため、利用者が切り替えを要求する操作（FailoverVolumes API）を実行します。待機側が引き継げる状態でなければ要求は拒否されます。切り替えが完了して待機側が有効になったことを確認し、そこでファイルシステムをマウントします。",
+  "keyPoints": [
+    "待機用インスタンスへのアタッチは事前に済ませ、マウントは切り替えの完了を確認してから行う",
+    "データの同期は自動でも、マルチ AZ ボリュームのフェイルオーバーは利用者が開始する",
+    "Multi-Attach は同じ AZ 内でボリュームを共有する機能で、マルチ AZ ボリュームには使えない"
+  ],
+  "references": [
+    {
+      "title": "Amazon EBS Multi-AZ volumes",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-multi-az-volumes.html"
+    },
+    {
+      "title": "Attach an EBS volume to multiple EC2 instances using Multi-Attach",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

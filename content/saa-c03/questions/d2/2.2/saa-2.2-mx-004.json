@@ -1,0 +1,82 @@
+{
+  "id": "saa-2.2-mx-004",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-S7",
+    "2.2-S4"
+  ],
+  "services": [
+    "Amazon MQ",
+    "Amazon VPC",
+    "Amazon EC2"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "RabbitMQ",
+    "クォーラムキュー",
+    "プライベートエンドポイント"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "通関業者は、アプリケーション間で貨物の申告データを受け渡すために RabbitMQ を使っています。自社のサーバーが故障すると申告処理が止まるため、AWS に移行して保守を任せます。移行後もメッセージを仲介するブローカーには RabbitMQ を使い、既存のクライアントも使い続けます。配信を担うキューのリーダーが停止したら、別のアベイラビリティーゾーン（AZ）で新しいリーダーが配信を引き継ぐ必要があります。アプリケーションが動く Amazon VPC 内にだけ接続先を設けます。アプリケーションの変更を最小限に抑えるには、どの構成を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon MQ for ActiveMQ で 2 つの AZ にブローカーを配置し、アクティブ/スタンバイ構成にする。",
+      "correct": false,
+      "rationale": "アクティブ/スタンバイ構成では別の AZ に待機用のブローカーを置けます。ただし、ブローカーが ActiveMQ に変わるため、RabbitMQ を使い続ける要件を満たしません。"
+    },
+    {
+      "id": "b",
+      "text": "Amazon MQ for RabbitMQ で 3 ノードのクラスターを作成し、申告データの配信にクォーラムキューを使う。",
+      "correct": true,
+      "rationale": "Amazon MQ がブローカーを保守します。クォーラムキューは異なる AZ のノードに複製され、リーダーが一時的に使えなくなっても別の AZ の新しいリーダーが配信を引き継ぎます。"
+    },
+    {
+      "id": "c",
+      "text": "複数の AZ に配置した Amazon EC2 インスタンスで RabbitMQ のクラスターを構築し、クォーラムキューを使う。",
+      "correct": false,
+      "rationale": "RabbitMQ のキューを複製できても、Amazon EC2 上でブローカーを直接動かすと、セキュリティパッチの適用やバージョンアップを自社で管理する必要があります。"
+    },
+    {
+      "id": "d",
+      "text": "Amazon MQ のブローカーへのアクセスを、アプリケーションと同じ VPC 内のプライベートエンドポイントに限定する。",
+      "correct": true,
+      "rationale": "エンドポイントはクライアントが接続する宛先です。Amazon MQ では、この宛先を VPC 内のプライベートエンドポイントに限定して、インターネットに公開せずに使えます。"
+    },
+    {
+      "id": "e",
+      "text": "ブローカーにパブリックエンドポイントを設定し、VPC 内のクライアントからは SSL で接続する。",
+      "correct": false,
+      "rationale": "SSL はクライアントとブローカーの間で送受信するデータを暗号化します。公開された接続先に SSL で接続しても、接続先の公開範囲は VPC 内に限定されません。"
+    }
+  ],
+  "explanation": "ブローカーが配信待ちのメッセージをためておく場所をキューと呼びます。Amazon MQ for RabbitMQ なら、ブローカーの保守を AWS に任せられます。多くの場合、既存のクライアントの接続先を更新してメッセージを送れます。Amazon EC2 上で直接運用する場合は、パッチの適用やバージョンアップを自社で管理します。\n\n複数のサーバー（ノード）をひとまとまりにしたものがクラスターです。3 ノードのクラスターでクォーラムキューを使うと、配信を担うリーダーと、複製を持つフォロワーがそれぞれ別の AZ に配置されます。リーダーのノードが一時的に使えなくなっても、別の AZ で新しいリーダーを選んで配信を続けられます。ActiveMQ のアクティブ/スタンバイ構成でも障害に備えられますが、ブローカーの種類が変わります。\n\n接続先を公開する範囲は、通信の暗号化とは別に設定します。SSL で通信を暗号化しても、公開している接続先はそのままです。今回は接続先を仮想ネットワーク（VPC）内のプライベートエンドポイントに限定します。",
+  "keyPoints": [
+    "RabbitMQ のキューを複数の AZ に複製し、リーダーの停止に備えるにはクォーラムキューを使う",
+    "ブローカーの保守を AWS に任せるなら、既存のクライアントに合う Amazon MQ のエンジンを選ぶ",
+    "通信を暗号化する設定と、接続先を公開する範囲の設定を分けて考える"
+  ],
+  "references": [
+    {
+      "title": "Amazon MQ FAQs | Managed Message Broker Service",
+      "url": "https://aws.amazon.com/amazon-mq/faqs/"
+    },
+    {
+      "title": "What is Amazon MQ?",
+      "url": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/welcome.html"
+    },
+    {
+      "title": "Deployment options for Amazon MQ for ActiveMQ brokers",
+      "url": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/amazon-mq-broker-architecture.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

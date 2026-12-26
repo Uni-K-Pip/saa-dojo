@@ -1,0 +1,87 @@
+{
+  "id": "saa-4.2-mx-006",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.2",
+  "knowledgeRefs": [
+    "4.2-K6",
+    "4.2-K3"
+  ],
+  "services": [
+    "AWS Outposts",
+    "Amazon EC2",
+    "AWS Direct Connect"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "Outposts ラック",
+    "サービスリンク",
+    "仮想インターフェイス",
+    "データ転送料金"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "新聞社は印刷工場の輪転機のそばに AWS Outposts ラックを設置し、Amazon EC2 で紙面を処理します。ラックとホームリージョンを結ぶ通信経路（サービスリンク）には、既存の AWS Direct Connect 専用接続を使います。新しい回線は引かず、接続先にはプライベート IP アドレスを使います。リージョンからは紙面のほか、AWS が可用性とセキュリティを維持するために送る保守用データも届きます。経理部はラックの注文額を計上済みです。接続要件を満たし、設置費、インフラの保守費、毎月のデータ転送料金を過不足なく見積もるには、どの接続方法と予算案を選ぶべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "ラックの設置費とインフラの保守費は注文額に含め、紙面の転送料金だけを予算に追加します。",
+      "correct": false,
+      "rationale": "設置とインフラの保守は注文額に含まれます。業務データ分に限ると、可用性とセキュリティの維持のために AWS が行う転送の料金が抜けます。"
+    },
+    {
+      "id": "b",
+      "text": "既存の専用接続にプライベート仮想インターフェイスを追加し、暗号化されたサービスリンクに使います。",
+      "correct": true,
+      "rationale": "プライベート仮想インターフェイスではプライベート IP アドレスで接続できます。既存の専用接続でサービスリンクを構成できるため、新たな回線は不要です。"
+    },
+    {
+      "id": "c",
+      "text": "ラックの設置費とインフラの保守費は注文額に含め、紙面と保守用データの転送料金を予算に追加します。",
+      "correct": true,
+      "rationale": "設置費とインフラの保守費はラックの注文額に含まれます。リージョンからの転送料金は、紙面に加えて、AWS が可用性とセキュリティの維持のために送る分にもかかります。"
+    },
+    {
+      "id": "d",
+      "text": "既存の専用接続にパブリック仮想インターフェイスを追加し、暗号化されたサービスリンクに使います。",
+      "correct": false,
+      "rationale": "サービスリンクは暗号化されますが、パブリック仮想インターフェイスでは AWS のパブリック IP アドレスに接続します。接続先にプライベート IP アドレスを使う要件を満たせません。"
+    },
+    {
+      "id": "e",
+      "text": "紙面と保守用データの転送料金に加え、ラックの設置費とインフラの保守費も予算に追加します。",
+      "correct": false,
+      "rationale": "転送料金の対象は合っていますが、計上済みのラックの注文額に設置費とインフラの保守費も含まれます。両方を加算すると二重計上になります。"
+    }
+  ],
+  "explanation": "AWS Outposts のサービスリンクは、工場のラックと、その管理を担うホームリージョンを結ぶ暗号化された通信経路です。AWS がラックを管理するための通信にも使われます。\n\n専用回線の上に設ける論理的な接続口を仮想インターフェイスと呼びます。パブリック仮想インターフェイスでは、通信を暗号化しても接続先はパブリック IP アドレスです。サービスリンクをプライベート接続にするには、プライベート仮想インターフェイスかトランジット仮想インターフェイスを使います。Outpost の作成時にサービスリンクのプライベート接続を選び、接続先の VPC とサブネットを指定します。既存の専用接続にプライベート仮想インターフェイスを追加してその VPC に接続すれば、新しい回線は不要です。\n\nラックの注文額には設置とインフラの保守が含まれます。これらを予算に追加すると二重計上になります。一方、リージョンからラックへのデータ転送には料金がかかります。紙面に加え、サービスを安全に使い続けられるように AWS が送る保守用データの分も見積もります。",
+  "keyPoints": [
+    "サービスリンクをプライベート接続にするには、プライベート仮想インターフェイスかトランジット仮想インターフェイスを使う",
+    "Outposts ラックの注文額には設置費とインフラの保守費が含まれる",
+    "リージョンからラックへの転送費には、AWS が可用性とセキュリティの維持のために送る分も含める"
+  ],
+  "references": [
+    {
+      "title": "What is AWS Outposts?",
+      "url": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html"
+    },
+    {
+      "title": "Connectivity through service link",
+      "url": "https://docs.aws.amazon.com/outposts/latest/userguide/service-links.html"
+    },
+    {
+      "title": "Service link private connectivity options",
+      "url": "https://docs.aws.amazon.com/outposts/latest/userguide/private-connectivity.html"
+    },
+    {
+      "title": "What is Direct Connect? - AWS Direct Connect",
+      "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}
