@@ -26,9 +26,9 @@
     },
     {
       "id": "c",
-      "text": "プロビジョンド IOPS SSD（io2）の Amazon EBS ボリュームでマルチアタッチを有効にし、すべての EC2 インスタンスから同じボリュームに接続する。",
+      "text": "プロビジョンド IOPS SSD（io2）の Amazon EBS ボリュームで Multi-Attach を有効にし、すべての EC2 インスタンスから同じボリュームに接続する。",
       "correct": false,
-      "rationale": "EBS のマルチアタッチで接続できるのは、同じ AZ にあるインスタンスだけです。2 つの AZ のインスタンスから共有できず、AZ の停止にも耐えられません。また、複数のサーバーから同時に書き込むにはクラスター対応のファイルシステムが必要で、SMB のファイル共有にもなりません。"
+      "rationale": "EBS の Multi-Attach で接続できるのは、同じ AZ にあるインスタンスだけです。2 つの AZ のインスタンスから共有できず、AZ の停止にも耐えられません。また、複数のサーバーから同時に書き込むにはクラスター対応のファイルシステムが必要で、SMB のファイル共有にもなりません。"
     },
     {
       "id": "d",
@@ -37,12 +37,12 @@
       "rationale": "自前のファイルサーバーでも SMB や Active Directory の要件は満たせますが、OS のパッチ適用、バックアップ、レプリケーションの監視や障害対応を自分たちで行う必要があります。運用上のオーバーヘッドを最も少なくするという要件を満たしません。"
     }
   ],
-  "explanation": "Windows のアプリケーションが SMB でファイル共有を使い、Active Directory と NTFS のアクセス許可で制御したい場合は、Amazon FSx for Windows File Server を選びます。Windows Server をベースにしたフルマネージドのファイルサーバーで、パッチ適用やバックアップ、ハードウェア障害への対応は AWS が行います。\n\n可用性はデプロイの種類で決まります。シングル AZ は 1 つの AZ の中で障害を自動的に検出して対処し、マルチ AZ は別の AZ にスタンバイのファイルサーバーを置いて、障害時に自動でフェイルオーバーします。「AZ が停止しても使い続ける」という要件にはマルチ AZ が必要です。\n\nAmazon EFS も複数の AZ から同時に使えるファイルストレージですが、NFS で使う Linux 向けのサービスで、Windows のインスタンスはサポートされていません。EBS のマルチアタッチは同じ AZ の中だけで使える仕組みで、ファイル共有の代わりにはなりません。",
+  "explanation": "Windows のアプリケーションが SMB でファイル共有を使い、Active Directory と NTFS のアクセス許可で制御したい場合は、Amazon FSx for Windows File Server を選びます。Windows Server をベースにしたフルマネージドのファイルサーバーで、パッチ適用やバックアップ、ハードウェア障害への対応は AWS が行います。\n\n可用性はデプロイの種類で決まります。シングル AZ は 1 つの AZ の中で障害を自動的に検出して対処し、マルチ AZ は別の AZ にスタンバイのファイルサーバーを置いて、障害時に自動でフェイルオーバーします。「AZ が停止しても使い続ける」という要件にはマルチ AZ が必要です。\n\nAmazon EFS も複数の AZ から同時に使えるファイルストレージですが、NFS で使う Linux 向けのサービスで、Windows のインスタンスはサポートされていません。EBS の Multi-Attach は同じ AZ の中だけで使える仕組みで、ファイル共有の代わりにはなりません。",
   "keyPoints": [
     "Windows・SMB・Active Directory のファイル共有 → Amazon FSx for Windows File Server",
     "AZ の停止に耐えるファイル共有が必要なら、FSx for Windows File Server はマルチ AZ を選ぶ",
     "Amazon EFS は NFS で使う Linux 向け。Windows のインスタンスは非対応",
-    "EBS のマルチアタッチは同じ AZ のインスタンスだけ。複数 AZ の共有ストレージにはならない"
+    "EBS の Multi-Attach は同じ AZ のインスタンスだけ。複数 AZ の共有ストレージにはならない"
   ],
   "references": [
     {

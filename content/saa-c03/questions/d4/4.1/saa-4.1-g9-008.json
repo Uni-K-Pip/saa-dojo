@@ -6,7 +6,7 @@
   "knowledgeRefs": ["4.1-K8", "4.1-S6"],
   "services": ["AWS Storage Gateway", "Amazon S3 Glacier", "AWS DataSync"],
   "qualifier": "cost",
-  "tags": ["テープゲートウェイ", "ハイブリッドストレージ", "バックアップ", "アーカイブ"],
+  "tags": ["Tape Gateway", "ハイブリッドストレージ", "バックアップ", "アーカイブ"],
   "difficulty": 2,
   "type": "single",
   "selectCount": 1,
@@ -14,7 +14,7 @@
   "options": [
     {
       "id": "a",
-      "text": "AWS Storage Gateway の S3 ファイルゲートウェイを導入してバックアップの出力先を NFS 共有に変え、ライフサイクルルールで S3 Glacier Deep Archive へ移行する。",
+      "text": "AWS Storage Gateway の S3 File Gateway を導入してバックアップの出力先を NFS 共有に変え、ライフサイクルルールで S3 Glacier Deep Archive へ移行する。",
       "correct": false,
       "rationale": "保存料金は抑えられますが、バックアップの出力先をテープからファイル共有に変えるため、バックアップソフトウェアの設定やテープを使った運用手順を変える必要があります。手順をできるだけ変えないという要件を満たしません。"
     },
@@ -32,16 +32,16 @@
     },
     {
       "id": "d",
-      "text": "AWS Storage Gateway のテープゲートウェイを導入して仮想テープにバックアップし、取り出した仮想テープが S3 Glacier Deep Archive にアーカイブされるようにする。",
+      "text": "AWS Storage Gateway の Tape Gateway を導入して仮想テープにバックアップし、取り出した仮想テープが S3 Glacier Deep Archive にアーカイブされるようにする。",
       "correct": true,
-      "rationale": "テープゲートウェイは物理的なテープライブラリの代わりに仮想テープライブラリを提供するので、主要なバックアップソフトウェアからこれまでと同じテープの手順でバックアップできます。取り出した（イジェクトした）仮想テープは S3 Glacier Deep Archive にアーカイブされ、通常 12 時間以内に取り出せます。"
+      "rationale": "Tape Gateway は物理的なテープライブラリの代わりに仮想テープライブラリを提供するので、主要なバックアップソフトウェアからこれまでと同じテープの手順でバックアップできます。取り出した（イジェクトした）仮想テープは S3 Glacier Deep Archive にアーカイブされ、通常 12 時間以内に取り出せます。"
     }
   ],
-  "explanation": "AWS Storage Gateway は、オンプレミスのアプリケーションから AWS のストレージを使えるようにするハイブリッドストレージのサービスで、用途に応じていくつかの種類があります。S3 ファイルゲートウェイは NFS や SMB のファイル共有として S3 を使う場合、ボリュームゲートウェイは iSCSI のブロックストレージとして使う場合、テープゲートウェイは物理テープの代わりに仮想テープを使う場合に選びます。\n\nテープゲートウェイは、バックアップソフトウェアからは従来のテープライブラリのように見えるため、テープを使ったバックアップの手順を変えずに移行できます。仮想テープのデータは S3 に保存され、バックアップソフトウェアでテープを取り出すと、S3 Glacier Flexible Retrieval または S3 Glacier Deep Archive にアーカイブされます。テープの購入や輸送、外部保管の費用がなくなり、長期間保持するバックアップの保存料金も大きく下がります。\n\n「復元に 1〜2 日かかってもよい」という条件から、アーカイブ先には保存料金が最も低い S3 Glacier Deep Archive を選べます。",
+  "explanation": "AWS Storage Gateway は、オンプレミスのアプリケーションから AWS のストレージを使えるようにするハイブリッドストレージのサービスで、用途に応じていくつかの種類があります。S3 File Gateway は NFS や SMB のファイル共有として S3 を使う場合、Volume Gateway は iSCSI のブロックストレージとして使う場合、Tape Gateway は物理テープの代わりに仮想テープを使う場合に選びます。\n\nTape Gateway は、バックアップソフトウェアからは従来のテープライブラリのように見えるため、テープを使ったバックアップの手順を変えずに移行できます。仮想テープのデータは S3 に保存され、バックアップソフトウェアでテープを取り出すと、S3 Glacier Flexible Retrieval または S3 Glacier Deep Archive にアーカイブされます。テープの購入や輸送、外部保管の費用がなくなり、長期間保持するバックアップの保存料金も大きく下がります。\n\n「復元に 1〜2 日かかってもよい」という条件から、アーカイブ先には保存料金が最も低い S3 Glacier Deep Archive を選べます。",
   "keyPoints": [
-    "物理テープのバックアップを手順を変えずにクラウドへ → Storage Gateway のテープゲートウェイ",
+    "物理テープのバックアップを手順を変えずにクラウドへ → Storage Gateway の Tape Gateway",
     "長期保持でほとんど復元しないテープ → 取り出した仮想テープを S3 Glacier Deep Archive にアーカイブ",
-    "ファイル共有なら S3 ファイルゲートウェイ、ブロックストレージならボリュームゲートウェイ"
+    "ファイル共有なら S3 File Gateway、ブロックストレージなら Volume Gateway"
   ],
   "references": [
     {

@@ -16,7 +16,7 @@
       "id": "a",
       "text": "バケットのデフォルト暗号化を、AWS KMS キーを使う SSE-KMS に変更し、バケットキーを有効にして KMS へのリクエスト数を減らし、KMS キーポリシーで利用者を限定する。",
       "correct": false,
-      "rationale": "SSE-KMS は保存時の暗号化の設定です。クライアントとの通信が HTTP か HTTPS かには関係せず、HTTP によるリクエストは拒否されません。"
+      "rationale": "SSE-KMS は保存時の暗号化の設定です。SSE-KMS のオブジェクトの GET と PUT には TLS が必須ですが、バケットへのすべての HTTP のリクエストを拒否する設定ではありません。"
     },
     {
       "id": "b",
@@ -40,7 +40,7 @@
   "explanation": "S3 は HTTP と HTTPS の両方でリクエストを受け付けられるため、転送中の暗号化を強制するには、バケット側で HTTP を拒否する必要があります。方法は、バケットポリシーで aws:SecureTransport 条件キーを使うことです。aws:SecureTransport は、リクエストが HTTPS（TLS）で送られたときに true になるため、値が false のリクエストを Deny します。明示的な Deny は Allow より優先されるので、IAM ポリシーやバケットポリシーの他の許可があっても、HTTP のアクセスは拒否されます。\n\nS3 のセキュリティのベストプラクティスでも、バケットポリシーで HTTPS のみを許可することが推奨されています。AWS Config のマネージドルール s3-bucket-ssl-requests-only で、設定されていないバケットを検出することもできます。\n\nSSE-KMS などの保存時の暗号化や、ブロックパブリックアクセス、Object Lock は、転送中の暗号化とは別の統制です。",
   "keyPoints": [
     "S3 に HTTPS を強制 → バケットポリシーで aws:SecureTransport が false を Deny",
-    "保存時の暗号化（SSE）と転送中の暗号化（TLS）は別。SSE では HTTP を拒否できない",
+    "保存時の暗号化（SSE）と転送中の暗号化（TLS）は別。SSE の設定だけでは、すべての HTTP を拒否することはできない",
     "検出には AWS Config のマネージドルール s3-bucket-ssl-requests-only"
   ],
   "references": [
