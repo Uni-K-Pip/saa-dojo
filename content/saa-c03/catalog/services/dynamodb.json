@@ -1333,9 +1333,9 @@
     },
     {
       "id": "dynamodb.custom-replication",
-      "title": "Streams での独自の複製は重複した処理に備える",
+      "title": "Streams を Lambda で処理する複製は重複に備える",
       "kind": "integration",
-      "text": "DynamoDB のグローバルテーブルは、独自の複製の仕組みを作って保守しなくても、テーブルのデータをリージョン間で自動的に複製する。DynamoDB Streams を使って、リージョン間の複製を実現することもできる。ストリームを Lambda 関数で処理する場合は、同じ記録が重複して処理されることがあるため、関数をべき等（何度処理しても結果が同じ）にすることが強く推奨される。",
+      "text": "DynamoDB のグローバルテーブルは、独自の複製の仕組みを作って保守しなくても、テーブルのデータをリージョン間で自動的に複製する。DynamoDB Streams を使って、リージョン間の複製を実現することもできる。Lambda のイベントソースマッピングでストリームを処理する場合は、同じ記録が重複して処理されることがあるため、関数のコードをべき等にすることが強く推奨される。",
       "depth": "detail",
       "sources": [
         {
@@ -1394,7 +1394,7 @@
       "id": "dynamodb.own-api",
       "title": "DynamoDB の API で読み書きする",
       "kind": "feature",
-      "text": "アプリケーションから DynamoDB を操作するには、DynamoDB の API を使う。データの読み書きには、SQL 互換の言語 PartiQL か、PutItem や GetItem などの操作ごとの API を使える。一方、Amazon DocumentDB では MongoDB と同じドライバーを使える。Amazon Keyspaces は、Cassandra のクエリ言語（CQL）と互換性がある。",
+      "text": "アプリケーションから DynamoDB を操作するには、DynamoDB の API を使う。データの読み書きには、SQL 互換の言語 PartiQL か、PutItem や GetItem などの操作ごとの API を使える。一方、Amazon DocumentDB では MongoDB と同じドライバーを使える。Amazon Keyspaces は、Cassandra Query Language（CQL）3.11 の API と互換性があり、テーブルの作成やデータの読み書きなど、Cassandra でよく使われる操作に対応する。",
       "depth": "core",
       "sources": [
         {

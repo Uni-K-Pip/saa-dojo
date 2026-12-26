@@ -942,7 +942,7 @@
       "id": "kms.s3-sse-kms-tls-and-https-policy",
       "title": "SSE-KMS の通信の条件と HTTPS の強制",
       "kind": "constraint",
-      "text": "AWS KMS の鍵で暗号化した S3 オブジェクトへの GET と PUT のリクエストは、TLS（または SSL）を使い、有効な認証情報で署名する必要がある。S3 への接続を HTTPS に限るには、バケットポリシーの条件に aws:SecureTransport を使うことが推奨されている。HTTPS を使わないリクエストでは、この条件の値が false になる。",
+      "text": "AWS KMS の鍵で暗号化した S3 オブジェクトへの GET と PUT のリクエストは、TLS（または SSL）を使い、有効な認証情報で署名する必要がある。S3 への接続を HTTPS に限るには、バケットポリシーの条件に aws:SecureTransport を使うことが推奨されている。ポリシーの例では、HTTPS を使わないとき（aws:SecureTransport が false のとき）に、AWS サービスプリンシパル以外からのアクセスを拒否する。",
       "depth": "core",
       "sources": [
         {
