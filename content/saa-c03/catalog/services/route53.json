@@ -723,9 +723,9 @@
     },
     {
       "id": "route53.multivalue-answer",
-      "title": "複数値回答ルーティングで、正常なレコードの値をまとめて返す",
+      "title": "複数値回答ルーティングが DNS の応答に含めるレコード",
       "kind": "feature",
-      "text": "Route 53 の複数値回答ルーティングは、DNS クエリに、ウェブサーバーの IP アドレスなどの複数の値を返す。リソースごとに複数値回答のレコードを 1 つずつ作り、それぞれに Route 53 のヘルスチェックを関連付けられる。応答に含めるのは、最大 8 件の正常なレコードである。すべてのレコードが異常なときは、異常なレコードを最大 8 件返す。ロードバランサーの代わりになるものではない。",
+      "text": "Route 53 の複数値回答ルーティングでは、リソースごとにレコードを 1 つ作り、それぞれにヘルスチェックを関連付けられる。ヘルスチェックを関連付けないレコードは、正常とみなされる。DNS の応答には、正常なレコードを最大 8 件含める。すべてのレコードが異常なら、異常なレコードを最大 8 件返す。ロードバランサーの代わりになるものではない。",
       "depth": "core",
       "sources": [
         {
@@ -733,7 +733,8 @@
           "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-multivalue.html"
         }
       ],
-      "checkedAt": "2026-12-26"
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
     },
     {
       "id": "route53.failover-secondary-health-optional",
