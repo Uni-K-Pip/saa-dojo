@@ -1,0 +1,87 @@
+{
+  "id": "saa-3.3-mx-006",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.3",
+  "knowledgeRefs": [
+    "3.3-K4",
+    "3.3-S2"
+  ],
+  "services": [
+    "Amazon RDS",
+    "Amazon CloudWatch",
+    "AWS CloudTrail"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "ストレージ性能",
+    "Provisioned IOPS SSD",
+    "拡張モニタリング",
+    "CPU 使用率"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "金型メーカーは、各工場の検査結果を Amazon RDS for PostgreSQL に書き込んでいます。汎用 SSD の自動スケーリングは有効で、空き容量は十分です。夜間に書き込みが集中すると、1 秒あたりの読み書きの回数がストレージの上限に達します。DB インスタンスクラスは Provisioned IOPS に最適化され、入出力性能に余力があるため、変更しません。日中には CPU 使用率が急上昇することもあります。次回は OS 上でどのプログラムが CPU を使ったかを特定する必要があります。日中の調査に備えつつ、夜間の書き込みの遅延を抑えて安定したスループットを確保するには、どの対応を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "ストレージを Provisioned IOPS SSD に変更し、夜間の書き込みに必要な IOPS を指定する。",
+      "correct": true,
+      "rationale": "Provisioned IOPS SSD は、入出力の多い処理で遅延を抑え、安定したスループットを確保するのに適しています。最適化済みの DB インスタンスクラスを維持し、必要な IOPS を指定できます。"
+    },
+    {
+      "id": "b",
+      "text": "Amazon CloudWatch でハイパーバイザーから収集した CPU 使用率を監視し、急上昇した時間帯の推移を調べる。",
+      "correct": false,
+      "rationale": "ハイパーバイザーから収集した CPU 使用率で、DB インスタンス全体の負荷が上がった時間帯を確認できます。この値からは OS 上のプロセスごとの内訳が分かりません。"
+    },
+    {
+      "id": "c",
+      "text": "汎用 SSD を引き続き使い、ストレージの自動スケーリングで設定している最大ストレージしきい値を引き上げる。",
+      "correct": false,
+      "rationale": "最大ストレージしきい値は、空き容量が減ったときに自動で増やせる容量の上限です。空き容量が十分な今、上限を引き上げても夜間の書き込みに必要な IOPS は確保されません。"
+    },
+    {
+      "id": "d",
+      "text": "DB インスタンスの拡張モニタリングを有効にし、CPU 使用率が急上昇した時間帯の記録を CloudWatch Logs で調べる。",
+      "correct": true,
+      "rationale": "拡張モニタリングでは、DB インスタンス内のエージェントが OS の指標とプロセス情報を収集し、CloudWatch Logs に送ります。記録から、どのプロセスが CPU を使っていたかを確認できます。"
+    },
+    {
+      "id": "e",
+      "text": "AWS CloudTrail で Amazon RDS の API 呼び出しを抽出し、CPU 使用率が急上昇した時間帯の操作を調べる。",
+      "correct": false,
+      "rationale": "AWS CloudTrail の記録からは、誰がいつ Amazon RDS にどの操作を要求したかを追跡できます。操作の時刻が一致しても、OS 上のプロセスごとの CPU 使用量は分かりません。"
+    }
+  ],
+  "explanation": "夜間の書き込みが遅れる原因は、集中する入出力をストレージが処理しきれないことです。ストレージの自動スケーリングは、空き容量が不足したときに容量を増やす仕組みです。最大ストレージしきい値は、自動で増やせる容量の上限です。空き容量が十分なときに上限を引き上げても、読み書きの処理能力は増えません。\n\n1 秒あたりの読み書きの回数を IOPS、単位時間に転送できるデータ量をスループットと呼びます。入出力が多く、遅延を抑えて安定したスループットを確保したい場合は、Provisioned IOPS SSD が適しています。今回は DB インスタンスクラスに余力があり、このストレージに最適化されているので、クラスを変えずに必要な IOPS を指定できます。\n\n日中の調査では、OS 上で実行中のプログラム（プロセス）ごとの CPU 使用状況が必要です。Amazon CloudWatch は仮想マシンを管理する仕組み（ハイパーバイザー）から CPU 使用率を取得します。この値で分かるのはインスタンス全体の負荷です。拡張モニタリングでは、インスタンス内で動く収集用のプログラム（エージェント）がプロセス情報を取得し、CloudWatch Logs に送ります。AWS CloudTrail は Amazon RDS への操作の要求（API 呼び出し）を記録するため、誰がいつ何を要求したかを追跡できます。",
+  "keyPoints": [
+    "空き容量が足りないのか、毎秒の読み書きの回数が足りないのかを切り分ける",
+    "入出力の遅延を抑えて安定したスループットを得るには、Provisioned IOPS SSD と、それに最適化された DB インスタンスクラスを組み合わせる",
+    "DB インスタンスの OS 上で CPU を使ったプロセスを特定するには拡張モニタリングを使う"
+  ],
+  "references": [
+    {
+      "title": "Best practices for Amazon RDS - Amazon Relational Database Service",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.html"
+    },
+    {
+      "title": "Monitoring OS metrics with Enhanced Monitoring",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Monitoring.OS.html"
+    },
+    {
+      "title": "Managing capacity automatically with Amazon RDS storage autoscaling",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html"
+    },
+    {
+      "title": "Amazon RDS DB instance storage - Amazon Relational Database Service",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Storage.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

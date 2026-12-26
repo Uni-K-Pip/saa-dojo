@@ -1,0 +1,85 @@
+{
+  "id": "saa-3.2-mx-002",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.2",
+  "knowledgeRefs": [
+    "3.2-K6",
+    "3.2-S2"
+  ],
+  "services": [
+    "Amazon EKS"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "Horizontal Pod Autoscaler",
+    "EKS Auto Mode",
+    "マネージドノードグループ",
+    "OS のパッチ適用"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "ある市は、粗大ごみの受付サイトを Amazon EKS で運用しています。受付アプリは Kubernetes の Deployment で管理しています。各コンテナに CPU リクエストを設定済みで、Kubernetes メトリクスサーバーから Pod の CPU 使用量を取得できます。繁忙期は手作業で Pod を増やしても追いつきません。今後は CPU 使用率が目標値に近づくように Pod 数を自動調整します。市は管理ツールを新たに運用せず、Pod が収まらないときのノード追加と OS のパッチ適用を AWS に任せたいと考えています。運用負荷を最も小さくするには、どの方法を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "EKS 最適化 AMI を使うマネージドノードグループに、Cluster Autoscaler を組み合わせる。",
+      "correct": false,
+      "rationale": "Cluster Autoscaler はノード数を調整できます。EKS がパッチ適用済みの AMI を作成しても、その AMI をノードグループに展開する作業は市に残ります。"
+    },
+    {
+      "id": "b",
+      "text": "繁忙期の CPU 使用率から必要な Pod 数を見積もり、Deployment のマニフェストにレプリカ数として固定する。",
+      "correct": false,
+      "rationale": "Kubernetes は指定された数の Pod を維持します。繁忙期の CPU 使用率を手がかりに数を決めても、その後の使用率に合わせて Pod 数が自動で変わるわけではありません。"
+    },
+    {
+      "id": "c",
+      "text": "市がクラスターに Karpenter を導入し、アプリの負荷に応じた大きさのノードを自動で起動させる。",
+      "correct": false,
+      "rationale": "Karpenter は負荷に応じて必要なノードを起動できます。ただし、Karpenter の導入や設定、管理は市が担うため、管理ツールを新たに運用する作業が残ります。"
+    },
+    {
+      "id": "d",
+      "text": "Deployment に Horizontal Pod Autoscaler を設定し、CPU 使用率の目標値を指定する。",
+      "correct": true,
+      "rationale": "Horizontal Pod Autoscaler は、CPU リクエストを基準に求めた使用率が目標値に近づくように、Deployment の Pod 数を自動で増減します。"
+    },
+    {
+      "id": "e",
+      "text": "EKS Auto Mode を有効にし、受付アプリの Pod をこの機能が管理するノードで実行する。",
+      "correct": true,
+      "rationale": "EKS Auto Mode は既存のノードに Pod を配置できない場合に新たなノードを用意します。AWS がノードの OS へのパッチ適用も自動化するため、市の作業が減ります。"
+    }
+  ],
+  "explanation": "Amazon EKS で使う Kubernetes は、コンテナで動くアプリケーションを管理する仕組みです。アプリを配置する最小の単位を Pod、Pod を動かすサーバーをノードと呼びます。\n\nDeployment は、同じアプリを動かす Pod を指定した数だけ維持します。この数をレプリカ数と呼びます。設定ファイル（マニフェスト）でレプリカ数を繁忙期に合わせて固定すると、受付が落ち着いても Pod 数は減りません。\n\n各コンテナが要求する CPU の量を CPU リクエストと呼びます。Horizontal Pod Autoscaler は、実際の使用量がリクエストの何％かを基準に、使用率が目標値に近づくように Pod 数を増減します。使用量は導入済みの Kubernetes メトリクスサーバーから取得でき、自動調整機能の追加インストールは不要です。\n\nPod 数を増やしてもノードに空きがなければ追加分を配置できません。EKS Auto Mode はそのときにノードを追加し、ノードの OS へのパッチ適用も自動化します。\n\nマネージドノードグループと Cluster Autoscaler の組み合わせでもノード数は調整できます。ノードの起動に使うイメージ（AMI）に EKS 最適化 AMI を選ぶと、EKS がパッチ適用済みのイメージを作成します。ただし、そのイメージをノードグループに展開するのは利用者です。自分で導入する Karpenter も、ノードの起動を自動化できますが、設定と管理の作業が残ります。",
+  "keyPoints": [
+    "CPU 使用率を目標に Pod 数を調整する場合は、CPU リクエストの設定と使用量の取得方法を確認する",
+    "Deployment の Pod 数を調整する Horizontal Pod Autoscaler と、Pod を配置するノードを増やす機能を区別する",
+    "ノードの追加と OS のパッチ適用の両方を AWS に任せたい場合は EKS Auto Mode を選ぶ"
+  ],
+  "references": [
+    {
+      "title": "Scale pod deployments with Horizontal Pod Autoscaler",
+      "url": "https://docs.aws.amazon.com/eks/latest/userguide/horizontal-pod-autoscaler.html"
+    },
+    {
+      "title": "Scale cluster compute with Karpenter and Cluster Autoscaler",
+      "url": "https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html"
+    },
+    {
+      "title": "Automate cluster infrastructure with EKS Auto Mode",
+      "url": "https://docs.aws.amazon.com/eks/latest/userguide/automode.html"
+    },
+    {
+      "title": "How resource optimization works with autoscalers and workload types",
+      "url": "https://docs.aws.amazon.com/eks/latest/userguide/auto-ro-workloads.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

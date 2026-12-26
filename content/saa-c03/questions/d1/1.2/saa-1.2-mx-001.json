@@ -1,0 +1,88 @@
+{
+  "id": "saa-1.2-mx-001",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K5",
+    "1.2-S3"
+  ],
+  "services": [
+    "Amazon Inspector",
+    "Amazon GuardDuty",
+    "AWS Lambda",
+    "Amazon EC2",
+    "Amazon Elastic Container Registry"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "Lambda 標準スキャン",
+    "依存パッケージ",
+    "Runtime Monitoring"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "字幕制作会社は、.zip 形式の AWS Lambda 関数で字幕の時刻を調整しています。外部ライブラリはビルド用のコンテナを起動してから取得します。一部は関数に同梱し、残りはレイヤーで共有します。どちらの方法で配布したライブラリも、既知の脆弱性を調べる必要があります。映像の変換には Linux の Amazon EC2 インスタンスを使います。変換中のプログラムの起動やファイルへのアクセスを分析し、脅威の兆候を検出したいと考えています。関数の実行環境と暗号化設定、EC2 の構成は各機能の利用条件を満たしています。両方のセキュリティ要件を満たす対策はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon Inspector で、映像変換用の EC2 インスタンスにあるソフトウェアパッケージをスキャンする。",
+      "correct": false,
+      "rationale": "EC2 のパッケージスキャンでは、インストールされたソフトウェアの情報を脆弱性に関する勧告と照合します。プログラムの起動やファイルへのアクセスは分析対象に含まれません。"
+    },
+    {
+      "id": "b",
+      "text": "Amazon Inspector の Lambda 標準スキャンを有効にし、字幕処理用の Lambda 関数を検査する。",
+      "correct": true,
+      "rationale": "Lambda 標準スキャンは、関数のコードに同梱したライブラリとレイヤーに含まれるライブラリの両方を調べ、依存パッケージの脆弱性を検出します。"
+    },
+    {
+      "id": "c",
+      "text": "Amazon GuardDuty の Malware Protection for EC2 で、映像変換用の EC2 インスタンスに接続したボリュームを検査する。",
+      "correct": false,
+      "rationale": "検査するのは、ディスクに相当する EBS ボリューム上に悪意のあるソフトウェアが存在するかどうかです。変換中のプログラムの動作から脅威を検出する要件を満たしません。"
+    },
+    {
+      "id": "d",
+      "text": "映像変換用の EC2 インスタンスに Amazon GuardDuty のセキュリティエージェントを導入し、Runtime Monitoring を有効にする。",
+      "correct": true,
+      "rationale": "Runtime Monitoring は、セキュリティエージェントが捉えたプロセスの実行やファイルへのアクセスを分析します。映像変換中の不審な動作から脅威を検出できます。"
+    },
+    {
+      "id": "e",
+      "text": "Lambda 関数とレイヤーのビルドに使うコンテナイメージを Amazon ECR に保存し、Amazon Inspector でスキャンする。",
+      "correct": false,
+      "rationale": "検査対象は Amazon ECR に保存したイメージ内のパッケージです。コンテナの起動後に取得して関数やレイヤーに組み込んだライブラリは、このスキャンの対象外です。"
+    }
+  ],
+  "explanation": "関数が動くために必要な外部ライブラリなどを依存パッケージと呼びます。今回のように .zip 形式で配布する Lambda 関数では、ライブラリを関数に同梱したり、レイヤーという別の .zip ファイルにまとめて共有したりできます。Amazon Inspector の Lambda 標準スキャンは、どちらに含まれる依存パッケージも調べます。\n\nビルド用のコンテナイメージには、関数やレイヤーを作成するための環境が入っています。Amazon Elastic Container Registry（Amazon ECR）に保存したイメージをスキャンしても、コンテナの起動後に取得したライブラリは検査できません。\n\n映像変換用のサーバーで調べたいのは、実行中のプログラム（プロセス）の動作です。Amazon GuardDuty の Runtime Monitoring は、監視用のソフトウェア（セキュリティエージェント）を使って、プロセスの実行やファイルへのアクセスを分析し、脅威の兆候を検出します。EC2 のパッケージに脆弱性があるか、ディスクに悪意のあるソフトウェア（マルウェア）があるかを調べても、変換中の動作は分かりません。",
+  "keyPoints": [
+    "Lambda 標準スキャンは、関数とレイヤーの両方に含まれる依存パッケージの脆弱性を調べる",
+    "ビルド用のコンテナイメージに含まれるパッケージと、ビルド中に取得して配布物に含めるパッケージを区別する",
+    "プロセスの実行やファイルへのアクセスから脅威を検出するには、GuardDuty の Runtime Monitoring を使う"
+  ],
+  "references": [
+    {
+      "title": "Scanning AWS Lambda functions with Amazon Inspector",
+      "url": "https://docs.aws.amazon.com/inspector/latest/user/scanning-lambda.html"
+    },
+    {
+      "title": "GuardDuty Runtime Monitoring",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/runtime-monitoring.html"
+    },
+    {
+      "title": "Scanning Amazon Elastic Container Registry container images with Amazon Inspector",
+      "url": "https://docs.aws.amazon.com/inspector/latest/user/scanning-ecr.html"
+    },
+    {
+      "title": "Managing Lambda Event Function dependencies with layers",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

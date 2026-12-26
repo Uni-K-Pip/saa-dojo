@@ -1,0 +1,89 @@
+{
+  "id": "saa-4.2-mx-004",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.2",
+  "knowledgeRefs": [
+    "4.2-K5",
+    "4.2-K3",
+    "4.2-K4"
+  ],
+  "services": [
+    "AWS Wavelength",
+    "Amazon EC2",
+    "AWS Transit Gateway",
+    "Amazon VPC"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "Wavelength Zone",
+    "ゾーン間通信",
+    "トランジットゲートウェイ",
+    "オンデマンド料金"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "港湾事業者は AWS Wavelength を使い、2 つの港で荷役車両の誘導システムを 2 週間試験運用します。同じ親リージョンに属する 2 つの Wavelength Zone に、Amazon EC2 インスタンスを 1 台ずつ置きます。各港の映像をその場で処理しながら、両インスタンス間で車両の位置情報を交換する必要があります。試験の日時は調整でき、中断してもやり直せます。適用できる割引契約はなく、新たな長期契約も結びません。EC2 の費用は実際の配置先で利用できる購入方法と単価で見積もります。要件を満たす最もコスト効率の高い構成と見積もり方法はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "両港とも、親リージョンの通常のアベイラビリティーゾーンで同じインスタンスタイプを使う場合のオンデマンド単価で見積もります。",
+      "correct": false,
+      "rationale": "Wavelength Zone のリソースは親リージョンで管理しますが、EC2 の料金は親リージョンとは異なります。通常のゾーンの単価を使うと、実際の配置先の料金を反映できません。"
+    },
+    {
+      "id": "b",
+      "text": "1 つの VPC を両港に拡張し、各 Wavelength Zone にサブネットを作成して VPC 内で直接通信させます。",
+      "correct": false,
+      "rationale": "1 つの VPC を複数の Wavelength Zone に広げることはできます。ただし、同じ VPC 内の異なる Wavelength Zone にある EC2 インスタンス同士は直接通信できません。"
+    },
+    {
+      "id": "c",
+      "text": "港ごとに VPC を用意し、AWS Transit Gateway で 2 つの VPC を接続して双方向の経路を設定します。",
+      "correct": true,
+      "rationale": "ゾーンごとに VPC を分けると、トランジットゲートウェイを介して通信できます。相手の港に向かう経路を双方に設定すれば、映像の処理は各港に残したまま位置情報を交換できます。"
+    },
+    {
+      "id": "d",
+      "text": "試験は中断後に再開できるので、各 Wavelength Zone でスポットインスタンスを使う前提で費用を見積もります。",
+      "correct": false,
+      "rationale": "Wavelength Zone の EC2 インスタンスはオンデマンドで提供され、中断を許容できてもスポットインスタンスは選べません。EC2 Instance Savings Plans の割引は利用できますが、今回は適用できる契約がありません。"
+    },
+    {
+      "id": "e",
+      "text": "両港の EC2 の費用は、それぞれの Wavelength Zone のオンデマンド単価と予定稼働時間で見積もります。",
+      "correct": true,
+      "rationale": "オンデマンドなら、利用期間を約束せずに EC2 を使えます。両港それぞれの Wavelength Zone の料金を使うと、実際の配置先に応じた試算ができます。"
+    }
+  ],
+  "explanation": "Wavelength Zone は、AWS リージョンの機能を通信事業者の拠点に広げた場所です。各ゾーンのリソースを管理するリージョンを親リージョンと呼びます。\n\nAmazon VPC で作る仮想ネットワーク（VPC）は、複数の Wavelength Zone に広げられます。その場合、各ゾーンにサブネットというネットワークの区画を作ります。ただし、同じ VPC 内の異なる Wavelength Zone にある EC2 インスタンス同士は直接通信できません。\n\nそこで、港ごとに VPC を分け、AWS Transit Gateway でつなぎます。各港のサブネットでは、相手の港宛ての通信を中継点となるトランジットゲートウェイへ送ります。中継点では宛先の IP アドレスに応じて相手の VPC へ転送します。\n\n空き容量を割安に使えるスポットインスタンスは、中断を許容できる処理に向きますが、Wavelength Zone では選べません。このゾーンの EC2 インスタンスは、契約期間を決めずに使った分を支払うオンデマンドで提供されます。親リージョンの通常の料金とは異なるので、各港の Wavelength Zone の単価で見積もります。",
+  "keyPoints": [
+    "同じ VPC 内の異なる Wavelength Zone にある EC2 インスタンス同士は直接通信できない",
+    "ゾーン間で通信するには、VPC をゾーンごとに分け、AWS Transit Gateway でつなぐ構成が推奨される",
+    "Wavelength Zone の EC2 はオンデマンドで提供され、単価は親リージョンと異なる"
+  ],
+  "references": [
+    {
+      "title": "Quotas and considerations for Wavelength Zones",
+      "url": "https://docs.aws.amazon.com/wavelength/latest/developerguide/wavelength-quotas.html"
+    },
+    {
+      "title": "5G Edge Computing Infrastructure – AWS Wavelength Pricing – Amazon Web Services",
+      "url": "https://aws.amazon.com/wavelength/pricing/"
+    },
+    {
+      "title": "How AWS Transit Gateway works - Amazon VPC",
+      "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html"
+    },
+    {
+      "title": "Choosing a purchasing option for Amazon EC2",
+      "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

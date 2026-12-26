@@ -1,0 +1,87 @@
+{
+  "id": "saa-2.2-mx-003",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-S8",
+    "2.2-K2"
+  ],
+  "services": [
+    "Amazon Rekognition",
+    "Amazon Textract",
+    "Amazon Comprehend"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "ラベル検出",
+    "テキスト検出",
+    "表の抽出",
+    "学習済みモデル"
+  ],
+  "difficulty": 1,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "損害調査会社では、画像解析用の社内サーバーが故障するたびに建物の査定が滞ります。今後は自社でサーバーを管理せず、AWS が提供する学習済みモデルを使います。被害写真は、写っている物体や情景を表すタグで検索できるようにします。英語の点検表では、点検箇所と判定結果が同じ行に並んでいます。スキャンした画像から欄ごとに文字を読み取り、この対応を保つ必要があります。運用の負担を最も少なくするには、どの処理を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "被害写真を Amazon Rekognition のラベル検出で分析し、結果を検索用に保存する。",
+      "correct": true,
+      "rationale": "ラベルは写真から識別した物体や情景などを表します。学習済みの機能でラベルを取得できるため、自社で画像認識のモデルを構築して保守する手間を省けます。"
+    },
+    {
+      "id": "b",
+      "text": "点検表の画像を Amazon Rekognition のテキスト検出で分析し、検出結果を点検記録として保存する。",
+      "correct": false,
+      "rationale": "テキスト検出の結果は単語や行の単位で返ります。各単語が表のどのセルに属するかを判別して点検箇所と判定を対応付けるには、追加の処理が必要です。"
+    },
+    {
+      "id": "c",
+      "text": "点検表から読み取った文章を Amazon Comprehend で分析し、エンティティを抽出する。",
+      "correct": false,
+      "rationale": "エンティティとは、文章に登場する人や場所、品目などです。文章から場所の名前を抜き出しても、元の点検表でその名前がどのセルにあったかは分かりません。"
+    },
+    {
+      "id": "d",
+      "text": "被害写真を Amazon Rekognition のテキスト検出で分析し、結果を検索用に保存する。",
+      "correct": false,
+      "rationale": "テキスト検出で検索に使えるのは、看板などに書かれた言葉です。写真に写った物体や情景を、その見た目から識別して検索用のタグにする処理は行いません。"
+    },
+    {
+      "id": "e",
+      "text": "Amazon Textract Core の AnalyzeDocument に TABLES を指定し、点検表の画像を分析する。",
+      "correct": true,
+      "rationale": "TABLES を指定すると、検出した表のセルごとに情報が返ります。点検箇所と判定結果を同じ行の情報として取り出せるので、単語や行から表を組み立て直す手間が省けます。"
+    }
+  ],
+  "explanation": "写真に写っているものを検索するには、被写体の名前を示すタグが必要です。Amazon Rekognition のラベル検出は、写真の中の物体や情景などを識別し、その名前をラベルとして返します。学習済みの機能なので、自社で画像認識のモデルを構築して保守する手間を省けます。テキスト検出で読み取れるのは、写真に写った看板などの文字です。\n\n点検表では、同じ「Repair needed（要修理）」という判定でも、屋根の行にあるか、窓の行にあるかで意味が変わります。Amazon Textract Core で文書を分析する操作が AnalyzeDocument です。分析の種類に TABLES を指定すると、表の 1 つひとつの枠（セル）を区別して内容を取り出せます。\n\nAmazon Rekognition のテキスト検出で得た単語や行から同じ結果を得るには、どの文字がどのセルに入るかを別途判別する必要があります。Amazon Comprehend のエンティティ抽出は、文章に出てくる人や場所などを識別する機能です。場所の名前を抽出しても、元の表のどの欄にあったかは分かりません。",
+  "keyPoints": [
+    "写真の物体や情景を探すときはラベル検出、書かれた言葉を読むときはテキスト検出を使う",
+    "文字と一緒に表の行や列の情報も必要なら、Amazon Textract Core で表を分析してセルごとに内容を取り出す",
+    "文章中の人名や地名などを識別する処理をエンティティ抽出と呼ぶ"
+  ],
+  "references": [
+    {
+      "title": "Detecting objects and concepts",
+      "url": "https://docs.aws.amazon.com/rekognition/latest/dg/labels.html"
+    },
+    {
+      "title": "What is Amazon Rekognition?",
+      "url": "https://docs.aws.amazon.com/rekognition/latest/dg/what-is.html"
+    },
+    {
+      "title": "What is Amazon Textract?",
+      "url": "https://docs.aws.amazon.com/textract/latest/dg/what-is.html"
+    },
+    {
+      "title": "AnalyzeDocument",
+      "url": "https://docs.aws.amazon.com/textract/latest/APIReference/API_AnalyzeDocument.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

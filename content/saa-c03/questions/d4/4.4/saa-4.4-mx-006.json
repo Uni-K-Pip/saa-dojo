@@ -1,0 +1,82 @@
+{
+  "id": "saa-4.4-mx-006",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.4",
+  "knowledgeRefs": [
+    "4.4-S7",
+    "4.4-S2",
+    "4.4-K5"
+  ],
+  "services": [
+    "AWS Direct Connect"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "リンク集約グループ",
+    "専用接続",
+    "ホスト型接続",
+    "ポート時間料金"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "精密時計メーカーの本社には、AWS Direct Connect の 1 Gbps の専用接続が 2 本あります。どちらも AWS 側の同じ装置につながっています。既存の 2 本を LACP で束ね、1 つの接続として管理したいと考えています。新工場では夜間だけ検査画像を送ります。必要な帯域は 400 Mbps で、ポートは終日確保します。候補は 500 Mbps のホスト型接続と 1 Gbps の専用接続です。比較する費用は、従量課金で AWS に支払うポート時間料金だけです。要件を満たし、新工場のポート時間料金を最小限に抑える構成と見積もりはどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "新工場では 1 Gbps の専用接続を申し込み、ポート時間料金を毎日 24 時間分計上します。",
+      "correct": false,
+      "rationale": "必要な帯域を確保でき、見積もりの時間も適切です。ただし、400 Mbps を満たす 500 Mbps のホスト型接続の方が、AWS のポート時間単価は低くなります。"
+    },
+    {
+      "id": "b",
+      "text": "本社の専用接続のうち 1 本の接続先を AWS 側の別の装置に移し、2 本を同じリンク集約グループ（LAG）に加えます。",
+      "correct": false,
+      "rationale": "同じ LAG にまとめるには、専用接続の帯域が等しく、AWS 側の接続先も同じである必要があります。装置を分けると、帯域が同じでも接続先の条件を満たせません。"
+    },
+    {
+      "id": "c",
+      "text": "新工場ではパートナーに 500 Mbps のホスト型接続を依頼し、ポート時間料金を毎日 24 時間分計上します。",
+      "correct": true,
+      "rationale": "500 Mbps なら必要な帯域を満たし、1 Gbps の専用接続よりもポート時間単価が低くなります。日中もポートを確保するため、画像を送らない時間も含めて見積もります。"
+    },
+    {
+      "id": "d",
+      "text": "本社の専用接続は 2 本とも現在の装置につないだまま、同じリンク集約グループ（LAG）に加えます。",
+      "correct": true,
+      "rationale": "2 本とも 1 Gbps の専用接続で、AWS 側の接続先も同じです。1 つの LAG にまとめる条件を満たし、LACP で束ねて 1 つの論理接続として管理できます。"
+    },
+    {
+      "id": "e",
+      "text": "新工場ではパートナーに 500 Mbps のホスト型接続を依頼し、ポート時間料金を夜間に画像を転送する時間分だけ計上します。",
+      "correct": false,
+      "rationale": "接続の種類と帯域は適切ですが、ポート時間料金はデータを転送していない時間にもかかります。夜間の転送時間で計算すると、終日確保するポートの費用を過小に見積もります。"
+    }
+  ],
+  "explanation": "リンク集約グループ（LAG）は、複数の専用接続を LACP という通信規約で束ね、管理上は 1 つの接続として扱う仕組みです。帯域がそろっていて、AWS 側の接続先（エンドポイント）が同じであることが条件です。本社の 2 本はこの条件を満たしています。片方を別の装置に移すと、同じ LAG にまとめられません。\n\n新工場で必要な 400 Mbps は、どちらの候補でも確保できます。ポートは回線の接続口で、確保している時間に応じて料金がかかります。どちらも終日確保するので、1 時間あたりの料金を比べます。従量課金では、500 Mbps のホスト型接続の方が 1 Gbps の専用接続よりも AWS のポート時間単価が低くなります。\n\nホスト型接続は AWS Direct Connect パートナーに依頼します。パートナーの料金が別途かかる場合がありますが、今回の比較には含めません。\n\nAWS のポート時間料金は、画像を送らない日中も発生します。夜間の転送時間だけで計算すると費用を過小に見積もるため、1 日あたり 24 時間分を計上します。",
+  "keyPoints": [
+    "同じ LAG にまとめる専用接続は、帯域と AWS 側の接続先が同じかを確認する",
+    "必要な帯域を満たし、ポートを確保する時間が同じなら、AWS のポート時間単価で比較する",
+    "ポート時間料金はデータの転送がない時間も含めて、ポートを確保した時間で計算する"
+  ],
+  "references": [
+    {
+      "title": "Direct Connect link aggregation groups (LAGs) - AWS Direct Connect",
+      "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/lags.html"
+    },
+    {
+      "title": "Direct Connect dedicated and hosted connections - AWS Direct Connect",
+      "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithConnections.html"
+    },
+    {
+      "title": "AWS Direct Connect Pay-as-you-go Pricing | Amazon Web Services",
+      "url": "https://aws.amazon.com/directconnect/pricing/pay-as-you-go/"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

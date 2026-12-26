@@ -1,0 +1,89 @@
+{
+  "id": "saa-3.4-mx-005",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.4",
+  "knowledgeRefs": [
+    "3.4-S1",
+    "3.4-K2",
+    "3.4-K4"
+  ],
+  "services": [
+    "Amazon VPC",
+    "NAT gateway",
+    "Amazon Route 53"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "IPv6",
+    "DNS64",
+    "NAT64",
+    "Egress-Only インターネットゲートウェイ",
+    "ルートテーブル"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "古地図を公開する団体は、Amazon VPC の IPv6 のみのサブネットに検索サーバーを増設します。外部向けの経路は未設定です。サーバーは Route 53 VPC Resolver で名前を解決し、インターネット上の配布サイトと外部 API の両方から索引用のデータを取得します。配布サイトは IPv6 アドレスを、外部 API は IPv4 アドレスだけを DNS に登録しています。配布サイトとはアドレスを変換せずに通信し、外部からの接続開始はゲートウェイで防ぎます。別のサブネットには、インターネットゲートウェイへの経路を持つパブリック NAT ゲートウェイがあります。運用の手間を最も少なくするには、検索サーバーのサブネットでどの設定を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "DNS64 を有効にし、64:ff9b::/96 宛てのルートを Egress-Only インターネットゲートウェイに向ける。",
+      "correct": false,
+      "rationale": "DNS64 で外部 API に対応する IPv6 アドレスを得られますが、Egress-Only インターネットゲートウェイは IPv6 専用です。IPv4 への変換が行われず、外部 API に届きません。"
+    },
+    {
+      "id": "b",
+      "text": "デフォルトルートの宛先を ::/0 にし、Egress-Only インターネットゲートウェイに向ける。",
+      "correct": true,
+      "rationale": "::/0 は IPv6 の全アドレスを表します。Egress-Only インターネットゲートウェイを通して配布サイトに IPv6 のまま接続でき、外部からの接続開始も防げます。"
+    },
+    {
+      "id": "c",
+      "text": "デフォルトルートの宛先を 0.0.0.0/0 にし、既存のパブリック NAT ゲートウェイに向ける。",
+      "correct": false,
+      "rationale": "0.0.0.0/0 が表す範囲は IPv4 の全アドレスです。IPv6 のみの検索サーバーは、外部 API の IPv4 アドレスをそのまま宛先にして通信できません。DNS64 で IPv6 アドレスを合成しても、その宛先は 0.0.0.0/0 に一致しません。"
+    },
+    {
+      "id": "d",
+      "text": "DNS64 を有効にし、64:ff9b::/96 宛ての通信をプライベート NAT ゲートウェイ経由でインターネットゲートウェイに送る。",
+      "correct": false,
+      "rationale": "インターネットゲートウェイは、プライベート NAT ゲートウェイから送られた通信を破棄します。名前を解決できても、インターネット上の外部 API には接続できません。"
+    },
+    {
+      "id": "e",
+      "text": "DNS64 を有効にし、64:ff9b::/96 宛てのルートを既存のパブリック NAT ゲートウェイに向ける。",
+      "correct": true,
+      "rationale": "DNS64 が合成した IPv6 アドレスへの通信は、このルートでパブリック NAT ゲートウェイに届きます。NAT64 で IPv4 に変換され、インターネットゲートウェイを通って外部 API に届きます。"
+    }
+  ],
+  "explanation": "DNS はドメイン名から接続先の IP アドレスを調べる仕組みです。検索サーバーのサブネットで Route 53 VPC Resolver（旧称 Route 53 Resolver）の DNS64 を有効にすると、接続先が DNS に登録しているアドレスに応じて結果が変わります。\n\n配布サイトには IPv6 アドレスがあるため、DNS64 はそのアドレスをそのまま返します。IPv6 全体を表す ::/0 のルートを Egress-Only インターネットゲートウェイに向けると、サーバーから接続して応答を受け取れます。このゲートウェイは、インターネット側からの接続開始を防ぎます。0.0.0.0/0 は IPv4 用なので、この通信には使えません。\n\n外部 API には IPv4 アドレスしかありません。DNS64 はそのアドレスを使い、64:ff9b::/96 の範囲にある IPv6 アドレスを合成します。この範囲を指定したルートは ::/0 より宛先が限定されるため、優先して使われます。\n\nこのルートを既存のパブリック NAT ゲートウェイに向けます。ここで IPv6 から IPv4 にアドレスを変換する機能が NAT64 です。変換後の通信はインターネットゲートウェイを通って外部 API に届きます。プライベート NAT ゲートウェイから送ると、インターネットゲートウェイで破棄されます。",
+  "keyPoints": [
+    "IPv6 で外部からの接続開始を防ぐには、::/0 のルートを Egress-Only インターネットゲートウェイに向ける",
+    "IPv6 のみのサーバーから IPv4 専用の宛先に名前で接続する場合は、DNS64 による名前解決と NAT64 による変換を組み合わせる",
+    "宛先の範囲が異なる複数のルートに一致する場合は、範囲が最も狭いルートが優先される"
+  ],
+  "references": [
+    {
+      "title": "Enable outbound IPv6 traffic using an egress-only internet gateway - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/egress-only-internet-gateway.html"
+    },
+    {
+      "title": "NAT gateways - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html"
+    },
+    {
+      "title": "DNS64 and NAT64 - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-nat64-dns64.html"
+    },
+    {
+      "title": "How route priority works - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

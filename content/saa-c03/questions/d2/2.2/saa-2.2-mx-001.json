@@ -1,0 +1,85 @@
+{
+  "id": "saa-2.2-mx-001",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-S1",
+    "2.2-K7"
+  ],
+  "services": [
+    "AWS CloudFormation",
+    "Amazon DynamoDB"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "スタックポリシー",
+    "DeletionPolicy",
+    "変更セット"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "古書市場の運営団体は、取引台帳の Amazon DynamoDB テーブルと落札処理用のサーバーを、1 つの AWS CloudFormation スタックで管理しています。会期中もサーバーの更新は続けます。通常のスタック更新に台帳の設定変更や置き換え、削除が含まれていたら、担当者が見落としてもその操作を防ぐ必要があります。会期後はスタックを削除しますが、取引の照会には同じテーブルと記録を引き続き使います。台帳の可用性を維持するには、どの設定を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "スタックの作成時に、処理が失敗しても正常に作成できたリソースを保持するオプションを選ぶ。",
+      "correct": false,
+      "rationale": "このオプションは、スタックの作成に失敗したときに、作成済みのリソースを残して原因を調べるためのものです。稼働後のスタック削除時にテーブルを残す設定にはなりません。"
+    },
+    {
+      "id": "b",
+      "text": "スタックポリシーでテーブルへのすべての更新操作を拒否し、サーバーの更新には Allow を指定する。",
+      "correct": true,
+      "rationale": "スタックポリシーを設定すると、すべてのリソースが既定で保護されます。サーバーの更新を Allow で許可すれば、台帳を保護したまま落札処理用のサーバーを更新できます。"
+    },
+    {
+      "id": "c",
+      "text": "テンプレートで台帳のテーブルに DeletionPolicy: Retain を指定する。",
+      "correct": true,
+      "rationale": "Retain を指定したリソースはスタックの削除後も内容とともに残ります。取引記録を別のテーブルに復元する作業を挟まずに、元のテーブルを引き続き利用できます。"
+    },
+    {
+      "id": "d",
+      "text": "スタックポリシーでテーブルへのすべての更新操作を拒否し、サーバーの更新は既定の動作に任せる。",
+      "correct": false,
+      "rationale": "ポリシーを設定する前はサーバーも更新できますが、設定後は明示的な許可が必要です。テーブルに対する拒否だけを記述すると、サーバーの更新も止まります。"
+    },
+    {
+      "id": "e",
+      "text": "更新のたびに変更セットを作成し、テーブルに対する変更や置き換えの有無を実行前に表示する。",
+      "correct": false,
+      "rationale": "変更セットでは更新が各リソースに与える影響を事前に確認できます。担当者が台帳の変更を見落としてそのまま実行すると、変更セットの作成だけでは更新を防げません。"
+    }
+  ],
+  "explanation": "AWS CloudFormation では、関連するリソースをスタックという単位で管理します。台帳を守るには、会期中にスタックを更新するときと、会期後にスタック全体を削除するときの両方に備えます。\n\nスタックポリシーは、更新中に各リソースに対して実行できる操作を決めます。ポリシーがないときは、どのリソースも更新できます。ポリシーを設定すると、すべてのリソースが既定で保護されます。このため、台帳の設定変更や置き換え、削除を拒否する規則に加えて、サーバーの更新を許可する規則（Allow）を明記します。変更セットで更新の影響を確認する方法では、見落とした変更の実行を防げません。\n\nスタックポリシーが適用されるのはスタックの更新中だけです。スタックを削除するときの扱いは、構成を記したテンプレートの DeletionPolicy で指定します。台帳のテーブルに Retain を指定すると、スタックを削除した後もテーブルと取引記録をそのまま使えます。",
+  "keyPoints": [
+    "スタックポリシーを設定すると、更新を明示的に許可したリソース以外は既定で保護される",
+    "変更セットは更新の影響を事前に確認するために使い、スタックポリシーは更新操作を制限するために使う",
+    "スタックの削除後も同じリソースと内容を残すには DeletionPolicy に Retain を指定する"
+  ],
+  "references": [
+    {
+      "title": "Prevent updates to stack resources",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/protect-stack-resources.html"
+    },
+    {
+      "title": "DeletionPolicy attribute",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-deletionpolicy.html"
+    },
+    {
+      "title": "Update CloudFormation stacks using change sets",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html"
+    },
+    {
+      "title": "Choose how to handle failures when provisioning resources",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stack-failure-options.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

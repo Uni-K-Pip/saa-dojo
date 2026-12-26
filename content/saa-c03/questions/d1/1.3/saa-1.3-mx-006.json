@@ -1,0 +1,87 @@
+{
+  "id": "saa-1.3-mx-006",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-K1",
+    "1.3-S1"
+  ],
+  "services": [
+    "AWS CloudTrail",
+    "Amazon GuardDuty",
+    "Amazon S3"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "S3 データイベント",
+    "証跡",
+    "S3 Protection",
+    "監査ログ"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "映像配給会社で、Amazon S3 の作品用バケットから未公開の映画が持ち出された疑いがあります。AWS CloudTrail の証跡は、作品用バケットのあるリージョンも対象としています。現在は管理イベントだけを監査用の S3 バケットに配信しています。今後は作品の取得（GetObject）と書き込み（PutObject）を 1 件ずつ記録し、監査用バケットに継続して保存する必要があります。また、作品に対する操作を分析し、データの流出や破壊の兆候を検出する必要があります。両方のセキュリティ要件を満たす設定はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "CloudTrail の既存の証跡に、作品用バケット内のオブジェクトの読み取りと書き込みのデータイベントを追加する。",
+      "correct": true,
+      "rationale": "GetObject と PutObject はデータイベントです。作品用バケットのリージョンを含む証跡に両方を追加すると、操作のログが監査用バケットに継続して届きます。"
+    },
+    {
+      "id": "b",
+      "text": "Amazon GuardDuty の Malware Protection for S3 を作品用バケットで有効にし、新しく届いた映像を自動で検査する。",
+      "correct": false,
+      "rationale": "新たにアップロードされた映像にマルウェアが含まれる可能性を調べる機能です。既存の作品を不審な方法で読み出すなど、操作に表れる流出の兆候は検出できません。"
+    },
+    {
+      "id": "c",
+      "text": "CloudTrail のイベント履歴から作品用バケットに関する記録を定期的に取り出し、監査用バケットに保存する。",
+      "correct": false,
+      "rationale": "イベント履歴に表示されるのは管理イベントだけです。取り出す頻度を増やしても、オブジェクトを読み書きした記録は含まれません。"
+    },
+    {
+      "id": "d",
+      "text": "Amazon GuardDuty が分析のために取り込んだログを、分析後に監査用バケットへ定期的にコピーする。",
+      "correct": false,
+      "rationale": "GuardDuty は脅威の検出に必要な項目を抽出した後、取り込んだログを破棄します。分析後に GuardDuty からログの原本を取り出して監査用に保存することはできません。"
+    },
+    {
+      "id": "e",
+      "text": "作品用バケットがあるリージョンで Amazon GuardDuty の S3 Protection を有効にする。",
+      "correct": true,
+      "rationale": "S3 Protection はオブジェクト単位の操作を含む S3 のデータイベントを分析します。有効化後の操作から、作品の持ち出しやデータの破壊につながる脅威の兆候を検出できます。"
+    }
+  ],
+  "explanation": "作品の読み書きを後で調べるには、不審と判定されなかった操作も含めて記録を残します。AWS CloudTrail では、リソースの設定変更などを管理イベントとして記録します。S3 に保存した作品ファイル（オブジェクト）の取得や書き込みはデータイベントです。イベント履歴に表示されるのは管理イベントだけなので、作品の読み書きは確認できません。\n\n証跡とは、選んだイベントのログを指定の S3 バケットへ継続して送る設定です。既存の証跡は作品用バケットのあるリージョンも対象にしており、配信先は監査用バケットです。そこで、作品用バケットの読み取りと書き込みのデータイベントを記録対象に加えます。\n\nAmazon GuardDuty の S3 Protection は、有効にした後のオブジェクト操作を分析し、データの流出や破壊の兆候を検出します。GuardDuty は分析に必要な項目を取り出すと、取り込んだログの原本を破棄します。そこで、監査用のログは CloudTrail の証跡で別に保存します。Malware Protection for S3 が検査するのは、ファイルに潜む悪意のあるソフトウェア（マルウェア）です。",
+  "keyPoints": [
+    "証跡の対象リージョンと配信先を確認し、監査したい S3 オブジェクトの読み書きをデータイベントとして記録する",
+    "GuardDuty は分析用に取り込んだログの原本を保持しないため、監査記録は別途保存する",
+    "オブジェクト操作から脅威を検出するには S3 Protection、ファイルのマルウェアを調べるには Malware Protection for S3 を使う"
+  ],
+  "references": [
+    {
+      "title": "Logging data events",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html"
+    },
+    {
+      "title": "Creating a trail for your AWS account",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-and-update-a-trail.html"
+    },
+    {
+      "title": "GuardDuty S3 Protection",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/s3-protection.html"
+    },
+    {
+      "title": "GuardDuty foundational data sources",
+      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

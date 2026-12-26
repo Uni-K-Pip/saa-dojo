@@ -1,0 +1,82 @@
+{
+  "id": "saa-3.1-mx-005",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.1",
+  "knowledgeRefs": [
+    "3.1-S2",
+    "3.1-S1"
+  ],
+  "services": [
+    "Amazon S3",
+    "AWS Key Management Service (AWS KMS)"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "マルチパートアップロード",
+    "パート数",
+    "SSE-KMS",
+    "最小権限"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "天文台は、一晩の観測で得た 1 TiB のファイルを Amazon S3 に 1 個のオブジェクトとして保存します。ファイルを同じ大きさのパートに分け、1 回のマルチパートアップロードで並列に送信します。保存時の暗号化には、AWS Key Management Service（AWS KMS）のキーを指定する SSE-KMS を使います。送信用ロールには必要な S3 の権限がすべてありますが、対象のキーで許可されている操作は kms:GenerateDataKey だけです。最小権限でアップロードを完了するには、どの設定を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "ファイルを 128 MiB ずつに分割し、8,192 パートを送信する。",
+      "correct": true,
+      "rationale": "1 TiB は 1,048,576 MiB なので、128 MiB ずつなら 8,192 パートになります。各パートは 5 MiB から 5 GiB の範囲に収まり、総数も 10,000 以下です。"
+    },
+    {
+      "id": "b",
+      "text": "送信用ロールには、通常の PutObject と同様に、対象のキーで kms:GenerateDataKey だけを許可する。",
+      "correct": false,
+      "rationale": "SSE-KMS で通常の書き込み（PutObject）に必要なデータキーの生成は許可されています。マルチパートアップロードでは、復号に必要な kms:Decrypt も求められます。"
+    },
+    {
+      "id": "c",
+      "text": "ファイルを 8 GiB ずつに分割し、128 パートを送信する。",
+      "correct": false,
+      "rationale": "1 TiB は 1,024 GiB なので、8 GiB ずつなら 128 パートで済みます。総数には余裕がありますが、各パートが上限の 5 GiB を超えます。"
+    },
+    {
+      "id": "d",
+      "text": "送信用ロールに、対象のキーに対する kms:Decrypt の許可を追加する。",
+      "correct": true,
+      "rationale": "SSE-KMS のマルチパートアップロードには、kms:GenerateDataKey と kms:Decrypt が必要です。対象のキーで未許可の操作はこのうち復号だけなので、必要な範囲に権限を絞れます。"
+    },
+    {
+      "id": "e",
+      "text": "ファイルを 64 MiB ずつに分割し、16,384 パートを送信する。",
+      "correct": false,
+      "rationale": "64 MiB は各パートに使えるサイズですが、1 TiB を送るには 16,384 パートが必要です。1 回のマルチパートアップロードの上限である 10,000 パートを超えます。"
+    }
+  ],
+  "explanation": "Amazon S3 では、保存するデータの単位をオブジェクトと呼びます。マルチパートアップロードは、ファイルをパートと呼ばれる単位に分けて送信し、Amazon S3 側で結合する方法です。1 回に送れるパートは最大 10,000 個です。各パートのサイズは 5 MiB から 5 GiB までで、最後のパートに限り下限がありません。\n\n観測ファイルの 1 TiB は 1,024 GiB、つまり 1,048,576 MiB です。128 MiB ずつなら 8,192 個になり、サイズと個数の両方の条件を満たします。64 MiB ずつでは 16,384 個になって個数の上限を超え、8 GiB ずつでは 128 個に収まっても各パートが大きすぎます。\n\nSSE-KMS は、AWS KMS のキーを使って Amazon S3 側でデータを暗号化する方式です。送信用ロールは、送信処理に必要な権限をまとめたものです。通常の書き込み（PutObject）には、データの暗号化に使う鍵を生成する kms:GenerateDataKey が必要です。\n\nマルチパートアップロードを完了する前に、Amazon S3 は暗号化したパートを元に戻して読み取る必要があります。そのため、送信だけを行うロールにも復号の権限が必要です。すでにデータキーの生成は許可されているので、観測用のキーに限って kms:Decrypt を追加します。",
+  "keyPoints": [
+    "マルチパートアップロードでは、パート数の上限と各パートのサイズの上限を別々に確認する",
+    "SSE-KMS でのマルチパートアップロードには、kms:GenerateDataKey と kms:Decrypt の両方が必要になる",
+    "最小権限にするには、操作の種類と、その操作を許可するキーの範囲を絞る"
+  ],
+  "references": [
+    {
+      "title": "Amazon S3 multipart upload limits",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html"
+    },
+    {
+      "title": "Uploading and copying objects using multipart upload in Amazon S3",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+    },
+    {
+      "title": "Using server-side encryption with AWS KMS keys (SSE-KMS)",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

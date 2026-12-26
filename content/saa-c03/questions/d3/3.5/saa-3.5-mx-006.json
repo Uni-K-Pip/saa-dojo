@@ -1,0 +1,88 @@
+{
+  "id": "saa-3.5-mx-006",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.5",
+  "knowledgeRefs": [
+    "3.5-S2",
+    "3.5-K7",
+    "3.5-S6"
+  ],
+  "services": [
+    "Amazon MSK",
+    "Amazon Data Firehose",
+    "Amazon S3"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "MSK Connect",
+    "ソースコネクター",
+    "MSK Replicator",
+    "リージョン間の複製"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "中古車の査定会社は、同じ AWS アカウントの異なるリージョンで、店舗用と本部用の Amazon MSK Provisioned クラスターを運用しています。両クラスターはリージョン間の複製に必要な条件を満たしています。外部の査定システムで買い取り価格が変わるたびに、店舗側のトピックに変更内容を取り込みます。本部の分析アプリは、本部側のクラスターから同じ変更内容を読み取ります。査定システムとの連携には、読み書きの両方に対応する既存の Kafka Connect プラグインを使います。取り込みと複製のためのサーバー管理を AWS に任せ、運用の手間を最も少なくするには、どの方法を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "店舗側のトピックと査定システムを連携させるため、既存のプラグインを使って MSK Connect でソースコネクターを実行する。",
+      "correct": true,
+      "rationale": "ソースコネクターは外部の査定システムから変更内容を読み取り、店舗側のトピックに書き込みます。MSK Connect を使うと、コネクター用のサーバー管理を AWS に任せられます。"
+    },
+    {
+      "id": "b",
+      "text": "MSK Replicator で、価格変更のトピックの送信元に本部側のクラスターを、複製先に店舗側のクラスターを指定する。",
+      "correct": false,
+      "rationale": "この設定で複製されるのは本部側に書き込まれたデータです。査定システムから変更内容を受け取るのは店舗側なので、本部の分析アプリまで変更内容が届きません。"
+    },
+    {
+      "id": "c",
+      "text": "MSK Replicator で、価格変更のトピックの送信元に店舗側のクラスターを、複製先に本部側のクラスターを指定する。",
+      "correct": true,
+      "rationale": "同じ AWS アカウントの別リージョンにある本部側のクラスターに、店舗側の変更内容を複製できます。MSK Replicator が複製を担うので、複製用のサーバーを自社で管理せずに済みます。"
+    },
+    {
+      "id": "d",
+      "text": "店舗側のトピックと査定システムを連携させるため、既存のプラグインを使って MSK Connect でシンクコネクターを実行する。",
+      "correct": false,
+      "rationale": "シンクコネクターはトピックを読み、外部システムに書き出します。運用は AWS に任せられますが、査定システムで発生した変更を店舗側へ取り込むには向きが逆です。"
+    },
+    {
+      "id": "e",
+      "text": "Amazon Data Firehose で店舗側の価格変更のトピックを送信元に指定し、本部の分析用に用意した Amazon S3 バケットへ配信する。",
+      "correct": false,
+      "rationale": "店舗側のトピックから価格変更を自動で読み取れますが、この設定でデータが届くのは S3 バケットです。本部の分析アプリが読むクラスターに変更内容が入りません。"
+    }
+  ],
+  "explanation": "Amazon MSK は、次々に届くデータを扱う Apache Kafka の運用を AWS に任せられるサービスです。Kafka を動かすサーバーの集まりをクラスターと呼びます。トピックは、価格変更などのデータを種類ごとに書き込んで読み出す場所です。\n\nまず、外部の査定システムと店舗側のトピックをつなぎます。Kafka Connect でデータを受け渡すプログラムがコネクターです。MSK Connect を使えば、既存のプラグインを利用しながらコネクターの実行を AWS に任せられます。外部からトピックに取り込むのがソースコネクター、トピックから外部に書き出すのがシンクコネクターです。今回は査定システムがデータの発生元なので、ソースコネクターを使います。\n\n次に、店舗側で受け取った変更を本部側に届けます。MSK Replicator は、クラスター間の複製を AWS に任せられる機能です。MSK クラスター間で使う場合は、両方が同じ AWS アカウントにある必要があります。今回はリージョン間の複製に必要な条件もそろっています。変更を最初に受け取る店舗側を送信元、分析アプリが使う本部側を複製先にします。\n\nAmazon Data Firehose（旧 Amazon Kinesis Data Firehose）を使って店舗側から Amazon S3 に配信すれば、分析用のファイルは残せます。ただし、本部のアプリが読み取るのは本部側のクラスターです。S3 への配信だけではそこに変更内容が届きません。",
+  "keyPoints": [
+    "Kafka のトピックへ取り込むのがソースコネクター、トピックから書き出すのがシンクコネクター",
+    "MSK Replicator で MSK クラスター間の複製を行う場合は、両方が同じ AWS アカウントにあることを確認する",
+    "最初にデータを受け取るクラスターを送信元にし、分析アプリが読み取るクラスターを複製先にする"
+  ],
+  "references": [
+    {
+      "title": "Understand MSK Connect",
+      "url": "https://docs.aws.amazon.com/msk/latest/developerguide/msk-connect.html"
+    },
+    {
+      "title": "Welcome to the Amazon MSK Developer Guide",
+      "url": "https://docs.aws.amazon.com/msk/latest/developerguide/what-is-msk.html"
+    },
+    {
+      "title": "Amazon MSK Replicator - Amazon Managed Streaming for Apache Kafka",
+      "url": "https://docs.aws.amazon.com/msk/latest/developerguide/msk-replicator.html"
+    },
+    {
+      "title": "Amazon Data Firehose FAQs - Streaming Data Pipeline",
+      "url": "https://aws.amazon.com/firehose/faqs/"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}
