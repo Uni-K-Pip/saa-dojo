@@ -42,7 +42,7 @@ export default function MockSessionPage() {
       <div className="card">
         <h1>{session.title}</h1>
         <p className="notice warn" role="status">
-          制限時間が過ぎていて、1問も回答していなかったため、この回は採点せずに終了しました（結果は記録していません）。
+          制限時間が過ぎていて、採点できる回答が 1 問もなかったため、この回は採点せずに終了しました（結果は記録していません）。
         </p>
         <Link className="btn" to="/mock">
           模擬試験へ
@@ -99,7 +99,7 @@ function MockRunner({ session }: { session: MockSession }) {
     if (!s || s.finishedAt !== undefined) return;
     const final = withElapsed(s, null);
     const t = Date.now();
-    const answered = s.questionIds.some((qid) => (s.answers[qid]?.length ?? 0) > 0);
+    const answered = s.questionIds.some((qid) => questions.has(qid) && (s.answers[qid]?.length ?? 0) > 0);
     if (!answered && t >= s.startedAt + s.timeLimitMs) {
       // 時間切れで未回答なら採点しない（保留模試の初回が 0% で確定するのを防ぐ）
       const done: MockSession = { ...final, finishedAt: t, updatedAt: t, discarded: true };
@@ -117,9 +117,11 @@ function MockRunner({ session }: { session: MockSession }) {
     if (remaining <= 0) void submit();
   }, [remaining, submit]);
 
-  const answeredCount = session.questionIds.filter((id) => (session.answers[id]?.length ?? 0) > 0).length;
-  const unanswered = session.questionIds.map((id, i) => ({ id, i })).filter(({ id }) => !(session.answers[id]?.length ?? 0));
-  const flagged = session.questionIds.map((id, i) => ({ id, i })).filter(({ id }) => session.flags[id]);
+  // 教材から外れた問題は採点しないので、総数、回答済み、未回答、フラグのどれにも数えない
+  const graded = session.questionIds.filter((id) => questions.has(id)).length;
+  const answeredCount = session.questionIds.filter((id) => questions.has(id) && (session.answers[id]?.length ?? 0) > 0).length;
+  const unanswered = session.questionIds.map((id, i) => ({ id, i })).filter(({ id }) => questions.has(id) && !(session.answers[id]?.length ?? 0));
+  const flagged = session.questionIds.map((id, i) => ({ id, i })).filter(({ id }) => questions.has(id) && session.flags[id]);
 
   const goTo = (i: number) => {
     const qid = session.questionIds[i] ?? null;
@@ -147,11 +149,12 @@ function MockRunner({ session }: { session: MockSession }) {
     <div className="nav-grid" role="list" aria-label="問題一覧">
       {session.questionIds.map((id, i) => {
         const cls = [
-          (session.answers[id]?.length ?? 0) > 0 ? 'answered' : '',
-          session.flags[id] ? 'flagged' : '',
+          questions.has(id) && (session.answers[id]?.length ?? 0) > 0 ? 'answered' : '',
+          questions.has(id) && session.flags[id] ? 'flagged' : '',
+          questions.has(id) ? '' : 'ungraded',
           view === 'question' && i === session.index ? 'current' : '',
         ].join(' ');
-        const state = `${(session.answers[id]?.length ?? 0) > 0 ? '回答済み' : '未回答'}${session.flags[id] ? '・フラグあり' : ''}`;
+        const state = !questions.has(id) ? '採点に含めない' : `${(session.answers[id]?.length ?? 0) > 0 ? '回答済み' : '未回答'}${session.flags[id] ? '・フラグあり' : ''}`;
         return (
           <button key={id} type="button" role="listitem" className={cls} onClick={() => goTo(i)} aria-label={`問 ${i + 1}（${state}）`}>
             {i + 1}
@@ -162,6 +165,7 @@ function MockRunner({ session }: { session: MockSession }) {
   );
 
   if (view === 'review') {
+    const removed = session.questionIds.filter((id) => !questions.has(id)).length;
     return (
       <div>
         {header}
@@ -170,8 +174,9 @@ function MockRunner({ session }: { session: MockSession }) {
             見直し
           </h2>
           <p>
-            回答済み {answeredCount} / {total} 問 ・ 未回答 {unanswered.length} 問 ・ フラグ {flagged.length} 問
+            回答済み {answeredCount} / {graded} 問 ・ 未回答 {unanswered.length} 問 ・ フラグ {flagged.length} 問
           </p>
+          {removed > 0 && <p className="small">教材から外れた {removed} 問は、採点に含めません（回答しなくてかまいません）。上の数には入れず、下の一覧では番号に取り消し線を引いています。</p>}
           {grid}
           <h3>未回答の問題</h3>
           {unanswered.length === 0 ? (
@@ -237,12 +242,12 @@ function MockRunner({ session }: { session: MockSession }) {
     <div>
       {header}
       <div className="progress" aria-hidden="true" style={{ marginBottom: 12 }}>
-        <span style={{ width: `${(answeredCount / Math.max(1, total)) * 100}%` }} />
+        <span style={{ width: `${(answeredCount / Math.max(1, graded)) * 100}%` }} />
       </div>
       {q ? (
         <MockQuestion key={q.id} session={session} q={q} position={`問 ${session.index + 1} / ${total}`} update={update} />
       ) : (
-        <div className="card">この問題は現在のコンテンツにありません。次へ進んでください。</div>
+        <div className="card">この問題は現在のコンテンツにありません。採点には含めません。次へ進んでください。</div>
       )}
       <div className="sticky-actions">
         <button type="button" className="btn" disabled={session.index === 0} onClick={() => goTo(session.index - 1)}>
@@ -262,7 +267,7 @@ function MockRunner({ session }: { session: MockSession }) {
         </button>
       </div>
       <details className="filter">
-        <summary>問題一覧（回答済み {answeredCount} / {total}）</summary>
+        <summary>問題一覧（回答済み {answeredCount} / {graded}）</summary>
         {grid}
       </details>
     </div>

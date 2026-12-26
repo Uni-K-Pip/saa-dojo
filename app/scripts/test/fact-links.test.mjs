@@ -11,6 +11,7 @@ import { computeMaterialCoverage } from '../../../scripts/coverage.mjs';
 import * as schema from '../../../scripts/lib/schema.mjs';
 import { catalogHash } from '../../../scripts/lib/catalog.mjs';
 import { questionLinkHash } from '../../../scripts/lib/fact-links.mjs';
+import { MOCK_COMPOSITION } from '../../../scripts/lib/pools.mjs';
 import { placeQuestionMarks } from '../../../scripts/lib/question-marks.mjs';
 import { materialHash } from '../../../scripts/lib/material-status.mjs';
 import { buildContent } from '../lib/content-build.mjs';
@@ -289,6 +290,14 @@ describe('問題の理由と解説の対応', () => {
     expect(placeQuestionMarks(text, [{ start: 0, end, tail: '使います。】' }, { start: end, end: text.length, tail: '確認します。' }]).problems).toEqual([]);
   });
 
+  it.each(['】', '」', ')'])('閉じ括弧 %s の直前で終わる印と、括弧から始まる印は断る', (closer) => {
+    const text = `S3 を使います。${closer}次に設定を確認します。`;
+    const split = text.indexOf(closer);
+    expect(placeQuestionMarks(text, [{ start: 0, end: split }]).problems).toEqual([expect.stringMatching(/終わりの位置が文の途中/)]);
+    expect(placeQuestionMarks(text, [{ start: split, end: text.length }]).problems).toEqual([expect.stringMatching(/始めの位置が文の途中/)]);
+    expect(placeQuestionMarks(text, [{ start: 0, end: split + 1 }]).problems).toEqual([]);
+  });
+
   it('ない問題とハッシュのない事実を断る', () => {
     expect(messages(questionFixture({}, [])).join()).toMatch(/この問題はありません/);
     const opts = questionFixture();
@@ -378,5 +387,38 @@ describe('問題の理由と解説の対応', () => {
     const fallback = computeMaterialCoverage(loaded(opts)).facts;
     expect(fallback.recall.tier1.reached).toBe(3);
     expect(fallback.recall.tier1WithoutMocks.reached).toBe(2);
+  });
+
+  it.each([
+    ['65 問を組めるときは出題する問題だけ', true, 1],
+    ['準備中は未検証を含む問題', false, 3],
+  ])('保留模試 A は%sを到達と想起に数える', (_name, ready, reached) => {
+    const selected = { ...question, pool: 'mockA', factRefs: [] };
+    const reserve = { ...selected, id: 'saa-1.1-ex-099' };
+    const pending = { ...selected, id: 'saa-1.1-ex-002', factRefs: ['s3.extra'] };
+    const opts = questionFixture({ options: { a: ['s3.mock'] }, marks: [], answer: ['s3.mock'] }, [selected, reserve, pending]);
+    opts.data.questions[reserve.id] = recordFor(reserve, { options: { a: ['s3.legacy'] }, marks: [], answer: ['s3.legacy'] });
+    delete opts.review[pending.id];
+    const content = loaded(opts);
+    for (const [domain, need] of Object.entries(MOCK_COMPOSITION)) {
+      const taskStatement = `${domain}.1`;
+      const count = need - (domain === '1' || (domain === '4' && !ready) ? 1 : 0);
+      for (let i = 0; i < count; i++) {
+        const id = `saa-${taskStatement}-ex-${String(i + 10).padStart(3, '0')}`;
+        content.questions.push({ data: { ...selected, id, domain: Number(domain), taskStatement } });
+        content.reviewStatus.data[id] = { status: 'verified' };
+      }
+    }
+    const questionRefs = [selected.id, reserve.id, pending.id];
+    const listItem = { id: 'test', name: '確認用', questionRefs };
+    content.coverageLists = { data: { comparisons: [listItem], patterns: [listItem], pitfalls: [listItem] } };
+    const { facts, lists, factLinks } = computeMaterialCoverage(content);
+    expect(facts.reach.tier1.reached).toBe(reached);
+    expect(facts.recall.tier1.reached).toBe(reached);
+    expect(facts.recall.tier1WithoutMocks.reached).toBe(0);
+    expect(factLinks.rows.find((r) => r.section === 'questions')).toMatchObject({ materials: ready ? 1 : 2 });
+    for (const list of [lists.comparisons, lists.patterns, lists.pitfalls]) {
+      expect(list.rows[0].questions).toBe(reached);
+    }
   });
 });

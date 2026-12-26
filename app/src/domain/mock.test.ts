@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { planFixedMock as sharedPlanFixedMock } from '../../../scripts/lib/pools.mjs';
+import { makeBackup, parseBackup } from './backup';
 import { buildHistory } from './history';
 import { allocateByDomain, buildFixedMock, buildRandomMock, largestRemainder, planFixedMock, firstAttempt, gradeMock, mockReport, timeLimitMsFor } from './mock';
 import { mulberry32 } from './rng';
 import type { MockSession } from './session';
+import { parseSyncFile, toSyncFiles } from './sync';
 import { answer, event, makeQuestion, metaOf } from '../test/fixtures';
 
 function many(domain: number, n: number, pool: 'practice' | 'mockA' | 'mockB' = 'practice', tag = 't') {
@@ -102,6 +105,16 @@ describe('保留模試の構成', () => {
   }
   const full = [...tasks(1, [7, 7, 7, 3]), ...tasks(2, [9, 9]), ...tasks(3, [5, 5, 5, 3, 2]), ...tasks(4, [6, 6, 4])];
 
+  it('画面と集計用の計画は同じ ID 順で、未検証の問題を選ばない', () => {
+    const pending = { ...full[0]!, id: 'saa-1.1-ma-000', status: 'pending' as const };
+    const index = [pending, ...full.slice().reverse()];
+    const shared = sharedPlanFixedMock(index, 'mockA');
+    expect(planFixedMock(index, 'mockA')).toEqual(shared);
+    expect(shared.ids).toEqual(planFixedMock(full, 'mockA').ids);
+    expect(shared.ids).toHaveLength(65);
+    expect(shared.ids).not.toContain(pending.id);
+  });
+
   it('ドメインの枠をタスクの問題数に比例して配分し、どのタスクも出す', () => {
     const plan = planFixedMock(full, 'mockA');
     expect(plan.ready).toBe(true);
@@ -163,6 +176,33 @@ describe('模擬試験の採点と結果', () => {
     expect(result).toMatchObject({ answered: 2, correct: 1, total: 3, elapsedMs: 150_000 });
   });
 
+  it('途中で外れた問題は、回答済みも未回答も採点から除き、外した数だけを残す', () => {
+    const remaining = qs[0]!;
+    const evs = gradeMock(session, new Map([[remaining.id, remaining]]), 1_200_000);
+    expect(evs).toMatchObject([
+      { type: 'answer', questionId: remaining.id, correct: true },
+      { type: 'mock-result', questionIds: [remaining.id], answered: 1, correct: 1, total: 1, ungraded: 2 },
+    ]);
+    expect(session.questionIds).toEqual(qs.map((q) => q.id));
+    expect(gradeMock(session, new Map(), 1_200_000)).toMatchObject([
+      { type: 'mock-result', questionIds: [], answered: 0, correct: 0, total: 0, ungraded: 3 },
+    ]);
+  });
+
+  it('採点から外した数の欄がある結果とない結果を、バックアップと同期で読み戻せる', () => {
+    const results = [questions, new Map([[qs[0]!.id, qs[0]!]])].map((available, i) => {
+      const at = 1_200_000 + i;
+      const result = gradeMock({ ...session, id: `mock-${i}` }, available, at).find((e) => e.type === 'mock-result')!;
+      return event('mock-result', result, at);
+    });
+    expect(results[0]).not.toHaveProperty('ungraded');
+    expect(results[1]).toHaveProperty('ungraded', 2);
+    const backup = makeBackup(results, 'dev-test', 1_300_000);
+    expect(parseBackup(JSON.stringify(backup))).toEqual({ ok: true, events: results, skipped: 0 });
+    const [file] = Object.values(toSyncFiles(results));
+    expect(parseSyncFile(file!)).toEqual({ events: results, skipped: 0 });
+  });
+
   it('結果画面の集計をイベントログから組み立てる', () => {
     const evs = gradeMock(session, questions, 1_200_000).map((e, i) => ({ ...e, eventId: `e-${i}-xxxxxx`, deviceId: 'd', at: 1_200_000 }));
     const report = mockReport(evs as never, 'mock-1', qs.map(metaOf));
@@ -170,6 +210,20 @@ describe('模擬試験の採点と結果', () => {
     expect(report?.questions.map((q) => q.correct)).toEqual([true, false, false]);
     expect(report?.questions[2]?.answer).toBeNull();
     expect(mockReport([], 'nope', [])).toBeNull();
+  });
+
+  it('一覧にない問題は ID のドメインに分け、基礎と読めない ID は 0 に数える', () => {
+    const current = metaOf(qs[0]!);
+    const questionIds = [current.id, 'saa-1.1-w2m-002', 'saa-4.2-w2m-002', 'saa-basics-w2m-002', 'saa-2.1-w2m-2'];
+    const events = [
+      event('mock-result', { sessionId: 'old', kind: 'mockA', questionIds, answered: 3, correct: 3, total: 5, startedAt: 0, elapsedMs: 0, timeLimitMs: 0 }),
+      ...[current.id, 'saa-1.1-w2m-002', 'saa-basics-w2m-002'].map((id) => answer(id, true, { sessionId: 'old', mode: 'mockA' })),
+    ];
+    expect(mockReport(events, 'old', [current])?.byDomain).toEqual([
+      { domain: 0, correct: 1, total: 2 },
+      { domain: 1, correct: 2, total: 2 },
+      { domain: 4, correct: 0, total: 1 },
+    ]);
   });
 
   it('保留模試の初回の結果を求める（65 問未満の回と、回答 0 件の回は数えない）', () => {

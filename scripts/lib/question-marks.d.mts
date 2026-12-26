@@ -1,3 +1,4 @@
+export const CLOSING_BRACKET: RegExp;
 export const SENTENCE_END: RegExp;
 export function placeOptionMarks(
   order: readonly string[],
