@@ -34,7 +34,7 @@
       "id": "d",
       "text": "S3 Object Lock をガバナンスモードで有効にして、保持期間の間はオブジェクトの削除や上書きをできないようにする。",
       "correct": false,
-      "rationale": "Object Lock はオブジェクトの削除や上書きを防ぐ機能で、通信の暗号化とは関係がありません。HTTP によるリクエストの拒否にはなりません。"
+      "rationale": "Object Lock は保存済みのオブジェクトバージョンの削除や上書きを防ぐ機能で、通信の暗号化とは関係がありません。HTTP によるリクエストの拒否にはなりません。"
     }
   ],
   "explanation": "S3 は HTTP と HTTPS の両方でリクエストを受け付けられるため、転送中の暗号化を強制するには、バケット側で HTTP を拒否する必要があります。方法は、バケットポリシーで aws:SecureTransport 条件キーを使うことです。aws:SecureTransport は、リクエストが HTTPS（TLS）で送られたときに true になるため、値が false のリクエストを Deny します。明示的な Deny は Allow より優先されるので、IAM ポリシーやバケットポリシーの他の許可があっても、HTTP のアクセスは拒否されます。\n\nS3 のセキュリティのベストプラクティスでも、バケットポリシーで HTTPS のみを許可することが推奨されています。AWS Config のマネージドルール s3-bucket-ssl-requests-only で、設定されていないバケットを検出することもできます。\n\nSSE-KMS などの保存時の暗号化や、ブロックパブリックアクセス、Object Lock は、転送中の暗号化とは別の統制です。",
