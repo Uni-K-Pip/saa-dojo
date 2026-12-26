@@ -1,0 +1,76 @@
+{
+  "id": "saa-1.2-r25-001",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K2",
+    "1.2-K4"
+  ],
+  "services": [
+    "Amazon CloudFront",
+    "Amazon S3"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "S3 オリジン",
+    "オリジンアクセスコントロール",
+    "バケットポリシー"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "郷土資料館は、Amazon S3 のウェブサイトエンドポイントで昔の街並みの写真を公開しています。今後は Amazon CloudFront に新設するディストリビューションから配信します。移行後も、誰でも写真を閲覧できるようにします。古いリンクなどからの直接取得を防ぐため、S3 の写真を読み取れるのはこのディストリビューションだけにします。要件を満たし、新規構成で AWS が推奨する設計はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "ウェブサイトエンドポイントをカスタムオリジンにする。写真の一覧ページで訪問者に CloudFront の署名付き Cookie を配布し、写真の閲覧に必須とする。",
+      "correct": false,
+      "rationale": "署名付き Cookie で制限するのは CloudFront 経由の閲覧です。公開中のウェブサイトエンドポイントに古いリンクから直接アクセスする経路が残ります。"
+    },
+    {
+      "id": "b",
+      "text": "通常の非公開 S3 バケットを配信元にする。オリジンアクセスコントロール（OAC）で署名し、バケットポリシーの条件で読み取りを許可するディストリビューションを指定する。",
+      "correct": true,
+      "rationale": "OAC は新規構成で推奨される方式です。CloudFront が S3 へのリクエストに署名するので、バケットを公開せずに指定したディストリビューションから写真を配信できます。"
+    },
+    {
+      "id": "c",
+      "text": "通常の非公開 S3 バケットに写真を置く。CloudFront で配信する一覧ページに、写真ごとに発行した有効期限の短い S3 の署名付き URL を掲載する。",
+      "correct": false,
+      "rationale": "S3 の署名付き URL は、発行者の権限で写真を取得できるリンクです。有効期間中は閲覧者が S3 に直接アクセスできるため、配信経路を限定できません。"
+    },
+    {
+      "id": "d",
+      "text": "通常の非公開 S3 バケットを配信元にする。今回のディストリビューション専用のオリジンアクセスアイデンティティ（OAI）を作り、バケットポリシーで読み取りを許可する。",
+      "correct": false,
+      "rationale": "OAI も S3 へのアクセスを制限する仕組みですが、旧方式です。新しく配信を始める今回の構成で AWS が推奨するのは OAC です。"
+    }
+  ],
+  "explanation": "写真を見られる人と、配信元（オリジン）から写真を読み取れる相手を分けて考えます。CloudFront 経由の閲覧は一般に開放します。CloudFront から S3 へのリクエストには OAC で署名します。バケットポリシーでは CloudFront に読み取りを許可し、条件で今回のディストリビューションに絞ります。\n\n現在のウェブサイトエンドポイントは、CloudFront ではカスタムオリジンとして扱います。この場合は OAC も OAI も使えません。通常の S3 バケットを配信元に切り替え、新規構成で推奨される OAC を使います。",
+  "keyPoints": [
+    "S3 のウェブサイトエンドポイントを配信元にすると OAC も OAI も使えない",
+    "新たに通常の S3 バケットを配信元にする場合は、OAC とバケットポリシーでアクセスを許すディストリビューションを絞る"
+  ],
+  "references": [
+    {
+      "title": "Restrict access to an Amazon S3 origin - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html"
+    },
+    {
+      "title": "Specify signers that can create signed URLs and signed cookies - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-trusted-signers.html"
+    },
+    {
+      "title": "Download and upload objects with presigned URLs - Amazon Simple Storage Service",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.4-edge-and-load-balancing"
+  ],
+  "pool": "mockA",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

@@ -1,0 +1,85 @@
+{
+  "id": "saa-2.1-r25-001",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K5",
+    "2.1-K11",
+    "2.1-S1"
+  ],
+  "services": [
+    "Amazon MQ",
+    "Amazon EventBridge",
+    "AWS Lambda",
+    "Amazon SNS",
+    "Amazon SQS"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "EventBridge Pipes",
+    "フィルター",
+    "エンリッチメント",
+    "イベントバス"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "劇場では、座席変更の通知が Amazon MQ のメッセージブローカーに届きます。JSON 形式の通知には、変更後の公演 ID と、別の公演への振り替えが必要かどうかが記録されています。既存の照会処理は、受け取った通知ごとに公演 ID で台帳を検索し、開演時刻を補います。この処理を実行するのは振り替えが必要な場合に限ります。案内メールとチケットの時刻が食い違わないよう、案内と発券の両システムに同じ照会結果を届けます。配信先を増やしても台帳への照会回数が増えない構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon EventBridge Pipes のエンリッチメントに照会処理を設定する。送信先のイベントバスに、振り替えが必要な通知を選んで両システムに配信するルールを設定する。",
+      "correct": false,
+      "rationale": "イベントバスのルールが通知を選ぶ時点で、パイプはすでに開演時刻を補っています。振り替えが不要な通知についても台帳を照会してしまいます。"
+    },
+    {
+      "id": "b",
+      "text": "AWS Lambda 関数で振り替えが必要な通知を選び、Amazon SNS トピックに発行する。両システムがトピックを購読し、受信時にそれぞれ照会処理を実行する。",
+      "correct": false,
+      "rationale": "トピックから各購読先に届くのは開演時刻を補う前の通知です。購読先ごとに台帳を検索するため、配信先を追加すると照会回数も増えます。"
+    },
+    {
+      "id": "c",
+      "text": "Amazon EventBridge Pipes で振り替えの対象を選ぶフィルターと、照会処理を行うエンリッチメントを設定する。送信先には両システムに配信するイベントバスを指定する。",
+      "correct": true,
+      "rationale": "パイプはフィルターを通った通知に開演時刻を補います。イベントバスが同じ結果を両システムに配るので、配信先を追加しても照会処理を増やさずに済みます。"
+    },
+    {
+      "id": "d",
+      "text": "AWS Lambda 関数で振り替えが必要な通知を選び、照会処理を実行して共通の Amazon SQS キューに送る。両システムはこのキューから通知を受信し、処理後に削除する。",
+      "correct": false,
+      "rationale": "共通のキューでは、両システムがそれぞれ同じ通知を受け取れる保証はありません。一方が通知を受信して処理後に削除すると、もう一方には届かないことがあります。"
+    }
+  ],
+  "explanation": "台帳の照会は、振り替えの対象を選んだ後、通知を配信先ごとに分ける前に行います。Amazon MQ のブローカーを送信元にした Amazon EventBridge Pipes では、フィルターで通知を絞ってから、エンリッチメント（情報を補う処理）を実行できます。\n\nパイプのターゲット（送信先）は 1 つです。そこに複数の宛先へ通知を振り分けるイベントバスを指定すると、案内と発券で同じ照会結果を使えます。配信先を増やす場合も、開演時刻を補った通知をそのまま配れます。\n\nイベントバスのルールで初めて対象を絞る構成では、振り替えが不要な通知もパイプの照会処理を通ってしまいます。",
+  "keyPoints": [
+    "パイプにフィルターとエンリッチメントを設定すると、フィルターを通過したイベントに情報を補える",
+    "共通の処理結果を複数の宛先へ配るには、パイプのターゲットにイベントバスを指定する"
+  ],
+  "references": [
+    {
+      "title": "Amazon EventBridge Pipes",
+      "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes.html"
+    },
+    {
+      "title": "What Is Amazon EventBridge?",
+      "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
+    },
+    {
+      "title": "Amazon MQ FAQs | Managed Message Broker Service",
+      "url": "https://aws.amazon.com/amazon-mq/faqs/"
+    },
+    {
+      "title": "Amazon SQS FAQs",
+      "url": "https://aws.amazon.com/sqs/faqs/"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-2.1-decoupling-and-messaging"
+  ],
+  "pool": "mockB",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

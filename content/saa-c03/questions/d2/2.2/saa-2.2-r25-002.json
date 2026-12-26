@@ -1,0 +1,82 @@
+{
+  "id": "saa-2.2-r25-002",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K7",
+    "2.2-K8"
+  ],
+  "services": [
+    "Amazon ECS",
+    "AWS Secrets Manager",
+    "Elastic Load Balancing",
+    "Amazon CloudWatch"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "ブルー/グリーンデプロイ",
+    "環境変数",
+    "ローテーション"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "劇場は Amazon ECS で座席案内サービスを運用しています。Application Load Balancer（ALB）は来場者のリクエストを旧版に送っています。新版専用のパスワードは AWS Secrets Manager に保存しています。タスク定義ではパスワードのバージョンを指定せず、環境変数に値を渡します。新版のタスクを起動した後で、パスワードをローテーション（更新）しました。来場者のリクエストを受ける前に、本番に使うタスクで新しいパスワードによる接続を確かめる必要があります。切り替え後もしばらくは、稼働中の旧版にすぐ通信を戻せる手順はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "起動済みの新版のタスクで環境変数を読み直し、テスト通信で接続を確認する。ALB の転送先を新版に切り替え、旧版も稼働させておく。",
+      "correct": false,
+      "rationale": "環境変数にはコンテナの起動時に取得したパスワードが残ります。同じ環境変数を読み直しても、接続テストで使うのは更新前のパスワードです。"
+    },
+    {
+      "id": "b",
+      "text": "新版のタスクを新規に起動する。ALB の重み付きターゲットグループで本番通信を旧版と新版に 99 対 1 で分け、接続を確認してから新版の割合を増やす。",
+      "correct": false,
+      "rationale": "ALB は重みの比率に応じて本番通信を振り分けます。新版の割合を小さくしても、接続を確認するために来場者のリクエストを使うことになります。"
+    },
+    {
+      "id": "c",
+      "text": "ローリングアップデートで新しいタスクの接続をテストしながら、旧版を順に置き換える。異常時は Amazon CloudWatch アラームでロールバックする。",
+      "correct": false,
+      "rationale": "ローリングアップデート中はアラームを使って旧版に戻せますが、置き換えが完了すると旧版のタスクは残りません。旧版に通信を戻すには、旧版を起動し直す必要があります。"
+    },
+    {
+      "id": "d",
+      "text": "ブルー/グリーンデプロイで新版のタスクを新規に起動する。そのタスクにテスト通信を送り、接続を確認してから本番通信を切り替え、ベイク時間を設ける。",
+      "correct": true,
+      "rationale": "新しいタスクには更新後のパスワードが渡ります。そのタスクで事前に接続を検証でき、切り替え後もベイク時間中は稼働中の旧版に通信を戻せます。"
+    }
+  ],
+  "explanation": "Amazon ECS が AWS Secrets Manager に保存された機密情報（シークレット）を環境変数に渡すのは、コンテナの起動時です。パスワードを更新しても、実行中のコンテナの環境変数は自動では変わりません。今回はバージョンを指定していないので、更新後に新しいタスクを起動すると新しい値が入ります。\n\nブルー/グリーンデプロイでは、旧版（ブルー）を稼働させたまま、新版（グリーン）にテスト通信を送れます。来場者のリクエストを新版へ振り分ける前に、本番で使うタスクで接続を確認できます。切り替え後も旧版を残す期間をベイク時間と呼びます。この間は旧版にすぐに通信を戻せます。",
+  "keyPoints": [
+    "Amazon ECS の環境変数に渡したシークレットは、値を更新しても実行中のコンテナには自動で反映されない",
+    "ブルー/グリーンデプロイでは本番切り替え前に新版を検証でき、切り替え後もベイク時間中は旧版を維持できる"
+  ],
+  "references": [
+    {
+      "title": "Pass Secrets Manager secrets through Amazon ECS environment variables",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/secrets-envvar-secrets-manager.html"
+    },
+    {
+      "title": "Amazon ECS blue/green deployments",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-blue-green.html"
+    },
+    {
+      "title": "Action types for listener rules - Elastic Load Balancing",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-action-types.html"
+    },
+    {
+      "title": "Deploy Amazon ECS services by replacing tasks",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.2-serverless-and-containers"
+  ],
+  "pool": "mockA",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

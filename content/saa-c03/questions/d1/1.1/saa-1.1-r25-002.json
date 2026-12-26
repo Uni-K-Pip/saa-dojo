@@ -1,0 +1,84 @@
+{
+  "id": "saa-1.1-r25-002",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.1",
+  "knowledgeRefs": [
+    "1.1-K4",
+    "1.1-S2"
+  ],
+  "services": [
+    "Amazon ECS",
+    "AWS Fargate",
+    "Amazon Elastic Container Registry",
+    "Amazon CloudWatch",
+    "Amazon S3",
+    "AWS Identity and Access Management (IAM)"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "タスクロール",
+    "タスク実行ロール",
+    "最小権限"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "図書館は蔵書検索アプリを Amazon ECS のタスクとして AWS Fargate で動かしています。設定済みのロールはタスク実行ロールだけです。このロールは Amazon Elastic Container Registry のプライベートリポジトリからのイメージ取得を許可しています。awslogs ドライバーによる Amazon CloudWatch Logs へのログ送信も許可しています。今回、アプリが同じアカウントの Amazon S3 から索引ファイルを読み込む機能を追加します。従来の処理を維持しつつ、最小権限で要件を満たす設定はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "索引の読み取りを許可するタスクロールを新設し、既存のタスク実行ロールと併せてタスク定義に指定する。",
+      "correct": true,
+      "rationale": "アプリはタスクロールの認証情報で索引を読めます。Fargate エージェントは引き続きタスク実行ロールでイメージを取得し、ログを送信できます。"
+    },
+    {
+      "id": "b",
+      "text": "索引の読み取りを許可するポリシーをタスク実行ロールに追加し、タスクロールは引き続き未設定とする。",
+      "correct": false,
+      "rationale": "タスク実行ロールは Fargate エージェントが使います。コンテナ内のアプリはこのロールを直接使えないため、索引を読む権限を得られません。"
+    },
+    {
+      "id": "c",
+      "text": "タスク実行ロールの許可をイメージ取得に絞り、ログ送信と索引の読み取りを許可するタスクロールを新設する。",
+      "correct": false,
+      "rationale": "タスクロールは索引の読み取りを許可しますが、awslogs ドライバーでログを送る Fargate エージェントはこのロールを使いません。タスク実行ロールからログ送信の許可を外すと、エージェントの権限が不足します。"
+    },
+    {
+      "id": "d",
+      "text": "索引の読み取りを許可するタスクロールを新設し、イメージ取得とログ送信の管理ポリシーを両方のロールに付ける。",
+      "correct": false,
+      "rationale": "アプリは索引を読めますが、イメージ取得とログ送信まで許可されます。これらはエージェントの処理なので、アプリに与える権限が必要な範囲を超えます。"
+    }
+  ],
+  "explanation": "権限を付けるロールは、誰が AWS のサービスを呼び出すかで決まります。タスクの起動を支える Fargate エージェントは、タスク実行ロールを使ってイメージを取得します。awslogs ドライバーでログを送るときにも、このロールの権限を使います。\n\n一方、索引を読み込むのはコンテナ内のアプリです。アプリはタスク実行ロールを直接使えません。そこで、アプリ用のタスクロールを作成し、索引の読み取りに権限を絞ります。アプリはこのロールの認証情報で S3 から索引を取得できます。",
+  "keyPoints": [
+    "Fargate エージェントが awslogs ドライバーでログを送る権限はタスク実行ロールに付ける",
+    "コンテナ内のアプリが AWS サービスを呼び出す権限はタスクロールに付ける"
+  ],
+  "references": [
+    {
+      "title": "Amazon ECS task execution IAM role",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html"
+    },
+    {
+      "title": "Amazon ECS task IAM role",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html"
+    },
+    {
+      "title": "Policies and permissions in AWS Identity and Access Management",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html"
+    },
+    {
+      "title": "Amazon ECS task definitions",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.1-iam-basics"
+  ],
+  "pool": "mockA",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}
