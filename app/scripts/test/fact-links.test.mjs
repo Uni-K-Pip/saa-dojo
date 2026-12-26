@@ -290,12 +290,12 @@ describe('問題の理由と解説の対応', () => {
     expect(placeQuestionMarks(text, [{ start: 0, end, tail: '使います。】' }, { start: end, end: text.length, tail: '確認します。' }]).problems).toEqual([]);
   });
 
-  it.each(['】', '」', ')'])('閉じ括弧 %s の直前で終わる印と、括弧から始まる印は断る', (closer) => {
+  it.each(['】', '」', ')', ' 」'])('閉じ括弧「%s」の手前で終わる印と、そこから始まる印は断る', (closer) => {
     const text = `S3 を使います。${closer}次に設定を確認します。`;
     const split = text.indexOf(closer);
     expect(placeQuestionMarks(text, [{ start: 0, end: split }]).problems).toEqual([expect.stringMatching(/終わりの位置が文の途中/)]);
     expect(placeQuestionMarks(text, [{ start: split, end: text.length }]).problems).toEqual([expect.stringMatching(/始めの位置が文の途中/)]);
-    expect(placeQuestionMarks(text, [{ start: 0, end: split + 1 }]).problems).toEqual([]);
+    expect(placeQuestionMarks(text, [{ start: 0, end: split + closer.length }]).problems).toEqual([]);
   });
 
   it('ない問題とハッシュのない事実を断る', () => {
