@@ -172,6 +172,12 @@ describe('置けない印', () => {
     expect(outline(render(body, [whole]))).toBe('【保存します。】＋続けます。');
   });
 
+  it('句点と閉じ括弧の間に空白があっても、括弧の手前で終わる印は断る', () => {
+    const body = '「保存します。 」続けます。';
+    expect(factMarkProblems(body, [mark(body, '「保存します。')])).toEqual([expect.stringMatching(/閉じ括弧の直前/)]);
+    expect(factMarkProblems(body, [mark(body, '「保存します。 」'), mark(body, '続けます。')])).toEqual([]);
+  });
+
   it('強調の直後に閉じ括弧が続くときも、画面の文字で終わりを確かめる', () => {
     const body = '「**保存します。**」続けます。';
     expect(factMarkProblems(body, [mark(body, '「**保存します。')])).toEqual([expect.stringMatching(/閉じ括弧の直前/)]);

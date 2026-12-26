@@ -1,6 +1,8 @@
 // Markdown の文と、問題の解説の文で共通。直前の空白は読み飛ばす。
 export const CLOSING_BRACKET = /[」』）)】］\]〕》〉]/;
-export const SENTENCE_END = new RegExp(`[。！？]${CLOSING_BRACKET.source}*$`);
+// 閉じ括弧の手前に空白があっても、括弧までを 1 つの文とみなす（改行をまたぐときは別の行）
+export const SENTENCE_END = new RegExp(`[。！？](?:[^\\S\\n]*${CLOSING_BRACKET.source})*$`);
+const CLOSING_NEXT = new RegExp(`^[^\\S\\n]*${CLOSING_BRACKET.source}`);
 
 /** 選択肢の理由に付ける印。番号は画面に出る順で、説明は選択肢の id から引く。 */
 export function placeOptionMarks(order, options = {}) {
@@ -53,7 +55,7 @@ export function placeQuestionMarks(text, marks = []) {
       fail('始めの位置が文の途中か、空白です');
     } else if (/\s|[\uD800-\uDBFF]/.test(text[end - 1])) {
       fail('終わりの位置が見える文字のすぐ後ろではありません');
-    } else if (CLOSING_BRACKET.test(text[end] ?? '') || (!SENTENCE_END.test(text.slice(block.start, end)) && /^[^\S\n]*\S/.test(text.slice(end, block.end)))) {
+    } else if (CLOSING_NEXT.test(text.slice(end, block.end)) || (!SENTENCE_END.test(text.slice(block.start, end)) && /^[^\S\n]*\S/.test(text.slice(end, block.end)))) {
       fail('終わりの位置が文の途中です');
     } else if (tail !== undefined && !text.slice(block.start, end).endsWith(tail)) {
       fail('tail が解説と合いません');

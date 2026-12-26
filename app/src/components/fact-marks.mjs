@@ -262,7 +262,7 @@ export function placeFactMarks(tree, source, marks) {
       const before = textOf(shown.filter(({ start }) => start < mark.start));
       if (CLOSING_BRACKET.test(first.char) || (before && !SENTENCE_END.test(before))) return void fail(`始めの位置が文の途中です（前の文字は「${before.slice(-8)}」）`);
       // 強調やリンクを閉じる記号を飛ばし、画面に出る次の文字で確かめる。
-      const next = chars.find(({ start }) => start >= at);
+      const next = chars.find(({ start, char }) => start >= at && !isBlank(char));
       if (next && CLOSING_BRACKET.test(next.char)) return void fail('終わりの位置が文の途中です（閉じ括弧の直前）');
       names = sentenceNames(textOf(chars.filter(({ start, end }) => start >= mark.start && end <= at)));
     }
