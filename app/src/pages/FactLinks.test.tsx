@@ -1,5 +1,5 @@
 // 文・表の行・カード・用語の「くわしい説明」を開いて読む操作
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useNavigate, type NavigateFunction } from 'react-router';
@@ -47,13 +47,12 @@ const files = (over = {}) => makeContentFiles([], {
   lessons: [lesson], [`lesson:${lesson.id}`]: { id: lesson.id, body: BODY, marks }, docs: [doc], flashcards: decks, glossary, services, 'catalog:s3': s3, 'catalog:ebs': ebs, ...over,
 });
 const sentenceButtons = () => screen.findAllByRole('button', { name: /文です。」のくわしい説明/ });
-/** 開いてすぐは外側を押しても閉じないので、その時間を待つ */
-const settle = () => new Promise((resolve) => setTimeout(resolve, 350));
 
 beforeEach(async () => {
   await resetDb();
   useFakeContent(files());
 });
+afterEach(() => { vi.restoreAllMocks(); });
 
 describe('本文の印', () => {
   it('押すと説明が開いて文に色が付き、閉じると押した印に戻る', async () => {
@@ -92,6 +91,8 @@ describe('本文の印', () => {
   });
 
   it('6 件以上はサービスごとに分け、行の全体に色を付ける。外側を押すと閉じる', async () => {
+    // 開いてから 0.3 秒は外側を押しても閉じない。実際の時間に頼ると PC が混んだときに落ちるので、時計を止めて手で進める
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(1000);
     const user = userEvent.setup();
     renderApp('/docs/cheatsheet-a');
     await user.click(await screen.findByRole('button', { name: '「標準」のくわしい説明（6 件）' }));
@@ -103,7 +104,7 @@ describe('本文の印', () => {
     // 開いてすぐの 2 回目の操作では閉じない
     await user.click(sheet);
     expect(sheet).toBeInTheDocument();
-    await settle();
+    clock.mockReturnValue(1301);
     await user.click(within(sheet).getByText('本文 s3.a'));
     expect(sheet).toBeInTheDocument();
     // 中を押し始めて外で離しても閉じない
@@ -336,14 +337,14 @@ describe('問題の採点後の印', () => {
     noMarks();
   });
 
-  it('出さない設定では理由と解説の文字だけを残し、factRefs も重ねない', async () => {
+  it('出さない設定では理由と解説の文字だけを残し、factRefs の事実へのリンクを出す', async () => {
     const hidden: SettingEvent = { type: 'setting', key: 'factMarks', value: false, eventId: 'ev-set-000002', deviceId: 'd', at: 1 };
     await db.events.add(hidden);
     await practice();
     noMarks();
     expect(document.querySelector('.explanation')?.textContent).toBe(sentence + '\n次の文です。' + sentence);
     expect(screen.getByText(q.options[4]!.rationale)).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: '題 s3.c' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '題 s3.c' })).toHaveAttribute('href', '/services/s3?f=c');
   });
 
   it('模試の回答済み・一覧・見直し・提出確認には出さず、結果の解説から開く', async () => {

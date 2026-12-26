@@ -190,6 +190,17 @@ describe('問題の解説の段落と印', () => {
     expect(placeQuestionMarks(text, [{ start: 3, end: text.indexOf('😀') + 1 }]).problems).toHaveLength(1);
   });
 
+  it('箇条書きの行では、行の頭から始められる。行の途中からは始められない', () => {
+    const text = '次の順に選びます。\n・一つ目の条件\n  ・二つ目の条件。続き';
+    const { problems, paragraphs } = placeQuestionMarks(text, [mark(text, '・一つ目の条件'), mark(text, '・二つ目の条件。'), mark(text, '続き')]);
+    expect(problems).toEqual([]);
+    expect(paragraphs[0].map((p) => p.text)).toEqual(['次の順に選びます。\n', '・一つ目の条件', '\n  ', '・二つ目の条件。', '続き']);
+    for (const part of ['一つ目の条件', '条件\n', '順に選びます。']) {
+      const start = text.indexOf(part);
+      expect(placeQuestionMarks(text, [{ start, end: start + part.trimEnd().length }]).problems).toHaveLength(1);
+    }
+  });
+
   it('文末が同じなら名前を延ばし、同じ文は順に番号を付ける', () => {
     const suffix = '同じ文字が十二字続きます。';
     const a = '一番目の' + suffix;

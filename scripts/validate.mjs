@@ -1095,6 +1095,7 @@ function existingPresentIds(content) {
     guides: idsOf('doc', 'guide-'),
     flashcards: idsOf('flashcard'),
     glossary: content.glossaryTerms,
+    questions: idsOf('question'),
   };
 }
 

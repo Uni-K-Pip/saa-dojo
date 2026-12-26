@@ -143,7 +143,7 @@ export function parseContent(files, schema) {
     // 区分ごとのファイル名（スキーマに通らなかったものを含む。検証状態の記録の検査で使う）
     materialStems: {
       diagrams: new Set(), artifacts: new Set(), labs: new Set(), patterns: new Set(), sims: new Set(),
-      lessons: new Set(), cheatsheets: new Set(), guides: new Set(), flashcards: new Set(), glossary: new Set(),
+      lessons: new Set(), cheatsheets: new Set(), guides: new Set(), flashcards: new Set(), glossary: new Set(), questions: new Set(),
     },
   };
 
@@ -271,6 +271,7 @@ export function parseContent(files, schema) {
       }
       case 'question': {
         const j = json(rel, text);
+        if (typeof j?.value?.id === 'string') parsed.materialStems.questions.add(j.value.id);
         const data = j && validate(schema.QuestionSchema, j.value, rel);
         if (data) parsed.questions.push({ rel, data });
         break;

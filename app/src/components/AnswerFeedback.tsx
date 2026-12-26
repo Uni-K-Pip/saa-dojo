@@ -82,7 +82,8 @@ export function AnswerFeedback({
   const ask = askText(q, order, selected);
   const lessons = allLessons ? relatedLessons(q, allLessons) : [];
   const catalogLinks = catalog ? questionCatalogLinks(q.services, catalog.registry, makeServiceLinker(catalog.registry)) : [];
-  const factLinks = catalog && !q.factLinks ? resolveFactLinks(q.factRefs, catalog.index) : [];
+  // 理由と解説に印を出しているときは、同じ事実へのリンクを重ねない
+  const factLinks = catalog && !marks.length ? resolveFactLinks(q.factRefs, catalog.index) : [];
   const feedback = (
     <div className="feedback">
       <div className="question-head">
@@ -218,5 +219,5 @@ export function AnswerFeedback({
       <p className="small muted">問題 ID: {q.id}</p>
     </div>
   );
-  return marks.length ? <FactMarks key={q.id} marks={marks}>{feedback}</FactMarks> : feedback;
+  return q.factLinks ? <FactMarks key={q.id} marks={marks}>{feedback}</FactMarks> : feedback;
 }

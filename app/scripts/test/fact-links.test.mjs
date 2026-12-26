@@ -288,6 +288,14 @@ describe('問題の理由と解説の対応', () => {
     expect(messages(opts).join()).toMatch(/ハッシュが facts にありません: s3.first/);
   });
 
+  it('問題のファイルの形が違うときは、そのエラーだけを出し、対応の問題がないとは言わない', () => {
+    const broken = questionFixture({}, [{ ...question, difficulty: '形が違う' }]);
+    expect(messages(broken).join()).not.toMatch(/この問題はありません/);
+    const { ok, errors } = build(broken);
+    expect(ok).toBe(false);
+    expect(JSON.stringify(errors)).not.toMatch(/この問題はありません/);
+  });
+
   it('演習・基礎・模試は本文だけに印が入り、一覧・対応のない問題には入らない', () => {
     const mock = { ...question, id: 'saa-1.1-ex-002', pool: 'mockA' };
     const basics = { ...question, id: 'saa-basics-ex-001', domain: 0, taskStatement: 'basics', knowledgeRefs: ['basics-K1'], pool: 'basics' };
