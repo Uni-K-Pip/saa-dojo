@@ -3,7 +3,7 @@
 // 表は、行に番号を付け、第 1 列のセルの終わりに印を足します。
 // 位置は、front matter を除いた本文の文字列の、文字の位置（UTF-16）です。
 import { isInlineCheckBlockquote, parseInlineChecks } from '../../../scripts/lib/inline-check.mjs';
-import { SENTENCE_END } from '../../../scripts/lib/question-marks.mjs';
+import { CLOSING_BRACKET, SENTENCE_END } from '../../../scripts/lib/question-marks.mjs';
 import { calloutOf } from './markdown-callouts.mjs';
 
 const REFERENCES = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: '\u00a0' };
@@ -256,10 +256,14 @@ export function placeFactMarks(tree, source, marks) {
       container = block.node;
       const chars = charsOf(container, block.title);
       const shown = visible(chars);
-      if (!shown.some(({ start }) => start === mark.start)) return void fail('始めの位置に、見える文字がありません');
+      const first = shown.find(({ start }) => start === mark.start);
+      if (!first) return void fail('始めの位置に、見える文字がありません');
       if (!shown.some(({ end }) => end === at)) return void fail('終わりの位置の前に、見える文字がありません');
       const before = textOf(shown.filter(({ start }) => start < mark.start));
-      if (before && !SENTENCE_END.test(before)) return void fail(`始めの位置が文の途中です（前の文字は「${before.slice(-8)}」）`);
+      if (CLOSING_BRACKET.test(first.char) || (before && !SENTENCE_END.test(before))) return void fail(`始めの位置が文の途中です（前の文字は「${before.slice(-8)}」）`);
+      // 強調やリンクを閉じる記号を飛ばし、画面に出る次の文字で確かめる。
+      const next = chars.find(({ start }) => start >= at);
+      if (next && CLOSING_BRACKET.test(next.char)) return void fail('終わりの位置が文の途中です（閉じ括弧の直前）');
       names = sentenceNames(textOf(chars.filter(({ start, end }) => start >= mark.start && end <= at)));
     }
     if (!targets.has(container)) targets.set(container, []);
