@@ -1,0 +1,86 @@
+{
+  "id": "saa-4.2-mx-009",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.2",
+  "knowledgeRefs": [
+    "4.2-K4",
+    "4.2-K7"
+  ],
+  "services": [
+    "Amazon EC2",
+    "Savings Plans"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "EC2 Instance Savings Plans",
+    "インスタンスファミリー",
+    "リザーブドインスタンス",
+    "時間あたりの利用額"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "税理士法人は Amazon EC2 を通年で使い、確定申告期だけ使用量が増えます。リージョンとインスタンスファミリーは各 1 つに固定し、サイズと OS だけを変更します。同じ契約期間と支払い方法で試算すると、ファミリーを指定する Savings Plans の方が割引率は高くなりました。各プランの単価で全使用量を換算すると、通常期の 1 時間あたりの額はピーク時の 6 割です。通常期の利用額の 3 分の 1 に当たる使用量には、通年でリザーブドインスタンス（RI）が適用されます。これらの額は契約期間中、構成変更の前後とも一定です。ほかに割引の適用先はありません。通常期の使用量全体に割引を適用し、未使用分の支払いを避ける最もコスト効率の高い購入方法はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "全使用量を選んだプランの単価で換算し、ピーク時の 6 割を 1 時間あたりの利用額として約束します。",
+      "correct": false,
+      "rationale": "ピーク時の 6 割は通常期の使用量全体に相当します。その 3 分の 1 にはすでに RI が適用され、割引を重ねられません。通常期にはピーク時の 2 割に相当する額が余ります。"
+    },
+    {
+      "id": "b",
+      "text": "サイズや OS を変更した後も割引を受けられるように、EC2 Instance Savings Plans を購入します。",
+      "correct": true,
+      "rationale": "同じリージョンとファミリーの範囲であれば、サイズや OS を変えても割引が適用されます。今回の試算では、必要な変更に対応しながら高い割引率を得られます。"
+    },
+    {
+      "id": "c",
+      "text": "全使用量を選んだプランの単価で換算し、ピーク時の 4 割を 1 時間あたりの利用額として約束します。",
+      "correct": true,
+      "rationale": "通常期の利用額はピーク時の 6 割で、RI 適用分はその 3 分の 1、つまりピーク時の 2 割です。差し引いた 4 割なら、構成変更の前後とも毎時間使い切れます。"
+    },
+    {
+      "id": "d",
+      "text": "サイズや OS を変更した後も割引を受けられるように、Compute Savings Plans を購入します。",
+      "correct": false,
+      "rationale": "Compute Savings Plans でもサイズや OS を変更できます。今回はリージョンやファミリーを変える予定がなく、試算上は同じ利用に対して割引率が低くなります。"
+    },
+    {
+      "id": "e",
+      "text": "全使用量を選んだプランの単価で換算し、ピーク時の 8 割を 1 時間あたりの利用額として約束します。",
+      "correct": false,
+      "rationale": "ピーク時の使用量から RI 適用分を除くと 8 割が残ります。通常期に使い切れなかった分は確定申告期に繰り越せないため、ピークに合わせると未使用分の支払いが生じます。"
+    }
+  ],
+  "explanation": "Savings Plans は、1 時間あたりに一定の金額を使うと約束することで、対象の使用量に割引料金が適用される仕組みです。\n\nEC2 Instance Savings Plans では、リージョンとインスタンスの系統（ファミリー）を指定します。その範囲であれば、サイズや OS を変えても割引が続きます。Compute Savings Plans ならファミリーやリージョンも変えられます。今回はどちらも固定で、試算では EC2 Instance Savings Plans の方が割引率は高くなります。\n\n約束する額を決めるには、毎時間使う分を選んだプランの単価で換算します。通常期の利用額はピーク時の 6 割です。その 3 分の 1、つまりピーク時の 2 割に相当する使用量には、すでに RI が適用されます。同じ使用量に Savings Plans の割引を重ねることはできません。6 割から 2 割を引いた 4 割が、構成変更の前後を通じて毎時間使い切れる額です。\n\nピーク時には RI 適用分を除いても 8 割に相当する利用があります。ただし、約束した額はその時間内にしか使えません。8 割を約束すると通常期には使わない分にも料金がかかります。4 割を約束した場合、申告期にその額を超えて使った分には通常のオンデマンド料金がかかります。",
+  "keyPoints": [
+    "同じリージョンとファミリーでサイズや OS だけを変えるなら、EC2 Instance Savings Plans でも割引が続く",
+    "同じ使用量に RI と Savings Plans の割引は重ならないので、先に RI の適用分を除く",
+    "未使用分の支払いを避けるには、構成変更後も含めて毎時間使い切れる額をプランの単価で見積もる"
+  ],
+  "references": [
+    {
+      "title": "Savings Plans types",
+      "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html"
+    },
+    {
+      "title": "Compute Savings Plans and Reserved Instances",
+      "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-ris.html"
+    },
+    {
+      "title": "COST07-BP01 Perform pricing model analysis",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost07-bp01.html"
+    },
+    {
+      "title": "Understanding how Savings Plans apply to your usage - Savings Plans",
+      "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

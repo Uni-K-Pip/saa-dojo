@@ -1,0 +1,85 @@
+{
+  "id": "saa-1.3-mx-002",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-S7",
+    "1.3-S3"
+  ],
+  "services": [
+    "AWS Certificate Manager (ACM)",
+    "Elastic Load Balancing"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "パブリック証明書",
+    "DNS 検証",
+    "マネージド更新"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "水族館は、入館予約サイトと会員サイトを別々のドメインで公開しています。各サイトの Application Load Balancer（ALB）には、AWS Certificate Manager（ACM）で管理する有効なパブリック証明書を設定しています。予約用は ACM が DNS 検証で発行しました。担当者は発行後に検証用のレコードを削除しました。会員用は外部の認証局が発行した証明書を ACM にインポートしました。予約用は今の証明書を使い続けます。両サイトとも次回以降の更新時に再インポートや管理者の承認を不要にします。運用の手間を最も少なくするには、どの対応を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "予約用は今の証明書を ALB に関連付けたまま、DNS にはサイトの接続先を示すレコードだけを残す。",
+      "correct": false,
+      "rationale": "サイトの接続先を示すレコードでは、ACM がドメインの管理を確認できません。ALB で証明書を使い続けても、検証用のレコードが欠けると自動更新が止まります。"
+    },
+    {
+      "id": "b",
+      "text": "予約用は今の証明書を ALB に関連付けたまま、ACM が指定した検証用の CNAME レコードを復元して残す。",
+      "correct": true,
+      "rationale": "予約用の証明書は ACM が DNS 検証で発行し、ALB で使用中です。検証用のレコードを復元して残せば、ACM がドメインの管理を再確認して証明書を自動更新できます。"
+    },
+    {
+      "id": "c",
+      "text": "会員用は外部の認証局から新しい証明書を取得して ACM に再インポートし、引き続き ALB で使う。",
+      "correct": false,
+      "rationale": "外部の認証局が発行した証明書を再インポートしても、ACM のマネージド更新の対象にはなりません。次の有効期限が来る前に、再び証明書を入れ替える必要があります。"
+    },
+    {
+      "id": "d",
+      "text": "会員用は ACM が DNS 検証で発行した証明書に替え、ALB への設定後に検証用の CNAME レコードを削除する。",
+      "correct": false,
+      "rationale": "証明書を発行した後も、ACM は自動更新に検証用の CNAME レコードを使います。ALB への設定が済んでも、このレコードを削除すると更新が止まります。"
+    },
+    {
+      "id": "e",
+      "text": "会員用は ACM が DNS 検証で発行した証明書に替え、ALB への設定後も検証用の CNAME レコードを残す。",
+      "correct": true,
+      "rationale": "ACM が発行した証明書を ALB で使うと、マネージド更新の対象になります。DNS 検証用のレコードを残しておけば、更新のたびに管理者が承認する必要もありません。"
+    }
+  ],
+  "explanation": "ブラウザーは証明書を使って、接続先のサイトの身元を確かめます。今回の証明書は、各サイトへのリクエストを振り分ける ALB で使われています。証明書の更新を ACM に任せる仕組みをマネージド更新と呼びます。まず、両サイトの証明書を誰が発行したかに注目します。\n\n予約用の証明書は ACM が発行し、連携サービスの ALB で使用中です。DNS はサイトの名前から接続先を調べる仕組みです。DNS 検証では、ある名前を別の名前に対応付ける CNAME レコードを ACM の指定どおりに登録し、ドメインを管理していることを示します。ACM は更新時にもこのレコードを使います。サイトの接続先を示すレコードとは別に、削除した検証用のレコードを復元し、そのまま残します。\n\n会員用のように外部からインポートした証明書は、ALB で使っていてもマネージド更新の対象外です。再インポートを繰り返す手間を省くには、ACM が DNS 検証で発行した証明書に交換します。ALB で使い続け、検証用のレコードを残しておけば、次回からは管理者の承認なしで自動更新できます。",
+  "keyPoints": [
+    "ACM にインポートした証明書は、連携サービスで使っていてもマネージド更新の対象外",
+    "ACM が DNS 検証で発行した証明書を ALB で使い続ける場合は、自動更新のために検証用の CNAME レコードを残す",
+    "サイトの接続先を示す DNS レコードと、ドメインの管理を証明するレコードを区別する"
+  ],
+  "references": [
+    {
+      "title": "AWS Certificate Manager DNS validation",
+      "url": "https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html"
+    },
+    {
+      "title": "Managed certificate renewal in AWS Certificate Manager",
+      "url": "https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html"
+    },
+    {
+      "title": "Import certificates into AWS Certificate Manager",
+      "url": "https://docs.aws.amazon.com/acm/latest/userguide/import-certificate.html"
+    },
+    {
+      "title": "Managed automation with integrated services",
+      "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-services.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

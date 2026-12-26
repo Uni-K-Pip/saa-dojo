@@ -1,0 +1,81 @@
+{
+  "id": "saa-4.1-mx-008",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.1",
+  "knowledgeRefs": [
+    "4.1-S7",
+    "4.1-S3",
+    "4.1-K8"
+  ],
+  "services": [
+    "AWS Transfer Family",
+    "Amazon S3"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "SFTP コネクタ",
+    "ファイル転送",
+    "エンドポイントの時間課金"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "花の卸売市場は、出荷組合から届く伝票を AWS Transfer Family の SFTP サーバーで受け取り、Amazon S3 に保存しています。来月から伝票は組合の SFTP サーバーに置かれ、市場への送信はなくなります。市場側から伝票を取得し、これまでと同じ S3 バケットに保存する必要があります。市場では転送用のサーバーを自前で運用しません。移行後は、不要になった受信用の接続先にかかる時間料金もなくします。最もコスト効率の高い方法で移行するには、どの対応を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "SFTP コネクタで組合のサーバーに接続し、伝票を市場の S3 バケットに取り込みます。",
+      "correct": true,
+      "rationale": "AWS Transfer Family の SFTP コネクタから組合のサーバーに接続できます。市場が転送用のサーバーを運用せずに、相手先のファイルを S3 に取り込めます。"
+    },
+    {
+      "id": "b",
+      "text": "移行後は市場の受信用サーバーを停止し、再開に備えて設定を残します。",
+      "correct": false,
+      "rationale": "AWS Transfer Family では、サーバーの停止中も接続先（エンドポイント）の時間課金が続きます。伝票の受信がなくなっても、この費用は残ります。"
+    },
+    {
+      "id": "c",
+      "text": "新しい方法で伝票を取得できることを確認してから、市場の受信用サーバーを削除します。",
+      "correct": true,
+      "rationale": "受信用サーバーの接続先（エンドポイント）には、削除するまで時間料金がかかります。新しい転送方法を確認してから旧サーバーを削除すれば、この料金をなくせます。"
+    },
+    {
+      "id": "d",
+      "text": "移行後は市場の受信用サーバーの全ユーザーを削除し、SFTP を有効にしたまま残します。",
+      "correct": false,
+      "rationale": "エンドポイントには、有効にした通信手順（プロトコル）ごとに時間料金がかかります。ユーザーを全員削除しても、SFTP が有効なままなら課金が続きます。"
+    },
+    {
+      "id": "e",
+      "text": "市場の受信用サーバーに組合専用のユーザーを作り、伝票をアップロードしてもらいます。",
+      "correct": false,
+      "rationale": "受信用サーバーに送られたファイルは S3 に保存できます。ただし、組合が市場のサーバーへ接続する必要があり、送信を終了した後は伝票を受け取れません。"
+    }
+  ],
+  "explanation": "SFTP はファイルを転送するための通信手順（プロトコル）です。今回の移行では、伝票を保存する場所は同じでも、接続を始める側が変わります。これまでは組合が市場のサーバーに接続し、伝票を送っていました。市場のサーバーにユーザーを追加しても、組合からの送信が終われば伝票は届きません。\n\nAWS Transfer Family の SFTP コネクタは、相手のサーバーに接続してファイルを送受信する機能です。市場から組合のサーバーに接続し、伝票を取得して Amazon S3 の保存先（バケット）に取り込めます。市場が転送用のサーバーを運用する必要はありません。\n\n移行後は、市場が接続を受け付けていた窓口（サーバーエンドポイント）が不要になります。この接続先には、有効なプロトコルごとに時間料金がかかります。全ユーザーを削除しても、サーバーを停止しても、この課金は続きます。新しい方法で転送できることを確認したら、受信用サーバーを削除して時間課金を終了します。",
+  "keyPoints": [
+    "SFTP で相手からの接続を受けるときはサーバー、相手のサーバーからファイルを取得するときはコネクタを使う",
+    "AWS Transfer Family のサーバーエンドポイントの時間課金は、停止中も続き、削除すると終了する"
+  ],
+  "references": [
+    {
+      "title": "Using SFTP connectors - AWS Transfer Family",
+      "url": "https://docs.aws.amazon.com/transfer/latest/userguide/transfer-sftp-connectors.html"
+    },
+    {
+      "title": "Create an SFTP-enabled server - AWS Transfer Family",
+      "url": "https://docs.aws.amazon.com/transfer/latest/userguide/create-server-sftp.html"
+    },
+    {
+      "title": "AWS Transfer Family FAQs | Amazon Web Services",
+      "url": "https://aws.amazon.com/aws-transfer-family/faqs/"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

@@ -1,0 +1,87 @@
+{
+  "id": "saa-4.1-mx-004",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.1",
+  "knowledgeRefs": [
+    "4.1-K5",
+    "4.1-S9"
+  ],
+  "services": [
+    "AWS Backup",
+    "Amazon EBS",
+    "Amazon EFS"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "バックアッププラン",
+    "タグによる絞り込み",
+    "保持期間",
+    "ライフサイクル"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "放送機器の保守会社は、AWS Backup のプランで Amazon EBS ボリュームと Amazon EFS ファイルシステムを毎晩バックアップし、無期限に保存しています。機器の入れ替えのたびに、本番用と検証用のリソースが増えます。各リソースの「環境」タグには「本番」か「検証」を設定します。今後は新規分も含め、本番用だけを自動でバックアップする必要があります。新しいバックアップは 4 週間保持し、満了後に自動で削除します。AWS Backup では両サービスが有効で、削除権限もあります。要件を満たし、保存コストを最小限に抑えるには、どの設定を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "「環境」タグが「本番」の EBS と EFS を検索し、見つかったリソースの ID をプランに割り当てます。",
+      "correct": false,
+      "rationale": "検索時に見つかった本番用リソースは保護できます。プランに登録したのは個々の ID なので、同じタグが付いたリソースを後で追加しても対象に入りません。"
+    },
+    {
+      "id": "b",
+      "text": "プランの対象に EBS と EFS を選び、「環境」タグの値が「本番」のリソースに絞り込みます。",
+      "correct": true,
+      "rationale": "リソースタイプとタグを組み合わせて対象を指定できます。追加したボリュームやファイルシステムにも条件が適用され、本番用だけを自動で保護できます。"
+    },
+    {
+      "id": "c",
+      "text": "AWS Backup Audit Manager のコントロールで、保持期間の基準を 28 日に設定します。",
+      "correct": false,
+      "rationale": "コントロールは、保持期間が基準に合っているかを調べる監査項目です。基準を 28 日にしてもプランの保持期間は無期限のままなので、自動削除は行われません。"
+    },
+    {
+      "id": "d",
+      "text": "毎晩実行するバックアップルールのライフサイクルで、保持期間を 28 日に設定します。",
+      "correct": true,
+      "rationale": "このルールで新たに作成するバックアップを 4 週間（28 日間）復元に利用できます。保持期間が満了すると、必要な削除権限を持つ AWS Backup が自動で削除します。"
+    },
+    {
+      "id": "e",
+      "text": "EBS と EFS の全リソースをプランに割り当て、現在の検証用リソースの ID を除外します。",
+      "correct": false,
+      "rationale": "除外した ID は現在の検証用リソースのものです。後から追加される検証用リソースは除外されず、その分のバックアップも保存されます。"
+    }
+  ],
+  "explanation": "AWS Backup のバックアッププランでは、どのリソースを保護するかを「割り当て」で決め、いつバックアップを取り、いつまで残すかを「ルール」で決めます。\n\nタグは、リソースに付ける「環境＝本番」のような目印です。割り当てで EBS と EFS を選び、タグを条件にすると、今後追加される本番用のボリュームやファイルシステムも自動で対象に入ります。タグで検索した結果を ID の一覧として登録すると、後から増えた本番用が漏れます。現在の検証用の ID を除外する方法では、新たな検証用までバックアップしてしまいます。\n\nルールの中で、バックアップをいつまで残すかを指定する設定がライフサイクルです。この会社には削除に必要な権限があります。日次ルールの保持期間を 28 日（4 週間）にすると、AWS Backup は新たに作成したバックアップをそれぞれの期限が過ぎた後に自動で削除します。\n\nAWS Backup Audit Manager のコントロールは、保持期間などが基準に合うかを調べる監査項目です。ここで同じ日数を指定しても、プランの保持期間は変わりません。",
+  "keyPoints": [
+    "後から増えるリソースも自動で選ぶには、割り当ての条件にリソースタイプとタグを使う",
+    "期限後の自動削除にはライフサイクルを設定し、削除に必要な権限も確認する",
+    "保持期間の基準を満たしているかの監査には AWS Backup Audit Manager を使う"
+  ],
+  "references": [
+    {
+      "title": "Assign resources using the AWS Backup console",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/assigning-resources-console.html"
+    },
+    {
+      "title": "Backup plan options and configuration",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/plan-options-and-configuration.html"
+    },
+    {
+      "title": "Backup deletion - AWS Backup",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/deleting-backups.html"
+    },
+    {
+      "title": "AWS Backup Audit Manager - AWS Backup",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/aws-backup-audit-manager.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

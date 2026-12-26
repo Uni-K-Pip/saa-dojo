@@ -1,0 +1,86 @@
+{
+  "id": "saa-1.3-mx-005",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-S2",
+    "1.3-K4"
+  ],
+  "services": [
+    "Amazon S3",
+    "AWS Key Management Service (AWS KMS)"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "サーバー側の暗号化",
+    "DSSE-KMS",
+    "S3 バケットキー",
+    "リクエスト料金"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "公文書を電子化する会社は、原本の画像と検索用の索引を別々の Amazon S3 汎用バケットに保存しています。登録アプリは新規保存時に各バケットの暗号化設定に従います。現在はどちらも SSE-KMS を使い、S3 バケットキーは無効です。新しい規程により、今後保存する原本には S3 のサーバー側で独立した 2 層の暗号化が必要です。毎日大量の索引ファイルを追加するため、AWS Key Management Service（AWS KMS）のリクエスト料金がかさんでいます。索引の暗号化方式は SSE-KMS のままにします。規程を守り、索引の新規保存にかかるコストを最も効率よく抑えるには、どの変更を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "原本用のバケットでは SSE-KMS を維持し、S3 バケットキーを有効にする。",
+      "correct": false,
+      "rationale": "S3 バケットキーは、SSE-KMS で AWS KMS に送るリクエストを減らす機能です。原本のデータ自体にもう 1 層の暗号化を施す効果はありません。"
+    },
+    {
+      "id": "b",
+      "text": "索引用のバケットで、既定の暗号化を SSE-KMS から SSE-S3 に変更する。",
+      "correct": false,
+      "rationale": "SSE-S3 は Amazon S3 が管理する鍵でデータを暗号化します。AWS KMS のキーを使う SSE-KMS を索引に使い続けるという条件に反します。"
+    },
+    {
+      "id": "c",
+      "text": "索引用のバケットで、SSE-KMS の S3 バケットキーを有効にする。",
+      "correct": true,
+      "rationale": "S3 は一定期間、バケット単位の鍵を使って新しいファイルごとに暗号化用の鍵を生成できます。SSE-KMS を維持しながら、AWS KMS へのリクエストを減らして料金を抑えられます。"
+    },
+    {
+      "id": "d",
+      "text": "原本用のバケットで、既定の暗号化を SSE-KMS から DSSE-KMS に変更する。",
+      "correct": true,
+      "rationale": "DSSE-KMS は、AWS KMS が生成するデータキーと S3 が管理する別の鍵を使います。これからアップロードする原本に、S3 が独立した 2 層の暗号化を施します。"
+    },
+    {
+      "id": "e",
+      "text": "保存済みの索引を CopyObject で同じバケットにコピーし、コピー先の各オブジェクトで S3 バケットキーを有効にする。",
+      "correct": false,
+      "rationale": "CopyObject で設定が変わるのはコピーしたオブジェクトです。バケットの設定は変わらないため、アプリが今後追加する索引には S3 バケットキーが使われません。"
+    }
+  ],
+  "explanation": "Amazon S3 に保存するファイルをオブジェクトと呼びます。今回は登録アプリがバケットの設定に従うため、新しく保存するオブジェクトには各バケットで指定した暗号化方式が適用されます。\n\n原本の画像データに独立した 2 層の暗号化を施すには、DSSE-KMS を使います。1 層目では AWS KMS が生成するデータキー（データを暗号化する鍵）を使い、2 層目では S3 が管理する別の鍵を使います。\n\n索引では、AWS KMS のキーを使うサーバー側の暗号化方式（SSE-KMS）を維持します。S3 が管理する鍵を使う SSE-S3 に変更すると、この条件を満たせません。S3 バケットキーを有効にすると、S3 はバケット単位の鍵が有効な間、その鍵を使って新しいオブジェクトごとにデータキーを生成できます。AWS KMS へのリクエストが減るため、料金を抑えられます。データの暗号化の層数は変わりません。\n\nS3 バケットキーをバケットで有効にしても、保存済みのオブジェクトには適用されません。保存済みの索引にも適用したいときは、コピー操作（CopyObject）で個別に設定できます。",
+  "keyPoints": [
+    "データ自体に独立した 2 層の暗号化が必要なら DSSE-KMS を選ぶ",
+    "S3 バケットキーは SSE-KMS で AWS KMS へのリクエストを減らす機能で、DSSE-KMS では使えない",
+    "新規保存分はバケットの設定で、保存済みのオブジェクトは CopyObject で S3 バケットキーを有効にできる"
+  ],
+  "references": [
+    {
+      "title": "Using dual-layer server-side encryption with AWS KMS keys (DSSE-KMS)",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingDSSEncryption.html"
+    },
+    {
+      "title": "Reducing the cost of SSE-KMS with Amazon S3 Bucket Keys",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html"
+    },
+    {
+      "title": "Protecting data with encryption",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html"
+    },
+    {
+      "title": "Setting default server-side encryption behavior for Amazon S3 buckets - Amazon Simple Storage Service",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

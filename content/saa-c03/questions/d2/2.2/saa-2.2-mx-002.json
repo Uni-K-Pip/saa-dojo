@@ -1,0 +1,82 @@
+{
+  "id": "saa-2.2-mx-002",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K6",
+    "2.2-K1"
+  ],
+  "services": [
+    "Amazon Route 53"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "フェイルオーバー",
+    "HTTPS ヘルスチェック",
+    "文字列一致",
+    "DNS キャッシュ",
+    "TTL"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "花粉情報の配信会社は、Amazon Route 53 のフェイルオーバー用 A レコードに主系と待機系の公開サーバーの固定 IPv4 アドレスを登録しています。両方をヘルスチェックで監視し、待機系は正常です。主系の監視用ページは観測値の更新が止まっても、HTTPS ですぐに HTTP 200 を返します。本文は正常時に「FRESH」、更新停止時に「STALE」の一語です。訓練で待機系に切り替えた後も、主系への新しい接続が続きました。更新停止を自動で検知し、古い DNS 応答が使われる時間も短くする必要があります。可用性を高めるには、平時からどの設定を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "主系の A レコードに、監視用ページで「FRESH」の文字列一致を使う HTTPS ヘルスチェックを関連付ける。",
+      "correct": true,
+      "rationale": "文字列一致では、時間内の接続と応答に加え、指定した文字列が本文に含まれることが成功の条件です。更新が止まると「FRESH」が消えるので、HTTP 200 が返ってもチェックは失敗します。"
+    },
+    {
+      "id": "b",
+      "text": "主系の A レコードに、監視用ページと同じ HTTPS ポートへの接続を試す TCP ヘルスチェックを関連付ける。",
+      "correct": false,
+      "rationale": "TCP ヘルスチェックが確かめるのは、制限時間内に接続が成立するかどうかです。主系がすぐに応答している間は、本文が「STALE」に変わっても検知できません。"
+    },
+    {
+      "id": "c",
+      "text": "切り替えに使う主系と待機系の A レコードについて、平時から両方の TTL を短い値に設定する。",
+      "correct": true,
+      "rationale": "主系の値を受け取った DNS 再帰リゾルバーは、その応答の TTL に従って値を一時保存します。主系を含めてあらかじめ短くすれば、切り替え前の値を使い続ける時間を短縮できます。"
+    },
+    {
+      "id": "d",
+      "text": "切り替え先となる待機系の A レコードの TTL を平時から短くし、主系の TTL は現在の値に保つ。",
+      "correct": false,
+      "rationale": "待機系の TTL が適用されるのは待機系の値を受け取ったときです。切り替え前に受け取る主系の応答は従来の TTL のままなので、古い宛先を使う時間は短くなりません。"
+    },
+    {
+      "id": "e",
+      "text": "主系の A レコードに、監視用ページで「STALE」の文字列一致を使う HTTPS ヘルスチェックを関連付ける。",
+      "correct": false,
+      "rationale": "指定した文字列が見つかると、本文に関する成功条件を満たします。この選択肢では判定を反転する設定をしていないため、「STALE」を指定すると、更新が止まったときにチェックが成功し、正常時に失敗します。"
+    }
+  ],
+  "explanation": "DNS はサイトの名前から接続先を調べる仕組みで、A レコードには IPv4 アドレスを登録します。障害時に主系から待機系に切り替えることをフェイルオーバーと呼びます。両方を監視している場合、Amazon Route 53 は主系が正常なら主系の値を返し、主系が異常で待機系が正常なら待機系の値を返します。\n\n今回の主系は更新が止まっても接続でき、成功を示す HTTP 200 を返します。接続の成立を調べる TCP ヘルスチェックでは異常に気付けません。HTTPS ヘルスチェックで文字列一致を使うと、時間内に届いた応答本文の先頭 5,120 バイト以内に、指定した文字列全体があることも成功の条件になります。「FRESH」を指定すれば、更新が止まるとチェックが失敗します。「STALE」では判定が逆になります。\n\n利用者に代わって接続先を調べる DNS 再帰リゾルバーは、受け取った応答を一時保存します。保存時間を示す値が TTL です。切り替え直前に受け取った主系の値には、主系の TTL が適用されます。待機系だけを短くしてもこの時間は変わらないため、平時から両方の TTL を短くしておきます。",
+  "keyPoints": [
+    "HTTP または HTTPS の文字列一致では、正常時だけ現れる文字列を選び、その全体が応答本文の先頭 5,120 バイト以内に収まることを確認する",
+    "両系を監視するフェイルオーバーでは、主系が異常で待機系が正常なときに待機系を返す",
+    "切り替え前の宛先が残る時間を短くするには、その宛先を返すレコードの TTL を平時から短くする"
+  ],
+  "references": [
+    {
+      "title": "How Amazon Route 53 determines whether a health check is healthy",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html"
+    },
+    {
+      "title": "ResourceRecordSet — Failover",
+      "url": "https://docs.aws.amazon.com/Route53/latest/APIReference/API_ResourceRecordSet.html"
+    },
+    {
+      "title": "Values specific for failover records — TTL",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-values-failover.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

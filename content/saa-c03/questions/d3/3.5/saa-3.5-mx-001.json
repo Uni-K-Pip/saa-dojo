@@ -1,0 +1,86 @@
+{
+  "id": "saa-3.5-mx-001",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.5",
+  "knowledgeRefs": [
+    "3.5-S4",
+    "3.5-K1"
+  ],
+  "services": [
+    "Amazon Quick",
+    "Amazon Redshift"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "AWS Quick Sight",
+    "SPICE",
+    "直接クエリ",
+    "ダッシュボードの埋め込み"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "ホテル運営会社は、AWS Quick Sight の Enterprise Edition で Amazon Redshift の宿泊実績から客室稼働率を集計しています。集計期間を切り替えられるダッシュボードを各ホテルの支配人が毎朝一斉に開くため、表示に時間がかかります。前夜の実績で十分なので、閲覧時に Redshift の応答を待たずに集計したいと考えています。支配人は Quick Sight に登録済みで、ダッシュボードの閲覧権限もあります。社内ポータルのドメインは、Quick Sight の埋め込み先の許可リストに登録済みです。社内ポータルに一度配置したコードを毎日使い、認証後は同じページ内でダッシュボードを操作できるようにします。表示の待ち時間を最も短くするには、どの方法を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "客室稼働率のデータセットを、前夜のうちに Quick Sight の計算エンジン SPICE に取り込む。",
+      "correct": true,
+      "rationale": "SPICE は取り込んだデータをメモリ上で集計します。前夜の実績でよいので、閲覧時に Redshift への直接クエリが完了するのを待たずに結果を表示できます。"
+    },
+    {
+      "id": "b",
+      "text": "登録ユーザー向けの埋め込み API でコードを一度生成し、社内ポータルの共通ページに保存して繰り返し使う。",
+      "correct": false,
+      "rationale": "API で生成した埋め込みコードは 1 回限りです。支配人が登録済みで閲覧権限を持っていても、発行したコードを翌朝以降の閲覧に再利用できません。"
+    },
+    {
+      "id": "c",
+      "text": "客室稼働率のデータセットは直接クエリのままにし、閲覧のたびに Redshift から集計結果を取得する。",
+      "correct": false,
+      "rationale": "直接クエリでは、ダッシュボードを開くたびに Redshift に集計を依頼します。前夜までの実績だけを集計する場合でも、閲覧時に Redshift の応答を待つ必要があります。"
+    },
+    {
+      "id": "d",
+      "text": "Quick Sight の画面でダッシュボードの埋め込みコードをコピーし、社内ポータルの共通ページに貼り付ける。",
+      "correct": true,
+      "rationale": "画面からコピーしたダッシュボードのコードは固定です。登録済みで閲覧権限のある支配人は、認証を受けた後、ポータル内のダッシュボードを操作できます。"
+    },
+    {
+      "id": "e",
+      "text": "分析結果をダッシュボードとして公開し、支配人向けの社内ポータルに別画面で開くリンクを配置する。",
+      "correct": false,
+      "rationale": "支配人は共有されたダッシュボードをブラウザーで操作できますが、リンクを開くと別画面に移ります。ポータルのページ内で集計期間を切り替える要件を満たしません。"
+    }
+  ],
+  "explanation": "AWS Quick Sight（旧 Amazon QuickSight）は、AWS Quick でデータを可視化する機能です。ダッシュボードは分析結果をグラフなどでまとめて表示する画面です。今回は支配人が集計期間を切り替えられるように設定されています。\n\n直接クエリは、データの保存先に問い合わせて結果を取得する方式です。朝の時点で最新の値を取得する必要がないため、集計に使うデータのまとまり（データセット）を前夜に Redshift から SPICE に取り込んでおきます。SPICE はメモリ上でデータを処理する計算エンジンです。支配人が閲覧するたびに Redshift の応答を待たずに集計できます。\n\nEnterprise Edition では、操作できるダッシュボードを社内ポータルに埋め込めます。支配人は登録済みで閲覧権限もあるので、Quick Sight の画面からコピーした固定の埋め込みコードを使えます。認証後はポータルのページ内で集計期間を変更できます。\n\nプログラムから埋め込みコードを取得する仕組みが埋め込み API です。これが発行するコードは 1 回限りです。また、別画面で開くリンクを共有する方法では、ポータルのページを離れて操作することになります。",
+  "keyPoints": [
+    "取り込み時点の値でよい場合は、SPICE にデータを取り込むと閲覧時に直接クエリの完了を待たずに済む",
+    "社内ポータルにダッシュボードを埋め込むときは、利用者の登録状況と閲覧権限を確認する",
+    "登録済みの利用者向けに画面からコピーするダッシュボードのコードは固定で、埋め込み API が発行するコードは 1 回限り"
+  ],
+  "references": [
+    {
+      "title": "Importing data into SPICE",
+      "url": "https://docs.aws.amazon.com/quick/latest/userguide/spice.html"
+    },
+    {
+      "title": "Embedding AWS Quick Sight analytics into your applications",
+      "url": "https://docs.aws.amazon.com/quick/latest/userguide/embedding-overview.html"
+    },
+    {
+      "title": "Embedding AWS Quick Sight visuals and dashboards for registered users with a 1-click embed code",
+      "url": "https://docs.aws.amazon.com/quick/latest/userguide/embedded-analytics-1-click.html"
+    },
+    {
+      "title": "What is AWS Quick?",
+      "url": "https://docs.aws.amazon.com/quick/latest/userguide/what-is.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

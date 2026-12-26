@@ -1,0 +1,82 @@
+{
+  "id": "saa-4.3-mx-001",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.3",
+  "knowledgeRefs": [
+    "4.3-K6",
+    "4.3-K5"
+  ],
+  "services": [
+    "Amazon RDS Proxy",
+    "Amazon RDS"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "接続プール",
+    "ピン留め",
+    "トランザクション",
+    "プロキシの料金"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "住宅保証会社の審査システムは、Amazon RDS Proxy 経由で Amazon RDS for MySQL のプロビジョニングされた DB インスタンスに接続します。同時接続が増え、DB のメモリが不足しています。接続直後に共通の初期化処理で帳票出力専用のセッション変数を設定します。調べると、この変数を設定する SQL 文を実行した時点で、各セッションが特定の DB 接続に固定されていました。審査が終わるまでセッションを保ち、トランザクションの合間にほかの利用者が DB 接続を再利用できるようにします。DB の増強に備え、インスタンスクラスごとにプロキシ本体の料金も比較します。最もコスト効率の高い改善策と正しい見積もり方法はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "クラスごとに、DB インスタンスの仮想 CPU（vCPU）数とプロキシの利用時間で試算します。",
+      "correct": true,
+      "rationale": "プロビジョニングされた DB インスタンスでは、RDS Proxy の時間料金は DB の vCPU 数に応じて決まります。候補ごとに vCPU 数と利用時間を使って比較できます。"
+    },
+    {
+      "id": "b",
+      "text": "審査用の接続では変数の設定を残し、各トランザクションを短くします。",
+      "correct": false,
+      "rationale": "接続が固定されると、トランザクションが終わってもセッションが続く間はほかの利用者に回せません。処理を短くしても固定の原因は残ります。"
+    },
+    {
+      "id": "c",
+      "text": "審査用の接続では変数の設定を省き、各トランザクションの長さは変えません。",
+      "correct": true,
+      "rationale": "審査では使わない変数の設定が、DB 接続の固定を引き起こしています。この設定を省けば、新しいセッションでは既定の動作に従ってトランザクションごとに接続を再利用できます。"
+    },
+    {
+      "id": "d",
+      "text": "クラスごとに、アプリケーションからプロキシへの同時接続数と各接続の継続時間で試算します。",
+      "correct": false,
+      "rationale": "プロキシ本体の料金は、接続先の DB インスタンスの vCPU 数と利用時間で決まります。利用者の接続数や接続ごとの継続時間からは算出できません。"
+    },
+    {
+      "id": "e",
+      "text": "クラスごとに、DB が消費する Aurora キャパシティユニット（ACU）と利用時間で試算します。",
+      "correct": false,
+      "rationale": "消費した ACU に応じた時間料金がかかるのは Aurora serverless の場合です。今回の RDS for MySQL では、DB インスタンスの vCPU 数を使います。"
+    }
+  ],
+  "explanation": "審査システムとデータベース（DB）の間で接続を仲介するのが Amazon RDS Proxy です。システムがプロキシとの接続を保つ間（セッション）に、契約の照会や審査結果の登録など、一まとまりの処理（トランザクション）を何度も行います。プロキシは DB への接続をまとめて管理します。この接続の集まりを接続プールと呼びます。既定では、トランザクションが終わるたびに、その DB 接続を別の利用者に回せます。\n\nセッション変数を変更すると、プロキシが特定の DB 接続をその利用者専用にすることがあります。これをピン留めと呼びます。処理を短くしても、固定はセッションが終わるまで続きます。今回は審査用の接続を開くときに、帳票出力用の変数の設定を省きます。接続を再利用できれば、DB への接続数を抑え、メモリの負担を軽くできます。\n\nプロキシ本体の料金は、接続先の DB の容量で決まります。今回のように処理能力をあらかじめ決める構成では、仮想 CPU（vCPU）数と利用時間で比較します。消費した容量を ACU で測って計算するのは Aurora serverless（旧称 Aurora Serverless v2）の場合です。",
+  "keyPoints": [
+    "アプリケーションがプロキシとの接続を保っていても、プロキシは既定でトランザクションごとに DB 接続を再利用できる",
+    "ピン留めされた DB 接続をほかの利用者が使えるのは、セッションが終わった後",
+    "RDS Proxy の時間料金は、プロビジョニングされた DB では vCPU 数、Aurora serverless では消費した ACU に応じて決まる"
+  ],
+  "references": [
+    {
+      "title": "Avoiding pinning an RDS Proxy",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html"
+    },
+    {
+      "title": "RDS Proxy concepts and terminology",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.howitworks.html"
+    },
+    {
+      "title": "Amazon RDS Proxy Pricing",
+      "url": "https://aws.amazon.com/rds/proxy/pricing/"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

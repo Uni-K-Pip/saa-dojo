@@ -1,0 +1,82 @@
+{
+  "id": "saa-4.1-mx-002",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.1",
+  "knowledgeRefs": [
+    "4.1-S8",
+    "4.1-K9",
+    "4.1-K10"
+  ],
+  "services": [
+    "Amazon S3"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "S3 ストレージクラス",
+    "最小課金オブジェクトサイズ",
+    "最小保存期間",
+    "取り出し料金"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "翻訳会社は、案件ごとに 8 KB の索引ファイルと 20 MB の原稿を Amazon S3 に保存します。索引は毎日読みます。索引の保存料金は実際のサイズ分に抑え、取り出し料金がかからないようにします。原稿を読むのは月に 1 回ほどです。原稿は低頻度アクセス向けのストレージクラスで複数のアベイラビリティーゾーン（AZ）に保存し、ミリ秒で読み出せる必要があります。契約上、原稿は作成から 60 日後に削除します。削除後の日数分の保存料金が発生しないことも必須です。これらの要件を満たす最もコスト効率の高い保存方法はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "原稿は作成時から S3 One Zone-IA に保存します。",
+      "correct": false,
+      "rationale": "S3 One Zone-IA はミリ秒で読み出せ、60 日間の保存で最小保存期間も満たします。ただし、データの保存先は 1 つの AZ に限られます。"
+    },
+    {
+      "id": "b",
+      "text": "索引ファイルは作成時から S3 Standard-IA に保存します。",
+      "correct": false,
+      "rationale": "S3 Standard-IA では 8 KB の索引にも 128 KB 分の保存料金がかかります。さらに、読み出したデータ量に応じて取り出し料金もかかります。"
+    },
+    {
+      "id": "c",
+      "text": "原稿は作成時から S3 Glacier Instant Retrieval に保存します。",
+      "correct": false,
+      "rationale": "S3 Glacier Instant Retrieval は複数の AZ に保存でき、ミリ秒で読み出せます。ただし、最小保存期間が 90 日のため、60 日で削除しても残りの 30 日分の保存料金がかかります。"
+    },
+    {
+      "id": "d",
+      "text": "原稿は作成時から S3 Standard-IA に保存します。",
+      "correct": true,
+      "rationale": "S3 Standard-IA はデータを 3 つ以上の AZ に保存し、ミリ秒で読み出せます。原稿を 60 日間保存すれば、最小保存期間の 30 日を超えるため、削除後の日数分の保存料金はかかりません。"
+    },
+    {
+      "id": "e",
+      "text": "索引ファイルは作成時から S3 Standard に保存します。",
+      "correct": true,
+      "rationale": "S3 Standard には、保存料金を計算するときのサイズの下限がありません。索引 1 個につき 8 KB 分の保存料金がかかり、毎日読んでも取り出し料金はかかりません。"
+    }
+  ],
+  "explanation": "Amazon S3 では、ファイルをオブジェクトという単位で保存します。小さなファイルでは、保存料金の計算に使うサイズの下限（最小課金オブジェクトサイズ）に注目します。S3 Standard-IA では 8 KB の索引にも 128 KB 分の保存料金がかかり、取り出しも有料です。S3 Standard なら実際の 8 KB 分で済み、毎日読んでも取り出し料金はかかりません。\n\n原稿は 20 MB あるので、128 KB の下限は問題になりません。月に 1 回ほど読む原稿には、低頻度アクセス向けでミリ秒で読み出せる S3 Standard-IA と S3 One Zone-IA が候補になります。保存先の拠点（AZ）は、S3 Standard-IA では 3 つ以上、S3 One Zone-IA では 1 つです。\n\n最小保存期間とは、保存料金がかかる最短の日数です。S3 Standard-IA と S3 One Zone-IA はどちらも 30 日なので、60 日後に削除しても追加の保存料金はかかりません。S3 Glacier Instant Retrieval も複数の AZ に保存でき、ミリ秒で読み出せますが、最小保存期間は 90 日です。原稿を削除した後の 30 日分も課金されるため、今回の条件を満たせません。",
+  "keyPoints": [
+    "小さなファイルを多数保存するときは、最小課金オブジェクトサイズと取り出し料金を確認する",
+    "読み出しの速さが同じでも、保存先の AZ の数はストレージクラスによって異なる",
+    "削除後の日数分の課金を避けるには、削除までの保存日数が最小保存期間以上かを確認する"
+  ],
+  "references": [
+    {
+      "title": "Understanding and managing Amazon S3 storage classes",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+    },
+    {
+      "title": "S3 Pricing",
+      "url": "https://aws.amazon.com/s3/pricing/"
+    },
+    {
+      "title": "Understanding S3 Glacier storage classes for long-term data storage",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/glacier-storage-classes.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

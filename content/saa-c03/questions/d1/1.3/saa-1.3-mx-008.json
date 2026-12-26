@@ -1,0 +1,88 @@
+{
+  "id": "saa-1.3-mx-008",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-S1",
+    "1.3-K1"
+  ],
+  "services": [
+    "AWS Config",
+    "AWS Systems Manager",
+    "Amazon S3",
+    "Amazon SNS"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "公開読み取り",
+    "設定変更トリガー",
+    "自動修復",
+    "Automation ドキュメント"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "調剤薬局チェーンは、店舗用の資料を保管する Amazon S3 バケットに AWS Config の継続記録を使っています。夜間に設定が変わり、担当者が通知に気付くまで資料が一般公開されたことがあります。今後はバケットの設定が変わるたびに、バケットポリシーやバケットのアクセス制御リスト（ACL）で誰にでも読み取りを許可していないかを調べます。許可されていたら、夜間でも担当者の操作を待たずに公開を解除します。修復用の AWS Systems Manager Automation ドキュメントと実行権限は用意済みです。運用の手間を最も少なくするには、どの設定を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "AWS Config ルールに修復用の Automation ドキュメントを関連付け、自動修復を有効にする。",
+      "correct": true,
+      "rationale": "AWS Config は、ルールの条件を満たさないバケットに対して修復手順を自動で実行できます。このため、担当者の操作を待たずに公開を解除できます。"
+    },
+    {
+      "id": "b",
+      "text": "公開読み取りを調べる AWS Config のカスタムルールを作成し、定期トリガーだけを使って短い間隔で評価する。",
+      "correct": false,
+      "rationale": "定期トリガーで評価するタイミングは、指定した頻度で決まります。間隔を短くしても、バケットの設定変更自体が評価のきっかけにはなりません。"
+    },
+    {
+      "id": "c",
+      "text": "設定変更を Amazon SNS で担当者に通知し、用意済みの Automation ドキュメントをルールの手動修復に使う。",
+      "correct": false,
+      "rationale": "設定変更の通知は届きますが、手動修復では担当者が実行を指示する必要があります。夜間に通知を見落とすと、修復手順を登録していても公開状態が続きます。"
+    },
+    {
+      "id": "d",
+      "text": "AWS Config のアグリゲーターで各リージョンの非準拠バケットを一覧にし、アグリゲーターから収集元のバケットに対して自動修復を実行する。",
+      "correct": false,
+      "rationale": "アグリゲーターは各リージョンの評価結果をまとめて確認するための読み取り専用の機能です。一覧に表示しても、収集元のバケットの公開設定は変わりません。"
+    },
+    {
+      "id": "e",
+      "text": "対象のバケットに AWS Config のマネージドルール s3-bucket-public-read-prohibited を適用する。",
+      "correct": true,
+      "rationale": "このルールはバケットの公開読み取りの許可を調べます。定期評価に加えて設定変更トリガーにも対応するため、対象バケットの設定が変わると評価が行われます。"
+    }
+  ],
+  "explanation": "AWS Config は、記録した設定がルールの条件を満たさないリソースを「非準拠」と判定します。AWS が用意したマネージドルール s3-bucket-public-read-prohibited は、バケットポリシーやバケットの ACL による公開読み取りを調べます。バケットの公開を制限する S3 ブロックパブリックアクセスの設定も考慮します。\n\n評価を始めるきっかけをトリガーと呼びます。このルールには定期トリガーと設定変更トリガーがあります。定期評価だけなら次の評価時刻まで待つことになります。設定変更トリガーでは、AWS Config が対象バケットの設定項目の変更通知を送った後に評価します。\n\nAWS Systems Manager Automation ドキュメントには、修復のために実行する手順を記述できます。これをルールに関連付けて自動修復を有効にすると、非準拠のバケットに対して公開を解除する手順を実行できます。手動修復では、Amazon SNS で通知が届いても担当者の操作が必要です。アグリゲーターで評価結果を一覧にしても、バケットの設定は変わりません。",
+  "keyPoints": [
+    "設定変更に応じて評価するには、対象の設定が記録され、ルールが設定変更トリガーに対応している必要がある",
+    "AWS Config の自動修復では、ルールに関連付けた Automation ドキュメントの手順を非準拠のリソースに対して実行できる",
+    "設定変更の通知や評価結果の集約だけでは、修復手順は始まらない"
+  ],
+  "references": [
+    {
+      "title": "s3-bucket-public-read-prohibited",
+      "url": "https://docs.aws.amazon.com/config/latest/developerguide/s3-bucket-public-read-prohibited.html"
+    },
+    {
+      "title": "Components of an AWS Config Rule",
+      "url": "https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config_components.html"
+    },
+    {
+      "title": "Setting Up Auto Remediation for AWS Config",
+      "url": "https://docs.aws.amazon.com/config/latest/developerguide/setup-autoremediation.html"
+    },
+    {
+      "title": "Recording AWS Resources with AWS Config",
+      "url": "https://docs.aws.amazon.com/config/latest/developerguide/select-resources.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

@@ -1,0 +1,76 @@
+{
+  "id": "saa-3.1-mx-001",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.1",
+  "knowledgeRefs": [
+    "3.1-S1",
+    "3.1-K2"
+  ],
+  "services": [
+    "Amazon EFS"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "パフォーマンスモード",
+    "スループットモード",
+    "レイテンシー"
+  ],
+  "difficulty": 1,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "活字メーカーは、製版用に Amazon EFS の Regional ファイルシステムを新設します。製版ソフトは、文字の形を 1 文字ずつ記録した小さなファイルを繰り返し開きます。保存するデータの総量は月ごとに変わりますが、製版中に必要な 1 秒あたりのデータ転送量は測定済みです。保存量やバーストクレジットの残高にかかわらず、その値をあらかじめ指定する必要があります。ファイル操作 1 回ごとの待ち時間を最も短くするには、どの設定を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "スループットモードを Elastic に設定する。",
+      "correct": false,
+      "rationale": "Elastic では、処理の負荷に合わせて転送性能が自動で増減します。負荷を予測しにくいときには便利ですが、実測に基づいて必要な値を指定する要件には合いません。"
+    },
+    {
+      "id": "b",
+      "text": "パフォーマンスモードに General Purpose を選ぶ。",
+      "correct": true,
+      "rationale": "General Purpose は、操作ごとのレイテンシーが最も小さいパフォーマンスモードです。小さなファイルを繰り返し開くときに、毎回の応答を待つ時間を短くできます。"
+    },
+    {
+      "id": "c",
+      "text": "スループットモードを Bursting に設定する。",
+      "correct": false,
+      "rationale": "Bursting では基本のスループットが Standard ストレージクラスの保存量に比例します。バーストクレジットで一時的にこの値を超えても、保存量と切り離して必要な値を指定する要件は満たせません。"
+    },
+    {
+      "id": "d",
+      "text": "スループットモードを Provisioned に設定する。",
+      "correct": true,
+      "rationale": "Provisioned では、ファイルシステムのサイズやバーストクレジットの残高と切り離して、製版中に必要なスループットを数値で指定できます。"
+    },
+    {
+      "id": "e",
+      "text": "パフォーマンスモードに Max I/O を選ぶ。",
+      "correct": false,
+      "rationale": "Max I/O は多数の操作を並行して行い、個々の遅延が大きくても許容できる処理向けです。操作ごとの待ち時間は General Purpose より長くなります。"
+    }
+  ],
+  "explanation": "ファイルを開く操作を始めてから応答を受けるまでの待ち時間をレイテンシーと呼びます。一方、ファイルシステム全体で 1 秒間に転送できるデータ量がスループットです。Amazon EFS では、パフォーマンスモードとスループットモードを別々に設定します。ただし、Max I/O と Elastic は組み合わせられません。\n\n製版ソフトは小さなファイルを何度も開くため、操作ごとのレイテンシーが最も小さい General Purpose が適しています。もう 1 つのパフォーマンスモードである Max I/O は、多数の処理を並行して進める用途向けで、操作ごとの遅延は大きくなります。\n\nスループットモードを選ぶ決め手は、測定した値を指定できるかどうかです。Bursting では、基本のスループットは Standard ストレージクラスの保存量に比例します。この基本の速さを一時的に超えて転送するために使うのがバーストクレジットです。Elastic は負荷に応じてスループットを自動調整します。Provisioned なら、保存量やクレジットの残高に左右されず、必要なスループットを数値で指定できます。",
+  "keyPoints": [
+    "ファイル操作 1 回の遅延と、ファイルシステム全体の毎秒の転送量を分けて考える",
+    "操作ごとのレイテンシーを最小にしたい場合は General Purpose を選ぶ",
+    "必要なスループットを保存量と切り離して指定するなら Provisioned、負荷に応じた自動調整なら Elastic を選ぶ"
+  ],
+  "references": [
+    {
+      "title": "Amazon EFS performance specifications",
+      "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
+    },
+    {
+      "title": "Creating EFS file systems",
+      "url": "https://docs.aws.amazon.com/efs/latest/ug/creating-using-create-fs.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

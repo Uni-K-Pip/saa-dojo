@@ -1,0 +1,86 @@
+{
+  "id": "saa-4.3-mx-003",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.3",
+  "knowledgeRefs": [
+    "4.3-K8",
+    "4.3-K4",
+    "4.3-K5"
+  ],
+  "services": [
+    "Amazon DynamoDB"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "グローバルテーブル",
+    "TTL",
+    "書き込み料金",
+    "フィルター式"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "航空貨物会社は、3 つのリージョンで Amazon DynamoDB のグローバルテーブル（バージョン 2019.11.21）を使い、通関の照会票を管理しています。マルチリージョン結果整合性とオンデマンドモードを使用しています。各票の有効期限を発行時に決め、キー以外の属性に記録します。期限切れの票は TTL で自動削除します。空港コードをパーティションキーとするテーブルを Query で直接検索し、検索時点で期限切れの票を結果から除く必要があります。あるリージョンで始まった TTL 削除の書き込み料金を過不足なく見積もる方法と、検索要件を最も低いコストで満たす方法はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "削除の複製先となる 2 リージョンだけで、レプリケートされた書き込みユニットの料金を計上します。",
+      "correct": true,
+      "rationale": "最初の TTL 削除は書き込み容量を消費しません。オンデマンドモードでは、削除が反映される残りの 2 リージョンで、それぞれレプリケートされた書き込みユニットを消費します。"
+    },
+    {
+      "id": "b",
+      "text": "Query で強力な整合性のある読み取りを指定し、返された照会票をすべて表示します。",
+      "correct": false,
+      "rationale": "テーブルでは強力な整合性のある読み取りを指定できますが、TTL による削除が済むまで期限切れの票も残ります。読み取りの整合性を変えるだけでは、期限で絞り込めません。"
+    },
+    {
+      "id": "c",
+      "text": "既定の読み取り設定で Query を実行し、フィルター式で有効期限が現在時刻より後の照会票だけを返します。",
+      "correct": true,
+      "rationale": "テーブルから空港コードに一致する票を読み取った後、結果を返す前にフィルター式が適用されます。キー以外の属性にある有効期限を使い、削除を待たずに期限切れの票を除けます。"
+    },
+    {
+      "id": "d",
+      "text": "TTL による自動削除として、最初の削除とその複製をすべて書き込み料金の見積もりから外します。",
+      "correct": false,
+      "rationale": "最初の削除については書き込み料金を除外できますが、ほかのリージョンへの削除の複製には料金がかかります。複製先の 2 か所分が見積もりから漏れます。"
+    },
+    {
+      "id": "e",
+      "text": "最初に削除が行われたリージョンに通常の書き込み料金を計上し、残りの 2 リージョンには複製の書き込み料金を計上します。",
+      "correct": false,
+      "rationale": "複製先で発生する料金は含まれていますが、TTL による最初の削除は書き込み容量を消費しないため、その分だけ見積もりが過大になります。"
+    }
+  ],
+  "explanation": "グローバルテーブルは、各リージョンにテーブルの複製（レプリカ）を持ちます。マルチリージョン結果整合性では、あるリージョンの変更がほかのリージョンに反映されるまでに時間がかかることがあります。\n\nTTL は期限が切れた項目を自動で削除する機能です。最初の削除は書き込み容量を消費しません。バージョン 2019.11.21 では、削除がほかのすべてのレプリカに複製されます。オンデマンドモードでは、複製先の 2 リージョンでそれぞれ、複製した書き込みの量を表す「レプリケートされた書き込みユニット」に料金がかかります。\n\n削除は通常、期限から数日以内に行われますが、時刻は保証されません。正午に期限を迎えた票が午後も残っていれば、強力な整合性のある読み取りで最新の状態を確認しても、その票が返ることがあります。\n\nQuery は、パーティションキーの値を 1 つ指定し、一致する項目を読み取る操作です。ここでは空港コードを指定してテーブルから票を読み、結果を返す前にフィルター式で絞ります。有効期限が現在時刻より後の票だけを残せば、正午以降はこの票を除外できます。フィルター式は読み取り後に適用されるため、読み取り容量の節約にはなりません。発行時に決めた期限は、既定の結果整合性のある読み取りでも判定できます。費用は強力な整合性のある読み取りの半分です。",
+  "keyPoints": [
+    "グローバルテーブル（バージョン 2019.11.21）の TTL 削除では、複製先の各リージョンで書き込み料金がかかる",
+    "TTL は削除時刻を保証しないため、期限切れの項目をすぐに除くにはフィルター式で有効期限を判定する",
+    "Query のフィルター式で返す件数を減らしても、読み取り容量は減らない"
+  ],
+  "references": [
+    {
+      "title": "Using time to live (TTL) in DynamoDB - Amazon DynamoDB",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html"
+    },
+    {
+      "title": "Filter expressions for the Query operation in DynamoDB",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Query.FilterExpression.html"
+    },
+    {
+      "title": "DynamoDB read consistency",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+    },
+    {
+      "title": "How DynamoDB global tables work",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_HowItWorks.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}

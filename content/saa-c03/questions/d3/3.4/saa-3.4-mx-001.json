@@ -1,0 +1,85 @@
+{
+  "id": "saa-3.4-mx-001",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.4",
+  "knowledgeRefs": [
+    "3.4-S4",
+    "3.4-K3"
+  ],
+  "services": [
+    "Elastic Load Balancing"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "TCP リスナー",
+    "TLS 終端",
+    "ターゲットグループ",
+    "ホスト名による振り分け"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "通訳会社の Application Load Balancer（ALB）はポート 443 で HTTPS リクエストを受け、ホスト名に応じて予約サイトと通訳者向けサイトに振り分けます。取引先が接続先の固定 IP アドレスを登録できるように、ALB と同じ AWS アカウント内の同じ仮想ネットワーク（VPC）に Network Load Balancer（NLB）を追加します。NLB の検証では ip タイプのターゲットグループを使いました。接続先のポートは 443 のままにします。クライアントとの TLS 接続は引き続き ALB で終端し、振り分けルールも維持します。既存の構成への変更を最小限に抑えるには、どの設定を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "NLB にポート 443 の TCP リスナーを作成し、受け取った通信をターゲットグループへ転送する。",
+      "correct": true,
+      "rationale": "TCP リスナーは暗号化された通信を復号せずに転送します。転送先の ALB にある HTTPS リスナーで、クライアントとの TLS 接続を終端できます。"
+    },
+    {
+      "id": "b",
+      "text": "検証用のターゲットグループのターゲットタイプを ip から alb に変更し、既存の ALB を登録する。",
+      "correct": false,
+      "rationale": "ターゲットタイプはグループの作成後に変更できません。検証用のグループは IP アドレスを登録する設定なので、ALB を登録するには別のグループが必要です。"
+    },
+    {
+      "id": "c",
+      "text": "NLB にポート 443 の TLS リスナーを作成し、両サイトに対応するサーバー証明書を設定する。",
+      "correct": false,
+      "rationale": "TLS リスナーでは NLB が証明書を使って通信を復号します。クライアントとの TLS 接続は NLB で終端されるため、既存の ALB で終端する要件を満たしません。"
+    },
+    {
+      "id": "d",
+      "text": "NLB 用に instance タイプのターゲットグループを作成し、両サイトのインスタンスを直接登録する。",
+      "correct": false,
+      "rationale": "NLB は接続単位で転送先を選びます。両サイトのインスタンスに直接転送すると、既存の ALB を経由しないため、そこでの TLS 接続の終端もホスト名による振り分けも行えません。"
+    },
+    {
+      "id": "e",
+      "text": "NLB 用に alb タイプのターゲットグループを TCP のポート 443 で作成し、既存の ALB を登録する。",
+      "correct": true,
+      "rationale": "alb タイプのターゲットグループには ALB を 1 つ登録できます。プロトコルを TCP にし、転送先のポートを既存の HTTPS リスナーと同じ 443 にすれば、ALB の振り分けルールを引き続き使えます。"
+    }
+  ],
+  "explanation": "取引先が登録する固定 IP アドレスは NLB で用意します。NLB は接続ごとに転送先を選びます。各サイトのサーバーに直接転送すると、ALB がリクエストのホスト名を見てサイトを選ぶ仕組みを使えません。そこで、NLB の転送先に既存の ALB を登録します。\n\nリスナーは、指定したポートと通信方式で接続を受け付ける仕組みです。TLS は通信を暗号化する仕組みで、接続を終端する側が受信したデータを復号します。NLB に TLS リスナーを設定すると、NLB で復号されます。ポート 443 に TCP リスナーを設定すれば、暗号化したまま ALB に転送でき、既存の HTTPS リスナーで復号できます。\n\n転送先を登録する単位がターゲットグループです。登録する対象の種類を表すターゲットタイプは作成後に変更できません。検証用の ip タイプは IP アドレスを登録するためのものです。ALB を登録するには、alb タイプで新たにグループを作成します。このグループのプロトコルは TCP とし、ポートは ALB のリスナーに合わせて 443 にします。",
+  "keyPoints": [
+    "HTTPS 通信を暗号化したまま転送先に届けるには、NLB で TCP リスナーを使う",
+    "NLB から ALB に転送するには、alb タイプのターゲットグループで TCP を指定し、ポートを ALB のリスナーに合わせる",
+    "ターゲットタイプは作成後に変更できないため、転送先の種類が変わる場合は対応するグループを用意する"
+  ],
+  "references": [
+    {
+      "title": "Listeners for your Network Load Balancers",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-listeners.html"
+    },
+    {
+      "title": "Use an Application Load Balancer as a target of a Network Load Balancer",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/application-load-balancer-target.html"
+    },
+    {
+      "title": "Target groups for your Network Load Balancers",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-target-groups.html"
+    },
+    {
+      "title": "Condition types for listener rules - Elastic Load Balancing",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-condition-types.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "mx",
+  "createdAt": "2026-12-26"
+}
