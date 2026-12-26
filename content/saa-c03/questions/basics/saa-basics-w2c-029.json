@@ -48,10 +48,10 @@
       "rationale": "EBS は EC2 インスタンスに接続するブロックストレージで、ファイル共有（SMB）の機能をもちません。共有フォルダーを使うには、ファイルサーバーを自分で構築して運用する必要があり、フルマネージドの要件を満たしません。"
     }
   ],
-  "explanation": "ファイルストレージは、フォルダーとファイルの階層でデータを管理し、複数のサーバーがネットワーク経由で同時に使います。通信には、Linux では主に NFS、Windows では SMB を使います。\n\nWindows の共有フォルダー（SMB）が必要なら、Amazon FSx for Windows File Server を選びます。Amazon EFS は Linux 向けで、Windows のインスタンスでは使えません。S3 はオブジェクトストレージ、EBS は 1 台のインスタンスに接続するブロックストレージで、どちらも共有フォルダーの代わりにはなりません。",
+  "explanation": "ファイルストレージは、フォルダーとファイルの階層でデータを管理し、複数のサーバーがネットワーク経由で同時に使います。通信には、Linux では主に NFS、Windows では SMB を使います。\n\nWindows の共有フォルダー（SMB）が必要なら、Amazon FSx for Windows File Server を選びます。Amazon EFS は Linux 向けで、Windows のインスタンスでは使えません。S3 はオブジェクトストレージ、EBS は EC2 インスタンスに接続するブロックストレージで、どちらも共有フォルダーの代わりにはなりません。",
   "keyPoints": [
     "Windows のファイル共有（SMB）→ Amazon FSx for Windows File Server",
-    "Amazon EFS は Linux 向け。問題文に Windows とあったら EFS は選ばない"
+    "Amazon EFS は Linux 向け。Windows の EC2 インスタンスから使う共有ストレージには選ばない"
   ],
   "references": [
     {

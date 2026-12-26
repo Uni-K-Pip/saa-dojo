@@ -10,13 +10,13 @@
   "difficulty": 1,
   "type": "single",
   "selectCount": 1,
-  "stem": "ある航空宇宙メーカーは、米国政府機関との契約により、AWS の API 呼び出しで使う TLS の暗号モジュールに FIPS 140 で検証されたものを使う必要があります。米国東部（バージニア北部）リージョンの Amazon EC2 インスタンスで動くアプリケーションは、AWS SDK を使って Amazon S3 と AWS KMS を呼び出しています。アプリケーションのコードの変更を最小限にしてこの要件を満たす方法はどれですか。",
+  "stem": "ある航空宇宙メーカーは、米国政府機関との契約により、AWS の API 呼び出しで使う TLS の暗号モジュールに FIPS 140 で検証されたものを使う必要があります。米国東部（バージニア北部）リージョンの Amazon EC2 インスタンスで動くアプリケーションは、最新の AWS SDK を使い、接続先を個別に指定せずに Amazon S3 と AWS KMS を呼び出しています。インスタンス側の暗号モジュールは、すでに検証済みのものを使っています。アプリケーションのコードの変更を最小限にして、接続先の AWS 側でもこの要件を満たす方法はどれですか。",
   "options": [
     {
       "id": "a",
       "text": "AWS SDK の設定で FIPS エンドポイントの使用を有効にし（use_fips_endpoint の設定、または環境変数 AWS_USE_FIPS_ENDPOINT）、S3 と KMS の FIPS エンドポイントに接続する。",
       "correct": true,
-      "rationale": "FIPS エンドポイントは、FIPS 140 で検証された TLS ソフトウェアライブラリで通信を暗号化します。SDK の設定か環境変数で有効にするだけで、SDK が S3 や KMS の FIPS エンドポイントに接続するので、アプリケーションのコードを変更する必要はありません。"
+      "rationale": "FIPS エンドポイントは、FIPS 140 で検証された TLS ソフトウェアライブラリで通信を暗号化します。この設定に対応する SDK で、サービスごとの接続先を指定していなければ、設定か環境変数で有効にするだけで S3 や KMS の FIPS エンドポイントに接続するので、アプリケーションのコードを変更する必要はありません。"
     },
     {
       "id": "b",
@@ -37,15 +37,15 @@
       "rationale": "CloudHSM は鍵の保管と暗号処理を行うハードウェアのサービスで、鍵の保管の要件に使います。キーの保管場所を変えても、SDK が S3 や KMS の API を呼び出すときの TLS の暗号モジュールは変わらず、通信の要件を満たしません。"
     }
   ],
-  "explanation": "AWS の各サービスには、リージョンごとのエンドポイントがあります。米国、カナダ、AWS GovCloud (US) のリージョンの多くのサービスには、FIPS 140 で検証された TLS ソフトウェアライブラリを使う FIPS エンドポイントがあります。たとえば S3 の s3-fips.us-east-1.amazonaws.com、KMS の kms-fips.us-east-1.amazonaws.com です。FIPS の準拠が求められる政府機関のワークロードや契約では、これらのエンドポイントを使います。\n\nAWS SDK や AWS CLI v2 では、共有設定ファイルの use_fips_endpoint、環境変数 AWS_USE_FIPS_ENDPOINT を true にすると、FIPS エンドポイントに接続します。エンドポイントの URL をコードで書き換える必要はなく、コードの変更を最小限にできます。FIPS エンドポイントがないリージョンやサービスでは、呼び出しが失敗することがあるため、リージョンを確認します。VPC 内から FIPS を使うときは、FIPS のサービス名（たとえば com.amazonaws.us-east-1.s3-fips）を指定したインターフェイスエンドポイントも使えます。\n\n保存時の暗号化（SSE-KMS）や CloudHSM は、通信に使う暗号モジュールの要件とは別の話です。",
+  "explanation": "AWS の多くのサービスには、リージョンごとのエンドポイントがあります。そのほかに、FIPS 140 で検証された TLS ソフトウェアライブラリを使う FIPS エンドポイントが用意されていることがあります。たとえばバージニア北部では、S3 の s3-fips.us-east-1.amazonaws.com、KMS の kms-fips.us-east-1.amazonaws.com です。FIPS の準拠が求められる政府機関のワークロードや契約では、これらのエンドポイントを使います。\n\nこの設定に対応する AWS SDK や AWS CLI v2 では、共有設定ファイルの use_fips_endpoint か、環境変数 AWS_USE_FIPS_ENDPOINT を true にすると、FIPS エンドポイントに接続します（サービスごとに接続先を指定しているときは、そちらが優先されます）。エンドポイントの URL をコードで書き換える必要はなく、コードの変更を最小限にできます。この設定で変わるのは接続先で、クライアント側の暗号モジュールは別に確認します。FIPS エンドポイントがないリージョンやサービスでは、呼び出しが失敗することがあるため、提供状況をサービスとリージョンごとに確認します。VPC 内から FIPS を使うときは、FIPS のサービス名（たとえば com.amazonaws.us-east-1.s3-fips）を指定したインターフェイスエンドポイントも使えます。\n\nSSE-KMS による保存時の暗号化や、KMS のキーを CloudHSM に置く構成は、AWS の API を呼び出す通信の暗号モジュールとは別の話です。",
   "keyPoints": [
-    "FIPS 140 検証済みの TLS で AWS API を呼ぶ → FIPS エンドポイント（SDK の use_fips_endpoint / AWS_USE_FIPS_ENDPOINT）",
-    "FIPS エンドポイントは米国・カナダ・GovCloud (US) のリージョンが中心。リージョンとサービスを確認する",
-    "VPC エンドポイントは経路をプライベートにするもので、FIPS とは別。FIPS には FIPS のサービス名を使う"
+    "FIPS 140 検証済みの暗号モジュールを使う TLS で AWS API を呼ぶ → FIPS エンドポイント（SDK の use_fips_endpoint / AWS_USE_FIPS_ENDPOINT）",
+    "FIPS エンドポイントの提供状況は、サービスとリージョンごとに確認する",
+    "VPC エンドポイントで経路をプライベートにするだけでは、FIPS の要件は満たせない。インターフェイス VPC エンドポイントで FIPS に対応するときは、FIPS 用のサービス名で作成する"
   ],
   "references": [
     {
-      "title": "Federal Information Processing Standard (FIPS) 140 - Amazon Web Services",
+      "title": "Federal Information Processing Standard (FIPS) 140-3 - Amazon Web Services",
       "url": "https://aws.amazon.com/compliance/fips/"
     },
     {
