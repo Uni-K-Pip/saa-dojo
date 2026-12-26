@@ -1219,9 +1219,9 @@
     },
     {
       "id": "dynamodb.restore-override-settings",
-      "title": "復元のときに変えられる設定",
+      "title": "DynamoDB 自身の復元機能で変えられるテーブルの設定",
       "kind": "feature",
-      "text": "DynamoDB 自身の機能でテーブルを復元するときは、請求モード、プロビジョンドの読み書き容量、暗号化の設定を変えられる。グローバルセカンダリインデックスとローカルセカンダリインデックスは、一部または全部を復元先に作らないこともできる。オンデマンドバックアップからの復元でインデックスを指定するなら、既存のインデックスと一致させるよう案内されている。復元のときに、新しいインデックスは作れない。オンデマンドバックアップを AWS CLI で別のリージョンに復元するときは、暗号化の設定の指定が必須である（同じリージョンなら任意）。容量やインデックスを上書きせずに、オンデマンドバックアップから全体を復元すると、インデックスも復元され、プロビジョンドの読み書き容量は、バックアップを要求した時点の元のテーブルと同じになる。",
+      "text": "DynamoDB 自身の機能では、オンデマンドバックアップからの復元でも、ポイントインタイムリカバリ（PITR）でも、復元のときに、復元先のテーブルの請求モード、プロビジョンドモードでの読み書き容量、暗号化の設定を指定できる。セカンダリインデックスの一部または全部を、復元先から除くこともできる。",
       "depth": "detail",
       "sources": [
         {
@@ -1231,14 +1231,9 @@
         {
           "title": "Restore a table in DynamoDB",
           "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/pointintimerecovery_restores.html"
-        },
-        {
-          "title": "Restoring a DynamoDB table from a backup",
-          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Restore.Tutorial.html"
         }
       ],
-      "checkedAt": "2026-12-26",
-      "recheck": "default-value"
+      "checkedAt": "2026-12-26"
     },
     {
       "id": "dynamodb.on-demand-unpredictable-traffic",
