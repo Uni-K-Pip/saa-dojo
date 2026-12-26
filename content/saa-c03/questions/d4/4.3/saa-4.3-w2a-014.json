@@ -41,7 +41,7 @@
       "rationale": "リレーショナルデータベースから NoSQL への移行は、データモデルとアプリケーションの大幅な書き換えが必要で、要件に反します。"
     }
   ],
-  "explanation": "データベースエンジンの選択では、アプリケーションとの互換性、機能、ライセンス費用を比較します。\n\n・商用エンジン（Oracle、SQL Server）: ライセンス費用がかかる。\n・オープンソース互換エンジン（Aurora MySQL／PostgreSQL、RDS の MySQL／PostgreSQL）: ライセンス費用がかからない。\n\nSQL Server から移行するとき、アプリケーションの書き換えが課題になります。Babelfish for Aurora PostgreSQL は、Aurora PostgreSQL に SQL Server の通信プロトコル（TDS）と T-SQL のサポートを追加する機能で、SQL Server 向けのアプリケーションを少ない変更で動かせます。移行前に、Babelfish Compass というツールで、アプリケーションの SQL の互換性を評価できます。互換性のない機能がある場合は、その部分を書き換えます。\n\nBabelfish への移行の流れは次のとおりです。(1) SQL Server から DDL を抽出する。(2) Babelfish Compass で互換性を評価し、必要な修正を行う。(3) Babelfish の T-SQL エンドポイントに DDL を適用する。(4) AWS DMS でデータを移行する。(5) アプリケーションの接続先を切り替えて、動作を検証する。Babelfish は SQL Server と完全な互換ではないため、事前の評価と検証が前提です。",
+  "explanation": "データベースエンジンの選択では、アプリケーションとの互換性、機能、ライセンス費用を比較します。\n\n・商用エンジン（Oracle、SQL Server）: ライセンス費用がかかる。\n・オープンソース互換エンジン（Aurora MySQL／PostgreSQL、RDS の MySQL／PostgreSQL）: ライセンス費用がかからない。\n\nSQL Server から移行するとき、アプリケーションの書き換えが課題になります。Babelfish for Aurora PostgreSQL は、Aurora PostgreSQL に SQL Server の通信プロトコル（TDS）と T-SQL のサポートを追加する機能で、SQL Server 向けのアプリケーションを少ない変更で動かせます。移行前に、Babelfish Compass というツールで、アプリケーションの SQL の互換性を評価できます。互換性のない機能がある場合は、その部分を書き換えます。\n\nBabelfish への移行の流れは次のとおりです。(1) SQL Server から DDL を抽出する。(2) Babelfish Compass で互換性を評価し、必要な修正を行う。(3) スキーマ、型、テーブルなど、データのロードに必要な DDL を、Babelfish の T-SQL エンドポイントに適用する。(4) AWS DMS でデータを移行する。(5) 外部キー、ビュー、ストアドプロシージャ、トリガーなど、残りの DDL を適用する。(6) アプリケーションの接続先を切り替えて、動作を検証する。Babelfish は SQL Server と完全な互換ではないため、事前の評価と検証が前提です。",
   "keyPoints": [
     "SQL Server のライセンス費用を削減しつつ、T-SQL のアプリを少ない変更で → Aurora PostgreSQL＋Babelfish",
     "商用エンジンからオープンソース互換エンジンへの移行でライセンス費用を削減できる",
