@@ -1,0 +1,80 @@
+{
+  "id": "saa-1.3-r25-007",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-K3",
+    "1.3-S6"
+  ],
+  "services": [
+    "Amazon S3"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "S3 ライフサイクル",
+    "S3 Object Lock",
+    "削除マーカー"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "博物館では、バージョニングを有効にした Amazon S3 バケットに台帳を保存しています。各台帳は S3 Standard に保存した 2 MB のファイルです。台帳ごとに異なるキーを使います。登録後の上書きはありません。閲覧システムは、各キーの最新版が台帳本体である場合に限り、その台帳を一覧に載せます。台帳は作成時から S3 Object Lock で 5 年間保護します。作成から 90 日を過ぎた台帳は、一覧から自動で外します。反映には多少の遅れがあってもかまいません。閲覧システムを変更せず、保存済みと今後追加する台帳の両方で要件を満たす方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "S3 ライフサイクルで、台帳の作成から 90 日を有効期限（Expiration）とするルールを設定する。",
+      "correct": true,
+      "rationale": "有効期限の処理で削除マーカーが最新版になります。元の台帳は一覧から外れ、S3 Object Lock で保護されたまま残ります。"
+    },
+    {
+      "id": "b",
+      "text": "S3 ライフサイクルで、作成から 90 日を過ぎた台帳を S3 Glacier Deep Archive に移行する。",
+      "correct": false,
+      "rationale": "移行によって変わるのは台帳のストレージクラスです。移行後も各キーの最新版は台帳本体なので、一覧に残ります。"
+    },
+    {
+      "id": "c",
+      "text": "作成から 90 日を過ぎた台帳について、閲覧者の読み取りを拒否するようにバケットポリシーを毎日更新する処理を設定する。",
+      "correct": false,
+      "rationale": "バケットポリシーで閲覧者による読み取りを制限しても、台帳本体は最新版のままです。閲覧システムは引き続き台帳を一覧に載せます。"
+    },
+    {
+      "id": "d",
+      "text": "S3 ライフサイクルで、台帳の非現行バージョンの有効期限（NoncurrentVersionExpiration）を 90 日に設定する。",
+      "correct": false,
+      "rationale": "日数を数え始めるのは、台帳が最新版でなくなったときです。上書きのないこの運用では、台帳は最新版のままで処理の対象になりません。"
+    }
+  ],
+  "explanation": "バージョニングが有効なバケットでは、最新版を現行バージョンと呼びます。現行バージョンが台帳本体のときに有効期限の処理が行われると、そのキーを削除済みとして扱うための印（削除マーカー）が新しい現行バージョンになります。これで台帳は一覧から外れます。\n\nS3 Object Lock で保護していても削除マーカーは追加されます。台帳本体は古い版（非現行バージョン）として保護されたまま残ります。ルールは設定前に保存した台帳にも、今後追加する台帳にも適用されます。\n\n非現行バージョンの有効期限を設定しても、まだ最新版である台帳は対象になりません。",
+  "keyPoints": [
+    "S3 ライフサイクルのルールは、条件に合う既存のオブジェクトにも新しいオブジェクトにも適用される",
+    "バージョニングが有効な場合、現行のデータに有効期限の処理を行うと削除マーカーが現行バージョンになる",
+    "S3 Object Lock で保護中の版は、ライフサイクルで削除マーカーが追加されても残る"
+  ],
+  "references": [
+    {
+      "title": "Managing the lifecycle of objects - Amazon S3",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"
+    },
+    {
+      "title": "Lifecycle configuration elements",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html"
+    },
+    {
+      "title": "Object Lock considerations",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-managing.html"
+    },
+    {
+      "title": "Transitioning objects using Amazon S3 Lifecycle",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.3-backup-and-retention"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

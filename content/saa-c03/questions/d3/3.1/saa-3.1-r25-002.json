@@ -1,0 +1,76 @@
+{
+  "id": "saa-3.1-r25-002",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.1",
+  "knowledgeRefs": [
+    "3.1-K2",
+    "3.1-K3"
+  ],
+  "services": [
+    "Amazon S3",
+    "Amazon Athena"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "S3 インベントリ",
+    "バージョニング",
+    "オブジェクトサイズ"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "製本所は、バージョニングを有効にした Amazon S3 バケットに印刷用の版下を保存しています。出版社ごとにキーの先頭部分（プレフィックス）を分けています。同じキーの版下を 1 日に何度も差し替えることがあります。各版には管理番号などのメタデータを付け、そのバイト数を台帳に記録しています。ある出版社から、保管中の旧版も含めて各版のデータ本体のバイト数と合計を毎週報告するよう求められました。直近の更新は次回の報告に回ってもかまいません。同期的な List API を使わずに、この報告を作成する方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "S3 インベントリで対象プレフィックスの全バージョンを毎週出力し、Amazon Athena で各版の Size から台帳の値を引いて集計する。",
+      "correct": false,
+      "rationale": "Size は管理用メタデータを含まないデータ本体のバイト数です。台帳の値を差し引くと、各版のサイズも合計も実際より小さくなります。"
+    },
+    {
+      "id": "b",
+      "text": "S3 Storage Lens の高度な階層でプレフィックス単位の集計を有効にし、対象出版社のストレージ使用量を毎週報告する。",
+      "correct": false,
+      "rationale": "この製本所では、プレフィックスごとに集計すると出版社ごとの使用量が分かります。複数の版をまとめた値からは、個々の版のバイト数は分かりません。"
+    },
+    {
+      "id": "c",
+      "text": "S3 インベントリで対象プレフィックスの現行バージョンを毎日出力し、日々の一覧から重複する版を除いて週に 1 回 Size を集計する。",
+      "correct": false,
+      "rationale": "ある日の一覧を作ってから翌日の一覧を作るまでに版下が 2 回差し替えられると、途中の版が一覧に載らないことがあります。日々の一覧をまとめても、その版は集計から漏れます。"
+    },
+    {
+      "id": "d",
+      "text": "S3 インベントリで対象プレフィックスの全バージョンを毎週出力し、Amazon Athena で各版の Size をそのまま使って集計する。",
+      "correct": true,
+      "rationale": "全バージョンを対象にすると保管中の旧版も一覧に入ります。Size に含まれるのはデータ本体のバイト数なので、その値を版ごとに示して合計できます。"
+    }
+  ],
+  "explanation": "たとえば、朝の時点で初版だった版下を、昼に第 2 版、夕方に第 3 版に差し替えたとします。バージョニングが有効なので、第 2 版も保管されています。ところが、毎朝その時点の最新版を記録しても、一覧に載るのは初版と第 3 版で、第 2 版が抜けます。\n\nS3 インベントリなら、同期的な List API を使わずに、指定したプレフィックスの全バージョンを毎週一覧にできます。出力項目に Size を加えると、管理用メタデータを含まない各版のバイト数が分かります。Amazon Athena でこの列を合計すれば、台帳を使って計算し直す手間も省けます。",
+  "keyPoints": [
+    "旧版を含めた保管状況を調べるときは、S3 インベントリの対象に全バージョンを指定する",
+    "S3 インベントリの Size は、メタデータや削除マーカーのサイズを含まないオブジェクトのバイト数"
+  ],
+  "references": [
+    {
+      "title": "Cataloging and analyzing your data with S3 Inventory - Amazon Simple Storage Service",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-inventory.html"
+    },
+    {
+      "title": "What is Amazon S3? - Amazon Simple Storage Service",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    },
+    {
+      "title": "Monitoring your storage activity and usage with Amazon S3 Storage Lens",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.1-storage-types-and-services"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

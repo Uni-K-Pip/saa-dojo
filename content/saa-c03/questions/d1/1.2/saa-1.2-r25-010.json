@@ -1,0 +1,90 @@
+{
+  "id": "saa-1.2-r25-010",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K3",
+    "1.2-S1"
+  ],
+  "services": [
+    "Amazon VPC",
+    "Amazon EC2",
+    "Amazon Route 53"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "デュアルスタック",
+    "IPv6",
+    "インターネットゲートウェイ",
+    "セキュリティグループ"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "市役所は施設案内サイトを IPv4 で公開しています。デフォルト以外の Amazon VPC にデュアルスタックのサブネットがあります。このサブネットの Amazon EC2 インスタンスには IPv4 と IPv6 のパブリックアドレスがあります。外部へのルートは 0.0.0.0/0 をインターネットゲートウェイに向けるものだけです。セキュリティグループは IPv4 の HTTPS 接続だけを許可しています。サーバーとネットワーク ACL は IPv6 にも対応済みです。インターネット上の任意の IPv6 端末からサーバーの IPv6 アドレスを直接指定して HTTPS 用のポートに接続するには、どの変更が必要ですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Egress-Only インターネットゲートウェイを作成し、サブネットのルートテーブルで ::/0 の転送先に指定する。",
+      "correct": false,
+      "rationale": "このゲートウェイは VPC 内から開始する IPv6 通信用です。この経路では、インターネット上の閲覧者からサイトへの接続開始がブロックされます。"
+    },
+    {
+      "id": "b",
+      "text": "インスタンスのセキュリティグループに、送信元 ::/0 から TCP 443 番の受信を許可するルールを追加する。",
+      "correct": true,
+      "rationale": "既存の許可は IPv4 に限られています。送信元を ::/0 とする受信ルールで、任意の IPv6 アドレスから HTTPS 用のポートへの接続を許可できます。"
+    },
+    {
+      "id": "c",
+      "text": "Amazon Route 53 の公開ホストゾーンに、サイトの名前をインスタンスの IPv6 アドレスに対応付ける AAAA レコードを追加する。",
+      "correct": false,
+      "rationale": "AAAA レコードはサイトの名前から IPv6 アドレスを調べるために使います。今回は接続先のアドレスを直接指定するので、この名前解決を行いません。"
+    },
+    {
+      "id": "d",
+      "text": "セキュリティグループの送信ルールに、宛先 ::/0 への TCP 通信を全ポートで許可する設定を追加する。",
+      "correct": false,
+      "rationale": "送信ルールを追加しても、閲覧者からの接続を受ける許可にはなりません。セキュリティグループは、許可した接続への応答を送信ルールにかかわらず通します。"
+    },
+    {
+      "id": "e",
+      "text": "サブネットのルートテーブルに、宛先 ::/0 を既存のインターネットゲートウェイに向けるルートを追加する。",
+      "correct": true,
+      "rationale": "0.0.0.0/0 に IPv6 の宛先は含まれません。::/0 のルートを追加すると、サーバーからインターネット上の IPv6 の接続元に応答を返す経路ができます。"
+    }
+  ],
+  "explanation": "デュアルスタックとは、IPv4 と IPv6 の両方を使える構成です。サーバーに両方のアドレスがあっても、通信経路と受信の許可はそれぞれのアドレスに合わせて確認します。\n\n既存のルートの 0.0.0.0/0 は IPv4 の全アドレスを表します。IPv6 の閲覧者にも応答を返すには、IPv6 の全アドレスを表す ::/0 をインターネットゲートウェイに向けます。\n\n接続を始めるのは閲覧者です。セキュリティグループでは送信元を ::/0 とし、HTTPS に使う TCP 443 番の受信を許可します。セキュリティグループはこの接続への応答を通すので、応答用に送信ルールを足す必要はありません。",
+  "keyPoints": [
+    "デュアルスタックでは IPv4 の 0.0.0.0/0 と IPv6 の ::/0 のルートを別々に考える",
+    "外部からの IPv6 接続を受ける経路に Egress-Only インターネットゲートウェイは使えない",
+    "セキュリティグループは許可した通信への応答を逆方向のルールにかかわらず通す"
+  ],
+  "references": [
+    {
+      "title": "Subnets for your VPC - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html"
+    },
+    {
+      "title": "Subnet route tables - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-route-tables.html"
+    },
+    {
+      "title": "Add internet access to a subnet - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/working-with-igw.html"
+    },
+    {
+      "title": "Control traffic to your AWS resources using security groups - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.2-vpc-network-security",
+    "lesson-3.4-vpc-design"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

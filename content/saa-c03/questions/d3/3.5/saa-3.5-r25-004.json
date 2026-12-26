@@ -1,0 +1,89 @@
+{
+  "id": "saa-3.5-r25-004",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.5",
+  "knowledgeRefs": [
+    "3.5-K1",
+    "3.5-S1"
+  ],
+  "services": [
+    "Amazon Athena",
+    "AWS Lake Formation",
+    "AWS Glue",
+    "Amazon S3"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "ワークグループ",
+    "列単位のアクセス制御",
+    "データレイク"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "植物園の研究班と広報班は、Amazon S3 の採集記録を Amazon Athena で分析します。採集地点が未入力の記録もあります。AWS Glue Data Catalog の共通テーブルには AWS Lake Formation のアクセス制御を適用済みです。両班は自由に SQL を書きます。各班のクエリ結果はすでにその班だけが読み取れる設定です。実行履歴と保存済みクエリも班内でのみ共有します。研究班は全列を読み取ります。広報班は採集地点以外の全列を分析に使い、全件を種ごとに集計します。採集地点の列は広報班に開示できません。最小権限で要件を満たす設定はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "クエリ結果の出力先を班ごとに別の S3 バケットにし、バケットポリシーで結果ファイルの読み取りを各班のメンバーに限定する。",
+      "correct": false,
+      "rationale": "バケットポリシーで分けられるのは S3 に出力した結果ファイルへのアクセスです。Athena 内の実行履歴や保存済みクエリの共有範囲は変わりません。"
+    },
+    {
+      "id": "b",
+      "text": "Lake Formation で研究班には全列の SELECT を許可し、広報班には列フィルターで採集地点を除いた列の SELECT を許可する。",
+      "correct": true,
+      "rationale": "列フィルターは広報班が独自に書く SQL にも適用されます。採集地点を読み取る権限を与えずに、種名などの列で全件を集計できます。"
+    },
+    {
+      "id": "c",
+      "text": "研究班には全列を、広報班には採集地点以外の列を指定した SQL を用意し、Athena の保存済みクエリとして各班の集計に使う。",
+      "correct": false,
+      "rationale": "列の指定はその SQL で取得する内容を決めます。広報班が自分で SQL を書くときに読み取れる列は、元のテーブルに対する権限で決まります。"
+    },
+    {
+      "id": "d",
+      "text": "Athena に班ごとのワークグループを作成し、各班のメンバーが自分の班のワークグループでのみクエリを実行、保存、参照できるようにする。",
+      "correct": true,
+      "rationale": "実行履歴と保存済みクエリはワークグループごとに管理されます。各班が使えるワークグループを分けると、班内で両方を共有できます。"
+    },
+    {
+      "id": "e",
+      "text": "Lake Formation で研究班には全列の SELECT を許可し、広報班には採集地点が未入力の行に限って全列の SELECT を許可する。",
+      "correct": false,
+      "rationale": "行の条件は集計対象の記録を絞ります。採集地点が入力された記録が集計から漏れるため、種ごとの採集件数を正しく数えられません。"
+    }
+  ],
+  "explanation": "Athena のワークグループは、クエリの実行履歴や保存済みクエリを管理する単位です。班ごとにワークグループを用意し、各班のメンバーに自分の班のワークグループの利用を許可します。S3 の出力先を分けて守れるのは、そこに保存した結果ファイルです。\n\n元の採集記録の読み取りには、別に Lake Formation の権限が適用されます。SELECT はデータを読み取る権限です。広報班には列フィルターで採集地点を除いて付与します。こうすると、採集地点が記録されている行でも、広報班は種名を読めるので、採集件数に含められます。",
+  "keyPoints": [
+    "Athena の実行履歴と保存済みクエリをチーム内で共有する単位はワークグループ",
+    "全行を集計対象に残して特定の列を伏せるには、Lake Formation の SELECT 権限を列単位で与える"
+  ],
+  "references": [
+    {
+      "title": "Use workgroups to control query access and costs - Amazon Athena",
+      "url": "https://docs.aws.amazon.com/athena/latest/ug/workgroups-manage-queries-control-costs.html"
+    },
+    {
+      "title": "Manage Lake Formation and Athena user permissions - Amazon Athena",
+      "url": "https://docs.aws.amazon.com/athena/latest/ug/lf-athena-user-permissions.html"
+    },
+    {
+      "title": "Use Athena to query data registered with AWS Lake Formation - Amazon Athena",
+      "url": "https://docs.aws.amazon.com/athena/latest/ug/security-athena-lake-formation.html"
+    },
+    {
+      "title": "Data filtering and cell-level security in Lake Formation",
+      "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/data-filtering.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.5-data-lake-and-analytics",
+    "lesson-1.3-data-governance"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}
