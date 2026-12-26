@@ -1,0 +1,88 @@
+{
+  "id": "saa-3.1-r25-001",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.1",
+  "knowledgeRefs": [
+    "3.1-K2",
+    "3.1-S1"
+  ],
+  "services": [
+    "Amazon S3"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "ストレージクラス",
+    "動画編集",
+    "取り出し料金",
+    "アベイラビリティーゾーン"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "映像制作会社が Amazon S3 に映像を保存します。担当者が再生位置を前後に動かすたびに、編集サーバーは小さなファイルを 1 つ読みます。編集用ファイルは撮影原版から再作成できます。毎日何度も読む配信用映像には取り出し料金がかからないようにします。撮影原版はほかに控えがありません。災害で 1 つのアベイラビリティーゾーン（AZ）が失われても原版を残す必要があります。原版は低頻度アクセス向けのクラスで長期保存します。読むのは月に 1 回ほどですが、ミリ秒でのアクセスが必要です。これらの条件を満たし、編集時に操作ごとの待ち時間を最も短くする方法はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "配信用映像と撮影原版を別々のバケットに分け、どちらも S3 Standard-IA に保存する。",
+      "correct": false,
+      "rationale": "S3 Standard-IA では、取り出したデータ量に応じて取り出し料金がかかります。原版の保管には向きますが、配信用映像の料金の条件を満たしません。"
+    },
+    {
+      "id": "b",
+      "text": "編集サーバーと同じ AZ にディレクトリバケットを作成し、編集用ファイルを S3 Express One Zone に保存する。",
+      "correct": true,
+      "rationale": "S3 Express One Zone は小さなファイルを順不同で何度も読む動画編集に向いています。編集サーバーと同じ AZ に配置するとアクセス速度を高められます。"
+    },
+    {
+      "id": "c",
+      "text": "配信用映像には S3 Standard を使い、撮影原版は S3 One Zone-IA で長期保存する。",
+      "correct": false,
+      "rationale": "S3 One Zone-IA の原版はミリ秒で読み出せますが、保存先は 1 つの AZ です。その AZ が災害で物理的に失われると、原版を失うおそれがあります。"
+    },
+    {
+      "id": "d",
+      "text": "編集用ファイルを S3 Standard に保存し、キーの付け方を工夫して読み取りリクエストを多数のプレフィックスに分散する。",
+      "correct": false,
+      "rationale": "リクエストの分散は、単位時間に処理できる件数を増やす工夫です。操作ごとに 1 件の読み取りを待つ編集には、アクセスの遅延を抑える S3 Express One Zone が適しています。"
+    },
+    {
+      "id": "e",
+      "text": "撮影原版は S3 Standard-IA で長期保存し、配信用映像は S3 Standard に保存する。",
+      "correct": true,
+      "rationale": "S3 Standard-IA なら原版を複数の AZ に保存でき、必要なときにミリ秒でアクセスできます。S3 Standard は頻繁に読む配信用映像に向き、取り出し料金がかかりません。"
+    }
+  ],
+  "explanation": "編集では、再生位置を動かすたびに次のファイルが届くのを待ちます。S3 Express One Zone は、小さなファイルを順不同で何度も読むときの遅延を抑えるのに適しています。保存先は 1 つの AZ ですが、編集用ファイルは作り直せます。キーの先頭部分（プレフィックス）を分けてリクエストを分散する方法は、単位時間に処理する件数を増やしたい場合に役立ちます。\n\n原版には控えがありません。S3 Standard-IA と S3 One Zone-IA はどちらもミリ秒で読み出せます。このうち複数の AZ に原版を保存できるのは S3 Standard-IA です。毎日何度も読み出す配信用映像には、取り出し料金がかからない S3 Standard が適しています。",
+  "keyPoints": [
+    "小さなファイルを順不同で何度も読み、操作ごとの遅延を抑えたい場合は S3 Express One Zone が適する",
+    "再作成できない原版を月に 1 回ほど読み、ミリ秒でのアクセスが必要な場合は S3 Standard-IA が適する",
+    "S3 Standard は頻繁な読み出しに向き、取り出し料金がかからない"
+  ],
+  "references": [
+    {
+      "title": "High performance workloads",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-bucket-high-performance.html"
+    },
+    {
+      "title": "What is Amazon S3?",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    },
+    {
+      "title": "Understanding and managing Amazon S3 storage classes",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+    },
+    {
+      "title": "Object Storage Classes - Amazon S3",
+      "url": "https://aws.amazon.com/s3/storage-classes/"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.1-storage-types-and-services",
+    "lesson-4.1-s3-storage-classes"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

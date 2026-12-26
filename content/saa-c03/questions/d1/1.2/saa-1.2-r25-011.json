@@ -1,0 +1,80 @@
+{
+  "id": "saa-1.2-r25-011",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K4"
+  ],
+  "services": [
+    "Amazon CloudFront"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "地理的制限",
+    "署名付き URL",
+    "署名付き Cookie",
+    "キャッシュの無効化"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "劇場は公演案内と 1 本の稽古映像を同じ Amazon CloudFront ディストリビューションで配信しています。案内は世界中に公開し続けます。映像ファイルの URL はメールで送ります。送付先は、申し込み時に劇場のある市内にいると判定した人に限ります。申し込みとは別の端末でも、メールのリンクを開くだけで再生できるようにします。端末間でブラウザーのデータは共有しません。映像ファイルは配信元に残しておきます。公開終了後は、保存済みのリンクからも新たに映像を取得できないようにします。このアクセス制限を実現するには、どの方法が適切ですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "CloudFront の地理的制限で開催国だけを許可する。外部の位置情報サービスで市内と判定した人に、公開終了まで有効な映像の署名付き URL を送る。",
+      "correct": false,
+      "rationale": "CloudFront の地理的制限は国単位でディストリビューション全体に適用されます。開催国に限定すると、海外から公演案内も読めなくなります。"
+    },
+    {
+      "id": "b",
+      "text": "外部の位置情報サービスで市内と判定した人のブラウザーに、公開終了まで有効な署名付き Cookie を発行する。映像には署名を求め、共通の URL を送る。",
+      "correct": false,
+      "rationale": "署名付き Cookie は申し込みに使ったブラウザーに保存されます。別の端末で共通の URL を開くと、署名のないリクエストになるため、CloudFront が拒否します。"
+    },
+    {
+      "id": "c",
+      "text": "外部の位置情報サービスで市内と判定した人に映像の通常の URL を送る。公開終了時に CloudFront で映像ファイルのキャッシュを無効化する。",
+      "correct": false,
+      "rationale": "無効化で消えるのはキャッシュされた映像です。配信元にファイルが残るので、保存済みの URL に再びアクセスすると、CloudFront が映像を取得し直します。"
+    },
+    {
+      "id": "d",
+      "text": "映像のキャッシュビヘイビアで署名を必須にする。外部の位置情報サービスで市内と判定した人に、公開終了まで有効な映像の署名付き URL を送る。",
+      "correct": true,
+      "rationale": "映像の URL に署名が含まれるので、別の端末でも期限内なら利用できます。署名を求める対象を映像に絞ることで、案内の公開を続けながら期限後の新たな取得を拒否できます。"
+    }
+  ],
+  "explanation": "市内にいるかを調べるのは申し込み時です。CloudFront の地理的制限は国単位で、同じディストリビューションの公演案内にも及びます。そこで、申し込みを受けるアプリケーションが外部の位置情報サービスで市内かどうかを判定します。\n\nCloudFront では、パスごとの配信設定であるキャッシュビヘイビアを使い、署名が必要な対象を映像に絞ります。署名付き URL なら、視聴に必要な署名をリンクに含めて渡せます。そのため、申し込み時の Cookie がない端末でも利用できます。公開終了を有効期限にすると、期限を過ぎたリンクで新たに映像を要求しても CloudFront が拒否します。",
+  "keyPoints": [
+    "CloudFront の地理的制限は国単位でディストリビューション全体に適用される",
+    "特定のファイルへのアクセスをリンクに含めた署名と期限で制御するには、署名付き URL を使う",
+    "キャッシュを無効化しても、次のリクエストで CloudFront は配信元からファイルを取得し直す"
+  ],
+  "references": [
+    {
+      "title": "Restrict the geographic distribution of your content - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/georestrictions.html"
+    },
+    {
+      "title": "Use signed URLs - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html"
+    },
+    {
+      "title": "Decide to use signed URLs or signed cookies - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-choosing-signed-urls-cookies.html"
+    },
+    {
+      "title": "Specify signers that can create signed URLs and signed cookies - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-trusted-signers.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.4-edge-and-load-balancing"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

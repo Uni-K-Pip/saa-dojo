@@ -1,0 +1,75 @@
+{
+  "id": "saa-2.2-r25-008",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K12"
+  ],
+  "services": [
+    "Amazon CloudWatch",
+    "Amazon SNS"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "異常検出",
+    "複合アラーム",
+    "アラーム通知"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "美術館の音声ガイドを配信する会社は、Amazon CloudWatch に再生リクエスト数と配信失敗数を記録しています。配信失敗数は既存のアラームで監視しています。再生リクエスト数は毎日、開館直後に増え、昼過ぎに減ります。運用チームは過去のデータからリクエスト数の通常の範囲を時間帯ごとに自動で推定したいと考えています。リクエスト数がその範囲を外れ、既存のアラームも異常を示しているときに限り、当番に知らせます。当番用の Amazon SNS トピックにこの条件で通知するには、どう設定すればよいですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "再生リクエスト数の異常検出アラームを作成する。既存のアラームとの AND 条件を設定した複合アラームから通知する。",
+      "correct": true,
+      "rationale": "異常検出では通常の変動から予測した範囲と実測値を比べます。複合アラームで AND 条件を使うと、両方のアラームが異常を示したときに通知できます。"
+    },
+    {
+      "id": "b",
+      "text": "メトリクス数式で配信失敗数を再生リクエスト数で割る。求めた失敗率に異常検出アラームを設定して通知する。",
+      "correct": false,
+      "rationale": "例えば、リクエスト数と失敗数がともに通常の 3 倍になっても失敗率は同じです。両方の件数が異常を示す状況でも、失敗率の監視では通知を逃すことがあります。"
+    },
+    {
+      "id": "c",
+      "text": "再生リクエスト数の異常検出アラームを作成する。新旧のアラームそれぞれに当番用の SNS トピックへの通知を設定する。",
+      "correct": false,
+      "rationale": "同じトピックを指定しても、通知するかどうかはアラームごとに判定されます。配信失敗数が正常でも、リクエスト数のアラームが異常になれば通知されます。"
+    },
+    {
+      "id": "d",
+      "text": "再生リクエスト数の上限と下限を過去の最大値と最小値に固定する。範囲外の判定と既存のアラームの異常を AND 条件にした複合アラームから通知する。",
+      "correct": false,
+      "rationale": "複合アラームで配信失敗数の異常と組み合わせられますが、過去の最大値と最小値を固定すると、時間帯に応じて通常の範囲を推定する要件を満たしません。"
+    }
+  ],
+  "explanation": "開館直後には普通のリクエスト数でも、昼過ぎには多すぎることがあります。CloudWatch の異常検出は統計と機械学習で通常の変動を捉えます。リクエスト数の異常検出アラームは、予測範囲の上限を超えたときも下限を下回ったときも異常と判定するように設定します。\n\n通知の判断には、ほかのアラームの状態を組み合わせる複合アラームを使います。AND は両方の条件が成り立つという意味です。個々のアラームには当番への通知を設定せず、両方が異常になったときに複合アラームから通知します。個別に同じ通知先を指定すると、片方の異常でも通知されます。",
+  "keyPoints": [
+    "時間帯などによって変わる通常の範囲を予測して実測値と比べるには、異常検出アラームを使う",
+    "複数のアラームの状態を条件式で組み合わせて通知を絞るには、複合アラームを使う"
+  ],
+  "references": [
+    {
+      "title": "Using Amazon CloudWatch alarms",
+      "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html"
+    },
+    {
+      "title": "Using CloudWatch anomaly detection",
+      "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html"
+    },
+    {
+      "title": "Math expressions with metrics",
+      "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/using-metric-math.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-basics-monitoring-logging"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

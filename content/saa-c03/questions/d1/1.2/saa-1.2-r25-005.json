@@ -1,0 +1,78 @@
+{
+  "id": "saa-1.2-r25-005",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K1",
+    "1.2-K2"
+  ],
+  "services": [
+    "Amazon EC2",
+    "AWS Identity and Access Management (IAM)"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "インスタンスメタデータ",
+    "IMDSv2",
+    "セッショントークン"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "運用会社は Amazon EC2 上のスクリプトで台帳を更新しています。各インスタンスには AWS Identity and Access Management (IAM) のロールを付けています。スクリプトはインスタンスメタデータから、インスタンス ID とロールの一時的な認証情報を取得します。現在は検証機も本番機も IMDSv1 と IMDSv2 を許可しています。本番機の設定を変える前に、スクリプトの互換性を確かめます。その上で、どのプログラムが本番機のメタデータを取得するときも有効期限のあるトークンを必須にするには、どの手順が適切ですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "検証機の設定は維持し、スクリプトでトークンを取得する PUT の成功と台帳の更新を確認する。その後、本番機で IMDSv1 を無効にする。",
+      "correct": false,
+      "rationale": "PUT でトークンを取得しても、続く読み取りに使ったとは限りません。検証機が IMDSv1 も受け付けるため、トークンを付け忘れた処理でも成功する可能性があります。"
+    },
+    {
+      "id": "b",
+      "text": "検証機で担当者が IMDSv2 のトークンを取得し、手動で ID と認証情報を読み取れることを確認する。その後、本番機で IMDSv1 を無効にする。",
+      "correct": false,
+      "rationale": "手動での取得が成功しても、スクリプトが同じ手順でトークンを使うかは分かりません。IMDSv1 に依存する読み取り処理を見落とすおそれがあります。"
+    },
+    {
+      "id": "c",
+      "text": "検証機でスクリプトが ID と認証情報の両方をトークン付きで取得することを確認する。本番機には同じスクリプトを配布し、インスタンスの設定は維持する。",
+      "correct": false,
+      "rationale": "このスクリプトはトークンを使いますが、本番機は IMDSv1 も受け付けたままです。別のプログラムはトークンなしでメタデータを取得できます。"
+    },
+    {
+      "id": "d",
+      "text": "検証機で IMDSv1 を無効にし、台帳用のスクリプトを実行する。ID と認証情報の両方を取得できることを確認してから、本番機でも IMDSv1 を無効にする。",
+      "correct": true,
+      "rationale": "台帳用のスクリプトが IMDSv2 で両方の情報を取得できるかを試せます。本番機でも IMDSv1 を無効にすると、どのプログラムが読み取る場合もトークンが必要になります。"
+    }
+  ],
+  "explanation": "インスタンスメタデータサービス（IMDS）は、このスクリプトがインスタンス ID やロールの一時的な認証情報を取得する先です。IMDSv2 では、まず PUT リクエストで有効期限のあるセッショントークンを取得し、次にメタデータを読み取る GET リクエストにそのトークンを付けます。\n\nIMDSv1 も使える環境では、PUT が成功しても、トークンを付けずに読み取る処理が残っているかもしれません。検証機で IMDSv1 を無効にしてから、実際のスクリプトで両方の読み取りを試します。成功を確かめた後に本番機でも同じ制限をかけます。",
+  "keyPoints": [
+    "IMDSv2 では PUT で取得したセッショントークンを、メタデータを読み取る GET に付ける",
+    "本番で IMDSv1 を無効にする前に、IMDSv2 を必須にした検証機で実際のスクリプトの動作を確かめる"
+  ],
+  "references": [
+    {
+      "title": "Use instance metadata to manage your EC2 instance",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html"
+    },
+    {
+      "title": "Retrieve security credentials from instance metadata",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html"
+    },
+    {
+      "title": "Remediating exposures for EC2 instances",
+      "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/exposure-ec2-instance.html"
+    },
+    {
+      "title": "Use the Instance Metadata Service to access instance metadata",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

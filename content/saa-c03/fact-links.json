@@ -444,25 +444,6 @@
       ],
       "answer": ["iam.boundary-required-on-create","iam.boundary-basics","iam.boundary-self-protection"]
     },
-    "saa-1.1-w2m-002": {
-      "hash": "6b519d071525",
-      "options": {
-        "a": ["iam.centralized-root-access","iam.root-task-policies","s3.bucket-policy-modify-permissions"],
-        "b": ["s3.policy-lockout-root","iam.user-and-role-identity"],
-        "c": ["s3.policy-lockout-root"],
-        "d": ["iam.centralized-root-access","s3.policy-lockout-root"]
-      },
-      "marks": [
-        {"start":0,"end":100,"tail":"者から集中的に扱えます。","facts":["iam.centralized-root-access"]},
-        {"start":116,"end":258,"tail":"ッションで実行できます。","facts":["iam.centralized-root-access"]},
-        {"start":291,"end":390,"tail":"ントに対して取得します。","facts":["iam.centralized-root-access"]},
-        {"start":390,"end":584,"tail":"リシーを設定し直せます。","facts":["iam.root-task-policies"]},
-        {"start":584,"end":619,"tail":"ot を呼び出せません。","facts":["iam.centralized-root-access"]},
-        {"start":621,"end":723,"tail":"ザーでは解除できません。","facts":["s3.policy-lockout-root"]},
-        {"start":723,"end":784,"tail":"用負荷が少なくなります。","facts":["iam.centralized-root-access"]}
-      ],
-      "answer": ["iam.centralized-root-access","iam.root-task-policies","s3.policy-lockout-root"]
-    },
     "saa-1.1-w2m-003": {
       "hash": "b2473d2b901a",
       "options": {
@@ -521,39 +502,6 @@
       ],
       "answer": ["iam.abac-tag-condition","ec2.create-action-condition","ec2.tag-on-create-permission"]
     },
-    "saa-1.1-w2m-006": {
-      "hash": "6c049ca3f32c",
-      "options": {
-        "b": ["iam.credential-report"],
-        "c": ["iam.access-analyzer-policy-generation"],
-        "d": ["trusted-advisor.read-only-inspection","trusted-advisor.review-and-follow-recommendations"]
-      },
-      "marks": [
-        {"start":37,"end":157,"tail":"ーのひな形を生成します。","facts":["iam.access-analyzer-policy-generation"]},
-        {"start":409,"end":458,"tail":"れているかも確認します。","facts":["iam.access-analyzer-policy-generation"]},
-        {"start":460,"end":510,"tail":"の使用状況は示しません。","facts":["iam.credential-report"]}
-      ],
-      "answer": ["iam.access-analyzer-policy-generation"]
-    },
-    "saa-1.1-w2m-007": {
-      "hash": "b17ab1db6705",
-      "options": {
-        "a": ["ec2.customer-responsibility"],
-        "b": ["cognito.user-pool-directory","cognito.user-pool-jwt"],
-        "c": ["rds.sqlserver-winauth-forest-trust","directory-service.trust-relationships","directory-service.managed-microsoft-ad"],
-        "d": ["directory-service.rds-sql-server-compat","directory-service.ad-connector"]
-      },
-      "marks": [
-        {"start":43,"end":135,"tail":"ントローラーを持ちます。","facts":["directory-service.managed-microsoft-ad","directory-service.managed-ad-ha"]},
-        {"start":135,"end":236,"tail":"情報でアクセスできます。","facts":["directory-service.trust-relationships"]},
-        {"start":236,"end":310,"tail":"メイン参加にも使えます。","facts":["rds.sqlserver-winauth-forest-trust","directory-service.directory-sharing"]},
-        {"start":381,"end":471,"tail":"リのデータを持ちません。","facts":["directory-service.ad-connector"]},
-        {"start":545,"end":571,"tail":"or は利用できません。","facts":["directory-service.rds-sql-server-compat"]},
-        {"start":571,"end":635,"tail":"ft AD を選びます。","facts":["directory-service.managed-ad-ha"]},
-        {"start":637,"end":721,"tail":"という条件に合いません。","facts":["ec2.customer-responsibility"]}
-      ],
-      "answer": ["directory-service.managed-ad-ha","rds.sqlserver-winauth-forest-trust","directory-service.trust-relationships"]
-    },
     "saa-1.1-w2m-008": {
       "hash": "850dcaa67277",
       "options": {
@@ -591,25 +539,6 @@
         {"start":540,"end":599,"tail":"能を使う場合に劣ります。","facts":["guardduty.organizations-admin"]}
       ],
       "answer": ["guardduty.organizations-admin","guardduty.auto-enable-all","guardduty.regional-delegated-admin"]
-    },
-    "saa-1.1-w2m-010": {
-      "hash": "25fbe0dd75cb",
-      "options": {
-        "a": ["config.ssm-remediation"],
-        "b": ["cloudtrail.organization-member-restriction"],
-        "c": ["organizations.scp-permission-ceiling","organizations.scp-deny-inheritance","organizations.scp-member-root"],
-        "d": ["iam.managed-vs-inline"]
-      },
-      "marks": [
-        {"start":0,"end":77,"tail":"ー（SCP）を使います。","facts":["organizations.scp-member-root","organizations.scp-permission-ceiling"]},
-        {"start":77,"end":136,"tail":"管理者が変更できません。","facts":["organizations.scp-permission-ceiling"]},
-        {"start":138,"end":266,"tail":" を Deny します。","facts":["organizations.scp-deny-inheritance"]},
-        {"start":471,"end":544,"tail":"否されないようにします。","facts":["organizations.scp-permission-ceiling","organizations.scp-deny-inheritance"]},
-        {"start":643,"end":681,"tail":"カウントには効きません。","facts":["organizations.scp-management-exemption","organizations.scp-member-root"]},
-        {"start":713,"end":756,"tail":"nfig は対象外です。","facts":["cloudtrail.organization-member-restriction"]},
-        {"start":756,"end":782,"tail":"動修復は事後の対応です。","facts":["config.ssm-remediation"]}
-      ],
-      "answer": ["organizations.scp-permission-ceiling","organizations.scp-deny-inheritance"]
     },
     "saa-1.1-w2m-011": {
       "hash": "2bd6ec7ce565",
@@ -1223,25 +1152,6 @@
         {"start":727,"end":793,"tail":" のポリシーが担います。","facts":["firewall-manager.new-in-scope-resources","firewall-manager.waf-auto-remediation"]}
       ],
       "answer": ["firewall-manager.new-in-scope-resources","firewall-manager.waf-auto-remediation","firewall-manager.waf-policy-web-acls"]
-    },
-    "saa-1.2-w2m-003": {
-      "hash": "858ea4572338",
-      "options": {
-        "a": ["vpc.sg-stateful-allow-only","vpc.nacl-stateless"],
-        "b": ["vpc.nacl-stateless","vpc.nacl-custom-default-deny"],
-        "c": ["vpc.nacl-stateless","vpc.nacl-ephemeral-port-ranges","vpc.nacl-custom-default-deny"],
-        "d": ["nat-gateway.outbound-connections"]
-      },
-      "marks": [
-        {"start":0,"end":40,"tail":"は自動的に許可されます。","facts":["vpc.sg-stateful-allow-only"]},
-        {"start":40,"end":129,"tail":"たルールが適用されます。","facts":["vpc.nacl-stateless"]},
-        {"start":131,"end":271,"tail":"65535）の通信です。","facts":["vpc.nacl-ephemeral-port-ranges","vpc.nacl-custom-default-deny"]},
-        {"start":271,"end":302,"tail":"この応答が拒否されます。","facts":["vpc.nacl-stateless"]},
-        {"start":304,"end":339,"tail":"範囲の許可を追加します。","facts":["vpc.nacl-custom-default-deny"]},
-        {"start":339,"end":385,"tail":"許可ルールを追加します。","facts":["vpc.nacl-stateless"]},
-        {"start":385,"end":439,"tail":"向のルールを用意します。","facts":["vpc.nacl-stateless","vpc.nacl-custom-default-deny"]}
-      ],
-      "answer": ["vpc.nacl-stateless","vpc.nacl-ephemeral-port-ranges"]
     },
     "saa-1.2-w2m-004": {
       "hash": "339b82ee0bb9",
@@ -3303,25 +3213,6 @@
       ],
       "answer": ["transfer-family.vpc-elastic-ip","transfer-family.vpc-source-ip-filter"]
     },
-    "saa-2.1-w2m-023": {
-      "hash": "8e1eadde0869",
-      "options": {
-        "a": ["sns.messages-not-persisted","sns.standard-topic-delivery"],
-        "b": ["kinesis-data-streams.independent-consumers","kinesis-data-streams.retained-replay","kinesis-data-streams.shard-ordering"],
-        "d": ["sqs.point-to-point","sqs.standard-queue"]
-      },
-      "marks": [
-        {"start":37,"end":108,"tail":"365 日）保持します。","facts":["kinesis-data-streams.retention-period"]},
-        {"start":108,"end":164,"tail":"ードの順序が保たれます。","facts":["kinesis-data-streams.independent-consumers"]},
-        {"start":164,"end":259,"tail":"の順序は保証されません。","facts":["kinesis-data-streams.shard-ordering"]},
-        {"start":259,"end":307,"tail":"のデータを読み直せます。","facts":["kinesis-data-streams.retained-replay"]},
-        {"start":307,"end":354,"tail":"が必要な場合に向きます。","facts":["kinesis-data-streams.realtime-ingestion","kinesis-data-streams.independent-consumers"]},
-        {"start":356,"end":450,"tail":"再読み込みはできません。","facts":["sqs.point-to-point"]},
-        {"start":450,"end":515,"tail":"定した再生はできません。","facts":["sns.messages-not-persisted","sns.pubsub-topic"]},
-        {"start":515,"end":578,"tail":"構成は標準トピックです。","facts":["sns.messages-not-persisted"]}
-      ],
-      "answer": ["kinesis-data-streams.independent-consumers","kinesis-data-streams.retained-replay","kinesis-data-streams.shard-ordering"]
-    },
     "saa-2.1-w2m-024": {
       "hash": "919d6b77daee",
       "options": {
@@ -4134,23 +4025,6 @@
       ],
       "answer": ["ec2-auto-scaling.elb-health-check-replace","ec2-auto-scaling.health-check-grace-period"]
     },
-    "saa-2.2-w2m-004": {
-      "hash": "9e676da4cb9d",
-      "options": {
-        "a": ["dynamodb.global-tables"],
-        "c": ["dax.same-region"],
-        "d": ["dynamodb.on-demand-backup-restore"]
-      },
-      "marks": [
-        {"start":0,"end":128,"tail":"で非同期に複製されます。","facts":["dynamodb.global-tables"]},
-        {"start":128,"end":197,"tail":"性、MREC モード）。","facts":["dynamodb.global-conflict","dynamodb.global-consistency"]},
-        {"start":199,"end":265,"tail":"読み書きを続けられます。","facts":["dynamodb.global-tables"]},
-        {"start":353,"end":390,"tail":"テンシーも低くなります。","facts":["dynamodb.global-tables"]},
-        {"start":392,"end":457,"tail":"ージドな機能に劣ります。","facts":["elastic-disaster-recovery.rpo-rto-definitions"]},
-        {"start":457,"end":512,"tail":"みの可用性は高めません。","facts":["dax.same-region","dax.overview"]}
-      ],
-      "answer": ["dynamodb.global-tables"]
-    },
     "saa-2.2-w2m-005": {
       "hash": "3639a14485c6",
       "options": {
@@ -4205,24 +4079,6 @@
         {"start":656,"end":704,"tail":"tor が適しています。","facts":["global-accelerator.use-cases"]}
       ],
       "answer": ["global-accelerator.fixed-anycast-entry","global-accelerator.dns-independent-failover","global-accelerator.health-based-failover"]
-    },
-    "saa-2.2-w2m-008": {
-      "hash": "66016f1e1d6e",
-      "options": {
-        "a": ["elb.health-check-routing"],
-        "b": ["elb.sticky-uneven-load"],
-        "c": ["elb.cross-zone-behavior","elb.health-check-routing"],
-        "d": ["elb.nlb-static-ip"]
-      },
-      "marks": [
-        {"start":0,"end":61,"tail":"ードに分散して届きます。","facts":["elb.node-per-az","elb.nlb-static-ip"]},
-        {"start":61,"end":251,"tail":" ずつの負荷になります。","facts":["elb.cross-zone-behavior"]},
-        {"start":253,"end":316,"tail":"する偏りが緩和されます。","facts":["elb.cross-zone-behavior"]},
-        {"start":353,"end":434,"tail":"均等化は保証されません。","facts":["elb.nlb-layer4"]},
-        {"start":436,"end":489,"tail":"r では既定で無効です。","facts":["elb.cross-zone-defaults"]},
-        {"start":579,"end":621,"tail":"タ転送料金が発生します。","facts":["elb.nlb-cross-zone-charge"]}
-      ],
-      "answer": ["elb.cross-zone-behavior"]
     },
     "saa-2.2-w2m-009": {
       "hash": "205fe68a3ede",
@@ -4348,27 +4204,6 @@
         {"start":542,"end":576,"tail":"た時点にしか戻せません。","facts":["dynamodb.on-demand-backup-restore","backup.continuous-pitr"]}
       ],
       "answer": ["dynamodb.pitr","dynamodb.pitr-new-table"]
-    },
-    "saa-2.2-w2m-016": {
-      "hash": "12a2befcef76",
-      "options": {
-        "a": ["efs.windows-unsupported","efs.nfs-protocol"],
-        "b": ["fsx.windows-multi-az-failover","fsx.windows-multi-az-replication"],
-        "c": ["fsx.windows-single-az-boundary"],
-        "d": ["ec2.customer-responsibility"]
-      },
-      "marks": [
-        {"start":0,"end":88,"tail":"で提供するサービスです。","facts":["fsx.windows-smb","fsx.four-types-managed"]},
-        {"start":88,"end":132,"tail":"クセス制御に対応します。","facts":["fsx.windows-smb"]},
-        {"start":134,"end":172,"tail":"ti-AZ があります。","facts":["fsx.windows-single-az-boundary","fsx.windows-multi-az-replication"]},
-        {"start":172,"end":232,"tail":"自動で置き換えられます。","facts":["fsx.windows-single-az-boundary"]},
-        {"start":232,"end":290,"tail":"タを同期的に複製します。","facts":["fsx.windows-multi-az-replication"]},
-        {"start":290,"end":376,"tail":"アクセスを再開できます。","facts":["fsx.windows-multi-az-failover"]},
-        {"start":437,"end":473,"tail":"ti-AZ を選びます。","facts":["fsx.windows-multi-az-failover"]},
-        {"start":473,"end":498,"tail":"、SMB は使えません。","facts":["efs.nfs-protocol"]},
-        {"start":498,"end":527,"tail":"の手間が大きくなります。","facts":["ec2.customer-responsibility"]}
-      ],
-      "answer": ["fsx.windows-multi-az-failover","fsx.windows-smb","fsx.four-types-managed"]
     },
     "saa-2.2-w2m-017": {
       "hash": "ab939f26a648",
@@ -6864,21 +6699,6 @@
       ],
       "answer": ["kinesis-data-streams.hot-shard","kinesis-data-streams.partition-key-count"]
     },
-    "saa-3.5-w2m-001": {
-      "hash": "8cecdc301be8",
-      "options": {
-        "a": ["ec2.customer-responsibility"],
-        "c": ["sqs.queue-decoupling","sqs.point-to-point"],
-        "d": ["msk.open-source-compat","msk.connect","msk.broker-recovery"]
-      },
-      "marks": [
-        {"start":0,"end":74,"tail":"ネージドのサービスです。","facts":["msk.managed-kafka"]},
-        {"start":74,"end":180,"tail":"変更なしに活用できます。","facts":["msk.open-source-compat"]},
-        {"start":180,"end":248,"tail":"は、サービスが行います。","facts":["msk.broker-recovery"]},
-        {"start":304,"end":471,"tail":"ービスも候補となります。","facts":["msk.choose-over-kinesis"]}
-      ],
-      "answer": ["msk.open-source-compat","msk.connect","msk.broker-recovery"]
-    },
     "saa-3.5-w2m-002": {
       "hash": "0ff96adc1542",
       "options": {
@@ -6892,23 +6712,6 @@
         {"start":537,"end":582,"tail":"SQL で利用できます。","facts":["redshift.spectrum-join"]}
       ],
       "answer": ["redshift.spectrum-s3","redshift.spectrum-join","glue.catalog-shared-metadata-layer"]
-    },
-    "saa-3.5-w2m-003": {
-      "hash": "5ce6edf33233",
-      "options": {
-        "a": ["appflow.saas-data-flows","appflow.field-masking","appflow.required-field-validation"],
-        "c": ["ec2.customer-responsibility"],
-        "d": ["dms.source-endpoint-scope"]
-      },
-      "marks": [
-        {"start":0,"end":148,"tail":"ジドの統合サービスです。","facts":["appflow.fully-managed"]},
-        {"start":148,"end":172,"tail":"を設定して作成できます。","facts":["appflow.saas-data-flows"]},
-        {"start":235,"end":271,"tail":"トリガーで実行できます。","facts":["appflow.flow-triggers"]},
-        {"start":271,"end":335,"tail":"の変換を設定で行えます。","facts":["appflow.field-masking"]},
-        {"start":382,"end":439,"tail":"たい場合に適しています。","facts":["appflow.saas-data-flows","appflow.fully-managed"]},
-        {"start":475,"end":533,"tail":"てサポートしていません。","facts":["dms.source-endpoint-scope"]}
-      ],
-      "answer": ["appflow.saas-data-flows","appflow.field-masking","appflow.required-field-validation"]
     },
     "saa-3.5-w2m-004": {
       "hash": "23e33fe6c251",
@@ -6927,26 +6730,6 @@
         {"start":411,"end":430,"tail":"まのクエリは非効率です。","facts":["firehose.format-conversion"]}
       ],
       "answer": ["firehose.format-conversion","firehose.format-conversion-schema","firehose.buffering"]
-    },
-    "saa-3.5-w2m-005": {
-      "hash": "a43f981e07b3",
-      "options": {
-        "a": ["sqs.point-to-point","sqs.fifo-message-group"],
-        "b": ["kinesis-data-streams.on-demand-capacity","kinesis-data-streams.independent-consumers","kinesis-data-streams.retained-replay"],
-        "c": ["kinesis-data-streams.shard-capacity-cost","kinesis-data-streams.write-rejected"],
-        "d": ["kinesis-data-streams.provisioned-shards","kinesis-data-streams.write-rejected"]
-      },
-      "marks": [
-        {"start":0,"end":88,"tail":"ntage があります。","facts":["kinesis-data-streams.provisioned-shards"]},
-        {"start":88,"end":160,"tail":"づき、容量を管理します。","facts":["kinesis-data-streams.provisioned-shards","kinesis-data-streams.shard-limits"]},
-        {"start":160,"end":197,"tail":"化したい場合に向きます。","facts":["kinesis-data-streams.provisioned-shards"]},
-        {"start":260,"end":364,"tail":"クロードに向いています。","facts":["kinesis-data-streams.on-demand-capacity"]},
-        {"start":487,"end":581,"tail":"が起こることがあります。","facts":["kinesis-data-streams.on-demand-ramp"]},
-        {"start":581,"end":622,"tail":"にも、例外が起こります。","facts":["kinesis-data-streams.hot-shard"]},
-        {"start":638,"end":705,"tail":"ムの要件を満たしません。","facts":["sqs.point-to-point"]},
-        {"start":705,"end":750,"tail":"件が変わってしまいます。","facts":["sqs.fifo-message-group"]}
-      ],
-      "answer": ["kinesis-data-streams.on-demand-capacity","kinesis-data-streams.independent-consumers","kinesis-data-streams.retained-replay"]
     },
     "saa-3.5-w2m-006": {
       "hash": "47e522e9f40e",

@@ -1,0 +1,83 @@
+{
+  "id": "saa-3.5-r25-001",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.5",
+  "knowledgeRefs": [
+    "3.5-K1",
+    "3.5-K4",
+    "3.5-S5"
+  ],
+  "services": [
+    "Amazon EMR",
+    "Amazon S3",
+    "AWS Glue",
+    "Amazon Athena"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "Hive メタストア",
+    "AWS Glue Data Catalog",
+    "テーブル定義の共有"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "小売会社は毎晩、Amazon EMR のクラスターで Apache Hive を使い、Amazon S3 の売上データを集計しています。テーブル定義の保存先であるメタストアはクラスター内にあります。集計後にクラスターを終了するため、毎晩テーブルを定義し直しています。今後も集計が終わればクラスターは終了する方針です。現在の定義を引き継ぎ、翌日からは Amazon Athena を使う分析担当者と同じ定義を一か所で管理します。既存の集計処理の書き換えを最小限に抑える方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "現在の定義を AWS Glue Data Catalog に移し、今後作成する EMR クラスターで Hive メタストアとして指定する。",
+      "correct": true,
+      "rationale": "AWS Glue Data Catalog は Hive メタストアと互換性があります。Hive の集計処理を引き続き使いながら、クラスターの外に置いた定義を Athena と共有できます。"
+    },
+    {
+      "id": "b",
+      "text": "S3 に保存した SQL を毎晩実行して Hive のテーブルを作り、Athena 用には AWS Glue のクローラーで売上データを走査する。",
+      "correct": false,
+      "rationale": "クローラーはデータから列の構成を推定し、カタログに定義を作ります。Hive は保存した SQL から別の定義を作るため、列を変更したときに両者が食い違う可能性があります。"
+    },
+    {
+      "id": "c",
+      "text": "現在の定義をクラスター内の HDFS に書き出し、クラスター終了後にそこから共有先の AWS Glue Data Catalog に移す。",
+      "correct": false,
+      "rationale": "クラスター内の分散ファイルシステムである HDFS は一時的な保存領域です。クラスターが終了すると、そこに書き出した定義は失われ、カタログに移すために取り出せません。"
+    },
+    {
+      "id": "d",
+      "text": "現在の定義を AWS Glue Data Catalog に移し、夜間の集計処理を AWS Glue の Spark ジョブとして Python で実装する。",
+      "correct": false,
+      "rationale": "定義を Athena と共有できますが、Hive の集計処理を Python で書き直すことになります。Hive のメタストアを切り替える方が既存処理の変更を抑えられます。"
+    }
+  ],
+  "explanation": "売上データは S3 に残っています。毎晩作り直しているのは、データの場所や列の名前、型を記したテーブル定義です。この情報をクラスターの外にある AWS Glue Data Catalog に移します。\n\nこのカタログは Hive メタストアと互換性があるため、次のクラスターでも Hive の集計処理を活用できます。Athena も同じ定義を参照して S3 の売上データを検索できます。クローラーでデータを調べて Athena 用の定義を作る案では、Hive 側の定義と管理が分かれます。",
+  "keyPoints": [
+    "EMR のクラスターを作り直す場合、Hive メタストアとして AWS Glue Data Catalog を使うとテーブル定義を引き継げる",
+    "Athena と EMR で同じ S3 データを扱うときは、データの場所と列の定義をカタログで共有できる"
+  ],
+  "references": [
+    {
+      "title": "Serverless Data Integration - AWS Glue FAQs",
+      "url": "https://aws.amazon.com/glue/faqs/"
+    },
+    {
+      "title": "Data discovery and cataloging in AWS Glue",
+      "url": "https://docs.aws.amazon.com/glue/latest/dg/catalog-and-crawler.html"
+    },
+    {
+      "title": "When should I use Athena? - Amazon Athena",
+      "url": "https://docs.aws.amazon.com/athena/latest/ug/when-should-i-use-ate.html"
+    },
+    {
+      "title": "Working with storage and file systems with Amazon EMR - Amazon EMR",
+      "url": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-file-systems.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.5-data-lake-and-analytics"
+  ],
+  "pool": "mockA",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}
