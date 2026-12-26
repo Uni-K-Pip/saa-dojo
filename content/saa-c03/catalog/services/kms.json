@@ -497,6 +497,21 @@
       "checkedAt": "2026-12-14"
     },
     {
+      "id": "kms.manual-rotation-new-key",
+      "title": "手動のローテーションでは新しい KMS キーに置き換え、キー ID や ARN での参照は更新する",
+      "kind": "feature",
+      "text": "AWS KMS の手動のローテーションは、今の KMS キーの代わりに、新しく作った KMS キーを使う方法である。アプリケーションがキー ID やキー ARN でキーを参照しているときは、その参照を更新する必要がある。エイリアスで参照していれば、使うキーを変えるときに、コードを書き換える代わりに、エイリアスのターゲットの KMS キーを変えればよい。元のキーで暗号化したデータを KMS が復号できるように、元のキーは有効なまま残す。切り替えたあとの対称暗号キーでの Decrypt では、キーの指定を省けば、暗号化に使ったキーが自動で使われる。非対称キーでの Decrypt と Verify、HMAC キーでの VerifyMac はキーの指定が必須で、元の操作に使ったキーをもう指していないエイリアスでは失敗するので、操作ごとに正しいキーを記録して指定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Rotate keys manually",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys-manually.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
       "id": "kms.deletion-waiting-period",
       "title": "KMS キーの削除は待機期間のあとに実行され、元に戻せない",
       "kind": "constraint",
@@ -880,5 +895,6 @@
     }
   ],
   "createdBy": "cx7",
-  "createdAt": "2026-11-16"
+  "createdAt": "2026-11-16",
+  "updatedAt": "2026-12-26"
 }

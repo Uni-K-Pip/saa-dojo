@@ -193,6 +193,20 @@
       "checkedAt": "2026-11-14"
     },
     {
+      "id": "dynamodb.two-capacity-modes",
+      "title": "容量のモードは、オンデマンドとプロビジョンドの 2 つ",
+      "kind": "feature",
+      "text": "DynamoDB のテーブルで使えるスループットのモードは、オンデマンドモードとプロビジョンドモードの 2 つである。どちらを選ぶかで、テーブルの容量を管理する方法と、テーブルの読み書きに対する課金の方法が決まる。負荷の要件に合わせて選ぶ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "DynamoDB throughput capacity",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/capacity-mode.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
       "id": "dynamodb.capacity-units",
       "title": "RCU と WCU の定義",
       "kind": "quota",
@@ -702,6 +716,21 @@
         }
       ],
       "checkedAt": "2026-11-14",
+      "recheck": "default-value"
+    },
+    {
+      "id": "dynamodb.eventual-read-latency",
+      "title": "強力な整合性が要らないなら、結果整合性の読み取りで遅延と費用を抑える",
+      "kind": "feature",
+      "text": "DynamoDB のレイテンシーを下げる方法の 1 つは、強力な整合性のある読み取りが要らないアプリケーションで、既定の結果整合性のある読み取りを使うことである。結果整合性のある読み取りは、費用が低い。また、複数のアベイラビリティーゾーンから読み取れるので、要求元と同じ場所にあるアベイラビリティーゾーンを選ぶことができ、レイテンシーが下がる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Troubleshooting latency issues in Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TroubleshootingLatency.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
       "recheck": "default-value"
     },
     {
