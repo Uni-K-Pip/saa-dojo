@@ -19,46 +19,46 @@
   "difficulty": 1,
   "type": "single",
   "selectCount": 1,
-  "stem": "ある会社の開発者の IAM ユーザーには、S3 バケット reports-bucket のすべてのオブジェクトを読む操作（s3:GetObject）を許可（Allow）するポリシーが付いています。しかし、このユーザーがオブジェクトを読もうとすると、アクセスが拒否されます。調べると、同じユーザーに付いている別のポリシーで、そのオブジェクトを読む操作（s3:GetObject）が明示的に拒否（Deny）されていました。アクセスが拒否される理由として正しいものはどれですか。",
+  "stem": "ある会社の開発者が使う IAM ユーザーには、Amazon S3 のバケット reports-bucket のすべてのオブジェクトを読む操作（s3:GetObject）を許可（Allow）するポリシーが付いています。しかし、このユーザーがオブジェクトを読もうとすると、アクセスが拒否されます。調べると、同じユーザーに付いている別のポリシーで、そのオブジェクトを読む操作（s3:GetObject）が明示的に拒否（Deny）されていました。アクセスが拒否される理由として正しいものはどれですか。",
   "options": [
     {
       "id": "a",
       "text": "最初に評価されたポリシーの結果が採用され、あとから評価される Allow のポリシーは無視されるため。",
       "correct": false,
-      "rationale": "IAM はポリシーの評価順で結果を決めません。順番にかかわらず、すべての該当するポリシーを見たうえで、明示的な拒否があれば拒否します。"
+      "rationale": "最初に評価されたポリシーの結果が採用されるわけではありません。この 2 つのポリシーのどちらを先に見ても、リクエストに当てはまる明示的な Deny があるため、拒否されます。"
     },
     {
       "id": "b",
       "text": "Allow と Deny が両方あると互いに打ち消し合い、暗黙的な拒否になるため。",
       "correct": false,
-      "rationale": "打ち消し合うのではありません。明示的な Deny が優先される結果として拒否になります。打ち消し合うなら、Allow が別にあれば許可される場合が生じてしまいます。"
+      "rationale": "Allow と Deny は打ち消し合いません。このリクエストには明示的な Deny が当てはまり、それが Allow より優先されるので、暗黙的な拒否ではなく、明示的な拒否になります。"
     },
     {
       "id": "c",
-      "text": "その操作に当てはまる明示的な Deny は、ほかのどのポリシーの Allow よりも優先されるため。",
+      "text": "そのリクエストに当てはまる明示的な Deny は、ほかのどのポリシーの Allow よりも優先されるため。",
       "correct": true,
-      "rationale": "許可されるかの判断では、そのリクエストに当てはまる明示的な Deny が 1 つでもあれば、Allow があっても拒否が優先されます。「許可しているのにアクセスできない」ときは、当てはまる拒否がないかを疑います。"
+      "rationale": "リクエストに当てはまる明示的な Deny が 1 つでもあれば、Allow があっても拒否されます。この問題では、オブジェクトを読むリクエストに、別のポリシーの Deny が当てはまります。"
     },
     {
       "id": "d",
       "text": "同じユーザーに複数のポリシーが付いていると、IAM がすべてのポリシーを無効にするため。",
       "correct": false,
-      "rationale": "複数のポリシーを付けても無効にはなりません。ポリシーは合わせて評価され、許可のない操作と、明示的な拒否がある操作が拒否されます。"
+      "rationale": "同じユーザーに複数のポリシーを付けても、それだけで無効になることはありません。この問題で拒否されるのは、付いているポリシーの 1 つに、リクエストに当てはまる明示的な Deny があるためです。"
     }
   ],
-  "explanation": "IAM のアクセスの判断は、次の順で考えます。IAM ユーザーのリクエストは、当てはまる許可（Allow）も明示的な拒否（Deny）もなければ、拒否されます（暗黙的な拒否）。同じアカウントの中での操作なら、原則として、ポリシーで明示的に許可（Allow）されていれば許可されます（アクセス許可の境界など、ほかの種類のポリシーで制限されている場合は別です）。ただし、そのリクエストに当てはまる明示的な拒否（Deny）がどこかのポリシーにあれば、許可があっても拒否が優先されます。\n\nこの問題では、Allow のポリシーがあっても、別のポリシーの明示的な Deny が優先されるため、アクセスが拒否されます。ポリシーが評価される順番は結果に影響しません。「許可しているのにアクセスできない」という場面では、そのリクエストに当てはまる Deny がどこかにないかを調べるのが基本です。",
+  "explanation": "この問題では、オブジェクトを読むリクエストに、許可（Allow）のポリシーと、明示的な拒否（Deny）のポリシーの両方が当てはまります。このように両方が当てはまるときは、明示的な拒否が優先され、アクセスは拒否されます。Deny がどのポリシーに書かれていても、同じです。\n\n明示的な拒否とは別に、暗黙的な拒否もあります。たとえば、この IAM ユーザーがオブジェクトを読むリクエストに、当てはまる Allow も Deny もなければ、暗黙的に拒否されます。\n\n「許可しているのにアクセスできない」という場面では、そのリクエストに当てはまる Deny がないかを調べます。アクセス許可の境界など、ほかの種類のポリシーで制限されていないかも確かめます。",
   "keyPoints": [
     "リクエストに当てはまる明示的な Deny は、どの Allow よりも優先される",
-    "IAM ユーザーのリクエストに当てはまる Allow も Deny もなければ、暗黙的に拒否される。ポリシーの評価順は結果に影響しない"
+    "許可しているのにアクセスできないときは、当てはまる Deny や、アクセス許可の境界などによる制限がないかを調べる"
   ],
   "references": [
     {
-      "title": "Policy evaluation logic",
+      "title": "Policy evaluation logic - AWS Identity and Access Management",
       "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
     },
     {
-      "title": "What is IAM?",
-      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+      "title": "How AWS enforcement code logic evaluates requests to allow or deny access - AWS Identity and Access Management",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html"
     }
   ],
   "lessonRefs": [
