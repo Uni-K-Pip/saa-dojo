@@ -382,18 +382,14 @@
     },
     {
       "id": "config.iam-user-mfa-rules",
-      "title": "MFA 未設定の検出は Config、操作の制限は IAM",
+      "title": "MFA が有効でない IAM ユーザーを Config で見つける",
       "kind": "feature",
-      "text": "AWS Config のマネージドルール iam-user-mfa-enabled は、IAM ユーザーの多要素認証（MFA）が有効かを定期的に確認し、有効でないユーザーが 1 人でもいれば非準拠と判定する。この確認は、IAM ユーザーなどのグローバルな IAM リソースの種類を、少なくとも 1 つのリージョンで記録している場合に行われる。API の操作を MFA で保護するには、IAM ポリシーに MFA の条件を付ける。",
+      "text": "AWS Config のマネージドルール iam-user-mfa-enabled は、IAM ユーザーの多要素認証（MFA）が有効かを定期的に確認し、有効でないユーザーが 1 人でもいれば非準拠と判定する。少なくとも 1 つのリージョンで IAM ユーザー（AWS::IAM::User）を記録していれば、ルールを追加したすべてのリージョンで確認が行われる。IAM ユーザーを記録できるのは、2022 年 2 月より前から AWS Config を使えたリージョンである。",
       "depth": "core",
       "sources": [
         {
           "title": "iam-user-mfa-enabled",
           "url": "https://docs.aws.amazon.com/config/latest/developerguide/iam-user-mfa-enabled.html"
-        },
-        {
-          "title": "Secure API access with MFA",
-          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_configure-api-require.html"
         }
       ],
       "checkedAt": "2026-12-27"

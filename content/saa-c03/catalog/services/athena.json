@@ -335,7 +335,7 @@
       "id": "athena.partition-definition-load",
       "title": "パーティションキーの定義とパーティションの追加",
       "kind": "feature",
-      "text": "Athena の外部テーブル（CREATE EXTERNAL TABLE）をパーティションに分けるには、作成時に PARTITIONED BY 句で、分割に使うキーを定義する。作成後に追加するパーティションは、S3 のパスが小文字で、country=us のような Hive 形式なら MSCK REPAIR TABLE で、それ以外の形式なら手作業の ALTER TABLE ADD PARTITION で追加できる。パーティション射影を設定した表に Athena の SQL で DML クエリを実行するときは、表の設定からパーティションの値と場所が計算され、手作業での追加は要らない。",
+      "text": "Athena の外部テーブルをパーティションに分けるには、作成時に PARTITIONED BY 句で、分割に使うキーを定義する。パーティションの場所は、s3:// で始まる S3 のパスにする。作成後に追加するパーティションは、パスが小文字で country=us のような Hive 形式なら、MSCK REPAIR TABLE で追加できる。Hive 形式でないパスは、ALTER TABLE ADD PARTITION で手作業で追加する。パーティション射影を設定した表に Athena の SQL で DML クエリを実行するときは、手作業での追加は要らない。",
       "depth": "detail",
       "sources": [
         {
