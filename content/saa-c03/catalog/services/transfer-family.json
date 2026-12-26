@@ -298,7 +298,7 @@
     },
     {
       "id": "transfer-family.presigned-url-not-sftp",
-      "title": "署名付き URL は HTTP、SFTP は SSH を使う",
+      "title": "S3 の署名付き URL は HTTP で使う",
       "kind": "constraint",
       "text": "S3 の署名付き URL は、作成時に HTTP メソッドを指定し、使うときも同じメソッドでリクエストを送る（アップロードなら PUT）。一方、SFTP は SSH を使うファイル転送のプロトコルである。SFTP に対応したサーバーは、AWS Transfer Family で作成できる。",
       "depth": "core",
@@ -316,9 +316,9 @@
     },
     {
       "id": "transfer-family.keep-client-settings",
-      "title": "SFTP 移行でクライアントの設定を保つ",
+      "title": "SFTP 移行でクライアント側の鍵の更新を避ける",
       "kind": "feature",
-      "text": "SFTP サーバーを AWS Transfer Family へ移すとき、移行元のホスト鍵（サーバーの身元を示す秘密鍵）を取り込んで使うと、クライアントに記録されたサーバーの公開鍵（known_hosts）の更新を避けられる。独自のホスト名で接続させるには、DNS でその名前をサーバーのエンドポイントに向ける。サービスマネージドの利用者には、ユーザー名と、認証用の SSH 公開鍵を設定できる。",
+      "text": "SFTP サーバーを AWS Transfer Family へ移すとき、移行元のホスト鍵（サーバーの身元を示す秘密鍵）を取り込むと、クライアントが保存しているサーバーの公開鍵を更新せずに済む。登録済みの独自ドメインのホスト名で接続させるには、DNS でその名前をサーバーのエンドポイントに向ける。",
       "depth": "detail",
       "sources": [
         {
@@ -328,10 +328,6 @@
         {
           "title": "Working with custom hostnames",
           "url": "https://docs.aws.amazon.com/transfer/latest/userguide/requirements-dns.html"
-        },
-        {
-          "title": "Working with service-managed users",
-          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/service-managed-users.html"
         }
       ],
       "checkedAt": "2026-12-27"

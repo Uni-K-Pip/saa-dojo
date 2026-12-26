@@ -1385,9 +1385,9 @@
     },
     {
       "id": "iam.mfa-api-enforcement-condition",
-      "title": "API で MFA を必須にするにはポリシーの条件が要る",
+      "title": "API 操作に MFA を求めるポリシーの条件",
       "kind": "constraint",
-      "text": "API 操作に MFA を必須にするには、IAM ユーザーに MFA デバイスを設定し、さらに MFA の条件をポリシーに加える。MFA で認証したかどうかは、条件キー aws:MultiFactorAuthPresent が true かどうかで確かめる。アクセスキーなどの長期の認証情報には、このキーが含まれない。",
+      "text": "IAM ユーザーの API 操作に MFA を求めるには、MFA デバイスを設定し、条件キー aws:MultiFactorAuthPresent を使う条件をポリシーに加える。対象にできるのは、一時的な認証情報に対応するサービスの API である。長期のアクセスキーにはこのキーが含まれない。利用者は、MFA の情報を付けて AWS STS から受け取った一時的な認証情報を使う。",
       "depth": "core",
       "sources": [
         {

@@ -1066,7 +1066,7 @@
     },
     {
       "id": "cloudfront.origin-cert-trust",
-      "title": "カスタムオリジンの証明書が自己署名だと 502 になる",
+      "title": "カスタムオリジンの HTTPS 証明書が自己署名だと 502",
       "kind": "constraint",
       "text": "CloudFront がカスタムオリジンと HTTPS で通信するときは、オリジンの証明書が信頼された認証局の発行であることを確認する。オリジンが自己署名や期限切れの証明書を返すと、CloudFront は接続を切り、閲覧者に HTTP 502 を返す。中間証明書を含む証明書チェーンがそろっていない場合も、接続を切る。",
       "depth": "detail",
@@ -1082,12 +1082,16 @@
       "id": "cloudfront.request-collapsing-key",
       "title": "リクエストの集約にはキャッシュキーの一致が必要",
       "kind": "constraint",
-      "text": "CloudFront は、キャッシュにないオブジェクトをカスタムオリジンから取得している間に、同じエッジロケーションへ同じオブジェクトのリクエストが届くと、オリジンへの取得を 1 回にまとめることがある。まとめるのは、キャッシュキー（キャッシュを見分ける値の組）が同じリクエストだけである。キーに含めたヘッダーなどの値が違えば、別々にオリジンへ転送する。キャッシュを無効にするポリシー CachingDisabled を使うと、まとめない。",
+      "text": "CloudFront は、キャッシュにないオブジェクトをカスタムオリジンから取得している間に、同じエッジロケーションへ同じオブジェクトのリクエストが届くと、オリジンへの取得を 1 回にまとめることがある。まとめるのは、キャッシュキー（キャッシュ内のオブジェクトを識別する値）が同じリクエストだけである。キーに含めたヘッダーなどの値が違えば、別々にオリジンへ転送する。キャッシュを無効にするポリシー CachingDisabled を使うと、まとめない。",
       "depth": "detail",
       "sources": [
         {
           "title": "Request and response behavior for custom origins",
           "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html"
+        },
+        {
+          "title": "Understand the cache key",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-the-cache-key.html"
         }
       ],
       "checkedAt": "2026-12-27"
@@ -1108,9 +1112,9 @@
     },
     {
       "id": "cloudfront.failover-per-request",
-      "title": "切り替え後も次のキャッシュミスではプライマリから試す",
+      "title": "指定した優先順位なら切り替え後もまずプライマリへ",
       "kind": "feature",
-      "text": "CloudFront のオリジンフェイルオーバーでは、GET リクエストに対してプライマリオリジンが切り替え対象のステータスコードを返すと、CloudFront がそのリクエストを予備のセカンダリオリジンへ送る。前のリクエストがセカンダリへ切り替わっていても、次にキャッシュにないオブジェクトのリクエストが届くと、まずプライマリへ送る。",
+      "text": "CloudFront のオリジンフェイルオーバーで、オリジンの選択基準を Default（指定した優先順位）にすると、前のリクエストが予備のセカンダリオリジンへ切り替わっていても、キャッシュにないオブジェクトの次のリクエストは、まずプライマリオリジンへ送られる。セカンダリへ送るのは、プライマリへのリクエストが失敗したあとである。",
       "depth": "detail",
       "sources": [
         {
@@ -1142,7 +1146,7 @@
       "id": "cloudfront.free-transfer-vs-s3",
       "title": "S3 と CloudFront のインターネット転送料の違い",
       "kind": "pricing",
-      "text": "S3 からインターネットへの転送は、AWS の全サービス・全リージョンの合算で月 100 GB まで無料である（中国と GovCloud を除く）。CloudFront の従量課金では、インターネットへの転送が月 1 TB まで無料である。無料分を超えた転送の料金は、S3 ではバケットのあるリージョンをもとに、CloudFront では配信地域ごとの転送量をもとに決まる。",
+      "text": "S3 からインターネットへの転送は、AWS の全サービス・全リージョンの合算で月 100 GB まで無料である（中国と GovCloud を除く）。CloudFront の従量課金では、インターネットへの転送が月 1 TB まで無料である（AWS European Sovereign Cloud を除く）。無料分を超えた転送の料金は、S3 ではバケットのあるリージョンをもとに、CloudFront では配信地域ごとの転送量をもとに決まる。",
       "depth": "detail",
       "sources": [
         {

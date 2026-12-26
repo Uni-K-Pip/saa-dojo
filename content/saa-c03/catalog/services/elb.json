@@ -1304,9 +1304,9 @@
     },
     {
       "id": "elb.alb-unauthenticated-request",
-      "title": "ALB の認証は既定でサインインへ誘導する",
+      "title": "ALB の認証は未認証なら既定で IdP へ送る",
       "kind": "feature",
-      "text": "ALB の HTTPS リスナーで OIDC または Amazon Cognito による認証を使うと、既定では、未認証の利用者は ID プロバイダー（IdP）へリダイレクトされ、サインインを求められる。認証に成功すると、ALB は IdP から受け取った利用者の情報をターゲットへ送る。未認証時の動作を allow に変えると、未認証のリクエストもターゲットへ転送する。",
+      "text": "ALB の HTTPS リスナーで OIDC または Amazon Cognito による認証を使うと、未認証のリクエストは、既定では ID プロバイダー（IdP）へリダイレクトされる。認証に成功すると、ALB は IdP から受け取った利用者の情報をターゲットへ送る。未認証時の動作を allow に変えると、未認証のリクエストもターゲットへ転送する。",
       "depth": "detail",
       "sources": [
         {
@@ -1329,13 +1329,9 @@
       "id": "elb.gwlb-flow-tuple-fields",
       "title": "GWLB がフローを見分けるのに使う情報",
       "kind": "feature",
-      "text": "GWLB は、同じフロー（ひと続きの通信）を同じ仮想アプライアンスへ送り続ける。TCP・UDP のフローは、既定では 5 タプル（送信元と宛先の IP アドレスとポート、トランスポートプロトコル）で見分ける。設定を変えると、ポートを使わない 3 タプルや、送信元と宛先の IP アドレスだけを使う 2 タプルも選べる。",
+      "text": "GWLB は既定で、TCP・UDP のフロー（ひと続きの通信）を 5 タプル（送信元と宛先の IP アドレスとポート、トランスポートプロトコル）で見分け、同じフローを同じ仮想アプライアンスへ送る。設定を変えると、ポートを使わない 3 タプルか、送信元と宛先の IP アドレスを使う 2 タプルも選べる。ただし、Transit Gateway のアプライアンスモードを有効にした場合、3 タプルと 2 タプルには対応していない。",
       "depth": "detail",
       "sources": [
-        {
-          "title": "What is a Gateway Load Balancer?",
-          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html"
-        },
         {
           "title": "Edit target group attributes for your Gateway Load Balancer",
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/edit-target-group-attributes.html"
@@ -1381,7 +1377,7 @@
       "id": "elb.round-robin-vs-outstanding",
       "title": "ALB のラウンドロビンと最小未処理リクエスト数",
       "kind": "feature",
-      "text": "ALB が転送先のターゲットを新たに選ぶとき、既定のラウンドロビンは、正常なターゲットを順番に選ぶ。最小未処理リクエスト数の方式は、処理中のリクエストが最も少ないターゲットを選ぶ。",
+      "text": "ALB が転送先のターゲットを新たに選ぶとき、既定のラウンドロビンは、通常、正常なターゲットを順番に選ぶ。最小未処理リクエスト数の方式は、処理中のリクエストが最も少ないターゲットを選ぶ。",
       "depth": "core",
       "sources": [
         {

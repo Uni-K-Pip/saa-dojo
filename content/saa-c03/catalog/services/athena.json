@@ -335,7 +335,7 @@
       "id": "athena.partition-definition-load",
       "title": "パーティションキーの定義とパーティションの追加",
       "kind": "feature",
-      "text": "Athena の外部テーブル（CREATE EXTERNAL TABLE）をパーティションに分けるには、作成時に PARTITIONED BY 句で、分割に使うキーを定義する。作成後に、MSCK REPAIR TABLE や ALTER TABLE ADD PARTITION のコマンドで、パーティションをテーブルに追加してからクエリする。パーティション射影を使う場合は、テーブルに設定したプロパティからパーティションの値と場所が計算されるため、手作業での追加は要らない。",
+      "text": "Athena の外部テーブル（CREATE EXTERNAL TABLE）をパーティションに分けるには、作成時に PARTITIONED BY 句で、分割に使うキーを定義する。作成後のパーティションの追加には、S3 のパスが country=us のような Hive 形式なら MSCK REPAIR TABLE を、それ以外の形式なら ALTER TABLE ADD PARTITION を使う。パーティション射影を設定した表を Athena でクエリするときは、表の設定からパーティションの値と場所が計算されるため、手作業での追加は要らない。",
       "depth": "detail",
       "sources": [
         {
@@ -351,9 +351,9 @@
     },
     {
       "id": "athena.uncompressed-text-full-scan",
-      "title": "非圧縮テキストは 1 列だけでも全体をスキャン",
+      "title": "スキャン量課金では非圧縮テキストは全体が対象",
       "kind": "pricing",
-      "text": "Amazon Athena は、S3 に 1 つの非圧縮テキストファイルとして置いた表から 1 つの列だけを取り出すクエリでも、ファイル全体をスキャンする。スキャンしたデータ量に応じて支払う料金では、このファイル全体の分がかかる。",
+      "text": "Athena の SQL クエリに、スキャンしたデータ量に応じた料金を使う場合、S3 の 1 つの非圧縮テキストファイルに置いた表から 1 つの列だけを取り出しても、ファイル全体がスキャンされ、その分の料金がかかる。",
       "depth": "core",
       "sources": [
         {

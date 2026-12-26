@@ -1357,7 +1357,7 @@
       "id": "dynamodb.batch-write-capacity",
       "title": "BatchWriteItem も容量は項目ごとに計算する",
       "kind": "constraint",
-      "text": "DynamoDB の BatchWriteItem は、まとめて受け取った各項目を、個別の PutItem（書き込み）か DeleteItem（削除）の要求として処理する。書き込み容量は、各項目のサイズを 1 KB 単位に切り上げてから合計して計算する。書き込みの要求も削除の要求も、書き込み容量を消費する。",
+      "text": "DynamoDB の BatchWriteItem で複数の項目をまとめて書き込むとき、書き込み容量は、各項目のサイズを 1 KB 単位に切り上げてから合計して計算する。たとえば、500 バイトと 3.5 KB の 2 項目を書き込むと、4 KB ではなく 5 KB として計算する。削除の要求も、書き込み容量を消費する。",
       "depth": "core",
       "sources": [
         {

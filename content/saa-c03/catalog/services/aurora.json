@@ -1130,12 +1130,16 @@
       "id": "aurora.shared-snapshot-kms-access",
       "title": "暗号化スナップショットを別アカウントに渡す鍵",
       "kind": "constraint",
-      "text": "別の AWS アカウントから共有された、暗号化済みの Aurora DB クラスタースナップショットをコピーするには、暗号化に使われた KMS キーへのアクセスが必要である。既定の KMS キーで暗号化したスナップショットは、共有する前にコピーして、カスタマー管理キーで暗号化し直す必要がある。",
+      "text": "別の AWS アカウントから共有された、暗号化済みの Aurora DB クラスタースナップショットをコピーするには、暗号化に使われた KMS キーへのアクセスが必要である。既定の KMS キーで暗号化したスナップショットは、共有できない。別のアカウントに渡すには、カスタマー管理キーを作って相手にアクセスを許可し、そのキーでコピーしたスナップショットを共有する。",
       "depth": "detail",
       "sources": [
         {
           "title": "DB cluster snapshot copying",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_CopySnapshot.html"
+        },
+        {
+          "title": "Sharing encrypted snapshots",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/share-encrypted-snapshot.html"
         }
       ],
       "checkedAt": "2026-12-27"
@@ -1255,7 +1259,7 @@
       "id": "aurora.on-demand-instance-billing",
       "title": "オンデマンドのプロビジョンドは停止か削除まで課金",
       "kind": "pricing",
-      "text": "Aurora のプロビジョンド DB インスタンスをオンデマンドで使うと、起動してから停止または削除するまでの時間に応じて、インスタンス料金がかかる。1 時間未満の端数は秒単位で計算し、作成、起動、変更などのあとは最低 10 分の料金がかかる。",
+      "text": "Aurora のプロビジョンド DB インスタンスをオンデマンドで使うと、起動してから停止または削除するまでの時間に応じて、インスタンス料金がかかる。",
       "depth": "core",
       "sources": [
         {
