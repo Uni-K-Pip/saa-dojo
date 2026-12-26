@@ -244,9 +244,23 @@
     },
     {
       "id": "cloudfront.vpc-origins-restrictions",
-      "title": "VPC オリジンの制約",
+      "title": "VPC オリジンで使えないロードバランサーと機能",
       "kind": "constraint",
-      "text": "VPC オリジンには、Gateway Load Balancer を指定できない。gRPC と、Lambda@Edge のオリジンリクエスト・オリジンレスポンストリガーも非対応である。オリジンにする ALB、NLB、EC2 インスタンスにはセキュリティグループの関連付けが必要で、CloudFront のマネージドプレフィックスリストなどからのインバウンド通信を許可する。",
+      "text": "VPC オリジンには、Gateway Load Balancer を指定できない。gRPC と、Lambda@Edge のオリジンリクエスト・オリジンレスポンストリガーも非対応である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Restrict access with VPC origins - Amazon CloudFront",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "cloudfront.vpc-origins-security-group",
+      "title": "VPC オリジンにするリソースにはセキュリティグループが必要",
+      "kind": "constraint",
+      "text": "VPC オリジンにする ALB、NLB、EC2 インスタンスには、セキュリティグループを関連付ける必要がある。CloudFront からの通信を届かせるには、そのセキュリティグループで、CloudFront からのインバウンド通信を許可する。",
       "depth": "detail",
       "sources": [
         {
