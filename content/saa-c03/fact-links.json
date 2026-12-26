@@ -1761,7 +1761,7 @@
         {"start":473,"end":598,"tail":"する方式ではありません。","facts":["vpc.sharing-security-groups"]},
         {"start":598,"end":678,"tail":"ロイする必要があります。","facts":["cloudformation.stacksets-update-propagation","cloudformation.stacksets-multi-account"]}
       ],
-      "answer": ["ram.prefix-list-sharing","vpc.sg-rule-sources"]
+      "answer": ["ram.prefix-list-sharing","vpc.sg-rule-sources","vpc.prefix-list-update"]
     },
     "saa-1.2-w2m-017": {
       "hash": "d2554cbe8ed2",
@@ -4629,7 +4629,7 @@
         {"start":634,"end":736,"tail":"くと異常と判定できます。","facts":["route53.private-endpoint-health-check"]},
         {"start":736,"end":781,"tail":"00 は検知できません。","facts":["route53.tcp-health-check"]}
       ],
-      "answer": ["route53.cloudwatch-alarm-health"]
+      "answer": ["route53.cloudwatch-alarm-health","cloudwatch.synthetics-canary-vpc"]
     },
     "saa-2.2-w2c-007": {
       "hash": "799d0d755cf1",
@@ -5877,7 +5877,7 @@
         {"start":147,"end":237,"tail":"ンスを残さずに済みます。","facts":["batch.compute-scaling"]},
         {"start":237,"end":294,"tail":"GPU は得られません。","facts":["ecs.ec2-capacity-when"]}
       ],
-      "answer": ["batch.compute-types","batch.compute-scaling"]
+      "answer": ["batch.compute-types","batch.compute-scaling","batch.gpu-jobs"]
     },
     "saa-3.2-ind-004": {
       "hash": "9456fe0f30b4",
@@ -6439,7 +6439,7 @@
         {"start":274,"end":339,"tail":"の速さには関係しません。","facts":["rds.multi-az-instance"]},
         {"start":341,"end":410,"tail":"リ秒を大きく下回ります。","facts":["aurora.replica-shared-storage"]}
       ],
-      "answer": ["rds.read-replica"]
+      "answer": ["rds.read-replica","rds.replica-lag-stale-read"]
     },
     "saa-3.3-g7-008": {
       "hash": "56b90ba2ce5a",
@@ -7252,7 +7252,7 @@
         {"start":0,"end":108,"tail":"件数には偏りが生じます。","facts":["elb.round-robin-vs-outstanding"]},
         {"start":108,"end":184,"tail":"ッションを無効にします。","facts":["elb.alb-routing-algorithms","elb.sticky-alb"]}
       ],
-      "answer": ["elb.alb-routing-algorithms"]
+      "answer": ["elb.alb-routing-algorithms","elb.round-robin-vs-outstanding"]
     },
     "saa-3.4-ind-005": {
       "hash": "8e984210a76f",
@@ -12059,7 +12059,6 @@
     "documentdb.replicas-read-scaling": "b32b1c8daf89",
     "documentdb.storage-auto-grow": "9c11aa568f62",
     "documentdb.storage-six-copies": "19a3d446b36d",
-    "documentdb.vpc-only": "5c3a28d36eb5",
     "dynamodb.auto-scaling": "468d2c0437c9",
     "dynamodb.batch-write-capacity": "621124728854",
     "dynamodb.burst-capacity": "9f0242edd583",
@@ -17440,7 +17439,7 @@
     "fc-r25c-057": {"hash":"1655b8529269","answer":["fargate.service-auto-scaling","ecs.service-auto-scaling"],"facts":["fargate.service-auto-scaling","ecs.service-auto-scaling"]},
     "fc-r25c-058": {"hash":"dddf522b9f68","answer":["lambda.concurrency-formula"],"facts":["lambda.concurrency-formula"]},
     "fc-r25c-059": {"hash":"e9c976deb066","answer":["lambda.event-source-mapping"],"facts":["lambda.event-source-mapping"]},
-    "fc-r25c-060": {"hash":"36669dd7beb4","answer":["s3.block-public-access"],"facts":["s3.block-public-access","documentdb.vpc-only"]},
+    "fc-r25c-060": {"hash":"36669dd7beb4","answer":["s3.block-public-access"],"facts":["s3.block-public-access"]},
     "fc-r25c-061": {"hash":"de4809ed8fa3","answer":["s3.object-lock","s3.object-lock-protection-end"],"facts":["s3.object-lock","s3.object-lock-protection-end","s3.object-lock-version-scope"]},
     "fc-r25c-062": {"hash":"9053071d1aae","answer":["s3.sse-default-behavior","kms.sse-s3-managed-keys"],"facts":["s3.sse-default-behavior","kms.sse-s3-managed-keys"]},
     "fc-r25c-063": {"hash":"fff3ef71716e","answer":["kms.sse-kms-permissions","s3.sse-kms-decryption"],"facts":["kms.sse-kms-permissions","s3.sse-kms-decryption","s3.default-encryption-new-objects","kms.s3-sse-kms-key-choice"]},
