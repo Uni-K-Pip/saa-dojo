@@ -11,6 +11,7 @@ import { computeMaterialCoverage } from '../../../scripts/coverage.mjs';
 import * as schema from '../../../scripts/lib/schema.mjs';
 import { catalogHash } from '../../../scripts/lib/catalog.mjs';
 import { questionLinkHash } from '../../../scripts/lib/fact-links.mjs';
+import { placeQuestionMarks } from '../../../scripts/lib/question-marks.mjs';
 import { materialHash } from '../../../scripts/lib/material-status.mjs';
 import { buildContent } from '../lib/content-build.mjs';
 
@@ -282,6 +283,12 @@ describe('問題の理由と解説の対応', () => {
     expect(build(opts).ok).toBe(false);
   });
 
+  it('文の終わりのあとの閉じ括弧までを、1 つの文として印を置ける', () => {
+    const text = '【S3 を使います。】次に設定を確認します。';
+    const end = text.indexOf('次に');
+    expect(placeQuestionMarks(text, [{ start: 0, end, tail: '使います。】' }, { start: end, end: text.length, tail: '確認します。' }]).problems).toEqual([]);
+  });
+
   it('ない問題とハッシュのない事実を断る', () => {
     expect(messages(questionFixture({}, [])).join()).toMatch(/この問題はありません/);
     const opts = questionFixture();
@@ -339,6 +346,17 @@ describe('問題の理由と解説の対応', () => {
     expect(issues(opts)).toHaveLength(1);
     for (const key of ['factLinks', 'factRefs']) expect(build(opts).output('practice-d1')[0]).not.toHaveProperty(key);
     expect(computeMaterialCoverage(loaded(opts)).facts).toMatchObject({ reach: { tier1: { reached: 0 } }, recall: { tier1: { reached: 0 } } });
+  });
+
+  it('外した事実は、問題の文が変わっても、未検証に戻っても factRefs から戻さない。問題ファイルに書かれた数は変えない', () => {
+    const referred = { ...question, factRefs: ['s3.first', 's3.second'] };
+    const changed = questionFixture({}, [{ ...referred, explanation: '変更後の説明です。'.repeat(10) }]);
+    const pending = { ...questionFixture({}, [referred]), review: {} };
+    for (const opts of [changed, pending]) {
+      opts.facts = qFacts.map((f) => f.id === 's3.second' ? { ...f, text: f.text + '追記。' } : f);
+      expect(build(opts).output('practice-d1')[0]).toMatchObject({ factRefs: ['s3.first'] });
+      expect(computeMaterialCoverage(loaded(opts)).facts).toMatchObject({ recall: { tier1: { reached: 1 } }, questionFacts: 2 });
+    }
   });
 
   it('誤答の理由と補足は到達だけ、決め手は想起にも数え、対応がない問題だけ factRefs を使う', () => {

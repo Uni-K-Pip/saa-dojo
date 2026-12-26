@@ -8,6 +8,7 @@ import { parseInlineChecks } from './inline-check.mjs';
 import { parseCatalogLinks } from './catalog.mjs';
 import { isHeldOutPool } from './pools.mjs';
 import { LIST_KINDS } from './coverage-lists.mjs';
+import { withoutDroppedRefs } from './fact-links.mjs';
 
 const REVIEW_STATES = ['verified', 'pending', 'needs-fix', 'rejected'];
 const DIAGRAM_TYPES = ['architecture', 'decision', 'position', 'timeline', 'layers'];
@@ -197,7 +198,7 @@ export function listCoverage(lists, ctx) {
  * extraRefs: 目標の定義に入らない参照（図・実物・シナリオの factRefs）。参考の数だけに使う
  * factLinks: 画面に出してよい「くわしい説明」（scripts/lib/fact-links.mjs の checkFactLinks の links。ビルドと同じ物）
  */
-export function coreFactReach(facts, { texts = [], questionFactRefs = [], questions = [], extraRefs = [], factLinks = null, entryOf = (id) => id }) {
+export function coreFactReach(facts, { texts = [], questionFactRefs = [], questions = [], extraRefs = [], factLinks = null, droppedRefs = new Map(), entryOf = (id) => id }) {
   const linked = new Set();
   for (const text of texts) {
     for (const l of parseCatalogLinks(text)) if (l.kind === 'entry' && l.slug) linked.add(`${entryOf(l.id)}.${l.slug}`);
@@ -210,8 +211,8 @@ export function coreFactReach(facts, { texts = [], questionFactRefs = [], questi
   const refs = new Set(questionFactRefs);
   for (const q of questions) {
     for (const id of q.factRefs ?? []) refs.add(id);
-    // 対応があれば、決め手が 0 件でも factRefs には戻らない。
-    const answer = factLinks?.questions?.get(q.id)?.answer ?? q.factRefs ?? [];
+    // 対応があれば、決め手が 0 件でも factRefs には戻らない。対応から外した事実は、対応がなくなっても数えない。
+    const answer = factLinks?.questions?.get(q.id)?.answer ?? withoutDroppedRefs(q, droppedRefs).factRefs ?? [];
     for (const id of answer) {
       asked.add(id);
       if (!isHeldOutPool(q.pool)) withoutMocks.add(id);

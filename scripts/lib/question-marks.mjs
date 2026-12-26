@@ -1,5 +1,5 @@
 // Markdown の文と、問題の解説の文で共通。直前の空白は読み飛ばす。
-export const SENTENCE_END = /[。！？][」』）)]*$/;
+export const SENTENCE_END = /[。！？][」』）)】］\]〕》〉]*$/;
 
 /** 選択肢の理由に付ける印。番号は画面に出る順で、説明は選択肢の id から引く。 */
 export function placeOptionMarks(order, options = {}) {

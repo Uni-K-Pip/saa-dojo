@@ -127,6 +127,9 @@ export function checkFactLinks({ data, items, materialStatus, questions = [], re
           continue;
         }
       }
+      const dropped = used.filter((id) => Object.hasOwn(data.facts, id) && known.has(id) && !usable.has(id));
+      // 問題の文があとで変わっても、確かめ直すまで、外した事実を factRefs から戻さない
+      if (question && dropped.length) droppedRefs.set(key, new Set(dropped));
       const hash = question ? questionLinkHash(item.data) : materialHash(section, materialHashInput(section, item));
       if (record.hash !== hash) {
         warn('fact-links-stale', `${label} ${key}: 対応を作ったあとに内容が変わりました。作り直すまで、くわしい説明の印を出しません`);
@@ -142,10 +145,8 @@ export function checkFactLinks({ data, items, materialStatus, questions = [], re
         warn('fact-links-stale', `${label} ${key}: 検証済みではありません。検証済みになるまで、くわしい説明の印を出しません`);
         continue;
       }
-      const dropped = used.filter((id) => Object.hasOwn(data.facts, id) && known.has(id) && !usable.has(id));
       if (dropped.length) warn('fact-links-stale-fact', `${label} ${key}: 対応を作ったあとに変わったか、検証済みでなくなった事実 ${dropped.length} 件を、くわしい説明から外します: ${listOf(dropped)}`);
       if (question) {
-        if (dropped.length) droppedRefs.set(key, new Set(dropped));
         const options = Object.fromEntries(Object.entries(record.options).map(([id, facts]) => [id, keep(facts)]).filter(([, facts]) => facts.length));
         const marks = keepMarks(record.marks);
         if (Object.keys(options).length || marks.length) links.questions.set(key, { options, marks, answer: keep(record.answer) });

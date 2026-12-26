@@ -16,7 +16,7 @@ import { DEFAULT_ROOT, HIDDEN_STATUSES, loadContent, localToday, statusOf, textM
 import { RECHECK_DAYS, buildCatalogModel, daysBetween, effectiveStatus, entryIdFor, recheckLimit } from './lib/catalog.mjs';
 import { MATERIAL_SECTIONS, checkMaterialStatus, existingMaterialItems, materialKeyOf } from './lib/material-status.mjs';
 import { checkSimFiles, simContext } from './lib/sim.mjs';
-import { checkFactLinks, withoutDroppedRefs } from './lib/fact-links.mjs';
+import { checkFactLinks } from './lib/fact-links.mjs';
 import {
   CHECKS_PER_LESSON,
   FIGURES_PER_LESSON,
@@ -299,7 +299,8 @@ export function computeMaterialCoverage(content) {
   const reach = coreFactReach(facts, {
     factLinks,
     texts: [...content.lessons, ...cheatsheets, ...shown('labs', content.labs), ...shown('patterns', content.patterns)].map((x) => x.body),
-    questions: content.questions.filter(({ data }) => questionIds.has(data.id)).map(({ data }) => withoutDroppedRefs(data, droppedRefs)),
+    droppedRefs,
+    questions: content.questions.filter(({ data }) => questionIds.has(data.id)).map(({ data }) => data),
     entryOf: (id) => entryIdFor(content.serviceIndex, id),
     extraRefs: [
       ...content.diagrams.flatMap(({ data }) => data.factRefs ?? []),
