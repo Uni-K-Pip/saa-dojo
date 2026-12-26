@@ -109,6 +109,9 @@ describe('保留模試の保護', () => {
     const kept = ids.slice(1);
     const view = await resumeMockA('short', [removed, ...kept], { [removed]: ['b'], [kept[0]!]: ['a'] });
     expect(await screen.findByText(/この問題は現在のコンテンツにありません/)).toHaveTextContent('採点には含めません');
+    await user.click(screen.getByRole('button', { name: '見直し・提出' }));
+    expect(screen.getByText('回答済み 1 / 64 問 ・ 未回答 63 問 ・ フラグ 0 問')).toBeInTheDocument();
+    await user.click(screen.getByRole('listitem', { name: '問 1（採点に含めない）' }));
     await confirmSubmission(user);
     const events = await db.events.toArray();
     expect(events.filter((e) => e.type === 'answer')).toMatchObject([{ questionId: kept[0], correct: true }]);

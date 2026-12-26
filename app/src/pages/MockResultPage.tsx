@@ -40,7 +40,7 @@ const OTHER_CONDITIONS = '解いた問題の正誤と自信度は、ほかの条
 function readinessNote(result: MockResultEvent, events: readonly AppEvent[], pct: number) {
   if (!isHeldOutPool(result.kind)) return null;
   if (!READINESS_POOLS.includes(result.kind)) {
-    return `${mockKindLabel(result.kind)}の結果は、合格準備度の条件 1（保留模試 A・B の結果）には使いません。${OTHER_CONDITIONS}`;
+    return `${mockKindLabel(result.kind)}の結果は、合格準備度の条件 1（保留模試 A・B の結果）には使いません。${result.answered > 0 ? OTHER_CONDITIONS : ''}`;
   }
   const first = firstAttempt(events, result.kind);
   if (first?.sessionId === result.sessionId) {
