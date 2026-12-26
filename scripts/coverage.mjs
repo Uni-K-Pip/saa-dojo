@@ -16,7 +16,7 @@ import { DEFAULT_ROOT, HIDDEN_STATUSES, loadContent, localToday, statusOf, textM
 import { RECHECK_DAYS, buildCatalogModel, daysBetween, effectiveStatus, entryIdFor, recheckLimit } from './lib/catalog.mjs';
 import { MATERIAL_SECTIONS, checkMaterialStatus, existingMaterialItems, materialKeyOf } from './lib/material-status.mjs';
 import { checkSimFiles, simContext } from './lib/sim.mjs';
-import { checkFactLinks } from './lib/fact-links.mjs';
+import { checkFactLinks, withoutDroppedRefs } from './lib/fact-links.mjs';
 import {
   CHECKS_PER_LESSON,
   FIGURES_PER_LESSON,
@@ -285,7 +285,7 @@ export function computeMaterialCoverage(content) {
   const facts = catalog.entries.flatMap(({ data: e }) => e.facts.map((f) => ({ id: f.id, tier: e.tier, depth: f.depth })));
   // 「くわしい説明」は、ビルドが画面に出すのと同じ物だけを数える
   const existing = existingMaterialItems(content);
-  const { links: factLinks } = checkFactLinks({
+  const { links: factLinks, droppedRefs } = checkFactLinks({
     data: content.factLinks.data,
     questions: content.questions,
     reviewStatus: content.reviewStatus.data,
@@ -299,7 +299,7 @@ export function computeMaterialCoverage(content) {
   const reach = coreFactReach(facts, {
     factLinks,
     texts: [...content.lessons, ...cheatsheets, ...shown('labs', content.labs), ...shown('patterns', content.patterns)].map((x) => x.body),
-    questions: content.questions.filter(({ data }) => questionIds.has(data.id)).map(({ data }) => data),
+    questions: content.questions.filter(({ data }) => questionIds.has(data.id)).map(({ data }) => withoutDroppedRefs(data, droppedRefs)),
     entryOf: (id) => entryIdFor(content.serviceIndex, id),
     extraRefs: [
       ...content.diagrams.flatMap(({ data }) => data.factRefs ?? []),

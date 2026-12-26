@@ -16,6 +16,8 @@ export function FactMarks({ marks, children }: { marks: readonly Mark[]; childre
   const root = useRef<HTMLDivElement>(null);
   const value = useMemo(() => ({ marks, open, show: setOpen }), [marks, open]);
   const mark = open === null ? undefined : marks[open];
+  // 開いているあいだに、別のタブや同期で「出さない」に変わったら、閉じておく（「出す」に戻したときに、押していないのに開かない）
+  if (open !== null && !mark) setOpen(null);
   const pressed = () => root.current?.querySelector<HTMLButtonElement>(`button[data-fact-mark="${open}"]`) ?? null;
   const close = () => {
     setOpen(null);

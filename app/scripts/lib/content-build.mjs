@@ -14,7 +14,7 @@ import { buildSimOutputs, checkSimsForBuild } from './sim-build.mjs';
 import { checkMaterialsForBuild, excludedRefWarnings, existingStatuses } from './material-build.mjs';
 import { factMarkProblems, inspectMarkdown } from './markdown-crosscheck.mjs';
 import { placeOptionMarks, placeQuestionMarks } from '../../../scripts/lib/question-marks.mjs';
-import { FACT_LINKS_FILE, MARKED_SECTIONS, checkFactLinks } from '../../../scripts/lib/fact-links.mjs';
+import { FACT_LINKS_FILE, MARKED_SECTIONS, checkFactLinks, withoutDroppedRefs } from '../../../scripts/lib/fact-links.mjs';
 import { CourseSchema } from '../../../scripts/lib/course.mjs';
 import { buildCourseOutput, checkCourseForBuild } from './course-build.mjs';
 import { labPatternTexts } from '../../../scripts/lib/lab-pattern.mjs';
@@ -407,7 +407,7 @@ function crossCheck(parsed, err, warn) {
 // 出してよい印の全部を、画面と同じ解析で実際に置けるかも確かめ、置けない印があればビルドを止める
 function checkFactLinksForBuild(parsed, err, warn) {
   const items = existingMaterialItems(parsed);
-  const { issues, links } = checkFactLinks({
+  const { issues, links, droppedRefs } = checkFactLinks({
     data: parsed.factLinks,
     questions: parsed.questions,
     reviewStatus: parsed.reviewStatus,
@@ -433,6 +433,7 @@ function checkFactLinksForBuild(parsed, err, warn) {
     for (const message of problems) err(rel, `くわしい説明の印を画面に置けません: ${message}`);
   }
   parsed.checkedFactLinks = links;
+  parsed.droppedRefs = droppedRefs;
 }
 
 // ---------- 出力の組み立て ----------
@@ -497,7 +498,7 @@ export function buildOutputs(parsed, schema, { includeUnverified = false } = {})
     }
     const links = parsed.checkedFactLinks?.questions.get(data.id);
     const extra = links ? { factLinks: { options: links.options, marks: links.marks } } : {};
-    questions.push({ ...data, services: canon(data.services), status, ...extra });
+    questions.push({ ...withoutDroppedRefs(data, parsed.droppedRefs ?? new Map()), services: canon(data.services), status, ...extra });
   }
   questions.sort((a, b) => cmp(a.id, b.id));
   const byPool = (pool) => questions.filter((q) => q.pool === pool);

@@ -347,6 +347,18 @@ describe('問題の採点後の印', () => {
     expect(screen.getByRole('link', { name: '題 s3.c' })).toHaveAttribute('href', '/services/s3?f=c');
   });
 
+  it('説明を開いたまま「出さない」に変わると閉じ、「出す」に戻しても、押すまで開かない', async () => {
+    const { user } = await practice();
+    const setting = (value: boolean, at: number): SettingEvent => ({ type: 'setting', key: 'factMarks', value, eventId: `ev-set-00000${at}`, deviceId: 'd', at });
+    await user.click(screen.getByRole('button', { name: '選択肢 E のくわしい説明（2 件）' }));
+    await screen.findByRole('dialog');
+    await act(async () => void (await db.events.add(setting(false, 3))));
+    await waitFor(noMarks);
+    await act(async () => void (await db.events.add(setting(true, 4))));
+    await waitFor(() => expect(document.querySelectorAll('.fact-mark')).toHaveLength(4));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('模試の回答済み・一覧・見直し・提出確認には出さず、結果の解説から開く', async () => {
     const user = userEvent.setup();
     useFakeContent(makeContentFiles([{ ...q, pool: 'mockA' }], catalog));

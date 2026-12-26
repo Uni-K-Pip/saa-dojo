@@ -271,7 +271,8 @@ describe('問題の理由と解説の対応', () => {
     ['対応にない決め手', { answer: ['s3.extra'] }, /answer の事実/],
     ['位置が解説の外', { marks: [{ ...mark1, end: explanation.length + 1 }] }, /解説の外/],
     ['段落をまたぐ', { marks: [{ ...mark1, end: explanation.length, tail: '説明します。' }] }, /段落/],
-    ['文の途中', { marks: [{ ...mark2, start: mark2.start + 1 }] }, /文の途中/],
+    ['文の途中', { marks: [{ ...mark2, start: mark2.start + 1 }] }, /始めの位置が文の途中/],
+    ['文の途中で終わる', { marks: [{ ...mark1, end: 3, tail: part1.slice(0, 3) }] }, /終わりの位置が文の途中/],
     ['末尾の違い', { marks: [{ ...mark2, tail: '異なります。' }] }, /tail/],
     ['重なる範囲', { marks: [{ ...mark2, start: 0 }, mark2] }, /重なって/],
     ['順が逆', { marks: [mark2, mark1] }, /順に並んで/],
@@ -327,16 +328,17 @@ describe('問題の理由と解説の対応', () => {
     }
   });
 
-  it('変更・未検証の事実だけを外し、空の選択肢・文・決め手・問題を残さない', () => {
-    const opts = questionFixture();
+  it('変更・未検証の事実だけを外し、空の選択肢・文・決め手・問題を残さない。外した事実は factRefs からも外す', () => {
+    const opts = questionFixture({}, [{ ...question, factRefs: ['s3.first', 's3.second'] }]);
     opts.facts = qFacts.map((f) => f.id === 's3.second' ? { ...f, text: f.text + '追記。' } : f);
     expect(issues(opts)).toEqual([expect.objectContaining({ level: 'warning', code: 'fact-links-stale-fact' })]);
-    expect(build(opts).output('practice-d1')[0].factLinks).toEqual({ options: { a: ['s3.first'] }, marks: [] });
+    expect(build(opts).output('practice-d1')[0]).toMatchObject({ factLinks: { options: { a: ['s3.first'] }, marks: [] }, factRefs: ['s3.first'] });
     expect(computeMaterialCoverage(loaded(opts)).facts.recall.tier1.reached).toBe(0);
     opts.catalog = catalogStatus(opts.facts);
     delete opts.catalog['s3.first'];
     expect(issues(opts)).toHaveLength(1);
-    expect(build(opts).output('practice-d1')[0]).not.toHaveProperty('factLinks');
+    for (const key of ['factLinks', 'factRefs']) expect(build(opts).output('practice-d1')[0]).not.toHaveProperty(key);
+    expect(computeMaterialCoverage(loaded(opts)).facts).toMatchObject({ reach: { tier1: { reached: 0 } }, recall: { tier1: { reached: 0 } } });
   });
 
   it('誤答の理由と補足は到達だけ、決め手は想起にも数え、対応がない問題だけ factRefs を使う', () => {

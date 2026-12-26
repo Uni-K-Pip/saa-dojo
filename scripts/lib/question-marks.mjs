@@ -16,7 +16,8 @@ export function placeOptionMarks(order, options = {}) {
 
 /**
  * 解説の段落に印を置く。位置は trim する前の文字列の UTF-16 の位置。印の番号は marks の添字。
- * 印を始められるのは、段落の頭、行の頭（段落の中の改行のあと。箇条書きの行）、文の終わりのあと
+ * 印を始められるのは、段落の頭、行の頭（段落の中の改行のあと。箇条書きの行）、文の終わりのあと。
+ * 終えられるのは、文の終わりと、行の終わり（句点のない箇条書きの行）
  */
 export function placeQuestionMarks(text, marks = []) {
   const problems = [];
@@ -51,6 +52,8 @@ export function placeQuestionMarks(text, marks = []) {
       fail('始めの位置が文の途中か、空白です');
     } else if (/\s|[\uD800-\uDBFF]/.test(text[end - 1])) {
       fail('終わりの位置が見える文字のすぐ後ろではありません');
+    } else if (!SENTENCE_END.test(text.slice(block.start, end)) && /^[^\S\n]*\S/.test(text.slice(end, block.end))) {
+      fail('終わりの位置が文の途中です');
     } else if (tail !== undefined && !text.slice(block.start, end).endsWith(tail)) {
       fail('tail が解説と合いません');
     } else {

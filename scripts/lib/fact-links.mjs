@@ -60,15 +60,17 @@ const listOf = (ids) => ids.slice(0, LISTED_MAX).join(', ') + (ids.length > LIST
  *   questions: [{ rel, data }]、reviewStatus: review-status.json の中身
  *   catalogEntries: [{ data }]、catalogStatus: catalog-status.json の中身
  *   presentIds: 区分ごとの鍵の集合（ファイルはあるがスキーマに通らなかった教材を含む。省略可）
- * 戻り値: { issues: [{ level, code, rel, message }], links }
+ * 戻り値: { issues: [{ level, code, rel, message }], links, droppedRefs }
  *   links は区分ごとの Map。lessons・cheatsheets・guides は id → [{ start, end, at?, row?, facts }]、
  *   flashcards は id → { facts, answer }、glossary は用語 → { facts }、questions は id → { options, marks, answer }。
  *   検証済みでない教材、対応を作ったあとに変わった教材、変わったか検証済みでなくなった事実は入らない
+ *   droppedRefs は、問題の id → 対応から外した事実の集合（問題そのものの factRefs からも外すため。withoutDroppedRefs に渡す）
  */
 export function checkFactLinks({ data, items, materialStatus, questions = [], reviewStatus, catalogEntries, catalogStatus, presentIds = {} }) {
   const issues = [];
   const links = Object.fromEntries([...MARKED_SECTIONS, ...LISTED_SECTIONS, 'questions'].map((section) => [section, new Map()]));
-  if (!data) return { issues, links };
+  const droppedRefs = new Map();
+  if (!data) return { issues, links, droppedRefs };
   const error = (message) => issues.push({ level: 'error', code: 'fact-links', rel: FACT_LINKS_FILE, message });
   const warn = (code, message) => issues.push({ level: 'warning', code, rel: FACT_LINKS_FILE, message });
 
@@ -143,6 +145,7 @@ export function checkFactLinks({ data, items, materialStatus, questions = [], re
       const dropped = used.filter((id) => Object.hasOwn(data.facts, id) && known.has(id) && !usable.has(id));
       if (dropped.length) warn('fact-links-stale-fact', `${label} ${key}: 対応を作ったあとに変わったか、検証済みでなくなった事実 ${dropped.length} 件を、くわしい説明から外します: ${listOf(dropped)}`);
       if (question) {
+        if (dropped.length) droppedRefs.set(key, new Set(dropped));
         const options = Object.fromEntries(Object.entries(record.options).map(([id, facts]) => [id, keep(facts)]).filter(([, facts]) => facts.length));
         const marks = keepMarks(record.marks);
         if (Object.keys(options).length || marks.length) links.questions.set(key, { options, marks, answer: keep(record.answer) });
@@ -155,5 +158,13 @@ export function checkFactLinks({ data, items, materialStatus, questions = [], re
       }
     }
   }
-  return { issues, links };
+  return { issues, links, droppedRefs };
+}
+
+/** 問題の factRefs から、対応から外した事実を除く。印が全部外れた問題で、同じ事実を、画面の一覧と集計に戻さない */
+export function withoutDroppedRefs(question, droppedRefs) {
+  const dropped = droppedRefs.get(question.id);
+  if (!dropped || !question.factRefs) return question;
+  const factRefs = question.factRefs.filter((id) => !dropped.has(id));
+  return { ...question, factRefs: factRefs.length ? factRefs : undefined };
 }
