@@ -1,0 +1,76 @@
+{
+  "id": "saa-3.5-r25-003",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.5",
+  "knowledgeRefs": [
+    "3.5-K1",
+    "3.5-S5"
+  ],
+  "services": [
+    "Amazon Athena",
+    "Amazon S3",
+    "Amazon RDS",
+    "AWS Glue",
+    "Amazon Redshift",
+    "Amazon EC2"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "フェデレーテッドクエリ",
+    "データレイク",
+    "SQL"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "機材のレンタル会社は、貸出履歴を Amazon S3 に保存しています。履歴のテーブル定義は AWS Glue Data Catalog に登録済みです。各機材の現在の所属店は Amazon RDS for PostgreSQL の台帳で管理しています。両方のデータに機材 ID があります。分析担当者は月に数回、過去の貸出件数を現在の所属店別に SQL で集計します。所属店は集計のたびに業務用の台帳から読み取る決まりです。分析用サーバーの管理は避けたいと考えています。運用の手間が最も少ない方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon Athena のデータソースコネクタを RDS に接続し、フェデレーテッドクエリで台帳と Data Catalog に定義した貸出履歴を結合する。",
+      "correct": true,
+      "rationale": "Athena はコネクタを通して RDS の台帳を読み、S3 の履歴と結合できます。台帳の写しを更新する処理も、SQL の実行用サーバーの管理も要りません。"
+    },
+    {
+      "id": "b",
+      "text": "毎晩取得する RDS の DB スナップショットのうち最新のものを S3 にエクスポートし、Amazon Athena で台帳と貸出履歴を結合する。",
+      "correct": false,
+      "rationale": "S3 に出力した台帳はスナップショットを取得した時点のものです。その後に機材の所属店が変わっても、集計には変更前の所属店が使われます。"
+    },
+    {
+      "id": "c",
+      "text": "RDS と Amazon Redshift Serverless を zero-ETL 統合し、S3 上の貸出履歴と台帳を Redshift で結合する。",
+      "correct": false,
+      "rationale": "zero-ETL 統合では Redshift へのデータの複製を AWS が管理します。集計で読み取る台帳は Redshift 側の複製になり、業務用の台帳を参照する決まりに合いません。"
+    },
+    {
+      "id": "d",
+      "text": "Amazon EC2 インスタンスに S3 と RDS に接続できる SQL エンジンを導入し、集計のたびに両方に接続して台帳と貸出履歴を結合する。",
+      "correct": false,
+      "rationale": "業務用の台帳から所属店を取得できますが、SQL エンジンを動かすインスタンスの OS や導入したソフトウェアを自社で管理する必要があります。"
+    }
+  ],
+  "explanation": "Amazon Athena のフェデレーテッドクエリは、別々の場所にあるデータを SQL でまとめて調べる機能です。データソースコネクタは、Athena が外部のデータベースを読み取るための接続役です。\n\nこの構成では、貸出履歴は Data Catalog のテーブル定義を使って S3 から読み、所属店はコネクタを通じて RDS の台帳から読みます。機材 ID で結合すれば、現在の所属店別に集計できます。Athena では SQL の実行基盤を自社で管理する必要もありません。\n\nRedshift の zero-ETL 統合もデータの更新にかかる手間を減らせますが、集計に使うのは Redshift に複製された台帳です。",
+  "keyPoints": [
+    "Athena は AWS Glue Data Catalog のテーブル定義を使って S3 のデータを照会できる",
+    "S3 と対応する外部のデータベースを元の場所で分析するには、Athena のフェデレーテッドクエリを使う"
+  ],
+  "references": [
+    {
+      "title": "Use Amazon Athena Federated Query - Amazon Athena",
+      "url": "https://docs.aws.amazon.com/athena/latest/ug/federated-queries.html"
+    },
+    {
+      "title": "When should I use Athena? - Amazon Athena",
+      "url": "https://docs.aws.amazon.com/athena/latest/ug/when-should-i-use-ate.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.5-data-lake-and-analytics"
+  ],
+  "pool": "mockB",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

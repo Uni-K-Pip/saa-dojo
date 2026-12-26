@@ -3,45 +3,57 @@
   "exam": "SAA-C03",
   "domain": 1,
   "taskStatement": "1.1",
-  "knowledgeRefs": ["1.1-S5", "1.1-S3"],
-  "services": ["Amazon SQS", "AWS Identity and Access Management (IAM)", "Amazon ECS"],
+  "knowledgeRefs": [
+    "1.1-S5",
+    "1.1-S3"
+  ],
+  "services": [
+    "Amazon SQS",
+    "AWS Identity and Access Management (IAM)",
+    "Amazon ECS"
+  ],
   "qualifier": "minimal-change",
-  "tags": ["リソースベースポリシー", "キューポリシー", "クロスアカウント", "Amazon SQS", "アイデンティティベースポリシー"],
+  "tags": [
+    "リソースベースポリシー",
+    "キューポリシー",
+    "クロスアカウント",
+    "Amazon SQS",
+    "アイデンティティベースポリシー"
+  ],
   "difficulty": 2,
   "type": "single",
   "selectCount": 1,
-  "stem": "ある物流会社では、受注システムのアカウント A に Amazon SQS のキューがあります。別のアカウント B で動く出荷管理アプリケーションが、このキューにメッセージを送信する必要があります。アプリケーションは Amazon ECS のタスクとして動き、アカウント B のタスクロールを使って AWS を呼び出していますが、このロールには SQS の操作の許可がまだありません。アプリケーションのコードは変更せず、現在のタスクロールのまま送信できるようにしたいと考えています。この要件を満たす設定はどれですか。",
+  "stem": "ある物流会社では、受注システムのアカウント A に Amazon SQS のキューがあります（暗号化に AWS KMS のキーは使っていません）。別のアカウント B で Amazon ECS のタスクとして動く出荷管理アプリケーションが、このキューにメッセージを送信する必要があります。アプリケーションは、アカウント B のタスクロールの認証情報で、このキューに対して SendMessage を呼び出しますが、このロールの IAM ポリシーでは SQS の操作がまだ許可されていません。アプリケーションのコードは変更せず、送信には引き続き現在のタスクロールの認証情報を使う必要があります。この要件を満たす設定はどれですか。",
   "options": [
     {
       "id": "a",
       "text": "アカウント A のキューのアクセスポリシーで、アカウント B のタスクロールに sqs:SendMessage を許可する。さらに、アカウント B のタスクロールの IAM ポリシーでも、このキューへの sqs:SendMessage を許可する。",
       "correct": true,
-      "rationale": "SQS のキューはリソースベースポリシー（アクセスポリシー）を持てます。別アカウントのロールを Principal に指定して許可し、ロールの所属するアカウント側でも許可することで、ロールを切り替えずにクロスアカウントで送信できます。コードの変更も不要です。"
+      "rationale": "キューのアクセスポリシーの Principal にアカウント B のタスクロールを指定し、そのロールの IAM ポリシーでも対象キューへの sqs:SendMessage を許可します。送信には引き続きアカウント B のタスクロールの認証情報を使います。"
     },
     {
       "id": "b",
-      "text": "アカウント A のキューのアクセスポリシーでだけ、アカウント B のタスクロールに sqs:SendMessage を許可する。アカウント B のタスクロールの IAM ポリシーは変更しない。",
+      "text": "アカウント A のキューのアクセスポリシーだけを変更し、アカウント B のタスクロールに sqs:SendMessage を許可する。アカウント B のタスクロールの IAM ポリシーは変更しない。",
       "correct": false,
-      "rationale": "アカウント B のタスクロールのまま、アカウント A のキューに直接送信するには、キューのアクセスポリシーと、タスクロールの IAM ポリシーの両方で sqs:SendMessage を許可する必要があります。タスクロール側に許可がないと、送信は拒否されます。"
+      "rationale": "アカウント B のタスクロールのまま、アカウント A のキューに直接送信するには、キューのアクセスポリシーと、タスクロールの IAM ポリシーの両方で sqs:SendMessage を許可する必要があります。タスクロール側に許可がないので、送信は拒否されます。"
     },
     {
       "id": "c",
-      "text": "アカウント A に sqs:SendMessage を許可した IAM ロールを作成してアカウント B を信頼させ、アプリケーションを変更して実行時にそのロールを AssumeRole してから送信する。",
+      "text": "アカウント A に sqs:SendMessage を許可した IAM ロールを作成し、アカウント B のタスクロールが引き受けられるようにする。アプリケーションを変更し、AssumeRole で取得した一時的な認証情報で送信する。",
       "correct": false,
-      "rationale": "アカウント A のロールを引き受ける方法もありますが、この案はアプリケーションを変更し、送信にはアカウント A のロールの一時的な認証情報を使います（タスクロールには、そのロールを引き受けるための sts:AssumeRole の許可も要ります）。コードを変更せず、現在のタスクロールのまま送信するという要件を満たしません。"
+      "rationale": "この案では、アカウント A のロールを引き受け、その一時的な認証情報で送信します。現在のタスクロールの認証情報で送信するという要件を満たしません。"
     },
     {
       "id": "d",
       "text": "アカウント A に IAM ユーザーを作成して sqs:SendMessage を許可し、そのアクセスキーを AWS Secrets Manager に保存して、アプリケーションが取り出して使うようにする。",
       "correct": false,
-      "rationale": "長期的なアクセスキーの管理が必要になり、送信にはタスクロールではなく IAM ユーザーの認証情報を使うことになります。現在のタスクロールのまま送信するという要件を満たしません。"
+      "rationale": "この案では、送信にタスクロールではなく IAM ユーザーのアクセスキーを使うことになります。現在のタスクロールの認証情報で送信するという要件を満たしません。長期的な認証情報であるアクセスキーの管理も増えます。"
     }
   ],
-  "explanation": "リソースベースポリシーは、キューやバケットのようなリソースに直接アタッチするポリシーで、Principal に別アカウントのプリンシパルを指定できます。別のアカウントのプリンシパルが、自分の権限のままリソースを直接呼び出すときは、リソースがあるアカウントの許可（リソースベースポリシー）と、呼び出す側のアカウントの IAM ポリシー（アイデンティティベースポリシー）の両方が必要です。同じアカウント内の SQS のキューなら、ほかに権限を制限するポリシーがなければ、どちらか一方の許可で足りますが、別のアカウントのキューを直接呼び出すときは両方が必要になる点が重要です。\n\nリソースベースポリシーでアクセスを許可する場合、呼び出し側のプリンシパルは自分の IAM ロールのまま、別のアカウントのリソースを直接使えます。ロールを切り替える必要がないので、既存のコードを変更せずに済みます。Amazon SQS、Amazon SNS、Amazon S3、AWS Lambda、AWS KMS などが、リソースベースポリシーでのクロスアカウントアクセスに対応しています。\n\n別アカウントのロールを AssumeRole する方法は柔軟で、対応する AWS SDK なら設定で切り替えられる場合もありますが、送信に使うのは現在のタスクロールではなく、引き受けたロールになります。IAM ユーザーのアクセスキーは長期的な認証情報になるため、避けます。",
+  "explanation": "アカウント B のタスクロールが、アカウント A のキューに直接送信するときは、両方のアカウントで許可が評価されます。アカウント A では、キューのアクセスポリシー（リソースベースポリシー）で、アカウント B のタスクロールに sqs:SendMessage を許可します。アカウント B では、タスクロールの IAM ポリシー（アイデンティティベースポリシー）で、このキューへの sqs:SendMessage を許可します。片方だけでは送信できません。\n\nこの構成では、アプリケーションはアカウント A のロールを引き受けず、アカウント B のタスクロールの認証情報で SendMessage を呼び出します。アカウント A のロールを引き受ける方法では、送信に使う認証情報が、引き受けたロールのものに変わります。",
   "keyPoints": [
-    "クロスアカウントで IAM ロールを切り替えずに使いたい → リソースベースポリシーを持つサービス（SQS、SNS、S3、Lambda、KMS）",
-    "別のアカウントの SQS キューへ、元の IAM ロールのまま直接送信するときは、キューのアクセスポリシーと、呼び出し側のロールの IAM ポリシーの両方で許可する",
-    "AssumeRole を使う方法では、元のロールではなく、引き受けたロールの権限で呼び出す。長期的なアクセスキーは避ける"
+    "別のアカウントの SQS キューへ元の IAM ロールのまま直接送信するときは、キューのアクセスポリシーと、そのロールの IAM ポリシーの両方で許可する",
+    "別のアカウントのロールを引き受けて送信する方法では、元のロールではなく、引き受けたロールの認証情報を使う"
   ],
   "references": [
     {
@@ -49,11 +61,17 @@
       "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies-cross-account-resource-access.html"
     },
     {
+      "title": "Cross-account policy evaluation logic - AWS Identity and Access Management",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html"
+    },
+    {
       "title": "Basic examples of Amazon SQS policies - Amazon Simple Queue Service",
       "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-basic-examples-of-sqs-policies.html"
     }
   ],
-  "lessonRefs": ["lesson-1.1-roles-federation"],
+  "lessonRefs": [
+    "lesson-1.1-roles-federation"
+  ],
   "pool": "practice",
   "needsSourceCheck": false,
   "createdBy": "w2c",

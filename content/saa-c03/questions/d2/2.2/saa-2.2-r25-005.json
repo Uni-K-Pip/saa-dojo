@@ -1,0 +1,77 @@
+{
+  "id": "saa-2.2-r25-005",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K8",
+    "2.2-K1"
+  ],
+  "services": [
+    "Elastic Load Balancing",
+    "Amazon EC2"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "Application Load Balancer",
+    "クロスゾーン負荷分散",
+    "サブネット"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "地図の校正サイトでは Elastic Load Balancing の Application Load Balancer（ALB）を使っています。ALB ではアベイラビリティーゾーン（AZ）A と B を有効にしています。両 AZ の Amazon EC2 インスタンスは同じターゲットグループに登録済みです。このグループではクロスゾーン負荷分散を無効にしています。AZ B のインスタンスをすべて登録から外し、代わりに AZ C のインスタンスを登録します。移設後は各 ALB ノードから、残したサーバーと移設先のサーバーの両方に転送できる必要があります。ALB で有効にする AZ の数を最小限にするには、どの構成にすればよいですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "ALB のサブネットは変更せず、ターゲットグループでクロスゾーン負荷分散を有効にする。",
+      "correct": false,
+      "rationale": "クロスゾーン負荷分散の対象は ALB で有効な AZ です。AZ C のインスタンスを登録しても、AZ C が無効のままではリクエストが届きません。"
+    },
+    {
+      "id": "b",
+      "text": "ALB には AZ A と C のサブネットを指定し、転送先の選択方式を最小未処理リクエスト数に変更する。",
+      "correct": false,
+      "rationale": "選択方式を変えても、クロスゾーン負荷分散は無効のままです。例えば AZ A のノードは AZ A のインスタンスの中から転送先を選びます。"
+    },
+    {
+      "id": "c",
+      "text": "ALB には AZ A と C のサブネットを指定し、ターゲットグループでクロスゾーン負荷分散を有効にする。",
+      "correct": true,
+      "rationale": "AZ A と C で ALB に必要な最小の 2 つの AZ がそろいます。クロスゾーン負荷分散を有効にすると、各ノードから両 AZ のインスタンスに転送できます。"
+    },
+    {
+      "id": "d",
+      "text": "ALB に AZ C のサブネットを追加し、ターゲットグループでクロスゾーン負荷分散を有効にする。",
+      "correct": false,
+      "rationale": "AZ B を有効にしたまま AZ C を追加すると、有効な AZ は計 3 つになります。移設後の転送先がある 2 つの AZ で要件を満たせます。"
+    }
+  ],
+  "explanation": "ALB で AZ を有効にすると、その AZ にリクエストを受け取るノードが作られます。移設先のインスタンスを転送先（ターゲット）に登録しても、ALB で AZ C を有効にするまではリクエストが届きません。AZ B のサブネットを AZ C のものに替えると、AZ A と合わせて ALB に必要な 2 つの AZ がそろいます。\n\n次に、各ノードが転送先を選べる範囲を確認します。クロスゾーン負荷分散が無効のままでは、選択方式を変えても転送先は同じ AZ 内に限られます。ターゲットグループで有効にすると、各ノードは AZ A と C の両方から転送先を選べます。",
+  "keyPoints": [
+    "ALB で EC2 インスタンスに転送するには、転送先の AZ を含む 2 つ以上の AZ を有効にする",
+    "クロスゾーン負荷分散を有効にすると、各ノードは有効な AZ をまたいで転送先を選べる"
+  ],
+  "references": [
+    {
+      "title": "How Elastic Load Balancing works - Elastic Load Balancing",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html"
+    },
+    {
+      "title": "Application Load Balancers - Elastic Load Balancing",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/application-load-balancers.html"
+    },
+    {
+      "title": "Edit target group attributes for your Application Load Balancer",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-2.2-ha-basics",
+    "lesson-3.4-edge-and-load-balancing"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

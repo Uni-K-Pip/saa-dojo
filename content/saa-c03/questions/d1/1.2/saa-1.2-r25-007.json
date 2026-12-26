@@ -1,0 +1,92 @@
+{
+  "id": "saa-1.2-r25-007",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K4",
+    "1.2-S1"
+  ],
+  "services": [
+    "AWS Lambda",
+    "AWS Identity and Access Management (IAM)",
+    "Amazon VPC",
+    "NAT gateway",
+    "Amazon RDS"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "リソースベースのポリシー",
+    "エイリアス",
+    "実行ロール",
+    "NAT ゲートウェイ"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "測量会社の AWS Lambda 関数は、Amazon VPC のプライベートサブネットから Amazon RDS を参照しています。取引先は別の AWS アカウントからこの関数の本番用エイリアスを呼び出す予定です。取引先は AWS Identity and Access Management (IAM) で現在のロールにこの呼び出しを許可済みです。測量会社側ではまだ許可していません。関数は今後、インターネット上の地図サービスにも IPv4 で接続します。通信は許可済みですが、外部への経路がありません。取引先が今のロールのまま利用できるよう、測量会社が行う設定はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "関数のリソースベースのポリシーで、Principal に取引先のアカウント、Resource に本番用エイリアスを指定して呼び出しを許可する。",
+      "correct": true,
+      "rationale": "関数側で取引先のアカウントに本番用エイリアスの呼び出しを許可できます。取引先のロールには既に許可があるため、今のロールのまま呼び出せます。"
+    },
+    {
+      "id": "b",
+      "text": "インターネットゲートウェイへの直接のルートを持つパブリックサブネットを用意し、関数の接続先をそのサブネットに変更する。",
+      "correct": false,
+      "rationale": "関数をパブリックサブネットに接続しても、関数にパブリック IPv4 アドレスは割り当てられません。そのため、インターネットゲートウェイへの直接のルートだけでは地図サービスに接続できません。"
+    },
+    {
+      "id": "c",
+      "text": "測量会社のアカウントに本番用エイリアスを呼び出せる IAM ロールを作る。信頼ポリシーで取引先のロールにこのロールの引き受けを許可する。",
+      "correct": false,
+      "rationale": "測量会社のロールを引き受けると、呼び出しには引き受けたロールの権限を使います。取引先が今のロールのまま関数を呼び出す条件を満たしません。"
+    },
+    {
+      "id": "d",
+      "text": "測量会社の Lambda 関数の実行ロールに、本番用エイリアスを Resource に指定して関数の呼び出しを許可するポリシーを追加する。",
+      "correct": false,
+      "rationale": "実行ロールは関数自身が AWS リソースを操作するときに使います。ここに許可を追加しても、取引先からの呼び出しに必要な関数側の許可にはなりません。"
+    },
+    {
+      "id": "e",
+      "text": "関数のプライベートサブネットから、パブリック NAT ゲートウェイを経由して VPC のインターネットゲートウェイに至る IPv4 の経路を設定する。",
+      "correct": true,
+      "rationale": "関数の接続先を変えずに、VPC からインターネットに出る経路を用意できます。RDS への接続を保ちながら、地図サービスにも IPv4 で接続できます。"
+    }
+  ],
+  "explanation": "取引先が自分のロールで関数を呼び出すには、取引先と測量会社の両方で許可が必要です。取引先のロールには既に許可があります。測量会社は関数に付けるリソースベースのポリシーで、呼び出しを許す相手（Principal）に取引先のアカウントを、対象（Resource）に本番用エイリアスを指定します。実行ロールに権限を追加しても、権限を得るのは関数自身です。\n\n関数から地図サービスへの IPv4 通信には、VPC 側にインターネットへの出口が必要です。パブリックサブネットに移しても、インターネットゲートウェイへ直接送る経路では地図サービスに届きません。関数は今のサブネットに接続したまま、パブリック NAT ゲートウェイ経由でインターネットゲートウェイに通信を送ります。",
+  "keyPoints": [
+    "別のアカウントから Lambda 関数を直接呼び出すには、呼び出し元と関数側の両方で許可が必要",
+    "関数のリソースベースのポリシーでは、Principal に許可する相手を、Resource に対象の関数やエイリアスを指定する",
+    "VPC に接続した Lambda 関数の IPv4 通信は、パブリック NAT ゲートウェイとインターネットゲートウェイを経由して外部に送れる"
+  ],
+  "references": [
+    {
+      "title": "Working with resource-based policies in Lambda",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html"
+    },
+    {
+      "title": "Giving Lambda Event Functions access to resources in an Amazon VPC",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html"
+    },
+    {
+      "title": "Cross-account policy evaluation logic - AWS Identity and Access Management",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html"
+    },
+    {
+      "title": "NAT gateways - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.1-roles-federation",
+    "lesson-1.2-vpc-network-security"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

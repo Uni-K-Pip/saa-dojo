@@ -1,6 +1,7 @@
 // 公開のたびに問題が除外・書き換えられても、途中のセッションや回答履歴が残る画面が壊れないこと
 import { beforeEach, describe, expect, it } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { db } from '../db/db';
 import type { MockSession, PracticeSession } from '../domain/session';
 import { answer, event, makeContentFiles, makeQuestion } from '../test/fixtures';
@@ -106,6 +107,41 @@ describe('コンテンツが変わったあとの画面', () => {
     expect(await screen.findByRole('heading', { name: /の結果/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '全問の解説' })).toBeInTheDocument();
     noCrash();
+  });
+
+  it('模試の結果: なくなった問題数と正誤の説明をドメイン別の表のすぐ下に出す', async () => {
+    renderApp('/mock/result/mock-old');
+    const section = await screen.findByRole('region', { name: 'ドメイン別' });
+    const table = within(section).getByRole('table');
+    const note = within(section).getByText('このうち 1 問は、問題の入れ替えや見直しのため、現在の教材にはありません（正解・不正解は解いたときの記録です）。');
+    expect(note.previousElementSibling).toBe(table.parentElement);
+    expect(screen.queryByText(/採点できないため/)).not.toBeInTheDocument();
+  });
+
+  it('採点後に外れた問題にも当時の正解・不正解・未回答の印を付け、不正解で絞れる', async () => {
+    const user = userEvent.setup();
+    useFakeContent(makeContentFiles([]));
+    renderApp('/mock/result/mock-old');
+    const section = within(await screen.findByRole('region', { name: '全問の解説' }));
+    const rows = section.getAllByText(/現在のコンテンツにありません/);
+    expect(rows).toHaveLength(3);
+    expect(within(rows[0]!).getByText('正解')).toHaveClass('badge', 'ok');
+    expect(within(rows[1]!).getByText('不正解')).toHaveClass('badge', 'ng');
+    expect(within(rows[2]!).getByText('未回答')).toHaveClass('badge', 'ng');
+    await user.click(section.getByRole('radio', { name: '不正解（1）' }));
+    const wrong = section.getByText(/現在のコンテンツにありません/);
+    expect(wrong).toHaveTextContent(REWRITTEN);
+    expect(within(wrong).getByText('不正解')).toHaveClass('badge', 'ng');
+  });
+
+  it('模試の結果: すべての問題が現在の教材にある回には説明を出さない', async () => {
+    await db.events.add(event('mock-result', {
+      sessionId: 'mock-current', kind: 'random', questionIds: [REWRITTEN], answered: 0, correct: 0, total: 1,
+      startedAt: T, elapsedMs: 0, timeLimitMs: 360_000,
+    }));
+    renderApp('/mock/result/mock-current');
+    const section = await screen.findByRole('region', { name: 'ドメイン別' });
+    expect(within(section).queryByText(/正解・不正解は解いたときの記録です/)).not.toBeInTheDocument();
   });
 
   it('弱点分析・復習・合格準備度・ホーム: 索引にない問題の回答は無視する', async () => {

@@ -508,6 +508,84 @@
       ],
       "checkedAt": "2026-12-26",
       "recheck": "default-value"
+    },
+    {
+      "id": "fsx.snapmirror-ontap-only-listed",
+      "title": "比較表で SnapMirror があるのは ONTAP",
+      "kind": "feature",
+      "text": "FSx の公式の比較表で、オンプレミスから AWS へのバックアップと災害復旧に NetApp SnapMirror が挙げられているのは FSx for NetApp ONTAP である。同じ項目で、FSx for OpenZFS と FSx for Windows File Server の欄には記載がない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Help Me Choose An Amazon FSx File System | Amazon Web Services",
+          "url": "https://aws.amazon.com/fsx/when-to-choose-fsx/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "fsx.lustre-client-required",
+      "title": "Lustre は専用クライアントを入れてマウントする",
+      "kind": "constraint",
+      "text": "FSx for Lustre は、POSIX に準拠し、性能に最適化した独自のプロトコルを使う。Linux インスタンスからファイルシステムをマウントするには、先にオープンソースの Lustre クライアントをインストールする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Installing the Lustre client",
+          "url": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/install-lustre-client.html"
+        },
+        {
+          "title": "Help Me Choose An Amazon FSx File System | Amazon Web Services",
+          "url": "https://aws.amazon.com/fsx/when-to-choose-fsx/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "fsx.lustre-provisioned-storage-billing",
+      "title": "Lustre の SSD・HDD は確保した容量に課金",
+      "kind": "pricing",
+      "text": "FSx for Lustre の SSD と HDD のストレージ料金は、確保（プロビジョニング）した容量の月間平均に対してかかる。料金は秒単位で按分される。公式の料金例では、スクラッチファイルシステムを毎日 8 時間の処理に使ったあと削除し、ストレージ料金を 1 日 8 時間分で計算している。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon FSx for Lustre Pricing",
+          "url": "https://aws.amazon.com/fsx/lustre/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "fsx.windows-provisioned-storage-billing",
+      "title": "Windows 版のストレージ料金は確保した容量にかかる",
+      "kind": "pricing",
+      "text": "FSx for Windows File Server のストレージ料金は、確保（プロビジョニング）した SSD または HDD の容量に対してかかる。重複排除や圧縮でより多くのデータを保存できるようになっても、支払うのは確保したストレージの分である。スループット容量の料金は、ストレージ容量とは別の項目である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon FSx for Windows File Server Pricing",
+          "url": "https://aws.amazon.com/fsx/windows/pricing/"
+        },
+        {
+          "title": "Choose the right SMB file storage",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/optimize-costs-microsoft-workloads/storage-fsx-smb.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "fsx.windows-storage-type-change",
+      "title": "Windows 版は HDD から SSD へだけ変更できる",
+      "kind": "constraint",
+      "text": "FSx for Windows File Server では、既存のファイルシステムのストレージタイプを HDD から SSD へ変更できる。SSD から HDD へは変更できない。HDD にしたい場合は、HDD を使う構成の新しいファイルシステムに、バックアップを復元する方法がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managing storage on FSx for Windows File Server",
+          "url": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/managing-storage-configuration.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -529,5 +607,5 @@
   ],
   "createdBy": "cx20",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

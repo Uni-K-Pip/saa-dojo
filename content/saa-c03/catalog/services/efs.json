@@ -530,7 +530,7 @@
       "id": "efs.one-zone-cost",
       "title": "One Zone は、複数の AZ にまたがる耐障害性を必要としないワークロード向けに、費用を最適化したファイルシステム",
       "kind": "feature",
-      "text": "Amazon EFS の One Zone ファイルシステムは、データを 1 つの AZ の中だけで冗長に保存する。複数の AZ にまたがる耐障害性を必要としないワークロードに向けて、費用を最適化したファイルシステムである。",
+      "text": "Amazon EFS の One Zone ファイルシステムは、データを 1 つの AZ の中で冗長に保存する。複数の AZ にまたがる耐障害性を必要としないワークロードに向けて、費用を最適化したファイルシステムである。",
       "depth": "core",
       "sources": [
         {
@@ -671,6 +671,24 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "efs.on-premises-mount",
+      "title": "オンプレミスから EFS をマウントする",
+      "kind": "integration",
+      "text": "オンプレミスの Linux サーバーは、AWS Direct Connect か Site-to-Site VPN で VPC に接続すると、EFS ファイルシステムをマウントできる。マウントターゲット（VPC 内に作る接続先）のセキュリティグループで、そのサーバーからの NFS ポート 2049 の受信を許可する。サーバーは、TCP 2049 に接続でき、応答の通信も受け取れる必要がある。接続先には、DNS 名ではなくマウントターゲットの IP アドレスを使うことが推奨されている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How Amazon EFS works",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html"
+        },
+        {
+          "title": "Using VPC security groups",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/network-access.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -694,5 +712,5 @@
   ],
   "createdBy": "cx19",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

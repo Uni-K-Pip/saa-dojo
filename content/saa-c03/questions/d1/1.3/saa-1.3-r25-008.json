@@ -1,0 +1,82 @@
+{
+  "id": "saa-1.3-r25-008",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-K4",
+    "1.3-S2",
+    "1.3-S5"
+  ],
+  "services": [
+    "Amazon RDS",
+    "AWS Key Management Service (AWS KMS)"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "リードレプリカ",
+    "保存時の暗号化",
+    "自動バックアップ"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "出版社は、暗号化していない Amazon RDS の DB インスタンスで原稿を受け付けています。自動バックアップの保持期間は 0 日です。使用中の DB エンジンはリージョンをまたぐリードレプリカにも対応しています。校閲部は、保存データを暗号化した別の DB インスタンスで原稿を読みたいと考えています。入稿後の修正も継続的に反映する必要があります。反映が少し遅れてもかまいません。候補の各リージョンで AWS Key Management Service (AWS KMS) のキーを使えます。入稿先を別の DB インスタンスに切り替えずに要件を満たす方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "入稿用 DB の自動バックアップを有効にする。別のリージョンで、そのリージョンの KMS キーを指定して校閲用のリードレプリカを作成する。",
+      "correct": false,
+      "rationale": "別のリージョンへの複製に対応するエンジンでも、暗号化していない入稿用 DB から暗号化したリードレプリカを作れるのは同じリージョンです。"
+    },
+    {
+      "id": "b",
+      "text": "入稿用 DB の自動バックアップの保持期間を 7 日に変更する。同じリージョンで KMS キーを指定して校閲用のリードレプリカを作成する。",
+      "correct": true,
+      "rationale": "保持期間を 7 日にすると自動バックアップが有効になります。同じリージョンで KMS キーを指定して作った暗号化リードレプリカには、入稿後の修正が非同期で反映されます。"
+    },
+    {
+      "id": "c",
+      "text": "入稿用 DB の手動スナップショットを取得し、KMS キーを指定して暗号化したコピーを作る。このコピーから校閲用の DB インスタンスを復元する。",
+      "correct": false,
+      "rationale": "暗号化した DB インスタンスを復元できますが、元になるのはスナップショットを取得した時点のデータです。その後の修正を継続的に受け取る仕組みがありません。"
+    },
+    {
+      "id": "d",
+      "text": "入稿用 DB のバックアップには毎日取得する手動スナップショットを使う。同じリージョンで KMS キーを指定し、入稿用 DB からリードレプリカを作成する。",
+      "correct": false,
+      "rationale": "手動スナップショットを毎日取得しても、保持期間が 0 日の自動バックアップは無効のままです。リードレプリカを作成するには、複製元の自動バックアップを有効にする必要があります。"
+    }
+  ],
+  "explanation": "リードレプリカは、元の DB インスタンスの更新を非同期で受け取る読み取り用のコピーです。修正の反映が少し遅れてもよい校閲に適しています。\n\n作成の前提は、複製元で自動バックアップが有効になっていることです。保持期間が 0 日だと無効なので、ここでは 7 日に変更します。\n\n入稿用 DB は暗号化されていないため、暗号化したリードレプリカを作れるのは入稿用 DB と同じリージョンです。同じリージョンでも、作成時に KMS キーを省くと複製元と同じ暗号化状態になります。校閲用のデータを暗号化するには、作成時にキーを指定します。",
+  "keyPoints": [
+    "リードレプリカを作成する前に、複製元の DB インスタンスで自動バックアップを有効にする",
+    "暗号化されていない DB インスタンスから暗号化リードレプリカを作るには、対応するエンジンで同じリージョンを選び、作成時に KMS キーを指定する"
+  ],
+  "references": [
+    {
+      "title": "Encrypting Amazon RDS resources",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+    },
+    {
+      "title": "Creating a read replica",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.Create.html"
+    },
+    {
+      "title": "Working with DB instance read replicas",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html"
+    },
+    {
+      "title": "Backup retention period - Amazon Relational Database Service",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.3-encryption-and-keys",
+    "lesson-3.3-database-scaling"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { db } from '../db/db';
+import { firstAttempt } from '../domain/mock';
 import type { MockSession } from '../domain/session';
 import { makeContentFiles, makeQuestion } from '../test/fixtures';
 import { renderApp, resetDb, useFakeContent } from '../test/render';
@@ -84,6 +85,79 @@ describe('保留模試の保護', () => {
     useFakeContent(makeContentFiles([...questions, ...fullMockA]));
   });
 
+  async function resumeMockA(id: string, questionIds: string[], answers: MockSession['answers']) {
+    const now = Date.now();
+    await putMock({
+      id, kind: 'mock', mockKind: 'mockA', title: '保留模試 A', questionIds, index: 0,
+      answers, confidence: {}, flags: {}, timeSpent: {},
+      startedAt: now, timeLimitMs: 130 * 60_000, createdAt: now, updatedAt: now,
+    });
+    return renderApp(`/mock/session/${id}`);
+  }
+
+  async function confirmSubmission(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(await screen.findByRole('button', { name: '見直し・提出' }));
+    await user.click(screen.getByRole('button', { name: '提出する' }));
+    await user.click(screen.getByRole('button', { name: '提出を確定する' }));
+    expect(await screen.findByRole('heading', { name: '保留模試 Aの結果' })).toBeInTheDocument();
+  }
+
+  it('65 問から途中で外れた 1 問を採点せず、受け直した 65 問の回を初回にする', async () => {
+    const user = userEvent.setup();
+    const removed = 'saa-1.1-ma-099';
+    const ids = fullMockA.map((q) => q.id);
+    const kept = ids.slice(1);
+    const view = await resumeMockA('short', [removed, ...kept], { [removed]: ['b'], [kept[0]!]: ['a'] });
+    expect(await screen.findByText(/この問題は現在のコンテンツにありません/)).toHaveTextContent('採点には含めません');
+    await user.click(screen.getByRole('button', { name: '見直し・提出' }));
+    expect(screen.getByText('回答済み 1 / 64 問 ・ 未回答 63 問 ・ フラグ 0 問')).toBeInTheDocument();
+    await user.click(screen.getByRole('listitem', { name: '問 1（採点に含めない）' }));
+    await confirmSubmission(user);
+    const events = await db.events.toArray();
+    expect(events.filter((e) => e.type === 'answer')).toMatchObject([{ questionId: kept[0], correct: true }]);
+    expect(events.filter((e) => e.type === 'mock-result')).toMatchObject([
+      { questionIds: kept, total: 64, answered: 1, correct: 1, ungraded: 1 },
+    ]);
+    expect(firstAttempt(events, 'mockA')).toBeNull();
+    const score = screen.getByText('正答率（1 / 64 問）').closest('section')!;
+    expect(score).toHaveTextContent(/教材から外れた 1 問は、採点できないため点数に含めていません/);
+    expect(score).toHaveTextContent(/採点できた問題が 65 問に満たないため、合格準備度の条件 1（保留模試 A・B の結果）には使いません。解いた問題の正誤と自信度は、ほかの条件に入ります/);
+    expect(score).toHaveTextContent(/65 問がそろった回をもう一度受けて、1 問以上に回答すると、その回を初回として数えます/);
+    expect(score).not.toHaveTextContent('2回目以降');
+    expect(screen.queryByText(/現在の教材にはありません/)).not.toBeInTheDocument();
+    view.unmount();
+
+    await resumeMockA('retry', ids, { [ids[0]!]: ['a'] });
+    await confirmSubmission(user);
+    const first = firstAttempt(await db.events.toArray(), 'mockA');
+    expect(first).toMatchObject({ sessionId: 'retry', total: 65, answered: 1 });
+    expect(first).not.toHaveProperty('ungraded');
+    expect(screen.getByText(/初回の結果として合格準備度に反映されます/)).toBeInTheDocument();
+    expect(screen.queryByText(/採点できないため/)).not.toBeInTheDocument();
+  });
+
+  it('65 問をすべて未回答で提出したときは、初回に数えない理由を出す', async () => {
+    const user = userEvent.setup();
+    await resumeMockA('empty', fullMockA.map((q) => q.id), {});
+    await confirmSubmission(user);
+    expect(firstAttempt(await db.events.toArray(), 'mockA')).toBeNull();
+    expect(screen.getByText(/1 問も回答していないため、合格準備度の条件 1（保留模試 A・B の結果）には使いません/)).toHaveTextContent('初回として数えます');
+    expect(screen.queryByText(/2回目以降/)).not.toBeInTheDocument();
+  });
+
+  it('未回答のまま全問が外れたら、不正解と案内せず、結果と履歴の正答率を「—」にする', async () => {
+    const user = userEvent.setup();
+    await resumeMockA('none', ['saa-1.1-ma-099'], {});
+    await user.click(await screen.findByRole('button', { name: '見直し・提出' }));
+    await user.click(screen.getByRole('button', { name: '提出する' }));
+    expect(screen.getByRole('alertdialog')).not.toHaveTextContent('不正解として採点');
+    await user.click(screen.getByRole('button', { name: '提出を確定する' }));
+    expect((await screen.findByText('正答率（0 / 0 問）')).previousElementSibling).toHaveTextContent('—');
+    expect(await db.events.toArray()).toMatchObject([{ type: 'mock-result', total: 0, ungraded: 1, answered: 0 }]);
+    await user.click(screen.getByRole('link', { name: '模擬試験へ戻る' }));
+    expect(await screen.findByRole('cell', { name: '—' })).toBeInTheDocument();
+  });
+
   it('解放すると、開始前に確認を出してから始める', async () => {
     const user = userEvent.setup();
     renderApp('/readiness');
@@ -102,6 +176,30 @@ describe('保留模試の保護', () => {
     expect(await screen.findByText('問 1 / 65')).toBeInTheDocument();
     const [s] = await db.sessions.toArray();
     expect(s).toMatchObject({ kind: 'mock', mockKind: 'mockA', timeLimitMs: 130 * 60_000 });
+  });
+
+  it('期限切れのとき、教材から外れた問題だけに回答していた回も、採点せずに終える', async () => {
+    const start = Date.now() - 3 * 3600_000;
+    const removed = 'saa-1.1-ma-099';
+    await putMock({
+      id: 'old-2',
+      kind: 'mock' as const,
+      mockKind: 'mockA' as const,
+      title: '保留模試 A',
+      questionIds: [removed, ...fullMockA.map((q) => q.id).slice(1)],
+      index: 0,
+      answers: { [removed]: ['b'] },
+      confidence: {},
+      flags: {},
+      timeSpent: {},
+      startedAt: start,
+      timeLimitMs: 130 * 60_000,
+      createdAt: start,
+      updatedAt: start,
+    });
+    renderApp('/mock/session/old-2');
+    expect(await screen.findByText(/採点できる回答が 1 問もなかったため/)).toBeInTheDocument();
+    expect(await db.events.count()).toBe(0);
   });
 
   it('期限切れで未回答のセッションは採点せずに終え、その旨を表示する', async () => {

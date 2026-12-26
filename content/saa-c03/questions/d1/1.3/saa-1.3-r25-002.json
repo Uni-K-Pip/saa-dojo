@@ -1,0 +1,83 @@
+{
+  "id": "saa-1.3-r25-002",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-K1",
+    "1.3-S1"
+  ],
+  "services": [
+    "AWS CloudTrail",
+    "AWS Organizations",
+    "Amazon S3",
+    "AWS Config"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "操作履歴の監査",
+    "管理イベント",
+    "証跡の範囲"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "測量会社は AWS Organizations の管理アカウントを本社で使っています。子会社の各メンバーアカウントでも、本社と同じリージョンが有効です。本社では今後、半年ごとに監査を行います。監査では過去半年間に誰がいつサブネットを作成したかを調べます。本社のアカウントで有効なリージョンをすべて調査対象とします。記録の保管先は監査用の Amazon S3 バケットです。子会社の記録をこのバケットに入れずに監査要件を満たすには、どうすればよいですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "本社で AWS CloudTrail のマルチリージョンの証跡をアカウント単位で作成し、管理イベントを監査用バケットに配信する。",
+      "correct": true,
+      "rationale": "本社のアカウントで有効な全リージョンの管理イベントを S3 に継続配信できます。そこに半年分のログを残すと、サブネットの作成者と作成時刻を調べられます。"
+    },
+    {
+      "id": "b",
+      "text": "本社の各リージョンで AWS Config にサブネットの設定を記録させ、設定履歴を監査用バケットに配信する。",
+      "correct": false,
+      "rationale": "AWS Config の設定履歴には、サブネットの過去の設定が残ります。作成した人を特定するには、設定の記録に加えて、実行者が分かる操作の記録が必要です。"
+    },
+    {
+      "id": "c",
+      "text": "半年ごとの監査時に、本社の各リージョンで AWS CloudTrail のイベント履歴を検索し、管理イベントの一覧を監査用バケットに保存する。",
+      "correct": false,
+      "rationale": "イベント履歴で参照できる管理イベントは、各リージョンの直近 90 日分です。監査の時点で検索しても、対象期間の前半に行われた操作の記録が不足します。"
+    },
+    {
+      "id": "d",
+      "text": "本社の管理アカウントで AWS CloudTrail の組織の証跡をマルチリージョンで作成し、管理イベントを監査用バケットに配信する。",
+      "correct": false,
+      "rationale": "組織の証跡は管理アカウントと全メンバーアカウントを対象にします。本社で証跡を作成しても、子会社の管理イベントまで監査用バケットに届きます。"
+    }
+  ],
+  "explanation": "サブネットの作成は、AWS リソースを管理する操作です。CloudTrail ではこうした操作を管理イベントとして記録するので、誰がいつ作成したかを調べられます。\n\nイベント履歴で確認できるのは直近 90 日分です。半年分を残すには、ログを S3 に継続配信する設定である「証跡」を使います。\n\n本社のアカウントにマルチリージョンの証跡を作ると、そのアカウントで有効な全リージョンの記録を集められます。組織の証跡にすると、監査の対象外である子会社の記録も集まります。",
+  "keyPoints": [
+    "CloudTrail のイベント履歴で調べられる管理イベントは、リージョンごとに直近 90 日分",
+    "証跡を使って管理イベントを S3 に継続配信すると、90 日を超えて操作記録を残せる",
+    "マルチリージョンの証跡は有効な全リージョンを対象とし、組織の証跡は管理アカウントと全メンバーアカウントを対象とする"
+  ],
+  "references": [
+    {
+      "title": "Working with CloudTrail event history",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html"
+    },
+    {
+      "title": "Creating a trail for your AWS account",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-and-update-a-trail.html"
+    },
+    {
+      "title": "Understanding multi-Region trails and opt-in Regions",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-multi-region-trails.html"
+    },
+    {
+      "title": "Creating a trail for an organization",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.3-data-governance"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

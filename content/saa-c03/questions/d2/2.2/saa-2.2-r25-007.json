@@ -1,0 +1,79 @@
+{
+  "id": "saa-2.2-r25-007",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-S1",
+    "2.2-K1"
+  ],
+  "services": [
+    "AWS CloudFormation",
+    "AWS Organizations"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "StackSets",
+    "サービスマネージド型",
+    "管理アカウント",
+    "パラメータ"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "出版社は AWS Organizations で 12 個のメンバーアカウントを管理しています。管理アカウントを含む全アカウントに、同じテンプレートで作った通知用スタックがあります。配置先は東京と大阪の両リージョンです。出版社は AWS CloudFormation StackSets のサービスマネージド型のアクセス許可を使っています。初回は 1 つの StackSet で組織全体を指定し、両リージョンに展開しました。展開先ごとに通知先の値を上書きしたことはありません。今回は全社で東京リージョンの通知先パラメータを変更します。大阪の通知先は維持します。更新操作の回数が最も少ない方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "既存の StackSet で組織全体と東京リージョンを指定し、通知先のパラメータ値を一括で更新する。",
+      "correct": false,
+      "rationale": "組織全体を指定しても、サービスマネージド型では管理アカウントは展開対象に入りません。管理アカウントの東京の通知先が元のまま残ります。"
+    },
+    {
+      "id": "b",
+      "text": "東京リージョンを指定してメンバーアカウントごとに StackSet の更新を実行し、管理アカウントの東京のスタックも更新する。",
+      "correct": false,
+      "rationale": "東京の通知先を変更できますが、メンバーアカウント分で 12 回の更新操作が必要です。StackSet なら 12 個のアカウントをまとめて指定できます。"
+    },
+    {
+      "id": "c",
+      "text": "初回の展開先をそのまま指定して StackSet のパラメータ値を一括で更新し、管理アカウントでは東京のスタックを更新する。",
+      "correct": false,
+      "rationale": "初回の展開先には大阪リージョンも含まれます。その範囲に更新を適用すると、メンバーアカウントでは大阪の通知先も変わります。"
+    },
+    {
+      "id": "d",
+      "text": "StackSet で全メンバーアカウントの東京のスタックをまとめて更新し、管理アカウントの東京のスタックは別に更新する。",
+      "correct": true,
+      "rationale": "東京を指定し、全メンバーアカウントを一度に更新できます。展開対象外の管理アカウントのスタックを別に更新するので、計 2 回の操作で済みます。"
+    }
+  ],
+  "explanation": "StackSet は、同じテンプレートを使う複数のスタックをまとめて管理する仕組みです。更新時に、変更を適用するアカウントとリージョンを指定できます。今回は 12 個のメンバーアカウントの東京リージョンのスタックだけを対象に、通知先パラメータの値をまとめて上書きします。これで StackSet の共通値も大阪の通知先も変わりません。\n\n一方、サービスマネージド型では、組織全体を指定しても管理アカウントにはスタックを展開しません。同じテンプレートを使っていても管理アカウントの通知先は変わらないので、東京のスタックを別に更新して新しい値を渡します。",
+  "keyPoints": [
+    "StackSet の更新時には、パラメータ値の変更を適用するアカウントとリージョンを指定できる",
+    "サービスマネージド型では、組織全体を指定しても管理アカウントは展開対象に含まれない"
+  ],
+  "references": [
+    {
+      "title": "Managing stacks across accounts and Regions with StackSets",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/what-is-cfnstacksets.html"
+    },
+    {
+      "title": "Create CloudFormation StackSets with service-managed permissions",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-associate-stackset-with-org.html"
+    },
+    {
+      "title": "Update CloudFormation StackSets",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-update.html"
+    },
+    {
+      "title": "CloudFormation template Parameters syntax",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/parameters-section-structure.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

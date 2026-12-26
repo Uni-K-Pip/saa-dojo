@@ -1,0 +1,84 @@
+{
+  "id": "saa-1.2-r25-008",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K2",
+    "1.2-S1"
+  ],
+  "services": [
+    "Amazon VPC",
+    "Amazon S3",
+    "Amazon SNS",
+    "VPC endpoints"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "VPC ピアリング",
+    "ゲートウェイエンドポイント",
+    "インターフェイスエンドポイント"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "放送局は収録用と本社用の Amazon VPC をピアリングで接続しています。収録用のプライベートサブネットから Amazon S3 に音源を保存します。収録完了の通知は Amazon SNS のトピックに発行します。すべて同じリージョンにあります。本社の VPC には S3 のゲートウェイエンドポイントと SNS のインターフェイスエンドポイントがあります。本社との接続が切れても通知の発行は続けます。音源は復旧後に転送できます。インターネットゲートウェイは使いません。新しいインターフェイスエンドポイントは各 1 サブネットで常時使います。追加する VPC エンドポイントの時間料金を最も抑えられる構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "収録用 VPC に S3 と SNS それぞれのインターフェイスエンドポイントを作成し、両方の通信に使う。",
+      "correct": false,
+      "rationale": "本社との接続が切れても通知を発行できます。ただし、S3 用にも時間料金がかかるため、S3 にゲートウェイエンドポイントを使う案より高くなります。"
+    },
+    {
+      "id": "b",
+      "text": "S3 には本社のゲートウェイエンドポイントを使い、SNS には収録用 VPC にインターフェイスエンドポイントを作成する。",
+      "correct": false,
+      "rationale": "ピアリング先のゲートウェイエンドポイントは利用できません。本社との接続が復旧した後に音源を転送する場合も、S3 への別の経路が必要です。"
+    },
+    {
+      "id": "c",
+      "text": "収録用 VPC に S3 のゲートウェイエンドポイントと SNS のインターフェイスエンドポイントを作成する。",
+      "correct": true,
+      "rationale": "収録用 VPC から本社を経由せずに SNS へ通知を発行できます。S3 のゲートウェイエンドポイントに追加料金はかからず、時間料金が増えるのは SNS 用の分です。"
+    },
+    {
+      "id": "d",
+      "text": "本社の VPC に S3 のインターフェイスエンドポイントを追加し、S3 と SNS の両方にピアリング経由で接続する。",
+      "correct": false,
+      "rationale": "インターフェイスエンドポイントにはピアリング経由で接続できますが、本社との接続が切れると SNS へ通知を発行する経路も失われます。"
+    }
+  ],
+  "explanation": "本社との接続が切れたときに、どの処理を待たせられるかを考えます。通知はその場で発行するため、収録用 VPC に SNS のインターフェイスエンドポイントを置きます。これはサブネット内のプライベート IP アドレスで SNS に接続するための窓口です。\n\n音源は後から転送できますが、接続が戻ってもピアリング先のゲートウェイエンドポイントは使えません。そこで、収録用 VPC に S3 のゲートウェイエンドポイントを作り、収録用サブネットのルートテーブルを関連付けます。これで S3 にも接続でき、インターフェイスエンドポイントを 2 つ作る場合に比べて S3 用の時間料金を省けます。",
+  "keyPoints": [
+    "VPC ピアリングの相手側にあるゲートウェイエンドポイントは利用できない",
+    "同じリージョンの S3 にゲートウェイエンドポイントで接続すると、エンドポイントの追加料金はかからない",
+    "VPC から SNS のトピックへインターネットを通さずに発行するには、インターフェイスエンドポイントを使う"
+  ],
+  "references": [
+    {
+      "title": "Securing Amazon SNS traffic with VPC endpoints",
+      "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-internetwork-traffic-privacy.html"
+    },
+    {
+      "title": "How VPC peering connections work - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html"
+    },
+    {
+      "title": "Gateway endpoints - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html"
+    },
+    {
+      "title": "Access an AWS service using an interface VPC endpoint - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.2-private-connectivity",
+    "lesson-4.4-nat-endpoints-and-data-transfer"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

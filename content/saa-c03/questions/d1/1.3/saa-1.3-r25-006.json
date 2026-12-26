@@ -1,0 +1,84 @@
+{
+  "id": "saa-1.3-r25-006",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-K4",
+    "1.3-S2",
+    "1.3-S6"
+  ],
+  "services": [
+    "Amazon S3",
+    "AWS Identity and Access Management (IAM)",
+    "Elastic Load Balancing"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "SSE-S3",
+    "バケットポリシー",
+    "明示的な拒否"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "配送会社は、送り状と Elastic Load Balancing のアクセスログを別々の Amazon S3 バケットに保存しています。両方のバケットで既定の暗号化を SSE-S3 に設定しています。送り状の送信には、バケットと同じアカウントの AWS Identity and Access Management (IAM) ロールを使います。このロールには暗号化方式を問わず PUT（書き込み）を許可しています。今後は送り状の PUT ごとに SSE-S3 の指定を必須にします。暗号化ヘッダーのないログは引き続き受け取ります。既存の許可を残したまま、バケットポリシーにどの設定を追加すべきですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "送り状用に、暗号化ヘッダーの値が AES256 の場合に送信用ロールの PUT を許可する文を追加する。",
+      "correct": false,
+      "rationale": "送信用ロールには、すでに暗号化方式を問わず PUT を許可しています。同じアカウントのバケットで条件付きの許可を加えても、ヘッダーを省いた PUT には既存の許可が適用されます。"
+    },
+    {
+      "id": "b",
+      "text": "両方のバケットで AES256 を指定していない PUT を拒否する。ログ用には、ログ配信元の PUT を許可する文も追加する。",
+      "correct": false,
+      "rationale": "ログの PUT には暗号化ヘッダーがないため、拒否の条件に当てはまります。配信元への許可より明示的な拒否が優先され、ログの配信が止まります。"
+    },
+    {
+      "id": "c",
+      "text": "送り状用で、暗号化ヘッダーのない PUT を拒否する。値が AES256 の場合は送信用ロールの PUT を許可する。",
+      "correct": false,
+      "rationale": "暗号化ヘッダーに AES256 以外の値を指定した PUT は、ヘッダーを省いた場合の拒否に当てはまりません。ロールの既存の許可が有効なままです。"
+    },
+    {
+      "id": "d",
+      "text": "送り状用のバケットで、暗号化ヘッダーを省いた PUT と、ヘッダーの値が AES256 以外の PUT を拒否する。",
+      "correct": true,
+      "rationale": "AES256 は SSE-S3 を指定する値です。ロールに書き込みの許可があっても、この値を指定しない送り状の PUT は拒否されます。ログ用のバケットにはこの拒否が及びません。"
+    }
+  ],
+  "explanation": "書き込み時に暗号化方式を省くと、バケットの既定の暗号化が使われます。送り状が SSE-S3 で保存されても、送信者がその方式を指定したとは限りません。\n\n指定を必須にするには、送り状用のバケットで、暗号化方式を伝える x-amz-server-side-encryption ヘッダーに AES256 を指定していない PUT を拒否します。これでヘッダーの省略も別の方式の指定も拒否できます。\n\n明示的な拒否は許可より優先されます。同じ拒否をログ用にも加えると、配信元を許可してもヘッダーのないログは届きません。",
+  "keyPoints": [
+    "バケットの既定の暗号化は、暗号化方式を省いた PUT に適用される",
+    "SSE-S3 の指定を必須にするには、暗号化ヘッダーに AES256 を指定していない PUT を拒否する",
+    "明示的な拒否は許可より優先されるため、ログ配信も拒否の対象に入らないか確認する"
+  ],
+  "references": [
+    {
+      "title": "ServerSideEncryptionByDefault",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_ServerSideEncryptionByDefault.html"
+    },
+    {
+      "title": "Using server-side encryption with Amazon S3 managed keys (SSE-S3)",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingServerSideEncryption.html"
+    },
+    {
+      "title": "Policy evaluation logic - AWS Identity and Access Management",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
+    },
+    {
+      "title": "Bucket policies for Amazon S3",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-policies.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.3-encryption-and-keys",
+    "lesson-1.1-iam-basics"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

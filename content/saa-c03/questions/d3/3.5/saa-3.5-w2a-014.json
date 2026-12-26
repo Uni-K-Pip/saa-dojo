@@ -3,10 +3,21 @@
   "exam": "SAA-C03",
   "domain": 3,
   "taskStatement": "3.5",
-  "knowledgeRefs": ["3.5-K6", "3.5-S2", "3.5-K7"],
-  "services": ["Amazon Kinesis"],
+  "knowledgeRefs": [
+    "3.5-K6",
+    "3.5-S2",
+    "3.5-K7"
+  ],
+  "services": [
+    "Amazon Kinesis"
+  ],
   "qualifier": "operational",
-  "tags": ["Kinesis Data Streams", "オンデマンドモード", "プロビジョンドモード", "シャード"],
+  "tags": [
+    "Kinesis Data Streams",
+    "オンデマンドモード",
+    "プロビジョンドモード",
+    "シャード"
+  ],
   "difficulty": 2,
   "type": "single",
   "selectCount": 1,
@@ -16,32 +27,31 @@
       "id": "a",
       "text": "ストリームの容量モードをオンデマンドモードに変更する。",
       "correct": true,
-      "rationale": "オンデマンドモードでは、書き込みの量が増えると、それに応じてストリームの容量が自動で広がります。シャードの数の計画や、手作業でのシャードの追加が不要になります。ストリームを直接読み取る今のアプリケーションも、使い続けられます。"
+      "rationale": "オンデマンドモードでは、必要なスループットに合わせて Kinesis Data Streams がシャードを自動で管理するため、シャード数の計画や手作業での追加をなくせます。モードを切り替えたあとも、アプリケーションはこれまでと同じ API でストリームを直接読み取れます。"
     },
     {
       "id": "b",
       "text": "シャード数を、想定される最大のスループットに合わせて、常に多めに確保しておく。",
       "correct": false,
-      "rationale": "使っていない時間も多くのシャードの料金がかかるうえ、最大のスループットを見積もってシャード数を決める計画は残ります。確保した書き込みの容量を超える増加が続けば、シャードの追加も必要です。"
+      "rationale": "多めに確保する場合も、ピーク時の負荷を見積もってシャード数を決める作業が残ります。書き込みが少ない時間にも、確保したシャードの数に応じて料金がかかります。"
     },
     {
       "id": "c",
       "text": "データの保持期間を 7 日に延長する。",
       "correct": false,
-      "rationale": "保持期間は、データを保存しておく期間の設定で、書き込みのスループットの上限には影響しません。例外は解消されません。"
+      "rationale": "保持期間は、書き込んだデータをいつまで読み取れるかを決める設定です。7 日に延ばしても、書き込みのスループットの上限は変わらず、シャード数の計画と調整も残ります。"
     },
     {
       "id": "d",
-      "text": "Amazon Data Firehose の配信ストリームに置き換える。",
+      "text": "Amazon Data Firehose のストリームに置き換える。",
       "correct": false,
-      "rationale": "Firehose は容量を自動でスケールしますが、コンシューマーが独自のコードでストリームを読む使い方はできません。サービスの用途が変わり、アプリケーションの変更も必要になります。"
+      "rationale": "Amazon Data Firehose は、指定した宛先にデータを配信するサービスです。アプリケーションが Kinesis Data Streams のストリームを直接読み取る今の方式を続けられず、読み取り方を変えないという要件を満たしません。"
     }
   ],
-  "explanation": "Kinesis Data Streams では、ストリームの容量モードを、次の 2 つから選びます。\n\n・プロビジョンドモード: シャードの数を指定する。1 シャードあたり、継続的な書き込みは毎秒 1 MB かつ 1,000 レコードまで、読み取りは拡張ファンアウトを使わなければ合計で毎秒 2 MB まで。シャードの数を計画し、増減（分割／マージ）を自分で行う。負荷が予測しやすく、必要なシャードの数を見積もれる場合に向く。\n・オンデマンドモード: 書き込みの量が増えると、容量が自動で広がる。シャードの管理が不要。負荷が予測できない、急に変動する場合や、運用を減らしたい場合に向く。オンデマンドモードの料金の決まり方には、On-demand Standard と On-demand Advantage がある（On-demand Advantage は、アカウントとリージョンの単位で有効にし、その中のすべてのオンデマンドのストリームに適用される）。書き込みの上限には既定のクォータがある。\n\n書き込みが上限を超えると、ProvisionedThroughputExceededException が返ることがあります。プロビジョンドモードでは、シャードの追加か、パーティションキーを分散して特定のシャードへの集中（ホットシャード）を避けることで対処します。シャードの計画と調整の手間をなくしたいなら、オンデマンドモードが適切です。どのモードが安いかは、書き込みと読み取りの量や、ストリームの数によって変わります。ただし、オンデマンドモードでも、書き込みが短時間に大きく増えたときや、1 つのパーティションキーに集中したときは、例外が発生することがあるため、再試行の処理は用意しておきます。",
+  "explanation": "プロビジョンドモードでは、利用者がシャードの数を指定し、負荷に合わせて調整します。このサービスでは、視聴イベントが急に増えるたびに、運用担当者が手作業でシャードを追加しています。\n\nオンデマンドモードに切り替えると、Kinesis Data Streams が書き込みのスループットに応じてシャードを自動で管理するため、シャード数を計画して調整する運用をなくせます。切り替えたあとも、同じストリームへの書き込みと読み取りを続けられます。\n\nただし、オンデマンドモードでも、書き込みが短い時間に大きく増えたときや、特定のパーティションキーに集中したときは、書き込みが制限されることがあります。急増のために制限された書き込みは、再試行します。",
   "keyPoints": [
-    "負荷が予測できず、シャードの計画をなくしたい → Kinesis Data Streams のオンデマンドモード",
-    "負荷が予測しやすく、シャードの数を見積もれる → プロビジョンドモードも候補（費用はオンデマンドモードと比べて決める）",
-    "書き込みの ProvisionedThroughputExceededException → プロビジョンドモードでは、シャードの追加かパーティションキーの分散（オンデマンドモードでも、書き込みの急増やキーの偏りによっては発生する）"
+    "ストリームを直接読み取る方式を変えずに、シャード数の計画と調整をなくしたい → Kinesis Data Streams のオンデマンドモード",
+    "オンデマンドモードでも、書き込みの急増やパーティションキーの偏りで、書き込みが制限されることがある"
   ],
   "references": [
     {
@@ -49,11 +59,17 @@
       "url": "https://docs.aws.amazon.com/streams/latest/dev/how-do-i-size-a-stream.html"
     },
     {
-      "title": "Amazon Kinesis Data Streams quotas and limits - Amazon Kinesis Data Streams",
-      "url": "https://docs.aws.amazon.com/streams/latest/dev/service-sizes-and-limits.html"
+      "title": "Change the data retention period - Amazon Kinesis Data Streams",
+      "url": "https://docs.aws.amazon.com/streams/latest/dev/kinesis-extended-retention.html"
+    },
+    {
+      "title": "What is Amazon Data Firehose? - Amazon Data Firehose",
+      "url": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
     }
   ],
-  "lessonRefs": ["lesson-3.5-ingestion-and-streaming"],
+  "lessonRefs": [
+    "lesson-3.5-ingestion-and-streaming"
+  ],
   "pool": "practice",
   "needsSourceCheck": false,
   "createdBy": "w2a",

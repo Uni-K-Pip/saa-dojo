@@ -1,0 +1,73 @@
+{
+  "id": "saa-3.4-r25-005",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.4",
+  "knowledgeRefs": [
+    "3.4-K2",
+    "3.4-S2"
+  ],
+  "services": [
+    "Amazon Route 53",
+    "Amazon VPC"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "プライベートホストゾーン",
+    "名前解決",
+    "VPC ピアリング"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "天文台は Amazon Route 53 のパブリックホストゾーンで見学案内サイトの名前を管理しています。Amazon VPC で観測機器用と各拠点用の VPC を作り、各拠点を機器用の VPC とピアリングで接続しました。各 VPC は Amazon の DNS サーバーを使っています。DNS 解決と DNS ホスト名は有効です。案内サイトの公開は続けます。機器の管理用サブドメインを名前解決できる範囲は、これらの VPC 内に限ります。拠点が増えても機器のアドレス変更に伴う運用の手間が最も少ない構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "案内サイトと同じホストゾーンに管理用のレコードを作り、機器のプライベート IPv4 アドレスを登録する。",
+      "correct": false,
+      "rationale": "プライベート IPv4 アドレスはインターネットから直接到達できないアドレスです。それでも公開中のゾーンに登録すると、外部から DNS でそのアドレスを調べられます。"
+    },
+    {
+      "id": "b",
+      "text": "機器用と各拠点の VPC を関連付けたプライベートホストゾーンを 1 つ作り、そこに機器の管理用レコードを登録する。",
+      "correct": true,
+      "rationale": "管理用の名前は、同じゾーンに関連付けた複数の VPC で解決できます。機器のアドレスが変わったときは、各拠点が参照する共通のレコードを一か所で更新できます。"
+    },
+    {
+      "id": "c",
+      "text": "管理用のプライベートホストゾーンを VPC ごとに作り、それぞれに同じ内容の機器のレコードを登録する。",
+      "correct": false,
+      "rationale": "名前解決の範囲は限定できますが、機器のアドレスが変わるたびに各ゾーンのレコードを更新することになります。拠点が増えるほど更新箇所も増えます。"
+    },
+    {
+      "id": "d",
+      "text": "機器用の VPC に管理用のプライベートホストゾーンを関連付け、各拠点からピアリング先の Amazon DNS サーバーを参照する。",
+      "correct": false,
+      "rationale": "VPC ピアリングは機器との通信に使えますが、ピアリング先の Amazon DNS サーバーには直接問い合わせられません。各拠点で管理用の名前を解決する仕組みが不足します。"
+    }
+  ],
+  "explanation": "機器の名前を DNS に問い合わせて IP アドレスを得ることを、ここでは名前解決と呼びます。機器のアドレスがプライベートでも、案内サイトと同じパブリックホストゾーンに登録すると、外部からも調べられます。\n\n案内サイトは今のゾーンに残し、管理用サブドメインにはプライベートホストゾーンを作ります。機器用と各拠点の VPC をこのゾーンに関連付けると、同じレコードを参照できます。新しい拠点もこのゾーンに関連付ければ、機器のアドレスの更新箇所は増えません。",
+  "keyPoints": [
+    "接続先がプライベート IPv4 アドレスでも、公開 DNS に登録すると外部からアドレスを調べられる",
+    "複数の VPC で共通の名前を管理するには、同じプライベートホストゾーンに関連付ける"
+  ],
+  "references": [
+    {
+      "title": "Working with hosted zones",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zones-working-with.html"
+    },
+    {
+      "title": "Working with private hosted zones",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zones-private.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-basics-dns-http-tls",
+    "lesson-3.4-hybrid-and-multi-vpc"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

@@ -1,0 +1,80 @@
+{
+  "id": "saa-3.3-r25-004",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.3",
+  "knowledgeRefs": [
+    "3.3-K8",
+    "3.3-S2"
+  ],
+  "services": [
+    "Amazon DynamoDB",
+    "AWS Step Functions",
+    "AWS Lambda"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "ACID トランザクション",
+    "原子性",
+    "読み取りの整合性"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "劇場は Amazon DynamoDB で小道具の貸し出しを管理しています。貸し出すときは、備品テーブルの貸出状況を「貸出中」に更新します。台帳テーブルには借り手と返却予定日を記録します。両テーブルは同じ AWS アカウントの同じリージョンにあります。先日、台帳への追加に失敗し、貸出中の備品の借り手が分からなくなりました。処理の途中でも一方の変更だけが確定することを防ぐには、どの方法が適切ですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "DynamoDB の ACID トランザクションに、備品の貸出状況を更新する操作と台帳に貸出記録を追加する操作を含める。",
+      "correct": true,
+      "rationale": "DynamoDB は異なるテーブルの項目も同じトランザクションで扱えます。台帳への追加が失敗した場合、備品の貸出状況の変更も確定しません。"
+    },
+    {
+      "id": "b",
+      "text": "AWS Step Functions のワークフローで備品更新と台帳への追記を順に行う。追記の失敗時は Catch で備品を元に戻す処理に進む。",
+      "correct": false,
+      "rationale": "台帳への追記に失敗すると、Catch の設定に従って備品の更新を取り消す処理に進みます。取り消しが終わるまでは、貸出中の備品に対応する記録が台帳にありません。"
+    },
+    {
+      "id": "c",
+      "text": "備品の更新を DynamoDB Streams に記録する。AWS Lambda 関数が変更の記録を読み取り、台帳に貸出記録を追加する。",
+      "correct": false,
+      "rationale": "備品の変更が記録されてから、Lambda 関数がその変更を受けて台帳に追記します。関数が追記する前に備品の更新が確定しています。"
+    },
+    {
+      "id": "d",
+      "text": "台帳に貸出記録を追加する。強力な整合性のある読み取りで台帳への登録を確認してから、備品の貸出状況を更新する。",
+      "correct": false,
+      "rationale": "強力な整合性のある読み取りで台帳への登録を確認しても、備品の更新は別の書き込みです。ここで失敗すると台帳に記録が残り、備品の貸出状況は変わりません。"
+    }
+  ],
+  "explanation": "この劇場では、備品を「貸出中」にする処理と、借り手を台帳に記録する処理がそろって初めて、貸し出しが成立します。複数の操作が一緒に確定するか、どれも確定しないという性質を原子性と呼びます。\n\nDynamoDB の ACID トランザクションでは、同じアカウント、同じリージョンにある今回の 2 つのテーブルにまたがって、書き込みの原子性を保てます。\n\n一方、台帳への追加に失敗してから備品の状態を元に戻す方法では、最初の更新はすでに確定しています。取り消しに成功しても、借り手の記録がないまま備品が貸出中になる時間が生じます。",
+  "keyPoints": [
+    "同じ AWS アカウントの同じリージョンにある複数のテーブルへの書き込みは、DynamoDB のトランザクションで成否をまとめて決められる",
+    "先に確定した変更を失敗後に取り消す設計では、一時的な不一致が生じる",
+    "読み取りの整合性を強めても、別々に行う書き込みの成否は連動しない"
+  ],
+  "references": [
+    {
+      "title": "What is Amazon DynamoDB?",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+    },
+    {
+      "title": "Handling errors in Step Functions workflows",
+      "url": "https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html"
+    },
+    {
+      "title": "Change data capture for DynamoDB Streams",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.html"
+    },
+    {
+      "title": "DynamoDB read consistency",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

@@ -1,0 +1,88 @@
+{
+  "id": "saa-1.1-r25-007",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.1",
+  "knowledgeRefs": [
+    "1.1-S2",
+    "1.1-S3"
+  ],
+  "services": [
+    "Amazon S3",
+    "AWS Identity and Access Management (IAM)",
+    "AWS Security Token Service (AWS STS)",
+    "AWS Key Management Service (AWS KMS)"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "署名付き URL",
+    "一時的な認証情報",
+    "セッションポリシー"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "写真館のアプリは、AWS Identity and Access Management (IAM) の発行用ロールを引き受けます。午前9時に署名バージョン 4 で Amazon S3 の署名付き URL を作成しました。URL に指定した期限は正午です。編集者は発行直後に写真をダウンロードできました。ところが、午前11時に同じ URL で新たに取得を試みると拒否されました。写真は上書きも削除もされていません。初回の取得から再試行までの間に起きた出来事のうち、単独で拒否の原因になり得るものはどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "発行用ロールの権限ポリシーに、この写真の取得を明示的に拒否する規則を追加する。",
+      "correct": true,
+      "rationale": "署名バージョン 4 では、取得のリクエストを処理する時点で署名者に取得権限が必要です。発行用ロールへの明示的な拒否が、午前11時の取得にも適用されます。"
+    },
+    {
+      "id": "b",
+      "text": "アプリが再び発行用ロールを引き受ける際に、この写真の取得を拒否するセッションポリシーを指定する。",
+      "correct": false,
+      "rationale": "セッションポリシーが制限するのは、ロールを新たに引き受けて得た権限です。午前9時の署名に使ったセッションに、後の引き受けで指定した制限は及びません。"
+    },
+    {
+      "id": "c",
+      "text": "アプリがこの URL の署名に使った一時的な認証情報が、有効期限を迎えて失効する。",
+      "correct": true,
+      "rationale": "署名に使った一時的な認証情報が期限切れになると、署名付き URL も失効します。URL に正午までと指定していても、失効後に新たな取得は始められません。"
+    },
+    {
+      "id": "d",
+      "text": "編集者の IAM ユーザーに設定したインラインポリシーから、この写真の取得を許可する規則を削除する。",
+      "correct": false,
+      "rationale": "この URL による取得には、署名した発行用ロールの権限が使われます。編集者自身が S3 から直接取得するための許可を外しても、署名者の権限は変わりません。"
+    },
+    {
+      "id": "e",
+      "text": "バケットの既定の暗号化を SSE-KMS に変更し、発行用ロールに復号権限のない別のキーを指定する。",
+      "correct": false,
+      "rationale": "既定の暗号化は新たに保存する写真に使う設定です。今回の写真は書き直していないため、新しく指定したキーで復号する必要はありません。"
+    }
+  ],
+  "explanation": "署名付き URL では、発行者の権限を使って、指定された写真を期限付きで取得できます。このアプリはロールを引き受けたときに受け取る一時的な認証情報で署名しています。その認証情報が午前11時までに期限切れになれば、正午を待たずに URL も失効します。\n\n認証情報が有効でも、署名バージョン 4 では、S3 が取得のリクエストを処理する時点で発行用ロールに取得権限が必要です。ロール自体の権限が変わると、発行済みの URL でも取得が拒否されることがあります。\n\n一方、アプリが同じロールをもう一度引き受けると、別のセッション（ロールの権限を一時的に使える期間）が始まります。そこで指定したセッションポリシーの制限は、発行時のセッションには及びません。",
+  "keyPoints": [
+    "S3 の署名付き URL の有効期間は、署名に使った一時的な認証情報の有効期間を超えない",
+    "署名バージョン 4 では、S3 がリクエストを処理する時点で署名者に対象の操作の権限が必要"
+  ],
+  "references": [
+    {
+      "title": "Download and upload objects with presigned URLs",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html"
+    },
+    {
+      "title": "Overview of presigned URLs",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/presigned-url-best-practices/overview.html"
+    },
+    {
+      "title": "AssumeRole - AWS Security Token Service API Reference",
+      "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html"
+    },
+    {
+      "title": "Setting default server-side encryption behavior for Amazon S3 buckets - Amazon Simple Storage Service",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.1-roles-federation"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

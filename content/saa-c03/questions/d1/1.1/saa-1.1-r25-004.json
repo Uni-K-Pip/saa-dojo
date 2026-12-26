@@ -1,0 +1,80 @@
+{
+  "id": "saa-1.1-r25-004",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.1",
+  "knowledgeRefs": [
+    "1.1-K1",
+    "1.1-S4"
+  ],
+  "services": [
+    "AWS Organizations",
+    "AWS Identity and Access Management (IAM)"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "組織単位（OU）",
+    "アカウントの分離",
+    "ポリシーの継承"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "ある映像制作会社では、東京制作部も大阪制作部もドラマとアニメの両方を制作しています。作品ごとに担当する制作部とジャンルが 1 つずつ決まっています。各部では同じジャンルの作品を複数同時に手掛けます。先日、ある作品のために AWS アカウント全体の設定を変えたところ、別の作品にも影響が出ました。今後はこうした設定ミスの影響を作品内に抑える必要があります。各部には部内共通のポリシーがあります。ジャンル別の追加ポリシーも部ごとに異なります。AWS Organizations の組織単位（OU）を使い、各ポリシーの付け先を最も少なくする構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "制作部の OU にジャンルごとのアカウントを置き、共通ポリシーは OU に、追加ポリシーはアカウントに付ける。ロールとリソースの作品名のタグが一致するときに操作を許可する。",
+      "correct": false,
+      "rationale": "タグで担当者のアクセスを作品別に制限できますが、同じ部のドラマは同じアカウントを使います。アカウント全体の設定ミスは別のドラマにも影響するおそれがあります。"
+    },
+    {
+      "id": "b",
+      "text": "制作部の OU の下にジャンル別の OU を作り、作品ごとのアカウントをジャンル別の OU に入れる。共通ポリシーは制作部の OU に、追加ポリシーはジャンル別の OU に付ける。",
+      "correct": true,
+      "rationale": "作品ごとにアカウントを分けると、設定ミスの影響を抑えやすくなります。各アカウントには所属する OU と上位の OU のポリシーが適用されるため、各ポリシーの付け先は 1 つで済みます。"
+    },
+    {
+      "id": "c",
+      "text": "作品ごとにアカウントを作り、制作部ごとに 1 つの OU にまとめる。共通ポリシーは制作部の OU に付け、追加ポリシーは該当するジャンルの作品のアカウントに直接付ける。",
+      "correct": false,
+      "rationale": "共通ポリシーは一か所に付けられますが、同じ部にドラマが複数あれば、ドラマ用の追加ポリシーを作品ごとに付けることになります。"
+    },
+    {
+      "id": "d",
+      "text": "全社でジャンル別の OU を作り、その下に制作部の OU を作る。作品ごとのアカウントを制作部の OU に入れ、共通ポリシーと追加ポリシーをその OU に付ける。",
+      "correct": false,
+      "rationale": "例えば東京制作部の OU がドラマとアニメに分かれます。東京制作部の共通ポリシーを両方の OU に付ける必要があり、付け先が増えます。"
+    }
+  ],
+  "explanation": "作品ごとにアカウントを分けると、1 つのアカウントで起きた設定ミスの影響をその作品内に抑えやすくなります。次に、アカウントをまとめるグループである OU を、ポリシーが及ぶ範囲に合わせて配置します。\n\n例えば、東京制作部の OU の下にドラマ用の OU を作ります。ここに入れた作品のアカウントには、ドラマ用の追加ポリシーと上位の東京制作部の共通ポリシーが適用されます。\n\n逆に、ドラマとアニメを上の階層で分けると、東京制作部の OU が 2 つに分かれます。部の共通ポリシーの付け先も 2 つに増えます。",
+  "keyPoints": [
+    "アカウント全体の設定ミスによる影響を抑えたい単位で AWS アカウントを分ける",
+    "メンバーアカウントは、所属する OU とその上位の OU に付けたポリシーの対象になる"
+  ],
+  "references": [
+    {
+      "title": "Benefits of using multiple AWS accounts - Organizing Your AWS Environment Using Multiple Accounts",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/benefits-of-using-multiple-aws-accounts.html"
+    },
+    {
+      "title": "Terminology and concepts for AWS Organizations",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html"
+    },
+    {
+      "title": "Moving accounts to an organizational unit (OU) or between the root and OUs with AWS Organizations",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/move_account_to_ou.html"
+    },
+    {
+      "title": "Define permissions based on attributes with ABAC authorization - AWS Identity and Access Management",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.1-multi-account"
+  ],
+  "pool": "mockA",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

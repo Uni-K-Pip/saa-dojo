@@ -1062,6 +1062,124 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ec2-auto-scaling.group-per-tier",
+      "title": "層ごとに分ける Auto Scaling グループ",
+      "kind": "feature",
+      "text": "EC2 Auto Scaling では、Web アプリケーションの層ごとに Auto Scaling グループを作れる。グループに動的スケーリングポリシーを設定すると、トラフィックの変化に合わせて、そのグループの希望容量が増減する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Auto Scaling benefits for application architecture",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html"
+        },
+        {
+          "title": "Dynamic scaling for Amazon EC2 Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ec2-auto-scaling.replacement-is-new",
+      "title": "置き換えで終了したインスタンスは戻せない",
+      "kind": "constraint",
+      "text": "EC2 Auto Scaling は、異常なインスタンスを終了し、代わりのインスタンスを起動して置き換えられる。終了したインスタンスは再び起動できず、メモリ（RAM）の内容は消え、プライベート IPv4 アドレスも保持されない。起動したインスタンスには、一意のインスタンス ID が自動で割り当てられる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Auto Scaling benefits for application architecture",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html"
+        },
+        {
+          "title": "Amazon EC2 instance state changes",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html"
+        },
+        {
+          "title": "Tutorial 1: Launch my very first Amazon EC2 instance",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/tutorial-launch-my-first-ec2-instance.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ec2-auto-scaling.az-static-stability",
+      "title": "AZ 1 つの停止に備えた台数の持ち方",
+      "kind": "feature",
+      "text": "AZ が 1 つ失われても追加の起動に頼らず処理するには、その 1 つを除いても負荷を処理できる数のインスタンスを、あらかじめ各 AZ に用意する（静的安定性）。たとえば 30 台が必要で 3 AZ を使うなら、各 AZ に 15 台、合計 45 台を置くと、1 つの AZ を失っても 30 台が残る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "REL11-BP05 Use static stability to prevent bimodal behavior",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_static_stability.html"
+        },
+        {
+          "title": "Best practices when you configure zonal autoshift",
+          "url": "https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-autoshift.considerations.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ec2-auto-scaling.target-tracking-below",
+      "title": "ターゲット追跡は目標値を下回る間は増やさない",
+      "kind": "constraint",
+      "text": "EC2 Auto Scaling のターゲット追跡ポリシーは、指定したメトリクス（平均 CPU 使用率など）が目標値を上回っているときにスケールアウトする（容量を増やす）ことを前提にしている。メトリクスが目標値を下回っているときに、このポリシーでスケールアウトさせることはできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Target tracking scaling policies for Amazon EC2 Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ec2-auto-scaling.throughput-target-unit",
+      "title": "ターゲットあたりのリクエスト数の目標値",
+      "kind": "constraint",
+      "text": "EC2 Auto Scaling のターゲット追跡では、Application Load Balancer のターゲット 1 台あたりのリクエスト数（ALBRequestCountPerTarget）をメトリクスに選べる。この場合の目標値は、インスタンス 1 台が 1 分間に受け持つ、最適な平均のリクエスト数を表す。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Target tracking scaling policies for Amazon EC2 Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ec2-auto-scaling.step-warmup-counted",
+      "title": "ウォームアップ中の台数は増設分に数える",
+      "kind": "feature",
+      "text": "ステップスケーリングで続けてスケールアウトするとき、ウォームアップ中のインスタンスは、次の希望容量の一部として数える。たとえば 10 台から 1 台を追加し、そのウォームアップ中に 3 台を追加する段階に達した場合、新たに追加するのは 2 台である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Step and simple scaling policies for Amazon EC2 Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ec2-auto-scaling.spot-pool-spread",
+      "title": "スポットを複数の容量プールに分散する",
+      "kind": "feature",
+      "text": "スポットの容量プールは、同じインスタンスタイプと AZ の、使われていない EC2 インスタンスの集まりである。Auto Scaling グループで複数のインスタンスタイプと AZ を指定し、スポットを複数のプールに分散させると、1 つのプールで容量が回収されても、影響は、分散したフリートの一部にとどまる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Best practices for Amazon EC2 Spot",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html"
+        },
+        {
+          "title": "ADVCOST02-BP04 Use interruptible spare capacity to reduce compute cost for fault-tolerant bidding workloads",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/video-streaming-advertising-lens/advcost02-bp04.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -1085,5 +1203,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

@@ -1,0 +1,87 @@
+{
+  "id": "saa-3.2-r25-003",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.2",
+  "knowledgeRefs": [
+    "3.2-K1",
+    "3.2-S3"
+  ],
+  "services": [
+    "Amazon EC2"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "インスタンスタイプ",
+    "バーストパフォーマンス",
+    "ストレージ最適化",
+    "高速コンピューティング"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "天文台では、検索画面に Amazon EC2 の T 系を使っています。検索の CPU 使用率は普段は低く、観測会の直後に急上昇します。夜間の集計と星図の描画を別々の汎用インスタンスで試したところ、どちらも朝までに終わりませんでした。集計時間の大半は、数テラバイトの一時ファイルをローカルディスクで先頭から順に読み書きする時間です。星図の描画では、星の明るさや色を画像に反映する計算に何時間もかかります。描画ソフトは、この計算を現在使っている CPU でも GPU でも実行できます。集計と描画の時間を短縮するのに最も適した構成はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "描画用に高速コンピューティングインスタンスを採用し、画像処理を専用の演算装置に任せる。",
+      "correct": true,
+      "rationale": "GPU を備えた機種なら、星の明るさや色を描く処理を専用の装置に任せられます。CPU 上で行うよりも効率よく画像を処理できます。"
+    },
+    {
+      "id": "b",
+      "text": "集計用にメモリ最適化インスタンスを採用し、集計結果をメモリに保持する。",
+      "correct": false,
+      "rationale": "メモリ最適化は大きなデータをメモリ上で扱う処理向けです。集計結果をメモリに置いても、一時ファイルを順に読み書きする作業は残ります。"
+    },
+    {
+      "id": "c",
+      "text": "星図の描画用にコンピューティング最適化インスタンスを採用し、CPU で計算する。",
+      "correct": false,
+      "rationale": "計算量の多い処理には向きますが、CPU で描画を続ける案です。今回のソフトでは、負荷の高い画像処理を GPU に任せる方が効率的です。"
+    },
+    {
+      "id": "d",
+      "text": "星図の描画用に T 系を採用し、Unlimited モードで長時間の負荷に対応する。",
+      "correct": false,
+      "rationale": "T 系の Unlimited モードでは、基準を超える CPU 性能を使い続けられます。描画は引き続き CPU で行うため、画像処理に GPU を活用する利点を得られません。"
+    },
+    {
+      "id": "e",
+      "text": "集計用にストレージ最適化インスタンスを採用し、作業領域をインスタンス内に確保する。",
+      "correct": true,
+      "rationale": "ストレージ最適化は、大量のデータをローカルディスクで順に読み書きする処理に向きます。今回の集計時間の大半を占める作業に適しています。"
+    }
+  ],
+  "explanation": "集計の時間を短くするには、一時ファイルを先頭から順に読み書きする部分を速くする必要があります。ローカルディスクで大量のデータをこのように扱うには、ストレージ最適化インスタンスが向きます。\n\n描画には、高速コンピューティングインスタンスの中から、描画ソフトに対応する GPU を備えた機種を選びます。GPU は画像処理を得意とする演算装置です。星の明るさや色を描く処理を CPU より効率よく実行できます。\n\n検索画面で使っている T 系は、一時的に基準を超える CPU 性能が必要な場合に向きます。Unlimited モードでその性能を長く使えても、画像処理を GPU に任せる効果は得られません。",
+  "keyPoints": [
+    "普段は CPU 使用率が低く、一時的に負荷が高まる処理には T 系が向く",
+    "ローカルディスクで大量のデータを順に読み書きする処理にはストレージ最適化が向く",
+    "描画ソフトが GPU を活用できる場合は、対応する高速コンピューティングインスタンスを検討する"
+  ],
+  "references": [
+    {
+      "title": "Burstable performance instances",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html"
+    },
+    {
+      "title": "Specifications for Amazon EC2 storage optimized instances",
+      "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/so.html"
+    },
+    {
+      "title": "Specifications for Amazon EC2 accelerated computing instances",
+      "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/ac.html"
+    },
+    {
+      "title": "Unlimited mode concepts for burstable instances",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-unlimited-mode-concepts.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.2-compute-options"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

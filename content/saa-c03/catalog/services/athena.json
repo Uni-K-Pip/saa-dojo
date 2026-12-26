@@ -316,6 +316,38 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "athena.workgroup-data-usage-alert",
+      "title": "ワークグループ全体のスキャン量の通知",
+      "kind": "constraint",
+      "text": "Athena のワークグループ全体のデータ使用量の制限は、指定した期間に、そのワークグループで実行した全クエリがスキャンしたデータ量の合計を対象にする。しきい値を超えたときは Amazon SNS で通知できる。しきい値に達しても、クエリが自動でキャンセルされることはない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Configure per-query and per-workgroup data usage controls",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/workgroups-setting-control-limits-cloudwatch.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "athena.partition-definition-load",
+      "title": "パーティションキーの定義とパーティションの追加",
+      "kind": "feature",
+      "text": "Athena の外部テーブルをパーティションに分けるには、作成時に PARTITIONED BY 句で、分割に使うキーを定義する。パーティションの場所は、s3:// で始まる S3 のパスにする。作成後に追加するパーティションは、パスが小文字で country=us のような Hive 形式なら、MSCK REPAIR TABLE で追加できる。Hive 形式でないパスは、ALTER TABLE ADD PARTITION で手作業で追加する。パーティション射影を設定した表に Athena の SQL で DML クエリを実行するときは、手作業での追加は要らない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Partition your data",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/partitions.html"
+        },
+        {
+          "title": "Use partition projection with Amazon Athena",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/partition-projection.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -337,5 +369,5 @@
   ],
   "createdBy": "cx29",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

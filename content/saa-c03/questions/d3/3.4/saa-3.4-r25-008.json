@@ -1,0 +1,88 @@
+{
+  "id": "saa-3.4-r25-008",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.4",
+  "knowledgeRefs": [
+    "3.4-K1",
+    "3.4-K3",
+    "3.4-S4"
+  ],
+  "services": [
+    "AWS Global Accelerator",
+    "Elastic Load Balancing",
+    "Amazon Route 53"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "トラフィックダイヤル",
+    "エンドポイントの重み",
+    "リージョン間の振り分け"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "電子楽器メーカーは AWS Global Accelerator の標準アクセラレーターを使っています。利用者は固定 IP アドレスに直接接続します。各リージョンのエンドポイントグループには、現行版と新版の Application Load Balancer（ALB）が 1 台ずつあります。各 ALB は正常で、複数のターゲットグループに転送します。東京の ALB の重みは現行版が 80、新版が 20 です。現在は東京に向かう新規接続の 100% を東京で受け入れています。試験中はこの割合を下げます。東京で受け入れた新規接続のうち、新版に振り分ける割合を上げます。利用者の設定を変えずに両方を実現する操作はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "東京のエンドポイントグループで、現行版と新版の ALB の重みをそれぞれ半分にする。",
+      "correct": false,
+      "rationale": "重みを 40 と 10 にしても、新版の比率は 10/50 で元の 20/100 と同じです。グループ内の重みの合計を減らしても、東京で受け入れる割合は下がりません。"
+    },
+    {
+      "id": "b",
+      "text": "東京のエンドポイントグループのトラフィックダイヤルを 60% に設定する。",
+      "correct": true,
+      "rationale": "トラフィックダイヤルの 60% は、東京に向かう新規接続のうち東京で受け入れる割合です。既存の接続はこの調整のために切断されません。"
+    },
+    {
+      "id": "c",
+      "text": "東京のエンドポイントグループで、新版の ALB の重みを 20 に保ち、現行版の重みを 40 にする。",
+      "correct": true,
+      "rationale": "新版の重みが合計に占める割合は 20/100 から 20/60 に上がります。新版の設定値は同じでも、東京で受け入れた接続のうち新版への配分を増やせます。"
+    },
+    {
+      "id": "d",
+      "text": "東京の新版の ALB で、転送ルールに指定したターゲットグループのうち処理能力の高いグループの重みを上げる。",
+      "correct": false,
+      "rationale": "この重みが調整するのは、新版の ALB に届いたリクエストの転送先です。アクセラレーターが新版の ALB に振り分ける割合は変わりません。"
+    },
+    {
+      "id": "e",
+      "text": "Amazon Route 53 で東京の両 ALB を指す加重ルーティングのレコードを作り、新版の重みを高くする。",
+      "correct": false,
+      "rationale": "加重ルーティングは DNS の応答で接続先を振り分けます。利用者は固定 IP アドレスに直接接続するため、このレコードを参照せず、新版への配分は変わりません。"
+    }
+  ],
+  "explanation": "東京で受け入れる割合と、その中で新版に振り分ける割合を分けて考えます。トラフィックダイヤルの基準は、東京のエンドポイントグループに向けられた通信です。60% に設定した場合、この割合は東京に向かう新規接続に適用されます。\n\n次に、グループに登録した各接続先（エンドポイント）の重みで、現行版と新版への配分を調整します。現行版の重みを 40 にすると、新版の重みは 20 のままでも、合計に占める割合が 5 分の 1 から 3 分の 1 に上がります。両方の重みを半分にした場合は、比率が変わりません。",
+  "keyPoints": [
+    "トラフィックダイヤルは、対象グループに向かう新規接続のうち、そのグループで受け入れる割合を調整する",
+    "エンドポイントの配分を比べるときは、同じグループ内の重みの合計に占める割合を見る"
+  ],
+  "references": [
+    {
+      "title": "AWS Global Accelerator components - AWS Global Accelerator",
+      "url": "https://docs.aws.amazon.com/global-accelerator/latest/dg/introduction-components.html"
+    },
+    {
+      "title": "Use traffic dials to adjust traffic flow to Regions - AWS Global Accelerator",
+      "url": "https://docs.aws.amazon.com/global-accelerator/latest/dg/about-endpoint-groups-traffic-dial.html"
+    },
+    {
+      "title": "How endpoint weights work to manage traffic volume - AWS Global Accelerator",
+      "url": "https://docs.aws.amazon.com/global-accelerator/latest/dg/about-endpoints-endpoint-weights.html"
+    },
+    {
+      "title": "AWS Global Accelerator FAQs - Amazon Web Services",
+      "url": "https://aws.amazon.com/global-accelerator/faqs/"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.4-edge-and-load-balancing"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

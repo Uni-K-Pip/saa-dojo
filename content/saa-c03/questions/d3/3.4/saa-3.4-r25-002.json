@@ -1,0 +1,82 @@
+{
+  "id": "saa-3.4-r25-002",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.4",
+  "knowledgeRefs": [
+    "3.4-K2",
+    "3.4-K4"
+  ],
+  "services": [
+    "Amazon EC2",
+    "Amazon Route 53",
+    "NAT gateway",
+    "Elastic Load Balancing"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "Elastic IP アドレス",
+    "パブリック IPv4",
+    "許可リスト"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "家具工房は、パブリックサブネットの Amazon EC2 インスタンスで注文サイトを試験運用しています。現在は自動で割り当てられたパブリック IPv4 アドレスで公開しています。取引先はインターネット経由でサイトに接続します。接続先の IPv4 アドレスは、利用開始時に一度だけ許可リストに登録できます。工房は保守のためにインスタンスを停止してから開始することがあります。同じサブネットの代替機に交換することもあります。どちらの保守の後も登録済みの宛先で注文を受けるには、どの方法が適切ですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon Route 53 にサイトの A レコードを作成し、保守後は稼働中のインスタンスに自動で割り当てられたアドレスに更新する。",
+      "correct": false,
+      "rationale": "A レコードを更新すると同じドメイン名を使い続けられます。ただし、自動割り当てのアドレスは停止時に解放されるため、開始後の宛先を許可リストの値に保てません。"
+    },
+    {
+      "id": "b",
+      "text": "プライベートサブネットでサイトを運用し、パブリック NAT ゲートウェイに関連付けた Elastic IP アドレスを取引先に登録してもらう。",
+      "correct": false,
+      "rationale": "この Elastic IP アドレスは、インスタンスからインターネットに出る通信の送信元に使われます。取引先が新たに開始する接続を NAT ゲートウェイ経由で受けることはできません。"
+    },
+    {
+      "id": "c",
+      "text": "インターネット向けの Application Load Balancer（ALB）で注文を受け、交換時は ALB の転送先を代替機に切り替える。",
+      "correct": false,
+      "rationale": "ALB の転送先を変更しても、接続には同じ DNS 名を使えます。ただし、ALB が管理するパブリック IPv4 アドレスは利用者が固定できないため、登録したアドレスで接続し続けられる保証はありません。"
+    },
+    {
+      "id": "d",
+      "text": "取引先が宛先を登録する前にインスタンスに Elastic IP アドレスを関連付け、交換時はそのアドレスを代替機に付け替える。",
+      "correct": true,
+      "rationale": "Elastic IP アドレスは、インスタンスの停止と開始を経ても維持できます。交換時も同じアドレスを代替機に関連付ければ、取引先が登録した宛先で接続を受けられます。"
+    }
+  ],
+  "explanation": "インスタンスを停止すると、試験運用で自動的に割り当てられたパブリック IPv4 アドレスは解放されます。Amazon Route 53 の A レコードは、ドメイン名と IPv4 アドレスを対応付ける設定です。開始後に同じ名前で新しいアドレスを案内しても、その宛先は取引先の許可リストにありません。\n\nElastic IP アドレスは、固定して使えるパブリック IPv4 アドレスです。インスタンスに関連付けると、それまでの自動割り当てのアドレスは解放されます。取引先には切り替え後のアドレスを登録してもらいます。停止後に同じインスタンスを開始しても、このアドレスを維持できます。交換時は代替機に付け替えます。",
+  "keyPoints": [
+    "EC2 インスタンスを停止すると、自動で割り当てられたパブリック IPv4 アドレスは解放される",
+    "交換後も同じパブリック IPv4 アドレスで接続を受けるには、Elastic IP アドレスを代替機に付け替える"
+  ],
+  "references": [
+    {
+      "title": "Amazon EC2 instance IP addressing",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html"
+    },
+    {
+      "title": "Supported DNS record types - Amazon Route 53",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/ResourceRecordTypes.html"
+    },
+    {
+      "title": "NAT gateways - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html"
+    },
+    {
+      "title": "Elastic Load Balancing features",
+      "url": "https://aws.amazon.com/elasticloadbalancing/features/"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.4-vpc-design"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

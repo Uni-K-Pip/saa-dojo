@@ -1,0 +1,81 @@
+{
+  "id": "saa-3.3-r25-001",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.3",
+  "knowledgeRefs": [
+    "3.3-K3",
+    "3.3-K4",
+    "3.3-K7"
+  ],
+  "services": [
+    "Amazon Aurora",
+    "Amazon RDS Proxy"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "書き込み性能",
+    "DB インスタンスクラス",
+    "Aurora レプリカ"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "製造会社は Amazon Aurora MySQL に各工場の検品結果を一括登録しています。ライターとレプリカにはプロビジョニング済みの DB インスタンスを使っています。工場が増え、検品結果の登録が遅れるようになりました。集計などの読み取りはすべてレプリカで処理しています。負荷試験では、登録用の接続を少数に絞って使い回しました。それでも登録処理だけでライターの CPU を使い切りました。レプリカのインスタンス料金を増やさず、毎秒の登録件数を最も増やせる変更はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon RDS Proxy を導入し、工場からの登録処理でデータベースへの接続を共有する。",
+      "correct": false,
+      "rationale": "RDS Proxy は接続を使い回して接続に伴う負荷を抑えます。試験では少数の接続を使い回しても、登録処理自体に必要な CPU が不足しています。"
+    },
+    {
+      "id": "b",
+      "text": "ライターを大きくし、障害時の昇格に備えて同じ DB インスタンスクラスのレプリカを 1 台追加する。",
+      "correct": false,
+      "rationale": "ライターの計算能力は高まりますが、昇格用に追加したレプリカにもインスタンス料金がかかります。レプリカの費用を据え置く条件に合いません。"
+    },
+    {
+      "id": "c",
+      "text": "Aurora Auto Scaling を設定し、集計の負荷に応じてレプリカの台数を調整する。",
+      "correct": false,
+      "rationale": "Aurora Auto Scaling で増減するレプリカは読み取りを担います。集計はすでにレプリカで処理しており、台数を増やしてもライターの CPU 不足は解消しません。"
+    },
+    {
+      "id": "d",
+      "text": "ライターの DB インスタンスクラスを大きくし、集計には既存のレプリカを引き続き使う。",
+      "correct": true,
+      "rationale": "Aurora ではインスタンスごとにクラスを変更できます。ライターの計算能力を高めつつ、集計を担うレプリカの台数とクラスを維持できます。"
+    }
+  ],
+  "explanation": "Aurora で書き込みを担当する DB インスタンスをライターと呼びます。この会社では集計をレプリカに任せています。負荷試験では、接続を使い回しても登録処理でライターの CPU を使い切りました。毎秒の登録件数を増やすには、ライターの計算能力を高めるのが有効です。\n\nDB インスタンスクラスは、インスタンスの処理能力などを決める設定です。Aurora では個別に変更できるので、ライターを大きくしても既存のレプリカはそのまま使えます。障害に備えて同じ大きさのレプリカも追加すると、その分のインスタンス料金がかかります。",
+  "keyPoints": [
+    "Aurora の書き込みで CPU が不足したら、プロビジョニング済みライターの DB インスタンスクラスを見直す",
+    "Aurora レプリカを追加すると読み取り能力が増え、台数に応じてインスタンス料金がかかる"
+  ],
+  "references": [
+    {
+      "title": "Managing performance and scaling for Aurora DB clusters",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Managing.Performance.html"
+    },
+    {
+      "title": "Amazon Aurora pricing",
+      "url": "https://aws.amazon.com/rds/aurora/pricing/"
+    },
+    {
+      "title": "RDS Proxy concepts and terminology",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.howitworks.html"
+    },
+    {
+      "title": "Amazon Aurora Auto Scaling with Aurora Replicas",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Integrating.AutoScaling.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.3-database-scaling"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

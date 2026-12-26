@@ -1,0 +1,75 @@
+{
+  "id": "saa-2.2-r25-010",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K11",
+    "2.2-S5"
+  ],
+  "services": [
+    "Amazon RDS"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "リードレプリカ",
+    "昇格",
+    "非同期レプリケーション"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "楽譜の配信会社は、Amazon RDS for MySQL のプライマリ DB インスタンスで曲目を編集しています。配信にはリードレプリカを使っています。今期の締め切りで編集と配信を一時停止します。配信の再開後は、プライマリで次期の編集を始めます。配信するのは、締め切りまでの変更をすべて反映した今期の確定版です。次期の変更は配信に反映させません。DB インスタンスを新たに作らずに、この条件で配信を再開できる手順はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "プライマリで最後の書き込みが完了したら直ちにリードレプリカを昇格する。再起動後に利用可能になったら配信を再開する。",
+      "correct": false,
+      "rationale": "プライマリの更新は非同期で複製されます。最後の書き込みが完了した時点で昇格を始めると、今期の変更が一部反映されていないおそれがあります。"
+    },
+    {
+      "id": "b",
+      "text": "プライマリの DB スナップショットを手動で取得して復元する。復元先が利用可能になったら接続先を切り替えて配信を再開する。",
+      "correct": false,
+      "rationale": "スナップショットを復元すると、新しい DB インスタンスが作られます。今あるインスタンスを使うという条件を満たしません。"
+    },
+    {
+      "id": "c",
+      "text": "Replica Lag で更新の反映が完了したことを確認し、リードレプリカを昇格する。再起動後に利用可能になったら配信を再開する。",
+      "correct": true,
+      "rationale": "最後の更新まで反映したリードレプリカを昇格すると、プライマリから独立します。再起動後は次期の編集内容が届かず、今期の確定版を配信できます。"
+    },
+    {
+      "id": "d",
+      "text": "Replica Lag で更新の反映が完了したことを確認する。配信の読み取りはリードレプリカに、編集の書き込みはプライマリに送る設定で運用を再開する。",
+      "correct": false,
+      "rationale": "読み取りと書き込みの接続先を分けたままでも複製は続きます。プライマリで次期の編集を始めると、その変更もリードレプリカに反映されます。"
+    }
+  ],
+  "explanation": "締め切りの直前に曲名を修正したとします。Amazon RDS のリードレプリカへの複製は非同期です。プライマリで修正が完了した時点では、リードレプリカに古い曲名が残っていることがあります。\n\nそこで、編集を止めてから、複製の遅れを示す Replica Lag で更新の適用が終わったことを確かめます。この時点でリードレプリカを昇格すると、独立した DB インスタンスになり、次期の編集内容は複製されません。\n\n昇格時に RDS がインスタンスを再起動するため、利用可能になってから配信を再開します。",
+  "keyPoints": [
+    "リードレプリカの計画的な昇格では、書き込みを止めてから Replica Lag で更新の適用を確認する",
+    "昇格したリードレプリカは再起動を経て独立した DB インスタンスとして利用できる"
+  ],
+  "references": [
+    {
+      "title": "Promoting a read replica to be a standalone DB instance - Amazon Relational Database Service",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.Promote.html"
+    },
+    {
+      "title": "Working with DB instance read replicas",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html"
+    },
+    {
+      "title": "Restoring to a DB instance - Amazon Relational Database Service",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_RestoreFromSnapshot.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.3-database-scaling"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

@@ -1,0 +1,79 @@
+{
+  "id": "saa-1.2-r25-004",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K4"
+  ],
+  "services": [
+    "Amazon CloudFront"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "キャッシュキー",
+    "Authorization ヘッダー",
+    "オリジンリクエストポリシー"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "学会は Amazon CloudFront で会員向けの資料を配信しています。各資料の URL は全会員で共通です。配信元のアプリは会員ごとに異なる Authorization ヘッダーで閲覧の可否を判定します。キャッシュの有効期間中はこの値も閲覧権限も変わりません。端末は照合用に毎回異なる X-Request-Id ヘッダーを付けます。配信元への問い合わせ時にはこの値もアプリに届けます。同じ会員が同じ資料を開き直すときはキャッシュを再利用したいと考えています。これらの要件を満たし、閲覧権限のない会員への誤配信を防ぐ設定はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "キャッシュポリシーで Authorization をキャッシュキーに加える。オリジンリクエストポリシーで X-Request-Id を転送する。",
+      "correct": true,
+      "rationale": "Authorization の値で会員ごとに応答を分けられます。X-Request-Id はキーに含まれないため、配信元には両方の値を渡しながら、再閲覧時には応答を再利用できます。"
+    },
+    {
+      "id": "b",
+      "text": "オリジンリクエストポリシーに AllViewer を指定して両ヘッダーを転送する。資料はヘッダーをキーに含めずに URL ごとにキャッシュする。",
+      "correct": false,
+      "rationale": "配信元への問い合わせ時には両ヘッダーが届きますが、同じ URL なら会員が違ってもキーが一致します。閲覧を許可したときの応答が、権限のない会員にも届くおそれがあります。"
+    },
+    {
+      "id": "c",
+      "text": "資料のパスにキャッシュポリシー CachingDisabled を適用する。オリジンリクエストポリシーに AllViewer を指定する。",
+      "correct": false,
+      "rationale": "AllViewer で両ヘッダーがアプリに届きます。CachingDisabled はキャッシュを無効にするため、同じ会員が開き直すたびに配信元から資料を取得することになります。"
+    },
+    {
+      "id": "d",
+      "text": "キャッシュポリシーで Authorization と X-Request-Id をキャッシュキーに加える。オリジンリクエストポリシーは設定しない。",
+      "correct": false,
+      "rationale": "両ヘッダーはアプリに届きますが、X-Request-Id が毎回変わります。同じ会員が同じ資料を開き直しても、保存した応答のキーと一致せず、配信元に再度問い合わせます。"
+    }
+  ],
+  "explanation": "CloudFront が保存した応答を見分けるための値をキャッシュキーと呼びます。キーが一致して有効な応答が残っていれば、配信元のアプリに問い合わせずに資料を返せます。URL が同じでも閲覧権限が異なるため、キーには会員ごとに異なる Authorization を加えます。\n\nキーに加えたヘッダーは、配信元（オリジン）に資料を取りに行く際にも送られます。毎回変わる X-Request-Id はオリジンリクエストポリシーで転送すれば、キーを変えずにアプリに届けられます。AllViewer で両ヘッダーを転送しても、キーから Authorization を外すと権限のない会員に資料を返すおそれがあります。",
+  "keyPoints": [
+    "配信元で閲覧権限を判定する資料をキャッシュする場合は、判定に使う Authorization をキーに含める",
+    "キャッシュキーに含めたヘッダーは、CloudFront が配信元に送るリクエストにも含まれる",
+    "リクエストの照合に使う識別子は、オリジンリクエストポリシーでキャッシュキーに加えずに転送できる"
+  ],
+  "references": [
+    {
+      "title": "Add custom headers to origin requests",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/add-origin-custom-headers.html"
+    },
+    {
+      "title": "Control origin requests with a policy - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-origin-requests.html"
+    },
+    {
+      "title": "Use managed origin request policies",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-origin-request-policies.html"
+    },
+    {
+      "title": "Use managed cache policies - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-2.1-scaling-and-acceleration"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

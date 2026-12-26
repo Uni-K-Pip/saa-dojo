@@ -1,0 +1,83 @@
+{
+  "id": "saa-3.2-r25-002",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.2",
+  "knowledgeRefs": [
+    "3.2-K2",
+    "3.2-K5"
+  ],
+  "services": [
+    "Amazon CloudFront",
+    "AWS Lambda"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "Lambda@Edge",
+    "CloudFront Functions",
+    "キャッシュ"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "印刷会社は用紙別の見積書を Amazon CloudFront でキャッシュしています。会員の閲覧リクエストは HTTPS で届きます。会員番号は Cookie に入っています。退会をすぐに反映するため、再閲覧でも毎回、会員システムに利用資格を照会します。配信元に見積書の作成を依頼できるのは、在庫照会で用紙があると確認できた場合です。有効なキャッシュにヒットしたときは、保存済みの見積書を返し、有料の在庫照会を省きます。どちらの照会にも既存の Python コードをそのまま使うには、エッジでどの設定を行うべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "会員システムへの照会には、ビューアーリクエストで実行する CloudFront Functions を使用する。",
+      "correct": false,
+      "rationale": "CloudFront Functions が実行するのは JavaScript の関数です。会員システムへの照会に既存の Python コードをそのまま使えません。"
+    },
+    {
+      "id": "b",
+      "text": "オリジンリクエストで Lambda@Edge を使い、見積書の対象となる用紙の在庫を照会する。",
+      "correct": true,
+      "rationale": "作成の依頼を配信元に転送する際に、Python で在庫を照会できます。キャッシュから見積書を返す場合には、この関数は動きません。"
+    },
+    {
+      "id": "c",
+      "text": "会員番号の Cookie をキャッシュキーに含め、オリジンリクエストで Lambda@Edge を使って利用資格を照会する。",
+      "correct": false,
+      "rationale": "会員別に見積書を保存しても、同じ会員の再閲覧でキャッシュが使われると関数は動きません。退会後の閲覧を見逃すおそれがあります。"
+    },
+    {
+      "id": "d",
+      "text": "ビューアーリクエストに Lambda@Edge 関数を関連付け、会員番号を使って利用資格を照会する。",
+      "correct": true,
+      "rationale": "会員からの HTTPS リクエストを受けた段階で、Python から会員システムに問い合わせられます。キャッシュを使う再閲覧も照会の対象です。"
+    },
+    {
+      "id": "e",
+      "text": "オリジンレスポンスで Lambda@Edge を使い、見積書をキャッシュに保存する前に用紙の在庫を照会する。",
+      "correct": false,
+      "rationale": "オリジンレスポンスの関数が動くのは、配信元から応答を受け取った後です。在庫を確認してから見積書の作成を依頼するという条件に合いません。"
+    }
+  ],
+  "explanation": "同じ会員が同じ見積書をもう一度開く場合を考えます。見積書がキャッシュに残っていても、その間に会員が退会しているかもしれません。今回の HTTPS リクエストでは、閲覧者（ビューアー）からの要求を受けると、キャッシュを調べる前にビューアーリクエストの関数が動きます。ここで利用資格を照会します。\n\nオリジンリクエストの関数は、見積書を作る配信元（オリジン）へ要求を転送する際に動きます。ここで在庫を照会すれば、キャッシュから見積書を返すときには照会料がかかりません。\n\nどちらの照会にも Python で外部と通信できる Lambda@Edge を使います。CloudFront Functions の実行言語は JavaScript です。",
+  "keyPoints": [
+    "通常の HTTPS リクエストでキャッシュの有無にかかわらず行う確認には、ビューアーリクエストを使う",
+    "配信元への転送時に限って行う事前処理には、オリジンリクエストを使う",
+    "エッジで Python から外部システムに問い合わせる処理には Lambda@Edge が使える"
+  ],
+  "references": [
+    {
+      "title": "Differences between CloudFront Functions and Lambda@Edge - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html"
+    },
+    {
+      "title": "CloudFront events that can trigger a Lambda@Edge function",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-cloudfront-trigger-events.html"
+    },
+    {
+      "title": "Control the cache key with a policy - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.4-edge-and-load-balancing"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

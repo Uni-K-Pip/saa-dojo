@@ -1,0 +1,84 @@
+{
+  "id": "saa-1.2-r25-002",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K2",
+    "1.2-K4"
+  ],
+  "services": [
+    "Amazon API Gateway",
+    "Amazon VPC",
+    "AWS Lambda"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "プライベート REST API",
+    "JWT オーソライザー",
+    "VPC リンク",
+    "カナリアリリース"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "博物館は、収蔵品の貸し出し申請を受け付ける API を Amazon API Gateway で構築します。API の呼び出しは、Amazon VPC のインターフェイスエンドポイント経由に限定します。更新時は API Gateway のカナリアリリースで段階的に新版へ切り替えます。館内のアプリは、館の認証基盤が RS256 で署名したトークン（JWT）を送信します。認証基盤の OpenID Connect（OIDC）ディスカバリ文書と公開鍵セットは、インターネットから取得できます。申請を処理する前に、JWT の署名、発行者、宛先を確認する必要があります。要件を満たし、運用の手間が最も少ない構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "HTTP API に JWT オーソライザーを設定する。VPC リンク V2 を使い、VPC 内のロードバランサーに接続する。",
+      "correct": false,
+      "rationale": "VPC リンクで非公開にできるのは API から処理先への接続です。HTTP API は JWT を検証できますが、プライベートエンドポイントとカナリアリリースには対応していません。"
+    },
+    {
+      "id": "b",
+      "text": "JWT の署名、発行者、宛先を検証する AWS Lambda 関数を用意する。プライベート REST API の Lambda オーソライザーにこの関数を指定する。",
+      "correct": false,
+      "rationale": "この方法でも必要な検証はできますが、検証用の関数を実装して保守する手間がかかります。今回の検証項目は API Gateway の組み込み機能で扱えます。"
+    },
+    {
+      "id": "c",
+      "text": "プライベート REST API のリソースポリシーで接続元を制限する。リクエストの検証で JWT を入れるヘッダーを必須にする。",
+      "correct": false,
+      "rationale": "リソースポリシーで接続元を絞れます。必須ヘッダーの検証では値があって空でないことを確かめますが、JWT の署名や発行者、宛先までは確認しません。"
+    },
+    {
+      "id": "d",
+      "text": "プライベート REST API に JWT オーソライザーを設定する。館の認証基盤を発行者に指定し、宛先と許可する署名アルゴリズムを設定する。",
+      "correct": true,
+      "rationale": "プライベート REST API は指定の呼び出し経路とカナリアリリースに対応します。API Gateway が JWT を検証するので、検証用の関数を保守する手間がかかりません。"
+    }
+  ],
+  "explanation": "プライベート REST API を使うと、アプリから API への呼び出しをインターフェイス VPC エンドポイント経由に限定できます。REST API はカナリアリリースにも対応します。VPC リンクは、API から VPC 内の処理先（バックエンド）に接続するための仕組みです。\n\nプライベート REST API でも、トークンを検証する JWT オーソライザーを使えます。発行者、宛先（どの相手に向けたトークンか）、許可する署名アルゴリズムを指定すると、API Gateway が検証します。そのため、検証用の Lambda 関数を管理する手間を省けます。",
+  "keyPoints": [
+    "プライベート REST API は呼び出し元から API までの経路を制限する",
+    "VPC リンクは API から VPC 内のバックエンドへの接続に使う",
+    "プライベート REST API でも JWT オーソライザーでトークンの検証を任せられる"
+  ],
+  "references": [
+    {
+      "title": "Private REST APIs in API Gateway",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-private-apis.html"
+    },
+    {
+      "title": "Choose between REST APIs and HTTP APIs",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html"
+    },
+    {
+      "title": "Control access to REST APIs using JWT authorizers",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/rest-api-jwt-authorizer.html"
+    },
+    {
+      "title": "Create private integrations for HTTP APIs in API Gateway",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-private.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.2-private-connectivity",
+    "lesson-1.2-app-protection"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

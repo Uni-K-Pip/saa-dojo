@@ -331,6 +331,52 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "transit-gateway.two-way-route-example",
+      "title": "往復の経路を置くルートテーブルの例",
+      "kind": "feature",
+      "text": "トランジットゲートウェイで VPC 用と VPN 用の 2 つのルートテーブルを使う構成例では、VPC のアタッチメントに関連付けたテーブルに VPN への経路を、VPN のアタッチメントに関連付けたテーブルに各 VPC への経路を持たせる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How AWS Transit Gateway works",
+          "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "transit-gateway.isolated-shared",
+      "title": "VPC を分離しつつ共有の VPC を使わせる",
+      "kind": "feature",
+      "text": "VPC 同士を分離しつつ共有サービス用の VPC を使わせる例では、トランジットゲートウェイのルートテーブルを 2 つに分ける。分離する VPC のアタッチメント（接続）に関連付けるテーブルには、共有サービス用の VPC への経路を入れる。このテーブルには分離する VPC への経路がないため、分離する VPC 同士の通信は遮断される。共有サービス用の VPC のアタッチメントに関連付けるテーブルには、分離する各 VPC への経路を入れる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How AWS Transit Gateway works",
+          "url": "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "transit-gateway.inter-region-encryption",
+      "title": "リージョン間ピアリングは暗号化される",
+      "kind": "feature",
+      "text": "異なるリージョンのトランジットゲートウェイ同士のピアリングでは、リージョン間を流れる通信が AES-256 で暗号化される。このピアリングの通信は AWS のグローバルバックボーンにとどまり、公衆インターネットを通らない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Transit gateway peering attachments in AWS Transit Gateway",
+          "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html"
+        },
+        {
+          "title": "AWS Transit Gateway",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-vpc-connectivity-options/aws-transit-gateway.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

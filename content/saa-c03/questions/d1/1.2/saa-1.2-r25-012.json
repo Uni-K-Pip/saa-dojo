@@ -1,0 +1,86 @@
+{
+  "id": "saa-1.2-r25-012",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K3",
+    "1.2-S1"
+  ],
+  "services": [
+    "Amazon VPC",
+    "Amazon EC2",
+    "Amazon S3",
+    "Amazon Athena",
+    "AWS Config"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "VPC フローログ",
+    "ネットワークインターフェイス",
+    "宛先ポート",
+    "通信の許可と拒否"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "録音機器の管理会社は、機器から Amazon EC2 上のサーバーへの接続試験を行います。サーバーの試験用ネットワークインターフェイスでは、拒否した通信だけを VPC フローログに記録しています。機器は送信元ポートを変えながら同じ宛先に何度も接続を試みます。試験後は、実際に許可した通信と拒否した通信の記録を比較します。集計の単位はサーバー側のポートとプロトコルの組み合わせです。同じサブネットにある他社用のインターフェイスのログは収集禁止です。この制約を守るには、デフォルト形式のフローログをどう収集して分析すべきですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "サブネット全体の許可と拒否の両方を Amazon S3 に記録する。Amazon Athena で試験対象の通信に絞り、dstport と protocol ごとに action を集計する。",
+      "correct": false,
+      "rationale": "サブネットを対象にすると、他社用のインターフェイスの通信も Amazon S3 に記録されます。Amazon Athena で対象を絞るのは収集した後です。"
+    },
+    {
+      "id": "b",
+      "text": "試験用インターフェイスに許可と拒否の両方を記録するログを新設する。機器からの受信記録を dstport と protocol ごとに分け、action を集計する。",
+      "correct": true,
+      "rationale": "収集範囲を試験用インターフェイスに限定できます。受信記録の dstport はサーバー側のポート、protocol はプロトコル番号です。この組み合わせごとに action で許可と拒否を区別できます。"
+    },
+    {
+      "id": "c",
+      "text": "試験用インターフェイスの拒否記録を dstport と protocol ごとに集計する。AWS Config に記録した試験時のセキュリティグループの許可ルールと照合する。",
+      "correct": false,
+      "rationale": "AWS Config の設定履歴からは、どの通信を許可するルールだったかが分かります。これを拒否専用のログと照合しても、実際に受け入れた通信の記録は得られません。"
+    },
+    {
+      "id": "d",
+      "text": "試験用インターフェイスに許可分のログを追加する。既存の拒否分と合わせ、機器からの受信記録を srcport と protocol ごとに分けて action を集計する。",
+      "correct": false,
+      "rationale": "許可と拒否の記録はそろいますが、受信記録の srcport は機器側のポートです。機器がポートを変えると、サーバー側の同じポートへの通信が別々に集計されます。"
+    }
+  ],
+  "explanation": "収集範囲はフローログを作る段階で絞ります。試験用のネットワークインターフェイスを指定すれば、同じサブネットにあっても他社用のインターフェイスは対象に含まれません。作成済みのフローログは設定を変更できないので、許可と拒否の両方を記録するフローログを新しく作ります。\n\n試験後は、機器からサーバーへ向かう通信の記録を取り出します。この向きでは、送信元ポート（srcport）は機器側、宛先ポート（dstport）はサーバー側です。dstport とプロトコル番号（protocol）の組み合わせごとに、通信の扱いを示す action が ACCEPT（許可）の記録と REJECT（拒否）の記録を比較します。",
+  "keyPoints": [
+    "フローログの収集範囲を絞るには、作成時に対象のネットワークインターフェイスを指定する",
+    "機器からサーバーに向かう通信では、サーバー側のポートは dstport に記録される",
+    "デフォルト形式のフローログでは protocol がプロトコル番号、action が許可か拒否かを示す"
+  ],
+  "references": [
+    {
+      "title": "Logging IP traffic using VPC Flow Logs - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html"
+    },
+    {
+      "title": "Flow logs basics - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-basics.html"
+    },
+    {
+      "title": "Flow log records",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html"
+    },
+    {
+      "title": "Flow log limitations - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-limitations.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.2-vpc-network-security",
+    "lesson-basics-monitoring-logging"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

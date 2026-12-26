@@ -379,6 +379,70 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "config.iam-user-mfa-rules",
+      "title": "MFA が有効でない IAM ユーザーを Config で見つける",
+      "kind": "feature",
+      "text": "AWS Config のマネージドルール iam-user-mfa-enabled は、IAM ユーザーの多要素認証（MFA）が有効かを定期的に確認し、有効でないユーザーが 1 人でもいれば非準拠と判定する。少なくとも 1 つのリージョンで IAM ユーザー（AWS::IAM::User）を記録していれば、ルールを追加したすべてのリージョンで確認が行われる。IAM ユーザーを記録できるのは、2022 年 2 月より前から AWS Config を使えたリージョンである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "iam-user-mfa-enabled",
+          "url": "https://docs.aws.amazon.com/config/latest/developerguide/iam-user-mfa-enabled.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "config.manual-remediation",
+      "title": "手動修復はオンデマンドで実行する",
+      "kind": "feature",
+      "text": "AWS Config で非準拠のリソースを手動で修復するには、ルールに修復アクションを関連付けておく（サービスにリンクされたルールは対象外）。修復は、ルールと対象のリソースを指定して StartRemediationExecution API を呼び出すと、オンデマンドで実行される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Setting Up Manual Remediation for AWS Config",
+          "url": "https://docs.aws.amazon.com/config/latest/developerguide/setup-manualremediation.html"
+        },
+        {
+          "title": "StartRemediationExecution",
+          "url": "https://docs.aws.amazon.com/config/latest/APIReference/API_StartRemediationExecution.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "config.required-tags-rule",
+      "title": "required-tags でタグを確認する",
+      "kind": "feature",
+      "text": "AWS Config のマネージドルール required-tags は、対応する種類のリソースに指定のタグがあるかを確認し、タグの値を指定することもできる。このルールは、誤ったタグを持つリソースの作成を防ぐものではない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "required-tags",
+          "url": "https://docs.aws.amazon.com/config/latest/developerguide/required-tags.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "config.change-trigger-new-resources",
+      "title": "設定変更トリガーは新規作成でも評価する",
+      "kind": "feature",
+      "text": "AWS Config の設定変更トリガーのルールは、リソースの更新のほか、新規作成や削除を検知したときにも評価を実行する。対象は、AWS Config が記録していて、ルールの対象範囲に一致するリソースである。ルールの評価結果は、非準拠のものに絞り込んで取得できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Components of an AWS Config Rule",
+          "url": "https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config_components.html"
+        },
+        {
+          "title": "GetComplianceDetailsByConfigRule",
+          "url": "https://docs.aws.amazon.com/config/latest/APIReference/API_GetComplianceDetailsByConfigRule.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -401,5 +465,5 @@
   ],
   "createdBy": "cx22",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-24"
+  "updatedAt": "2026-12-27"
 }

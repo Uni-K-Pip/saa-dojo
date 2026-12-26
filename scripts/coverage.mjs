@@ -5,13 +5,13 @@
 //     --full  出題範囲の項目ごとの一覧とサービスごとの件数も出す
 //     --root  リポジトリのルート（既定: このファイルの親ディレクトリ）
 // 環境変数 GITHUB_STEP_SUMMARY があれば、Markdown をそのファイルにも追記する。
-// 集計するのは出題対象の問題（review-status が needs-fix・rejected のものは除く）。
+// 問題数の表は予備も含め、教材の網羅は出題対象の問題で集計する（要修正・却下は除く）。
 // 常に終了コード 0（読み込みに失敗したときだけ 1）。判定は validate.mjs が行う。
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MOCK_COMPOSITION, POOLS, QUALIFIERS } from './lib/schema.mjs';
-import { HELD_OUT_POOLS, READINESS_POOLS, isMockShown } from './lib/pools.mjs';
+import { HELD_OUT_POOLS, READINESS_POOLS, planFixedMock } from './lib/pools.mjs';
 import { DEFAULT_ROOT, HIDDEN_STATUSES, loadContent, localToday, statusOf, textMatcher } from './validate.mjs';
 import { RECHECK_DAYS, buildCatalogModel, daysBetween, effectiveStatus, entryIdFor, recheckLimit } from './lib/catalog.mjs';
 import { MATERIAL_SECTIONS, checkMaterialStatus, existingMaterialItems, materialKeyOf } from './lib/material-status.mjs';
@@ -228,20 +228,30 @@ export function computeCatalogCoverage(content, { serviceRows = [], today = loca
 
 // ---------- 図・実物・その場の確認・ミニラボ・網羅の一覧・事実の到達・検証状態（docs/visual-materials-design.md 11.4） ----------
 // 読み方は validate・ビルドと同じ関数（scripts/lib）を使い、数え方は scripts/lib/coverage-materials.mjs にある。
-// 画面に出していない保留模試のプール（アプリと同じ判定）
-function unshownMockPools(content) {
-  const questions = content.questions.map(({ data: q }) => ({ pool: q.pool, domain: q.domain, status: statusOf(content, q.id) }));
-  return new Set(HELD_OUT_POOLS.filter((pool) => !isMockShown(pool, questions)));
+function coverageQuestions(content) {
+  const questions = content.questions.map(({ data: q }) => ({ q, status: statusOf(content, q.id) }));
+  const index = questions.map(({ q, status }) => ({ id: q.id, pool: q.pool, domain: q.domain, taskStatement: q.taskStatement, status }));
+  const plans = new Map(HELD_OUT_POOLS.map((pool) => [pool, planFixedMock(index, pool)]));
+  const unshown = new Set(HELD_OUT_POOLS.filter((pool) => !READINESS_POOLS.includes(pool) && !plans.get(pool).ready));
+  const selected = new Set([...plans.values()].flatMap((plan) => plan.ready ? plan.ids : []));
+  const inventory = [];
+  const offered = new Set();
+  const excluded = { 'needs-fix': 0, rejected: 0 };
+  for (const { q, status } of questions) {
+    if (HIDDEN_STATUSES.has(status)) {
+      excluded[status]++;
+      continue;
+    }
+    const plan = plans.get(q.pool);
+    if (unshown.has(q.pool) || (plan && !READINESS_POOLS.includes(q.pool) && status !== 'verified')) continue;
+    inventory.push({ q, status });
+    // 準備中の A・B は、これまでどおり未検証の問題も教材の網羅に数える。
+    if (!plan?.ready || selected.has(q.id)) offered.add(q.id);
+  }
+  return { inventory, offered, excluded, unshown };
 }
 
-// 出題する問題か。条件に数えない保留模試は、画面に出ているプールの検証済みだけ
-function isOffered(content, unshown, q) {
-  if (!HELD_OUT_POOLS.includes(q.pool) || READINESS_POOLS.includes(q.pool)) return true;
-  return !unshown.has(q.pool) && statusOf(content, q.id) === 'verified';
-}
-
-export function computeMaterialCoverage(content) {
-  const unshown = unshownMockPools(content);
+export function computeMaterialCoverage(content, questionIds = coverageQuestions(content).offered) {
   const { catalog } = content;
   const lists = content.coverageLists?.data ?? null;
 
@@ -265,7 +275,6 @@ export function computeMaterialCoverage(content) {
 
   const labs = labUnitRows(content.course?.data ?? null, content.labs, statuses.labs);
 
-  const questionIds = new Set(content.questions.filter(({ data }) => !HIDDEN_STATUSES.has(statusOf(content, data.id)) && isOffered(content, unshown, data)).map(({ data }) => data.id));
   const idsOf = (type) => new Set([...content.ids].filter(([, list]) => list.some((x) => x.type === type)).map(([id]) => id));
   const listsCoverage = lists
     ? listCoverage(lists, {
@@ -335,20 +344,12 @@ function statusesByItem(statuses, items) {
 export function computeCoverage(content, { today } = {}) {
   const { blueprint, bpIndex, serviceIndex } = content;
 
-  // 出題対象の問題
-  const unshown = unshownMockPools(content);
-  const live = [];
-  const excluded = { 'needs-fix': 0, rejected: 0 };
-  for (const { data: q } of content.questions) {
-    const status = statusOf(content, q.id);
-    if (HIDDEN_STATUSES.has(status)) excluded[status]++;
-    else if (isOffered(content, unshown, q)) live.push({ q, status });
-  }
+  const { inventory, offered, excluded, unshown } = coverageQuestions(content);
 
   // タスク別・項目別
   const taskStats = new Map(bpIndex.tasks.map((t) => [t.id, emptyStats()]));
   const itemStats = new Map([...bpIndex.itemById.keys()].map((id) => [id, { total: 0, lessons: 0, ...Object.fromEntries(POOLS.map((p) => [p, 0])) }]));
-  for (const { q, status } of live) {
+  for (const { q, status } of inventory) {
     const s = taskStats.get(q.taskStatement);
     if (!s) continue; // blueprint にないタスク（validate がエラーにする）
     s.total++;
@@ -443,7 +444,8 @@ export function computeCoverage(content, { today } = {}) {
     const rows = new Set(matchers.filter((m) => m.re.test(text)).map((m) => m.row));
     for (const n of rows) mentions.get(n).text++;
   };
-  for (const { q } of live) {
+  for (const { q } of inventory) {
+    if (!offered.has(q.id)) continue;
     countServices(q.services, 'questions');
     countText(questionText(q));
   }
@@ -469,9 +471,9 @@ export function computeCoverage(content, { today } = {}) {
     checkedAt: blueprint.checkedAt,
     targets: { difficulty: TARGET_DIFFICULTY, type: TARGET_TYPE, tolerancePt: TOLERANCE, minPerItem: MIN_PER_ITEM },
     totals: {
-      questions: live.length,
-      verified: live.filter((x) => x.status === 'verified').length,
-      pools: Object.fromEntries(POOLS.map((p) => [p, live.filter((x) => x.q.pool === p).length])),
+      questions: inventory.length,
+      verified: inventory.filter((x) => x.status === 'verified').length,
+      pools: Object.fromEntries(POOLS.map((p) => [p, inventory.filter((x) => x.q.pool === p).length])),
       excluded,
       lessons: content.lessons.length,
       lessonMinutes: content.lessons.reduce((n, l) => n + l.data.estimatedMinutes, 0),
@@ -495,7 +497,7 @@ export function computeCoverage(content, { today } = {}) {
       rows: serviceRows,
     },
     catalog: computeCatalogCoverage(content, { serviceRows, today }),
-    materials: computeMaterialCoverage(content),
+    materials: computeMaterialCoverage(content, offered),
   };
 }
 
@@ -529,7 +531,7 @@ export function renderMarkdown(cov, { full = false } = {}) {
   const push = (...lines) => L.push(...lines);
 
   push(`# コンテンツのカバレッジ（${cov.exam}）`, '');
-  push(`blueprint の確認日は ${cov.checkedAt} です。集計するのは出題対象の問題で、review-status が needs-fix・rejected のものは含めません。`, '');
+  push(`blueprint の確認日は ${cov.checkedAt} です。問題数には保留模試の予備も含めます。サービスの登場回数と教材の網羅には、組める保留模試は出題する 65 問だけ、準備中の A・B は未検証の問題も数えます。いずれも要修正・却下の問題は除きます。`, '');
   if (t.invalidFiles > 0) {
     push(`> 検証エラーのあるファイルが ${t.invalidFiles} 件あり、集計に含まれていません。\`npm run validate\` で確認してください。`, '');
   }
@@ -540,7 +542,7 @@ export function renderMarkdown(cov, { full = false } = {}) {
     table(
       ['区分', '件数'],
       [
-        ['問題（出題対象）', t.questions],
+        ['問題（保留模試の予備を含む）', t.questions],
         ['　basics / practice', `${t.pools.basics} / ${t.pools.practice}`],
         [`　${HELD_OUT_POOLS.join(' / ')}`, HELD_OUT_POOLS.map((p) => t.pools[p]).join(' / ')],
         ['　verified', t.verified],

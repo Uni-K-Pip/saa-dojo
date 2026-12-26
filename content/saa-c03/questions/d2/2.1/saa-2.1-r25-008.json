@@ -1,0 +1,82 @@
+{
+  "id": "saa-2.1-r25-008",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K11",
+    "2.1-K13",
+    "2.1-S3"
+  ],
+  "services": [
+    "Amazon SQS",
+    "Amazon S3"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "メッセージサイズ",
+    "署名付き URL",
+    "オブジェクトキー"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "出版社は入稿アプリと校正アプリの間で Amazon SQS を使います。両アプリは Python の同期クライアントを使います。それぞれの権限で Amazon S3 を利用できます。原稿は 1 版あたり 5〜20 MiB のテキストです。初稿の校正を始める前に改訂版が届くことがあります。入稿時の一時的な認証情報は当日中に期限が切れます。各版につき 1 件のメッセージを送り、翌日でもメッセージに対応する版の本文を取得できる構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "各版を S3 に別々に保存し、入稿時の一時的な認証情報で有効期間が 2 日の署名付き URL を作る。校正側は SQS で受け取った URL を使って本文を取得する。",
+      "correct": false,
+      "rationale": "署名付き URL に 2 日間の有効期間を設定しても、署名に使った一時的な認証情報とともに当日中に期限が切れます。翌日の校正には使えません。"
+    },
+    {
+      "id": "b",
+      "text": "SQS の FIFO キューで原稿ごとにメッセージグループ ID を決める。各版の全文を 1 件のメッセージに直接入れて送信し、校正側が入稿順に取り出す。",
+      "correct": false,
+      "rationale": "同じメッセージグループ ID を使うと送受信の順序は保てますが、1 件の上限は 1 MiB です。最小の原稿でも 5 MiB あるため、本文が収まりません。"
+    },
+    {
+      "id": "c",
+      "text": "版ごとに S3 のキーを分け、Amazon SQS Extended Client Library で本文の参照を送る。校正側は自分の権限で本文を取得する。",
+      "correct": true,
+      "rationale": "拡張ライブラリは本文を S3 に置き、参照を 1 件のメッセージで送れます。版ごとにキーを分けると、校正側は自分の権限で改訂後も初稿を読み取れます。"
+    },
+    {
+      "id": "d",
+      "text": "原稿ごとに S3 のキーを決め、改訂のたびに同じキーで本文を上書きする。入稿ごとにキーだけを SQS で送り、校正側は自分の権限でそのキーを指定して本文を取得する。",
+      "correct": false,
+      "rationale": "上書き完了後にキーだけを指定して読み取ると、改訂版が返ります。初稿のメッセージにも同じキーが入っているため、校正側は初稿の代わりに改訂版を受け取ります。"
+    }
+  ],
+  "explanation": "Amazon SQS のメッセージ 1 件に入るのは最大 1 MiB です。そこで、本文は Amazon S3 に保存し、キューには本文の場所を示す参照を入れます。Python の同期クライアントで使える Amazon SQS Extended Client Library は、この方法で最大 2 GB の本文を扱えます。\n\nS3 のバケット（保存先）内でデータを識別する名前がキーです。版ごとにキーを分ければ、改訂後も初稿の参照は初稿を指します。入稿時に作った署名付き URL は、署名に使った一時的な認証情報とともに当日中に期限が切れます。校正側が自分の権限で読み取れば、翌日もその版を取得できます。",
+  "keyPoints": [
+    "Amazon SQS のメッセージは最大 1 MiB で、拡張ライブラリを使うと本文を Amazon S3 に置いて最大 2 GB まで扱える",
+    "改訂後も元の版を取得するには、版ごとに Amazon S3 のキーを分ける方法がある",
+    "一時的な認証情報で作った署名付き URL の有効期限は、その認証情報の期限を超えない"
+  ],
+  "references": [
+    {
+      "title": "Amazon SQS message quotas",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html"
+    },
+    {
+      "title": "What is Amazon S3? - Amazon Simple Storage Service",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    },
+    {
+      "title": "Download and upload objects with presigned URLs",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html"
+    },
+    {
+      "title": "FIFO queue delivery logic in Amazon SQS",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-2.1-decoupling-and-messaging"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

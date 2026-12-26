@@ -1,0 +1,77 @@
+{
+  "id": "saa-1.2-r25-009",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K3",
+    "1.2-S1"
+  ],
+  "services": [
+    "Amazon EC2",
+    "Amazon VPC"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "セキュリティグループ",
+    "受信ルール",
+    "ネットワーク ACL"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "工場では、新旧の検査サーバーを同じサブネットの Amazon EC2 インスタンスで運用しています。別の端末用サブネットには、管理端末 1 台と複数の測定端末があります。管理端末の IP アドレスは固定です。新旧共通のセキュリティグループは、端末用サブネット全体から TCP 22 番の受信を許可しています。新型機には、測定端末から TCP 7000～8000 番の受信を許可する専用グループもあります。ほかに受信許可はありません。旧型機の許可範囲と測定用の受信許可は維持します。新型機の TCP 22 番への新規接続を管理端末だけに制限するには、どうすればよいですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "新型機から共通グループを外し、専用グループで管理端末の IP アドレスから TCP 22 番の受信を許可する。",
+      "correct": true,
+      "rationale": "新型機の 22 番に対する広い許可を外し、接続元を管理端末に絞れます。測定用の受信ルールは専用グループに残り、旧型機の許可範囲も変わりません。"
+    },
+    {
+      "id": "b",
+      "text": "サーバー側のネットワーク ACL で管理端末からの TCP 22 番を先に許可し、ほかの端末からの同じポートへの通信を拒否する。",
+      "correct": false,
+      "rationale": "ネットワーク ACL はサブネットに出入りする通信に適用されます。ほかの端末から旧型機の 22 番への接続も拒否され、旧型機の許可範囲が狭まります。"
+    },
+    {
+      "id": "c",
+      "text": "管理端末の IP アドレスから TCP 22 番の受信を許可する管理用グループを作り、新型機に追加する。",
+      "correct": false,
+      "rationale": "新型機に関連付けたグループの許可は合わさります。管理用グループを追加しても、共通グループによってほかの端末からの接続が引き続き許可されます。"
+    },
+    {
+      "id": "d",
+      "text": "新型機の共通グループを、管理端末の IP アドレス宛てに TCP 22 番の送信を許可するグループに付け替える。",
+      "correct": false,
+      "rationale": "送信ルールが許可するのは、新型機から管理端末の 22 番に向かう通信です。管理端末から新型機の 22 番への接続を許可する受信ルールが残りません。"
+    }
+  ],
+  "explanation": "まず、新型機の TCP 22 番への接続を許可しているルールを探します。複数のセキュリティグループを付けた場合、いずれかのグループに許可があれば、その通信はセキュリティグループの検査を通ります。管理端末からの受信を許可するグループを追加しても、共通グループが残っていれば測定端末からの 22 番への接続も許可されたままです。\n\nそこで、共通グループは旧型機に残し、新型機から外します。新型機の専用グループには、管理端末の IP アドレスを送信元とする TCP 22 番の受信ルールを追加します。測定用の 7000～8000 番は別のルールで許可しているので、変更せずに済みます。",
+  "keyPoints": [
+    "複数のセキュリティグループの許可は合わさるため、接続元を絞るには広い許可を取り除く",
+    "TCP の受信ルールには接続元と、接続を受ける側のポート番号や範囲を指定する",
+    "ネットワーク ACL の受信ルールはサブネットに入る通信に適用される"
+  ],
+  "references": [
+    {
+      "title": "Security group rules - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+    },
+    {
+      "title": "Infrastructure security in Amazon VPC - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html"
+    },
+    {
+      "title": "Control subnet traffic with network access control lists - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.2-vpc-network-security"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

@@ -140,6 +140,52 @@
         }
       ],
       "checkedAt": "2026-11-16"
+    },
+    {
+      "id": "network-firewall.symmetric-routing",
+      "title": "ルートで送る通信は往復とも同じエンドポイントに通す",
+      "kind": "constraint",
+      "text": "VPC のルートテーブルで AWS Network Firewall のエンドポイントへ送る通信は、要求と応答を同じエンドポイントに通す必要がある。トランジットゲートウェイで検査用の VPC に集約する構成では、アプライアンスモードを使って往復を同じエンドポイントに保つ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Avoiding asymmetric routing with AWS Network Firewall",
+          "url": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/asymmetric-routing.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "network-firewall.resolved-ip-check",
+      "title": "SNI と宛先 IP の両方をドメインと照合する",
+      "kind": "feature",
+      "text": "AWS Network Firewall のポリシーで解決済み IP の検証を設定し、ドメインの許可リストで SNI（クライアントが示す接続先の名前）と併用すると、両方の条件に合う通信だけを許可する。SNI がドメインに一致し、宛先 IP アドレスも、Route 53 Resolver が同じドメインを解決して得たものである必要がある。検証に使うのは、指定した DNS Firewall ルールグループを関連付けた VPC が送る応答である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "RulesSourceList",
+          "url": "https://docs.aws.amazon.com/network-firewall/latest/APIReference/API_RulesSourceList.html"
+        },
+        {
+          "title": "FirewallPolicy",
+          "url": "https://docs.aws.amazon.com/network-firewall/latest/APIReference/API_FirewallPolicy.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "network-firewall.tls-inspection",
+      "title": "TLS 検査は復号して調べ、再び暗号化する",
+      "kind": "feature",
+      "text": "AWS Network Firewall の TLS 検査は、ファイアウォールを通る SSL/TLS の通信を復号し、ステートフルルールで検査したあと、宛先へ送る前に再び暗号化する。検査の対象は、受信、送信、またはその両方から選べる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Inspecting SSL/TLS traffic with TLS inspection configurations in AWS Network Firewall",
+          "url": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/tls-inspection-configurations.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [
@@ -158,5 +204,5 @@
   ],
   "createdBy": "cx28",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-11-30"
+  "updatedAt": "2026-12-27"
 }

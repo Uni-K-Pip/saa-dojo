@@ -750,6 +750,107 @@
       ],
       "checkedAt": "2026-12-26",
       "recheck": "default-value"
+    },
+    {
+      "id": "route53.latency-not-distance",
+      "title": "地理的に近くても遅延が小さいとは限らない",
+      "kind": "feature",
+      "text": "利用者との地理的な近さは、通信の遅延の小ささの目安になる場合もあれば、ならない場合もある。Route 53 のレイテンシールーティングは、利用者側のネットワークと AWS のデータセンターの間で測った遅延をもとに、振り分け先を決める。利用者の遅延を最小にすることが目的なら、AWS はこのルーティングを勧めている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Route 53 FAQs",
+          "url": "https://aws.amazon.com/route53/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "route53.weighted-zero-standby",
+      "title": "重み 0 のレコードが候補になる条件",
+      "kind": "constraint",
+      "text": "Route 53 で、名前とタイプが同じ加重ルーティングのレコードに、重みが正の物と 0 の物が混在する場合、最初は正の重みのレコードだけが応答の候補になる。その正の重みのレコードがヘルスチェックですべて異常になると、重み 0 のレコードが候補になる。エイリアスでないレコードは、ヘルスチェックを関連付けていなければ、常に正常とみなされる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How Amazon Route 53 chooses records when health checking is configured",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-how-route-53-chooses-records.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "route53.dns-client-cache-delay",
+      "title": "DNS の切り替えは TTL どおりに進むとは限らない",
+      "kind": "constraint",
+      "text": "DNS の応答をキャッシュするソフトウェアには、TTL（キャッシュの有効期間）を厳密に守らないものがある。利用者の端末やインターネット上のリゾルバーにも、応答を長い期間キャッシュするものがある。そのため、DNS で接続先を切り替えても、すべての利用者が新しい IP アドレスを受け取るまでにかかる時間は分からない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Routing strategies in DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-global-table-design.prescriptive-guidance.request-routing.html"
+        },
+        {
+          "title": "AWS Global Accelerator FAQs",
+          "url": "https://aws.amazon.com/global-accelerator/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "route53.geolocation-priority-fallback",
+      "title": "位置情報の地域が重なるときと異常時の順",
+      "kind": "feature",
+      "text": "Route 53 の位置情報ルーティングで、名前とタイプが同じレコードの中に、大陸とその中の国のように地域が重なる物がある場合、最も狭い地域のレコードが優先される。ヘルスチェックを使っていて、そのレコードが異常と判定された場合は、その地域を含むより広い地域の順に、正常なレコードが見つかるまで調べる。それでも見つからず、デフォルトのレコードを作ってあれば、最後にそれを調べる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Geolocation routing",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-geo.html"
+        },
+        {
+          "title": "ResourceRecordSet",
+          "url": "https://docs.aws.amazon.com/Route53/latest/APIReference/API_ResourceRecordSet.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "route53.dns64-synthesis",
+      "title": "DNS64 が IPv6 アドレスを合成する条件",
+      "kind": "feature",
+      "text": "DNS64 を有効にしたサブネットから問い合わせると、接続先の DNS レコードに IPv6 アドレスがあれば、Route 53 VPC Resolver（旧称 Route 53 Resolver）は元のレコードを返す。IPv4 アドレスしかなければ、それをもとに IPv6 アドレスを合成する。IPv6 のみで通信するサービスは、合成されたアドレスへの通信を NAT ゲートウェイに通すと、サブネットの外にある IPv4 のサービスに接続できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "DNS64 and NAT64",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-nat64-dns64.html"
+        },
+        {
+          "title": "What is Route 53 VPC Resolver?",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "route53.a-record-fixed-ip-elb",
+      "title": "ALB の IP アドレスは変わることがある",
+      "kind": "integration",
+      "text": "Route 53 の A レコードに IP アドレスを直接指定すると、指定した IP アドレスが応答として返る。ALB の IP アドレスは、スケールアップやスケールダウンなどでいつでも変わり得る。ALB を指すエイリアスレコードなら、Route 53 が変更を検出し、新しい IP アドレスを返す。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Route 53 FAQs",
+          "url": "https://aws.amazon.com/route53/faqs/"
+        },
+        {
+          "title": "Choosing between alias and non-alias records",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [
@@ -768,5 +869,5 @@
   ],
   "createdBy": "cx4",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

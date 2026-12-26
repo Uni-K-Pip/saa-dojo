@@ -1,0 +1,88 @@
+{
+  "id": "saa-3.3-r25-002",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.3",
+  "knowledgeRefs": [
+    "3.3-K3",
+    "3.3-K4",
+    "3.3-S2"
+  ],
+  "services": [
+    "Amazon DynamoDB"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "グローバルセカンダリインデックス",
+    "Query",
+    "並列 Scan",
+    "読み取り容量"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "種苗会社は Amazon DynamoDB のプロビジョンドモードで検査記録を管理しています。テーブルの主キーは検査番号です。品種が未確定の記録には品種コードの属性がありません。担当者は品種コードを指定して該当する検査番号を一覧にします。一覧への反映は登録と同時でなくても構いません。定期点検では書き込みを止めます。複数のプログラム（ワーカー）が分担して全件を並行して読み取ります。検査番号による個別の照会は点検中も続きます。個別の照会が制限されるリスクを抑えたいと考えています。一覧の作成と点検で余分な読み取りを最も減らせる方法はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "点検では、品種コードをパーティションキーとするグローバルセカンダリインデックス（GSI）を使い、全品種の Query をワーカーで分担する。",
+      "correct": false,
+      "rationale": "品種コードの属性がない項目は、この GSI に載りません。全品種のコードで Query を実行しても、品種が未確定の記録が点検から漏れます。"
+    },
+    {
+      "id": "b",
+      "text": "点検では、テーブルの並列 Scan で強力な整合性のある読み取りを指定し、各ワーカーが異なるセグメントを読み取る。個別照会に必要な読み取り容量を見込んでワーカー数を調整する。",
+      "correct": true,
+      "rationale": "元のテーブルを分けて読めば、品種が未確定の記録も点検できます。ワーカーの数を抑えると、点検が読み取り容量を使い切って個別の照会が制限されるリスクを減らせます。"
+    },
+    {
+      "id": "c",
+      "text": "一覧を作るときは、テーブルの Scan に品種コードのフィルター式を指定し、条件に一致した記録から検査番号を取り出す。",
+      "correct": false,
+      "rationale": "Scan のフィルター式は読み取った後に適用されます。指定した品種の一覧を完成させるには、ほかの品種も含めてテーブル全体を読み取ることになります。"
+    },
+    {
+      "id": "d",
+      "text": "点検では、個別照会に必要な容量を見込んでワーカー数を決める。各ワーカーが検査番号の担当範囲をフィルター式で指定してテーブルを Scan する。",
+      "correct": false,
+      "rationale": "フィルター式で分けられるのは読み取った後の結果です。各ワーカーがテーブル全体を読み取るため、同じ記録を何度も読み、個別の照会に使える容量を圧迫します。"
+    },
+    {
+      "id": "e",
+      "text": "一覧の作成には、品種コードをパーティションキーとするグローバルセカンダリインデックス（GSI）を使い、指定の品種コードで Query を実行する。",
+      "correct": true,
+      "rationale": "GSI を使えば、テーブルの主キーに含まれない品種コードで検索範囲を絞れます。登録内容が GSI に反映されるまでに遅れが生じても、一覧では許容されます。"
+    }
+  ],
+  "explanation": "一覧では、検索に使う品種コードをキーとする索引（GSI）を作ります。この索引に対して Query を実行すると、指定した品種の項目に絞って読み取れます。ただし、品種コードのない項目はこの索引に載りません。全件点検には元のテーブルを使います。書き込み停止直前の登録も確実に含めるには、Scan で強力な整合性のある読み取りを指定します。\n\n点検で分けたいのは、各ワーカーが読み取る範囲です。並列 Scan ならテーブルをセグメントと呼ばれる区画に分けて読み取れます。各ワーカーが通常の Scan にフィルター式を付けた場合は、読み取った後で結果を分けるため、読み取りが重複します。\n\n並列 Scan でも、同時に動くワーカーが多いと読み取り容量を使い切るおそれがあります。個別の照会に必要な容量を見込んでワーカー数を調整します。",
+  "keyPoints": [
+    "DynamoDB の Scan はフィルター式で結果を絞っても読み取り容量の消費は減らない",
+    "GSI のキー属性を持たない項目は、その GSI の検索対象に入らない",
+    "並列 Scan のワーカー数は、同じテーブルを読むほかの処理の負荷も考慮して決める"
+  ],
+  "references": [
+    {
+      "title": "Using Global Secondary Indexes in DynamoDB",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html"
+    },
+    {
+      "title": "Take advantage of sparse indexes",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-indexes-general-sparse-indexes.html"
+    },
+    {
+      "title": "Scanning tables in DynamoDB",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Scan.html"
+    },
+    {
+      "title": "Best practices for querying and scanning data in DynamoDB",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-query-scan.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.3-database-scaling"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

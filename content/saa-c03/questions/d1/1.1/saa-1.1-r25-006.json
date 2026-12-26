@@ -1,0 +1,81 @@
+{
+  "id": "saa-1.1-r25-006",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.1",
+  "knowledgeRefs": [
+    "1.1-K1",
+    "1.1-S3",
+    "1.1-S4"
+  ],
+  "services": [
+    "AWS Organizations",
+    "AWS Identity and Access Management (IAM)",
+    "Amazon S3"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "サービスコントロールポリシー",
+    "クロスアカウントアクセス",
+    "ルートユーザー"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "ある企業では、AWS Organizations のメンバーアカウントである経理アカウントが監査報告書を保管しています。保存先は Amazon S3 の汎用バケットです。調査のため、経理アカウントにサービスコントロールポリシー（SCP）を付けました。この SCP は報告書に対する s3:GetObject を明示的に拒否します。次のどの経路でも、適用前は報告書を取得できました。適用後はバージョン ID を指定せずに同じ報告書の取得を試みます。この SCP によって取得が拒否されるのはどの経路ですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "監査担当者が、バケットポリシーで許可された管理アカウントの監査ロールで報告書を取得する。",
+      "correct": false,
+      "rationale": "バケットポリシーによる許可を使う場合、監査担当者は管理アカウントのロールのままです。管理アカウントの操作に SCP は適用されません。"
+    },
+    {
+      "id": "b",
+      "text": "監査担当者が、管理アカウントから経理アカウントの閲覧ロールを引き受けて報告書を取得する。",
+      "correct": true,
+      "rationale": "引き受けた後は、経理アカウントの閲覧ロールの権限で取得します。このロールには経理アカウントの SCP による拒否が適用されます。"
+    },
+    {
+      "id": "c",
+      "text": "組織外の監査法人が、バケットポリシーで許可された自社アカウントの監査ロールで報告書を取得する。",
+      "correct": false,
+      "rationale": "監査法人は組織外のロールで直接アクセスします。報告書の所有者である経理アカウントの SCP は、このロールには適用されません。"
+    },
+    {
+      "id": "d",
+      "text": "AWS サービスが、経理アカウントのサービスリンクロールを使って検査用に報告書を取得する。",
+      "correct": false,
+      "rationale": "経理アカウントにあるロールでも、AWS サービスにひも付いたサービスリンクロールは SCP の適用対象から除かれます。"
+    },
+    {
+      "id": "e",
+      "text": "経理部の責任者が、緊急時の手順で経理アカウントのルートユーザーとして報告書を取得する。",
+      "correct": true,
+      "rationale": "メンバーアカウントのルートユーザーも SCP の対象です。今回の取得に必要な s3:GetObject が明示的に拒否されています。"
+    }
+  ],
+  "explanation": "バージョン ID を指定せずに報告書を取得するには、s3:GetObject の権限が必要です。今回の拒否が及ぶかは、取得の時点でどのアカウントの誰の権限を使うかで判断します。\n\nロールを引き受けるとは、そのロールの権限に切り替えて操作することです。管理アカウントの監査担当者でも、経理アカウントの閲覧ロールに切り替えて取得すると拒否されます。経理アカウントのルートユーザーによる取得も拒否されます。\n\n一方、保存先のアクセス規則（バケットポリシー）で許可を受けて直接読む場合は、管理アカウントや監査法人のロールのままです。どちらにも経理アカウントの SCP は適用されません。",
+  "keyPoints": [
+    "ロールを引き受けた後の操作では、引き受けたロールが属するアカウントの SCP を確認する",
+    "メンバーアカウントのルートユーザーは SCP の対象に含まれ、サービスリンクロールは対象から外れる"
+  ],
+  "references": [
+    {
+      "title": "Service control policies (SCPs)",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+    },
+    {
+      "title": "Cross account resource access in IAM - AWS Identity and Access Management",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_compare-resource-policies.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.1-multi-account",
+    "lesson-1.1-roles-federation"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

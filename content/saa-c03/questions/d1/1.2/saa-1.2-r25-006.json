@@ -1,0 +1,83 @@
+{
+  "id": "saa-1.2-r25-006",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K3",
+    "1.2-S1"
+  ],
+  "services": [
+    "Elastic Load Balancing",
+    "Amazon EC2",
+    "Amazon VPC"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "Network Load Balancer",
+    "セキュリティグループ",
+    "クライアント IP の保持"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "物流会社は Elastic Load Balancing のインターネット向け Network Load Balancer（NLB）で配送端末の TCP 接続を受けます。端末は NLB の Elastic IP アドレスに接続します。NLB には専用のセキュリティグループがあります。クライアント IP の保持は無効です。転送先の Amazon EC2 では、業務用とヘルスチェック用に別々のポートを使います。EC2 のセキュリティグループは両ポートで社内サーバーからの直接接続も許可しています。今後は両ポートとも NLB からの新規接続だけを受け付けます。パブリック IPv4 アドレスの使用数を最小にして要件を満たす構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "EC2 ではプライベート IP アドレスだけを使う。NLB 専用のグループから両ポートへの受信を許可するセキュリティグループを EC2 に追加する。",
+      "correct": false,
+      "rationale": "セキュリティグループを追加すると、新旧の許可ルールがまとめて適用されます。既存のグループによる社内サーバーからの直接接続の許可が残ります。"
+    },
+    {
+      "id": "b",
+      "text": "EC2 ではプライベート IP アドレスだけを使う。両ポートの受信ルールを置き換え、送信元を NLB 専用のセキュリティグループに絞る。",
+      "correct": true,
+      "rationale": "NLB は EC2 のプライベート IP アドレスに転送します。両ポートで送信元を NLB 専用のグループに絞れば、転送とヘルスチェックを受けながら社内サーバーの直接接続を防げます。"
+    },
+    {
+      "id": "c",
+      "text": "各 EC2 インスタンスに Elastic IP アドレスを割り当てる。両ポートの受信ルールでは、送信元を NLB 専用のセキュリティグループに絞る。",
+      "correct": false,
+      "rationale": "接続元は NLB に絞れますが、転送先は EC2 のプライベート IP アドレスです。各インスタンスに Elastic IP アドレスを割り当てると、余分なパブリック IPv4 アドレスを使います。"
+    },
+    {
+      "id": "d",
+      "text": "EC2 ではプライベート IP アドレスだけを使う。両ポートの受信ルールでは、送信元を NLB に割り当てた Elastic IP アドレスに絞る。",
+      "correct": false,
+      "rationale": "クライアント IP の保持が無効なので、EC2 から見た転送元は NLB のプライベート IP アドレスです。端末の接続先である Elastic IP アドレスを指定しても転送を受けられません。"
+    }
+  ],
+  "explanation": "端末から NLB への接続と、NLB から EC2 への転送を分けて考えます。端末は NLB の Elastic IP アドレスに接続します。NLB は EC2 のプライベート IP アドレスに転送するため、EC2 にパブリック IPv4 アドレスを割り当てる必要はありません。\n\nEC2 側では、業務用のポートと、NLB が稼働状態を確かめるヘルスチェック用のポートの両方で、送信元に NLB 専用のセキュリティグループを指定します。複数のグループを付けると許可ルールが合わさるため、社内サーバーからの直接接続を許可していたルールも取り除きます。",
+  "keyPoints": [
+    "インターネット向けの NLB でも、転送先の EC2 にはプライベート IP アドレスで接続する",
+    "NLB からの受信に絞るには、転送用とヘルスチェック用の両ポートで NLB 専用のセキュリティグループを送信元に指定する",
+    "複数のセキュリティグループを付けた場合は、各グループの許可ルールをまとめて評価する"
+  ],
+  "references": [
+    {
+      "title": "How Elastic Load Balancing works - Elastic Load Balancing",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html"
+    },
+    {
+      "title": "Update the security groups for your Network Load Balancer",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-security-groups.html"
+    },
+    {
+      "title": "Security group rules - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+    },
+    {
+      "title": "Edit target group attributes for your Network Load Balancer",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/edit-target-group-attributes.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.2-vpc-network-security",
+    "lesson-3.4-edge-and-load-balancing"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

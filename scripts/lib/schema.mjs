@@ -2,6 +2,9 @@
 // 互換性を保つため、項目の削除・必須化はしない（任意項目の追加のみ）。
 import { z } from 'zod';
 import { MOCK_COMPOSITION, POOLS } from './pools.mjs';
+import { QUESTION_ID } from './question-id.mjs';
+
+export { QUESTION_ID } from './question-id.mjs';
 
 export const EXAM = 'SAA-C03';
 export const CONTENT_ROOT = 'content/saa-c03';
@@ -11,7 +14,6 @@ export const ALLOWED_REF_HOSTS = ['docs.aws.amazon.com', 'aws.amazon.com', 'd1.a
 
 export const SESSION_ID = /^[a-z][a-z0-9]{0,5}$/;
 export const TASK_ID = /^(basics|[1-4]\.[1-5])$/;
-export const QUESTION_ID = /^saa-(basics|[1-4]\.[1-5])-([a-z][a-z0-9]{0,5})-(\d{3})$/;
 // 出題範囲の項目ID。例: 1.1-K3（知識）、1.1-S2（スキル）、basics-K4（基礎講座）
 export const ITEM_ID = /^(basics|[1-4]\.[1-5])-[KS]\d{1,2}$/;
 export const LESSON_ID = /^lesson-(basics|[1-4]\.[1-5])-[a-z0-9-]{2,40}$/;

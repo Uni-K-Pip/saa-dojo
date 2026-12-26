@@ -1027,6 +1027,138 @@
         }
       ],
       "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "cloudfront.website-origin-public-read",
+      "title": "S3 のウェブサイトエンドポイントは公開読み取りが必要",
+      "kind": "constraint",
+      "text": "S3 のウェブサイトエンドポイントが対応するのは、公開で読み取れるコンテンツだけである。CloudFront のオリジンにする場合も、配信するオブジェクトを公開で読み取れるようにする必要がある。S3 の REST API エンドポイントは、非公開のコンテンツにも対応する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Website endpoints",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteEndpoints.html"
+        },
+        {
+          "title": "Restrict access to an Amazon S3 origin",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.signed-cookie-issuer",
+      "title": "署名付き Cookie はアプリケーションが発行する",
+      "kind": "feature",
+      "text": "CloudFront の署名付き Cookie を使う場合、利用者に閲覧を許可してよいかをアプリケーションが判断し、よければ署名付き Cookie をブラウザーに渡す。署名には秘密鍵を使い、CloudFront は公開鍵で署名を検証する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Use signed cookies",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-cookies.html"
+        },
+        {
+          "title": "Restrict access to files",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-overview.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.origin-cert-trust",
+      "title": "カスタムオリジンの HTTPS 証明書が自己署名だと 502",
+      "kind": "constraint",
+      "text": "CloudFront がカスタムオリジンと HTTPS で通信するときは、オリジンの証明書が信頼された認証局の発行であることを確認する。オリジンが自己署名や期限切れの証明書を返すと、CloudFront は接続を切り、閲覧者に HTTP 502 を返す。中間証明書を含む証明書チェーンがそろっていない場合も、接続を切る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Require HTTPS for communication between CloudFront and your custom origin",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-custom-origin.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.request-collapsing-key",
+      "title": "リクエストの集約にはキャッシュキーの一致が必要",
+      "kind": "constraint",
+      "text": "CloudFront は、キャッシュにないオブジェクトをカスタムオリジンから取得している間に、同じエッジロケーションへ同じオブジェクトのリクエストが届くと、オリジンへの取得を 1 回にまとめることがある。まとめるのは、キャッシュキー（キャッシュ内のオブジェクトを識別する値）が同じリクエストだけである。キーに含めたヘッダーなどの値が違えば、別々にオリジンへ転送する。キャッシュを無効にするポリシー CachingDisabled を使うと、まとめない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Request and response behavior for custom origins",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html"
+        },
+        {
+          "title": "Understand the cache key",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-the-cache-key.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.oac-no-viewer-expiry",
+      "title": "OAC とは別に閲覧の期限を決める",
+      "kind": "feature",
+      "text": "S3 バケットへの OAC は、オリジン側のファイルへのアクセスを制限する方法で、CloudFront のキャッシュにあるファイルへのアクセス制限とは別である。署名付き URL や署名付き Cookie では、アクセスできる期限（終了日時）を指定できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Restrict access to files",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-overview.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.failover-per-request",
+      "title": "指定した優先順位なら切り替え後もまずプライマリへ",
+      "kind": "feature",
+      "text": "CloudFront のオリジンフェイルオーバーで、オリジンの選択基準を Default（指定した優先順位）にすると、前のリクエストが予備のセカンダリオリジンへ切り替わっていても、キャッシュにないオブジェクトの次のリクエストは、まずプライマリオリジンへ送られる。セカンダリへ送るのは、プライマリへのリクエストが失敗したあとである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Optimize high availability with CloudFront origin failover",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.s3-cache-vs-crr-cost",
+      "title": "CloudFront のキャッシュと S3 の複製の費用",
+      "kind": "pricing",
+      "text": "同じ S3 オブジェクトが各地から繰り返し読まれる場合、CloudFront でキャッシュすると、S3 への直接のリクエストが減り、リクエスト料金を抑えられることがある。S3 のクロスリージョンレプリケーション（CRR）で別のリージョンへ複製すると、複製先での保存、複製の PUT リクエスト、リージョン間のデータ転送に料金がかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Performance design patterns for Amazon S3",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-design-patterns.html"
+        },
+        {
+          "title": "S3 Pricing",
+          "url": "https://aws.amazon.com/s3/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.free-transfer-vs-s3",
+      "title": "S3 と CloudFront のインターネット転送の無料枠",
+      "kind": "pricing",
+      "text": "S3 からインターネットへの転送は、AWS の全サービス・全リージョンの合算で月 100 GB まで無料である（中国と GovCloud を除く）。CloudFront の従量課金では、アカウントの全エッジロケーションからインターネットへの転送を合算して、月 1 TB まで無料である。一括請求で複数のアカウントの支払いをまとめている場合、CloudFront の無料枠は組織で 1 つになる。AWS European Sovereign Cloud の CloudFront には、提供開始の時点で無料枠がない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "S3 Pricing",
+          "url": "https://aws.amazon.com/s3/pricing/"
+        },
+        {
+          "title": "FAQs | What is Amazon CloudFront CDN?",
+          "url": "https://aws.amazon.com/cloudfront/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -1044,5 +1176,5 @@
   ],
   "createdBy": "sc6",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

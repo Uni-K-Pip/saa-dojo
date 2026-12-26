@@ -720,6 +720,34 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "redshift.distkey-filtered-cardinality",
+      "title": "分散キーは絞り込み後の値の種類の多さで選ぶ",
+      "kind": "feature",
+      "text": "Amazon Redshift で分散キーを自分で選ぶときは、絞り込んだ後の結果でも値の種類が多い列が推奨される。例えば、売上の表を日付の列で分散し、狭い期間に絞る条件をよく使うと、絞り込んだ行の大半が一部のスライスに集まり、クエリの負荷が偏る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Choose the best distribution style",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_best-practices-best-dist-key.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "redshift.load-storage-cost",
+      "title": "RA3 と RG の保存料はデータの量に応じてかかる",
+      "kind": "pricing",
+      "text": "Amazon Redshift の RA3 や RG ノードのクラスターでは、ノードの料金とは別に、マネージドストレージに保存したデータの量に応じた料金がかかる。Redshift Spectrum で Amazon S3 のデータを直接クエリする場合は、S3 バケットに置いたオブジェクトに S3 の標準の保存料がかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Redshift Pricing",
+          "url": "https://aws.amazon.com/redshift/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [
@@ -738,5 +766,5 @@
   ],
   "createdBy": "cx12",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

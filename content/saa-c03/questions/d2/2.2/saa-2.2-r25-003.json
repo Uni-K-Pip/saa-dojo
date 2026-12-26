@@ -1,0 +1,80 @@
+{
+  "id": "saa-2.2-r25-003",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K1",
+    "2.2-K6",
+    "2.2-S4"
+  ],
+  "services": [
+    "Amazon Route 53"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "地理的近接性ルーティング",
+    "バイアス",
+    "ヘルスチェック"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "自然保護団体は東京と大阪の拠点から野鳥の分布図を配信しています。Amazon Route 53 には両拠点の IP アドレスを同じ名前の A レコードとして登録します。通常は、問い合わせ元からの距離が短い方の拠点を案内します。渡り鳥の観察シーズンには大阪のサーバーを増強します。この期間は両拠点の担当区域の境界を東京寄りに移します。どちらの時期も、一方の異常を検出したら正常な拠点だけを DNS 応答に使う必要があります。これらの要件を満たす設定はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "加重ルーティングで両拠点に同じ重みを設定し、観察シーズンは大阪の重みを増やす。各レコードにはその拠点のヘルスチェックを関連付ける。",
+      "correct": false,
+      "rationale": "重みで調整するのは、各拠点に振り分ける割合です。大阪の割合を増やしても、両拠点の境界付近からの問い合わせを選んで大阪に振り向ける設定にはなりません。"
+    },
+    {
+      "id": "b",
+      "text": "地理的近接性ルーティングを使い、観察シーズンは大阪のレコードのバイアスを調整する。各レコードにはその拠点のヘルスチェックを関連付ける。",
+      "correct": true,
+      "rationale": "通常は最寄りの拠点を選び、観察シーズンにはバイアスで大阪の担当区域を広げられます。片方が異常と判定されると、その拠点を応答から外せます。"
+    },
+    {
+      "id": "c",
+      "text": "位置情報ルーティングで日本を東京、デフォルトを大阪に割り当て、観察シーズンは割り当てを逆にする。各レコードにはその拠点のヘルスチェックを関連付ける。",
+      "correct": false,
+      "rationale": "位置情報ルーティングで指定できる地域は大陸、国、米国の州です。両拠点が正常なとき、日本と判定された問い合わせは距離にかかわらず一方の拠点にまとまります。"
+    },
+    {
+      "id": "d",
+      "text": "地理的近接性ルーティングで観察シーズンは大阪のバイアスを調整する。1 拠点以上が正常なら正常とする計算されたヘルスチェックを両レコードに関連付ける。",
+      "correct": false,
+      "rationale": "片方が停止しても、もう片方が正常なら共通のヘルスチェックは正常です。両レコードが応答の候補に残るため、停止した拠点も案内される可能性があります。"
+    }
+  ],
+  "explanation": "Amazon Route 53 の地理的近接性ルーティングは、問い合わせ元と各拠点の位置に基づいて最寄りの利用可能な拠点を選びます。バイアスは拠点が受け持つ範囲を広げたり狭めたりする設定です。大阪の範囲を広げると、これまで東京が担当していた境界付近も大阪が担当します。\n\n両拠点を普段から応答の候補にする構成をアクティブ／アクティブと呼びます。各レコードにその拠点の稼働状態を調べるヘルスチェックを関連付けると、一方の異常を検出したときに正常な方を案内できます。「計算されたヘルスチェック」は複数の結果を 1 つにまとめます。片方が正常なら両レコードを正常とする設定では、停止した拠点も候補に残ります。",
+  "keyPoints": [
+    "地理的近接性ルーティングのバイアスは、特定の拠点に振り分ける地理的な範囲を調整する",
+    "両拠点を平常時から使うアクティブ／アクティブ構成では、各拠点のヘルスチェックとフェイルオーバー以外のルーティングポリシーを組み合わせる"
+  ],
+  "references": [
+    {
+      "title": "Geoproximity routing",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-geoproximity.html"
+    },
+    {
+      "title": "Active-active and active-passive failover - Amazon Route 53",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-types.html"
+    },
+    {
+      "title": "Geolocation routing",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-geo.html"
+    },
+    {
+      "title": "Choosing a routing policy",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-2.2-ha-basics"
+  ],
+  "pool": "mockB",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

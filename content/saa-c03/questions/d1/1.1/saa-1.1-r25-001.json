@@ -1,0 +1,82 @@
+{
+  "id": "saa-1.1-r25-001",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.1",
+  "knowledgeRefs": [
+    "1.1-K1",
+    "1.1-S4"
+  ],
+  "services": [
+    "AWS Organizations",
+    "AWS CloudTrail",
+    "Amazon S3",
+    "Amazon Athena"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "組織の証跡",
+    "委任管理者",
+    "操作ログ"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "物流会社は AWS Organizations で各部門にメンバーアカウントを割り当てています。管理アカウントと全部門の操作記録を共通の Amazon S3 バケットに集めます。監査部は自部門のアカウントから、記録するイベントの種類を全社一括で変更する必要があります。他部門の管理者には自部門の記録も停止させない方針です。この権限の分け方を実現するには、AWS CloudTrail をどう設定すべきですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "管理アカウントで組織の証跡を作成し、監査部に配信先のログを Amazon Athena で分析する権限を付与する。",
+      "correct": false,
+      "rationale": "監査部は配信済みのログを検索できます。今後記録するイベントの種類を変えるには、ログの分析権限とは別に、組織の証跡を変更する権限が必要です。"
+    },
+    {
+      "id": "b",
+      "text": "監査部のアカウントを CloudTrail の委任管理者に指定し、同アカウントを対象にマルチリージョンの証跡を作成する。",
+      "correct": false,
+      "rationale": "マルチリージョンの証跡は、対象アカウントで有効な各リージョンの記録を集めます。この設定では管理アカウントや他部門の記録が集まりません。"
+    },
+    {
+      "id": "c",
+      "text": "管理アカウントで組織の証跡を作成し、監査部のアカウントだけを CloudTrail の委任管理者に指定する。",
+      "correct": true,
+      "rationale": "組織の証跡で全社の記録を集められます。委任を受けた監査部は記録対象を変更でき、委任を受けていない他部門の管理者は記録を停止できません。"
+    },
+    {
+      "id": "d",
+      "text": "管理アカウントで組織の証跡を作成し、監査部のアカウント内で担当者に CloudTrail の証跡を変更する権限を付与する。",
+      "correct": false,
+      "rationale": "監査部のアカウント内で担当者の権限を増やしても、そのアカウントは委任管理者にはなりません。組織の証跡は変更できません。"
+    }
+  ],
+  "explanation": "CloudTrail の証跡は、選んだイベントをログファイルとして S3 バケットに配信するための設定です。組織の証跡なら、管理アカウントと全メンバーアカウントの操作記録を同じバケットに集められます。\n\n組織の証跡は管理アカウントから変更できます。メンバーアカウントにこの管理を任せるには、CloudTrail の委任管理者に指定します。監査部に委任すると、監査部は全社で記録するイベントの種類を変更できます。委任を受けていない他部門の管理者は、この証跡による記録を止められません。\n\n監査部にログの分析権限を与える案では、配信済みの記録は調べられても、今後の記録対象を変える権限は得られません。",
+  "keyPoints": [
+    "CloudTrail の組織の証跡は管理アカウントと全メンバーアカウントの操作記録を集める",
+    "CloudTrail の委任管理者に指定されたメンバーアカウントでは、組織の証跡の記録対象を変更できる"
+  ],
+  "references": [
+    {
+      "title": "Creating a trail for an organization",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html"
+    },
+    {
+      "title": "Delegated administrator for AWS services that work with Organizations",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_delegated_admin.html"
+    },
+    {
+      "title": "Understanding multi-Region trails and opt-in Regions",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-multi-region-trails.html"
+    },
+    {
+      "title": "Creating a trail for your AWS account",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-and-update-a-trail.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.1-multi-account"
+  ],
+  "pool": "mockB",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

@@ -517,6 +517,52 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "direct-connect.outage-without-backup",
+      "title": "予備がないと障害時に VPC へ届かない",
+      "kind": "constraint",
+      "text": "予備の Direct Connect 接続も IPsec VPN 接続もない構成では、Direct Connect の障害時に Amazon VPC との通信は破棄される。Amazon S3 などのパブリックなリソースとの通信は、インターネット経由になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Direct Connect FAQs",
+          "url": "https://aws.amazon.com/directconnect/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "direct-connect.tgw-allowed-prefixes",
+      "title": "トランジットゲートウェイ向けの許可プレフィックス",
+      "kind": "constraint",
+      "text": "Direct Connect ゲートウェイをトランジットゲートウェイに関連付ける構成では、許可プレフィックスに入力したアドレス範囲だけが拠点に広告（経路として通知）される。10.0.0.0/8 と入力し、10.0.0.0/16 と 10.2.0.0/16 の 2 つの VPC の範囲を含める例がある。同じ Direct Connect ゲートウェイに複数のトランジットゲートウェイを関連付けるときは、許可プレフィックスを重複させられない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Allowed prefixes interactions for Direct Connect gateways",
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/allowed-to-prefixes.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "direct-connect.gateway-no-mixed-types",
+      "title": "Direct Connect ゲートウェイの接続先の制限",
+      "kind": "constraint",
+      "text": "仮想プライベートゲートウェイに関連付けた Direct Connect ゲートウェイは、トランジットゲートウェイに関連付けられない。プライベート仮想インターフェイスに接続している場合も同じである。反対に、トランジットゲートウェイに関連付けた Direct Connect ゲートウェイは、仮想プライベートゲートウェイに関連付けられない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Direct Connect gateways and Transit Gateway associations",
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-transit-gateways.html"
+        },
+        {
+          "title": "AWS Direct Connect FAQs",
+          "url": "https://aws.amazon.com/directconnect/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

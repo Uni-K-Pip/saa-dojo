@@ -1,0 +1,81 @@
+{
+  "id": "saa-2.2-r25-004",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K6",
+    "2.2-S3",
+    "2.2-S4"
+  ],
+  "services": [
+    "AWS Direct Connect"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "回復性モデル",
+    "専用接続",
+    "リンク集約グループ",
+    "SLA"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "気象観測機器メーカーは AWS Direct Connect で観測データを送信しています。東のロケーションでは専用接続 2 本をリンク集約グループ（LAG）にまとめています。西では専用接続 1 本を使っています。増設分を含め、各接続は自社の AWS アカウントに属します。どの接続からも、AWS サービスの同じエンドポイントにアクセスします。送信に必要な帯域は 1 本で足ります。保守で 1 か所を停止している間の障害に備えます。ほかのロケーションで AWS の装置が 1 台故障しても、送信経路が残る構成が必要です。この要件と、99.99% のサービスレベルアグリーメント（SLA）を目標とするモデルの配置要件を満たす増設案はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "西に専用接続を 1 本追加し、既存の接続を収容する装置とは別の AWS の装置につなぐ。さらに、第 3 のロケーションに専用接続を 1 本設ける。",
+      "correct": false,
+      "rationale": "東の LAG は SLA 上 1 本と数えるため、東、西、第 3 のロケーションで順に 1 本、2 本、1 本です。障害時の経路は残りますが、2 本以上ある場所は西に限られます。"
+    },
+    {
+      "id": "b",
+      "text": "東の LAG に同じ帯域の専用接続を 1 本加える。西でも既存の接続と同じ帯域の専用接続を 1 本追加し、2 本を LAG にまとめる。",
+      "correct": false,
+      "rationale": "東の LAG に含まれる全接続は 1 台の装置につながります。西の保守中にその装置が故障すると送信経路がなくなります。SLA 上の接続数も東西で各 1 本です。"
+    },
+    {
+      "id": "c",
+      "text": "東西の各ロケーションに専用接続を 1 本ずつ追加する。追加する接続はそれぞれ、既存の接続を収容する装置とは別の AWS の装置につなぐ。",
+      "correct": true,
+      "rationale": "東西それぞれで SLA 上の接続が 2 本になり、接続先の装置も分かれます。片方の保守中にもう片方の装置が 1 台故障しても、別の装置につながる経路が残ります。"
+    },
+    {
+      "id": "d",
+      "text": "東西の既存の構成を維持する。新たに 2 か所のロケーションを選び、それぞれの AWS の装置に専用接続を 1 本ずつ設ける。",
+      "correct": false,
+      "rationale": "保守と故障が重なっても別の場所に経路が残りますが、SLA 上は 4 か所に各 1 本の配置です。少なくとも 2 か所に各 2 本以上を置く条件を満たしません。"
+    }
+  ],
+  "explanation": "東西の 2 か所で運用するなら、東の保守中に西の装置が 1 台故障しても、西に送信経路が残るようにします。西の保守中には東で同じ備えが必要です。LAG は複数の専用接続を束ねる仕組みです。同じ LAG の接続は AWS 側の装置を共有するため、本数を増やしてもその装置が故障するとまとめて使えなくなります。\n\nAWS Direct Connect で 99.99% の SLA を目標とする「最大の回復性」では、LAG を 1 本と数えます。少なくとも 2 か所に各 2 本以上、計 4 本以上の専用接続を置き、各接続を異なる AWS の装置に収容します。東西で別の装置に 1 本ずつ追加すると、この配置になります。SLA の適用には配置以外の条件もあります。",
+  "keyPoints": [
+    "AWS Direct Connect の SLA で接続数を数えるとき、同じ LAG にまとめたポートは合わせて 1 本と扱う",
+    "最大の回復性では、少なくとも 2 か所のロケーションに各 2 本以上の専用接続を置き、接続ごとに AWS の装置を分ける"
+  ],
+  "references": [
+    {
+      "title": "AWS Direct Connect | Create resilient hybrid networks | AWS",
+      "url": "https://aws.amazon.com/directconnect/resiliency-recommendation/"
+    },
+    {
+      "title": "AWS Direct Connect Resiliency Toolkit - AWS Direct Connect",
+      "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html"
+    },
+    {
+      "title": "AWS Direct Connect Service Level Agreement",
+      "url": "https://aws.amazon.com/directconnect/sla/"
+    },
+    {
+      "title": "Direct Connect link aggregation groups (LAGs) - AWS Direct Connect",
+      "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/lags.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.4-hybrid-and-multi-vpc"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

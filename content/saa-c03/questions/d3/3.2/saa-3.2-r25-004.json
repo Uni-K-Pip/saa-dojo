@@ -1,0 +1,81 @@
+{
+  "id": "saa-3.2-r25-004",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.2",
+  "knowledgeRefs": [
+    "3.2-S3"
+  ],
+  "services": [
+    "Amazon EC2"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "配置グループ",
+    "ラック障害",
+    "Elastic Fabric Adapter"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "地質調査会社は、観測データの保存と地層の解析に別々の Amazon EC2 インスタンスを使います。どちらも単一のアベイラビリティーゾーン（AZ）で実行します。保存用の分散データベース Apache Cassandra は、4 台のサーバーを 1 組とする計 3 組で構成します。1 つのラックが故障したときに停止するサーバーを 1 組の中にとどめる必要があります。解析用の各サーバーでは Elastic Fabric Adapter（EFA）を有効にしています。計算のたびに全台が互いの結果を待ちます。保存用の要件を満たし、解析時の通信遅延を最も小さくするには、どの配置を選ぶべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "保存用には組ごとにスプレッド配置グループを作成し、各組の 4 台をそれぞれのグループで起動する。",
+      "correct": false,
+      "rationale": "各組の中では 4 台が別々のラックに分かれます。異なるスプレッド配置グループに属する 2 台が同じラックを使う可能性は残ります。"
+    },
+    {
+      "id": "b",
+      "text": "解析用にはパーティション配置グループを作成し、全台の起動先に同じパーティションを指定する。",
+      "correct": false,
+      "rationale": "同じパーティションを選ぶと、その区分に割り当てられたラックの集合を使います。通信遅延を抑えるためにサーバー同士を近くに置く指定にはなりません。"
+    },
+    {
+      "id": "c",
+      "text": "保存用には 1 つのパーティション配置グループを作成し、3 組をそれぞれ異なるパーティションに割り当てる。",
+      "correct": true,
+      "rationale": "同じ配置グループ内の異なるパーティションはラックを共有しません。1 つのラックが故障しても、その影響を 1 組の中に抑えられます。"
+    },
+    {
+      "id": "d",
+      "text": "保存用には Dedicated Hosts を使い、起動先の物理サーバーを組ごとに分けて指定する。",
+      "correct": false,
+      "rationale": "Dedicated Hosts では起動先の物理サーバーを指定できます。別々の物理サーバーを選んでも、それらを収めるラックが別々とは限りません。"
+    },
+    {
+      "id": "e",
+      "text": "解析用にはクラスター配置グループを使い、全台を同じグループ内で起動する。",
+      "correct": true,
+      "rationale": "単一の AZ 内で解析サーバー同士が近くに配置され、通信遅延を抑えられます。EFA を有効にしたインスタンスにも推奨される配置です。"
+    }
+  ],
+  "explanation": "保存用では、サーバーを収める棚（ラック）をどの単位で分けるかが決め手です。パーティション配置グループでは、パーティションと呼ぶ区分ごとに別のラックの集合を使います。保存用の 3 組にそれぞれ 1 区分を割り当てると、組をまたいでラックを共有せずに済みます。組ごとにスプレッド配置グループを作ると、分離されるのは組の中の 4 台です。\n\n解析用では、互いに結果を待つサーバー間の通信を速くしたいので、同じクラスター配置グループで全台を近くに置きます。高速通信用のネットワーク機器である EFA を使う場合も、この配置が推奨されます。EFA を使うための必須条件ではありません。",
+  "keyPoints": [
+    "同じパーティション配置グループ内では、異なるパーティション同士でラックを共有しない",
+    "ラック単位のスプレッド配置グループは、グループ内の各インスタンスを別々のラックに置く",
+    "EFA を有効にしたインスタンス間の通信遅延を抑えるには、クラスター配置グループが推奨される"
+  ],
+  "references": [
+    {
+      "title": "Placement strategies for your placement groups",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html"
+    },
+    {
+      "title": "Get started with EFA and MPI for HPC workloads on Amazon EC2",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa-start.html"
+    },
+    {
+      "title": "Amazon EC2 Dedicated Hosts",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.2-compute-options"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

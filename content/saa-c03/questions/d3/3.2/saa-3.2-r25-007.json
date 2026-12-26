@@ -1,0 +1,81 @@
+{
+  "id": "saa-3.2-r25-007",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.2",
+  "knowledgeRefs": [
+    "3.2-K5",
+    "3.2-S4"
+  ],
+  "services": [
+    "AWS Lambda",
+    "Amazon EFS",
+    "Amazon VPC"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "一時ストレージ",
+    "実行環境の再利用",
+    "キャッシュ"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "出版社は、原稿が届くたびに AWS Lambda 関数で表記の誤りを調べています。処理時間の大半は、毎回同じ元データから辞書ファイルを作る作業にかかります。校閲には辞書全体をファイルとして保存する必要があります。現在の /tmp の容量は 1,024 MB です。次に使う新版の辞書は 1,500 MB あります。関数のメモリ量は変えません。関数を Amazon VPC に接続することもできません。新しい実行環境でも最初の原稿から校閲する必要があります。辞書の作成にかかる時間を最も減らせる方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "一時ストレージを増やし、業務開始前の呼び出しで /tmp に新版の辞書を作成する。校閲時はそのファイルを開く。",
+      "correct": false,
+      "rationale": "事前に使った実行環境が次の呼び出しに使われる保証はありません。別の環境で校閲が始まると、その /tmp には準備した辞書がありません。"
+    },
+    {
+      "id": "b",
+      "text": "Amazon EFS に新版の辞書を保存する。関数にアクセスポイントとローカルマウントパスを設定して辞書を開く。",
+      "correct": false,
+      "rationale": "この Lambda 関数から EFS を使う場合、VPC 内のネットワークを通してファイルシステムに接続します。関数を VPC に接続しないという制約に合いません。"
+    },
+    {
+      "id": "c",
+      "text": "一時ストレージを増やす。校閲時に /tmp に新版の辞書があればそのまま使い、なければ元データから作成する。",
+      "correct": true,
+      "rationale": "メモリ量を変えずに /tmp の容量を増やせます。新しい実行環境では辞書を作成でき、同じ環境に新版が残っていれば作成の時間を省けます。"
+    },
+    {
+      "id": "d",
+      "text": "プロビジョニングされた同時実行を設定する。実行環境の初期化時に /tmp に新版の辞書を作成する。",
+      "correct": false,
+      "rationale": "プロビジョニングされた同時実行は、実行環境をあらかじめ初期化する機能です。/tmp の容量は 1,024 MB のままなので、初期化時にも新版が収まりません。"
+    }
+  ],
+  "explanation": "Lambda の /tmp は、関数が実行環境の中でファイルを一時保存する場所です。容量は関数のメモリ量とは別に設定できます。まず、新版の辞書全体が収まるように一時ストレージを増やします。\n\n次の原稿を同じ実行環境で処理するときは、/tmp に新版の辞書が残っていれば、そのまま使えます。ただし、業務開始前に一度関数を呼び出しても、その環境がいつまで残るかは分かりません。校閲のたびに新版の有無を調べ、なければ元データから作ることで、新しい環境でも校閲を始められます。",
+  "keyPoints": [
+    "Lambda Event Functions では、/tmp の容量を関数のメモリ量とは別に設定できる",
+    "/tmp に残ったファイルを再利用するときは、新しい実行環境で作り直せるようにする"
+  ],
+  "references": [
+    {
+      "title": "Lambda quotas",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html"
+    },
+    {
+      "title": "Understanding the Lambda execution environment lifecycle",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html"
+    },
+    {
+      "title": "Configuring Amazon EFS file system access",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem-efs.html"
+    },
+    {
+      "title": "Configuring provisioned concurrency for an Event Function",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.2-serverless-and-containers"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

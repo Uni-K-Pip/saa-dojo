@@ -1,0 +1,77 @@
+{
+  "id": "saa-2.2-r25-006",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-S1"
+  ],
+  "services": [
+    "AWS CloudFormation"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "変更セット",
+    "ドリフト検出",
+    "スタックの更新"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "研究所は実験設備の予約システムを AWS CloudFormation のスタックで管理しています。障害対応で担当者が本番のリソースを直接変更しました。前回のテンプレートにはその変更を反映していません。次の更新では、新しいテンプレートの適用で置換や削除が予定されるリソースを審査します。審査には障害対応後の実際の設定を使います。対象のリソースは各案の機能に対応しています。確認する項目はテンプレートに設定値が明記されており、CloudFormation で実際の値と比較できます。承認まで本番を変更せずに審査し、承認後に更新の成否を確認できる手順はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "本番スタックでドリフト検出を行い、検出した差分を審査する。承認後に新しいテンプレートで本番を更新し、結果を確認する。",
+      "correct": false,
+      "rationale": "ドリフト検出で分かるのは、本番の設定が現在のスタックの定義とどこで異なるかです。次のテンプレートによる置換や削除の予定は、検出結果に含まれません。"
+    },
+    {
+      "id": "b",
+      "text": "本番スタックで新しいテンプレートを使ってドリフト対応の変更セットを作成し、内容を審査する。承認後に実行し、スタックの更新結果を確認する。",
+      "correct": true,
+      "rationale": "手作業で変更した設定も含めて、実行前に本番への影響を確認できます。変更セットを作成できても更新が失敗する場合があるので、実行後に成否を確かめます。"
+    },
+    {
+      "id": "c",
+      "text": "本番スタックで新しいテンプレートを使って従来の変更セットを作成し、スタックポリシーと照らして審査する。承認後に実行し、スタックの更新結果を確認する。",
+      "correct": false,
+      "rationale": "従来の変更セットは新旧のテンプレートを比較します。スタックポリシーで許可される操作を確認しても、障害対応で変えた実際の設定は比較に入りません。"
+    },
+    {
+      "id": "d",
+      "text": "前回のテンプレートから検証用スタックを作り、そこでドリフト対応の変更セットを審査する。承認後に新しいテンプレートで本番を更新し、結果を確認する。",
+      "correct": false,
+      "rationale": "検証用スタックは前回のテンプレートに従って作られます。そこで比較する実際の設定には、本番で担当者が直接行った変更が含まれません。"
+    }
+  ],
+  "explanation": "テンプレートや入力値が定める設定と実際の設定とのずれをドリフトと呼びます。ドリフト検出で現在のずれは分かりますが、次の更新でどのリソースが置換されるかは分かりません。\n\n変更セットを作ると、実行前に置換や削除の予定を確認できます。従来の変更セットは新旧のテンプレートを比較します。今回は本番でドリフト対応の変更セットを作り、前回のデプロイ時の構成と新しいテンプレートの構成に加えて、実際の設定も比較します。\n\n本番を更新するのは、承認後に変更セットを実行するときです。サービス固有の制約などで更新が失敗する場合もあるため、スタックの更新結果で成否を確認します。",
+  "keyPoints": [
+    "ドリフト検出は、スタックの定義と実際の設定とのずれを調べる",
+    "ドリフト対応の変更セットでは、対応するリソースの実際の構成を含めて更新の影響を確認できる",
+    "変更セットの作成に成功しても、スタックの更新が成功するとは限らない"
+  ],
+  "references": [
+    {
+      "title": "Update CloudFormation stacks using change sets",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html"
+    },
+    {
+      "title": "Using drift-aware change sets",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/drift-aware-change-sets.html"
+    },
+    {
+      "title": "Detect unmanaged configuration changes to stacks and resources with drift detection",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html"
+    },
+    {
+      "title": "Prevent updates to stack resources",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/protect-stack-resources.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

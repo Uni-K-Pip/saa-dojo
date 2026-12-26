@@ -1,0 +1,86 @@
+{
+  "id": "saa-3.2-r25-001",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.2",
+  "knowledgeRefs": [
+    "3.2-K4",
+    "3.2-S2",
+    "3.2-S3"
+  ],
+  "services": [
+    "Amazon EC2 Auto Scaling"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "ライフサイクルフック",
+    "シンプルスケーリング",
+    "クールダウン"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "楽譜の検索サービスは、Amazon EC2 Auto Scaling のシンプルスケーリングポリシーでサーバーを増減しています。検索用の索引は随時更新されます。新しいサーバーを InService に移す前に、起動時点で最新の索引が読み込まれたことを確認する必要があります。読み込みにかかる時間は毎回異なります。このグループでは Elastic Load Balancing を使っていません。増設後も削減後も負荷が落ち着くまでに 7 分かかります。その間はポリシーによる次の台数変更を待たせたいと考えています。現在のスケーリング方式を変えずに要件を満たす設定はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "増設用と削減用のシンプルスケーリングポリシーに、それぞれ 420 秒のクールダウンを設定する。",
+      "correct": true,
+      "rationale": "クールダウンは、起動または終了の後にシンプルスケーリングによる次の増減を待たせます。両方のポリシーで 7 分間の待ち時間を確保できます。"
+    },
+    {
+      "id": "b",
+      "text": "ヘルスチェックの猶予期間を、索引の読み込みにかかった過去最長の時間よりも長く設定する。",
+      "correct": false,
+      "rationale": "InService に移った直後は、初期化の途中でヘルスチェックに失敗することがあります。猶予期間は、このときの不要な置き換えを防ぎます。期間を延ばしても、索引の読み込みが終わる前に InService に移る可能性があります。"
+    },
+    {
+      "id": "c",
+      "text": "起動ライフサイクルフックを設定し、読み込んだ索引が起動時点の最新版だと確認したら続行を通知する。タイムアウト時は起動を中止する。",
+      "correct": true,
+      "rationale": "起動ライフサイクルフックで InService に移る前に待機させます。読み込みに成功したら続行し、時間切れの場合は準備を確認できなかったサーバーを終了させます。"
+    },
+    {
+      "id": "d",
+      "text": "グループのデフォルトのインスタンスウォームアップを、負荷が安定するまでの 420 秒に設定する。",
+      "correct": false,
+      "rationale": "ウォームアップは、新しいサーバーの使用率などをグループの集計に含める時期を調整します。削減後にも次の台数変更を待たせる要件を満たしません。"
+    },
+    {
+      "id": "e",
+      "text": "ウォームプールを作成し、索引を事前に読み込んだサーバーを待機させて、増設時にグループへ追加する。",
+      "correct": false,
+      "rationale": "待機中に索引が更新されると、事前に読んだ内容は古くなります。また、プールが空のときは通常の起動になるため、事前に準備したサーバーを使えない場合もあります。"
+    }
+  ],
+  "explanation": "索引の読み込みにかかる時間は一定ではありません。起動ライフサイクルフックで新しいサーバーを待機させ、読み込みの成功を合図に稼働中の状態（InService）に進めます。ヘルスチェックの猶予期間が始まるのは、InService に移った後です。\n\n台数を変えた後は、その増減が負荷にどう影響したかを見極める時間が必要です。シンプルスケーリングでは、クールダウンを設定すると、サーバーの起動後にも終了後にも次の増減を待たせられます。ここでは 7 分間に当たる 420 秒を指定します。",
+  "keyPoints": [
+    "初期化の完了を確認してから InService に移すには起動ライフサイクルフックを使う",
+    "シンプルスケーリングで増設後と削減後に次の台数変更を待たせる時間はクールダウンで設定する"
+  ],
+  "references": [
+    {
+      "title": "Amazon EC2 Auto Scaling lifecycle hooks",
+      "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html"
+    },
+    {
+      "title": "Scaling cooldowns for Amazon EC2 Auto Scaling",
+      "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scaling-cooldowns.html"
+    },
+    {
+      "title": "Set the health check grace period for an Auto Scaling group",
+      "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-check-grace-period.html"
+    },
+    {
+      "title": "Set the default instance warmup for an Auto Scaling group",
+      "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-default-instance-warmup.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.2-scaling-and-decoupling"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

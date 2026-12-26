@@ -1,0 +1,88 @@
+{
+  "id": "saa-2.1-r25-004",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K5",
+    "2.1-K12",
+    "2.1-S1"
+  ],
+  "services": [
+    "AWS Lambda"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "非同期呼び出し",
+    "冪等性",
+    "重複処理"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "競技会の運営アプリでは、審判が得点の訂正を送るたびに一意の訂正 ID を付けます。アプリは AWS Lambda 関数を非同期で呼び出します。関数は共通のデータベースに記録された得点に、指定の点数を加算します。アプリはステータス 202 を受け取った時点で、その応答から分かる状況を審判に伝えます。関数が正常に終了した場合も、同じ訂正で得点が二度増えるのを防ぐ必要があります。画面表示と得点の更新を正確に行うには、どの対策を組み合わせるべきですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "関数の一時ストレージ（/tmp）に処理済みの訂正 ID を保存し、そこに記録のない訂正を加算する。",
+      "correct": false,
+      "rationale": "同じ実行環境が再利用されると、/tmp の記録が残っていることがあります。新しい実行環境に同じ訂正が届くと、前の記録を参照できず再び加算してしまいます。"
+    },
+    {
+      "id": "b",
+      "text": "202 を受け取ったら「得点を訂正しました」と表示し、失敗時の送信先に記録が届いたら表示を取り消す。",
+      "correct": false,
+      "rationale": "202 が示すのは訂正の受付までです。後から失敗の記録を受け取る仕組みがあっても、最初の表示で加算の成功を伝えるのは早すぎます。"
+    },
+    {
+      "id": "c",
+      "text": "データベースで訂正 ID が未登録であることを条件に、ID の登録と得点の加算を同じトランザクションで実行する。",
+      "correct": true,
+      "rationale": "同じ ID を再び登録しようとすると条件を満たさず、加算も行われません。同じ訂正が同時に届いても、データベースが同じ ID の登録を 1 件しか認めないため、得点の加算も 1 回だけ確定します。"
+    },
+    {
+      "id": "d",
+      "text": "関数がエラーを返したときの再試行回数を 0 に設定し、関数が訂正を受け取るたびに指定の点数を加算する。",
+      "correct": false,
+      "rationale": "Lambda の非同期呼び出しでは、関数が正常に終了しても同じイベントが再び届くことがあります。エラー時の再試行を止めても、そのたびに加算してしまいます。"
+    },
+    {
+      "id": "e",
+      "text": "202 を受け取ったら「訂正を受け付けました」と表示し、得点への反映状況は未確認として扱う。",
+      "correct": true,
+      "rationale": "Lambda はイベントをキューに入れると 202 を返します。訂正を受け付けたことは伝えられますが、この応答には加算の結果は含まれません。"
+    }
+  ],
+  "explanation": "Lambda の非同期呼び出しでは、訂正の依頼はまず処理待ちの列（キュー）に入ります。202 はこの受付を示します。キューから関数に依頼を渡す処理は別に進むため、得点への反映はこの時点では未確認です。\n\n関数が正常に終了しても、同じ依頼が再び届くことがあります。関数がエラーを返したときの再試行回数を 0 にしても、この重複は起こり得ます。例えば 3 点を加える依頼が 2 回届いたとき、得点を 6 点増やしてはいけません。\n\nそこで、訂正 ID が未登録の場合に限り、ID の記録と加算を一体の処理（トランザクション）として実行します。同じ依頼を繰り返し受けても 1 回のときと結果が変わらない性質を、冪等性といいます。",
+  "keyPoints": [
+    "Lambda の非同期呼び出しで返る 202 はイベントの受付を示し、関数の実行結果は示さない",
+    "正常終了後もイベントは重複して届くことがあるため、一意な ID で処理済みの依頼を見分ける",
+    "更新の冪等性を保つには、未処理の ID の記録と更新を一体で行い、同じ操作の繰り返しを防ぐ"
+  ],
+  "references": [
+    {
+      "title": "Invoking a Lambda Event Function asynchronously",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async.html"
+    },
+    {
+      "title": "How Lambda handles errors and retries with asynchronous invocation",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html"
+    },
+    {
+      "title": "REL04-BP04 Make mutating operations idempotent - AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel04-bp04.html"
+    },
+    {
+      "title": "Understanding the Lambda execution environment lifecycle",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-2.1-decoupling-and-messaging",
+    "lesson-3.2-serverless-and-containers"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

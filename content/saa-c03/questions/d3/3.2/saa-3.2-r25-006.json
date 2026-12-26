@@ -1,0 +1,78 @@
+{
+  "id": "saa-3.2-r25-006",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.2",
+  "knowledgeRefs": [
+    "3.2-K5",
+    "3.2-K6",
+    "3.2-S4"
+  ],
+  "services": [
+    "Amazon ECS",
+    "AWS Fargate",
+    "Amazon EFS"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "エフェメラルストレージ",
+    "バインドマウント",
+    "タスク定義"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "印刷会社は Amazon ECS で楽譜を作成しています。生成用と整形用のコンテナを AWS Fargate の同じ Linux タスクで動かします。プラットフォームバージョンは 1.4.0 です。両コンテナは同じ作業ファイルを読み書きします。作業ファイルは最大で合計 18 GiB になります。このとき、両コンテナのイメージがタスク内で使う容量は合計 8 GiB です。現在のタスクの一時領域は 20 GiB です。永続的なファイルシステムを用意せずに、必要な容量を確保してファイルを共有するにはどうすればよいですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "タスクの一時領域は 20 GiB のままにし、両コンテナの作業用ディレクトリに同じ Amazon EFS ボリュームをマウントする。",
+      "correct": false,
+      "rationale": "両コンテナから同じファイルを読み書きできますが、Amazon EFS はタスクが終了してもデータを保持する永続的なファイルシステムです。"
+    },
+    {
+      "id": "b",
+      "text": "タスク定義の ephemeralStorage を 32 GiB に増やし、両コンテナで同じバインドマウントを共有する。",
+      "correct": true,
+      "rationale": "バインドマウントでタスクの一時領域を両コンテナから使えます。32 GiB に増やすと、作業ファイルとイメージが合わせて 26 GiB になっても収まります。"
+    },
+    {
+      "id": "c",
+      "text": "タスク定義の ephemeralStorage を 32 GiB に増やし、作業ファイルの共有先に Docker ボリュームを指定する。",
+      "correct": false,
+      "rationale": "容量を 32 GiB に増やすことはできますが、AWS Fargate はタスク定義で Docker ボリュームを設定する方法に対応していません。"
+    },
+    {
+      "id": "d",
+      "text": "タスクの一時領域は 20 GiB のままにし、両コンテナの作業用ディレクトリに同じバインドマウントを設定する。",
+      "correct": false,
+      "rationale": "作業ファイルは共有できますが、一時領域はイメージも使います。イメージの 8 GiB を引くと残りは 12 GiB で、最大 18 GiB の作業ファイルを置くには足りません。"
+    }
+  ],
+  "explanation": "AWS Fargate の Linux タスクには、タスクごとの一時領域（エフェメラルストレージ）があります。この領域の一部をコンテナのディレクトリとして使う仕組みがバインドマウントです。生成用と整形用のコンテナが同じ領域を使うように設定すると、作成中の楽譜を共有できます。\n\n容量を考えるときは、作業ファイルのほかにコンテナイメージが使う分も数えます。今回は 18 GiB と 8 GiB で合計 26 GiB になるため、現在の 20 GiB では足りません。プラットフォームバージョン 1.4.0 の Linux タスクでは、タスク定義の ephemeralStorage で最大 200 GiB まで増やせるので、32 GiB を指定できます。",
+  "keyPoints": [
+    "AWS Fargate の同じ Linux タスク内では、バインドマウントで一時領域を共有できる",
+    "AWS Fargate の Linux タスクの一時領域を見積もるときは、作業ファイルとコンテナイメージの使用量を合算する"
+  ],
+  "references": [
+    {
+      "title": "Fargate task ephemeral storage for Amazon ECS",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-storage.html"
+    },
+    {
+      "title": "Amazon ECS task definition differences for Fargate",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html"
+    },
+    {
+      "title": "Use Amazon EFS volumes with Amazon ECS",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/efs-volumes.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.2-serverless-and-containers"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

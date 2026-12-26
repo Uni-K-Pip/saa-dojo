@@ -336,6 +336,104 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "step-functions.no-adhoc-orchestration",
+      "title": "Lambda の中に進行管理を独自に作るときの問題",
+      "kind": "feature",
+      "text": "分岐や再試行を含む処理の進行管理を Lambda 関数の中に独自に作ると、密結合になり、処理を振り分けるコードが複雑になる。状態の自動復旧もない。AWS Step Functions を使うと、エラー処理、振り分け、分岐のロジックを、コードからステートマシンの定義に移せる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Designing Lambda applications",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/concepts-application-design.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "step-functions.inline-map-limits",
+      "title": "インライン Map の上限と分散 Map を使う場面",
+      "kind": "quota",
+      "text": "Step Functions の Map ステートのインラインモードは、JSON 配列の要素を同時に最大 40 件処理でき、入力は最大 256 KiB である。大規模な並列処理で、データが 256 KiB を超える場合や、40 件を超える同時処理が必要な場合は、分散モードを使う。分散モードは Amazon S3 のデータを直接読み込め、Standard ワークフローで使える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Map workflow state",
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map.html"
+        },
+        {
+          "title": "Using Map state in Distributed mode for large-scale parallel workloads in Step Functions",
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map-distributed.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "step-functions.distributed-map-s3-input",
+      "title": "分散 Map は S3 のデータを直接読める",
+      "kind": "integration",
+      "text": "Step Functions の分散 Map は、S3 のデータを直接読み込めるので、256 KiB という入力サイズの上限を超えるデータも扱える。S3 のオブジェクトの一覧のほか、CSV ファイルのヘッダーを除く各行や、JSON ファイル内の配列の各要素を処理の対象にできる。オブジェクトの一覧を取れるのは、ステートマシンと同じ AWS アカウント、同じリージョンのバケットだけである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Map workflow state",
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map.html"
+        },
+        {
+          "title": "ItemReader (Map)",
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/input-output-itemreader.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "step-functions.distributed-map-children",
+      "title": "分散 Map の子ワークフローと並列数",
+      "kind": "quota",
+      "text": "Step Functions の分散 Map は、繰り返しの処理を子ワークフローとして実行し、子ワークフローはそれぞれ、親とは別の実行履歴を持つ。並列数を指定しない場合、1 回の分散 Map の実行（Map Run）で同時に動く子ワークフローは最大 10,000 件である。並列数は、Lambda など呼び出し先の AWS サービスの処理能力を超えないようにすることが推奨されている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using Map state in Distributed mode for large-scale parallel workloads in Step Functions",
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map-distributed.html"
+        },
+        {
+          "title": "Step Functions service quotas",
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/service-quotas.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "step-functions.distributed-map-tolerance",
+      "title": "分散 Map で許容する失敗の件数と割合",
+      "kind": "feature",
+      "text": "Step Functions の分散 Map では、許容する失敗の件数や割合を指定でき、超えると分散 Map の実行（Map Run）が失敗する。割合は、失敗またはタイムアウトした項目の数を全項目の数で割って求める。両方を指定した場合は、どちらかを超えると失敗する。どちらも指定しない場合、許容する失敗の割合は既定で 0% になり、子ワークフローが 1 つでも失敗するかタイムアウトすると、Map Run が失敗する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using Map state in Distributed mode for large-scale parallel workloads in Step Functions",
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map-distributed.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "step-functions.distributed-map-resultwriter",
+      "title": "分散 Map の結果を S3 に書き出す",
+      "kind": "feature",
+      "text": "Step Functions の分散 Map の ResultWriter で S3 の出力先を指定すると、子ワークフローの実行結果を、成功や失敗などの状態ごとのファイルに書き出せる。失敗、タイムアウト、中止になった実行の結果は、名前が FAILED で始まるファイルにまとまり、失敗した実行からの回復に使える。出力先は、ステートマシンと同じ AWS アカウント、同じリージョンのバケットにする必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "ResultWriter (Map)",
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/input-output-resultwriter.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [
@@ -350,5 +448,5 @@
   ],
   "createdBy": "sc2",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

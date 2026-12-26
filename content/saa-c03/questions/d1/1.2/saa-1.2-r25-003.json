@@ -1,0 +1,82 @@
+{
+  "id": "saa-1.2-r25-003",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.2",
+  "knowledgeRefs": [
+    "1.2-K4",
+    "1.2-S3"
+  ],
+  "services": [
+    "Amazon API Gateway",
+    "AWS Identity and Access Management (IAM)",
+    "AWS WAF"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "リソースポリシー",
+    "使用量プラン",
+    "送信元 IP アドレス"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "水質調査団体は Amazon API Gateway で観測値の参照用と訂正用に別々の REST API を公開しています。両 API は同じ使用量プランに属します。どちらも API キーが必要です。提供者、本部、委託先の AWS アカウントは別々です。本部と委託先は各自のキーと AWS Identity and Access Management (IAM) の認証で両 API を呼び出せます。本部では両者が同じ固定 IP アドレスを使います。現場では送信元 IP アドレスが異なります。現場での参照は両者に認めます。訂正は本部のアカウントで本部の回線を使う場合に限ります。利用者側の IAM ポリシーを変えずに要件を満たす設定はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "AWS WAF の IP セットで訂正 API への接続を本部の回線に限る。今の使用量プランに訂正用の API キーを追加し、本部にだけ配布する。",
+      "correct": false,
+      "rationale": "委託先も本部では IP アドレスの条件を満たします。両 API が同じ使用量プランにあるため、委託先が参照に使うキーは訂正にも有効です。"
+    },
+    {
+      "id": "b",
+      "text": "訂正 API のリソースポリシーで本部のアカウントだけを許可する。AWS WAF で本部の回線外からの訂正に Count を設定する。",
+      "correct": false,
+      "rationale": "Count は一致したリクエストを数えますが、そのルールではブロックしません。後続のルールやウェブ ACL のデフォルトアクションによっては、本部のアカウントで現場からも訂正できます。"
+    },
+    {
+      "id": "c",
+      "text": "訂正 API のリソースポリシーで許可する相手を本部のアカウントに絞る。その許可に本部の固定 IP アドレスを送信元とする条件を付ける。",
+      "correct": true,
+      "rationale": "本部のアカウントに対する許可が、本部の回線を使う場合に限って有効になります。参照 API の許可は変わらず、両者とも現場で参照を続けられます。"
+    },
+    {
+      "id": "d",
+      "text": "本部の回線だけを許可する AWS WAF のウェブ ACL を両 API に関連付ける。訂正 API のリソースポリシーで本部のアカウントだけを許可する。",
+      "correct": false,
+      "rationale": "ウェブ ACL による送信元の制限が参照 API にも適用されます。送信元 IP アドレスが本部と異なる現場では、両者とも観測値を参照できなくなります。"
+    }
+  ],
+  "explanation": "本部の回線を使う委託先は、送信元 IP アドレスを調べても本部と区別できません。一方、本部のアカウントに許可を絞っても、本部の職員が現場から訂正するのを防げません。\n\nリソースポリシーは API に付けるアクセス規則です。訂正 API で本部のアカウントに許可を与える際に、送信元が本部の固定 IP アドレスであることも条件にします。参照 API にはこの制限をかけません。\n\n使用量プランの API キーは利用量の管理に使います。本部に新しいキーを渡しても、同じプランに属する委託先のキーは訂正 API でも有効です。",
+  "keyPoints": [
+    "API Gateway のリソースポリシーでは、許可するアカウントと送信元 IP アドレスを組み合わせて絞れる",
+    "同じ使用量プラン内の REST API ごとにアクセス権を分ける用途には、API キーは使えない"
+  ],
+  "references": [
+    {
+      "title": "Control access to a REST API with API Gateway resource policies",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-resource-policies.html"
+    },
+    {
+      "title": "Usage plans and API keys for REST APIs in API Gateway",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html"
+    },
+    {
+      "title": "Using rule actions in AWS WAF",
+      "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-action.html"
+    },
+    {
+      "title": "How AWS WAF works",
+      "url": "https://docs.aws.amazon.com/waf/latest/developerguide/how-aws-waf-works.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.2-app-protection",
+    "lesson-basics-iam"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

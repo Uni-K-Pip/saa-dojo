@@ -1,0 +1,82 @@
+{
+  "id": "saa-1.3-r25-003",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-K2",
+    "1.3-K4",
+    "1.3-S2"
+  ],
+  "services": [
+    "Amazon EBS"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "既定の暗号化",
+    "スナップショットのコピー",
+    "ボリュームの復元"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "印刷所は、Amazon EBS ボリュームで原稿を編集しています。初版が完成した時点でスナップショットを取得しました。ボリュームと初版のスナップショットはどちらも未暗号化です。改訂した最新版はボリュームに書き込み済みです。担当者は移行に備えて書き込みを止めました。続いて、作業に使うアカウントとリージョンで EBS の既定の暗号化を有効にしました。初版は当時の内容を暗号化したスナップショットで保管します。最新版の編集を暗号化したボリュームで再開するには、どの手順を取りますか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "初版のスナップショットをコピーして保管する。保管用のコピーから新しいボリュームを作成し、編集先を切り替える。",
+      "correct": false,
+      "rationale": "コピーも新しいボリュームも暗号化されますが、復元されるのは初版です。スナップショットの取得後に加えた改訂が編集先に反映されません。"
+    },
+    {
+      "id": "b",
+      "text": "初版のスナップショットは EBS Snapshots Archive に移す。最新版のスナップショットを取得して新しいボリュームに復元し、編集先を切り替える。",
+      "correct": false,
+      "rationale": "最新版の編集先は暗号化されます。初版を長期保存用の階層に移しても、暗号化したコピーは作られず、初版は未暗号化のままです。"
+    },
+    {
+      "id": "c",
+      "text": "最新版のスナップショットを取得し、初版と最新版のスナップショットをそれぞれコピーして保管する。元のボリュームで編集を再開する。",
+      "correct": false,
+      "rationale": "両方のコピーは暗号化されます。既定の暗号化を有効にする前から使っているボリュームには設定が適用されず、編集先は暗号化されません。"
+    },
+    {
+      "id": "d",
+      "text": "最新版のスナップショットを取得し、そこから新しいボリュームを作成して編集先を切り替える。初版のスナップショットはコピーして保管する。",
+      "correct": true,
+      "rationale": "新しいボリュームに最新版の内容を引き継げます。既定の暗号化は、このボリュームと初版のスナップショットから作るコピーの両方に適用されます。"
+    }
+  ],
+  "explanation": "EBS の既定の暗号化を有効にしても、使っていたボリュームと初版のスナップショットは、どちらも暗号化されていないままです。\n\n編集用には、改訂内容を書き込んでから取得したスナップショットを使います。そこから作る新しいボリュームには既定の暗号化が適用されます。初版からボリュームを作ると、暗号化はされても改訂内容が含まれません。\n\n初版を保管するには、元のスナップショットをコピーします。暗号化されていないスナップショットのコピーにも既定の暗号化が適用されるため、初版の内容を変えずに暗号化して残せます。",
+  "keyPoints": [
+    "EBS の既定の暗号化を有効にしても、既存のボリュームやスナップショットの暗号化状態は変わらない",
+    "既定の暗号化が有効な場合、新しい EBS ボリュームと未暗号化のスナップショットから作るコピーは暗号化される",
+    "EBS スナップショットに含まれるのは、取得を要求した時点でボリュームに書き込まれていたデータ"
+  ],
+  "references": [
+    {
+      "title": "Amazon EBS encryption",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html"
+    },
+    {
+      "title": "Enable Amazon EBS encryption by default",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html"
+    },
+    {
+      "title": "Create an Amazon EBS volume - Amazon EBS",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-creating-volume.html"
+    },
+    {
+      "title": "Create Amazon EBS snapshots",
+      "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-creating-snapshot.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.3-encryption-and-keys",
+    "lesson-1.3-backup-and-retention"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

@@ -1,0 +1,82 @@
+{
+  "id": "saa-2.1-r25-003",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K5",
+    "2.1-K11",
+    "2.1-S1"
+  ],
+  "services": [
+    "Amazon EventBridge",
+    "Amazon SQS",
+    "Amazon S3"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "イベント配信",
+    "デッドレターキュー",
+    "再試行"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "映像資料館は Amazon S3 バケットで Amazon EventBridge への通知を有効にしています。1 つのルールで復元の通知を上映用と台帳用の 2 つの Amazon SQS 標準キューに配信します。障害中も一部の通知は上映用キューに届きます。現在は短時間で再試行を打ち切り、未配信の通知を破棄しています。上映担当者は上映用キューに届かなかった通知だけを後で処理します。台帳用キューへの配信結果は問いません。上映アプリが受け取った後の処理エラーは対象外です。対象の通知を手作業で仕分けずに取り出すには、どの設定を追加すべきですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "上映用の SQS キューにリドライブポリシーを設定し、受信回数が上限を超えた通知を専用のデッドレターキューに移す。",
+      "correct": false,
+      "rationale": "受信回数を数えるのは、上映用キューに届いてからです。EventBridge がこのキューに配信できなかった通知は、受信回数による退避の対象になりません。"
+    },
+    {
+      "id": "b",
+      "text": "ルールと同じリージョンに専用の SQS 標準キューを作り、EventBridge からの送信を許可して上映用ターゲットのデッドレターキューに指定する。",
+      "correct": true,
+      "rationale": "上映用ターゲットへの配信に失敗した通知を専用キューに残せます。台帳用キューへの配信失敗や上映アプリでの処理失敗は、この退避の条件に含まれません。"
+    },
+    {
+      "id": "c",
+      "text": "EventBridge で復元の通知をアーカイブに保存し、障害が起きた時間帯を指定して元のイベントバスへ再送する。",
+      "correct": false,
+      "rationale": "アーカイブはイベントの内容で保存対象を選びます。障害の時間帯に絞って再送しても、上映用キューに届いた通知が含まれます。"
+    },
+    {
+      "id": "d",
+      "text": "EventBridge の上映用ターゲットに再試行ポリシーを設定し、再試行の期間を延ばして回数の上限を引き上げる。",
+      "correct": false,
+      "rationale": "再試行できるエラーなら配信の機会は増えます。退避先を設けていないため、新しい上限まで再試行しても届かなかった通知は破棄されます。"
+    }
+  ],
+  "explanation": "EventBridge のルールでは、イベントの送り先をターゲットと呼びます。上映用と台帳用は別々のターゲットです。例えば上映用に届き、台帳用に届かなかった通知は、上映担当者が後で処理する対象から外れます。\n\n上映用ターゲットにデッドレターキュー（DLQ）を設定すると、上映用への配信に失敗した通知をそこに残せます。DLQ にはルールと同じリージョンの SQS 標準キューを用意し、EventBridge からの送信を許可します。\n\n上映用の受信キューに設定する SQS の DLQ は、アプリが通知を繰り返し受信し、受信回数の上限を超えたときの退避先です。",
+  "keyPoints": [
+    "特定の配信先に届かなかったイベントを残すには、EventBridge の該当ターゲットに専用の DLQ を設定する",
+    "SQS のリドライブポリシーは、キューに届いたメッセージの受信回数を基に退避を決める"
+  ],
+  "references": [
+    {
+      "title": "Using dead-letter queues to process undelivered events in EventBridge",
+      "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html"
+    },
+    {
+      "title": "Using dead-letter queues in Amazon SQS",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+    },
+    {
+      "title": "Archiving and replaying events in Amazon EventBridge",
+      "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html"
+    },
+    {
+      "title": "How EventBridge retries delivering events",
+      "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-2.1-decoupling-and-messaging"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

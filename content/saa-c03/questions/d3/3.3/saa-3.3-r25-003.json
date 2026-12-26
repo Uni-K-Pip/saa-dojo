@@ -1,0 +1,88 @@
+{
+  "id": "saa-3.3-r25-003",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.3",
+  "knowledgeRefs": [
+    "3.3-K1",
+    "3.3-K5",
+    "3.3-K7"
+  ],
+  "services": [
+    "Amazon Aurora"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "Aurora Global Database",
+    "スイッチオーバー",
+    "グローバルライターエンドポイント"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "出版社は Amazon Aurora Global Database に原稿を保存しています。東京リージョンがプライマリです。パリリージョンはセカンダリです。来月、スイッチオーバーでパリをプライマリにします。パリ編集部は今月から現地のコピーで原稿を閲覧したいと考えています。入稿アプリの書き込み先は東京のクラスターエンドポイントです。校正アプリはグローバルライターエンドポイントを使っています。切り替え後は両アプリから新しいプライマリに直接書き込みます。閲覧の要件を満たし、書き込み再開に伴う接続設定の変更を最小限にするにはどうしますか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "切り替え前は、セカンダリクラスターにリーダーインスタンスを用意し、パリの閲覧用アプリから接続する。",
+      "correct": true,
+      "rationale": "セカンダリのパリにも原稿データのコピーがあります。パリのリーダーを使えば、プライマリが東京にある間も現地で原稿を読み取れます。"
+    },
+    {
+      "id": "b",
+      "text": "切り替え前は、パリの閲覧用アプリに校正アプリと同じエンドポイントを指定し、原稿を読み取る。",
+      "correct": false,
+      "rationale": "校正アプリのグローバルライターエンドポイントはその時点のプライマリのライターを指します。切り替え前にパリから接続しても、読み取り先は東京です。"
+    },
+    {
+      "id": "c",
+      "text": "切り替え後、入稿アプリの書き込み先をパリのクラスターエンドポイントに変更し、校正アプリは設定を変えずに再接続する。",
+      "correct": true,
+      "rationale": "入稿アプリが指定していた東京のクラスターはセカンダリになるため、接続先をパリに変えます。校正アプリの接続先は新しいプライマリに追従します。"
+    },
+    {
+      "id": "d",
+      "text": "切り替え後、両アプリの書き込み先をパリのクラスターエンドポイントに変更し、接続し直す。",
+      "correct": false,
+      "rationale": "両アプリから書き込めますが、校正アプリのグローバルライターエンドポイントはパリのライターを指すようになります。校正アプリの設定変更は省けます。"
+    },
+    {
+      "id": "e",
+      "text": "切り替え後、入稿アプリと校正アプリの接続をいったん閉じ、それぞれ従来の書き込み先に接続し直す。",
+      "correct": false,
+      "rationale": "東京のクラスターエンドポイントは、リージョンの切り替え後も東京のクラスターを指します。入稿アプリが再接続してもパリのライターにはつながりません。"
+    }
+  ],
+  "explanation": "Aurora Global Database は複数のリージョンにデータのコピーを持ちます。パリがまだセカンダリでも、読み取りを担うリーダーをパリのクラスターに用意すれば、現地のコピーで原稿を閲覧できます。\n\n書き込みを再開するときは、アプリが接続先として指定するアドレス（エンドポイント）の種類を確認します。入稿アプリが指定する東京のクラスターは、切り替え後はセカンダリです。新しいプライマリに直接書き込むため、接続先をパリのクラスターエンドポイントに変えます。\n\n校正アプリのグローバルライターエンドポイントは、パリのライターを指すようになります。パリのクラスターへの通信経路が確保されていれば、DNS の変更が反映された後、校正アプリは元の設定で再接続できます。",
+  "keyPoints": [
+    "Aurora Global Database ではセカンダリのリーダーから現地のコピーを読み取れる",
+    "Aurora Global Database でプライマリのリージョンが替わったら、旧プライマリを直接指定していたアプリの書き込み先を変更する",
+    "グローバルライターエンドポイントはプライマリのリージョン変更に追従する"
+  ],
+  "references": [
+    {
+      "title": "Using switchover or failover in Amazon Aurora Global Database",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-disaster-recovery.html"
+    },
+    {
+      "title": "Connecting to Amazon Aurora Global Database",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-connecting.html"
+    },
+    {
+      "title": "Using Amazon Aurora Global Database",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html"
+    },
+    {
+      "title": "Amazon Aurora endpoint connections",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.Endpoints.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.3-database-selection",
+    "lesson-2.2-disaster-recovery"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

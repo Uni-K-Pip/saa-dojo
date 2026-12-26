@@ -4,8 +4,9 @@ import { Link, useParams } from 'react-router';
 import { appendEvent } from '../db/repo';
 import { fileKeysFor, loadBlueprint, loadQuestionIndex, loadQuestionMap } from '../content/loader';
 import type { QuestionMeta } from '../content/types';
+import type { AppEvent, MockResultEvent } from '../domain/events';
 import { optionOrder } from '../domain/grading';
-import { firstAttempt, formatDuration, mockReport, type MockReport } from '../domain/mock';
+import { FULL_MOCK_SIZE, firstAttempt, formatDuration, mockReport, type MockReport } from '../domain/mock';
 import { AnswerFeedback } from '../components/AnswerFeedback';
 import { useStudy } from '../state/study';
 import { useCatalogContext } from '../state/useContent';
@@ -34,20 +35,37 @@ export default function MockResultPage() {
 
 type Filter = 'all' | 'wrong' | 'flagged' | 'unanswered';
 
+const OTHER_CONDITIONS = '解いた問題の正誤と自信度は、ほかの条件に入ります。';
+
+function readinessNote(result: MockResultEvent, events: readonly AppEvent[], pct: number) {
+  if (!isHeldOutPool(result.kind)) return null;
+  if (!READINESS_POOLS.includes(result.kind)) {
+    return `${mockKindLabel(result.kind)}の結果は、合格準備度の条件 1（保留模試 A・B の結果）には使いません。${result.answered > 0 ? OTHER_CONDITIONS : ''}`;
+  }
+  const first = firstAttempt(events, result.kind);
+  if (first?.sessionId === result.sessionId) {
+    return `初回の結果として合格準備度に反映されます（基準は 80% 以上）。${pct >= 80 ? '基準を満たしました。' : '基準に届きませんでした。'}`;
+  }
+  if (result.total < FULL_MOCK_SIZE || result.answered === 0) {
+    const reason = result.total < FULL_MOCK_SIZE ? `採点できた問題が ${FULL_MOCK_SIZE} 問に満たない` : '1 問も回答していない';
+    const retry = first ? '' : `${FULL_MOCK_SIZE} 問がそろった回をもう一度受けて、1 問以上に回答すると、その回を初回として数えます。`;
+    return `${reason}ため、合格準備度の条件 1（保留模試 A・B の結果）には使いません。${result.answered > 0 ? OTHER_CONDITIONS : ''}${retry}`;
+  }
+  return '2回目以降の結果は、合格準備度の条件 1（保留模試 A・B の結果）には使いません。';
+}
+
 function MockResultView({ report, index }: { report: MockReport; index: QuestionMeta[] }) {
   const { result } = report;
   const { events, history } = useStudy();
   const blueprint = use(loadBlueprint());
   const questions = use(loadQuestionMap(fileKeysFor(result.questionIds, index)));
+  const missingCount = report.questions.filter(({ questionId }) => !questions.has(questionId)).length;
   const lessons = use(loadLessons());
   const catalog = useCatalogContext();
   const [filter, setFilter] = useState<Filter>('all');
   const pct = Math.round((result.correct / Math.max(1, result.total)) * 100);
   const domainName = (d: number) => blueprint?.domains.find((x) => x.id === d)?.nameJa ?? (d === 0 ? '基礎' : `ドメイン ${d}`);
-  // 保留模試のうち条件に数えるものだけが、合格準備度の判定に使われる。知らない種類の結果には、その説明を出さない
-  const held = isHeldOutPool(result.kind) ? result.kind : null;
-  const counted = held !== null && READINESS_POOLS.includes(held);
-  const isFirst = held !== null && firstAttempt(events, held)?.sessionId === result.sessionId;
+  const note = readinessNote(result, events, pct);
 
   const rows = report.questions
     .map((r, i) => ({ ...r, i }))
@@ -70,7 +88,7 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
       <section className="card">
         <div className="stat-grid">
           <div className="stat">
-            <span className="stat-value">{pct}%</span>
+            <span className="stat-value">{result.total > 0 ? `${pct}%` : '—'}</span>
             <span className="stat-label">
               正答率（{result.correct} / {result.total} 問）
             </span>
@@ -86,18 +104,14 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
             <span className="stat-label">かかった時間（制限 {formatDuration(result.timeLimitMs)}）</span>
           </div>
           <div className="stat">
-            <span className="stat-value">{formatDuration(report.averageMs)}</span>
+            <span className="stat-value">{result.total > 0 ? formatDuration(report.averageMs) : '—'}</span>
             <span className="stat-label">1問あたりの平均時間</span>
           </div>
         </div>
-        {held !== null && !counted && <p className="small">{mockKindLabel(held)}の結果は、合格準備度の条件 1（保留模試 A・B の結果）には使いません。解いた問題の正誤と自信度は、ほかの条件に入ります。</p>}
-        {held !== null && counted && (
-          <p className="small">
-            {isFirst
-              ? `初回の結果として合格準備度に反映されます（基準は 80% 以上）。${pct >= 80 ? '基準を満たしました。' : '基準に届きませんでした。'}`
-              : '2回目以降の結果は合格準備度の判定には使いません。'}
-          </p>
+        {result.ungraded !== undefined && result.ungraded > 0 && (
+          <p className="small">模試の途中で、問題の入れ替えや見直しのために教材から外れた {result.ungraded} 問は、採点できないため点数に含めていません。下の問題の番号は、残りの問題で付け直しています。</p>
         )}
+        {note && <p className="small">{note}</p>}
         <p className="small muted">本番の換算スコアとは異なります。正答率は目安として使ってください。</p>
       </section>
 
@@ -136,6 +150,9 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
             </tbody>
           </table>
         </TableWrap>
+        {missingCount > 0 && (
+          <p className="small muted">このうち {missingCount} 問は、問題の入れ替えや見直しのため、現在の教材にはありません（正解・不正解は解いたときの記録です）。</p>
+        )}
       </section>
 
       <section aria-labelledby="all-h">
@@ -151,10 +168,11 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
         {rows.length === 0 && <p className="muted">該当する問題はありません。</p>}
         {rows.map(({ questionId, answer, correct, i }) => {
           const q = questions.get(questionId);
+          const badge = <span className={`badge ${correct ? 'ok' : 'ng'}`}>{answer ? (correct ? '正解' : '不正解') : '未回答'}</span>;
           if (!q) {
             return (
               <div key={questionId} className="card small muted">
-                問 {i + 1}: この問題（{questionId}）は現在のコンテンツにありません。
+                {badge} 問 {i + 1}: この問題（{questionId}）は現在のコンテンツにありません。
               </div>
             );
           }
@@ -164,7 +182,7 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
             <details key={questionId} className="card">
               <summary className="row-between" style={{ cursor: 'pointer' }}>
                 <span>
-                  <span className={`badge ${correct ? 'ok' : 'ng'}`}>{answer ? (correct ? '正解' : '不正解') : '未回答'}</span> 問 {i + 1}{' '}
+                  {badge} 問 {i + 1}{' '}
                   <span className="small muted">タスク {q.taskStatement}</span>
                   {answer?.flagged && <span aria-label="見直しフラグ"> ⚑</span>}
                 </span>
