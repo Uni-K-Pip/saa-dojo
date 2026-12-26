@@ -1,0 +1,81 @@
+{
+  "id": "saa-1.1-r25-005",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.1",
+  "knowledgeRefs": [
+    "1.1-K1",
+    "1.1-S4"
+  ],
+  "services": [
+    "AWS Organizations"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "サービスコントロールポリシー（SCP）",
+    "FullAWSAccess",
+    "許可リスト",
+    "組織単位（OU）"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "設計会社は AWS Organizations のルート直下に開発用の組織単位（OU）を置いています。開発者はこの OU 内のメンバーアカウントのロールで作業します。ルートと各メンバーアカウントに付くサービスコントロールポリシー（SCP）は FullAWSAccess だけです。OU には FullAWSAccess と、監査設定の変更を拒否する文だけを含む SCP が付いています。この拒否は維持します。新サービスも含め、開発者が利用できるサービスを承認済みのものに限ります。後から OU に加わるアカウントにも個別設定なしで制限を適用します。業務に必要なサービスは承認済みです。業務を止めずに移行する手順はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "現在の未承認サービスを列挙して拒否する SCP を OU に追加し、OU の FullAWSAccess は残す。",
+      "correct": false,
+      "rationale": "現時点の未承認サービスは拒否できますが、今後登場するサービスは一覧にありません。OU に残した FullAWSAccess の許可が新サービスにも及びます。"
+    },
+    {
+      "id": "b",
+      "text": "各メンバーアカウントに承認済みサービスを許可する SCP を追加する。OU から FullAWSAccess を外し、監査用の SCP を残す。",
+      "correct": false,
+      "rationale": "OU に残る監査用の SCP には操作を許可する文がありません。各アカウントで許可しても、OU で許可が途切れるため業務に必要な操作も拒否されます。"
+    },
+    {
+      "id": "c",
+      "text": "承認済みサービスだけを許可する SCP を OU に追加する。反映後に OU から FullAWSAccess を外し、監査用の SCP を残す。",
+      "correct": true,
+      "rationale": "OU で承認済みの操作への許可を保ちながら、新サービスを承認まで制限できます。監査設定の変更は引き続き拒否され、後から加わるアカウントにも制限が及びます。"
+    },
+    {
+      "id": "d",
+      "text": "承認済みサービスだけを許可する SCP を OU に追加し、既存の各メンバーアカウントで FullAWSAccess を同じ SCP に置き換える。",
+      "correct": false,
+      "rationale": "OU には FullAWSAccess の広い許可が残ります。既存のアカウントではサービスを絞れますが、後から加わるアカウントは他のアカウントに付けた制限を引き継ぎません。"
+    }
+  ],
+  "explanation": "SCP は開発者が使える権限の上限を定めます。ある操作が SCP の評価で許可されるには、ルート、途中の各 OU、対象アカウントの各段階でその操作への許可が必要です。監査設定の変更のように明示的に拒否された操作は、許可があっても拒否されます。\n\nFullAWSAccess は全サービスの全操作を許可する SCP です。同じ OU に承認済みサービスを許可する SCP を加えても、FullAWSAccess が残る間は許可の範囲が狭まりません。\n\nそこで、新しい SCP が反映されてから OU の FullAWSAccess を外します。こうすると、業務に必要な操作への許可は途切れず、新サービスは明示的に許可するまで制限されます。",
+  "keyPoints": [
+    "SCP の評価では、ルートから対象アカウントまでの各階層で許可が必要",
+    "許可リストに移行するときは、同じ階層に代わりの SCP を付けてから FullAWSAccess を外す",
+    "OU に付けた SCP は、後からその OU に加わるメンバーアカウントにも適用される"
+  ],
+  "references": [
+    {
+      "title": "SCP evaluation",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html"
+    },
+    {
+      "title": "DetachPolicy",
+      "url": "https://docs.aws.amazon.com/organizations/latest/APIReference/API_DetachPolicy.html"
+    },
+    {
+      "title": "SCP syntax",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_syntax.html"
+    },
+    {
+      "title": "Moving accounts to an organizational unit (OU) or between the root and OUs with AWS Organizations",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/move_account_to_ou.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.1-multi-account"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

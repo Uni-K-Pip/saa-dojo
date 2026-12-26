@@ -1,0 +1,85 @@
+{
+  "id": "saa-1.1-r25-008",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.1",
+  "knowledgeRefs": [
+    "1.1-K1",
+    "1.1-S4"
+  ],
+  "services": [
+    "AWS Organizations"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "一括請求",
+    "アカウントの招待",
+    "メンバーアカウントの作成"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "大学と研究所は、それぞれ AWS Organizations で組織を運営しています。共同研究室の既存の AWS アカウントには、両方の組織から招待が届いています。研究室はこのアカウントで研究記録を管理し続けます。実験ごとにリソースを分離する方針です。申請が承認されるたびに、専用のアカウントを人手を介さずに用意する必要があります。研究室と各実験の利用料は、大学が学内のほかの部門と同じ一括請求で支払います。これらの要件を満たすには、どの対応を組み合わせますか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "研究室のアカウントで管理用に研究所の招待を承諾し、支払い用に大学の招待も承諾して両方に所属する。",
+      "correct": false,
+      "rationale": "複数の招待を受け取っても、研究室のアカウントが同時に所属できる組織は 1 つです。管理と支払いで目的を分けても、この制約は変わりません。"
+    },
+    {
+      "id": "b",
+      "text": "大学から組織ポリシーの管理を委任されたメンバーアカウントの権限で、承認のたびに実験用アカウントを作成する。",
+      "correct": false,
+      "rationale": "委任された権限で組織ポリシーを操作できますが、メンバーアカウントの作成は大学の管理アカウントから行う必要があります。"
+    },
+    {
+      "id": "c",
+      "text": "申請の承認時に、大学の管理アカウントから API を呼び出して実験用のメンバーアカウントを作成する。",
+      "correct": true,
+      "rationale": "API で作成を自動化できます。実験ごとに別のアカウントにリソースを置けるうえ、利用料は大学の組織の一括請求に含まれます。"
+    },
+    {
+      "id": "d",
+      "text": "研究室のアカウントで大学からの招待を承諾し、学内のほかの部門と同じ組織にメンバーとして参加する。",
+      "correct": true,
+      "rationale": "招待を承諾すると、既存のアカウントが大学の組織のメンバーになります。研究室の利用料は、大学の管理アカウントが学内のほかの部門の分とまとめて支払えます。"
+    },
+    {
+      "id": "e",
+      "text": "申請の承認時に、大学の管理アカウントから実験責任者が持つ組織外のアカウントに招待を送るよう設定する。",
+      "correct": false,
+      "rationale": "招待を送った時点では、実験責任者のアカウントは大学の組織のメンバーにはなりません。この案では組織に参加するための承諾が招待先の作業として残ります。"
+    }
+  ],
+  "explanation": "一括請求では、組織の管理アカウントがメンバーアカウントの利用料をまとめて支払います。研究室のアカウントが同時に所属できる組織は 1 つです。今回は学内のほかの部門と支払いをまとめるため、大学からの招待を承諾します。\n\n実験用には、大学の管理アカウントから API（プログラムから操作するための窓口）を使ってメンバーアカウントを作成します。実験ごとにリソースを分離でき、各実験の利用料も大学がまとめて支払えます。既存のアカウントに招待を送る方法では、参加する側での承諾が別に必要です。",
+  "keyPoints": [
+    "複数の組織から招待を受けても、同じ AWS アカウントが同時に所属できる組織は 1 つ",
+    "既存アカウントの参加には招待と承諾を使い、新規作成は組織の管理アカウントから自動化できる"
+  ],
+  "references": [
+    {
+      "title": "Creating a member account in an organization with AWS Organizations",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_create.html"
+    },
+    {
+      "title": "Managing account invitations with AWS Organizations",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_invites.html"
+    },
+    {
+      "title": "Terminology and concepts for AWS Organizations",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html"
+    },
+    {
+      "title": "Consolidating billing for AWS Organizations",
+      "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/consolidated-billing.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.1-multi-account"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

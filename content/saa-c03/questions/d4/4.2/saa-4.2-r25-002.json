@@ -1,0 +1,85 @@
+{
+  "id": "saa-4.2-r25-002",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.2",
+  "knowledgeRefs": [
+    "4.2-K8",
+    "4.2-S3"
+  ],
+  "services": [
+    "Amazon ECS",
+    "Amazon EC2",
+    "AWS Fargate",
+    "Amazon EC2 Auto Scaling"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "コンテナ",
+    "GPU",
+    "ECS Managed Instances",
+    "管理料金"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "製本会社は、印刷データを検査するシステムを工場のサーバーから Amazon ECS に移します。画像を検査するコンテナには、画像処理用の GPU が必要です。検査結果を集計するコンテナは GPU を使いません。集計はどの候補でも動作を確認済みです。コンテナの配置は ECS に任せます。どちらの処理でも、コンテナを動かすサーバーの管理は AWS に任せたいと考えています。この条件で、計算資源の利用と管理にかかる料金を過不足なく見積もった案はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "検査と集計を別々のタスクとして AWS Fargate で実行し、各タスクに割り当てる vCPU やメモリなどに応じて料金を見積もる。",
+      "correct": false,
+      "rationale": "AWS Fargate ではサーバーの管理を AWS に任せられますが、GPU を使えません。集計には使えても、画像検査の条件を満たしません。"
+    },
+    {
+      "id": "b",
+      "text": "検査と集計に ECS Managed Instances を使い、サーバーの管理料金は Amazon EC2 の利用料に含まれるものとして見積もる。",
+      "correct": false,
+      "rationale": "ECS によるコンテナの配置自体に追加料金はかかりません。ただし、ECS Managed Instances の管理料金はインスタンスごとに EC2 の利用料とは別にかかります。その分の見積もりが不足します。"
+    },
+    {
+      "id": "c",
+      "text": "検査に ECS Managed Instances、集計に AWS Fargate を使う。Amazon EC2 の利用料とインスタンスごとの管理料金に Fargate の利用料を加える。",
+      "correct": true,
+      "rationale": "検査用の GPU 搭載インスタンスと集計用のサーバーの管理を AWS に任せられます。検査分は EC2 の利用料と管理料金、集計分は Fargate の利用料を見込んでいます。"
+    },
+    {
+      "id": "d",
+      "text": "検査には GPU 搭載の Amazon EC2 インスタンスで構成した Auto Scaling グループを使う。集計は AWS Fargate で実行し、EC2 と Fargate の利用料を計上する。",
+      "correct": false,
+      "rationale": "ECS に Auto Scaling グループの台数調整を任せても、検査用のインスタンスの管理は製本会社に残ります。例えば、起動テンプレートでインスタンスの設定を決める作業です。"
+    }
+  ],
+  "explanation": "Amazon ECS を使うと、コンテナの配置を制御する仕組みの管理を AWS に任せられます。サーバーの管理を誰が担うかは、実行基盤によって変わります。検査には、GPU 搭載の Amazon EC2 インスタンスの管理を AWS に任せられる ECS Managed Instances が適しています。GPU を使わない集計には、サーバーを自社で管理せずに済む AWS Fargate を使えます。\n\n見積もりでは、コンテナの配置とサーバーの管理を分けて考えます。ECS による配置自体に追加料金はかかりません。検査に使う ECS Managed Instances では、EC2 の利用料にインスタンスごとの管理料金が加わります。集計には Fargate の利用料を計上します。",
+  "keyPoints": [
+    "GPU が必要な ECS タスクでインスタンス管理を AWS に任せるなら ECS Managed Instances を選ぶ",
+    "ECS Managed Instances では EC2 の利用料とインスタンスごとの管理料金を見込む",
+    "AWS Fargate は GPU を使うタスクには対応していない"
+  ],
+  "references": [
+    {
+      "title": "What is Amazon Elastic Container Service?",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html"
+    },
+    {
+      "title": "Architect your solution for Amazon ECS",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-configuration.html"
+    },
+    {
+      "title": "Amazon ECS Pricing",
+      "url": "https://aws.amazon.com/ecs/pricing/"
+    },
+    {
+      "title": "Choosing an AWS container service",
+      "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.2-serverless-and-containers",
+    "lesson-4.2-scaling-and-compute-choice"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

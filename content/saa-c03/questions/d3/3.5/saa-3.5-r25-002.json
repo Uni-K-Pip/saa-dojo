@@ -1,0 +1,81 @@
+{
+  "id": "saa-3.5-r25-002",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.5",
+  "knowledgeRefs": [
+    "3.5-K7",
+    "3.5-S2",
+    "3.5-S6"
+  ],
+  "services": [
+    "Amazon Kinesis Data Streams",
+    "Amazon Data Firehose",
+    "AWS Lambda",
+    "Amazon OpenSearch Service",
+    "Amazon EC2"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "ログ配信",
+    "データ変換",
+    "個人情報の保護"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "通販会社は注文処理のログを Amazon Kinesis Data Streams に送っています。障害調査のため、Amazon OpenSearch Service でログをほぼリアルタイムに検索したいと考えています。検索先に保存する前に、メールアドレスの @ より前を社内規定の文字列に置き換える必要があります。担当者はサーバーの管理や配信用プログラムの保守を避けたいと考えています。運用の手間が最も少ない方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "AWS Lambda 関数でストリームのログをまとめて受け取り、アドレスの変換と OpenSearch Service への一括書き込みを実装する。",
+      "correct": false,
+      "rationale": "サーバーの管理は AWS に任せられますが、変換に加えて、OpenSearch Service に書き込む処理も自社で保守することになります。"
+    },
+    {
+      "id": "b",
+      "text": "AWS Lambda 関数でストリームを読んでアドレスを変換する。Amazon Data Firehose で同じストリームから OpenSearch Service に配信する。",
+      "correct": false,
+      "rationale": "同じストリームを読む処理は互いに独立しています。関数が変換した結果は Firehose に渡らず、元のアドレスが検索先に届きます。"
+    },
+    {
+      "id": "c",
+      "text": "Amazon Data Firehose のデータ変換にアドレスを置き換える AWS Lambda 関数を設定し、ストリームのログを OpenSearch Service に配信する。",
+      "correct": true,
+      "rationale": "Firehose はストリームを読み取り、関数が変換したログを順次検索先に配信します。自社で書く処理をアドレスの変換に絞れます。"
+    },
+    {
+      "id": "d",
+      "text": "Amazon EC2 インスタンスでストリームを読み取ってアドレスを変換し、Amazon Data Firehose に渡して OpenSearch Service に配信する。",
+      "correct": false,
+      "rationale": "変換したログを配信できますが、ストリームを読み取るアプリケーションと、それを動かす EC2 インスタンスの OS を自社で管理する手間が残ります。"
+    }
+  ],
+  "explanation": "Amazon Data Firehose（旧称 Amazon Kinesis Data Firehose）は、既存の Kinesis データストリームを送信元にして、OpenSearch Service にログを配信できます。Firehose のデータ変換に Lambda 関数を設定すると、配信の途中でアドレスを書き換えられます。Firehose は受け取ったログを一定の量か時間を目安にまとめて配信するため、自社で配信用の処理を保守せずに済みます。\n\n一方、関数と Firehose が別々に同じストリームを読む構成では、どちらも元のログを受け取ります。関数でアドレスを書き換えても、Firehose が読み取るログには反映されません。",
+  "keyPoints": [
+    "配信先に保存する前にレコードの値を加工するには、Firehose のデータ変換に Lambda 関数を設定する",
+    "同じ Kinesis データストリームを別々に読むアプリケーションは、それぞれ元のレコードを受け取る"
+  ],
+  "references": [
+    {
+      "title": "Loading streaming data from Amazon Data Firehose",
+      "url": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/integrations-fh.html"
+    },
+    {
+      "title": "Amazon Data Firehose FAQs - Streaming Data Pipeline",
+      "url": "https://aws.amazon.com/firehose/faqs/"
+    },
+    {
+      "title": "What is Amazon Data Firehose?",
+      "url": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.5-ingestion-and-streaming",
+    "lesson-3.5-transfer-and-transform"
+  ],
+  "pool": "mockA",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

@@ -1,0 +1,82 @@
+{
+  "id": "saa-2.1-r25-007",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K11",
+    "2.1-S2",
+    "2.1-S3"
+  ],
+  "services": [
+    "Amazon SQS"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "FIFO キュー",
+    "メッセージグループ ID",
+    "デッドレターキュー"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "印刷会社は Amazon SQS の標準キューで製本指示を受け付けています。処理を担うプログラム（ワーカー）は複数あり、各ワーカーは 1 回に 1 件の指示を受信します。新規案件では、同じ案件の指示を送信順に受け取る必要があります。ある案件の処理中も、別のワーカーが他の案件の指示を受け取れるようにします。受信回数が上限を超えた指示は SQS が自動で別のキューに移す必要があります。移した指示の処理は後回しにして構いません。FIFO キューを使う場合、送信側は指示ごとに固有の重複排除 ID を指定します。既存案件の処理を止めずにこれらの要件を満たすには、新規案件の受付をどう構成すべきですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "受付用の FIFO キューを新設し、案件番号をメッセージグループ ID に指定する。退避先には FIFO のデッドレターキューを設定する。",
+      "correct": true,
+      "rationale": "案件番号ごとに送信順を保ちながら、別の案件を並行して処理できます。受付用と同じ種類のデッドレターキューに、受信回数の上限を超えた指示を移せます。"
+    },
+    {
+      "id": "b",
+      "text": "案件ごとに受付用の標準キューを作り、専用のワーカーを 1 つずつ割り当てる。各キューに標準のデッドレターキューを設定する。",
+      "correct": false,
+      "rationale": "案件ごとにキューを分ければ並行処理はできます。ただし、標準キューでは受け手が 1 つでも、同じ案件の指示が送信順に届く保証はありません。"
+    },
+    {
+      "id": "c",
+      "text": "新しい FIFO キューで案件番号ごとにメッセージグループを分ける。失敗した指示は可視性タイムアウトを延長して調査時間を確保する。",
+      "correct": false,
+      "rationale": "可視性タイムアウトを延ばすと、受信した指示が元のキューに残ったまま見えなくなる時間が延びます。受信回数に応じて別のキューへ移す設定がありません。"
+    },
+    {
+      "id": "d",
+      "text": "新しい FIFO キューで全案件に共通のメッセージグループ ID を使う。複数のワーカーを配置し、FIFO のデッドレターキューを設定する。",
+      "correct": false,
+      "rationale": "1 件ずつ受信するため、先の指示が削除されるか再び見えるようになるまで、同じグループの次の指示は渡されません。別の案件も待つことになります。"
+    }
+  ],
+  "explanation": "既存の標準キューは FIFO キューに変換できないため、新規案件には別の FIFO キューを作ります。FIFO キューでは、同じメッセージグループ ID を持つ指示を、先に送ったものから順に受け取れます。\n\n案件番号を ID にすれば、案件内の順序を守りながら別の案件を並行して処理できます。全案件でグループ ID を共通にすると、1 件ずつ受信する今回の構成では別の案件まで待たせます。本文に基づく重複排除を使わない場合は、送信時に指示ごとに固有の重複排除 ID も指定します。\n\n受付用キューに受信回数の上限を設定し、退避先には同じ FIFO のデッドレターキュー（DLQ）を指定します。退避した指示よりも後続の指示が先に処理されることがありますが、今回は許容されています。",
+  "keyPoints": [
+    "SQS の標準キューから FIFO キューへ移行するときは、新しいキューを作る",
+    "FIFO キューでは、順序を保ちたい単位ごとにメッセージグループ ID を分ける",
+    "FIFO キューの DLQ には FIFO キューを使い、退避で処理順が変わってもよいか確認する"
+  ],
+  "references": [
+    {
+      "title": "FIFO queue delivery logic in Amazon SQS",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html"
+    },
+    {
+      "title": "Using dead-letter queues in Amazon SQS",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+    },
+    {
+      "title": "SetQueueAttributes - Amazon Simple Queue Service",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SetQueueAttributes.html"
+    },
+    {
+      "title": "Moving from a standard queue to a FIFO queue in Amazon SQS",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-moving.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-2.1-decoupling-and-messaging",
+    "lesson-3.2-scaling-and-decoupling"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

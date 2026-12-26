@@ -1,0 +1,82 @@
+{
+  "id": "saa-1.3-r25-005",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-K4",
+    "1.3-S2",
+    "1.3-S7"
+  ],
+  "services": [
+    "AWS Key Management Service (AWS KMS)"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "手動のローテーション",
+    "キー ARN",
+    "エイリアス",
+    "対称暗号キー"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "鉄道会社は AWS Key Management Service (AWS KMS) で運行記録を 1 件ずつ暗号化しています。使うのは単一リージョンの対称暗号用カスタマーマネージドキーです。鍵の素材は AWS KMS が生成しました。暗号化の際、車両のアプリはキーの識別子（キー ARN）を指定します。駅のアプリは同じキーの別名（エイリアス）を指定します。両アプリとも復号操作（Decrypt）ではキーの指定を省きます。来月からは、今とは異なる ARN を持つ同じ種類のキーで両アプリの記録を暗号化します。新しいキーを作る際は、両アプリにそのキーでの暗号化と復号を許可します。過去の記録も再暗号化せずに無期限に読み続けるには、どの手順を取りますか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "元のキーでオンデマンドのローテーションを実行する。車両では今のキー ARN を、駅では今のエイリアスを使い続ける。",
+      "correct": false,
+      "rationale": "オンデマンドのローテーションで更新されるのは鍵の素材です。KMS キー自体は同じで、両アプリが暗号化に使うキーの ARN は変わりません。"
+    },
+    {
+      "id": "b",
+      "text": "新しいキーを作り、駅のエイリアスを付け替える。車両の設定はそのままにし、新旧両方のキーを有効にしておく。",
+      "correct": false,
+      "rationale": "エイリアスの参照先を変えると、駅のアプリは新しいキーを使います。キー ARN を直接指定する車両のアプリは、引き続き元のキーで暗号化します。"
+    },
+    {
+      "id": "c",
+      "text": "新しいキーを作り、車両の設定を新しいキー ARN に更新する。駅のエイリアスを新しいキーに付け替え、元のキーも有効に保つ。",
+      "correct": true,
+      "rationale": "両アプリが新しいキーで暗号化するようになります。対称暗号キーの Decrypt でキー指定を省くと、過去の記録には元のキーが選ばれます。元のキーも有効なので復号できます。"
+    },
+    {
+      "id": "d",
+      "text": "新しいキーを作り、車両と駅の両アプリで暗号化時に新しいキー ARN を直接指定する。暗号化の切り替えを確認してから、元のキーの削除を予約する。",
+      "correct": false,
+      "rationale": "新しい記録は両アプリとも新しいキーで暗号化できます。元のキーが削除待ちになった時点で過去の記録を復号できなくなり、削除が完了すると元のキーは復元できません。"
+    }
+  ],
+  "explanation": "オンデマンドのローテーションで変わるのは、暗号化に使う鍵の素材です。KMS キーの ARN は変わりません。今回は別の ARN が必要なので、新しい KMS キーに置き換える手動のローテーションを行います。\n\n車両のアプリはキー ARN を直接指定するため、設定を更新します。駅のアプリは、エイリアスが指す先を新しいキーに変えれば、同じ別名を使い続けられます。\n\n両アプリは対称暗号キーを使っています。Decrypt でキーの指定を省くと、AWS KMS はその記録の暗号化に使ったキーを選びます。過去の記録を読み続けるために、元のキーも有効に保ちます。",
+  "keyPoints": [
+    "鍵の素材をローテーションしても KMS キーの ARN は変わらない",
+    "KMS キーを置き換えるときは、キー ARN を直接指定する設定とエイリアスの参照先の両方を確認する",
+    "対称暗号の Decrypt でキーの指定を省くと、AWS KMS は暗号化に使ったキーを選ぶ"
+  ],
+  "references": [
+    {
+      "title": "Rotate keys manually",
+      "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys-manually.html"
+    },
+    {
+      "title": "Rotate AWS KMS keys",
+      "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
+    },
+    {
+      "title": "Enable automatic key rotation",
+      "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotating-keys-enable.html"
+    },
+    {
+      "title": "Delete an AWS KMS key",
+      "url": "https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.3-encryption-and-keys"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

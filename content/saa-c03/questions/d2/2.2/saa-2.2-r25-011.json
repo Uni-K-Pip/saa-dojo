@@ -1,0 +1,87 @@
+{
+  "id": "saa-2.2-r25-011",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K1",
+    "2.2-K12"
+  ],
+  "services": [
+    "Amazon Route 53",
+    "Amazon CloudWatch",
+    "Amazon VPC"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "ヘルスチェック",
+    "文字列一致",
+    "プライベートエンドポイント"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "水道局は Amazon Route 53 で公開の申込ページと集計サーバーを別々に監視します。申込ページは受付中も休止中も HTTPS で HTTP 200 と本文をすぐに返します。受付中に限り、本文中に「OPEN」と「APPLY」が各 1 回現れます。「OPEN」は本文の先頭にあり、「APPLY」は 6,000 バイト目から始まります。Amazon VPC 内の業務アプリは、VPN 経由で庁舎内の集計サーバーに TCP で接続します。このサーバーは非公開のままにします。受付の休止と、VPC から集計用ポートへの接続障害をそれぞれ検知するには、どの設定が適切ですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "申込ページに対し、インターネット経由で「OPEN」の文字列一致を使う HTTPS ヘルスチェックを設定する。",
+      "correct": true,
+      "rationale": "「OPEN」は受付中に限り本文の先頭にあります。休止中も HTTP 200 が返りますが、文字列が見つからなくなるため休止を検知できます。"
+    },
+    {
+      "id": "b",
+      "text": "集計サーバーから自身の集計用ポートへの接続を試す。結果を Amazon CloudWatch に送り、アラームの条件を使うヘルスチェックを設定する。",
+      "correct": false,
+      "rationale": "サーバーから自身への接続では、VPC と庁舎を結ぶ VPN を通りません。この結果をアラームで判定しても、VPN 経由の接続に起きた障害を見逃すおそれがあります。"
+    },
+    {
+      "id": "c",
+      "text": "申込ページのドメイン名と HTTPS 用のポートを指定し、パブリックエンドポイントの TCP ヘルスチェックを設定する。",
+      "correct": false,
+      "rationale": "TCP ヘルスチェックは接続が成立するかを調べます。休止中も HTTP 200 を返せる状態なので接続は成立し、休止を見逃します。"
+    },
+    {
+      "id": "d",
+      "text": "業務アプリと同じ VPC にヘルスチェックソースを作成し、集計サーバーのプライベート IP アドレスと集計用ポートを指定して TCP で監視する。",
+      "correct": true,
+      "rationale": "VPC 内のヘルスチェックソースから VPN 経由で庁舎内のサーバーに接続できます。サーバーを公開せずに、集計用ポートへの接続を試せます。"
+    },
+    {
+      "id": "e",
+      "text": "申込ページの HTTPS ヘルスチェックで文字列一致を有効にし、照合する文字列に「APPLY」を指定する。",
+      "correct": false,
+      "rationale": "文字列一致で調べられる範囲は本文の先頭 5,120 バイトです。6,000 バイト目から始まる「APPLY」は受付中でも見つからず、正常時にもチェックが失敗します。"
+    }
+  ],
+  "explanation": "申込ページで確認したいのは、申し込みを受け付けているかどうかです。休止中も接続は成立し、成功を示す HTTP 200 が返ります。そこで HTTPS のヘルスチェックで、受付中のページに特有の文字列を探します。文字列全体が本文の先頭 5,120 バイト以内に収まる必要があるため、「OPEN」が適しています。\n\n集計用ポートの監視では、どこから接続を試すかが重要です。業務アプリと同じ VPC にヘルスチェックソースを作ります。そこからも VPN 経由で集計用ポートに届くように経路と通信許可を設定し、TCP 接続の成否を確かめます。",
+  "keyPoints": [
+    "公開ページの HTTPS ヘルスチェックで照合する文字列は、本文の先頭 5,120 バイト以内に収まるものを選ぶ",
+    "プライベートエンドポイントのヘルスチェックでは、VPC から VPN で届く社内サーバーも監視できる"
+  ],
+  "references": [
+    {
+      "title": "Types of Amazon Route 53 health checks",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-types.html"
+    },
+    {
+      "title": "Private endpoint health checks - Amazon Route 53",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-private-endpoints.html"
+    },
+    {
+      "title": "How Amazon Route 53 determines whether a health check is healthy",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html"
+    },
+    {
+      "title": "Values that you specify when you create or update health checks",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-creating-values.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-2.2-ha-basics"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

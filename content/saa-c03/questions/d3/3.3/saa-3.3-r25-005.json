@@ -1,0 +1,80 @@
+{
+  "id": "saa-3.3-r25-005",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.3",
+  "knowledgeRefs": [
+    "3.3-K4",
+    "3.3-S2"
+  ],
+  "services": [
+    "Amazon Redshift"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "RA3",
+    "リサイズ",
+    "コンカレンシースケーリング"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "気象情報会社は Amazon Redshift のプロビジョンドクラスター（RA3 ノード 4 台）に観測履歴を保存しています。過去の記録を残すため、必要な保存容量は毎月増えます。毎朝 5 時からの集計では、計算能力が足りずに予報の配信が遅れます。集計用のキューでは、同時に実行できるクエリ数に余裕があります。予報担当者は昼夜を問わず履歴を照会します。集計の前後には数分の中断を許容できます。集計も照会も今のクラスターで続けます。朝の集計に必要な時間帯に限って計算能力を増やすには、どの方法が適切ですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "RA3 のマネージドストレージに履歴を蓄積し、集計用のワークロード管理（WLM）キューでコンカレンシースケーリングを有効にする。",
+      "correct": false,
+      "rationale": "この機能はキューの同時実行容量を超えたときに、対象のクエリを追加のクラスターに振り分けます。朝の集計はこの容量に収まるため、追加の計算能力を使う条件を満たしません。"
+    },
+    {
+      "id": "b",
+      "text": "朝の集計に合わせて RA3 ノードを増やし、クラスターを集計後に一時停止して翌朝の集計前に再開するように設定する。",
+      "correct": false,
+      "rationale": "一時停止中のクラスターには接続できません。集計後から翌朝まで停止すると、予報担当者が日中や夜間に履歴を照会できなくなります。"
+    },
+    {
+      "id": "c",
+      "text": "RA3 のマネージドストレージに履歴を蓄積し、集計前にノードを増やして集計後に元の数に戻す伸縮自在なリサイズをスケジュールする。",
+      "correct": true,
+      "rationale": "RA3 では計算能力と独立して保存容量を増やせます。集計前後のリサイズで朝の計算能力を増やし、元のノード数に戻した後も照会を受けられます。"
+    },
+    {
+      "id": "d",
+      "text": "観測履歴の分析を Amazon Redshift Serverless に移し、朝の集計や随時の照会に応じた容量調整をサービスに任せる。",
+      "correct": false,
+      "rationale": "Amazon Redshift Serverless は分析の負荷に応じて容量を調整します。分析を移すと、現在の RA3 クラスターで集計と照会を続ける条件から外れます。"
+    }
+  ],
+  "explanation": "朝の集計で不足するのは、クエリの処理に使う計算能力です。コンカレンシースケーリングが対象のクエリを追加のクラスターに振り分けるのは、キューの同時実行容量を超えたときです。今回は同時実行容量に余裕があり、この条件に当てはまりません。\n\nRA3 のマネージドストレージでは、計算能力とは別に保存容量を増やせます。計算能力は、処理を担うノードの数を変えるリサイズで調整します。集計前にノードを増やし、集計後は照会に必要な数に戻します。同じノードタイプのまま台数を変える伸縮自在なリサイズでは、クラスターが数分間使えなくなります。その時間を集計の前後に見込みます。",
+  "keyPoints": [
+    "RA3 のマネージドストレージでは、保存容量と計算能力を別々に拡張できる",
+    "計算能力が必要な時間帯が決まっていれば、リサイズでノード数の増減をスケジュールできる",
+    "コンカレンシースケーリングは、キューの同時実行容量を超えた対象クエリを追加のクラスターに振り分ける"
+  ],
+  "references": [
+    {
+      "title": "Amazon Redshift provisioned clusters",
+      "url": "https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-clusters.html"
+    },
+    {
+      "title": "Resizing a cluster",
+      "url": "https://docs.aws.amazon.com/redshift/latest/mgmt/resizing-cluster.html"
+    },
+    {
+      "title": "Concurrency scaling",
+      "url": "https://docs.aws.amazon.com/redshift/latest/dg/concurrency-scaling.html"
+    },
+    {
+      "title": "Pausing and resuming a cluster",
+      "url": "https://docs.aws.amazon.com/redshift/latest/mgmt/rs-mgmt-pause-resume-cluster.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.3-database-scaling"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}
