@@ -119,7 +119,7 @@ describe('保留模試の保護', () => {
     const score = screen.getByText('正答率（1 / 64 問）').closest('section')!;
     expect(score).toHaveTextContent(/教材から外れた 1 問は、採点できないため点数に含めていません/);
     expect(score).toHaveTextContent(/採点できた問題が 65 問に満たないため、合格準備度の条件 1（保留模試 A・B の結果）には使いません。解いた問題の正誤と自信度は、ほかの条件に入ります/);
-    expect(score).toHaveTextContent(/もう一度受けて 1 問以上に回答すると、その回を初回として数えます/);
+    expect(score).toHaveTextContent(/65 問がそろった回をもう一度受けて、1 問以上に回答すると、その回を初回として数えます/);
     expect(score).not.toHaveTextContent('2回目以降');
     expect(screen.queryByText(/現在の教材にはありません/)).not.toBeInTheDocument();
     view.unmount();

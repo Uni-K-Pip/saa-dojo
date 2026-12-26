@@ -542,7 +542,7 @@ export function renderMarkdown(cov, { full = false } = {}) {
     table(
       ['区分', '件数'],
       [
-        ['問題（出題対象）', t.questions],
+        ['問題（保留模試の予備を含む）', t.questions],
         ['　basics / practice', `${t.pools.basics} / ${t.pools.practice}`],
         [`　${HELD_OUT_POOLS.join(' / ')}`, HELD_OUT_POOLS.map((p) => t.pools[p]).join(' / ')],
         ['　verified', t.verified],

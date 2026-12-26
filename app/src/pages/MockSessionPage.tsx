@@ -118,7 +118,8 @@ function MockRunner({ session }: { session: MockSession }) {
   }, [remaining, submit]);
 
   const answeredCount = session.questionIds.filter((id) => (session.answers[id]?.length ?? 0) > 0).length;
-  const unanswered = session.questionIds.map((id, i) => ({ id, i })).filter(({ id }) => !(session.answers[id]?.length ?? 0));
+  // 教材から外れた問題は採点しないので、未回答にも数えない
+  const unanswered = session.questionIds.map((id, i) => ({ id, i })).filter(({ id }) => questions.has(id) && !(session.answers[id]?.length ?? 0));
   const flagged = session.questionIds.map((id, i) => ({ id, i })).filter(({ id }) => session.flags[id]);
 
   const goTo = (i: number) => {
@@ -162,7 +163,6 @@ function MockRunner({ session }: { session: MockSession }) {
   );
 
   if (view === 'review') {
-    const unansweredToGrade = unanswered.filter(({ id }) => questions.has(id)).length;
     const removed = session.questionIds.filter((id) => !questions.has(id)).length;
     return (
       <div>
@@ -174,7 +174,7 @@ function MockRunner({ session }: { session: MockSession }) {
           <p>
             回答済み {answeredCount} / {total} 問 ・ 未回答 {unanswered.length} 問 ・ フラグ {flagged.length} 問
           </p>
-          {removed > 0 && <p className="small">このうち {removed} 問は教材から外れたため、採点に含めません（回答しなくてかまいません）。</p>}
+          {removed > 0 && <p className="small">教材から外れた {removed} 問は、採点に含めません（回答しなくてかまいません）。未回答の数と一覧からも除いています。</p>}
           {grid}
           <h3>未回答の問題</h3>
           {unanswered.length === 0 ? (
@@ -209,7 +209,7 @@ function MockRunner({ session }: { session: MockSession }) {
           <div className="notice warn" role="alertdialog" aria-labelledby="confirm-h">
             <p id="confirm-h">
               <strong>提出しますか？</strong>
-              {unansweredToGrade > 0 && ` 採点対象のうち未回答が ${unansweredToGrade} 問あります（不正解として採点します）。`}
+              {unanswered.length > 0 && ` 未回答が ${unanswered.length} 問あります（不正解として採点します）。`}
               提出すると採点され、この回はやり直せません。
             </p>
             <div className="btn-row">

@@ -48,7 +48,7 @@ function readinessNote(result: MockResultEvent, events: readonly AppEvent[], pct
   }
   if (result.total < FULL_MOCK_SIZE || result.answered === 0) {
     const reason = result.total < FULL_MOCK_SIZE ? `採点できた問題が ${FULL_MOCK_SIZE} 問に満たない` : '1 問も回答していない';
-    const retry = first ? '' : 'もう一度受けて 1 問以上に回答すると、その回を初回として数えます。';
+    const retry = first ? '' : `${FULL_MOCK_SIZE} 問がそろった回をもう一度受けて、1 問以上に回答すると、その回を初回として数えます。`;
     return `${reason}ため、合格準備度の条件 1（保留模試 A・B の結果）には使いません。${result.answered > 0 ? OTHER_CONDITIONS : ''}${retry}`;
   }
   return '2回目以降の結果は、合格準備度の条件 1（保留模試 A・B の結果）には使いません。';
