@@ -1,0 +1,80 @@
+{
+  "id": "saa-2.1-r25-005",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K1",
+    "2.1-K3"
+  ],
+  "services": [
+    "Amazon API Gateway",
+    "Amazon CloudFront"
+  ],
+  "qualifier": "performance",
+  "tags": [
+    "REST API",
+    "キャッシュキー",
+    "TTL"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "水族館は Amazon API Gateway の REST API で展示案内を配信しています。GET リクエストの URL パスには展示室番号を指定します。クエリ文字列の lang で案内の言語を選びます。同じ展示室の同じ言語の案内は、どの来館者にも共通です。現在は API Gateway で展示室番号をキャッシュキーにして応答を 300 秒間保持しています。日本語の案内を見た直後に英語を選んでも、日本語の案内が返ることがあります。指定された言語で案内を返しながら、応答の再利用でバックエンドの呼び出しを減らすには、どうすべきですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "REST API の設定を維持し、手前に置く Amazon CloudFront のキャッシュポリシーで lang をキャッシュキーに含める。",
+      "correct": false,
+      "rationale": "CloudFront に英語の案内がないと、取得先の API Gateway に問い合わせます。そこで展示室番号が一致すると、保存済みの日本語の案内が返ることがあります。"
+    },
+    {
+      "id": "b",
+      "text": "REST API のキャッシュ容量を増やし、応答を保持する時間（TTL）を 300 秒から 10 秒に短縮する。",
+      "correct": false,
+      "rationale": "容量や TTL を変えても、応答は展示室番号で区別されます。10 秒以内に同じ展示室で言語を切り替えると、元の言語の案内が返ることがあります。"
+    },
+    {
+      "id": "c",
+      "text": "API Gateway の HTTP API に切り替え、展示室番号と lang を含むリクエストをバックエンドの HTTP エンドポイントに送る。",
+      "correct": false,
+      "rationale": "指定された言語をバックエンドに渡せますが、HTTP API には API Gateway の応答キャッシュがありません。この構成では同じ案内の取得にもバックエンドを呼び出します。"
+    },
+    {
+      "id": "d",
+      "text": "REST API の GET メソッドで、展示室番号に加えてクエリ文字列の lang をキャッシュキーに指定する。",
+      "correct": true,
+      "rationale": "展示室番号と言語の組み合わせごとに応答が保存されます。同じ組み合わせの案内がキャッシュにあれば、バックエンドを呼び出さずに返せます。"
+    }
+  ],
+  "explanation": "キャッシュキーは、保存した応答を探すための目印です。現在の設定では、3 番の展示室の日本語と英語の案内はどちらも展示室番号の「3」がキーになります。日本語の案内を保存した直後に英語を指定しても、日本語の案内が返るのはこのためです。\n\nREST API では、URL パスの展示室番号とクエリ文字列の lang を組み合わせてキーにできます。これで言語ごとに案内を分けられます。同じ展示室の英語の案内がキャッシュに残っていれば、次の英語のリクエストにはバックエンドを呼び出さずに応答できます。\n\n保持時間（TTL）を短くしても、時間内に別の言語が指定されると、同じ取り違えが起こり得ます。",
+  "keyPoints": [
+    "REST API で応答の内容が変わるパラメーターはキャッシュキーに含める",
+    "キャッシュキーはどの応答を再利用するかを決め、TTL は応答を保持する時間を決める"
+  ],
+  "references": [
+    {
+      "title": "Cache settings for REST APIs in API Gateway",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-caching.html"
+    },
+    {
+      "title": "Choose between REST APIs and HTTP APIs",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html"
+    },
+    {
+      "title": "Control the cache key with a policy - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html"
+    },
+    {
+      "title": "What is Amazon CloudFront? - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-2.1-scaling-and-acceleration"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

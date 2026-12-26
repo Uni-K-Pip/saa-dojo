@@ -1,0 +1,90 @@
+{
+  "id": "saa-3.4-r25-001",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.4",
+  "knowledgeRefs": [
+    "3.4-K4",
+    "3.4-S1"
+  ],
+  "services": [
+    "AWS Direct Connect",
+    "Amazon S3",
+    "AWS Transit Gateway",
+    "Amazon VPC",
+    "VPC endpoints"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "仮想インターフェイス",
+    "専用接続",
+    "VPC エンドポイント"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "舞台美術の設計会社は AWS Direct Connect の専用接続を利用しています。社内と設計用の Amazon VPC はプライベート仮想インターフェイス（VIF）で接続済みです。社内に導入する端末は IPv4 で素材を Amazon S3 に送ります。社内機器への誤送信を防ぐため、宛先がプライベート IP アドレスだと送信を止める仕様です。この制限は解除できません。また、社内から制作部門の各 VPC への通信は AWS Transit Gateway を通す決まりです。この Transit Gateway には制作部門の各 VPC が接続され、Direct Connect ゲートウェイも関連付けられています。どちらの通信もインターネットを経由させずに済む設定はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "素材送信用のパブリック VIF を専用接続に作成し、社内のルーターで端末から S3 宛ての通信をこの VIF に向ける。",
+      "correct": true,
+      "rationale": "パブリック VIF を使うと、S3 のパブリック IP アドレス宛ての通信を専用接続に通せます。端末が許可する宛先のまま、インターネットを経由せずに送信できます。"
+    },
+    {
+      "id": "b",
+      "text": "制作部門用に別の Direct Connect ゲートウェイを作り、プライベート VIF と各 VPC の仮想プライベートゲートウェイを接続する。",
+      "correct": false,
+      "rationale": "各 VPC の仮想プライベートゲートウェイに接続すれば、複数の VPC に到達できます。ただし、この経路は制作部門が指定する Transit Gateway を通りません。"
+    },
+    {
+      "id": "c",
+      "text": "設計用 VPC に S3 のインターフェイスエンドポイントを作成し、社内の端末から既存の VIF を経由して接続する。",
+      "correct": false,
+      "rationale": "インターフェイスエンドポイントの宛先は、設計用 VPC のサブネット内のプライベート IP アドレスです。端末の誤送信防止機能が送信を止めます。"
+    },
+    {
+      "id": "d",
+      "text": "専用接続にトランジット VIF を追加し、制作部門が使っている Direct Connect ゲートウェイに接続する。",
+      "correct": true,
+      "rationale": "トランジット VIF から Direct Connect ゲートウェイを経由して、関連付け済みの Transit Gateway に到達できます。制作部門の各 VPC への通信をそこに集約できます。"
+    },
+    {
+      "id": "e",
+      "text": "設計用 VPC に S3 のゲートウェイエンドポイントを作成し、素材の送信に使うルートテーブルに関連付ける。",
+      "correct": false,
+      "rationale": "ゲートウェイエンドポイントを関連付けると、VPC 内のルートテーブルに S3 宛ての経路が加わります。ただし、Direct Connect の先の社内端末からはこのエンドポイントを使えません。"
+    }
+  ],
+  "explanation": "この端末から S3 に送るには、送信先にパブリック IP アドレスを使う必要があります。パブリック VIF なら、この宛先に専用接続で到達できます。接続先は Amazon が経路情報として知らせるパブリック IP アドレスの範囲に限られます。一般のインターネット接続には使えません。\n\n一方、制作部門への通信では、途中で Transit Gateway を通ることが条件です。トランジット VIF で Direct Connect ゲートウェイに接続すると、関連付け済みの Transit Gateway に到達できます。各 VPC の仮想プライベートゲートウェイに直接つなぐと、指定の経路から外れます。",
+  "keyPoints": [
+    "S3 のパブリック IP アドレス宛てでも、パブリック VIF を使えばインターネットを経由せずに通信できる",
+    "Direct Connect から Transit Gateway に接続するときは、トランジット VIF と Direct Connect ゲートウェイを使う"
+  ],
+  "references": [
+    {
+      "title": "What is Direct Connect? - AWS Direct Connect",
+      "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html"
+    },
+    {
+      "title": "Direct Connect virtual interfaces and hosted virtual interfaces - AWS Direct Connect",
+      "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html"
+    },
+    {
+      "title": "Access an AWS service using an interface VPC endpoint - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html"
+    },
+    {
+      "title": "Gateway endpoints for Amazon S3 - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.4-hybrid-and-multi-vpc",
+    "lesson-1.2-private-connectivity"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

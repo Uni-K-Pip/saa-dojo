@@ -1,0 +1,83 @@
+{
+  "id": "saa-4.3-r25-001",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.3",
+  "knowledgeRefs": [
+    "4.3-K5"
+  ],
+  "services": [
+    "Amazon DynamoDB"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "プロビジョンドモード",
+    "グローバルセカンダリインデックス",
+    "フィルター式",
+    "容量計画"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "植物園は Amazon DynamoDB のプロビジョンドモードで標本を管理しています。索引は科名をパーティションキーとするグローバルセカンダリインデックス（GSI）だけです。花の色もキー以外の属性として GSI に含めています。バラ科を指定する GSI への Query が毎時 10 回から 20 回に増えます。キー条件に合うデータは従来と同じ 100 件（合計 1 MB 未満）です。花の色で絞るフィルター式を追加すると、1 回の検索結果は 100 件から 50 件に減ります。別途、花の色が分かる未分類の標本を新規登録します。科名の属性は付けません。1 時間に消費する容量を過不足なく見積もる方法はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "検索には従来の 2 倍の GSI の読み取り容量を見込み、テーブルの読み取り分は計上しない。",
+      "correct": true,
+      "rationale": "GSI への Query は GSI の読み取り容量を使います。花の色で絞る前に同じ 100 件を読み取るため、1 回分の消費量は変わらず、1 時間の消費量は 2 倍になります。"
+    },
+    {
+      "id": "b",
+      "text": "未分類の標本の登録には、テーブルへの書き込みに加え、花の色を GSI に反映する分も計上する。",
+      "correct": false,
+      "rationale": "花の色が記録されていても、パーティションキーの科名がない標本はこの GSI に入りません。GSI への書き込み分を加えると見積もりが過大になります。"
+    },
+    {
+      "id": "c",
+      "text": "検索には GSI の読み取り分に加え、花の色を調べるためのテーブルの読み取りを毎時 2,000 件分見込む。",
+      "correct": false,
+      "rationale": "花の色は GSI に含まれています。GSI への Query で色を判定できるため、この検索にテーブルの読み取り容量を加える必要はありません。"
+    },
+    {
+      "id": "d",
+      "text": "未分類の標本の登録に使う書き込み容量は、テーブルに新しく追加する項目の分だけを見込む。",
+      "correct": true,
+      "rationale": "未分類の標本はテーブルに追加されます。科名の属性がないため、この登録で GSI は更新されず、テーブルの書き込み容量だけを使います。"
+    },
+    {
+      "id": "e",
+      "text": "1 時間に返す検索結果の合計が 1,000 件なので、GSI の読み取り容量を従来と同じ量で見積もる。",
+      "correct": false,
+      "rationale": "1 時間に返す件数は同じでも、フィルター式は読み取り後に適用されます。毎時 20 回の検索で延べ 2,000 件を読み取るので、従来の見積もりでは不足します。"
+    }
+  ],
+  "explanation": "プロビジョンドモードでは、テーブルと GSI の容量を別々に見積もります。科名を指定して GSI を検索する操作（Query）では、GSI の読み取り容量を使います。花の色を判定するのは、バラ科の 100 件を読み取った後です。返す件数が半分になっても、1 回の消費量は変わりません。検索が毎時 10 回から 20 回に増えると、1 時間に使う読み取り容量は 2 倍になります。\n\n一方、標本を登録するときは、GSI にも項目が追加されるかを確認します。未分類の標本には、GSI のキーとなる科名がありません。花の色が分かっていてもこの GSI には入らないため、登録にはテーブルの書き込み容量だけを見込みます。",
+  "keyPoints": [
+    "プロビジョンドモードで GSI を Query すると、GSI の読み取り容量を使う",
+    "同じデータを読む Query にフィルター式を加えても、消費する読み取り容量は変わらない",
+    "GSI のキー属性を欠く項目を新規登録しても、その GSI の書き込み容量は使わない"
+  ],
+  "references": [
+    {
+      "title": "Using Global Secondary Indexes in DynamoDB",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html"
+    },
+    {
+      "title": "Filter expressions for the Query operation in DynamoDB",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Query.FilterExpression.html"
+    },
+    {
+      "title": "Take advantage of sparse indexes",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-indexes-general-sparse-indexes.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.3-database-scaling",
+    "lesson-4.3-database-selection-and-cost"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

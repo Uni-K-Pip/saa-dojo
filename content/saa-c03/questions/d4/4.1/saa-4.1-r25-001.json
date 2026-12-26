@@ -1,0 +1,89 @@
+{
+  "id": "saa-4.1-r25-001",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.1",
+  "knowledgeRefs": [
+    "4.1-K4",
+    "4.1-K9",
+    "4.1-K10"
+  ],
+  "services": [
+    "Amazon EFS",
+    "Amazon EC2"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "ストレージ料金",
+    "低頻度アクセス",
+    "マウントターゲット",
+    "AZ 間のデータ転送"
+  ],
+  "difficulty": 3,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "雑誌社は Amazon EFS の Regional ファイルシステムで原稿を共有しています。編集中の原稿は Standard、旧号は低頻度アクセス（IA）に保存しています。スループットモードは Elastic です。ライフサイクル管理の Transition into Standard と Transition into Archive は、どちらも None です。来月は一部の旧号を読み返します。編集部と校正部は別々のアベイラビリティーゾーン（AZ）の Amazon EC2 から接続します。マウントターゲットは編集部の AZ にしかありません。EC2 の配置は変えられません。来月の保存料金を正しく見積もり、平常時のファイル操作で AZ 間転送料金をなくすにはどうしますか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Standard と IA の保存量にそれぞれの保存単価を適用して合算する。Elastic のスループット料金は別に計算する。",
+      "correct": true,
+      "rationale": "保存料金はストレージクラスごとの保存量で決まります。今回は旧号を読み返しても IA に残るので、読んだ分も IA の保存量に含めます。"
+    },
+    {
+      "id": "b",
+      "text": "校正部専用の EFS アクセスポイントを作成する。原稿フォルダーをルートディレクトリに指定し、校正部の EC2 から接続する。",
+      "correct": false,
+      "rationale": "アクセスポイントで校正部に見せるディレクトリは指定できますが、接続には編集部の AZ のマウントターゲットを使うため、AZ 間の転送料金が残ります。"
+    },
+    {
+      "id": "c",
+      "text": "旧号のうち来月読む原稿は、読み出した時点から Standard の単価で計算する。残りの旧号には IA の保存単価を適用する。",
+      "correct": false,
+      "rationale": "Transition into Standard が None の場合、読み出した旧号も IA に残ります。読み取りにはデータアクセス料金がかかりますが、保存単価は変わりません。"
+    },
+    {
+      "id": "d",
+      "text": "原稿の合計保存量に Standard の保存単価を適用する。IA については、読み返す旧号のデータアクセス料金を別に計算する。",
+      "correct": false,
+      "rationale": "読み取りに伴うデータアクセス料金を別に計算しても、IA にある旧号に Standard の保存単価を使う点が誤りです。IA には Standard より安い保存単価が適用されます。"
+    },
+    {
+      "id": "e",
+      "text": "校正部の AZ に同じファイルシステムのマウントターゲットを追加する。校正部の EC2 からは新しい接続先を使うようにする。",
+      "correct": true,
+      "rationale": "EC2 と異なる AZ のマウントターゲットを使うと、AZ をまたぐデータに転送料金がかかります。両部門がそれぞれ同じ AZ の接続先を使えば、この転送を避けられます。"
+    }
+  ],
+  "explanation": "Standard と IA それぞれの保存量にそのクラスの保存単価を掛け、両方の料金を足します。Transition into Standard は、アクセスされたファイルを Standard に戻すかどうかの設定です。今回は None なので、読み返した旧号にも IA の保存単価を使います。Elastic のスループット料金は、月間に読み書きしたデータとメタデータの総量に基づく別の料金です。\n\nマウントターゲットは、EC2 から EFS に接続するための窓口です。今は校正部の通信が編集部の AZ を通るため、転送料金がかかります。校正部の AZ にもマウントターゲットを置き、校正部の接続先を切り替えます。",
+  "keyPoints": [
+    "EFS の保存料金はクラスごとの保存量、Elastic のスループット料金は月間の読み書き量を基に計算する",
+    "EFS Regional では、EC2 と同じ AZ のマウントターゲットを使うとファイル操作に伴う AZ 間転送を避けられる"
+  ],
+  "references": [
+    {
+      "title": "Features of Amazon EFS",
+      "url": "https://docs.aws.amazon.com/efs/latest/ug/features.html"
+    },
+    {
+      "title": "Amazon EFS Infrequent Access",
+      "url": "https://aws.amazon.com/efs/features/infrequent-access/"
+    },
+    {
+      "title": "How Amazon EFS works",
+      "url": "https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html"
+    },
+    {
+      "title": "Prerequisites for using the EFS mount helper - Amazon Elastic File System",
+      "url": "https://docs.aws.amazon.com/efs/latest/ug/mount-helper-prerequisites.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.1-storage-types-and-services",
+    "lesson-4.4-nat-endpoints-and-data-transfer"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

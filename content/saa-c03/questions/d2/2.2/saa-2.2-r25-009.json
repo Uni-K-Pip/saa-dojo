@@ -1,0 +1,70 @@
+{
+  "id": "saa-2.2-r25-009",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K12",
+    "2.2-K1"
+  ],
+  "services": [
+    "Amazon CloudWatch",
+    "AWS Organizations"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "クロスアカウントオブザーバビリティ",
+    "組織単位",
+    "モニタリングアカウント"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "翻訳会社は AWS Organizations で部門ごとに組織単位（OU）を設けています。各部門は案件ごとにアカウントを新設します。各案件のメトリクス、ロググループ、トレースは東京リージョンにあります。運用アカウントには Amazon CloudWatch を使った監視環境が大阪リージョンにあります。今後は同じアカウントから、障害時に制作部門の全案件のデータを横断して調べます。他部門のデータは運用アカウントと共有しません。新規案件を調査対象に加える手間が最も少ないクロスアカウントオブザーバビリティの設定はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "東京リージョンで組織全体を運用アカウントにリンクし、調査用のダッシュボードには制作部門の情報を選んで表示する。",
+      "correct": false,
+      "rationale": "ダッシュボードで表示内容を絞っても、組織全体をリンクすると、制作部門以外のソースアカウントからも運用アカウントにデータが共有されます。"
+    },
+    {
+      "id": "b",
+      "text": "東京リージョンで運用アカウントをモニタリングアカウントに設定し、制作部門の OU を指定して各案件のアカウントをまとめてリンクする。",
+      "correct": true,
+      "rationale": "監視データがある東京で制作部門の OU を指定すると、その部門の案件をまとめて調べられます。例えば、AWS CloudFormation StackSets でリンクの自動デプロイを有効にすると、今後この OU に加わるアカウントも自動で対象になります。"
+    },
+    {
+      "id": "c",
+      "text": "大阪リージョンの既存の監視環境に制作部門の OU 配下のアカウントをまとめてリンクし、複数リージョンの情報をダッシュボードに表示する。",
+      "correct": false,
+      "rationale": "ダッシュボードには複数リージョンのメトリクスを表示できます。一方、クロスアカウントオブザーバビリティで大阪に設定したリンクの共有範囲は大阪リージョン内です。"
+    },
+    {
+      "id": "d",
+      "text": "東京リージョンで運用アカウントをモニタリングアカウントに設定し、制作部門の案件台帳にあるアカウント ID を指定して個別にリンクする。",
+      "correct": false,
+      "rationale": "現在の各案件は調べられますが、後から作成するアカウントは今回指定する ID に含まれません。新しい案件ごとにリンクを追加する手間がかかります。"
+    }
+  ],
+  "explanation": "CloudWatch のクロスアカウントオブザーバビリティでは、監視データを提供する側をソースアカウント、調査する側をモニタリングアカウントと呼びます。リンクしたアカウントのメトリクス、ロググループ、トレースを同じリージョン内で横断して調べられます。\n\n複数のリージョンを表示できるダッシュボードを使っても、大阪で設定したリンクの共有範囲は東京には広がりません。今回は東京で、制作部門の OU を指定してまとめてリンクします。これで他部門を含めずに、今後この OU に作成されるアカウントも調査対象に加えられます。",
+  "keyPoints": [
+    "クロスアカウントオブザーバビリティでは同一リージョン内のソースアカウントの監視データを共有する",
+    "AWS Organizations の OU を対象に、後から加わるアカウントにも監視用のリンクを自動で作成するよう設定できる"
+  ],
+  "references": [
+    {
+      "title": "CloudWatch cross-account observability",
+      "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html"
+    },
+    {
+      "title": "Using Amazon CloudWatch dashboards",
+      "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Dashboards.html"
+    }
+  ],
+  "lessonRefs": [],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

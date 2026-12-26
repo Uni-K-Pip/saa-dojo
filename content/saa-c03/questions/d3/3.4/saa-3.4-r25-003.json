@@ -1,0 +1,83 @@
+{
+  "id": "saa-3.4-r25-003",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.4",
+  "knowledgeRefs": [
+    "3.4-K3",
+    "3.4-S4"
+  ],
+  "services": [
+    "Elastic Load Balancing",
+    "Amazon EC2",
+    "AWS Lambda",
+    "Amazon Route 53"
+  ],
+  "qualifier": "operational",
+  "tags": [
+    "Network Load Balancer",
+    "Application Load Balancer",
+    "Elastic IP アドレス",
+    "ターゲット"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "印刷会社は Elastic Load Balancing の Network Load Balancer（NLB）と Application Load Balancer（ALB）を比較しています。インターネットから届く印刷データは Amazon EC2 インスタンスで受け付けます。進捗照会は AWS Lambda 関数で処理します。入稿用に異なるアベイラビリティーゾーンのサブネットを 2 つ使います。各サブネット用に確保した Elastic IP アドレスは取引先の許可リストに登録済みです。この許可リストは入稿にだけ適用され、登録内容は変更できません。入稿用のロードバランサーが保守で使えない間も照会は続けます。運用の手間が最も少ない構成はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "許可済みの 2 つのアドレスを割り当てた NLB で入稿と照会を受ける。配下の ALB でパスに応じて EC2 インスタンスと Lambda 関数に振り分ける。",
+      "correct": false,
+      "rationale": "NLB に ALB を登録すると、固定 IP アドレスとパスによる振り分けを組み合わせられます。ただし、照会も入稿と同じ NLB を通るため、保守でその経路が止まると照会も止まります。"
+    },
+    {
+      "id": "b",
+      "text": "入稿用の NLB に許可済みの 2 つのアドレスを割り当て、EC2 インスタンスに転送する。照会用には別に ALB を設け、Lambda 関数を登録する。",
+      "correct": true,
+      "rationale": "インターネット向けの NLB には、サブネットごとに Elastic IP アドレスを割り当てられます。照会用の ALB は入稿用の NLB を通さずに Lambda 関数を直接呼び出せます。"
+    },
+    {
+      "id": "c",
+      "text": "入稿用と照会用に NLB を設け、入稿用に許可済みの 2 つのアドレスを割り当てる。照会用には Lambda 関数を呼び出す EC2 インスタンスを登録する。",
+      "correct": false,
+      "rationale": "NLB の転送先には Lambda 関数を直接指定できません。この案では関数を呼び出すための EC2 インスタンスを運用する分、関数を直接登録する構成より手間が増えます。"
+    },
+    {
+      "id": "d",
+      "text": "入稿用と照会用に ALB を設け、Amazon Route 53 で入稿用の ALB を指すエイリアスレコードを作成する。照会用には Lambda 関数を登録する。",
+      "correct": false,
+      "rationale": "エイリアスレコードは、ALB の IP アドレスが変わると新しい値を返します。入稿用の ALB に許可済みの Elastic IP アドレスを割り当てることはできません。"
+    }
+  ],
+  "explanation": "入稿では、取引先が登録したアドレスを引き続き使う必要があります。インターネット向けの NLB には、サブネットごとに Elastic IP アドレスを 1 つずつ割り当てられます。\n\n進捗照会には ALB を使います。ALB はリクエストの転送先であるターゲットに Lambda 関数を登録できるので、照会を取り次ぐサーバーを運用せずに済みます。NLB の転送先に ALB を置いて入稿と照会を振り分ける方法もありますが、共通の NLB が使えない間は照会も受けられません。",
+  "keyPoints": [
+    "インターネット向けの NLB には、サブネットごとに Elastic IP アドレスを 1 つ関連付けられる",
+    "Lambda 関数にリクエストを直接転送するには、ALB のターゲットに関数を登録する"
+  ],
+  "references": [
+    {
+      "title": "Elastic Load Balancing features",
+      "url": "https://aws.amazon.com/elasticloadbalancing/features/"
+    },
+    {
+      "title": "How Elastic Load Balancing works - Elastic Load Balancing",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html"
+    },
+    {
+      "title": "Use an Application Load Balancer as a target of a Network Load Balancer",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/application-load-balancer-target.html"
+    },
+    {
+      "title": "Choosing between alias and non-alias records",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.4-edge-and-load-balancing"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}
