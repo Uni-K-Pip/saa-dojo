@@ -1,0 +1,78 @@
+{
+  "id": "saa-2.2-r25-001",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.2",
+  "knowledgeRefs": [
+    "2.2-K6",
+    "2.2-K9",
+    "2.2-S2"
+  ],
+  "services": [
+    "Amazon Aurora",
+    "Amazon RDS Proxy"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "AZ 障害",
+    "フェイルオーバー",
+    "クラスターエンドポイント"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "印刷工場では、端末から Amazon Aurora の DB クラスターに作業指示を登録しています。現在は書き込みを担う DB インスタンス（ライター）1 台の構成です。端末の接続先を変更できるのは設備の点検日です。接続が切れると、端末は同じ接続文字列で再接続を試みます。ライターのあるアベイラビリティーゾーン（AZ）全体が停止しても、DB インスタンスの再作成を待たずに登録を再開したいと考えています。次の点検日にどの構成に変更すれば、この可用性の要件を満たせますか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "ライターとは別の AZ に Aurora レプリカを 1 台追加する。端末からの書き込み先にはクラスターエンドポイントを指定する。",
+      "correct": true,
+      "rationale": "別の AZ で稼働するレプリカが新しいライターに昇格できます。クラスターエンドポイントは昇格後のライターを指すため、端末は同じ設定で書き込みを再開できます。"
+    },
+    {
+      "id": "b",
+      "text": "ライター 1 台のクラスターを Amazon RDS Proxy に登録する。端末の接続先をプロキシの既定のエンドポイントに設定する。",
+      "correct": false,
+      "rationale": "プロキシの既定のエンドポイントは書き込みをライターに送ります。プロキシを導入しても昇格させるレプリカがないため、復旧にはライターの再作成が必要です。"
+    },
+    {
+      "id": "c",
+      "text": "ライターと同じ AZ に Aurora レプリカを追加し、フェイルオーバー優先度を最優先にする。端末にはクラスターエンドポイントを設定する。",
+      "correct": false,
+      "rationale": "優先度はレプリカを昇格させる順序を決めます。AZ 全体の停止で最優先のレプリカも使えなくなるため、書き込みを引き継ぐ先が残りません。"
+    },
+    {
+      "id": "d",
+      "text": "ライターとは別の AZ に Aurora レプリカを追加する。端末の接続先には現在のライターのインスタンスエンドポイントを指定する。",
+      "correct": false,
+      "rationale": "インスタンスエンドポイントは特定の DB インスタンスを指します。別の AZ のレプリカが昇格しても、端末は元のライターに再接続を試みます。"
+    }
+  ],
+  "explanation": "再作成を待たずに作業指示の登録を再開するには、書き込みを引き継ぐ DB インスタンスと、端末がそこに再接続できる仕組みが必要です。Amazon Aurora では、レプリカにライターの役割を引き継がせることを昇格と呼びます。別の AZ にレプリカを置くと、元の AZ 全体が停止しても昇格先が残ります。\n\n端末に設定するクラスターエンドポイントは、その時点のライターを指す接続先です。昇格後は同じ接続文字列で新しいライターに接続できます。元のライターのインスタンスエンドポイントを指定していると、昇格後も接続先は元の DB インスタンスのままです。",
+  "keyPoints": [
+    "Amazon Aurora で AZ 障害に備えるには、ライターとは別の AZ にレプリカを置く",
+    "ライターの交代後も同じ接続文字列で書き込むには、クラスターエンドポイントを使う"
+  ],
+  "references": [
+    {
+      "title": "High availability for Amazon Aurora",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html"
+    },
+    {
+      "title": "Amazon Aurora endpoint connections",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.Endpoints.html"
+    },
+    {
+      "title": "Working with Amazon RDS Proxy endpoints",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy-endpoints.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-2.2-ha-basics",
+    "lesson-2.2-resilient-apps"
+  ],
+  "pool": "mockA",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}
