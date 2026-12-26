@@ -84,11 +84,11 @@ Linux 向けの NFS のファイルシステムで、容量が自動で増減し
 | FSx for Windows File Server | SMB | Windows のファイル共有。Active Directory と Windows の ACL。マルチ AZ あり |
 | FSx for Lustre | Lustre（Linux、POSIX 準拠） | HPC や機械学習など速度重視の処理。S3 バケットとリンクできる |
 | FSx for NetApp ONTAP | NFS、SMB、iSCSI、NVMe over TCP | NetApp の運用（SnapMirror、ONTAP の CLI）を維持して移す。自動階層化 |
-| FSx for OpenZFS | NFS | オンプレミスの ZFS（スナップショット、クローン）を移す |
+| FSx for OpenZFS | NFS | オンプレミスの ZFS や Linux ベースのファイルサーバーを移す。スナップショットとクローンに対応 |
 
 FSx for NetApp ONTAP の iSCSI は、HA ペアが 6 以下のファイルシステムで使えます。NVMe over TCP は、HA ペアが 6 以下の第 2 世代・第 3 世代のファイルシステムで使えます。
 
-FSx for Lustre のスクラッチはデータを複製せず、短期の処理向けです。パーシステントは複製され、長く使えます。S3 バケットをリンクすると、POSIX 準拠のオブジェクトキーを持つオブジェクトがファイルとして見えます。まだ読み込んでいないファイルは、最初にアクセスしたときに S3 から自動で読み込まれます（事前に読み込むこともできます）。S3 Glacier Flexible Retrieval と S3 Glacier Deep Archive のオブジェクトは、先に S3 側で復元が必要です。
+FSx for Lustre のスクラッチはデータを複製せず、短期の処理向けです。パーシステントは長期の保存向けで、データを複製します（SSD と HDD では同じ AZ 内、Intelligent-Tiering では複数の AZ）。S3 バケットをリンクすると、POSIX 準拠のオブジェクトキーを持つオブジェクトがファイルとして見えます。まだ読み込んでいないファイルは、最初にアクセスしたときに S3 から自動で読み込まれます（事前に読み込むこともできます）。S3 Glacier Flexible Retrieval と S3 Glacier Deep Archive のオブジェクトは、ファイルシステムから読む前に、S3 側で復元する必要があります。S3 での追加・変更・削除をファイルの一覧へ自動で反映するには、インポートポリシー（反映する変化を選ぶ設定）が要り、ファイルシステムと S3 バケットが同じリージョンにあることも必要です。自動の反映はベストエフォートで、反映されないこともあります。
 
 ## Amazon S3 の性能設計
 
