@@ -606,9 +606,9 @@
     },
     {
       "id": "route53.dns-firewall-unmatched-query",
-      "title": "DNS Firewall のどのルールにも一致しないクエリの扱い",
+      "title": "DNS Firewall のどのルールにも一致しないクエリには、通常どおり応答する",
       "kind": "feature",
-      "text": "Route 53 Resolver DNS Firewall は、対象の VPC に関連付けたすべてのルールグループを調べても一致するルールがないクエリには、通常どおり応答する。信頼するドメイン以外をブロックする構成の例では、1 つのルールグループに 2 つのルールを作る。1 つは、すべてのドメインを表すアスタリスク（*）を入れたドメインリストを Block するルールである。もう 1 つは、信頼するドメインのリストを Allow するルールである。同じグループの中で、Allow のルールの優先度の数値を Block より小さくして、先に評価させ、残りのクエリを Block する。サブドメインも許可するには、許可したいサブドメインも、信頼するドメインのリストに加える。たとえば、*.example.com を加えると、example.com のすべてのサブドメインを許可できる。",
+      "text": "Route 53 Resolver DNS Firewall は、VPC に関連付けたすべてのルールグループを調べても一致するルールがないクエリには、通常どおり応答する。信頼するドメインへのクエリだけを通すには、同じルールグループの中で、信頼するドメインへのクエリを許可するルールを先に評価させ、残りのクエリを次のルールでブロックする。この許可のルールをサブドメインにも使うには、サブドメインもリストに加える。たとえば、example.com のすべてのサブドメインをリストに入れるには、*.example.com を加える。",
       "depth": "core",
       "sources": [
         {
@@ -620,8 +620,7 @@
           "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-getting-started.html"
         }
       ],
-      "checkedAt": "2026-12-25",
-      "recheck": "default-value"
+      "checkedAt": "2026-12-26"
     },
     {
       "id": "route53.dns-firewall-fail-mode",
