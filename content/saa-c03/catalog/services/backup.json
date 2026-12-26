@@ -595,6 +595,38 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "backup.s3-backup-separate-charge",
+      "title": "S3 のバックアップ料金は S3 の料金と別",
+      "kind": "pricing",
+      "text": "S3 では、保存しているオブジェクトのバージョンごとに通常の S3 料金がかかる。AWS Backup で S3 をバックアップすると、S3 の料金とは別に、使ったバックアップストレージの量などに応じた AWS Backup の料金がかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Retaining multiple versions of objects with S3 Versioning",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+        },
+        {
+          "title": "AWS Backup Pricing",
+          "url": "https://aws.amazon.com/backup/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "backup.efs-item-restore-directory",
+      "title": "EFS の復元先は復旧用ディレクトリ",
+      "kind": "feature",
+      "text": "AWS Backup で EFS のファイルやディレクトリを項目単位で復元すると、復元先が元のファイルシステムでも新しいファイルシステムでも、ルート直下に新しく作る復旧用ディレクトリに置かれる。元の場所には置かれないので、使いたい場所へは手動で移動またはコピーする。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Restoring an Amazon EFS file system",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/restoring-efs.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [
@@ -613,5 +645,5 @@
   ],
   "createdBy": "cx21",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

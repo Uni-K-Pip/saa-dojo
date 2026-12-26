@@ -1125,6 +1125,149 @@
         }
       ],
       "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "aurora.shared-snapshot-kms-access",
+      "title": "暗号化スナップショットを別アカウントに渡す鍵",
+      "kind": "constraint",
+      "text": "別の AWS アカウントから共有された、暗号化済みの Aurora DB クラスタースナップショットをコピーするには、暗号化に使われた KMS キーへのアクセスが必要である。共有元の AWS アカウントの既定の KMS キーで暗号化したスナップショットは、別の AWS アカウントに共有できない。この場合は、カスタマー管理キーを作って相手にアクセスを許可し、そのキーで再暗号化したコピーを共有する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "DB cluster snapshot copying",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_CopySnapshot.html"
+        },
+        {
+          "title": "Sharing encrypted snapshots",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/share-encrypted-snapshot.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "aurora.auto-scaling-needs-reader",
+      "title": "Auto Scaling にはリーダーが 1 台以上必要",
+      "kind": "constraint",
+      "text": "Aurora Auto Scaling が働くには、クラスターに Aurora レプリカ(リーダー)が 1 台以上必要である。リーダーが 1 台もないと、リーダーの平均 CPU 使用率などの目標の指標が計算されず、ポリシーのアラームは作動しない。レプリカの最小台数は 0 に設定できるが、その設定でリーダーがない状態だと、台数の自動調整は働かない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon Aurora Auto Scaling with Aurora Replicas",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Integrating.AutoScaling.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "aurora.failover-dns-cache",
+      "title": "フェイルオーバー後は DNS キャッシュに注意",
+      "kind": "constraint",
+      "text": "Aurora のフェイルオーバーで新しいプライマリが昇格すると、クラスターエンドポイントが指す IP アドレスが変わる。接続プールなどを使う場合は、使えなくなった、または読み取り専用になったインスタンスへ読み書き用の接続を試みないよう、キャッシュした DNS 情報を消すか、有効期間(TTL)を短くできるようにしておく。RDS Proxy 経由の接続は、フェイルオーバー時にローカルの DNS キャッシュの影響を受けない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Cluster endpoints for Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Endpoints.Cluster.html"
+        },
+        {
+          "title": "RDS Proxy concepts and terminology",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy.howitworks.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "aurora.global-write-forwarding",
+      "title": "グローバル書き込み転送はプライマリで SQL を実行",
+      "kind": "feature",
+      "text": "Aurora Global Database で書き込み転送を有効にすると、セカンダリクラスターに接続したアプリケーションから、転送に対応する書き込みの SQL を実行できる。セカンダリクラスターが SQL を別リージョンのプライマリクラスターへ転送し、プライマリクラスターがそれを実行する。変更は、Aurora が各セカンダリクラスターへ複製する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using write forwarding in an Amazon Aurora global database",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-write-forwarding.html"
+        },
+        {
+          "title": "Using write forwarding in an Aurora PostgreSQL global database",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-write-forwarding-apg.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "aurora.postgres-s3-import-format",
+      "title": "aws_s3 拡張の取り込みは COPY の形式",
+      "kind": "constraint",
+      "text": "Aurora PostgreSQL の aws_s3 拡張を使うと、S3 のデータをテーブルに取り込める。取り込みには PostgreSQL の COPY コマンドの形式を使い、CSV、テキスト、バイナリから指定できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Importing data from Amazon S3 to your Aurora PostgreSQL DB cluster",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_PostgreSQL.S3Import.FileFormats.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "aurora.mysql-spatial",
+      "title": "Aurora MySQL で使える空間データの機能",
+      "kind": "feature",
+      "text": "Aurora MySQL では、対応する MySQL と同じ空間データ型と空間関係の関数を使える（バージョン 2 は MySQL 5.7、3 は 8.0、8.4 は 8.4 と同じ）。空間情報を扱う PostGIS は、PostgreSQL の拡張機能である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Overview of Amazon Aurora MySQL",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.AuroraMySQL.Overview.html"
+        },
+        {
+          "title": "Managing spatial data with the PostGIS extension",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Appendix.PostgreSQL.CommonDBATasks.PostGIS.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "aurora.max-connections-proxy",
+      "title": "Aurora の最大接続数と接続の共有",
+      "text": "Aurora の DB インスタンスの最大接続数の既定値は、インスタンスクラスと、エンジンの互換性(MySQL か PostgreSQL か)によって異なる。接続を頻繁に開閉するアプリケーションや、長く続く接続を多数開いたままにするアプリケーションには、RDS Proxy が推奨される。RDS Proxy は、接続プールを使ってデータベース接続を共有する。",
+      "sources": [
+        {
+          "title": "Managing performance and scaling for Aurora DB clusters",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Managing.Performance.html"
+        }
+      ],
+      "depth": "detail",
+      "kind": "constraint",
+      "recheck": "default-value",
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "aurora.mysql-drivers-compatible",
+      "title": "MySQL 用のドライバーやツールの大半を使える",
+      "kind": "feature",
+      "text": "Aurora MySQL では、MySQL で使っているコード、アプリケーション、ドライバー、ツールの大半を、変更なしか、わずかな変更で使える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Aurora FAQs",
+          "url": "https://aws.amazon.com/rds/aurora/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "aurora.on-demand-instance-billing",
+      "title": "オンデマンドのプロビジョンドは停止か削除まで課金",
+      "kind": "pricing",
+      "text": "Aurora のプロビジョンド DB インスタンスをオンデマンドで使うと、起動してから停止または削除するまでの時間に応じて、インスタンス料金がかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon Aurora Pricing",
+          "url": "https://aws.amazon.com/rds/aurora/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -1148,5 +1291,5 @@
   ],
   "createdBy": "sc10",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

@@ -228,6 +228,56 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "savings-plans.not-s3-volume-tiers",
+      "title": "Savings Plans の対象と S3 の段階料金",
+      "kind": "pricing",
+      "text": "Savings Plans は、1 時間あたりの利用額を約束する代わりに、オンデマンドより低い料金で使える仕組みである。対象はプランの種類によって異なり、EC2 インスタンス、Fargate、Lambda、Aurora や RDS などのデータベースサービス、SageMaker AI のインスタンスがある。一方、Amazon S3 の一部の使用量の項目には、使うほど単価が下がる段階的な料金がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Savings Plans types",
+          "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html"
+        },
+        {
+          "title": "Savings Plans FAQ | Amazon Web Services",
+          "url": "https://aws.amazon.com/savingsplans/faqs/"
+        },
+        {
+          "title": "Effective billing date, account activity, and volume discounts",
+          "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/useconsolidatedbilling-effective.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "savings-plans.convertible-ri-value",
+      "title": "コンバーティブル RI の交換では合計価値が下がらない",
+      "kind": "constraint",
+      "text": "EC2 のコンバーティブル RI（リザーブドインスタンス）は、インスタンスファミリーや OS などの構成が違う、別のコンバーティブル RI に交換できる。ただし、交換で受け取る RI の合計価値は、交換元の合計価値と同じか、それより高くなる必要がある。足りない場合は、AWS が受け取る RI の口数を調整する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Exchange Convertible Reserved Instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ri-convertible-exchange.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "savings-plans.compute-excludes-rds",
+      "title": "Compute プランと Database プランの対象",
+      "kind": "pricing",
+      "text": "Compute Savings Plans の割引は、EC2 インスタンス、Fargate、Lambda の使用量に適用される。Amazon RDS などのデータベースサービスは、Database Savings Plans の割引の対象に含まれる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Savings Plans types",
+          "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

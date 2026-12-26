@@ -476,6 +476,88 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "cloudwatch.alarm-reboot-same-host",
+      "title": "アラームの再起動は同じ物理ホストのまま",
+      "kind": "feature",
+      "text": "CloudWatch アラームの再起動アクションは、EC2 インスタンスの OS の再起動に相当する。インスタンスは同じ物理ホストに残り、インスタンスストアボリュームのデータも保たれる。再起動アクションはインスタンスステータスチェックの失敗に推奨され、システムステータスチェックの失敗には復旧アクションが適している。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Stop, terminate, reboot, or recover an EC2 instance",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/UsingAlarmActions.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudwatch.container-insights-ecs",
+      "title": "Container Insights で ECS を監視",
+      "kind": "feature",
+      "text": "CloudWatch Container Insights は、Amazon ECS で実行中のタスクが使う CPU やメモリのメトリクスを、クラスターやサービスなどの単位で集計する。拡張オブザーバビリティを使うと、個々のタスクやコンテナの単位でも、CPU とメモリの使用率を確認できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Monitor Amazon ECS containers using Container Insights with enhanced observability",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/cloudwatch-container-insights.html"
+        },
+        {
+          "title": "Amazon ECS Container Insights metrics",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Container-Insights-metrics-ECS.html"
+        },
+        {
+          "title": "Amazon ECS Container Insights with enhanced observability metrics",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Container-Insights-enhanced-observability-metrics-ECS.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudwatch.application-signals-slo",
+      "title": "Application Signals で SLO を追跡",
+      "kind": "feature",
+      "text": "CloudWatch Application Signals は、検出したサービスと操作のレイテンシーと可用性のメトリクスを収集する。これらを指標にしたサービスレベル目標（SLO）を作り、状況を追跡できる。この可用性は、全リクエストに対する成功した応答の割合で、5xx エラーは失敗、4xx の応答は成功として扱う。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Service level objectives (SLOs)",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-ServiceLevelObjectives.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudwatch.synthetics-canary-vpc",
+      "title": "カナリアで VPC 内のエンドポイントを監視",
+      "kind": "feature",
+      "text": "CloudWatch Synthetics のカナリアは、スケジュールに従ってエンドポイントを監視するスクリプトで、VPC 内のエンドポイントに対しても実行できる。VPC で実行するには、VPC の DNS 解決と DNS ホスト名の両方を有効にする。VPC 内のエンドポイントで実行するときは、メトリクスを CloudWatch に、実行結果のファイルを S3 に送れる必要がある。VPC がすでにインターネットに接続できるなら追加の作業は要らず、非公開のままにするなら VPC エンドポイント経由で送れる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Synthetic monitoring (canaries)",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries.html"
+        },
+        {
+          "title": "Running a canary on a VPC",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_VPC.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudwatch.billing-alarm-current",
+      "title": "請求アラームは予測ではなく現在の請求額で判定",
+      "kind": "constraint",
+      "text": "CloudWatch の請求アラームは、AWS の推定請求額のメトリクスを監視する。現在の請求額がしきい値を超えたときにだけ作動し、その月のそれまでの使用量に基づく予測は使わない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Create a billing alarm to monitor your estimated AWS charges",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/monitor_estimated_charges_with_cloudwatch.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -502,7 +584,7 @@
       "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html"
     }
   ],
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-27",
   "createdBy": "cx5",
   "createdAt": "2026-11-16"
 }

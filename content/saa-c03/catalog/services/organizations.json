@@ -587,6 +587,56 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "organizations.root-credential-deletion",
+      "title": "ルートの認証情報を削除した場合の状態",
+      "kind": "feature",
+      "text": "組織の集中ルートアクセスでメンバーアカウントのルートユーザーの認証情報を削除すると、パスワード、アクセスキー、署名証明書が削除され、MFA が無効化される。削除後は、管理アカウントか IAM の委任管理者がパスワードの復旧を許可しない限り、そのルートユーザーではサインインもパスワードの復旧もできない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Perform a privileged task on an AWS Organizations member account",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user-privileged-task.html"
+        },
+        {
+          "title": "AWS account root user",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "organizations.management-account-no-workloads",
+      "title": "管理アカウントにはワークロードを置かないことが推奨",
+      "kind": "feature",
+      "text": "AWS Organizations の管理アカウントは、そのアカウントでしか実行できない作業に使い、ワークロードは組織内のほかのアカウントに置くことが推奨されている。理由の 1 つは、管理アカウントのユーザーやロールを SCP で制限できないことである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Best practices for the management account",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "organizations.account-tags-cost-scope",
+      "title": "アカウントのタグとバケットのタグ",
+      "kind": "feature",
+      "text": "AWS Organizations でアカウントに付けたタグは、そのアカウントの使用量と、関連する費用に記録される。S3 のストレージ費用を個々のプロジェクトごとに追うには、バケットにタグを付ける。どちらのタグも、コスト配分に使うには有効化が必要である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using account tags for cost allocation",
+          "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/account-tags-cost-allocation.html"
+        },
+        {
+          "title": "Using cost allocation S3 bucket tags",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/CostAllocTagging.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

@@ -52,6 +52,38 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "license-manager.oracle-on-ec2",
+      "title": "EC2 へ移す Oracle Database のライセンス",
+      "kind": "constraint",
+      "text": "Oracle Database を Amazon EC2 に移行する場合は、自分の Oracle ライセンスを使う必要がある。この方式（BYOL: Bring Your Own License）は、既存の Oracle Database のライセンスを使うか、新しくライセンスを購入する利用者に向けたものである。AWS での Oracle Database のライセンスは、データベースをインストールするインスタンスのサイズに基づく。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Licensing options",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-oracle-database/licensing.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "license-manager.cores-need-hosts",
+      "title": "コアやソケットで数えるなら Dedicated Hosts",
+      "kind": "constraint",
+      "text": "AWS License Manager のセルフマネージドライセンス（自分でルールを決めて管理するライセンス）で、使用数をコアかソケットで数える場合は、EC2 の Dedicated Hosts が必要である。vCPU かインスタンス数で数える場合は、共有テナンシーも使える。自社の SQL Server ライセンスを EC2 に持ち込む場合、共有テナンシーでは物理コア単位でライセンスすることはできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Self-managed license parameters and rules in License Manager",
+          "url": "https://docs.aws.amazon.com/license-manager/latest/userguide/config-overview.html"
+        },
+        {
+          "title": "Bring licenses for Windows and SQL Server workloads",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/optimize-costs-microsoft-workloads/byol-ded-hosts.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

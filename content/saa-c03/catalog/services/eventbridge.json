@@ -574,6 +574,42 @@
         }
       ],
       "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "eventbridge.s3-events-after-enable",
+      "title": "S3 から EventBridge への送信は有効化のあと",
+      "kind": "constraint",
+      "text": "S3 は、バケットで EventBridge を有効にすると、オブジェクトの作成や削除など、対象のイベントを EventBridge へ送る。有効にしてから変更が反映されるまでには約 5 分かかる。オブジェクトの作成を表す「Object Created」イベントは、アップロードによる作成も、コピーによる作成も対象にする。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using EventBridge",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventBridge.html"
+        },
+        {
+          "title": "Enabling Amazon EventBridge",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/enable-event-notifications-eventbridge.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "eventbridge.retry-limit-either",
+      "title": "ルールの配信の再試行は回数か時間の上限で終わる",
+      "kind": "feature",
+      "text": "EventBridge のルールでは、ターゲットごとに、イベントの配信を再試行する回数と時間の上限を設定できる。再試行できるエラーで配信の失敗が続くと、回数と時間のどちらかが上限に達するまで再試行が続く。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "RetryPolicy",
+          "url": "https://docs.aws.amazon.com/eventbridge/latest/APIReference/API_RetryPolicy.html"
+        },
+        {
+          "title": "How EventBridge retries delivering events",
+          "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

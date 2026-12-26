@@ -635,6 +635,92 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "elasticache.async-replication-loss",
+      "title": "非同期複製ではフェイルオーバーで更新を失うことがある",
+      "kind": "constraint",
+      "text": "耐久性（durability）を有効にしていない ElastiCache の Valkey・Redis OSS では、レプリケーションが非同期のため、プライマリノードがレプリカへフェイルオーバーするとき、複製の遅れによって少量のデータが失われることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Minimizing downtime in ElastiCache by using Multi-AZ with Valkey and Redis OSS",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/AutoFailover.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "elasticache.single-write-primary",
+      "title": "クラスターモード無効では書き込み先は 1 つ",
+      "kind": "constraint",
+      "text": "ElastiCache for Valkey / Redis OSS のクラスターモード無効のクラスターは、シャード（ノードのまとまり）を常に 1 つだけ持つ。リードレプリカを増やしても、書き込めるのはプライマリノードだけである。各レプリカは、プライマリのデータのコピーを持つ。シャードが 1 つなので、ノードタイプには、クラスターの全データと必要な余裕が収まる大きさが要る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Replication: Valkey and Redis OSS Cluster Mode Disabled vs. Enabled",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Replication.Redis-RedisCluster.html"
+        },
+        {
+          "title": "ElastiCache components and features",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.Components.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "elasticache.memcached-no-sorted-sets",
+      "title": "Memcached のクラスターはソート済みセットに非対応",
+      "kind": "constraint",
+      "text": "ElastiCache のノードベースのクラスターでは、Memcached はソート済みセット（要素を順序付きで保つデータ型）に対応せず、Valkey と Redis OSS は対応する。Valkey や Redis OSS のソート済みセットを使うと、順位表の計算の負担をアプリケーションからクラスターへ移せる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Comparing node-based Valkey, Memcached, and Redis OSS clusters",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/SelectEngine.html"
+        },
+        {
+          "title": "Common ElastiCache Use Cases and How ElastiCache Can Help",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/elasticache-use-cases.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "elasticache.key-on-single-node",
+      "title": "Valkey・Redis OSS のノードベース構成のリストの配置",
+      "kind": "constraint",
+      "text": "ElastiCache for Valkey / Redis OSS のノードベースのクラスターでは、1 つのリストやセットは 1 つのキーに格納され、そのキーは 1 つのノードに置かれる（レプリカがあれば、そこにもコピーがある）。リストやセットが非常に大きくなると、そのノードに負荷が偏ることがある。可能なら、データへのアクセスが多くの別々のキーに分かれるように設計することが勧められる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon ElastiCache Well-Architected Lens Performance Efficiency Pillar",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/PerformanceEfficiencyPillar.html"
+        },
+        {
+          "title": "ElastiCache components and features",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.Components.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "elasticache.key-value-query-cache",
+      "title": "データベースの重いクエリの結果をキャッシュする",
+      "kind": "feature",
+      "text": "ElastiCache のエンジンである Valkey、Redis OSS、Memcached は、いずれもインメモリのキーバリューストア（キーと値の組でデータを持つ）である。データベースで複数のテーブルを結合するような重いクエリは、結果をキャッシュしておくと、クエリを再実行せずに何度もすばやく取り出せる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Comparing node-based Valkey, Memcached, and Redis OSS clusters",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/SelectEngine.html"
+        },
+        {
+          "title": "Common ElastiCache Use Cases and How ElastiCache Can Help",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/elasticache-use-cases.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

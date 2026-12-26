@@ -1306,6 +1306,154 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "iam.s3-acl-keep-disabled",
+      "title": "S3 の ACL は原則無効のままにする",
+      "kind": "feature",
+      "text": "Amazon S3 では、オブジェクトごとにアクセスを個別に制御する必要がある場合を除き、ACL を無効のままにすることが推奨される。アクセスの制御には、原則として、ACL ではなく、バケットポリシーなどのリソースベースのポリシーか IAM ポリシーを使うことが推奨される。ACL を無効にしたバケットでは、バケット所有者へのフルコントロール以外の ACL を指定したアップロードは失敗する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Controlling ownership of objects and disabling ACLs for your bucket",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "iam.ec2-instance-arn-wildcard",
+      "title": "EC2 インスタンスの ARN とタグによる絞り込み",
+      "kind": "constraint",
+      "text": "EC2 インスタンスの ARN にはインスタンス ID が含まれ、この ID は起動時に自動で割り当てられる。たとえば、IAM ポリシーで、Resource に末尾が instance/* の ARN を、条件に aws:ResourceTag/purpose が test であることを指定すると、そのタグが付いたインスタンスに絞って終了を許可できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Actions, resources, and condition keys for Amazon EC2",
+          "url": "https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonec2.html"
+        },
+        {
+          "title": "Tutorial 1: Launch my very first Amazon EC2 instance",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/tutorial-launch-my-first-ec2-instance.html"
+        },
+        {
+          "title": "Example policies to control access the Amazon EC2 API",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ExamplePolicies_EC2.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "iam.policy-generation-data-events",
+      "title": "ポリシー生成はデータイベントのアクションを特定しない",
+      "kind": "constraint",
+      "text": "IAM Access Analyzer が生成するポリシーでは、CloudTrail のデータイベントについて、個々のアクションは特定されない。データイベントには、S3 のオブジェクトの操作（GetObject など）や、DynamoDB のテーブルの項目の操作（PutItem など）がある。使ったサービスのアクションは、生成されたポリシーのテンプレートに利用者が追加できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "IAM Access Analyzer policy generation",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html"
+        },
+        {
+          "title": "Logging data events",
+          "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "iam.principalarn-path-wildcard",
+      "title": "ARN のアカウント欄の * とロールのパス",
+      "kind": "constraint",
+      "text": "IAM ロールのパスは、ロールの ARN に含まれる。ArnLike で aws:PrincipalArn を arn:aws:iam::*:role/delivery/* と比べると、アカウント ID の区画が * なので、別のアカウントでも、ARN が arn:aws: で始まる同じパスのロールは一致する。所属する組織でも絞るときは、aws:PrincipalOrgID と組織 ID を照合する条件を指定する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "IAM identifiers",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html"
+        },
+        {
+          "title": "IAM JSON policy elements: Condition operators",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_condition_operators.html"
+        },
+        {
+          "title": "AWS global condition context keys",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "iam.mfa-api-enforcement-condition",
+      "title": "API 操作に MFA を求めるポリシーの条件",
+      "kind": "constraint",
+      "text": "IAM ユーザーの API 操作に MFA を求めるには、MFA デバイスを設定し、条件キー aws:MultiFactorAuthPresent を使う条件をポリシーに加える（U2F セキュリティキーは使えない）。対象にできるのは、一時的な認証情報に対応するサービスの API である。長期のアクセスキーにはこのキーが含まれない。操作ごとに MFA を確かめるときは、利用者が MFA の情報を付けて GetSessionToken で受け取った一時的な認証情報を使う。AssumeRole では、ロールを引き受ける時点で MFA を求める。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Secure API access with MFA",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_configure-api-require.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "iam.role-creation-escalation",
+      "title": "ロール作成の委任は権限昇格に注意",
+      "kind": "constraint",
+      "text": "ロールを作成して任意のポリシーを付けられる権限を持つ人は、自分の権限を引き上げることができる。開発者にワークロード用のロールの作成と管理を任せるときは、権限の境界（permissions boundary）を使い、アイデンティティベースのポリシーがロールに付与できる権限の上限を設定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Create a role to delegate permissions to an AWS service",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-service.html"
+        },
+        {
+          "title": "Security best practices in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "iam.access-key-no-sharing",
+      "title": "IAM ユーザーの長期アクセスキーは共有しない",
+      "kind": "constraint",
+      "text": "IAM ユーザーの長期のアクセスキーを手にした人は、持ち主と同じレベルで AWS のリソースにアクセスできる。AWS Well-Architected は、長期のアクセスキーを利用者どうしで共有することを、避けるべき例に挙げ、長期のキーのリスクは、存続する期間の長さと出回る範囲の広さに比例するとしている。CloudTrail の記録で userIdentity の type が IAMUser のとき、userName は IAM ユーザーの名前を示す。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Secure access keys",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/securing_access-keys.html"
+        },
+        {
+          "title": "SEC02-BP02 Use temporary credentials",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec02-bp02.html"
+        },
+        {
+          "title": "CloudTrail userIdentity element",
+          "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-user-identity.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "iam.root-mfa-sign-in",
+      "title": "MFA を有効にしたルートのサインイン",
+      "kind": "feature",
+      "text": "ルートユーザーで MFA を有効にすると、AWS マネジメントコンソールへの通常のサインインで、サインイン情報に加えて MFA による認証が求められる。MFA デバイスは複数登録でき、使えなくなったときは、登録してある別のデバイスでサインインできる。MFA でサインインできないときは、登録済みのメールアドレスと主連絡先の電話番号で本人確認をして、サインインする方法がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Multi-factor authentication in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html"
+        },
+        {
+          "title": "Recover an MFA protected identity in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_lost-or-broken.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -1330,5 +1478,5 @@
   ],
   "createdBy": "sc3",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

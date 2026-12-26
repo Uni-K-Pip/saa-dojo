@@ -342,6 +342,38 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "firehose.delivery-not-replay-store",
+      "title": "Firehose にはレコードを読み取る操作がない",
+      "kind": "constraint",
+      "text": "Amazon Data Firehose は、レコードを宛先へ配信するサービスである。Firehose の API の操作一覧にあるのは、レコードの書き込みとストリームの管理の操作で、レコードを読み取る操作はない。Kinesis Data Streams と Amazon MSK はレコードを保持し、コンシューマー（読み取る側のアプリケーション）がそれぞれ独立して読み直せる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Choosing an AWS application integration service",
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/application-integration-on-aws-how-to-choose.html"
+        },
+        {
+          "title": "Actions",
+          "url": "https://docs.aws.amazon.com/firehose/latest/APIReference/API_Operations.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "firehose.dynamic-partitioning-at-creation",
+      "title": "動的パーティションは作成時に有効化",
+      "kind": "constraint",
+      "text": "Amazon Data Firehose の動的パーティションは、Amazon S3 に配信するストリームだけに対応し、新しいストリームの作成時に限って有効にできる。一度有効にしたストリームでは、無効に戻せない。稼働中のストリームで有効になっていれば、パーティションキーと S3 プレフィックスの式は後から変更できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Enable dynamic partitioning in Amazon Data Firehose",
+          "url": "https://docs.aws.amazon.com/firehose/latest/dev/dynamic-partitioning-enable.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
