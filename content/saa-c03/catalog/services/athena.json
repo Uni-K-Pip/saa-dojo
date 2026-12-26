@@ -302,6 +302,20 @@
         }
       ],
       "checkedAt": "2026-11-20"
+    },
+    {
+      "id": "athena.many-small-files",
+      "title": "多数の小さなファイルと性能",
+      "kind": "constraint",
+      "text": "Amazon Athena では、多数の小さなファイルからなるデータセットは、クエリ全体の性能が悪くなる。ファイルごとの処理とリクエストには計算の負荷がかかるため、同じレコードを S3 から読むなら、多数の小さなファイルに分かれているより、1 つのより大きなファイルにまとまっているほうが速い。ただし、ファイルは多すぎても少なすぎてもよくなく、圧縮したファイルでは特にそうである。大きな非圧縮ファイルは、複数のワーカー（処理の担い手）に分割して並列に処理することが多いが、ほとんどの圧縮形式ではこれができない。圧縮した JSON や CSV などのテキストファイルは一般に並列に処理できず、クエリを処理できるワーカーの数はファイルの数が上限になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Optimize data - Amazon Athena",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/performance-tuning-data-optimization-techniques.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [
@@ -323,5 +337,5 @@
   ],
   "createdBy": "cx29",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-11-20"
+  "updatedAt": "2026-12-25"
 }

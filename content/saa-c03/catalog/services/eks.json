@@ -341,6 +341,20 @@
       "checkedAt": "2026-11-14"
     },
     {
+      "id": "eks.hybrid-nodes",
+      "title": "EKS Hybrid Nodes は、自社のサーバーを EKS クラスターのノードにする",
+      "kind": "feature",
+      "text": "Amazon EKS Hybrid Nodes を使うと、オンプレミスやエッジのインフラを、Amazon EKS クラスターのノードとして使える。オンプレミスの物理マシンや仮想マシンで動く。AWS Outposts を含むクラウドのインフラで動かす構成は、サポートされない。Kubernetes のコントロールプレーンは AWS 側で AWS が管理し、オンプレミスやエッジで動くハイブリッドノードは利用者が管理する。オンプレミスの環境と AWS の間には信頼できる接続が必要で、接続が切れる、妨げられる、途切れる、限られるといった環境には向かない。その場合の選択肢として EKS Anywhere が挙げられている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EKS Hybrid Nodes overview",
+          "url": "https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-overview.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
       "id": "eks.helm",
       "title": "Helm のチャートで EKS クラスターにアプリケーションを入れる",
       "kind": "integration",
@@ -383,6 +397,52 @@
         }
       ],
       "checkedAt": "2026-12-13"
+    },
+    {
+      "id": "eks.anywhere-customer-managed",
+      "title": "EKS Anywhere は利用者が運用する",
+      "kind": "constraint",
+      "text": "Amazon EKS Anywhere は、Amazon EKS と違って利用者が管理する製品で、利用者が管理するインフラで動く。オンプレミスやエッジで動かすクラスターのライフサイクル運用と保守、クラスターのインフラの容量は利用者の責任で、Kubernetes のコントロールプレーンも利用者が管理する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Deploy Amazon EKS clusters across cloud and on-premises environments",
+          "url": "https://docs.aws.amazon.com/eks/latest/userguide/eks-deployment-options.html"
+        },
+        {
+          "title": "Amazon EKS Anywhere FAQs",
+          "url": "https://aws.amazon.com/eks/eks-anywhere/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "eks.anywhere-uses-distro",
+      "title": "EKS Anywhere は EKS Distro を使う",
+      "kind": "feature",
+      "text": "Amazon EKS Anywhere は、Amazon EKS がデプロイするのと同じ Kubernetes ディストリビューションである Amazon EKS Distro を使う。これにより、クラウドの Amazon EKS と同じ最新のソフトウェア更新、セキュリティパッチ、バージョンのリリースサイクルでクラスターを作成できる。また、オンプレミスでのクラスターの導入と管理を簡単にする、EKS と一貫した運用ツールを備える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EKS Anywhere FAQs",
+          "url": "https://aws.amazon.com/eks/eks-anywhere/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "eks.distro",
+      "title": "EKS と同じ Kubernetes を配る EKS Distro",
+      "kind": "feature",
+      "text": "Amazon EKS Distro は、Amazon EKS がデプロイするのと同じオープンソースの Kubernetes と依存関係のディストリビューションである。オープンソースとして GitHub で入手でき、EKS と同じ Kubernetes のバージョンをサポートする。EC2、オンプレミスの自社ハードウェア、ほかのクラウドで、利用者が自分でクラスターを作って動かせる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EKS Distro FAQs",
+          "url": "https://aws.amazon.com/eks/eks-distro/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [
@@ -403,5 +463,5 @@
   ],
   "createdBy": "sc12",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-14"
+  "updatedAt": "2026-12-25"
 }

@@ -446,8 +446,8 @@
     {
       "id": "ec2.purchase-options-choice",
       "title": "購入オプションの選び分け",
-      "kind": "pricing",
-      "text": "特定のインスタンス構成は約束できなくても、時間当たりの一定の利用額を約束できる場合は、Savings Plans を購入するとオンデマンドインスタンスの費用を抑えられる。容量の予約が必要なら、特定のアベイラビリティーゾーンのリザーブドインスタンスかキャパシティ予約を購入する。アプリケーションの実行時期を柔軟に決められ、中断も許容できる場合、スポットインスタンスは費用を抑えられる選択肢になる。Dedicated Hosts または Dedicated Instances を利用すると、コンプライアンス要件への対応や、既存のサーバーにひも付くソフトウェアライセンスを使った費用の削減に役立つ。",
+      "kind": "feature",
+      "text": "特定のインスタンス構成は約束できなくても、時間当たりの一定の利用額を約束できる場合は、Savings Plans を購入するとオンデマンドインスタンスの費用を抑えられる。容量の予約が必要なら、特定のアベイラビリティーゾーンのリザーブドインスタンスかキャパシティ予約を購入する。アプリケーションの実行時期を柔軟に決められ、中断も許容できる場合、スポットインスタンスは費用を抑えられる選択肢になる。Dedicated Hosts または Dedicated Instances を利用すると、コンプライアンス要件への対応や、既存のサーバーにひも付くソフトウェアライセンスを使った費用の削減に役立つ。Dedicated Hosts では、ソケット単位、コア単位、VM 単位の既存のソフトウェアライセンスを持ち込んで、費用を下げられる。",
       "depth": "core",
       "sources": [
         {
@@ -455,7 +455,7 @@
           "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html"
         }
       ],
-      "checkedAt": "2026-11-25"
+      "checkedAt": "2026-12-26"
     },
     {
       "id": "ec2.ri-billing-discount",
@@ -1538,6 +1538,89 @@
       ],
       "checkedAt": "2026-12-25",
       "recheck": "default-value"
+    },
+    {
+      "id": "ec2.user-data-first-boot",
+      "title": "Amazon Linux と AWS の Windows AMI のユーザーデータは既定で初回だけ実行",
+      "kind": "feature",
+      "text": "EC2 では、インスタンスを起動するときにユーザーデータを渡して、設定作業を自動化したり、起動後にスクリプトを実行したりできる。渡したデータの解釈は、インスタンスに任される。Amazon Linux のインスタンスでは、ユーザーデータのスクリプトと cloud-init ディレクティブは、既定で、インスタンスを最初に起動したときにだけ実行される。AWS の Windows AMI のインスタンスでは、起動エージェントがスクリプトを処理し、既定で実行が有効なのは最初の起動のときだけである。どちらも、設定を変えれば、再起動のたびに実行させることができる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Run commands when you launch an EC2 instance with user data input",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ec2.instance-metadata-contents",
+      "title": "インスタンスメタデータの内容と IMDSv2",
+      "kind": "feature",
+      "text": "EC2 のインスタンスメタデータからは、インスタンス ID を取得できる。インスタンスに IAM ロールが関連付けられていれば、そのロールの一時的な認証情報も取得できる。IMDSv2 は、メタデータの要求にセッショントークンを必須とし、セッションの期間を制限することで、悪用に対してより強い保護を提供する。AWS Security Hub のドキュメントは、IMDSv2 を使い、IMDSv1 を無効にするよう案内している。IMDSv1 を必要とするアプリケーションやスクリプトもあり得るため、切り替える前に互換性を試す。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Use instance metadata to manage your EC2 instance",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html"
+        },
+        {
+          "title": "Retrieve security credentials from instance metadata",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html"
+        },
+        {
+          "title": "Remediating exposures for EC2 instances",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/exposure-ec2-instance.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ec2.dedicated-hosts-instances-visibility",
+      "title": "Dedicated Hosts と Dedicated Instances の見え方と配置",
+      "kind": "constraint",
+      "text": "Dedicated Hosts では、物理サーバーのソケット数と物理コア数が見え、ソケット単位やコア単位のライセンスを持ち込むときの条件を満たす助けになる。インスタンスを特定のホストで起動することも、同じ物理サーバーに継続して置くこと（アフィニティ）もできる。Dedicated Instances では、ソケット、コア、ホスト ID は見えず、どの物理サーバーに置くかの指定にも、アフィニティにも対応していない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EC2 Dedicated Hosts",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html"
+        },
+        {
+          "title": "Amazon EC2 Dedicated Hosts FAQs",
+          "url": "https://aws.amazon.com/ec2/dedicated-hosts/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ec2.burstable-unlimited-charges",
+      "title": "T 系の Unlimited モードの追加料金",
+      "kind": "pricing",
+      "text": "Unlimited モードのバーストパフォーマンスインスタンスは、24 時間の平均 CPU 使用率がベースラインを超えると、超えた分に、vCPU 時間あたり一律の追加料金がかかる。この平均の比較では、ベースライン以下なら追加料金はかからない。T2 では、直近の 24 時間とインスタンスの存続期間のうち、短いほうの平均で見る。課金の対象は、ベースラインを超えて使った余剰クレジットのうち、獲得したクレジットで返していない分である。この分は、24 時間に獲得できるクレジットの最大数を超えると、超えた分が課金される。ただし、最大数以下でも、返していない分が残っていれば、インスタンスの停止や終了、Standard モードへの切り替えのときに課金される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Unlimited mode concepts for burstable instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-unlimited-mode-concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ec2.az-independent-power-cooling",
+      "title": "AZ は電源と冷却が独立している",
+      "kind": "feature",
+      "text": "AWS の各アベイラビリティーゾーン（AZ）は、独立した電源、冷却、物理的なセキュリティを持ち、冗長で超低レイテンシーのネットワークで接続されている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Global Infrastructure Regions & AZs",
+          "url": "https://aws.amazon.com/about-aws/global-infrastructure/regions_az/"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "references": [

@@ -338,17 +338,21 @@
     },
     {
       "id": "site-to-site-vpn.bgp-automatic-failover",
-      "title": "BGP を使うと障害時に経路が自動で切り替わる",
+      "title": "冗長な接続は、BGP で障害時に自動で切り替わる",
       "kind": "feature",
-      "text": "クラウドとオンプレミスの接続で BGP の動的ルーティングを使うと、経路に障害が起きたとき、ネットワークが障害を検知し、設定したルーティングポリシーに従って、通信を残っている経路へ数秒で自動的に移す。主経路と予備経路の優先は、ルーティングポリシーで表す。動的ルーティングがないと、運用者が手動で経路を変えるまで、予備の回線は使われない。",
+      "text": "クラウドとオンプレミスを冗長な回線で結び、BGP の動的ルーティングを使うと、片方の経路に障害が起きたとき、ネットワークが障害を検知し、設定したルーティングポリシーに従って、通信を残っている経路へ数秒で自動的に移す。主経路と予備経路の優先は、ルーティングポリシーで表す。AWS Well-Architected の指針では、動的ルーティングがないと、運用者が手動で経路を変えるまで、予備の回線は使われないとしている。一方、拠点側の装置を 2 台にして、同じ仮想プライベートゲートウェイに冗長な VPN 接続を 2 つ作る構成では、静的に入力した経路の情報も、両側のゲートウェイが、使えるトンネルを判断し、障害時に通信を切り替えるために使われる。",
       "depth": "core",
       "sources": [
         {
           "title": "REL02-BP02 Provision redundant connectivity between private networks in the cloud and on-premises environments - AWS Well-Architected Framework",
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel02-bp02.html"
+        },
+        {
+          "title": "Redundant AWS Site-to-Site VPN connections for failover",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-redundant-connection.html"
         }
       ],
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-26"
     },
     {
       "id": "site-to-site-vpn.small-environment-fit",
@@ -363,6 +367,24 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "site-to-site-vpn.redundant-customer-gateway",
+      "title": "拠点の装置を 2 台にして VPN 接続を 2 つ作る",
+      "kind": "feature",
+      "text": "Site-to-Site VPN で、拠点側の装置（カスタマーゲートウェイデバイス）が使えなくなって接続が失われる事態に備えて、2 台目の装置を追加し、2 つ目の VPN 接続を作れる。仮想プライベートゲートウェイの場合は、同じ仮想プライベートゲートウェイを使い、新しいカスタマーゲートウェイを作る。その IP アドレスは、パブリックにアクセスできる必要がある。BGP を使う動的ルーティングでは、両方の装置が同じ IP 範囲を広告する（経路を知らせる）ようにする。静的ルーティングでは、相手側のネットワークへの経路を、拠点側で入力する。片方の装置が故障すると、仮想プライベートゲートウェイは、すべての通信を動いている装置へ送る。トランジットゲートウェイに複数の VPN 接続を作る場合も、2 つ目のカスタマーゲートウェイを設定して、同じ拠点への冗長な接続を作れる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Redundant AWS Site-to-Site VPN connections for failover",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-redundant-connection.html"
+        },
+        {
+          "title": "AWS Site-to-Site VPN single and multiple VPN connection examples",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/Examples.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [
@@ -385,5 +407,5 @@
   ],
   "createdBy": "cx15",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-23"
+  "updatedAt": "2026-12-25"
 }

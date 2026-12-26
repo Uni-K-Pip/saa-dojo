@@ -4,7 +4,7 @@
   "summary": "データベースのスキーマを、異なるデータベースエンジンへの移行に合わせて変換するスタンドアロンのアプリケーション。変換の複雑さを見積もる評価レポートを作り、AWS DMS と組み合わせてデータの移行につなげる。",
   "chooseWhen": [
     {
-      "text": "異なるデータベースエンジンへ移行するために、スキーマを変換したいとき",
+      "text": "対応する移行元と移行先の組み合わせで、異なるデータベースエンジンへ移行するために、スキーマを変換したいとき",
       "factRefs": [
         "sct.purpose",
         "sct.targets"
@@ -33,11 +33,11 @@
         "sct.mysql-to-aurora-without-sct"
       ],
       "alternatives": [
-        "aurora"
+        "dms"
       ]
     },
     {
-      "text": "データそのものの移行や継続的な複製が主な目的のとき",
+      "text": "稼働中のデータベースのデータの移行や、継続的な複製が主な目的のとき",
       "factRefs": [
         "dms.full-load",
         "dms.ongoing-cdc"
@@ -47,7 +47,7 @@
       ]
     },
     {
-      "text": "インストール不要のフルマネージドな変換を使いたいとき",
+      "text": "対応する変換経路で、インストール不要のフルマネージドな変換を使いたいとき",
       "factRefs": [
         "sct.vs-dms-sc",
         "dms.schema-conversion"
@@ -285,8 +285,12 @@
       "url": "https://docs.aws.amazon.com/SchemaConversionTool/latest/userguide/CHAP_Welcome.html"
     },
     {
-      "title": "Cloud Database Migration – AWS Database Migration Service (AWS DMS) Features",
+      "title": "Cloud Database Migration - AWS Database Migration Service (AWS DMS) Features",
       "url": "https://aws.amazon.com/dms/features/"
+    },
+    {
+      "title": "Installing and Configuring AWS Schema Conversion Tool",
+      "url": "https://docs.aws.amazon.com/SchemaConversionTool/latest/userguide/CHAP_Installing.html"
     }
   ],
   "createdBy": "sc41",

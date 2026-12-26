@@ -300,6 +300,46 @@
         }
       ],
       "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "batch.array-dependency-types",
+      "title": "配列ジョブの依存の種類",
+      "kind": "feature",
+      "text": "AWS Batch の配列ジョブでは、依存の種類を指定できる。SEQUENTIAL はジョブ ID を指定せずに使い、番号 0 の子ジョブから順に、前の子ジョブが成功してから次を始める。N_TO_N は依存先のジョブ ID とともに指定し、各子ジョブは、依存先の同じ番号の子ジョブが正常に完了するまで開始できない。たとえば、ジョブ B の 1 番は、ジョブ A の 1 番が終わるまで始まらない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Array jobs",
+          "url": "https://docs.aws.amazon.com/batch/latest/userguide/array_jobs.html"
+        },
+        {
+          "title": "Job dependencies",
+          "url": "https://docs.aws.amazon.com/batch/latest/userguide/job_dependencies.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "batch.depend-on-array-parent",
+      "title": "配列ジョブの親のジョブ ID と、依存先の指定",
+      "kind": "feature",
+      "text": "AWS Batch の配列ジョブを投入すると、親（子ジョブ全体を管理するジョブ）に、通常のジョブ ID が付く。AWS Batch では、ジョブの投入時に、依存先のジョブの ID を指定できる。依存するジョブは、依存先が正常に完了したあとにだけ実行される。配列ジョブの親は、子ジョブの実行中は PENDING（待ち）のままである。子ジョブが失敗すると親も失敗し、すべての子ジョブが終わった時点で FAILED になる。依存先が失敗すると、依存するジョブも自動的に FAILED になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Job dependencies",
+          "url": "https://docs.aws.amazon.com/batch/latest/userguide/job_dependencies.html"
+        },
+        {
+          "title": "Job states",
+          "url": "https://docs.aws.amazon.com/batch/latest/userguide/job_states.html"
+        },
+        {
+          "title": "Array jobs",
+          "url": "https://docs.aws.amazon.com/batch/latest/userguide/array_jobs.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [

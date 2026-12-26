@@ -402,6 +402,127 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "kinesis-data-streams.extended-retention-charges",
+      "title": "24 時間を超える保持の追加料金",
+      "kind": "pricing",
+      "text": "Amazon Kinesis Data Streams では、保持期間を既定の 24 時間より長く設定したストリームに追加の料金がかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Change the data retention period - Amazon Kinesis Data Streams",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/kinesis-extended-retention.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "kinesis-data-streams.put-payload-unit",
+      "title": "PUT ペイロードユニットの数え方",
+      "kind": "pricing",
+      "depth": "detail",
+      "checkedAt": "2026-12-25",
+      "text": "Kinesis Data Streams のプロビジョンドモードでは、シャードの時間料金のほかに、PUT ペイロードユニット単位の料金がかかる。ユニットは、レコードを構成するデータを 25 KB ごとの塊で数える。たとえば 5 KB のレコードは 1 ユニット、45 KB のレコードは 2 ユニットになる。",
+      "sources": [
+        {
+          "title": "Amazon Kinesis Data Streams Pricing",
+          "url": "https://aws.amazon.com/kinesis/data-streams/pricing/"
+        }
+      ]
+    },
+    {
+      "id": "kinesis-data-streams.kpl-batching",
+      "title": "KPL のレコードのまとめ方",
+      "kind": "feature",
+      "depth": "detail",
+      "checkedAt": "2026-12-26",
+      "text": "Kinesis Producer Library（KPL）のまとめ方は 2 種類ある。集約（aggregation）は、複数のユーザーレコードを Kinesis Data Streams の 1 つのレコードに入れる。1 KB 未満のレコードでは、シャードの毎秒 1,000 件の上限が制約になるため、集約でシャードあたりのスループットを高められる。たとえば、1 つのシャードに毎秒 1,000 件送っている 512 バイトのレコードを、毎秒 10 件（各 50 KB）に詰められる。コレクション（collection）は、複数の Kinesis Data Streams のレコードを PutRecords の 1 回の HTTP リクエストで送り、多数のリクエストを別々に送る負担を減らす。集約を使う場合、読み取る側でレコードを元に分ける処理が必要である。",
+      "sources": [
+        {
+          "title": "KPL key concepts",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/kinesis-kpl-concepts.html"
+        },
+        {
+          "title": "Integrate the KPL with producer code",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/kinesis-kpl-integration.html"
+        }
+      ]
+    },
+    {
+      "id": "kinesis-data-streams.shard-capacity-cost",
+      "title": "プロビジョンドモードのシャード時間の料金は、シャードの数で増減する",
+      "kind": "pricing",
+      "text": "Kinesis Data Streams のプロビジョンドモードでは、利用者がストリームのシャードの数を指定し、シャードごとに時間単位の料金がかかる。このため、シャードを分割して数を増やすと費用が増え、シャードを結合して数を減らすと費用が減る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Decide on a strategy for resharding",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/kinesis-using-sdk-java-resharding-strategies.html"
+        },
+        {
+          "title": "Amazon Kinesis Data Streams Pricing",
+          "url": "https://aws.amazon.com/kinesis/data-streams/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "kinesis-data-streams.putrecords-request-limits",
+      "title": "PutRecords の 1 回の上限",
+      "kind": "quota",
+      "text": "Kinesis Data Streams の PutRecords は、複数のレコードを 1 回の呼び出しでストリームに書き込む API である。1 回のリクエストに入れられるのは 500 レコードまでで、リクエスト全体の大きさは、パーティションキーを含めて 10 MiB までである。1 レコードの大きさの上限は、ストリームの既定では 1 MiB で、大きなレコードに対応するリージョンでは、設定を変えると 10 MiB まで上げられる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "PutRecords",
+          "url": "https://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutRecords.html"
+        },
+        {
+          "title": "Handle large records",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/large-records.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "kinesis-data-streams.putrecords-record-count",
+      "title": "PutRecords でもシャードの書き込み上限はレコード数とデータ量で決まる",
+      "kind": "constraint",
+      "text": "Kinesis Data Streams の 1 シャードへの継続的な書き込みの上限は、毎秒 1,000 レコード、データの合計で毎秒 1 MB で、レコードの数とデータの量で決まっている。ただし、対応するリージョンで最大レコードサイズを引き上げたストリームは、断続的に届く、その上限までの 1 MiB 超のレコードを、継続的な書き込みの上限を一時的に超えて受け付けられる。PutRecords は、複数のレコードを 1 回の HTTP リクエストで送る操作である。リクエストの中の一部のレコードだけが、スループットの超過（ProvisionedThroughputExceededException）などで失敗することがあり、その場合も、既定では残りのレコードの処理は続く。失敗したレコードは見つけ出し、あとの呼び出しに含める必要がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "PutRecords",
+          "url": "https://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutRecords.html"
+        },
+        {
+          "title": "Develop producers using the Amazon Kinesis Data Streams API with the AWS SDK for Java",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/developing-producers-with-sdk.html"
+        },
+        {
+          "title": "Handle large records",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/large-records.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "kinesis-data-streams.shared-getrecords",
+      "title": "共有スループットのコンシューマーは GetRecords で取り出す",
+      "kind": "feature",
+      "text": "Kinesis Data Streams の、拡張ファンアウト（enhanced fan-out）を使わない共有スループットのコンシューマーは、HTTP 上で GetRecords を使ってレコードを取り出す（プル型）。こうしたコンシューマーが複数で同じシャードを読むと、シャードあたり合計毎秒 2 MB の読み取りを分け合う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Develop enhanced fan-out consumers with dedicated throughput",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "seeAlso": [

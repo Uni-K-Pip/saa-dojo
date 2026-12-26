@@ -34,7 +34,7 @@
     },
     {
       "id": "managed-service-for-prometheus.supported-clusters",
-      "title": "対象は EKS と自己管理の Kubernetes のコンテナクラスター",
+      "title": "EKS と自己管理の Kubernetes のコンテナクラスターで使える",
       "kind": "feature",
       "text": "Amazon Managed Service for Prometheus は、Amazon Elastic Kubernetes Service と自己管理の Kubernetes 環境で動くコンテナクラスターで使える。コンテナのメトリクスの監視を目的にしたサービスである。",
       "depth": "core",
@@ -44,7 +44,39 @@
           "url": "https://docs.aws.amazon.com/prometheus/latest/userguide/what-is-Amazon-Managed-Service-Prometheus.html"
         }
       ],
-      "checkedAt": "2026-11-22"
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "managed-service-for-prometheus.serverless-autoscaling",
+      "title": "サーバーレスで自動スケールする",
+      "kind": "feature",
+      "text": "Amazon Managed Service for Prometheus は、コンテナのメトリクスを監視する、サーバーレスで Prometheus 互換のサービスである。利用者は基盤を管理しなくてよい。ワークロードの増減に合わせて、メトリクスの取り込み、保存、クエリを自動でスケールする。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "What is Amazon Managed Service for Prometheus?",
+          "url": "https://docs.aws.amazon.com/prometheus/latest/userguide/what-is-Amazon-Managed-Service-Prometheus.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "managed-service-for-prometheus.metric-collection",
+      "title": "EKS からの収集と ECS からの取り込み",
+      "kind": "integration",
+      "text": "Amazon Managed Service for Prometheus は、フルマネージドのコレクター（メトリクスを集める仕組み）を提供する。このコレクターは Amazon EKS クラスターに対応し、Prometheus 互換のメトリクスを自動で検出して収集する。利用者がエージェントを管理する必要はない。Amazon ECS のメトリクスは、AWS Distro for OpenTelemetry（ADOT）を使って収集し、取り込める。AWS Fargate で動かす ECS を前提にした AWS の手順では、ADOT のコレクターをタスク内のコンテナとして動かす。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Ingest metrics with AWS managed collectors",
+          "url": "https://docs.aws.amazon.com/prometheus/latest/userguide/AMP-collector.html"
+        },
+        {
+          "title": "Set up metrics ingestion from Amazon ECS using AWS Distro for Open Telemetry",
+          "url": "https://docs.aws.amazon.com/prometheus/latest/userguide/AMP-onboard-ingest-metrics-OpenTelemetry-ECS.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "references": [

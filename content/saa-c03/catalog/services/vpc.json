@@ -1373,6 +1373,222 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "vpc.network-interface-attributes",
+      "title": "ENI は仮想ネットワークカード",
+      "kind": "feature",
+      "text": "Elastic Network Interface（ENI）は、VPC の中の仮想ネットワークカードを表す論理的なネットワークコンポーネントである。属性として、プライベート IPv4 アドレス、セキュリティグループ、MAC アドレスなどを持てる。ENI は、同じ AZ で起動したインスタンスにアタッチできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Elastic network interfaces",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-eni.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "vpc.ipam-pool-locale",
+      "title": "IPAM プールのロケール",
+      "kind": "constraint",
+      "text": "Amazon VPC IPAM のプールは、連続する IP アドレスの範囲（CIDR）の集まりである。最上位のプールの中に、リージョンごとのプールを作れる。プールのロケールは、そのプールから割り当てができる AWS リージョンを指す。たとえば VPC の CIDR は、VPC のリージョンと同じロケールを持つ IPAM プールからだけ割り当てられる。一度選んだロケールは変更できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How IPAM works",
+          "url": "https://docs.aws.amazon.com/vpc/latest/ipam/how-it-works-ipam.html"
+        },
+        {
+          "title": "Create a Regional IPv4 pool",
+          "url": "https://docs.aws.amazon.com/vpc/latest/ipam/create-reg-ipam.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "vpc.ipam-pool-ram-sharing",
+      "title": "IPAM プールを AWS RAM で共有する",
+      "kind": "integration",
+      "text": "Amazon VPC IPAM のプールは、AWS Resource Access Manager（AWS RAM）を使って、ほかの AWS アカウント、IAM ロール、AWS Organizations の組織全体や組織単位（OU）に共有できる。CIDR の割り当てを許可する権限を選んで共有すると、共有先は、自分のアカウントで、プールの CIDR を VPC などのリソースに割り当てられる。共有するには、IPAM を AWS Organizations と統合し、AWS RAM で Organizations とのリソース共有を有効にする必要がある。リソース共有は、プールのリージョンではなく、IPAM があるリージョンで作る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Share an IPAM pool using AWS RAM",
+          "url": "https://docs.aws.amazon.com/vpc/latest/ipam/share-pool-ipam.html"
+        },
+        {
+          "title": "Shareable AWS resources",
+          "url": "https://docs.aws.amazon.com/ram/latest/userguide/shareable.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "vpc.ipam-pool-vpc-cidr",
+      "title": "IPAM プールから VPC の CIDR を割り当てる",
+      "kind": "feature",
+      "text": "VPC を作るときに、Amazon VPC IPAM の IPv4 プールと、CIDR の大きさを指定するネットマスクを選ぶと、そのプールから VPC の CIDR が割り当てられる。CIDR ブロックの大きさは、プールの割り当てルールで制限される。IPAM で IP アドレスを管理している場合は、この方法が推奨され、使わずに VPC の CIDR を指定すると、IPAM の割り当てと重なる可能性がある。プールから CIDR を割り当てる API（AllocateIpamPoolCidr）が返す CIDR は、同じプールのほかの割り当てと重ならない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Create a VPC",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/create-vpc.html"
+        },
+        {
+          "title": "How IPAM works",
+          "url": "https://docs.aws.amazon.com/vpc/latest/ipam/how-it-works-ipam.html"
+        },
+        {
+          "title": "AllocateIpamPoolCidr",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_AllocateIpamPoolCidr.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "vpc.ipam-scope",
+      "title": "IPAM のスコープ",
+      "kind": "feature",
+      "text": "Amazon VPC IPAM のスコープは、IPAM の中で一番上の入れ物で、その中にプールを作る。各スコープは、1 つのネットワークの IP アドレス空間を表す。IPAM を作ると、プライベートスコープとパブリックスコープが 1 つずつ自動で作られる。プライベートスコープは、インターネットに広告（経路を知らせること）できないアドレス向けである。パブリックスコープは、通常、AWS からインターネットに広告できるアドレス向けである。プライベートスコープは追加で作れるが、パブリックスコープは追加できない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How IPAM works",
+          "url": "https://docs.aws.amazon.com/vpc/latest/ipam/how-it-works-ipam.html"
+        },
+        {
+          "title": "Create additional scopes",
+          "url": "https://docs.aws.amazon.com/vpc/latest/ipam/add-scope-ipam.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "vpc.ipam-scope-reuse",
+      "title": "スコープを分けてアドレスを再利用する",
+      "kind": "feature",
+      "text": "Amazon VPC IPAM のスコープ（IP アドレス空間を分ける入れ物）を使うと、互いに接続していない複数のネットワークで、アドレスの重複や競合を起こさずに、同じ IP アドレスを再利用できる。切り離された複数のプライベートネットワークに対応する必要があれば、プライベートスコープを追加できる。ただし、IPAM が検出したリソースのプライベート CIDR は、既定のプライベートスコープに取り込まれ、追加したスコープには現れない。VPC の CIDR は、既定のプライベートスコープから別のプライベートスコープへ移動できる。IPAM が監視する VPC の CIDR が、同じスコープ内の別の CIDR と重なっていると、重複の状態は Overlapping と表示される。監視から除外したリソースは、重複を評価されない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Create additional scopes",
+          "url": "https://docs.aws.amazon.com/vpc/latest/ipam/add-scope-ipam.html"
+        },
+        {
+          "title": "Monitor CIDR usage by resource",
+          "url": "https://docs.aws.amazon.com/vpc/latest/ipam/monitor-cidr-compliance-ipam.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "vpc.route-appliance-eni",
+      "title": "アプライアンスの ENI をルートのターゲットにする",
+      "kind": "feature",
+      "text": "VPC のルートテーブルでは、ルートのターゲットにアプライアンスのネットワークインターフェイス（ENI）を指定して、通信をアプライアンスに通せる。ここでのアプライアンスは、通信の検査などのためにサブネットに置く EC2 インスタンスである。サブネット間の通信は、VPC 内あてのローカルルートより細かいルートで、アプライアンスへ向けられる。このルートの宛先は、VPC にあるサブネットの CIDR ブロック全体と一致させる。API（CreateRoute）でルートを作るときに指定するターゲットは、1 つだけである。アプライアンスは、通信の送信元や宛先とは別のサブネットに置き、送信元/送信先チェックを無効にする必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Example routing options",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/route-table-options.html"
+        },
+        {
+          "title": "CreateRoute",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateRoute.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "vpc.route-server-failover",
+      "title": "故障時に ENI 向けのルートを切り替える方法",
+      "kind": "feature",
+      "text": "EC2 インスタンスのネットワークインターフェイス（ENI）に向けたルートを、故障時に切り替える例を 2 つ挙げる。1 つは、DNS の更新や複数 AZ のネットワークロードバランサーを選べない場合に、固定の IP アドレスを使う AWS のガイダンスである。Step Functions の制御で Lambda 関数がヘルスチェックし、失敗がしきい値に達すると、別の Lambda 関数がルートのターゲットをセカンダリのサブネットの ENI へ書き換える。もう 1 つは、Amazon VPC Route Server である。構成例では、2 台の装置（EC2 上のファイアウォールなど）が BGP で同じ宛先への経路を知らせる。優先側の装置が故障すると、ルートサーバーのエンドポイントが、ピアに設定した BFD で検出し、設定済みのルートテーブルが更新され、新しい通信は待機系の装置に送られる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How Amazon VPC Route Server works",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/route-server-how-it-works.html"
+        },
+        {
+          "title": "Dynamic routing in your VPC using VPC Route Server",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/dynamic-routing-route-server.html"
+        },
+        {
+          "title": "Guidance for Implementing Floating IP Addresses with Failover Capabilities on AWS",
+          "url": "https://docs.aws.amazon.com/solutions/implementing-floating-ip-addresses-with-failover-capabilities-on-aws/"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "vpc.route-gwlb-endpoint-failover",
+      "title": "GWLB エンドポイントへのルートと、故障時の動き",
+      "kind": "integration",
+      "text": "VPC のルートテーブルのターゲットに Gateway Load Balancer（GWLB）エンドポイントを指定すると、通信を GWLB に送れる。GWLB は、ファイアウォールなどの仮想アプライアンスの集まりに通信を分散する。GWLB はヘルスチェックでアプライアンスの故障を検出でき、新しいフロー（一続きの通信）を正常なアプライアンスへ送る。既存のフローは、既定では、ターゲットが故障しても同じターゲットへ送り続ける。ターゲットフェイルオーバーの設定を rebalance に変えると、登録解除の遅延の時間が過ぎたあと、既存のフローも正常なターゲットへ振り分け直せる。すぐには切り替わらない。故障と判定されるまでに、少なくとも、ヘルスチェックの間隔にしきい値の回数を掛けた時間がかかる。判定のあとも、新しいフローが正常なターゲットへ向くまで数分かかることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Example routing options",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/route-table-options.html"
+        },
+        {
+          "title": "Using the NAT gateway and Gateway Load Balancer with Amazon EC2 instances for centralized IPv4 egress",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/using-nat-gateway-and-gwlb-with-ec2.html"
+        },
+        {
+          "title": "Edit target group attributes for your Gateway Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/edit-target-group-attributes.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "vpc.flow-log-record-ports",
+      "title": "フローログに残るポート・プロトコル・許可拒否",
+      "kind": "feature",
+      "text": "VPC フローログのデフォルト形式のレコードには、通信の送信元ポート（srcport）と宛先ポート（dstport）、IANA のプロトコル番号（protocol）、通信の許可・拒否を示す action（受け入れた通信は ACCEPT、拒否した通信は REJECT）が含まれる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Flow log records",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "vpc.peering-lowest-cost",
+      "title": "VPC ピアリングは VPC 間の接続で全体のコストが最も低い",
+      "kind": "feature",
+      "text": "AWS の白書によると、VPC ピアリングは、VPC 同士をつなぐほかの方法と比べて、全体のコストが最も低く、合計の性能が最も高い。最も向くのは、一方の VPC のリソースがもう一方の VPC のリソースと通信する必要があり、両方の VPC の環境が管理され保護されていて、つなぐ VPC の数が（接続を個別に管理できるように）10 未満のときである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "VPC peering",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/vpc-peering.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "vpc.flow-logs-use-cases",
+      "title": "フローログの使い道",
+      "kind": "feature",
+      "text": "VPC フローログは、厳しすぎるセキュリティグループのルールの診断、インスタンスに届く通信の監視、ネットワークインターフェイスに出入りする通信の向きの確認などに役立つ。フローログを作成すると、設定したロググループ、バケット、配信ストリームで、レコードを取り出して見られる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Logging IP traffic using VPC Flow Logs - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "seeAlso": [

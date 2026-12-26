@@ -231,6 +231,20 @@
       "checkedAt": "2026-11-16"
     },
     {
+      "id": "efs.bursting-when-to-use",
+      "title": "Bursting は、Standard の保存量に応じて増えるスループットにしたいときに使う",
+      "kind": "feature",
+      "text": "Amazon EFS の Bursting スループットは、Standard ストレージクラスの保存量に応じて増えるスループットが必要なときに推奨される。ベースのスループットは、その保存量に比例する。Bursting を使ってみて、アプリケーションがスループットで制限されているとわかった場合（許可されたスループットの 80% を超えて使っている、バーストクレジットを使い切ったなど）は、Elastic か Provisioned を使うことが推奨される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon EFS performance specifications",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
       "id": "efs.general-purpose-performance",
       "title": "General Purpose は操作ごとの遅延が最も小さい",
       "kind": "feature",
@@ -511,6 +525,156 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "efs.one-zone-cost",
+      "title": "One Zone のファイルシステムは保存コストを下げられる",
+      "kind": "pricing",
+      "text": "Amazon EFS の One Zone ファイルシステムは、データを 1 つの AZ の中で冗長に保存する。データを複数の AZ に冗長に保存する Regional ファイルシステムと比べると、保存のコストを大きく下げられる。複数の AZ にまたがる耐障害性が要らないワークロードで検討する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Best practices for using Amazon EFS volumes with Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/efs-best-practices.html"
+        },
+        {
+          "title": "Features of Amazon EFS",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/features.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "efs.access-point-scope",
+      "title": "アクセスポイントはユーザーとルートディレクトリを強制できる",
+      "kind": "feature",
+      "text": "Amazon EFS のアクセスポイントは、それを通して行われるファイルシステムへのすべてのリクエストに、決めた POSIX のユーザーとグループを強制できる。強制する UID か GID を 0（root）にする場合は、NFS クライアントに IAM の ClientRootAccess の許可を与える必要がある。ルートディレクトリを強制すると、アクセスポイントを使うクライアントには、設定したディレクトリがルートになる。たとえばルートディレクトリが /data の場合、アクセスポイントを通して / をマウントすると、通さずに /data をマウントしたのと同じ結果になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Working with access points",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/efs-access-points.html"
+        },
+        {
+          "title": "Enforcing a user identity using an access point",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/enforce-identity-access-points.html"
+        },
+        {
+          "title": "Enforcing a root directory with an access point",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/enforce-root-directory-access-point.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "efs.access-point-policy",
+      "title": "使うアクセスポイントを IAM ポリシーで限定する",
+      "kind": "feature",
+      "text": "Amazon EFS では、IAM ロールで識別される NFS クライアントが、特定のアクセスポイントだけにアクセスできるように、ポリシーで制限できる。条件キー elasticfilesystem:AccessPointArn で、マウントに使うアクセスポイントの ARN を指定する。ファイルシステムポリシーを設定していない間は、既定のポリシーが有効で、マウントターゲットで接続できる匿名のクライアントにフルアクセスを許す。IAM でクライアントのアクセスを制御するには、EFS マウントヘルパーでのマウントが必要である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using access points in IAM policies",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/access-points-iam-policy.html"
+        },
+        {
+          "title": "Using IAM to control access to file systems",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/iam-access-control-nfs-efs.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "efs.ia-access-charge",
+      "title": "IA は読み取りとストレージクラス間の移動に料金がかかる",
+      "kind": "pricing",
+      "text": "Amazon EFS の低頻度アクセス（IA）は、四半期に数回しか使わないデータ向けで、保存の料金が Standard より安い。一方、IA や Archive のファイルを読み取ったときと、ライフサイクル管理でデータをストレージクラスの間で移したときには、データアクセス料金がかかる。ただし、ライフサイクル管理を有効にしたファイルシステムを AWS Backup でバックアップするときは、データアクセス料金はかからない。IA のファイルを、アクセスされたら Standard へ戻すようにすると、アクセス料金が際限なく増えるリスクがなくなる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Features of Amazon EFS",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/features.html"
+        },
+        {
+          "title": "Amazon EFS Infrequent Access",
+          "url": "https://aws.amazon.com/efs/features/infrequent-access/"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "efs.transition-into-standard",
+      "title": "アクセスされたら Standard へ戻す設定",
+      "kind": "feature",
+      "text": "Amazon EFS のライフサイクル管理の Transition into Standard は、低頻度アクセス（IA）や Archive のファイルを、アクセスされたときに Standard へ戻すかどうかを決める設定である。AWS マネジメントコンソールで推奨設定のファイルシステムを作ると、既定値は None で、アクセスされても戻らない。On first access にすると、IA や Archive のファイルは、アクセスされたときに Standard へ移る。この移動の判定では、ディレクトリの一覧表示などのメタデータの操作は、アクセスに数えない。IA から戻すと、その後のアクセスのレイテンシーが改善する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Configuring lifecycle policies",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/enable-lifecycle-management.html"
+        },
+        {
+          "title": "Managing storage lifecycle",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html"
+        },
+        {
+          "title": "Amazon EFS Infrequent Access",
+          "url": "https://aws.amazon.com/efs/features/infrequent-access/"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "efs.dns-name-same-az",
+      "title": "ファイルシステムの DNS 名には同じ AZ のマウントターゲットが要る",
+      "kind": "constraint",
+      "text": "Amazon EFS のファイルシステムの DNS 名は、接続する EC2 インスタンスと同じ AZ にあるマウントターゲットの IP アドレスに解決される。この名前解決には、クライアントと同じ AZ にマウントターゲットがあることが必要である。マウントコマンドで DNS 名を使うには、EC2 インスタンスがファイルシステムと同じ VPC の中で Amazon の DNS サーバーを使い、その VPC で DNS Resolution と DNS Hostnames の両方が有効である必要もある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Mounting on Amazon EC2 with a DNS name",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/mounting-fs-mount-cmd-dns-name.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "efs.mount-across-az",
+      "title": "別の AZ のマウントターゲットを使う",
+      "kind": "feature",
+      "text": "Amazon EFS には、ファイルシステムの DNS 名とは別に、後方互換のために残されているマウントターゲットごとの DNS 名があり、別の AZ からでも名前解決できる。One Zone のファイルシステムは、マウントターゲットを 1 つしか持てない。One Zone を別の AZ の EC2 インスタンスから EFS マウントヘルパーでマウントするときは、ファイルシステムの AZ 名か、マウントターゲットの DNS 名を指定する。EC2 と別の AZ のマウントターゲットを使うと、ファイル操作のレイテンシーが増えることもある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Mounting on Amazon EC2 with a DNS name",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/mounting-fs-mount-cmd-dns-name.html"
+        },
+        {
+          "title": "Mounting One Zone file systems",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/mounting-one-zone.html"
+        },
+        {
+          "title": "Prerequisites for using the EFS mount helper",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/mount-helper-prerequisites.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "efs.cross-az-transfer-charge",
+      "title": "別の AZ のマウントターゲットを使うと料金がかかる",
+      "kind": "pricing",
+      "text": "Amazon EFS で、EC2 インスタンスとは別の AZ にあるマウントターゲットを使うと、AZ をまたいで送るデータに、EC2 の標準の料金がかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Prerequisites for using the EFS mount helper - Amazon Elastic File System",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/mount-helper-prerequisites.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [
@@ -534,5 +698,5 @@
   ],
   "createdBy": "cx19",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-24"
+  "updatedAt": "2026-12-25"
 }

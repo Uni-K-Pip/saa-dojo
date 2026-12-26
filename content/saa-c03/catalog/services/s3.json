@@ -632,15 +632,19 @@
       "id": "s3.versioning",
       "title": "S3 バージョニング",
       "kind": "feature",
-      "text": "S3 バージョニングは、同じバケット内にオブジェクトの複数のバージョンを保持する機能で、意図しない削除や上書き、アプリケーションの障害から復元できる。バージョニングを有効にする前から存在したオブジェクトのバージョン ID は null になる。",
+      "text": "S3 バージョニングは、同じバケット内にオブジェクトの複数のバージョンを保持する機能で、意図しない削除や上書き、アプリケーションの障害から復元できる。バージョニングを有効にする前から存在したオブジェクトのバージョン ID は null になる。バージョニングが有効なバケットでは、バージョン ID を指定しない削除はオブジェクトを完全には削除せず、削除マーカーを追加する。バージョン ID を指定した削除は、そのバージョンを完全に削除し、元に戻せない。",
       "depth": "core",
       "sources": [
         {
           "title": "What is Amazon S3? - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+        },
+        {
+          "title": "Deleting object versions from a versioning-enabled bucket - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectVersions.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-25"
     },
     {
       "id": "s3.default-encryption-new-objects",
@@ -1650,6 +1654,74 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "s3.replication-role-and-uses",
+      "title": "レプリケーションの IAM ロールと CRR・SRR の用途",
+      "kind": "feature",
+      "text": "S3 のライブレプリケーションでは、IAM ロールを作ってレプリケーション設定に指定し、オブジェクトを複製する権限を S3 に与える。送信元と宛先のバケットの所有アカウントが異なる場合は、宛先バケットの所有者も、レプリカ（複製したオブジェクト）を保存する権限を、送信元バケットの所有者に与える必要がある。別のリージョンへ複製する CRR は、利用者に近いリージョンにコピーを置いて遅延を減らすことや、コンプライアンス、災害復旧などに使える。同じリージョン内で複製する SRR は、複数のバケットやアカウントにあるログを 1 つのバケットに集約することなどに使える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Setting up permissions for live replication",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/setting-repl-config-perm-overview.html"
+        },
+        {
+          "title": "Replicating objects within and across Regions",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html"
+        },
+        {
+          "title": "Amazon S3 Replication",
+          "url": "https://aws.amazon.com/s3/features/replication/"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "s3.presigned-url-credential-expiry",
+      "title": "署名付き URL と認証情報・権限の失効",
+      "kind": "constraint",
+      "text": "S3 の署名付き URL は、一般に、作成に使った認証情報が取り消されるか、削除されるか、無効化されると、それより後の有効期限を指定していても期限切れになる。一時的な認証情報で作った URL は、その認証情報の期限が切れると期限切れになる。また、署名バージョン 4 の署名付き URL では、署名に使った認証情報の持ち主に、リクエストを処理する時点でその操作の権限がなければ、リクエストは拒否される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Download and upload objects with presigned URLs",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html"
+        },
+        {
+          "title": "Overview of presigned URLs",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/presigned-url-best-practices/overview.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "s3.access-point-policy-scope",
+      "title": "アクセスポイントポリシーの制限と許可の効き方",
+      "kind": "constraint",
+      "text": "S3 のアクセスポイントポリシーに書いた制限は、そのアクセスポイントを通したリクエストだけに適用される。バケットにアクセスポイントを付けても、それを通さずにバケットへ行う既存の操作は、これまでどおり動く。ポリシーでは、特定のプレフィックスを持つオブジェクトについて、利用者に GET や PUT を許可できる。バケットに付けたアクセスポイントでこの許可が効くには、バケット側でも同じアクセスを許可している必要がある。その方法は 2 つある。推奨されるのは、バケットポリシーで、アクセスの制御をバケットのアクセスポイントに任せる方法で、バケットへの直接アクセスが要らない用途に勧められている。もう 1 つは、同じ権限をバケットポリシーにも書く方法である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Configuring IAM policies for using access points",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-policies.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "s3.lifecycle-newer-noncurrent-versions",
+      "title": "残す非現行バージョンの数の指定",
+      "kind": "feature",
+      "text": "S3 ライフサイクルの NoncurrentVersionExpiration アクションには、非現行になってからの日数（NoncurrentDays）に加えて、残す新しい非現行バージョンの数（NewerNoncurrentVersions、1〜100）を指定できる。数も指定すると、新しい方から指定した数の非現行バージョンは残る。それより古い非現行バージョンのうち、日数の値も超えたものが、完全に削除される。数を指定するには、ルールに Filter 要素も必要である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Lifecycle configuration elements",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "references": [

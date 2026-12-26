@@ -37,7 +37,7 @@ function LessonView({ lesson, lessons }: { lesson: LessonMeta; lessons: LessonMe
   const body = use(loadLessonBody(lesson.id));
   const index = use(loadQuestionIndex());
   const blueprint = use(loadBlueprint());
-  const { events, history } = useStudy();
+  const { events, history, settings } = useStudy();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const readAt = lessonReadMap(events).get(lesson.id);
@@ -104,6 +104,7 @@ function LessonView({ lesson, lessons }: { lesson: LessonMeta; lessons: LessonMe
         {body ? (
           <Markdown
             marks={body.marks}
+            showMarks={settings.factMarks}
             onCheckAnswer={(answer) => void appendEvent({ type: 'check-answer', lessonId: lesson.id, ...answer })}
             renderQuestionRef={(qid) =>
               quizSet.has(qid) ? (

@@ -348,6 +348,20 @@
       "checkedAt": "2026-12-06"
     },
     {
+      "id": "fsx.ontap-snapshots",
+      "title": "ONTAP のスナップショットは、ある時点のボリュームの読み取り専用のイメージ",
+      "kind": "feature",
+      "text": "Amazon FSx for NetApp ONTAP のスナップショットは、ある時点のボリュームの読み取り専用のイメージである。ボリュームのファイルを誤って削除したり変更したりすることへの備えになる。利用者は、前のスナップショットから個々のファイルやフォルダーを表示して復元し、変更を取り消したり、削除した内容を取り戻したりできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Protecting your data with snapshots",
+          "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/snapshots-ontap.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
       "id": "fsx.openzfs-snapshots-clones",
       "title": "OpenZFS のスナップショットとクローン",
       "kind": "feature",
@@ -442,6 +456,58 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "fsx.lustre-scratch-cost",
+      "title": "Lustre のスクラッチは一時処理の費用を抑える",
+      "kind": "feature",
+      "text": "Amazon FSx for Lustre のスクラッチファイルシステムは、データを複製しない方式で、一時的で短期のデータ処理の費用を下げるために使える。短期で処理の負荷が高いワークロードに、コストを最適化したストレージが必要なときに使う。ただし、ファイルサーバーが故障すると、そのサーバーのデータは残らない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Storage - Amazon EKS",
+          "url": "https://docs.aws.amazon.com/eks/latest/best-practices/cost-opt-storage.html"
+        },
+        {
+          "title": "Deployment and storage class options for FSx for Lustre file systems",
+          "url": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/using-fsx-lustre.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "fsx.ontap-storage-efficiency",
+      "title": "ONTAP の圧縮・重複排除と階層化による費用の削減",
+      "kind": "feature",
+      "text": "Amazon FSx for NetApp ONTAP は、圧縮と重複排除に対応し、データが使うストレージ容量を減らして費用を下げられる。これらはボリュームごとに有効にする機能で、既定では無効である（バックアップのデータでは、設定に関係なく常に有効）。SSD 層から容量プール層へデータを移すかどうかと時期を決める階層化ポリシーを、ボリュームの要件に合わせて選ぶことでも、ストレージの費用を下げられる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Managing storage capacity",
+          "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/managing-storage-capacity.html"
+        },
+        {
+          "title": "FSx for NetApp ONTAP Features",
+          "url": "https://aws.amazon.com/fsx/netapp-ontap/features/"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "fsx.lustre-s3-auto-import",
+      "title": "S3 の変化を Lustre の一覧に自動で取り込む",
+      "kind": "feature",
+      "text": "Amazon FSx for Lustre では、S3 バケットとのデータリポジトリの関連付けに、New（追加）、Changed（変更）、Deleted（削除）の 1 つ以上を選ぶインポートポリシーを設定できる。選んだ変化が S3 で起きると、ファイルとディレクトリの一覧が自動で更新される。ポリシーがなければ、自動では更新されない。ポリシーを設定しても、自動の更新はベストエフォートで、必要な権限がない場合や、S3 バケットにある FSx のイベント通知設定が変更・削除された場合などは、更新できない。ディレクトリに当たるオブジェクトの削除は、ファイルシステム側のディレクトリが空のときだけ反映される。S3 ライフサイクルの有効期限切れによる削除など、自動で同期されない操作もある。自動の取り込みには、ファイルシステムと S3 バケットが同じリージョンにあることも必要である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Automatically import updates from your S3 bucket",
+          "url": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/autoimport-data-repo-dra.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [
@@ -463,5 +529,5 @@
   ],
   "createdBy": "cx20",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-24"
+  "updatedAt": "2026-12-25"
 }

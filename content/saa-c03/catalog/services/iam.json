@@ -928,6 +928,20 @@
       "checkedAt": "2026-11-24"
     },
     {
+      "id": "iam.least-privilege-start-minimum",
+      "title": "最小権限は、最小限の許可から始めて、必要に応じて足す",
+      "kind": "feature",
+      "text": "IAM ポリシーを作るときは、最小権限、つまり作業に必要な許可だけを与えるという、標準的なセキュリティの助言に従う。ユーザーやロールが何をする必要があるかを決め、その作業だけができるポリシーを作る。最小限の許可から始めて、必要に応じて許可を足すほうが、緩すぎる許可から始めてあとで締めるより安全である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Policies and permissions in AWS Identity and Access Management",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
       "id": "iam.federation-idp-same-account",
       "title": "フェデレーションの IdP はロールと同じアカウントに置く",
       "kind": "constraint",
@@ -977,15 +991,20 @@
       "id": "iam.policy-evaluation-exceptions",
       "title": "信頼ポリシーとキーポリシーでの明示的な許可",
       "kind": "constraint",
-      "text": "同じ AWS アカウント内のアクセスでも、IAM ロールの信頼ポリシーと AWS KMS のキーポリシーでは、それぞれのポリシー自体が対象のプリンシパルを明示的に許可する必要がある。他のサービスでも、同じアカウント内のアクセスにリソースベースのポリシーで明示的な許可が必要な場合がある。",
+      "text": "同じ AWS アカウント内のアクセスを、アイデンティティベースのポリシーかリソースベースのポリシーで許可する場合、多くのリソースでは、明示的な許可はどちらか一方にあればよい。IAM ロールの信頼ポリシーと AWS KMS のキーポリシーは例外で、そのポリシー自体に明示的な許可の記述が必要である。KMS のキーポリシーでは、IAM ユーザーやロールを直接許可するほか、キーを所有するアカウントを許可して、IAM ポリシーでキーへのアクセスを許可できるようにする形がある（既定のキーポリシーはこの許可を含む）。IAM と KMS 以外でも、リソースベースのポリシーに明示的な許可が必要な場合がある。",
       "depth": "detail",
       "sources": [
         {
           "title": "How AWS enforcement code logic evaluates requests to allow or deny access - AWS Identity and Access Management",
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html"
+        },
+        {
+          "title": "Default key policy",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html"
         }
       ],
-      "checkedAt": "2026-11-25"
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
     },
     {
       "id": "iam.policy-resource-element",
@@ -1142,6 +1161,143 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "iam.passrole-permission",
+      "title": "サービスにロールを渡す iam:PassRole",
+      "kind": "constraint",
+      "text": "多くの AWS サービスの設定では、サービスに IAM ロールを渡す必要がある。渡されたサービスは、あとでそのロールを引き受け（ロールの権限を一時的に使い）、ユーザーに代わって操作する。ロールを渡すユーザーには iam:PassRole の権限が要る。たとえば、ロールを付けた EC2 インスタンスの起動を許可するポリシーの例では、ec2:RunInstances などに加えて、iam:PassRole も許可している。iam:PassRole は API の呼び出しではなく権限なので、CloudTrail に PassRole のログは残らない。どのロールを渡したかは、ロールを受け取るリソースを作成または変更した操作のログで確かめる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Grant a user permissions to pass a role to an AWS service",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html"
+        },
+        {
+          "title": "Grant permissions to attach an IAM role to an instance",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/permission-to-pass-iam-roles.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "iam.passrole-resource-scope",
+      "title": "渡せるロールは Resource で絞る",
+      "kind": "feature",
+      "text": "iam:PassRole で渡せるロールは、ポリシーの Resource 要素にロールの ARN を書いて絞れる。Resource を * にすると、EC2 の場合、自分のアカウントの IAM ロールならどれでもインスタンスに渡せるようになる。ユーザーに持たせたい以上の権限を持つロールは、渡せないようにする。たとえば、S3 を操作できないユーザーでも、S3 の操作を許可するロールをサービスに渡せると、サービスがそのユーザーに代わって S3 を操作できることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Grant a user permissions to pass a role to an AWS service",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html"
+        },
+        {
+          "title": "Grant permissions to attach an IAM role to an instance",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/permission-to-pass-iam-roles.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "iam.passed-to-service-key",
+      "title": "iam:PassedToService で渡し先を絞る",
+      "kind": "feature",
+      "text": "条件キー iam:PassedToService を使うと、ユーザーがロールを渡せる先を特定のサービスに限定できる。サービスは、cloudwatch.amazonaws.com のようなサービスプリンシパル（サービスを表す名前）で指定する。サービスが受け取ったロールを別のサービスに渡す場合、このキーの値に含まれるのは、途中のサービスではなく、最後にロールを引き受けるサービスである。このキーに対応していないサービスもある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "IAM and AWS STS condition context keys",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "iam.root-task-policies",
+      "title": "特権セッションのタスクポリシー",
+      "kind": "feature",
+      "text": "メンバーアカウントの特権セッションを CLI や API で始めるときは、できる操作を絞るタスクポリシーの指定が要る。タスクポリシーは AWS 管理ポリシーから選ぶ。IAMAuditRootUserCredentials はルートユーザーの認証情報の状態の確認に、IAMDeleteRootUserCredentials はその認証情報の削除に使う。IAMCreateRootUserPassword は、ルートユーザーの認証情報がないメンバーアカウントで、ルートユーザーのパスワードの復旧を許可するために使う。S3UnlockBucketPolicy は、設定の誤りですべてのプリンシパルを拒否している S3 バケットポリシーの削除に、SQSUnlockQueuePolicy は、すべてのプリンシパルを拒否している SQS キューのポリシーの削除に使う。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Perform a privileged task on an AWS Organizations member account",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user-privileged-task.html"
+        },
+        {
+          "title": "AWS managed policies for AWS Identity and Access Management, IAM Access Analyzer, and account access manager",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/security-iam-awsmanpol.html"
+        },
+        {
+          "title": "AssumeRoot",
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoot.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "iam.root-audit-task",
+      "title": "ルートユーザーの認証情報の状態を調べるタスク",
+      "kind": "feature",
+      "text": "タスクポリシー IAMAuditRootUserCredentials を使う特権セッションでは、メンバーアカウントのルートユーザーの認証情報の状態を調べられる。パスワードの有無、アクセスキーの有無と最後に使った時期、署名証明書の有無、MFA デバイスを確認できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS managed policies for AWS Identity and Access Management, IAM Access Analyzer, and account access manager",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/security-iam-awsmanpol.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "iam.root-session-duration",
+      "title": "特権セッションは最長 15 分",
+      "kind": "quota",
+      "text": "sts:AssumeRoot で始める特権セッションの長さは、最大 900 秒（15 分）である。長さは DurationSeconds で指定し、指定しないときの値も 900 秒である。900 秒より大きい値を指定すると、操作は失敗する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AssumeRoot",
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoot.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "iam.condition-and-or-logic",
+      "title": "Condition の評価は、演算子とキーが AND、複数の値が OR か NOR",
+      "kind": "constraint",
+      "text": "IAM ポリシーの Condition に条件演算子（StringEquals など）が複数あるときは、AND で評価する。1 つの演算子の中にキー（条件で調べる項目）が複数あるときも AND である。その文の Allow や Deny が働くには、Condition の中のすべてのキーの条件が真になる必要がある。複数の値に対応するキー（大半のキーが対応する）に値を複数書くと、OR で評価し、どれかに一致すればそのキーの条件は真になる。ただし、StringNotEquals などの否定一致の演算子では NOR になり、どの値にも一致しないときだけ真になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Conditions with multiple context keys or values",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-logic-multiple-context-keys-or-values.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "iam.boundary-required-on-create",
+      "title": "権限の境界を付けた作成だけを許可する",
+      "kind": "feature",
+      "text": "IAM の権限管理を委任するときは、条件キー iam:PermissionsBoundary を使い、指定したポリシーを権限の境界（permissions boundary）として付ける場合にだけ、委任先に IAM ユーザーの作成を許可できる。公式の例では、境界を付けない IAM ユーザーの作成は拒否される。この条件キーは、IAM エンティティ（ユーザーまたはロール）の境界に指定のポリシーが設定されているかでアクセスを絞るもので、IAM ロールを作る iam:CreateRole にも使える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Permissions boundaries for IAM entities",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
+        },
+        {
+          "title": "IAM and AWS STS condition context keys",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html"
+        },
+        {
+          "title": "Actions, resources, and condition keys for AWS Identity and Access Management (IAM)",
+          "url": "https://docs.aws.amazon.com/service-authorization/latest/reference/list_iam.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [
@@ -1166,5 +1322,5 @@
   ],
   "createdBy": "sc3",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-24"
+  "updatedAt": "2026-12-25"
 }

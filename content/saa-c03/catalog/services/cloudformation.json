@@ -364,6 +364,78 @@
         }
       ],
       "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "cloudformation.service-role",
+      "title": "サービスロールでスタックを操作する",
+      "kind": "feature",
+      "text": "CloudFormation のサービスロールは、CloudFormation がユーザーに代わってスタックのリソースを作成・更新・削除するための IAM ロールである。既定では、CloudFormation はユーザーの認証情報から作る一時的なセッションで操作する。サービスロールを指定すると、そのロールの認証情報を使う。そのため、CloudFormation ができる操作を、ユーザー自身ができる操作とは違う範囲に決められる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "CloudFormation service role",
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-servicerole.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "cloudformation.service-role-persists",
+      "title": "指定したロールはスタックに使われ続ける",
+      "kind": "constraint",
+      "text": "スタックにサービスロールを指定すると、CloudFormation はそのスタックのすべての操作で常にそのロールを使う。スタックの作成後にロールを外すことはできないが、コンソールでスタックを更新するときや、API の DeleteStack でスタックを削除するときに、別のロールへ変えられる。そのスタックを操作する権限があるほかのユーザーは、iam:PassRole の権限がなくても、このロールを使える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "CloudFormation service role",
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-servicerole.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "cloudformation.service-role-least-privilege",
+      "title": "サービスロールは最小権限にする",
+      "kind": "constraint",
+      "text": "サービスロールを指定するユーザーは、事前に、そのロールを渡す iam:PassRole の権限があることを確認する。ユーザーが持つべきでない権限がロールに含まれると、意図せずユーザーの権限が広がることがある。CloudFormation のサービスロールには、必要な最小限の権限だけを与える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CloudFormation service role",
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-servicerole.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "cloudformation.stack-policy-protect",
+      "title": "スタックポリシーで意図しない更新を防ぐ",
+      "kind": "feature",
+      "text": "スタックポリシーは、CloudFormation スタックの指定したリソースに対して実行できる更新操作を決める JSON の文書である。スタックの更新中に、リソースが意図せず更新・置き換え・削除されるのを防げる。ポリシーを設定していないスタックでは、すべてのリソースですべての更新操作が許可される。ポリシーは作成時に設定できるほか、既存のスタックには AWS CLI で設定できる。設定すると、すべてのリソースが既定で保護されるので、更新を許すリソースには Allow を明示する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Prevent updates to stack resources",
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/protect-stack-resources.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "cloudformation.stack-policy-scope",
+      "title": "スタックポリシーは IAM の代わりではない",
+      "kind": "constraint",
+      "text": "スタックポリシーは、そのスタックを更新しようとするすべての CloudFormation ユーザーに適用され、ユーザーごとに別のポリシーは付けられない。適用されるのはスタックの更新中だけで、IAM ポリシーのようなアクセス制御はしない。特定のリソースを誤って更新しないための安全装置として使い、AWS のリソースや操作へのアクセスの制御には IAM を使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Prevent updates to stack resources",
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/protect-stack-resources.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [
@@ -386,5 +458,5 @@
   ],
   "createdBy": "cx33",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-14"
+  "updatedAt": "2026-12-25"
 }

@@ -489,6 +489,104 @@
         }
       ],
       "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "organizations.scp-full-aws-access",
+      "title": "FullAWSAccess は最初から付く SCP",
+      "kind": "feature",
+      "text": "AWS Organizations は、ルート・OU・アカウントに、すべてのサービスと操作を許可する AWS 管理の SCP（使える権限の上限を決めるポリシー）「FullAWSAccess」を付ける。SCP を有効にしたときや、OU などを作成したときに付く。組織のいずれかの階層でこのポリシーを外し、操作を許可する SCP がその階層に 1 つも残らないと、SCP の評価では、その階層の配下のメンバーアカウントのどの操作も許可されない。メンバーアカウントに付いた物を外し、操作を許可する SCP がそこに 1 つも残らない場合も、SCP の評価では、そのアカウントのどの操作も許可されない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "SCP evaluation",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html"
+        },
+        {
+          "title": "SCP syntax",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_syntax.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "organizations.scp-overlapping-allow",
+      "title": "FullAWSAccess が残る所に Allow の SCP を足しても絞れない",
+      "kind": "constraint",
+      "text": "SCP の Allow の文は、より広い Allow や範囲が重なる Allow に上書きされることがある。そのため、Allow の文と、許可がなければ拒否される仕組みだけに頼ると、意図しないアクセスを許すことがある。たとえば、EC2 の一部の操作だけを Allow する SCP を付けても、同じルート・OU・アカウントに、すべてを許可する FullAWSAccess が付いたままなら、足した SCP に効果はない。なお、SCP では、Allow の文にも Deny の文にも Condition（条件）を書ける。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "SCP evaluation",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html"
+        },
+        {
+          "title": "SCP syntax",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_syntax.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "organizations.scp-deny-or-allow-list",
+      "title": "SCP の拒否リストと許可リスト",
+      "kind": "feature",
+      "text": "SCP で使える操作を絞る方法には、拒否リストと許可リストがある。拒否リストは、FullAWSAccess を付けたまま、Deny の文を書いた SCP を足す。許可リストは、FullAWSAccess を、使うサービスだけを Allow する SCP に置き換える。置き換えるときは、代わりの SCP を付けてから FullAWSAccess を外す。置き換えると、新しい AWS サービスは、SCP を更新して明示的に許可するまで使えない。置き換えは、ルートだけでも、すべての階層でもできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "DetachPolicy",
+          "url": "https://docs.aws.amazon.com/organizations/latest/APIReference/API_DetachPolicy.html"
+        },
+        {
+          "title": "SCP evaluation",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "organizations.backup-policy",
+      "title": "バックアップポリシーで中央から配る",
+      "kind": "integration",
+      "text": "AWS Organizations のバックアップポリシーは、組織内のアカウントの AWS リソースに対して、AWS Backup のバックアッププランを中央で管理して適用する仕組みである。ポリシーは JSON の文書で、組織のルート、OU、個々のアカウントに付けられる。上の階層に付けたポリシーは、下の OU やアカウントに継承される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Backup policies",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_backup.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "organizations.backup-policy-contents",
+      "title": "バックアップポリシーに書くもの",
+      "kind": "feature",
+      "text": "Organizations のバックアップポリシーでは、ルール、対象のリージョン、対象のリソースの選び方を決める。必須の設定は、親からの継承を合わせた有効なポリシーでそろっていればよく、親が変更を禁じていなければ、子のポリシーには親から変える設定だけを書くこともできる。ルールには、開始の予定（UTC の cron 式）と保存先のボールトが必須で、復旧ポイントを削除するまでの日数なども指定できる。リソースは、タグで選ぶ書き方か、リソースの種類で選ぶ書き方のどちらかを使う。種類とタグの条件を組み合わせるときは、種類で選ぶ書き方を使う。AWS Backup が引き受ける IAM ロールの指定も必須である。ロールは、バックアッププランを最初に作るときに存在している必要がある。ボールトは、プランの実行前に、有効なポリシーを受け取る各アカウントの、指定した各リージョンに用意しておく必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Backup policy syntax and examples",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_backup_syntax.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "organizations.backup-policy-effective",
+      "title": "バックアップポリシーからできたプランは各アカウントで変更できない",
+      "kind": "constraint",
+      "text": "バックアップポリシーは、ルート、親の OU、アカウントに付けたものが継承の規則で合わさり、アカウントごとの「有効なポリシー」になる。そこからできるバックアッププランは、各アカウントの AWS Backup コンソールに表示されるが、そのアカウントでは内容を変更できない（プランのタグの追加と削除は API でできる）。有効なポリシーに必要な要素がそろわないと、対象のリソースはバックアップされない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Backup policies",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_backup.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [

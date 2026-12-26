@@ -852,6 +852,134 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "lambda.memory-increase-cost",
+      "title": "メモリを増やしたときの時間と費用",
+      "kind": "pricing",
+      "text": "Lambda Event Functions の既定のコンピューティングタイプでは、メモリを増やすと、使える vCPU も増える。AWS の .NET 向けの手引きは、メモリや CPU の不足が処理の速さを決めているアプリケーションでは、これによって呼び出しの時間が短くなり、全体の費用も下がる可能性があるとしている。同じ手引きが示す、素数を計算する 1 スレッドの関数の例では、1,769 MB までは費用が安定する。それより増やすと 1 vCPU を超えるが、この関数は追加の能力を使えないので、性能が上がらず費用が増える。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Consider serverless.NET - AWS Prescriptive Guidance",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/optimize-costs-microsoft-workloads/net-serverless.html"
+        },
+        {
+          "title": "Configure Lambda Event Function memory - AWS Lambda",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html"
+        },
+        {
+          "title": "Lambda Managed Instances",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "lambda.event-filtering",
+      "title": "イベントフィルターで渡すレコードを絞る（使えるソースと数の上限）",
+      "kind": "feature",
+      "text": "Lambda のイベントフィルターは、ストリームやキューのどのレコードを関数に送るかを制御する。DynamoDB、Kinesis Data Streams、SQS、Amazon MQ、Amazon MSK、セルフマネージドの Apache Kafka のイベントソースマッピングで使える。1 つのフィルターに複数の項目の条件を並べると、$or を使わない限り、そのすべてを満たす必要がある（AND）。フィルターを複数付けると、1 つ以上を満たすレコードが関数に送られ（OR）、どれも満たさないレコードは破棄される。フィルターは 1 つのマッピングに既定で 5 つまでで、最大 10 までの引き上げを申請できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Control which events Lambda sends to your Event Function",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "lambda.event-filtering-unmatched-records",
+      "title": "フィルターに合わないレコードの扱い",
+      "kind": "feature",
+      "text": "Lambda のイベントフィルターの条件を満たさないレコードの扱いは、イベントソースで違う。SQS では、Lambda がメッセージをキューから自動で削除する。Kinesis と DynamoDB では、フィルターがレコードを評価すると、ストリームの読み取り位置はそのレコードの先へ進む。レコードは、ストリームの保持期間のあとに自動で削除される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Control which events Lambda sends to your Event Function",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "lambda.event-filtering-dynamodb-images",
+      "title": "Lambda のフィルターで DynamoDB の変更前後の値を条件にする",
+      "kind": "integration",
+      "text": "DynamoDB Streams をイベントソースにする Lambda のイベントフィルターでは、NewImage（変更後の項目）と OldImage（変更前の項目）の属性の値を条件にできる。1 つのフィルターに両方を書くと、たとえば、担当者の属性が変更前は A、変更後は B のレコードに絞れる。ただし、テーブルに数値で保存した値でも、数値の一致や範囲を判定する演算子は使えない。変更前後の両方の項目をストリームに書き込むには、StreamViewType（ストリームに書き込む情報の種類）を NEW_AND_OLD_IMAGES にする。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using event filtering with a DynamoDB event source",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-ddb-filtering.html"
+        },
+        {
+          "title": "Change data capture for DynamoDB Streams",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "lambda.batch-size-and-window",
+      "title": "バッチサイズとバッチウィンドウ",
+      "kind": "feature",
+      "text": "Lambda のイベントソースマッピングは、ストリームやキューからレコードを読み、まとめたバッチで関数を呼び出す。バッチサイズは 1 つのバッチの最大件数、バッチウィンドウはレコードを集める最大の時間である。集める時間が上限に達する、件数がバッチサイズに達する、ペイロード（渡すデータ）が 6 MB に達する、のどれかで関数を呼び出す。Kinesis、DynamoDB、SQS では、バッチウィンドウは既定で 0 秒で、レコードが取得できしだい呼び出す。SQS でバッチウィンドウを使っていて、キューのトラフィック（メッセージの流れ）がごく少ない場合は、ウィンドウを 20 秒より短くしても、呼び出しまで最大 20 秒待つことがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "How Lambda processes records from stream and queue-based event sources",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html"
+        },
+        {
+          "title": "Using Lambda with Amazon SQS",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html"
+        }
+      ],
+      "checkedAt": "2026-12-25",
+      "recheck": "default-value"
+    },
+    {
+      "id": "lambda.batching-larger-batches",
+      "title": "バッチを大きくしたときの効果",
+      "kind": "feature",
+      "text": "Lambda のイベントソースマッピングのバッチサイズは、1 回の呼び出しで関数に送るレコードの最大件数を決める。大きくすると、呼び出しのオーバーヘッドを多くのレコードで分け合え、スループットが上がることが多い。SQS では、少ない件数で関数を呼び出すのを避けるために、バッチウィンドウを設定して、メッセージを最大 5 分までためられる。FIFO キューでバッチウィンドウを使うには、プロビジョニングモードが必要である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How Lambda processes records from stream and queue-based event sources",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html"
+        },
+        {
+          "title": "Using Lambda with Amazon SQS",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "lambda.event-filtering-vs-batching",
+      "title": "バッチの設定とイベントフィルターの役割の違い",
+      "kind": "feature",
+      "text": "Lambda のイベントソースマッピングで、バッチサイズは 1 つのバッチの最大件数を、バッチウィンドウはレコードを集める最大の時間を決める。どのレコードを関数に送るかは、イベントフィルターで制御する。イベントフィルターを使えるのは、対応するイベントソースだけである。SQS では、イベントフィルターを設定しないと、関数に関係のないメッセージが届き、不要な呼び出しが起こることがある。SQS でのフィルターの設定は、関数へのトラフィックを減らすのに役立つ。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How Lambda processes records from stream and queue-based event sources",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html"
+        },
+        {
+          "title": "Control which events Lambda sends to your Event Function",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html"
+        },
+        {
+          "title": "Benefits of using Lambda event filters for Amazon SQS event sources",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/lambda-event-filtering-partial-batch-responses-for-sqs/benefits-lambda-event-filters.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
     }
   ],
   "seeAlso": [

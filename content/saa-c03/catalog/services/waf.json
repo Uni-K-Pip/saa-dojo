@@ -387,6 +387,43 @@
       ],
       "checkedAt": "2026-12-23",
       "recheck": "default-value"
+    },
+    {
+      "id": "waf.rate-scope-down",
+      "title": "スコープダウンで数える対象を絞る",
+      "kind": "feature",
+      "text": "スコープダウンステートメントは、AWS WAF のレートベースのルールなどの中に追加して、評価するリクエストの範囲を絞る条件である。レートベースのルールに追加すると、条件に合うリクエストだけを数えてレート制限する。例えば、特定の地域からのリクエストだけを数えて制限できる。追加しない場合は、ルールが評価するすべてのリクエストがレート制限の対象になる。ただし、リクエストの集約の選択肢に Count all を選ぶときは、追加が必須である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using scope-down statements in AWS WAF",
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-scope-down-statements.html"
+        },
+        {
+          "title": "Rate-based rule high-level settings in AWS WAF",
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-high-level-settings.html"
+        }
+      ],
+      "checkedAt": "2026-12-26",
+      "recheck": "default-value"
+    },
+    {
+      "id": "waf.rate-count-all",
+      "title": "Count all は対象全体をまとめて数える",
+      "kind": "feature",
+      "text": "AWS WAF のレートベースのルールは、集約単位（リクエストを数えるまとまり）ごとに別々に数える。集約の選択肢に Count all を選ぶと、集約キーを使わず、ルールが評価するすべてのリクエストを 1 つの集約単位として扱う。Count all を選ぶ場合はスコープダウンステートメント（対象を絞る条件）が必須で、数えて制限するのは、その条件に合うリクエストだけになる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Rate-based rule aggregation instances and counts",
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-aggregation-instances.html"
+        },
+        {
+          "title": "Rate-based rule high-level settings in AWS WAF",
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-high-level-settings.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [

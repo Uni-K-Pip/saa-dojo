@@ -6,7 +6,7 @@
   "knowledgeRefs": ["3.2-K2", "3.2-K5"],
   "services": ["Amazon CloudFront", "AWS Lambda", "Elastic Load Balancing", "Amazon EC2"],
   "qualifier": "performance",
-  "tags": ["エッジコンピューティング", "CloudFront Functions", "Lambda@Edge", "キャッシュキー", "ビューワーリクエスト"],
+  "tags": ["エッジコンピューティング", "CloudFront Functions", "Lambda@Edge", "キャッシュキー", "ビューアーリクエスト"],
   "difficulty": 2,
   "type": "single",
   "selectCount": 1,
@@ -14,9 +14,9 @@
   "options": [
     {
       "id": "a",
-      "text": "Lambda@Edge の関数を作成し、ディストリビューションのビューワーリクエストのイベントに関連付ける。",
+      "text": "Lambda@Edge の関数を作成し、ディストリビューションのビューアーリクエストのイベントに関連付ける。",
       "correct": false,
-      "rationale": "Lambda@Edge でも同じ処理はできますが、ネットワークアクセスや大きなメモリが必要な処理向けの仕組みです。サブミリ秒で実行される CloudFront Functions と比べて、リクエストあたりの料金が高く、追加されるレイテンシーも大きくなります。外部を呼ばない軽い処理では、レイテンシーとコストを最小にするという要件を満たしません。"
+      "rationale": "Lambda@Edge でも同じ処理はできますが、外部のサービスの呼び出しや大きなメモリが必要な処理向けの仕組みです。サブミリ秒で実行される CloudFront Functions と比べて、リクエストあたりの料金が高く、追加されるレイテンシーも大きくなります。外部を呼ばない軽い処理では、レイテンシーとコストを最小にするという要件を満たしません。"
     },
     {
       "id": "b",
@@ -26,9 +26,9 @@
     },
     {
       "id": "c",
-      "text": "CloudFront Functions の関数を作成し、ディストリビューションのビューワーリクエストのイベントに関連付ける。",
+      "text": "CloudFront Functions の関数を作成し、ディストリビューションのビューアーリクエストのイベントに関連付ける。",
       "correct": true,
-      "rationale": "CloudFront Functions はエッジロケーションで動く軽量な JavaScript の関数で、サブミリ秒で実行され、毎秒数百万件のリクエストまで拡張できます。キャッシュキーの正規化や URL の書き換えは代表的な用途です。ビューワーリクエストで実行すればキャッシュを確認する前に処理でき、リクエストあたりの料金も Lambda@Edge より低く抑えられます。"
+      "rationale": "CloudFront Functions はエッジロケーションで動く軽量な JavaScript の関数で、サブミリ秒で実行され、毎秒数百万件のリクエストまで拡張できます。キャッシュキーの正規化や URL の書き換えは代表的な用途です。ビューアーリクエストで実行すればキャッシュを確認する前に処理でき、リクエストあたりの料金も Lambda@Edge より低く抑えられます。"
     },
     {
       "id": "d",
@@ -37,12 +37,12 @@
       "rationale": "オリジンで処理しても、CloudFront がキャッシュキーを決めるのはオリジンに届く前なので、キャッシュヒット率は上がりません。キャッシュにないリクエストはオリジンまで往復するため、追加のレイテンシーも大きくなります。"
     }
   ],
-  "explanation": "CloudFront では、エッジロケーションでコードを動かす方法が 2 つあります。\n\n| 項目 | CloudFront Functions | Lambda@Edge |\n|---|---|---|\n| 実行できるイベント | ビューワーリクエスト、ビューワーレスポンス | ビューワーとオリジンのリクエスト・レスポンス |\n| 実行時間 | サブミリ秒 | 数ミリ秒以上の処理も可能 |\n| 規模 | 毎秒数百万件まで | リージョンごとに毎秒 1 万件まで |\n| ネットワーク・本文へのアクセス | なし | あり |\n\nキャッシュキーの正規化、ヘッダーの操作、URL のリダイレクトや書き換え、トークンの検証のように、リクエストの内容だけで完結する軽い処理は CloudFront Functions が向いています。料金もリクエストあたりで Lambda@Edge より低くなります。外部のサービスを呼ぶ、リクエストの本文を読む、画像を加工するといった重い処理には Lambda@Edge を使います。\n\nキャッシュヒット率を上げるための正規化は、キャッシュを確認する前に実行されるビューワーリクエストで行う必要があります。オリジンリクエストのイベントやオリジンの処理は、キャッシュにないときだけ、キャッシュキーが決まった後に動きます。",
+  "explanation": "CloudFront では、ビューアーに近い場所でコードを動かす方法が 2 つあります。\n\n| 項目 | CloudFront Functions | Lambda@Edge |\n|---|---|---|\n| リクエストとレスポンスのイベント | ビューアーリクエスト、ビューアーレスポンス | ビューアーとオリジンのリクエスト・レスポンス |\n| 実行時間 | サブミリ秒。オリジンを呼び出して応答を待つときは、その時間が加わる（1 秒でタイムアウト） | 最大 30 秒 |\n| 規模 | 毎秒数百万件まで | リージョンごとに毎秒 1 万件まで |\n| ネットワークの呼び出し | 同じディストリビューションに設定したオリジンへ、1 回の実行につき 1 回だけ | オリジンに設定していない、インターネット上のサービスにもできる。VPC の中のリソースにつなぐ設定はできない |\n| リクエスト本文の参照 | できない | できる |\n\nキャッシュキーの正規化、ヘッダーの操作、URL のリダイレクトや書き換え、トークンの検証のように、リクエストの内容だけで完結する軽い処理は CloudFront Functions が向いています。従量課金の料金も、リクエストあたりで Lambda@Edge より低くなります。オリジンに設定していないインターネット上のサービスを呼ぶ、1 回の実行で 2 回以上ネットワークを呼び出す、リクエストの本文を読む、画像を加工するといった処理には Lambda@Edge を使います。\n\nキャッシュヒット率を上げるための正規化は、キャッシュを確認する前に実行されるビューアーリクエストで行う必要があります。オリジンリクエストのイベントやオリジンの処理は、キャッシュにないときだけ、キャッシュキーが決まった後に動きます。",
   "keyPoints": [
     "外部を呼ばない軽い処理（キャッシュキーの正規化、ヘッダー操作、URL の書き換え）→ CloudFront Functions",
-    "ネットワークアクセス、リクエスト本文、大きなメモリや長い処理が必要 → Lambda@Edge",
-    "キャッシュヒット率を上げる正規化はビューワーリクエストで行う。オリジンリクエストはキャッシュにないときだけ動く",
-    "CloudFront Functions はビューワーのイベントだけ。オリジンのイベントには使えない"
+    "オリジンに設定していないインターネット上のサービスの呼び出し、1 回の実行で 2 回以上の呼び出し、リクエスト本文、大きなメモリや長い処理が必要 → Lambda@Edge",
+    "キャッシュヒット率を上げる正規化はビューアーリクエストで行う。オリジンリクエストはキャッシュにないときだけ動く",
+    "CloudFront Functions が使えるのはビューアー側のイベント。オリジンのイベントには使えない"
   ],
   "references": [
     {
@@ -54,8 +54,12 @@
       "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-cloudfront-trigger-events.html"
     },
     {
-      "title": "Introducing CloudFront Functions – Run Your Code at the Edge with Low Latency at Any Scale",
-      "url": "https://aws.amazon.com/blogs/aws/introducing-cloudfront-functions-run-your-code-at-the-edge-with-low-latency-at-any-scale/"
+      "title": "Helper methods for network calls - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/helper-functions-network-calls.html"
+    },
+    {
+      "title": "Restrictions on Lambda@Edge - Amazon CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-edge-function-restrictions.html"
     }
   ],
   "lessonRefs": ["lesson-3.2-compute-options"],

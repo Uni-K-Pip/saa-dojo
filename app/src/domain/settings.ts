@@ -12,6 +12,8 @@ export interface Settings {
   dailyGoal: number | null;
   theme: ThemeSetting;
   fontSize: FontSizeSetting;
+  /** 本文の文の終わりと表の行に、「くわしい説明」の印を出すか */
+  factMarks: boolean;
   unlockMockA: boolean;
   unlockMockB: boolean;
   unlockMockC: boolean;
@@ -24,6 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyGoal: null,
   theme: 'system',
   fontSize: 'medium',
+  factMarks: true,
   unlockMockA: false,
   unlockMockB: false,
   unlockMockC: false,
@@ -44,6 +47,7 @@ const PARSERS: { [K in SettingKey]: (v: unknown) => Settings[K] | undefined } = 
   dailyGoal: (v) => (v === null || isCount(v, 500) ? v : undefined),
   theme: (v) => (v === 'system' || v === 'light' || v === 'dark' ? v : undefined),
   fontSize: (v) => (v === 'small' || v === 'medium' || v === 'large' || v === 'xlarge' ? v : undefined),
+  factMarks: (v) => (typeof v === 'boolean' ? v : undefined),
   unlockMockA: (v) => (typeof v === 'boolean' ? v : undefined),
   unlockMockB: (v) => (typeof v === 'boolean' ? v : undefined),
   unlockMockC: (v) => (typeof v === 'boolean' ? v : undefined),

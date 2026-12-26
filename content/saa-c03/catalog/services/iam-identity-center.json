@@ -297,6 +297,42 @@
         }
       ],
       "checkedAt": "2026-12-14"
+    },
+    {
+      "id": "iam-identity-center.cli-profile-account-role",
+      "title": "CLI のプロファイルとアカウント・ロール",
+      "kind": "feature",
+      "text": "IAM Identity Center を使う AWS CLI では、名前付きプロファイル（名前を付けた設定のまとまり）に、通常、sso_account_id（アカウント ID）と sso_role_name（ロール名）を設定する。IAM Identity Center にサインインすると、CLI は、プロファイルに指定した IAM ロールの認証情報を取得する。ロールごとのプロファイルを保存しておき、コマンドで参照すると、目的のアカウントとロールでコマンドを実行できる。使うプロファイルは、コマンドに --profile を付けて指定できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Configuring IAM Identity Center authentication with the AWS CLI",
+          "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html"
+        },
+        {
+          "title": "Integrating AWS CLI with IAM Identity Center",
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/integrating-aws-cli.html"
+        },
+        {
+          "title": "Configuration and credential file settings in the AWS CLI",
+          "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html"
+        }
+      ],
+      "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "iam-identity-center.cli-shared-sso-session",
+      "title": "sso-session は複数のプロファイルで使い回せる",
+      "kind": "feature",
+      "text": "AWS CLI の config ファイルの sso-session セクションは、IAM Identity Center のアクセストークンを取得するための設定（sso_start_url と sso_region など）をまとめる部分である。sso-session を定義して、プロファイルに関連付ける。1 つの sso-session の設定は、複数のプロファイルで使い回せる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Configuring IAM Identity Center authentication with the AWS CLI",
+          "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html"
+        }
+      ],
+      "checkedAt": "2026-12-25"
     }
   ],
   "seeAlso": [
@@ -315,5 +351,5 @@
   ],
   "createdBy": "cx2",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-14"
+  "updatedAt": "2026-12-25"
 }
