@@ -1,0 +1,74 @@
+{
+  "id": "saa-1.3-r25-001",
+  "exam": "SAA-C03",
+  "domain": 1,
+  "taskStatement": "1.3",
+  "knowledgeRefs": [
+    "1.3-K2",
+    "1.3-K4",
+    "1.3-S2"
+  ],
+  "services": [
+    "Amazon Aurora",
+    "AWS Key Management Service (AWS KMS)"
+  ],
+  "qualifier": "security",
+  "tags": [
+    "スナップショットからの復元",
+    "保存時の暗号化",
+    "KMS キー"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "楽譜の貸出会社では、Amazon Aurora の本番 DB クラスターを暗号化せずに使っています。月末にスナップショットを取得した後、翌月分の貸出記録を登録しました。監査部は本番とは別のクラスターで、月末時点のデータを使って貸出処理を再現します。監査用のストレージは、監査部が指定した AWS Key Management Service (AWS KMS) のキーで暗号化します。監査用クラスターのログ、自動バックアップ、今後取得するスナップショットも暗号化するには、どの手順を取りますか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "月末のスナップショットをコピーする際に監査部指定の KMS キーを選び、そのコピーから監査用のクラスターを復元する。",
+      "correct": false,
+      "rationale": "元のスナップショットは暗号化されていません。Aurora では、このスナップショットをコピーする際に暗号化することはできません。"
+    },
+    {
+      "id": "b",
+      "text": "本番のブルー/グリーンデプロイで、監査部指定の KMS キーで暗号化したグリーン環境を作成し、監査に使う。",
+      "correct": false,
+      "rationale": "グリーン環境は本番のデータと同期します。指定のキーで暗号化しても、すでに本番に登録された翌月分の記録が含まれます。"
+    },
+    {
+      "id": "c",
+      "text": "月末のスナップショットから新しい DB クラスターを復元する際に、監査部指定の KMS キーを選択する。",
+      "correct": true,
+      "rationale": "復元時にキーを選ぶと、月末のデータをそのキーで暗号化したストレージに復元できます。監査用クラスターのログや自動バックアップ、新たに取得するスナップショットも暗号化されます。"
+    },
+    {
+      "id": "d",
+      "text": "月末のスナップショットから作業用の KMS キーを指定して復元し、復元後にクラスターの設定で監査部指定のキーに変更する。",
+      "correct": false,
+      "rationale": "暗号化した Aurora DB クラスターでは、作成後にそのクラスターの KMS キーを変更できません。作業用のキーで暗号化したままになります。"
+    }
+  ],
+  "explanation": "監査に必要なのは、翌月分を登録する前の貸出記録です。そこで、月末のデータを保存したスナップショットを使います。\n\nAurora では、暗号化されていないスナップショットをコピーと同時に暗号化することはできません。月末のスナップショットから新しい DB クラスターを復元するときに、監査部の KMS キーを指定します。\n\n復元先の各 DB インスタンスは、そのキーで暗号化されたストレージを共有します。監査用のクラスターで作られるログ、自動バックアップ、スナップショットも暗号化されます。",
+  "keyPoints": [
+    "未暗号化の Aurora スナップショットから指定の鍵で暗号化したクラスターを作るには、復元時にその KMS キーを選ぶ",
+    "Aurora のクラスターを暗号化すると、ログ、自動バックアップ、スナップショットも暗号化される"
+  ],
+  "references": [
+    {
+      "title": "Encrypting Amazon Aurora resources",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Overview.Encryption.html"
+    },
+    {
+      "title": "Overview of Amazon RDS Blue/Green Deployments",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments-overview.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-1.3-encryption-and-keys",
+    "lesson-1.3-backup-and-retention"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

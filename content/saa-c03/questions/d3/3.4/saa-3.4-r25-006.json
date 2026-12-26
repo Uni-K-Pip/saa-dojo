@@ -1,0 +1,83 @@
+{
+  "id": "saa-3.4-r25-006",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.4",
+  "knowledgeRefs": [
+    "3.4-K2",
+    "3.4-S1"
+  ],
+  "services": [
+    "Amazon VPC",
+    "AWS Site-to-Site VPN"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "ルートテーブル",
+    "経路伝播",
+    "最長プレフィックス一致",
+    "VPC ピアリング"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "建材会社は Amazon VPC で資材台帳の移行試験を行います。本番用と検証用のサブネットはメインルートテーブルを使っています。移行用のテーブルも用意しました。台帳の IP アドレス 10.20.1.5 に一致するルートは各テーブルに 2 本です。1 本は共通で、インターネットゲートウェイ向けの 0.0.0.0/0 です。もう 1 本は 10.20.0.0/16 宛てです。メインでは AWS Site-to-Site VPN から伝播したルートです。移行用では VPC ピアリング向けの静的ルートです。移行用の経路伝播は無効です。検証用からは試験中にピアリング経由で送り、終了後は VPN に戻します。本番用の経路を変えずに済む手順はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "開始時にメインルートテーブルにピアリング向けの 10.20.0.0/16 の静的ルートを追加し、終了時に削除する。",
+      "correct": false,
+      "rationale": "同じ宛先ではピアリング向けの静的ルートが VPN の伝播ルートに優先します。メインルートテーブルを使う本番用の送信経路も試験中に変わります。"
+    },
+    {
+      "id": "b",
+      "text": "開始時に検証用サブネットに移行用ルートテーブルを関連付け、終了時に移行用の VPN の経路伝播を有効にする。",
+      "correct": false,
+      "rationale": "VPN から同じ 10.20.0.0/16 のルートが伝播しても、ピアリング向けの静的ルートが優先されます。試験後も検証用からの通信はピアリングを通ります。"
+    },
+    {
+      "id": "c",
+      "text": "開始時に検証用サブネットに移行用ルートテーブルを関連付け、終了時に移行用からピアリング向けの静的ルートを削除する。",
+      "correct": false,
+      "rationale": "検証用は移行用ルートテーブルを使い続けます。静的ルートを削除すると、台帳宛てにはインターネットゲートウェイ向けの 0.0.0.0/0 が選ばれます。"
+    },
+    {
+      "id": "d",
+      "text": "開始時に検証用サブネットに移行用ルートテーブルを関連付け、終了時にその関連付けを解除する。",
+      "correct": true,
+      "rationale": "試験中は移行用の /16 が選ばれます。関連付けを解除すると検証用はメインに戻り、/0 より宛先が具体的な VPN の /16 が選ばれます。本番用はメインのままです。"
+    }
+  ],
+  "explanation": "最初に、送信元のサブネットが使うルートテーブルを確認します。サブネットが一度に使うテーブルは 1 つです。検証用に移行用テーブルを指定すると、本番用はメインを使ったまま、検証用の経路を切り替えられます。試験後にその指定を解除すると、検証用もメインに戻ります。\n\n次に、テーブル内で宛先に一致する範囲を比べます。10.20.1.5 には、全 IPv4 アドレスに一致する /0 より範囲が狭い /16 が優先されます。移行用に VPN の経路を伝えても、宛先が同じならピアリング向けの静的ルートが優先されます。",
+  "keyPoints": [
+    "サブネットと個別のルートテーブルの関連付けを解除するとメインルートテーブルが使われる",
+    "宛先に一致する複数のルートでは、プレフィックスが長く範囲が狭いルートを優先する",
+    "同じ宛先なら、VPC ピアリング向けの静的ルートが VPN の伝播ルートに優先する"
+  ],
+  "references": [
+    {
+      "title": "How route priority works - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html"
+    },
+    {
+      "title": "Subnets for your VPC - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html"
+    },
+    {
+      "title": "Amazon VPC quotas - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html"
+    },
+    {
+      "title": "Subnet route tables - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-route-tables.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.4-vpc-design",
+    "lesson-basics-ip-subnet-routing"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

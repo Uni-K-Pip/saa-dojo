@@ -1,0 +1,91 @@
+{
+  "id": "saa-3.4-r25-007",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.4",
+  "knowledgeRefs": [
+    "3.4-K2",
+    "3.4-K3",
+    "3.4-S4"
+  ],
+  "services": [
+    "Amazon ECS",
+    "Amazon EC2",
+    "Elastic Load Balancing",
+    "Amazon VPC"
+  ],
+  "qualifier": "minimal-change",
+  "tags": [
+    "タスクのネットワークモード",
+    "UDP",
+    "Network Load Balancer",
+    "VPC フローログ"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "音響機器メーカーは録音機から届く独自形式の UDP データを Amazon EC2 上の Amazon ECS サービスで処理します。1 台の EC2 インスタンス（ホスト）で複数の受信タスクが同時に動きます。ホスト本体の受信用 IPv4 アドレスは 1 つです。障害調査には Amazon VPC のフローログをデフォルト形式で使います。タスク側の IPv4 受信記録では、宛先アドレス（dstaddr）だけで、同時に動く受信タスクを区別する必要があります。受信プログラムは追加のヘッダーを取り除けません。各タスクは TCP でのヘルスチェックに応答できます。録音機と受信プログラムを変えずに通信を分散するには、どの設定を組み合わせますか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "Network Load Balancer で UDP を受け付け、ターゲットタイプが ip のグループに受信タスクを登録する。",
+      "correct": true,
+      "rationale": "Network Load Balancer は UDP を扱えます。ターゲットタイプに ip を指定すると、個々のタスクのプライベート IP アドレスを転送先にできます。"
+    },
+    {
+      "id": "b",
+      "text": "受信タスクのネットワークモードを bridge にし、Docker のブリッジを介してホストに接続する。",
+      "correct": false,
+      "rationale": "bridge では Docker のブリッジを介してホストのネットワークを使います。今回はホストの受信用アドレスが 1 つなので、受信記録の dstaddr が同じになり、タスクを区別できません。"
+    },
+    {
+      "id": "c",
+      "text": "Gateway Load Balancer を ECS サービスと連携させ、録音機からの IP パケットを受信タスクに分散する。",
+      "correct": false,
+      "rationale": "Gateway Load Balancer は IP パケットを GENEVE ヘッダーで包んで転送します。受信プログラムが録音機のデータを読み取るには、このヘッダーを取り除く処理が必要です。"
+    },
+    {
+      "id": "d",
+      "text": "受信タスクのネットワークモードを awsvpc にし、各タスクに専用のネットワークインターフェイスを持たせる。",
+      "correct": true,
+      "rationale": "各タスクに固有のプライベート IPv4 アドレスが割り当てられます。タスク側の受信記録ではそのアドレスが dstaddr に入るため、同じホストのタスクも区別できます。"
+    },
+    {
+      "id": "e",
+      "text": "Network Load Balancer の UDP リスナーの転送先に、EC2 インスタンスを ID で登録したグループを指定する。",
+      "correct": false,
+      "rationale": "インスタンス ID で指定する転送先はホストです。同じホストで動く各タスクの専用インターフェイスを個別の転送先にできず、宛先アドレスで区別する要件に合いません。"
+    }
+  ],
+  "explanation": "VPC フローログで、受信した通信の宛先アドレスを表す欄が dstaddr です。今回の IPv4 通信では、受信したネットワークインターフェイス（仮想ネットワークカード）のプライベート IPv4 アドレスが入ります。awsvpc ならタスクごとにこのアドレスが異なるため、同じホストで動くタスクも見分けられます。\n\n録音機からの UDP 通信は Network Load Balancer で受けます。転送先をまとめるターゲットグループで instance を選ぶと、指定する単位はホストです。ip を選ぶと、各タスクのアドレスを指定して通信を分散できます。",
+  "keyPoints": [
+    "EC2 上の ECS タスクに個別のネットワークインターフェイスを持たせるには awsvpc を選ぶ",
+    "Network Load Balancer で UDP を受け、各タスクのアドレスへ分散する場合はターゲットタイプを ip にする"
+  ],
+  "references": [
+    {
+      "title": "Amazon ECS services",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html"
+    },
+    {
+      "title": "Amazon ECS task networking options for EC2",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking.html"
+    },
+    {
+      "title": "Target groups for your Network Load Balancers",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-target-groups.html"
+    },
+    {
+      "title": "Flow log records - Amazon Virtual Private Cloud",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.4-edge-and-load-balancing",
+    "lesson-3.2-serverless-and-containers"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

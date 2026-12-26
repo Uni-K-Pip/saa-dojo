@@ -1,0 +1,78 @@
+{
+  "id": "saa-3.2-r25-005",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.2",
+  "knowledgeRefs": [
+    "3.2-K6",
+    "3.2-S2"
+  ],
+  "services": [
+    "Amazon ECS",
+    "Amazon SQS",
+    "Amazon EC2"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "サービスの Auto Scaling",
+    "タスク配置戦略",
+    "キューの滞留数"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "古書店は、Amazon SQS のキューから買い取り依頼を取り出す Amazon ECS サービスを運用しています。Amazon EC2 インスタンスは、一方のアベイラビリティーゾーン（AZ）に 6 台、もう一方に 2 台あります。両方の AZ に十分な空き容量があります。現在のタスク数は固定です。配置戦略にはインスタンス単位の spread を使っています。依頼が集中する時間は日によって異なります。今後は処理待ちの件数に応じてタスク数を自動で増減させたいと考えています。どちらの AZ が停止しても失うタスク数を同程度に抑えるには、どの変更が最も適切ですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "キューの滞留数に基づくサービスの Auto Scaling を設定し、タスクの配置には AZ 単位の spread を使う。",
+      "correct": true,
+      "rationale": "サービスの Auto Scaling は処理待ちの件数に応じてタスク数を調整できます。AZ 単位の spread は、インスタンスの台数が異なる両 AZ にタスクを均等に分けることを目指します。"
+    },
+    {
+      "id": "b",
+      "text": "Auto Scaling グループのキャパシティプロバイダーでマネージドスケーリングを有効にし、AZ 単位の spread を使う。",
+      "correct": false,
+      "rationale": "マネージドスケーリングが調整するのはタスクを載せる EC2 インスタンスの台数です。サービスのタスク数は固定のままなので、処理待ちの件数に追従しません。"
+    },
+    {
+      "id": "c",
+      "text": "キューの滞留数が多かった時間帯に合わせてタスク数を増減し、AZ 単位の spread の後にメモリを基準とする binpack を適用する。",
+      "correct": false,
+      "rationale": "各 AZ に分散してから、メモリの空きを減らすように配置できます。ただし、予定した時刻から外れて依頼が急増しても、その増加に応じてタスクを増やす設定がありません。"
+    },
+    {
+      "id": "d",
+      "text": "Application Auto Scaling でキューの滞留数に合わせてタスク数を増減し、インスタンス単位の spread を維持する。",
+      "correct": false,
+      "rationale": "タスク数は処理待ちの件数に応じて変わります。ただし、インスタンスごとのタスク数をそろえると、インスタンスが 6 台ある方の AZ にタスクが偏ります。"
+    }
+  ],
+  "explanation": "依頼がたまったときに増やしたいのは、依頼を処理するタスクです。サービスの Auto Scaling で、キューの滞留数（処理待ちの件数）に応じてタスク数を変えます。クラスターの Auto Scaling が調整するのは、タスクの実行場所となる EC2 インスタンスの台数です。\n\n次に、タスクを均等に分散する配置戦略である spread の基準を選びます。例えば、8 個のタスクを各インスタンスに 1 個ずつ置くと、AZ ごとのタスク数は 6 個と 2 個に分かれます。AZ を基準にすれば、両方に 4 個ずつ置くことを目指せます。配置戦略はあくまで配置の方針で、常に同数になる保証はありません。",
+  "keyPoints": [
+    "キューの滞留に応じて処理用のタスク数を変えるには、サービスの Auto Scaling を使う",
+    "EC2 上のタスクを AZ 間で均等に分散したい場合は、spread の基準に AZ を指定する"
+  ],
+  "references": [
+    {
+      "title": "Automatically scale your Amazon ECS service",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html"
+    },
+    {
+      "title": "Use strategies to define Amazon ECS task placement",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-placement-strategies.html"
+    },
+    {
+      "title": "Automatically manage Amazon ECS capacity with cluster auto scaling",
+      "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/cluster-auto-scaling.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.2-scaling-and-decoupling",
+    "lesson-3.2-serverless-and-containers"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

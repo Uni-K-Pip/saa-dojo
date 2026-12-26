@@ -1,0 +1,78 @@
+{
+  "id": "saa-3.5-r25-005",
+  "exam": "SAA-C03",
+  "domain": 3,
+  "taskStatement": "3.5",
+  "knowledgeRefs": [
+    "3.5-K7",
+    "3.5-S2",
+    "3.5-S6"
+  ],
+  "services": [
+    "Amazon DynamoDB",
+    "Amazon S3"
+  ],
+  "qualifier": "other",
+  "tags": [
+    "DynamoDB Streams",
+    "変更履歴",
+    "監査"
+  ],
+  "difficulty": 3,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "字幕制作会社は Amazon DynamoDB に字幕 1 件を 1 つの項目として保存しています。修正時は同じ項目を更新します。DynamoDB Streams には変更後の項目だけを記録しています。以前のレコードが残っていない字幕もあります。来月から、修正のたびにその直前と直後の文面を監査用に記録します。同じ字幕を数分の間に何度も修正することがあります。監査の開始前に更新を一時停止して設定を変更できます。監査開始後の最初の修正から、各回の文面を 1 週間後にも比較できる方法はどれですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "現在のストリームのレコードを順次 Amazon S3 に保存する。同じ字幕のレコードを変更順に並べ、隣り合う 2 件の文面を比較する。",
+      "correct": false,
+      "rationale": "同じ項目の変更は順番に記録されますが、最初の修正の直前に対応するレコードがない場合があります。変更後の項目からは、その修正前の文面を確認できません。"
+    },
+    {
+      "id": "b",
+      "text": "ストリームを無効にし、新旧両方のイメージを記録する設定で作り直す。週末にその週のレコードをまとめて読み出し、Amazon S3 に保存する。",
+      "correct": false,
+      "rationale": "修正前後の文面は記録されますが、ストリームの保持期間は最大 24 時間です。週末に読み出す時点で週の前半のレコードが失われているおそれがあります。"
+    },
+    {
+      "id": "c",
+      "text": "毎日の作業開始時と終了時に DynamoDB のオンデマンドバックアップを作成する。監査時にそれぞれ新しいテーブルに復元し、文面を比較する。",
+      "correct": false,
+      "rationale": "作業中に同じ字幕を続けて修正すると、途中の文面がどちらのバックアップにも残らない場合があります。復元したテーブルを比べても、その修正をたどれません。"
+    },
+    {
+      "id": "d",
+      "text": "ストリームを無効にし、新旧両方のイメージを記録する設定で作り直す。各レコードを順次読み出し、Amazon S3 に個別のオブジェクトとして保存する。",
+      "correct": true,
+      "rationale": "各レコードにその修正の前後の文面がそろいます。レコードを保持期間内に S3 に保存しておけば、ストリームから消えた後でも各回の文面を比較できます。"
+    }
+  ],
+  "explanation": "例えば、字幕を「雨」から「大雨」に直し、数分後に「雨」に戻したとします。作業の前後に取ったバックアップでは、どちらの文面も「雨」です。\n\nDynamoDB Streams では、変更前と変更後の項目の内容をそれぞれ古いイメージ、新しいイメージと呼びます。両方を記録すると、最初の修正のレコードにも「雨」と「大雨」が残ります。記録する内容の種類は後から編集できないため、更新を止めてストリームを無効にし、新旧両方を記録する設定で作り直します。\n\nレコードの保持期間は最大 24 時間です。この期間内に各レコードを Amazon S3 に保存しておきます。",
+  "keyPoints": [
+    "同じ項目の修正前後を毎回比較するには、DynamoDB Streams に新旧両方のイメージを記録する",
+    "DynamoDB Streams に記録する内容の種類を変えるには、ストリームを無効にして作り直す",
+    "DynamoDB Streams の保持期間は最大 24 時間で、後日使うレコードはその間に別の場所に保存する"
+  ],
+  "references": [
+    {
+      "title": "Change data capture for DynamoDB Streams",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.html"
+    },
+    {
+      "title": "What is Amazon S3? - Amazon Simple Storage Service",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    },
+    {
+      "title": "Backing up and restoring DynamoDB tables with DynamoDB: How it works",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/CreateBackup.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-3.5-ingestion-and-streaming"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

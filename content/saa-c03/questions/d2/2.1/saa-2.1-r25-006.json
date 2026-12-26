@@ -1,0 +1,88 @@
+{
+  "id": "saa-2.1-r25-006",
+  "exam": "SAA-C03",
+  "domain": 2,
+  "taskStatement": "2.1",
+  "knowledgeRefs": [
+    "2.1-K11",
+    "2.1-K5",
+    "2.1-S3"
+  ],
+  "services": [
+    "Amazon SNS",
+    "Amazon SQS"
+  ],
+  "qualifier": "availability",
+  "tags": [
+    "メッセージ保持期間",
+    "購読",
+    "デッドレターキュー"
+  ],
+  "difficulty": 2,
+  "type": "multiple",
+  "selectCount": 2,
+  "stem": "競技会の運営会社は Amazon SNS の標準トピックから集計用の Amazon SQS 標準キューに速報を配信しています。集計アプリを保守のため 5 日間停止します。停止中もキューには速報が届きます。再開後は 1 日以内にたまった速報を処理します。今の設定ではキューに入ってから 4 日を過ぎた速報は削除されます。調査用には、SNS が集計用キューに配信できなかった速報だけを残します。サーバー側のエラーで再試行を使い切った分も対象です。停止中に届いた速報を再開後に集計でき、調査対象も分けて残せる設定はどれですか。2 つ選択してください。",
+  "options": [
+    {
+      "id": "a",
+      "text": "SNS トピックと集計用キューを結ぶ購読に、調査用の SQS 標準キューをデッドレターキューとして設定する。",
+      "correct": true,
+      "rationale": "SNS が再試行を使い切っても集計用キューへ配信できなかった速報を、購読のデッドレターキューに残せます。配信に成功した速報は退避の対象外です。"
+    },
+    {
+      "id": "b",
+      "text": "集計用キューにデッドレターキューを設定し、受信回数の上限を超えた速報を調査用の標準キューに移す。",
+      "correct": false,
+      "rationale": "退避の対象は、集計用キューに届いた後で受信回数の上限を超えた速報です。SNS がこのキューに届けられなかった速報は対象外です。"
+    },
+    {
+      "id": "c",
+      "text": "集計アプリが速報を受信したら、処理の進み具合に合わせてメッセージごとに可視性タイムアウトを延長する。",
+      "correct": false,
+      "rationale": "可視性タイムアウトはアプリが受信した速報を一時的にほかの受け手から隠す設定です。停止中に未受信のまま保持期間を過ぎた速報は削除されます。"
+    },
+    {
+      "id": "d",
+      "text": "集計アプリの停止に先立ち、集計用キューのメッセージ保持期間を 7 日間に設定する。",
+      "correct": true,
+      "rationale": "停止直後に届いた速報は、処理を終えるまでに最長で 6 日かかります。7 日間保持すれば、集計前に保持期間を過ぎて削除されるのを防げます。"
+    },
+    {
+      "id": "e",
+      "text": "調査用の SQS 標準キューにも同じ SNS トピックを購読させ、集計用キューと並行して速報を受け取る。",
+      "correct": false,
+      "rationale": "SNS はトピックに発行された速報を購読先ごとに複製します。集計用キューに正常に届いた速報も調査用に送られてしまいます。"
+    }
+  ],
+  "explanation": "速報が集計用キューに届いたかどうかで、残し方が変わります。届いた速報はアプリの停止中も SQS に蓄積できます。今の設定では、停止直後に届いた速報は再開前に期限が切れます。停止の 5 日と集計の 1 日を合わせ、6 日を超える保持期間を設定します。\n\nSNS では、トピックと配信先を結ぶ設定を購読と呼びます。集計用キューに届かなかった速報を残すには、この購読にデッドレターキュー（DLQ）を設定します。今回は購読と同じアカウント、同じリージョンの SQS 標準キューを指定します。再開後に調査する場合は、調査用キューの保持期間も延ばし、停止直後に退避した速報が調査時まで残るようにします。\n\n集計用キューに設定する SQS の DLQ は、届いた速報の受信回数が上限を超えたときの退避先です。",
+  "keyPoints": [
+    "SQS の保持期間はアプリの停止時間に加え、再開後にたまったメッセージを処理する時間も見込んで決める",
+    "SNS が特定の宛先へ配信できなかったメッセージを残すには、その購読に DLQ を設定する"
+  ],
+  "references": [
+    {
+      "title": "Amazon SQS message quotas",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html"
+    },
+    {
+      "title": "Amazon SNS dead-letter queues",
+      "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-dead-letter-queues.html"
+    },
+    {
+      "title": "Amazon SNS message delivery retries",
+      "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-message-delivery-retries.html"
+    },
+    {
+      "title": "Amazon SQS visibility timeout",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-2.1-decoupling-and-messaging",
+    "lesson-3.2-scaling-and-decoupling"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}

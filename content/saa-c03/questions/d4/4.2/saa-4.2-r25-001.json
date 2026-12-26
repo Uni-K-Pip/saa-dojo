@@ -1,0 +1,82 @@
+{
+  "id": "saa-4.2-r25-001",
+  "exam": "SAA-C03",
+  "domain": 4,
+  "taskStatement": "4.2",
+  "knowledgeRefs": [
+    "4.2-K4"
+  ],
+  "services": [
+    "Amazon EC2",
+    "Amazon EC2 Spot Instances"
+  ],
+  "qualifier": "cost",
+  "tags": [
+    "購入オプション",
+    "短期利用",
+    "中断",
+    "未使用分の料金"
+  ],
+  "difficulty": 2,
+  "type": "single",
+  "selectCount": 1,
+  "stem": "スポーツ大会の運営会社は、3 日間の大会で速報を出すために Amazon EC2 で競技結果を集計します。通常は 2 台で足ります。複数の競技が同時に終わると、最大 8 台の追加が必要です。負荷が急増する時刻は予測できません。必要な台数はその都度起動できます。どの集計も途中で止まると速報に間に合いません。前払いや長期契約は避けたいと考えています。これらの条件を満たし、使わない台数分の料金も避けるには、追加のインスタンスをどう調達すればよいですか。",
+  "options": [
+    {
+      "id": "a",
+      "text": "大会中は 8 台分のオンデマンドキャパシティ予約を維持し、集計ごとに起動台数を調整する。",
+      "correct": false,
+      "rationale": "キャパシティ予約では、使っていない予約分にも料金がかかります。予約した 8 台分のうち 3 台分を使っている場合、残りの 5 台分も課金対象です。"
+    },
+    {
+      "id": "b",
+      "text": "追加分はオンデマンドインスタンスで調達し、集計を終えたインスタンスから順に終了する。",
+      "correct": true,
+      "rationale": "前払いや期間の約束がなく、使った分を支払います。今回のように短期間で負荷の予測が難しく、中断を許容できない集計に向いています。"
+    },
+    {
+      "id": "c",
+      "text": "スポットインスタンスの中断時の動作を休止に設定し、集計ごとに必要な台数を追加する。",
+      "correct": false,
+      "rationale": "スポットインスタンスは集計中でも中断されることがあります。休止は中断が起きたときの動作なので、休止中は集計が進まず速報に間に合いません。"
+    },
+    {
+      "id": "d",
+      "text": "前払いなしのリザーブドインスタンスを 8 台分購入し、集計に合わせて起動台数を調整する。",
+      "correct": false,
+      "rationale": "前払いなしでも、契約期間中は使わない時間にも料金がかかります。大会が終わっても、リザーブドインスタンスの購入は取り消せません。"
+    }
+  ],
+  "explanation": "競技の終了が重なると、必要な台数が一時的に増えます。オンデマンドインスタンスなら、運営会社が起動と終了の時期を決められます。前払いや長期の約束がなく、使った分を支払うので、必要な台数が急に変わる今回の集計に適しています。\n\nスポットインスタンスも使った分を支払いますが、速報を作っている途中で中断される可能性があります。キャパシティ予約は、起動に必要な容量をあらかじめ確保する仕組みです。予約を維持したまま起動台数を減らすと、空いた予約分にも料金がかかります。",
+  "keyPoints": [
+    "短期で負荷が読めず、中断を許容できない処理にはオンデマンドインスタンスが向く",
+    "キャパシティ予約を維持すると、使っていない予約分にも料金がかかる",
+    "前払いなしのリザーブドインスタンスでも、契約期間中は使わない時間にも料金がかかる"
+  ],
+  "references": [
+    {
+      "title": "Compute",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/compute-services.html"
+    },
+    {
+      "title": "Behavior of Spot Instance interruptions",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/interruption-behavior.html"
+    },
+    {
+      "title": "Reserved Instances for Amazon EC2 overview",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html"
+    },
+    {
+      "title": "Capacity Reservation pricing and billing",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-reservations-pricing-billing.html"
+    }
+  ],
+  "lessonRefs": [
+    "lesson-4.2-purchase-and-cost-tools",
+    "lesson-basics-pricing"
+  ],
+  "pool": "practice",
+  "needsSourceCheck": false,
+  "createdBy": "r25",
+  "createdAt": "2026-12-27"
+}
