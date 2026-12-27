@@ -172,7 +172,6 @@ describe('コンテンツのビルド', () => {
     const qs = [
       question('saa-1.1-a-001', { lessonRefs: refs }),
       question('saa-1.1-a-002', { lessonRefs: refs, quizLessonRefs: [] }),
-      question('saa-1.1-a-003', { lessonRefs: refs, quizLessonRefs: ['lesson-basics-storage'] }),
       question('saa-1.1-a-004', { lessonRefs: refs, quizLessonRefs: ['lesson-4.1-s3-storage-classes'] }),
       question('saa-basics-a-001', { domain: 0, taskStatement: 'basics', knowledgeRefs: ['basics-K1'], pool: 'basics', lessonRefs: refs }),
     ];
@@ -188,8 +187,8 @@ describe('コンテンツのビルド', () => {
       'lesson-basics-storage': ['saa-basics-a-001'],
       'lesson-4.1-s3-storage-classes': ['saa-1.1-a-001', 'saa-1.1-a-004', 'saa-basics-a-001'],
     });
-    // lessonRefs の一部でない物と、演習でない問題には書けない
-    for (const over of [{ lessonRefs: refs, quizLessonRefs: refs }, { lessonRefs: refs, quizLessonRefs: ['lesson-1.1-iam'] }, { lessonRefs: refs, quizLessonRefs: [], pool: 'mockA' }]) {
+    // lessonRefs の一部でない物、基礎レッスン、演習でない問題には書けない
+    for (const over of [{ lessonRefs: refs, quizLessonRefs: refs }, { lessonRefs: refs, quizLessonRefs: ['lesson-1.1-iam'] }, { lessonRefs: refs, quizLessonRefs: ['lesson-basics-storage'] }, { lessonRefs: refs, quizLessonRefs: [], pool: 'mockA' }]) {
       expect(parseContent(files([question('saa-1.1-a-005', over)]), schema).errors.join('\n')).toContain('quizLessonRefs は');
     }
   });

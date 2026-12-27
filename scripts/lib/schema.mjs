@@ -111,6 +111,7 @@ export const QuestionSchema = z
     if (q.quizLessonRefs) {
       if (q.pool !== 'practice') issue('quizLessonRefs は演習の問題だけに書く');
       if (q.quizLessonRefs.length >= q.lessonRefs.length || q.quizLessonRefs.some((id) => !q.lessonRefs.includes(id))) issue('quizLessonRefs は lessonRefs の一部にする（全部に並べるなら書かない）');
+      if (q.quizLessonRefs.some((id) => id.startsWith('lesson-basics-'))) issue('quizLessonRefs は基礎レッスンを指さない（基礎レッスンに並ぶのは基礎の問題だけ）');
     }
     for (const ref of q.knowledgeRefs) {
       if (!ref.startsWith(`${q.taskStatement}-`)) issue(`knowledgeRefs ${ref} が taskStatement ${q.taskStatement} の項目ではない`);
