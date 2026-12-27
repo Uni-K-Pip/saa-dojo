@@ -11,7 +11,7 @@
       ]
     },
     {
-      "text": "Kafka のクラスターの容量を管理せず、流したデータ量と保持量に応じて支払いたい",
+      "text": "Kafka のクラスターの容量を管理せずに使いたい",
       "factRefs": [
         "msk.serverless"
       ]
@@ -122,7 +122,7 @@
       "id": "msk.serverless",
       "title": "MSK Serverless は容量を管理しないクラスター",
       "kind": "feature",
-      "text": "MSK Serverless は、コンピューティングとストレージの容量を管理せずに Apache Kafka のクラスターを実行できる、Amazon MSK のクラスタータイプである。クラスターのプロビジョニング、設定、最適化は要らない。流したデータの量と、保持するデータの量に応じて料金がかかる。",
+      "text": "MSK Serverless は、コンピューティングとストレージの容量を管理せずに Apache Kafka のクラスターを実行できる、Amazon MSK のクラスタータイプである。クラスターのプロビジョニング、設定、最適化をしなくても、アプリケーションを動かせる。",
       "examPoint": "Kafka の容量管理を不要にしたいときの選択肢になる。",
       "depth": "core",
       "sources": [
@@ -248,9 +248,9 @@
     },
     {
       "id": "msk.provisioned-billing",
-      "title": "Provisioned の料金はブローカーとストレージ",
+      "title": "Provisioned はブローカー・ストレージ・書き込みに課金",
       "kind": "pricing",
-      "text": "Amazon MSK Provisioned の料金は、ブローカーのインスタンスの使用に対する時間単価（1 秒単位）と、ストレージの量で決まる。Express ブローカーでは、使用したストレージの量が基準で、書き込んだデータの量（GB 単位）にも課金される。Standard ブローカーでは、プロビジョニングしたストレージの量が基準になる。ただし、階層型ストレージの低コストの階層では、保存した量と、そこから取り出した量に課金される。",
+      "text": "Amazon MSK Provisioned では、ブローカーの使用時間に応じて課金される。Express ブローカーでは、使ったストレージの量と、書き込んだデータの量にも課金される。Standard ブローカーのプライマリのストレージでは、プロビジョニングした量に課金される。階層型ストレージの低コストの階層では、保存した量と、そこから取り出した量に課金される。",
       "depth": "core",
       "sources": [
         {
@@ -260,6 +260,20 @@
         {
           "title": "Tiered storage for Standard brokers",
           "url": "https://docs.aws.amazon.com/msk/latest/developerguide/msk-tiered-storage.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "msk.serverless-billing",
+      "title": "Serverless の料金はクラスターとパーティションの時間と、データの量",
+      "kind": "pricing",
+      "text": "MSK Serverless では、クラスターの時間料金と、作成したパーティションの時間料金がかかる。このほかに、書き込んだデータの量、読み取ったデータの量、使ったストレージの量に応じて課金される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managed Apache Kafka - Amazon MSK pricing",
+          "url": "https://aws.amazon.com/msk/pricing/"
         }
       ],
       "checkedAt": "2026-12-27"
