@@ -41,7 +41,7 @@ export const RULES = {
     factRef: 'vpc.sg-stateful-allow-only', evidence: ['許可ルールだけ', 'アウトバウンドはすべて許可'],
   },
   'sg-stateful': {
-    label: 'セキュリティグループはステートフル', text: '許可した通信への応答は、逆方向のルールに関係なく通ります',
+    label: 'セキュリティグループはステートフル', text: 'セキュリティグループで許可した通信への応答は、そのグループの逆方向のルールに関係なく通ります',
     factRef: 'vpc.sg-stateful-allow-only', evidence: ['ステートフル', '逆方向のルールに関係なく通る'],
   },
   'sg-reference': {
@@ -77,7 +77,7 @@ export const RULES = {
     factRef: 'vpc.route-table-local', evidence: ['サブネットやゲートウェイから出る通信', 'local ルート'],
   },
   'route-longest': {
-    label: 'ルートの優先', text: '宛先の CIDR が違う複数のルートが当てはまるときは、原則として、最も具体的な（プレフィックスが最も長い）ルートが使われます',
+    label: 'ルートの優先', text: '1 つのルートテーブルの中で、宛先の CIDR が違う複数のルートが当てはまるときは、原則として、最も具体的な（プレフィックスが最も長い）ルートが使われます',
     factRef: 'vpc.route-priority', evidence: ['原則として、最も具体的な（プレフィックスが最も長い）ルートが使われる'],
   },
   'subnet-kind': {
@@ -97,7 +97,7 @@ export const RULES = {
     factRef: 'vpc.igw-inbound-translation', evidence: ['宛先をインスタンスのプライベート IPv4 アドレスに変換してから VPC に届ける'],
   },
   'nat-outbound': {
-    label: 'NAT ゲートウェイの向き', text: 'NAT ゲートウェイは、プライベートサブネットのインスタンスから VPC の外のサービスへの接続を可能にし、外部のサービスからそのインスタンスへの接続は開始できません',
+    label: 'NAT ゲートウェイの向き', text: 'NAT ゲートウェイは、プライベートサブネットのインスタンスから VPC の外のサービスへの接続を可能にします。外部のサービスから NAT ゲートウェイを経由して、そのインスタンスへの新しい接続を開始することはできません',
     factRef: 'nat-gateway.outbound-connections', evidence: ['外部サービスから、そのインスタンスへの接続を開始することはできない'],
   },
   'nat-route-igw': {
@@ -117,7 +117,7 @@ export const RULES = {
     factRef: 'nat-gateway.source-translation', evidence: ['NAT ゲートウェイのプライベート IPv4 アドレスに対応付ける', '関連付けられた Elastic IP アドレスに対応付ける', '元の送信元 IP アドレスに戻す'],
   },
   'vpce-gateway': {
-    label: 'ゲートウェイエンドポイント', text: 'S3 用のゲートウェイエンドポイントに関連付けたルートテーブルには、S3 のプレフィックスリストを宛先とするルートが追加され、そのルートで、インターネットゲートウェイや NAT デバイスを通さずに S3 に接続できます',
+    label: 'ゲートウェイエンドポイント', text: 'S3 用のゲートウェイエンドポイントに関連付けたルートテーブルには、S3 のプレフィックスリストを宛先とするルートが追加されます。このルートで、インターネットゲートウェイや NAT デバイスを通さずに、同じリージョンの S3 に接続できます',
     factRef: 'vpc.gateway-endpoint-services', evidence: ['インターネットゲートウェイや NAT デバイスなしで接続', 'プレフィックスリストへのルート'],
   },
   'vpce-precedence': {
@@ -125,7 +125,7 @@ export const RULES = {
     factRef: 'vpc-endpoints.gateway-route-precedence', evidence: ['0.0.0.0/0 がインターネットゲートウェイへ向いていても', 'エンドポイントの経路が優先される'],
   },
   'route-prefix-list': {
-    label: 'プレフィックスリストのルートの優先', text: '重なるルートでは、プレフィックスリストを参照するルートであっても、原則として、より具体的なルートが優先されます',
+    label: 'プレフィックスリストのルートの優先', text: '1 つのルートテーブルの中でルートの宛先が重なるときは、プレフィックスリストを参照するルートであっても、原則として、より具体的なルートが優先されます',
     factRef: 'vpc.route-priority-prefix-list', evidence: ['より具体的なルートが優先される'],
   },
   's3-public-endpoint': {
