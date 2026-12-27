@@ -1,5 +1,5 @@
 // 設定: 試験日、1日の目標、テーマ、文字サイズ、くわしい説明の印、フラッシュカード、書き出し・読み込み、リセット、同期
-import { Suspense, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { Suspense, useEffect, useRef, useState, type ChangeEvent, type FocusEvent, type KeyboardEvent } from 'react';
 import { appendEvent, getAllEvents, getDeviceId, LAST_BACKUP_KEY, mergeEvents, resetAllData, setMeta } from '../db/repo';
 import { backupFileName, makeBackup, parseBackup } from '../domain/backup';
 import type { FontSizeSetting, SettingKey, Settings, ThemeSetting } from '../domain/settings';
@@ -28,8 +28,28 @@ function useSetting() {
   };
 }
 
-/** 欄を離れたときに保存する入力欄。読み込みや同期で設定が変わったら、入力の途中でなければ欄にも反映する */
-function useDraft(saved: string, commit: (text: string) => boolean) {
+/** 日付の欄の中身を直接書き換えるキー（Process は日本語入力がオンのときの打鍵。Alt と矢印はカレンダーを開くので除く） */
+const isTyping = (e: KeyboardEvent) => !e.altKey && /^(\d|Process|Backspace|Delete|Arrow(Up|Down|Left|Right))$/.test(e.key);
+
+/**
+ * 欄を離れたときに保存する入力欄。読み込みや同期で設定が変わったら、入力の途中でなければ欄にも反映する。
+ * picker は、カレンダーから選べる欄。キーで打っている間は待ち、選んだときはその場で保存する
+ */
+function useDraft(saved: string, commit: (text: string) => boolean, { picker = false } = {}) {
+  const typing = useRef(!picker);
+  // まだ保存していない入力。「戻る」などで欄が取り除かれると onBlur が届かないことがあるので、そのときに保存する
+  const pending = useRef<string | null>(null);
+  const latestCommit = useRef(commit);
+  useEffect(() => {
+    latestCommit.current = commit;
+  });
+  useEffect(
+    () => () => {
+      if (pending.current !== null) latestCommit.current(pending.current);
+      pending.current = null;
+    },
+    [],
+  );
   const [text, setText] = useState(saved);
   const [shown, setShown] = useState(saved);
   const [editing, setEditing] = useState(false);
@@ -39,15 +59,29 @@ function useDraft(saved: string, commit: (text: string) => boolean) {
   }
   return {
     value: text,
-    onChange: (e: ChangeEvent<HTMLInputElement>) => {
-      setEditing(true);
-      setText(e.target.value);
+    onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
+      if (picker) typing.current = isTyping(e);
     },
-    onBlur: () => {
+    onPointerDown: () => {
+      if (picker) typing.current = false;
+    },
+    onChange: (e: ChangeEvent<HTMLInputElement>) => {
+      setText(e.target.value);
+      const picked = !typing.current && !e.target.validity.badInput;
+      setEditing(!picked);
+      pending.current = picked || e.target.validity.badInput ? null : e.target.value;
+      if (!picked) return;
+      setShown(saved);
+      if (!commit(e.target.value)) setText(saved);
+    },
+    onBlur: (e: FocusEvent<HTMLInputElement>) => {
+      if (picker) typing.current = false;
+      pending.current = null;
       if (!editing) return;
       setEditing(false);
       setShown(saved);
-      if (!commit(text)) setText(saved);
+      // 書きかけ（日付の一部だけなど）は値が空として届くので、空欄と区別して元に戻す
+      if (e.target.validity.badInput || !commit(text)) setText(saved);
     },
   };
 }
@@ -55,6 +89,15 @@ function useDraft(saved: string, commit: (text: string) => boolean) {
 function GeneralSection() {
   const { settings } = useStudy();
   const set = useSetting();
+  const examDate = useDraft(
+    settings.examDate ?? '',
+    (text) => {
+      if (text && !/^[2-9]\d{3}-/.test(text)) return false; // 年の打ちかけ（0020 年など）
+      set('examDate', text || null);
+      return true;
+    },
+    { picker: true },
+  );
   const goal = useDraft(settings.dailyGoal ? String(settings.dailyGoal) : '', (text) => {
     const n = Number(text);
     if (text.trim() === '') set('dailyGoal', null);
@@ -64,7 +107,7 @@ function GeneralSection() {
   });
   const cards = useDraft(String(settings.newCardsPerDay), (text) => {
     const n = Number(text);
-    if (!Number.isInteger(n) || n < 0 || n > 200) return false;
+    if (text.trim() === '' || !Number.isInteger(n) || n < 0 || n > 200) return false;
     set('newCardsPerDay', n);
     return true;
   });
@@ -73,7 +116,8 @@ function GeneralSection() {
       <h2 id="general-h">学習</h2>
       <label className="field">
         <span>試験日</span>
-        <input type="date" value={settings.examDate ?? ''} onChange={(e) => set('examDate', e.target.value || null)} />
+        {/* 上限を 4 桁の年にしないと、年の欄が 6 桁まで待ち、続けて打った月と日が年に入る */}
+        <input type="date" max="9999-12-31" {...examDate} />
       </label>
       <label className="field">
         <span>1日の目標（問題数。空欄なら試験日から逆算）</span>
