@@ -336,7 +336,7 @@
       "id": "organizations.all-features-migration-approval",
       "title": "「すべての機能」への標準の移行は、招待で参加したアカウントの承認が必要",
       "kind": "feature",
-      "text": "一括請求のみの組織で「すべての機能」を有効にする標準の移行では、招待して参加させたすべてのメンバーアカウントが変更を承認する必要がある。Organizations で作成したアカウントには、この変更の承認は求められない。Enterprise Support プランの顧客は、組織の移行を AWS に依頼する、支援付きの移行（assisted migration）も使える。",
+      "text": "一括請求のみの組織で「すべての機能」への標準の移行を行うときは、招待して参加させたすべてのメンバーアカウントの承認が必要である。AWS Organizations で作成したアカウントには、「すべての機能」への移行そのものの承認は求められない。",
       "depth": "detail",
       "sources": [
         {
@@ -346,10 +346,6 @@
         {
           "title": "Standard migration process to enable all features with Organizations",
           "url": "https://docs.aws.amazon.com/organizations/latest/userguide/manage-begin-all-features-standard-migration.html"
-        },
-        {
-          "title": "Assisted migration process to enable all features with Organizations",
-          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/manage-begin-all-features-assisted-migration.html"
         }
       ],
       "checkedAt": "2026-12-27"
@@ -650,7 +646,7 @@
       "id": "organizations.billing-transfer",
       "title": "別の組織の管理アカウントに支払いを移せる",
       "kind": "feature",
-      "text": "請求の移管（billing transfer）を使うと、組織の管理アカウントは、一括請求の管理と支払いを、別の組織の管理アカウントに任せられる。別の組織の管理アカウントから届いた移管の招待を承諾すると、招待で指定された開始日から移る。ボリュームディスカウントの区分、リザーブドインスタンス、Savings Plans は、移管したあとも組織ごとに計算して適用される。",
+      "text": "請求の移管（billing transfer）を使うと、組織の管理アカウントは、一括請求の管理と支払いを、別の組織の管理アカウントに任せられる。移管先からの招待を期限までに承諾すると、指定された開始日から、移管先が請求を管理し、支払う。",
       "depth": "detail",
       "sources": [
         {
@@ -664,7 +660,7 @@
       "id": "organizations.tag-policy-required-keys",
       "title": "タグポリシーの必須タグキーを IaC で強制する",
       "kind": "feature",
-      "text": "AWS Organizations のタグポリシーでは、対応するリソースの種類について、必須のタグキーを指定できる。CloudFormation や Terraform など、インフラをコードで管理するツール（IaC）の側でも検証を設定すると、必須のタグが欠けたデプロイを、リソースの作成前に警告するか止められる。タグの値やキーの大文字・小文字を強制する基本のルールでは、タグキーの欠落は防げない。対象のアカウントの IAM ユーザーやロールが、指定のタグを付けずに特定の種類のリソースを作るのを防ぐには、SCP を使う。",
+      "text": "AWS Organizations のタグポリシーでは、対応するリソースの種類ごとに、必須のタグキーを指定できる。CloudFormation や Terraform など、対応する IaC ツール（インフラをコードで管理するツール）で検証を有効にすると、必須のタグがない場合に、リソースの作成前に警告を出すか、デプロイを止められる。タグの値やキーの大文字・小文字を強制する基本のルールでは、タグキーの欠落は防げない。",
       "depth": "detail",
       "sources": [
         {

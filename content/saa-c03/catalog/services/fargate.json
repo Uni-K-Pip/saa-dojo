@@ -208,7 +208,7 @@
       "id": "fargate.storage-types",
       "title": "Amazon ECS の Fargate タスクで使えるストレージの種類",
       "kind": "feature",
-      "text": "Amazon ECS の Fargate タスクで使えるストレージは、EBS ボリューム、永続ストレージの EFS ボリューム、一時的なバインドマウントである。ただし、Windows コンテナのタスクでは、EBS ボリュームと EFS ボリュームはサポートされない。タスク定義での Docker ボリュームの設定（dockerVolumeConfiguration）も、Fargate ではサポートされない。",
+      "text": "Amazon ECS の Fargate タスクでは、EBS ボリュームと EFS ボリュームを使える。EFS は永続ストレージに、バインドマウントは一時ストレージに使える。Windows コンテナのタスクでは、EBS ボリュームと EFS ボリュームを使えない。",
       "depth": "detail",
       "sources": [
         {
@@ -348,7 +348,7 @@
       "id": "fargate.pricing-model",
       "title": "料金は、設定した vCPU・メモリなどと、使った時間で決まる",
       "kind": "pricing",
-      "text": "Fargate の料金は、タスクや Pod に設定した vCPU、メモリ、OS、CPU アーキテクチャ、ストレージと、使った時間をもとに決まる。時間は、コンテナイメージのダウンロードを始めてから、タスクや Pod が終わるまでである。ストレージは、既定の 20 GB を超えて追加したエフェメラルストレージの分だけが課金される。Windows と ARM は、Amazon ECS でだけ選べる。",
+      "text": "Fargate の料金は、Amazon ECS のタスクや Amazon EKS の Pod に設定した vCPU、メモリ、OS、CPU アーキテクチャ、ストレージと、課金対象の時間をもとに計算する。時間は、コンテナイメージのダウンロードを始めてからタスクや Pod が終わるまでを秒単位で切り上げ、最低 1 分（Windows コンテナは 5 分）とする。エフェメラルストレージは、既定の 20 GB を超えて設定した分に課金される。Windows と ARM は、Amazon ECS の Fargate でだけ選べる。",
       "depth": "core",
       "sources": [
         {

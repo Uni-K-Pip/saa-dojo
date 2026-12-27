@@ -130,7 +130,7 @@
       "id": "xray.lambda-integration",
       "title": "Lambda はアクティブトレースで X-Ray へトレースを送る",
       "kind": "integration",
-      "text": "AWS Lambda は、アクティブトレースを有効にすると、記録の対象に選ばれたリクエストのトレースを X-Ray へ自動で送る。送るには、関数の実行ロールに X-Ray へ送る権限が要る。トレースマップには、Lambda サービスと関数の 2 つのノードが加わる。有効にしない場合は PassThrough モードになり、API Gateway などの上流のサービスが記録の対象に選んだリクエストでも、Lambda はトレースを自動では送らない。",
+      "text": "X-Ray のトレースに対応する Lambda 関数では、アクティブトレースを有効にすると、記録の対象に選ばれた呼び出しのトレースが X-Ray へ自動で送られる。送るには、関数の実行ロールに X-Ray へ送る権限が要る。有効にしない場合は PassThrough モードになり、API Gateway などの上流のサービスが記録の対象に選んだ呼び出しでも、Lambda はトレースを自動では送らない。",
       "depth": "core",
       "sources": [
         {
@@ -147,22 +147,18 @@
     },
     {
       "id": "xray.api-gateway-integration",
-      "title": "API Gateway はサンプリングルールで記録するリクエストを決める",
+      "title": "API Gateway の REST API は X-Ray のトレースに対応する",
       "kind": "integration",
-      "text": "Amazon API Gateway の REST API は X-Ray のトレースに対応し、HTTP API は対応しない。API Gateway はサンプリングルールを使って記録するリクエストを決め、トレースマップ（旧サービスマップ）にゲートウェイのステージのノードを追加する。",
-      "depth": "detail",
+      "text": "Amazon API Gateway の REST API は X-Ray のトレースに対応する。HTTP API は対応しない。",
+      "depth": "core",
       "sources": [
-        {
-          "title": "Integrating AWS X-Ray with other AWS services",
-          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-services.html"
-        },
         {
           "title": "Choose between REST APIs and HTTP APIs",
           "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html"
         },
         {
-          "title": "Using the X-Ray trace map",
-          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-console-servicemap.html"
+          "title": "Integrating AWS X-Ray with other AWS services",
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-services.html"
         }
       ],
       "checkedAt": "2026-12-27"
@@ -261,7 +257,7 @@
       "id": "xray.downstream-timing-vs-flow-logs",
       "title": "X-Ray の呼び出し時間と VPC フローログの時刻の違い",
       "kind": "feature",
-      "text": "X-Ray のトレースは、1 件のリクエストの経路を追う。X-Ray で記録するように設定したアプリケーションが、同じように設定した別のサービスを呼び出すと、呼び出し元のサブセグメント（呼び出しなどの細かい記録）に、サービス間の通信時間を含む往復の時間が残る。一方、VPC フローログの start と end は、集約間隔（通信をまとめて記録する期間）の中で、フロー（送信元や宛先などで区別する通信）の最初と最後のパケットを受け取った時刻で、実際の送受信の時刻と最大 60 秒ずれることがある。",
+      "text": "X-Ray のトレースは、1 件のリクエストの経路を追う。記録された下流の呼び出しのサブセグメント（呼び出しなどの細かい記録）には、呼び出し元から見た往復の時間が残る。一方、VPC フローログの start と end は、ネットワークインターフェイス上のフロー（送信元や宛先などで区別する通信）について、集約間隔（通信をまとめて記録する期間）の中の最初と最後のパケットの時刻を示す。",
       "depth": "detail",
       "sources": [
         {

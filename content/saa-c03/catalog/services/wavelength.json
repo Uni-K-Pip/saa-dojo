@@ -131,8 +131,8 @@
       "id": "wavelength.carrier-gateway-no-inbound",
       "title": "キャリアゲートウェイが通すインターネットの TCP と UDP",
       "kind": "constraint",
-      "text": "Wavelength Zone のキャリアゲートウェイは、EC2 インスタンスとインターネットの間では、外向きの TCP とその応答だけを通し、インターネットから始まる TCP の接続と UDP を拒否する。ただし、親リージョンが eu-west-3 のアフリカの Zone では、TCP も UDP も許可する。通信事業者のネットワークにあるデバイスとの間では、どの Zone でも TCP と UDP を許可する。",
-      "depth": "core",
+      "text": "Wavelength Zone のキャリアゲートウェイは、EC2 インスタンスとインターネットの間では、TCP は EC2 から始まる接続とその応答を許可し、UDP はどちらの方向も拒否する。ただし、親リージョンが eu-west-3 のアフリカの Wavelength Zone では、TCP と UDP のどちらも許可する。EC2 インスタンスと通信事業者のネットワーク上のデバイスの間では、どの Wavelength Zone でも TCP と UDP を許可する。",
+      "depth": "detail",
       "sources": [
         {
           "title": "Quotas and considerations for Wavelength Zones - AWS Wavelength",
