@@ -48,6 +48,8 @@ describe('VPC の通信の追跡の結果', () => {
     expect(forward[0]).toHaveTextContent('1セキュリティグループ（出る）アプリ✓ 通る');
     expect(forward[2]).toHaveTextContent('pl-s3 → ゲートウェイエンドポイント');
     expect(forward.at(-1)).toHaveTextContent('到着S3✓ 通る');
+    expect(forward.at(-1)).toHaveTextContent('リクエストが、S3 に届きました。');
+    expect(back.at(-1)).toHaveTextContent('応答が、アプリに戻りました。');
     expect(screen.queryByText('ここから先へは進みません')).toBeNull();
   });
 
@@ -78,6 +80,23 @@ describe('VPC の通信の追跡の結果', () => {
     render(<TraceResult {...trace({ from: 'alb', to: 'app' })} />);
     expect(direction('行き').getByText('ルール 1 行目: 許可 TCP 443 セキュリティグループ sg-alb')).toBeVisible();
     expect(direction('戻り').getAllByText('許可した通信への応答なので通す（ステートフル）')).toHaveLength(2);
+  });
+
+  it('パブリック IP アドレスがなくて止まったときは、どの部品にないかを表示する', () => {
+    const stopAt = (config: ReturnType<typeof buildPresetConfig>) => {
+      const result = run(config);
+      if (!result.ok) throw new Error(result.error.message);
+      expect(result.output.reason).toBe('no-public-ip');
+      const { unmount } = render(<TraceResult config={config} output={result.output} />);
+      const text = direction('行き').getAllByRole('listitem').at(-1)!.textContent;
+      unmount();
+      return text;
+    };
+    expect(stopAt(buildPresetConfig({ to: 'update', appRoute: 'igw' }))).toContain('アプリに、パブリック IPv4 アドレスがありません。');
+    expect(stopAt(buildPresetConfig({ from: 'client', to: 'app' }))).toContain('アプリに、パブリック IPv4 アドレスがありません。');
+    const nat = buildPresetConfig({ to: 'update' });
+    delete nat.publicIps.nat;
+    expect(stopAt(nat)).toContain('NAT に、パブリック IPv4 アドレスがありません。');
   });
 
   it('NAT とインターネットゲートウェイの付け替えを行きと戻りに表示する', () => {
