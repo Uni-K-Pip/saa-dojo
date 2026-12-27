@@ -224,7 +224,7 @@
       "title": "タスク実行ロールは ECS・Fargate エージェント用",
       "kind": "feature",
       "text": "タスク実行ロールは、ECS のコンテナエージェントと Fargate エージェントに、ユーザーに代わって AWS API を呼ぶ権限を与える IAM ロールである。Fargate のタスクでは、ECR のプライベートリポジトリからのイメージ取得や、awslogs ドライバーでの CloudWatch Logs へのログ送信などに使う。コンテナ内のアプリケーションからは直接使えない。",
-      "examPoint": "コンテナ定義の secrets で参照する値の取得権限は、タスク実行ロールに付ける。Fargate では、ECR のプライベートリポジトリからのイメージ取得と、awslogs による CloudWatch Logs へのログ送信の権限も、同じロールに付ける。",
+      "examPoint": "タスク定義で参照する Secrets Manager のシークレットや Parameter Store の値の取得権限は、タスク実行ロールに付ける。Fargate では、ECR のプライベートリポジトリからのイメージ取得と、awslogs によるログ送信の権限も、同じロールに付ける。",
       "trap": "アプリのコードが S3 など他の AWS サービスを使うための権限は、タスク実行ロールではなくタスクロールに付ける。",
       "depth": "core",
       "sources": [
@@ -949,7 +949,7 @@
       "id": "ecs.launch-type-to-capacity-provider",
       "title": "起動タイプからキャパシティプロバイダー戦略への切り替え",
       "kind": "constraint",
-      "text": "ECS のサービスを、起動タイプの指定からキャパシティプロバイダー戦略を使う形に更新するときは、新しいデプロイを強制する設定（force new deployment）が必要である。",
+      "text": "ローリングデプロイかブルー/グリーンデプロイを使う ECS のサービスを、EC2 や Fargate の起動タイプの指定から、キャパシティプロバイダー戦略を使う形に更新するときは、新しいデプロイを強制する設定（force new deployment）が必要である。",
       "depth": "detail",
       "sources": [
         {
@@ -965,7 +965,8 @@
           "url": "https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_UpdateService.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     },
     {
       "id": "ecs.container-writes-not-in-image",
