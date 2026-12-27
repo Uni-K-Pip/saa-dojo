@@ -63,17 +63,13 @@
       "id": "ebs.volume-az-scope",
       "title": "単一 AZ のボリュームと接続先は同じ AZ",
       "kind": "constraint",
-      "text": "EBS ボリュームは、既定ではデータを 1 つの Availability Zone に保存する。この単一 AZ のボリュームと、それを接続するインスタンスは同じ Availability Zone にある必要がある。1 つのインスタンスには複数のボリュームを接続できる。ボリュームはインスタンスの稼働期間とは独立して存続する。",
+      "text": "EBS ボリュームは、既定ではデータを 1 つの Availability Zone に保存する。この単一 AZ のボリュームと、それを接続するインスタンスは同じ Availability Zone にある必要がある。1 つのインスタンスには複数のボリュームを接続できる。",
       "trap": "単一 AZ のボリュームを、別の AZ のインスタンスに直接つなぐことはできない。",
       "depth": "core",
       "sources": [
         {
           "title": "Amazon EBS volumes",
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html"
-        },
-        {
-          "title": "Preserve data when an instance is terminated",
-          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html"
         }
       ],
       "checkedAt": "2026-12-27",
@@ -1249,7 +1245,7 @@
       "id": "ebs.fsr-credit-snapshot-size",
       "title": "FSR のクレジットの決まり方と、初期化が推奨される性能",
       "kind": "constraint",
-      "text": "EBS のファストスナップショットリストア（FSR）による性能上の利点をすべて得られるボリュームの数は、ボリューム作成クレジットで決まる。クレジットをためられる上限と補充の速さは、保存されているデータの量ではなく、スナップショットのサイズ（元のボリュームのサイズ）をもとに決まる。また、64,000 IOPS か 1,000 MiB/秒を超える性能を設定したボリュームでは、性能をすべて引き出すために、FSR を使っても初期化することが推奨される。",
+      "text": "EBS のファストスナップショットリストア（FSR）で使うボリューム作成クレジットは、ためられる上限と補充の速さが、スナップショットのサイズ（元のボリュームのサイズ）をもとに決まる。保存されているデータの量では決まらない。また、64,000 IOPS か 1,000 MiB/秒を超える性能を設定したボリュームでは、性能をすべて引き出すために、FSR を使っても初期化することが推奨される。",
       "depth": "detail",
       "sources": [
         {
@@ -1267,7 +1263,7 @@
       "id": "ebs.exceeded-check-metrics",
       "title": "性能の上限超えが EC2 側か EBS 側かを見る指標",
       "kind": "feature",
-      "text": "CloudWatch には、対応する構成で、EBS の IOPS またはスループットの上限を超える要求が直近 1 分間にあったかを、0 か 1 で示す指標がある。InstanceEBSIOPSExceededCheck と InstanceEBSThroughputExceededCheck は、ベアメタル以外の Nitro ベースのインスタンスで、インスタンスの上限を超える要求があると 1 になる。VolumeIOPSExceededCheck と VolumeThroughputExceededCheck は、この指標が公開されるボリュームで、設定した性能を超える要求が続くと 1 になる。",
+      "text": "CloudWatch では、直近 1 分間に EBS の IOPS やスループットの上限を超えたかを、EC2 側とボリューム側の別々の指標で確認できる。InstanceEBSIOPSExceededCheck と InstanceEBSThroughputExceededCheck は、ベアメタル以外の Nitro ベースのインスタンスで、インスタンスの上限を超える要求があると 1 になる。VolumeIOPSExceededCheck と VolumeThroughputExceededCheck は、この指標が公開されるボリュームで、設定した性能を超える要求が続くと 1 になる。",
       "depth": "detail",
       "sources": [
         {
@@ -1303,20 +1299,12 @@
       "id": "ebs.detach-running-instance",
       "title": "実行中の EC2 インスタンスから EBS ボリュームを取り外すときの条件",
       "kind": "constraint",
-      "text": "ルート以外の EBS ボリュームを、実行中の EC2 インスタンスからデタッチ（取り外し）するときは、先に OS でアンマウントする必要がある。ルートボリューム（インスタンスの起動に使うイメージが入ったボリューム）をデタッチするには、先にインスタンスを停止する必要がある。ルートが EBS の仮想化インスタンスなどでは、通常のデタッチとは別に、実行中のままルートボリュームを置き換える機能も使えるが、その途中でインスタンスは自動で再起動する。",
+      "text": "ルート以外の EBS ボリュームを、実行中の EC2 インスタンスからデタッチ（取り外し）するときは、先に OS でアンマウントする必要がある。EBS のルートボリュームをデタッチするには、先にインスタンスを停止する必要がある。",
       "depth": "detail",
       "sources": [
         {
           "title": "Detach an Amazon EBS volume from an Amazon EC2 instance",
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-detaching-volume.html"
-        },
-        {
-          "title": "Replace the root volume for an Amazon EC2 instance without stopping it",
-          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/replace-root.html"
-        },
-        {
-          "title": "Root volumes for your Amazon EC2 instances",
-          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/RootDeviceStorage.html"
         }
       ],
       "checkedAt": "2026-12-27"
