@@ -250,9 +250,9 @@
     },
     {
       "id": "lambda.concurrency-scaling-rate",
-      "title": "既定では同時リクエストごとに実行環境が要り、増やせる速さに上限がある",
+      "title": "Event Function は、既定では同時リクエストごとに実行環境が要り、増やせる速さに上限がある",
       "kind": "quota",
-      "text": "既定のコンピューティングタイプでは、同時に処理するリクエストごとに、別々の実行環境が必要である。Lambda は負荷に応じて実行環境を増やす。増やせる速さは、リージョンごと、関数ごとに、10 秒あたり 1,000 の実行環境までである。Lambda Managed Instances では、1 つの実行環境で複数の呼び出しを同時に処理できる。",
+      "text": "既定のコンピューティングタイプで動く Lambda の Event Function では、同時に処理するリクエストごとに、別々の実行環境が必要である。Lambda は負荷に応じて実行環境を増やす。増やせる速さは、リージョンごと、関数ごとに、10 秒あたり 1,000 の実行環境までである。Lambda Managed Instances では、1 つの実行環境で複数の呼び出しを同時に処理できる。",
       "depth": "core",
       "sources": [
         {
@@ -478,7 +478,7 @@
       "id": "lambda.resource-based-policy",
       "title": "リソースベースのポリシーで、ほかのアカウントやサービスに関数を使わせる",
       "kind": "feature",
-      "text": "関数のリソースベースのポリシーは、ほかの AWS アカウントや AWS のサービスなどに、その関数へのアクセスを許可するポリシーである。ステートメントの Resource で、どの関数、バージョン、エイリアスに適用するかを指定する。",
+      "text": "関数のリソースベースのポリシーを使うと、ほかの AWS アカウントや AWS のサービスなどに、その関数へのアクセスを許可できる。ステートメントの Resource で、どの関数、バージョン、エイリアスに適用するかを指定する。",
       "examPoint": "S3 のイベント通知で関数を呼び出すには、関数のリソースベースのポリシーで S3 に許可を与える。Step Functions から関数を呼び出すときは、ステートマシンの IAM ロールに呼び出しの権限を与える。",
       "depth": "core",
       "sources": [
@@ -489,6 +489,10 @@
         {
           "title": "Creating an IAM role for your state machine in Step Functions",
           "url": "https://docs.aws.amazon.com/step-functions/latest/dg/procedure-create-iam-role.html"
+        },
+        {
+          "title": "Process Amazon S3 event notifications with Lambda",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html"
         }
       ],
       "checkedAt": "2026-12-27"
