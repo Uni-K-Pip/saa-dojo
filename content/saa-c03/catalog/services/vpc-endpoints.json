@@ -196,8 +196,8 @@
       "id": "vpc-endpoints.s3-cost-dns",
       "title": "S3 の 2 種類のエンドポイントで料金を抑える",
       "kind": "feature",
-      "text": "S3 でゲートウェイエンドポイントとインターフェイスエンドポイントの両方を作り、インターフェイスエンドポイントのプライベート DNS を「インバウンド Resolver エンドポイントのみ」にすると、オンプレミスからの要求はインターフェイスエンドポイントを、VPC からの要求はゲートウェイエンドポイントを使う。インターフェイスエンドポイントの料金は、ゲートウェイエンドポイントを使えない通信だけにかかる。",
-      "trap": "「インバウンド Resolver エンドポイントのみ」にしないと、VPC からの要求もインターフェイスエンドポイントを通り、料金がかかる。",
+      "text": "S3 でゲートウェイエンドポイントとインターフェイスエンドポイントの両方を作り、インターフェイスエンドポイントのプライベート DNS を「インバウンド Resolver エンドポイントのみ」にすると、オンプレミスからの要求はインターフェイスエンドポイントを、VPC からの要求はゲートウェイエンドポイントを使う。VPC からの通信には追加料金のないゲートウェイエンドポイントを使うので、費用を抑えられる。",
+      "trap": "インターフェイスエンドポイントでプライベート DNS を有効にし、「インバウンド Resolver エンドポイントのみ」にしないと、オンプレミスと VPC の両方からの要求がインターフェイスエンドポイントを使い、VPC からの通信にも料金がかかる。",
       "depth": "detail",
       "sources": [
         {
@@ -205,7 +205,7 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "vpc-endpoints.policy-basics",
@@ -425,15 +425,19 @@
       "id": "vpc-endpoints.centralized-interface-dns",
       "title": "集約したインターフェイスエンドポイントのエイリアスレコードと名前解決",
       "kind": "feature",
-      "text": "AWS の構成例では、サービスのエンドポイント名と同名のプライベートホストゾーンに、集約したインターフェイスエンドポイントを指すエイリアスレコードを追加する。利用側の VPC のホストは、共有されたこのゾーンを参照するために、自分の VPC の Route 53 Resolver の IP アドレスに問い合わせる。",
+      "text": "AWS の構成例では、サービスのエンドポイント名と同名のプライベートホストゾーンに、集約したインターフェイスエンドポイントを指すエイリアスレコードを追加する。利用側の VPC のホストは、共有されたこのゾーンを参照するために、自分の VPC の Route 53 VPC Resolver（旧称 Route 53 Resolver）の IP アドレスに問い合わせる。",
       "depth": "detail",
       "sources": [
         {
           "title": "Centralized access to VPC private endpoints - Building a Scalable and Secure Multi-VPC AWS Network Infrastructure",
           "url": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/centralized-access-to-vpc-private-endpoints.html"
+        },
+        {
+          "title": "What is Route 53 VPC Resolver?",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html"
         }
       ],
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "vpc-endpoints.s3-endpoint-specific-dns",

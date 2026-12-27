@@ -344,15 +344,19 @@
       "id": "fargate.pricing-model",
       "title": "課金は vCPU・メモリなど 5 つの要素で決まる",
       "kind": "pricing",
-      "text": "Fargate の料金は、vCPU、メモリ、OS、CPU アーキテクチャ、ストレージの 5 つの要素で決まり、それぞれ独立に設定できる。料金は秒単位で計算される。",
+      "text": "Fargate の料金は、タスクや Pod に要求した vCPU、メモリ、OS、CPU アーキテクチャ、ストレージの 5 つの要素をもとに決まる。vCPU とメモリは自由に組み合わせられず、vCPU の値ごとに、選べるメモリの値が決まっている。料金は秒単位で計算される。",
       "depth": "core",
       "sources": [
         {
           "title": "AWS Fargate Pricing",
           "url": "https://aws.amazon.com/fargate/pricing/"
+        },
+        {
+          "title": "Amazon ECS task definition differences for Fargate",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "fargate.savings-plans",
@@ -541,6 +545,20 @@
         {
           "title": "CannotPullContainer task errors in Amazon ECS",
           "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_cannot_pull_image.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "fargate.ephemeral-storage-deleted",
+      "title": "Fargate タスクのバインドマウントのデータは停止で消える",
+      "kind": "constraint",
+      "text": "Amazon ECS の Fargate タスクでは、一時領域（エフェメラルストレージ）を、コンテナにマウントして使うバインドマウントに利用できる。バインドマウントのデータは、それを使うコンテナがすべて停止すると削除される。タスクが停止した場合も同じである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Use bind mounts with Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/bind-mounts.html"
         }
       ],
       "checkedAt": "2026-12-27"

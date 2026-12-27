@@ -411,6 +411,36 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "glue.job-update-catalog-partitions",
+      "title": "ETL ジョブからカタログのパーティションを追加",
+      "kind": "feature",
+      "text": "Glue の ETL ジョブは、enableUpdateCatalog を有効にすると（updateBehavior は既定値）、S3 の新しいパーティションを、クローラーを再実行せずに Data Catalog へ追加できる。形式は JSON・CSV・Avro・Parquet に限られ、ガバナンステーブルは対象外である。Parquet 分類のテーブルには DynamicFrame 用の Glue 最適化 Parquet ライターを使い、既存のテーブルは更新前に useGlueParquetWriter を true にする。パーティションキーは、スクリプトとテーブルで順序も含めてそろえる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Updating the schema, and adding new partitions in the Data Catalog using AWS Glue ETL jobs",
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/update-from-job.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "glue.job-update-catalog-schema",
+      "title": "ETL ジョブのカタログ更新でのスキーマの扱い",
+      "kind": "constraint",
+      "text": "AWS Glue の ETL ジョブで、S3 への出力に合わせて Data Catalog を更新する機能（enableUpdateCatalog）を有効にすると、updateBehavior の既定値 UPDATE_IN_DATABASE では、パーティション分割したテーブルのスキーマも上書きされる。LOG にすると、スキーマは上書きされず、新しいパーティションは、DynamicFrame のスキーマがテーブルの定義と同等か、定義された列の一部を含む場合にだけ追加される。更新に使うスキーマがネストしているテーブルの作成と更新には対応しない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Updating the schema, and adding new partitions in the Data Catalog using AWS Glue ETL jobs",
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/update-from-job.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [

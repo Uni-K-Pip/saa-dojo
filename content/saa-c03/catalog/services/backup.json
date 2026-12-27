@@ -627,6 +627,46 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "backup.cross-account-restore-copy-first",
+      "title": "標準ボールトのバックアップを別アカウントで復元する手順",
+      "kind": "constraint",
+      "text": "AWS Backup では、標準のバックアップボールトにあるバックアップを、別のアカウントへ直接は復元できない。アカウント間のコピーに対応するバックアップなら、AWS Organizations の同じ組織にある復元先のアカウントへコピーしてから、そこで復元する。コピーの準備には、管理アカウントでのクロスアカウントバックアップの有効化、既定以外のコピー先ボールトの用意、そのボールトでのコピーの許可、リソースに応じた暗号化キーの設定が含まれる。復元の前に、復元先のアカウントに、対象リソースのサービスリンクロールがあることを確かめる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Creating backup copies across AWS accounts",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
+        },
+        {
+          "title": "Logically air-gapped vault",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "backup.cross-account-copy-encryption-keys",
+      "title": "別アカウントへコピーするバックアップの暗号化キー",
+      "kind": "constraint",
+      "text": "AWS Backup のフル管理の対象でないリソース（Amazon EC2、Amazon EBS など）のバックアップを、別のアカウントの標準のバックアップボールトへコピーするには、コピー先のボールトにカスタマーマネージドキーを使う必要がある。元のリソースを AWS マネージドキーで暗号化している場合、このコピーには対応しない。カスタマーマネージドキーで暗号化している場合は、そのキーをコピー先のアカウントと共有する。フル管理の対象のリソースなら、コピー先のボールトには AWS Backup のマネージドキー（aws/backup）も使える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Encryption for backups in AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/encryption.html"
+        },
+        {
+          "title": "Creating backup copies across AWS accounts",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
+        },
+        {
+          "title": "Logically air-gapped vault",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [
