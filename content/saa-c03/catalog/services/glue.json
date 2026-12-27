@@ -428,19 +428,44 @@
       "recheck": "default-value"
     },
     {
-      "id": "glue.job-update-catalog-schema",
-      "title": "ETL ジョブのカタログ更新でのスキーマの扱い",
-      "kind": "constraint",
-      "text": "AWS Glue の ETL ジョブで、S3 への出力に合わせて Data Catalog を更新する機能（enableUpdateCatalog）を使うと、updateBehavior の既定値 UPDATE_IN_DATABASE では、パーティション分割したテーブルのスキーマも上書きされる。LOG にすると、スキーマは上書きされず、新しいパーティションは、DynamicFrame のスキーマがテーブルの定義と同等か、定義された列の一部を含む場合にだけ追加される。形式は JSON・CSV・Avro・Parquet に限られ、ガバナンステーブルと、更新に使うスキーマがネストした（構造体の中に配列があるなど）テーブルは対象外である。",
+      "id": "glue.s3-input-partition-filter",
+      "title": "S3 の入力を、必要なパーティションに絞って読む",
+      "kind": "feature",
+      "text": "AWS Glue の Spark ジョブで S3 に直接接続して読むときは、読み取る S3 のパスを指定する。年や月などのパーティションに分けたデータを Data Catalog のテーブルから読むときは、push_down_predicate に条件を書くと、条件に合うパーティションだけを読み込める。この条件は、S3 のファイルを一覧にする前に適用される。一方、ジョブブックマーク（処理済みのデータを追跡する仕組み）は、入力の各パーティションの中のファイルを一覧にして絞り込む。",
       "depth": "detail",
       "sources": [
         {
-          "title": "Updating the schema, and adding new partitions in the Data Catalog using AWS Glue ETL jobs",
-          "url": "https://docs.aws.amazon.com/glue/latest/dg/update-from-job.html"
+          "title": "Amazon S3 connections",
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-connect-s3-home.html"
+        },
+        {
+          "title": "Managing partitions for ETL output in AWS Glue",
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-partitions.html"
+        },
+        {
+          "title": "Tracking processed data using job bookmarks",
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/monitor-continuations.html"
         }
       ],
-      "checkedAt": "2026-12-27",
-      "recheck": "default-value"
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "glue.scheduled-trigger",
+      "title": "スケジュールトリガーでジョブを定期実行する",
+      "kind": "feature",
+      "text": "AWS Glue のスケジュールトリガーを使うと、指定したジョブやクローラーを、スケジュールに基づいて開始できる。実行の頻度、曜日、時刻は cron 形式で指定する。時刻は協定世界時（UTC）で指定し、間隔は最短で 5 分である。トリガーを無効にすると、トリガーによる開始を一時的に止められ、あとで有効に戻せる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Glue triggers",
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/about-triggers.html"
+        },
+        {
+          "title": "Time-based schedules for jobs and crawlers",
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/monitor-data-warehouse-schedule.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

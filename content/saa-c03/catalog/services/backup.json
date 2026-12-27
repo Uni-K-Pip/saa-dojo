@@ -633,24 +633,6 @@
       "checkedAt": "2026-12-27"
     },
     {
-      "id": "backup.cross-account-restore-copy-first",
-      "title": "標準ボールトのバックアップを別アカウントで復元する手順",
-      "kind": "constraint",
-      "text": "AWS Backup では、標準のバックアップボールトにあるバックアップを、別のアカウントへ直接は復元できない。アカウント間のコピーに対応するバックアップなら、AWS Organizations の同じ組織にある復元先のアカウントへコピーしてから、そこで復元する。コピーの前に、管理アカウントでクロスアカウントバックアップを有効にし、既定以外のコピー先ボールトのアクセスポリシーでコピーを許可する。コピー先のボールトに使えるキーは、リソースの種類によって異なる。元のリソースをカスタマーマネージドキーで暗号化している場合は、そのキーをコピー先のアカウントと共有する必要がある。復元の前に、復元するリソースの種類に応じたサービスリンクロールが、復元先のアカウントにあることを確かめる。",
-      "depth": "detail",
-      "sources": [
-        {
-          "title": "Creating backup copies across AWS accounts",
-          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
-        },
-        {
-          "title": "Logically air-gapped vault",
-          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
-        }
-      ],
-      "checkedAt": "2026-12-27"
-    },
-    {
       "id": "backup.cross-account-copy-encryption-keys",
       "title": "フル管理でないリソースの別アカウントへのコピーと暗号化キー",
       "kind": "constraint",
@@ -668,6 +650,74 @@
         {
           "title": "Logically air-gapped vault",
           "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "backup.continuous-copy-becomes-snapshot",
+      "title": "別リージョンや別アカウントへのコピーは PITR に使えない",
+      "kind": "constraint",
+      "text": "AWS Backup の継続的バックアップを、対応するリソースで別のリージョンや別のアカウントへコピーすると、コピー先の復旧ポイント（バックアップ）はスナップショットになる。このコピーでは、時点を指定して復元するポイントインタイムリカバリ（PITR）は使えない。たとえば Amazon S3 では、コピーから復元すると、コピーが作られた時点の状態に戻る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS Backup feature availability",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html"
+        },
+        {
+          "title": "Continuous backups and point-in-time recovery",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/point-in-time-recovery.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "backup.s3-versions-in-recovery-point",
+      "title": "S3 のバックアップに入る旧バージョンと削除マーカー",
+      "kind": "feature",
+      "text": "AWS Backup で Amazon S3 をバックアップするには、バケットのバージョニングを有効にする必要がある。復旧ポイント（完了したバックアップ）には、バックアップの開始時にバケットにあるオブジェクトが、古いバージョンや削除マーカーも含めて保存される。ただし、対象外のオブジェクトもあり、たとえば S3 Glacier Flexible Retrieval と S3 Glacier Deep Archive のストレージクラスには対応していない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon S3 backups",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/s3-backups.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "backup.air-gapped-copy-source-key-policy",
+      "title": "EBS をエアギャップボールトへコピーするときのキーの許可",
+      "kind": "constraint",
+      "text": "Amazon EBS のバックアップは、元のリソースの暗号化キーを引き継ぐ。このキーがカスタマーマネージドキーの場合、AWS Backup の論理的にエアギャップされたボールトへコピーするには、元のキーのキーポリシーで、ジョブに使う IAM ロールに、キーの使用とグラント（KMS キーの使用を許可する仕組み）の作成を許可する必要がある。これは、ボールトの暗号化に AWS 所有のキーを使う場合も同じである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Logically air-gapped vault",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
+        },
+        {
+          "title": "Grants in AWS KMS",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/grants.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "backup.air-gapped-restore-vault-key-policy",
+      "title": "共有されたエアギャップボールトからの復元に要るキーの許可",
+      "kind": "constraint",
+      "text": "カスタマーマネージドキーで暗号化され、別のアカウントから共有された、AWS Backup の論理的にエアギャップされたボールトから Amazon RDS の DB インスタンスを復元するには、キーポリシーで、復元に使うロールと、復元する側のアカウントにある AWS Backup のサービスリンクロールに、キーの使用を許可する必要がある。共有されたボールトから復旧用のアカウントでコピーや復元をするときの AWS のポリシー例では、この 2 つのロールに、グラント（KMS キーの使用を許可する仕組み）の作成も許可している。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Logically air-gapped vault",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
+        },
+        {
+          "title": "Grants in AWS KMS",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/grants.html"
         }
       ],
       "checkedAt": "2026-12-27"

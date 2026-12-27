@@ -243,6 +243,24 @@
         }
       ],
       "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "xray.downstream-timing-vs-flow-logs",
+      "title": "X-Ray の呼び出し時間と VPC フローログの時刻の違い",
+      "kind": "feature",
+      "text": "X-Ray のトレースは、1 件のリクエストの経路を追う。X-Ray で記録するように設定したアプリケーションが、同じように設定した別のサービスを呼び出すと、呼び出し元のサブセグメント（呼び出しなどの細かい記録）に、サービス間の通信時間を含む往復の時間が残る。一方、VPC フローログの start と end は、集約間隔（通信をまとめて記録する期間）の中で、フロー（送信元や宛先などで区別する通信）の最初と最後のパケットを受け取った時刻で、実際の送受信の時刻と最大 60 秒ずれることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS X-Ray concepts",
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html"
+        },
+        {
+          "title": "Flow log records",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

@@ -1437,6 +1437,25 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "elb.idle-timeout-alb-nlb",
+      "title": "ALB と NLB のアイドルタイムアウト",
+      "kind": "feature",
+      "text": "ALB は、クライアントやターゲットとの接続でデータの送受信がない時間がアイドルタイムアウト（既定は 60 秒）に達すると、その接続を閉じる。NLB は、TCP 接続でデータが送られない時間がアイドルタイムアウトを超えると、その接続の追跡をやめる。クライアントかターゲットが TCP キープアライブのパケットを送れば、NLB のこの時間を数え直せる。NLB のこの時間は、TCP では既定の 350 秒から変更できるが、TLS リスナーでは 350 秒のまま変更できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Edit attributes for your Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html"
+        },
+        {
+          "title": "Network Load Balancers",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [

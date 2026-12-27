@@ -1079,6 +1079,74 @@
       ],
       "checkedAt": "2026-12-27",
       "examPoint": "512 MB を超える /tmp や Amazon EFS を使う関数では、SnapStart は選べない。"
+    },
+    {
+      "id": "lambda.provisioned-cold-start-cases",
+      "title": "プロビジョニングされた同時実行でも初期化を待つ場合",
+      "kind": "constraint",
+      "text": "Lambda のプロビジョニングされた同時実行（実行環境をあらかじめ初期化しておく機能）は、要求した数の割り当てがすべて終わるまで使えない。用意した数を超えた呼び出しも、関数が使える同時実行数が残っていれば処理されるが、新しい実行環境の初期化による遅延（コールドスタート）が起こりうる。Lambda が実行環境をリセットする必要があるときも、この遅延が起こりうる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Understanding Lambda Event Function scaling",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "lambda.sync-error-handling",
+      "title": "直接の同期呼び出しでは、呼び出し元がエラーに対処する",
+      "kind": "feature",
+      "text": "Lambda の Event Function を直接、同期的に呼び出すと、関数が返したエラーは応答の本文に入る。この場合、関数のコードのエラーを Lambda は自動で再試行せず、呼び出し直すかどうかは呼び出し元が決める。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Invoke a Lambda Event Function synchronously",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-sync.html"
+        },
+        {
+          "title": "Understanding retry behavior in Lambda Event Functions",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-retries.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "lambda.s3-event-get-object",
+      "title": "S3 の作成通知を受けた関数がオブジェクトを取得する流れ",
+      "kind": "integration",
+      "text": "S3 にオブジェクトがアップロードされたときに S3 が Lambda の Event Function に渡すイベントには、バケット名とオブジェクトキーが入っている。関数は、この情報を使って S3 の GetObject を呼び出し、オブジェクトを取得できる。汎用バケットからバージョン ID を指定せずに取得するには、関数の実行ロールに s3:GetObject の許可が要る。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Process Amazon S3 event notifications with Lambda",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html"
+        },
+        {
+          "title": "Tutorial: Using an Amazon S3 trigger to invoke a Lambda Event Function",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3-example.html"
+        },
+        {
+          "title": "GetObject",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "lambda.weighted-alias",
+      "title": "重み付きエイリアスで新しい版へ少しずつ切り替える",
+      "kind": "feature",
+      "text": "Lambda の重み付きエイリアスは、同じ関数の 2 つの公開済みバージョン（$LATEST は不可）に、設定した割合に基づく確率で呼び出しを振り分ける。新しいバージョンを少ない割合で試し、エイリアスを更新して割合を増やせる。問題があれば、すばやく元に戻せる。2 つのバージョンは、実行ロールが同じでなければならない。デッドレターキューは、同じ設定にするか、どちらにも設定しない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Implement Lambda canary deployments using a weighted alias",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuring-alias-routing.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

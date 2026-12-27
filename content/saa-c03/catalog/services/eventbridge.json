@@ -610,6 +610,28 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "eventbridge.scheduler-execution-role",
+      "title": "Scheduler の実行ロールに要る権限",
+      "kind": "constraint",
+      "text": "EventBridge Scheduler は、実行ロールと呼ぶ IAM ロールを引き受けて、ターゲットを呼び出す。多くの AWS サービスの API 操作を呼び出せるユニバーサルターゲットでは、実行ロールに、呼び出す API 操作の権限が必要である。たとえば Amazon RDS の DB インスタンスでは、起動の権限は rds:StartDBInstance、停止の権限は rds:StopDBInstance で、どちらも対象の DB インスタンスを ARN で指定できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Setting up Amazon EventBridge Scheduler",
+          "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/setting-up.html"
+        },
+        {
+          "title": "Using universal targets in EventBridge Scheduler",
+          "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/managing-targets-universal.html"
+        },
+        {
+          "title": "Actions, resources, and condition keys for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/service-authorization/latest/reference/list_rds.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
