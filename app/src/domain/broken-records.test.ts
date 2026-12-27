@@ -1,6 +1,7 @@
 // 読み込みや同期で入った、形の欠けた記録と、ありえない日付
 import { describe, expect, it } from 'vitest';
 import { answer, event } from '../test/fixtures';
+import { parseBackup } from './backup';
 import type { AppEvent } from './events';
 import { usableEvents } from './event-check';
 import { flashcardQueue, buildFlashcardSchedule } from './flashcards';
@@ -32,6 +33,15 @@ describe('画面で使う記録', () => {
       event('flashcard', { cardId: 'c1', rating: 3 }, 1e300),
     ];
     expect(usableEvents([...good, ...broken])).toEqual(good);
+  });
+});
+
+describe('壊れた行を含む同期のファイル', () => {
+  it('読める記録だけを読み込み、読めない行は数える。読める記録がなければ拒む', () => {
+    const events = [answer('saa-1.1-t-001', true), answer('saa-1.1-t-002', true)];
+    const text = `${JSON.stringify(events[0])}\n{"cut":\n${JSON.stringify(events[1])}\n`;
+    expect(parseBackup(text)).toEqual({ ok: true, events, skipped: 1 });
+    expect(parseBackup('{"cut":\n{"a":1}')).toMatchObject({ ok: false });
   });
 });
 

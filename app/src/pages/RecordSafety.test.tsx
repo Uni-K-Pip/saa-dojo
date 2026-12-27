@@ -1,7 +1,8 @@
 // 画面の操作で学習記録を失わない・重ねないこと
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import App from '../App';
 import { db } from '../db/db';
 import { forgetDeviceId } from '../db/repo';
 import type { FlashcardDeck } from '../content/types';
@@ -112,6 +113,12 @@ describe('形の欠けた記録', () => {
       view.unmount();
     }
     expect(await db.events.count()).toBe(2);
+    // 書き出しに入る記録なので、件数と書き出しの案内には数える
+    const home = renderApp('/');
+    expect(await screen.findByText(/学習記録はこの端末のブラウザにだけ/)).toBeInTheDocument();
+    home.unmount();
+    renderApp('/settings');
+    expect(await screen.findByText(/学習記録（2 件）/)).toBeInTheDocument();
   });
 });
 
@@ -183,6 +190,26 @@ describe('保存の失敗', () => {
     expect(await ofType('mock-result')).toHaveLength(1);
   });
 
+  it('時間切れの提出に失敗しているあいだは回答を変えられず、次の提出で計った時間も残る', async () => {
+    const put = db.sessions.put.bind(db.sessions);
+    let broken = true;
+    vi.spyOn(db.sessions, 'put').mockImplementation(((s: MockSession) =>
+      s.finishedAt !== undefined && broken ? Promise.reject(full()) : put(s)) as typeof db.sessions.put);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await db.sessions.put(mock({ startedAt: Date.now() - 600_000 + 700 }));
+    renderApp('/mock/session/m1');
+    const other = await screen.findByRole('radio', { name: /誤りの選択肢1/ });
+    expect(await screen.findByRole('alert')).toHaveTextContent('提出できませんでした');
+    fireEvent.click(other);
+    await new Promise((done) => setTimeout(done, 100));
+    expect(await db.sessions.get('m1')).toMatchObject({ answers: { [questions[0]!.id]: ['a'] } });
+    broken = false;
+    expect(await screen.findByRole('heading', { name: /の結果/ })).toBeInTheDocument();
+    const [saved] = await ofType('answer');
+    expect(saved).toMatchObject({ selected: ['a'], correct: true });
+    expect(saved!.type === 'answer' && saved!.durationMs).toBeGreaterThan(300);
+  });
+
   it('演習の回答に失敗したら理由を出し、もう一度回答できる', async () => {
     await db.sessions.put(practice());
     const user = userEvent.setup();
@@ -196,6 +223,21 @@ describe('保存の失敗', () => {
     expect(await screen.findByText('正解', { selector: '.result-banner span' })).toBeInTheDocument();
     expect(await ofType('answer')).toHaveLength(1);
   });
+});
+
+it('回答したあと、同じ問題の別の演習へ直接移っても回答できる', async () => {
+  await db.sessions.bulkPut([practice(), practice({ id: 'p2' })]);
+  window.location.hash = '#/session/p1';
+  render(<App />);
+  for (const id of ['p1', 'p2']) {
+    window.location.hash = `#/session/${id}`;
+    fireEvent.click(await screen.findByRole('radio', { name: /正しい選択肢/ }));
+    fireEvent.click(screen.getByRole('radio', { name: '確信' }));
+    fireEvent.click(screen.getByRole('button', { name: '回答する' }));
+    await screen.findByText('正解', { selector: '.result-banner span' });
+  }
+  expect(await ofType('answer')).toHaveLength(2);
+  window.location.hash = '';
 });
 
 describe('同じセッションを 2 つの画面で開く', () => {

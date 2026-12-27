@@ -8,7 +8,10 @@ import { buildHistory, type History } from '../domain/history';
 import { deriveSettings, type Settings } from '../domain/settings';
 
 export interface StudyState {
+  /** 画面の計算に使える記録 */
   events: AppEvent[];
+  /** 端末にある記録のすべて（計算に使えない物も含む。書き出しと同期の対象） */
+  stored: { count: number; firstAt: number | null };
   history: History;
   settings: Settings;
 }
@@ -22,10 +25,14 @@ export function StudyProvider({ children }: { children: ReactNode }) {
     db.open().catch((e: unknown) => setOpenError(e instanceof Error ? e : new Error(String(e))));
   }, []);
   if (openError) throw openError;
-  const events = useLiveQuery(async () => usableEvents(await db.events.orderBy('at').toArray()), []);
+  const all = useLiveQuery(async () => db.events.orderBy('at').toArray(), []);
   const value = useMemo<StudyState | null>(
-    () => (events ? { events, history: buildHistory(events), settings: deriveSettings(events) } : null),
-    [events],
+    () => {
+      if (!all) return null;
+      const events = usableEvents(all);
+      return { events, stored: { count: all.length, firstAt: all[0]?.at ?? null }, history: buildHistory(events), settings: deriveSettings(events) };
+    },
+    [all],
   );
   if (!value) {
     return (

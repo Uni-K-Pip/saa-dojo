@@ -61,7 +61,7 @@ function PracticeRunner({ session }: { session: PracticeSession }) {
         <span style={{ width: `${(session.index / total) * 100}%` }} />
       </div>
       {q ? (
-        <QuestionStep key={qid} session={session} q={q} position={`問 ${session.index + 1}`} />
+        <QuestionStep key={`${session.id}/${qid}`} session={session} q={q} position={`問 ${session.index + 1}`} />
       ) : (
         <div className="card">
           <p>この問題（{qid}）は現在のコンテンツにありません。次へ進んでください。</p>

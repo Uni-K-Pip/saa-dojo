@@ -52,7 +52,7 @@ export default function MockSessionPage() {
       </div>
     );
   }
-  return <MockRunner session={session} />;
+  return <MockRunner key={session.id} session={session} />;
 }
 
 type View = 'question' | 'review';
@@ -83,6 +83,12 @@ function MockRunner({ session }: { session: MockSession }) {
     [session.id],
   );
 
+  // 時間切れのあとは、提出の保存に失敗していても回答を変えさせない
+  const updateAnswer = useCallback(
+    (fn: (s: MockSession) => MockSession) => update((s) => (Date.now() >= s.startedAt + s.timeLimitMs ? s : fn(s))),
+    [update],
+  );
+
   // 画面を離れる・タブを隠すときに、表示していた時間を保存する
   useEffect(() => {
     const onVisibility = () => {
@@ -97,6 +103,7 @@ function MockRunner({ session }: { session: MockSession }) {
   const submit = useCallback(
     () =>
       run(async () => {
+        const measured = timing.current;
         await recordInSession<MockSession>(session.id, (s, make) => {
           if (s.finishedAt !== undefined) return null; // 別の画面で提出済み
           const final = withElapsed(s, null);
@@ -105,6 +112,9 @@ function MockRunner({ session }: { session: MockSession }) {
           // 時間切れで未回答なら採点しない（保留模試の初回が 0% で確定するのを防ぐ）
           if (!answered && t >= s.startedAt + s.timeLimitMs) return { session: { ...final, finishedAt: t, discarded: true }, events: [] };
           return { session: { ...final, finishedAt: t }, events: make(gradeMock(final, questions, t)) };
+        }).catch((e: unknown) => {
+          timing.current = measured; // 計っていた時間を、次の提出に残す
+          throw e;
         });
         const saved = await db.sessions.get(session.id);
         if (saved?.kind === 'mock' && !saved.discarded) navigate(`/mock/result/${session.id}`, { replace: true });
@@ -248,7 +258,7 @@ function MockRunner({ session }: { session: MockSession }) {
         <span style={{ width: `${(answeredCount / Math.max(1, graded)) * 100}%` }} />
       </div>
       {q ? (
-        <MockQuestion key={q.id} session={session} q={q} position={`問 ${session.index + 1} / ${total}`} update={update} />
+        <MockQuestion key={q.id} session={session} q={q} position={`問 ${session.index + 1} / ${total}`} update={updateAnswer} />
       ) : (
         <div className="card">この問題は現在のコンテンツにありません。採点には含めません。次へ進んでください。</div>
       )}

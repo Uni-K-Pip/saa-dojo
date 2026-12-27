@@ -154,7 +154,7 @@ function readText(file: Blob): Promise<string> {
 }
 
 function BackupSection() {
-  const { events } = useStudy();
+  const { stored } = useStudy();
   const fileRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
@@ -191,7 +191,7 @@ function BackupSection() {
     <section className="card" aria-labelledby="backup-h">
       <h2 id="backup-h">書き出し・読み込み</h2>
       <p className="small muted">
-        学習記録（{events.length} 件）はこのブラウザにだけ保存されています。週に1回は書き出すか、下の同期を使ってください。読み込むと、いまの記録に足し合わされます（同じ記録は重複しません）。
+        学習記録（{stored.count} 件）はこのブラウザにだけ保存されています。週に1回は書き出すか、下の同期を使ってください。読み込むと、いまの記録に足し合わされます（同じ記録は重複しません）。
       </p>
       {persisted === false && <p className="notice warn small">このブラウザでは保存領域が永続化されていません。空き容量が減ると記録が消されることがあります。</p>}
       <div className="btn-row">
