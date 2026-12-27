@@ -239,9 +239,9 @@
     },
     {
       "id": "glue.job-dpu-billing",
-      "title": "ETL ジョブは DPU 数と実行時間で課金",
+      "title": "Spark の ETL ジョブは DPU 数と実行時間で課金",
       "kind": "pricing",
-      "text": "AWS Glue の ETL ジョブの料金は、ジョブの実行に使った DPU（Data Processing Unit。1 DPU は 4 vCPU と 16 GB のメモリ）の数に基づく時間単価で、実行にかかった時間に対して課金される。時間は 1 秒単位で、端数は切り上げる。Glue 2.0 以降を使うジョブには、1 分の最低課金時間がある。前払いの費用はない。",
+      "text": "AWS Glue の Spark と Spark Streaming の ETL ジョブの料金は、ジョブの実行に使った DPU（Data Processing Unit。1 DPU は 4 vCPU と 16 GB のメモリ）の数に基づく時間単価で、実行にかかった時間に対して課金される。時間は 1 秒単位で、端数は切り上げる。Glue 2.0 以降を使うジョブには、1 分の最低課金時間がある。前払いの費用はない。",
       "depth": "core",
       "sources": [
         {
@@ -285,7 +285,7 @@
       "id": "glue.schema-registry",
       "title": "Schema Registry でストリームのスキーマを管理",
       "kind": "feature",
-      "text": "AWS Glue Schema Registry は、ストリーミングデータのスキーマ（データの構造と形式の定義）を管理するサーバーレスの機能である。Apache Avro、JSON Schema、Protocol Buffers（Protobuf）で登録したスキーマを使い、データの検証と、スキーマの変更の制御を行う。",
+      "text": "AWS Glue Schema Registry は、ストリーミングデータのスキーマ（データの構造と形式の定義）を管理するサーバーレスの機能である。スキーマは、Apache Avro、JSON Schema、Protocol Buffers（Protobuf）の形式で登録できる。ストリーミングのアプリケーションと統合すると、登録したスキーマでデータを検証でき、互換性のモードでスキーマの変更を制御できる。",
       "depth": "detail",
       "sources": [
         {
@@ -439,13 +439,9 @@
       "id": "glue.s3-input-partition-filter",
       "title": "S3 の入力を、必要なパーティションに絞って読む",
       "kind": "feature",
-      "text": "AWS Glue の Spark ジョブで S3 に直接接続して読むときは、読み取る S3 のパスを指定する。年や月などのパーティションに分けたデータを Data Catalog のテーブルから読むときは、push_down_predicate に条件を書くと、条件に合うパーティションだけを読み込める。この条件は、S3 のファイルを一覧にする前に適用される。一方、ジョブブックマーク（処理済みのデータを追跡する仕組み）は、入力の各パーティションの中のファイルを一覧にして絞り込む。",
+      "text": "AWS Glue の Spark ジョブで、年や月などのパーティションに分けた S3 のデータを、Data Catalog のテーブルから DynamicFrame として読むときは、push_down_predicate に条件を書くと、条件に合うパーティションだけを読み込める。この条件は、S3 のファイルを一覧にする前に適用される。一方、ジョブブックマーク（処理済みのデータを追跡する仕組み）は、入力の各パーティションの中のファイルを一覧にして絞り込む。",
       "depth": "detail",
       "sources": [
-        {
-          "title": "Amazon S3 connections",
-          "url": "https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-connect-s3-home.html"
-        },
         {
           "title": "Managing partitions for ETL output in AWS Glue",
           "url": "https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-partitions.html"
