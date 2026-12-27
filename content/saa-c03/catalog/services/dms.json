@@ -244,7 +244,7 @@
       "id": "dms.data-migration-no-code-objects",
       "title": "DMS のレプリケーションで作れるもの、自動では作らないもの",
       "kind": "feature",
-      "text": "AWS DMS のレプリケーションインスタンスを使う移行は、テーブルと主キーの作成などの基本的なスキーマ移行には対応するが、移行先にセカンダリインデックス、外部キー、ユーザーアカウントなどを自動では作らない。継続的なレプリケーションが複製する DDL は一部に限られ、インデックス、ユーザー、権限、ストアドプロシージャなど、テーブルのデータに直接関係しない変更は伝えない。Amazon RDS か Amazon Aurora への、対応する DMS の同種データ移行では、データベースのネイティブのツールで、関数やストアドプロシージャなども移行できる。",
+      "text": "AWS DMS のレプリケーションインスタンスを使う移行は、テーブルと主キーの作成などの基本的なスキーマ移行には対応するが、移行先にセカンダリインデックス、外部キー、ユーザーアカウントなどを自動では作らない。この方式の継続的なレプリケーションが複製する DDL は一部に限られ、インデックス、ユーザー、権限、ストアドプロシージャなど、テーブルのデータに直接関係しない変更は伝えない。Amazon RDS か Amazon Aurora への、対応する DMS の同種データ移行では、データベースのネイティブのツールで、関数やストアドプロシージャなども移行できる。",
       "examPoint": "レプリケーションインスタンスを使う継続的な複製は、ストアドプロシージャなどの変更を伝えない。異なるエンジンへのスキーマの変換には、DMS Schema Conversion を使える。",
       "depth": "core",
       "sources": [
@@ -324,7 +324,7 @@
       "id": "dms.cdc-latency-metrics",
       "title": "複製の遅れを CloudWatch の指標で調べる",
       "kind": "feature",
-      "text": "AWS DMS の継続的な複製の遅れは、CloudWatch の指標で調べられる。CDCLatencySource が大きければ移行元からの変更の取り込みが、CDCLatencyTarget が大きければ移行先への変更の適用が遅れている。両方が大きいときは、先に CDCLatencySource を調べる。DMS Serverless では、最大容量の設定が小さすぎると、メモリの使用率を示す CapacityUtilization が最大値のままになることがある。",
+      "text": "AWS DMS の継続的な複製の遅れは、CloudWatch の指標で調べられる。CDCLatencySource が大きければ移行元からの変更の取り込みが、CDCLatencyTarget が大きければ移行先への変更の適用が遅れている。DMS Serverless では、最大容量の設定が小さすぎると、メモリの使用率を示す CapacityUtilization が最大値のままになることがある。",
       "depth": "detail",
       "sources": [
         {
