@@ -63,16 +63,20 @@
       "id": "ebs.volume-az-scope",
       "title": "単一 AZ のボリュームと接続先は同じ AZ",
       "kind": "constraint",
-      "text": "EBS ボリュームは、既定ではデータを 1 つの Availability Zone に保存する。この単一 AZ のボリュームと、それを接続するインスタンスは同じ Availability Zone にある必要がある。1 つのインスタンスには複数のボリュームを接続できる。ボリュームはインスタンスの稼働期間とは独立して存続する。",
+      "text": "EBS ボリュームは、既定ではデータを 1 つの Availability Zone に保存する。この単一 AZ のボリュームと、それを接続するインスタンスは同じ Availability Zone にある必要がある。1 つのインスタンスには複数のボリュームを接続できる。ボリュームはインスタンスの稼働期間とは独立して存続する。ただし、インスタンスを終了すると、起動時に接続したルートボリュームは既定で削除される。",
       "trap": "単一 AZ のボリュームを、別の AZ のインスタンスに直接つなぐことはできない。",
       "depth": "core",
       "sources": [
         {
           "title": "Amazon EBS volumes",
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html"
+        },
+        {
+          "title": "Preserve data when an instance is terminated",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html"
         }
       ],
-      "checkedAt": "2026-12-23",
+      "checkedAt": "2026-12-27",
       "recheck": "default-value"
     },
     {
@@ -450,7 +454,7 @@
       "id": "ebs.snapshot-restore-any-az",
       "title": "スナップショットから任意の AZ に復元",
       "kind": "feature",
-      "text": "スナップショットのデータはリージョン内のすべての AZ に自動で複製されるため、そのリージョンのどの AZ にも新しいボリュームを復元できる。AZ をまたいでボリュームを移すにはスナップショットを経由する。",
+      "text": "スナップショットのデータはリージョン内のすべての AZ に自動で複製されるため、そのリージョンのどの AZ にも新しいボリュームを復元できる。スナップショットを使って、ボリュームのデータを別の AZ に移行できる。",
       "depth": "core",
       "sources": [
         {
@@ -462,7 +466,7 @@
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "ebs.snapshot-copy-region-account",
@@ -484,9 +488,9 @@
     },
     {
       "id": "ebs.snapshot-copy-full",
-      "title": "別リージョンや別キーへのコピーは完全コピー",
+      "title": "新しいリージョンや別キーへのコピーは完全コピー",
       "kind": "pricing",
-      "text": "スナップショットを新しいリージョンへコピーするときや、別の KMS キーで暗号化してコピーするときは、増分ではなく完全なコピーが作られる。そのぶん追加のストレージ料金がかかり、リージョン間の転送にはデータ転送料金も加わる。",
+      "text": "スナップショットを新しいリージョンへコピーするときや、別の KMS キーで暗号化してコピーするときは、増分ではなく完全なコピーが作られる。そのぶん追加のストレージ料金がかかり、リージョン間の転送にはデータ転送料金も加わる。以前にコピーしたリージョンへ再びコピーするときは、直近のコピーがアーカイブされずにコピー先に残っていて、コピー先のコピーがすべて、暗号化なしか、同じ KMS キーで暗号化した物なら、増分になる。",
       "depth": "detail",
       "sources": [
         {
@@ -494,7 +498,7 @@
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-copy-snapshot.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "ebs.snapshot-archive",

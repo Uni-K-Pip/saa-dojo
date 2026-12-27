@@ -223,17 +223,21 @@
       "id": "ecs.task-execution-role",
       "title": "タスク実行ロールは ECS・Fargate エージェント用",
       "kind": "feature",
-      "text": "タスク実行ロールは、ECS のコンテナエージェントと Fargate エージェントが、ユーザーに代わって AWS API を呼ぶための権限である。ECR のプライベートリポジトリからのイメージ取得や、awslogs ドライバーでの CloudWatch Logs への送信などに使い、コンテナ内のアプリケーションからは直接使えない。",
-      "examPoint": "イメージ取得・ログ送信・シークレットの注入に要る権限はタスク実行ロール。",
+      "text": "タスク実行ロールは、ECS のコンテナエージェントと Fargate エージェントが、ユーザーに代わって AWS API を呼ぶための権限である。Fargate のタスクでは、ECR のプライベートリポジトリからのイメージ取得や、awslogs ドライバーでの CloudWatch Logs への送信などに使う。コンテナ内のアプリケーションからは直接使えない。",
+      "examPoint": "シークレットの注入に要る権限はタスク実行ロール。Fargate では、ECR からのイメージ取得と awslogs でのログ送信もタスク実行ロール。EC2 では、ECR からのイメージ取得にコンテナインスタンスの IAM ロールを使う。",
       "trap": "アプリのコードが S3 や DynamoDB を呼ぶ権限はタスク実行ロールではなくタスクロール。",
       "depth": "core",
       "sources": [
         {
           "title": "Amazon ECS task execution IAM role",
           "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html"
+        },
+        {
+          "title": "Using Amazon ECR images with Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/ECR_on_ECS.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "ecs.task-role",
@@ -321,7 +325,7 @@
       "id": "ecs.secrets-parameter-store",
       "title": "Parameter Store のパラメータも注入できる",
       "kind": "feature",
-      "text": "タスク定義の secrets には、Secrets Manager のシークレットのほかに、Systems Manager Parameter Store のパラメータも指定できる。自動ローテーション、ランダムなシークレットの生成、アカウント間の共有が要る場合は Secrets Manager を使う。",
+      "text": "タスク定義の secrets には、Secrets Manager のシークレットのほかに、Systems Manager Parameter Store のパラメータも指定できる。自動ローテーションやランダムなシークレットの生成が要る場合は Secrets Manager を使う。",
       "depth": "detail",
       "sources": [
         {
@@ -329,7 +333,7 @@
           "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "ecs.efs-volume",
@@ -905,6 +909,20 @@
         {
           "title": "ResourceRequirement",
           "url": "https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_ResourceRequirement.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ecs.service-daemon-strategy",
+      "title": "DAEMON はインスタンスごとに 1 タスクを置く",
+      "kind": "feature",
+      "text": "ECS のサービスのスケジュール戦略に DAEMON を指定すると、指定した配置制約をすべて満たすアクティブなコンテナインスタンスのそれぞれに、タスクをちょうど 1 つずつ置く。タスク数、配置戦略、サービスの Auto Scaling ポリシーを指定する必要はない。Fargate のタスクは DAEMON に対応しない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon ECS service definition parameters",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service_definition_parameters.html"
         }
       ],
       "checkedAt": "2026-12-27"

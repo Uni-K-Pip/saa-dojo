@@ -214,7 +214,7 @@
       "id": "vpc.subnet-types",
       "title": "パブリック・プライベート・分離サブネット",
       "kind": "feature",
-      "text": "サブネットの種類はルーティングで決まる。インターネットゲートウェイへの直接のルートがあればパブリック、なければプライベート、VPC の外へのルートが一切なければ分離サブネットである。プライベートサブネットのインターネット接続には NAT デバイスが必要になる。",
+      "text": "サブネットの種類はルーティングで決まる。インターネットゲートウェイへの直接のルートがあればパブリック、なければプライベート、VPC の外へのルートが一切なければ分離サブネットである。プライベートサブネットから IPv4 でインターネットに接続するには、NAT デバイスが必要になる。",
       "depth": "core",
       "sources": [
         {
@@ -224,9 +224,13 @@
         {
           "title": "Enable internet access for a VPC using an internet gateway - Amazon Virtual Private Cloud",
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html"
+        },
+        {
+          "title": "Enable outbound IPv6 traffic using an egress-only internet gateway",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/egress-only-internet-gateway.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "vpc.subnet-dual-stack",
@@ -265,15 +269,19 @@
       "id": "vpc.route-priority",
       "title": "ルートの優先順位",
       "kind": "feature",
-      "text": "ルートテーブルに複数のルートが当てはまるときは、最も具体的な（プレフィックスが最も長い）ルートが使われる。宛先が同じなら、インターネットゲートウェイやピアリングなどの静的ルートが、VPN などの伝播ルートより優先される。",
+      "text": "ルートテーブルに複数のルートが当てはまるときは、原則として、最も具体的な（プレフィックスが最も長い）ルートが使われる。ただし、Site-to-Site VPN や Direct Connect の接続から伝播したルートが VPC の local ルートと重なるときは、伝播ルートのほうが具体的でも local ルートが優先される。宛先が同じなら、インターネットゲートウェイやピアリングなどの静的ルートが、VPN などの伝播ルートより優先される。",
       "depth": "core",
       "sources": [
         {
           "title": "How route priority works - Amazon Virtual Private Cloud",
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html"
+        },
+        {
+          "title": "Route tables and AWS Site-to-Site VPN route priority",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-route-priority.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "vpc.route-default-ipv4",
@@ -1072,19 +1080,23 @@
       "id": "vpc.data-transfer-cross-az",
       "title": "EC2 などの AZ をまたぐ転送は入りと出の両方に料金がかかる",
       "kind": "pricing",
-      "text": "同じリージョンでも、EC2、RDS、Redshift、DAX、ElastiCache のインスタンスとネットワークインターフェイスで、アベイラビリティーゾーンをまたぐデータ転送には、入る向きと出る向きのそれぞれに料金がかかる。ただし、同じ VPC 内で、EC2 インスタンスと Classic Load Balancer や Application Load Balancer の間をプライベート IP アドレスで転送する分は無料である。",
+      "text": "同じリージョンでも、EC2、Redshift、DAX のインスタンスとネットワークインターフェイスで、アベイラビリティーゾーンをまたぐデータ転送には、入る向きと出る向きのそれぞれに料金がかかる。ゾーンをまたぐ EC2 と RDS の間の転送では、EC2 の側の出入りに料金がかかり、RDS の側には追加の料金がかからない。RDS のマルチ AZ 配置で、プライマリとスタンバイの間の複製にかかるデータ転送は無料である。同じ VPC 内で、EC2 インスタンスと Classic Load Balancer や Application Load Balancer の間をプライベート IP アドレスで転送する分も無料である。",
       "depth": "core",
       "sources": [
         {
-          "title": "Amazon EC2 On-Demand Pricing",
+          "title": "EC2 On-Demand Instance Pricing",
           "url": "https://aws.amazon.com/ec2/pricing/on-demand/"
         },
         {
-          "title": "Understanding data transfer charges",
-          "url": "https://docs.aws.amazon.com/cur/latest/userguide/cur-data-transfers-charges.html"
+          "title": "Managed Relational Database - Amazon RDS Pricing",
+          "url": "https://aws.amazon.com/rds/pricing/"
+        },
+        {
+          "title": "Amazon RDS FAQs | Cloud Relational Database",
+          "url": "https://aws.amazon.com/rds/faqs/"
         }
       ],
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "vpc.data-transfer-region-internet",

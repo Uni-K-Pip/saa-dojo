@@ -337,16 +337,20 @@
       "id": "dynamodb.gsi",
       "title": "グローバルセカンダリインデックス（GSI）",
       "kind": "feature",
-      "text": "グローバルセカンダリインデックスは、テーブルとは異なるパーティションキーとソートキーを持つインデックスで、本来のキー以外の属性で効率よく Query できるようにする。インデックスのキー値は一意でなくてよい。",
+      "text": "グローバルセカンダリインデックスは、テーブルとは異なるパーティションキーとソートキーを持てるインデックスで、本来のキー以外の属性で効率よく Query できるようにする。インデックスのキー値は一意でなくてよい。",
       "examPoint": "主キー以外の属性で検索したいときは GSI",
       "depth": "core",
       "sources": [
         {
           "title": "Using Global Secondary Indexes in DynamoDB",
           "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html"
+        },
+        {
+          "title": "Improving data access with secondary indexes in DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SecondaryIndexes.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "dynamodb.gsi-eventual",
@@ -655,22 +659,23 @@
     },
     {
       "id": "dynamodb.global-conflict",
-      "title": "同時更新は最後に書き込まれた値が採用される",
+      "title": "既定のモード（MREC）の同時更新は、最後に書き込まれた値が採用される",
       "kind": "feature",
-      "text": "グローバルテーブルは非同期の複製で、異なるリージョンで同じ項目が同時に更新された場合は、最後に書き込まれた値を採用する last-writer-wins で競合を解決する。",
-      "trap": "同時更新が両方とも保持されるわけではなく、片方の更新は失われる",
+      "text": "グローバルテーブルの既定の整合性モードであるマルチリージョン結果整合性（MREC）は、非同期の複製で、異なるリージョンで同じ項目が同時に更新された場合は、最後に書き込まれた値を採用する last-writer-wins で競合を解決する。",
+      "trap": "MREC では、同時更新が両方とも保持されるわけではなく、片方の更新は失われる",
       "depth": "core",
       "sources": [
         {
-          "title": "Global tables - multi-active, multi-Region replication",
-          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html"
+          "title": "How DynamoDB global tables work",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_HowItWorks.html"
         },
         {
-          "title": "DynamoDB read consistency",
-          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+          "title": "Using DynamoDB global tables",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-global-table-design.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     },
     {
       "id": "dynamodb.ttl",
@@ -1462,6 +1467,24 @@
         {
           "title": "Multi-Region eventual consistency (MREC)",
           "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/global-tables-mrec.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.transaction-capacity",
+      "title": "トランザクションは 2 倍の容量を使う",
+      "kind": "quota",
+      "text": "DynamoDB のトランザクションは、項目ごとに、準備とコミットの 2 回の読み取りまたは書き込みを行う。たとえば、500 バイトの項目は、通常の書き込みなら 1 秒に 1 回で 1 書き込みキャパシティユニット（WCU）だが、トランザクションでは 2 WCU が必要になる。この項目を 3 つ書き込むトランザクションを 1 秒に 1 回実行するには、6 WCU が必要である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon DynamoDB Transactions: How it works",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html"
+        },
+        {
+          "title": "DynamoDB provisioned capacity mode",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/provisioned-capacity-mode.html"
         }
       ],
       "checkedAt": "2026-12-27"

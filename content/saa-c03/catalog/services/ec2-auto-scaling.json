@@ -193,7 +193,7 @@
       "id": "ec2-auto-scaling.health-replace-process",
       "title": "異常なインスタンスの置換の進め方",
       "kind": "feature",
-      "text": "インスタンスが running でなくなったときは、即座に Unhealthy として置換する。ステータスチェックが impaired になっても、すぐには置換せず、数分待つ。そのほかの異常なインスタンスは、グループの希望容量の 10% ずつを置換し、新しいインスタンスが最初のヘルスチェックとウォームアップを通過するのを待つ。",
+      "text": "インスタンスが running でなくなったときは、即座に Unhealthy として置換する。ステータスチェックが impaired になっても、すぐには置換せず、数分待つ。そのほかの異常なインスタンスは、既定では一度にグループの希望容量の 10% までを置換し、新しいインスタンスが最初のヘルスチェックとウォームアップを通過するのを待つ。この 10% の値は、インスタンスメンテナンスポリシーを設定して変えられる。",
       "depth": "detail",
       "sources": [
         {
@@ -201,7 +201,8 @@
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     },
     {
       "id": "ec2-auto-scaling.health-check-grace-period",

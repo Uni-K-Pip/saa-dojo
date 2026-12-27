@@ -618,18 +618,26 @@
     },
     {
       "id": "cloudfront.origin-protocol-separate",
-      "title": "オリジンとの HTTPS はビューアー側の設定と別",
+      "title": "カスタムオリジンとの HTTPS はビューアー側の設定と別",
       "kind": "constraint",
-      "text": "ビューアープロトコルポリシーが制御するのは、ビューアーと CloudFront の間の通信である。CloudFront とオリジンの間を暗号化するには、常に HTTPS を使うよう別に設定する必要がある。CloudFront は、ビューアーとオリジンのプロトコルが一致しなくてもオブジェクトを返す。",
-      "trap": "ビューアー側を HTTPS のみにしても、オリジンまで暗号化されるとは限らない。",
+      "text": "ビューアープロトコルポリシーでは、ビューアーと CloudFront の間の通信で HTTPS を必須にできる。CloudFront とカスタムオリジンの間でも HTTPS を必須にするには、オリジンプロトコルポリシーを別に設定する必要がある。ウェブサイトエンドポイントではない通常の S3 バケットがオリジンなら、CloudFront はビューアーが使ったプロトコルで S3 へ転送する。ただし、OAC でリクエストに常に署名する設定にすると、S3 との通信は常に HTTPS になる。",
+      "trap": "ビューアー側を HTTPS のみにしても、カスタムオリジンとの通信まで暗号化されるとは限らない。",
       "depth": "core",
       "sources": [
         {
-          "title": "Require HTTPS for communication between viewers and CloudFront - Amazon CloudFront",
-          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-viewers-to-cloudfront.html"
+          "title": "Require HTTPS for communication between CloudFront and your custom origin",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-custom-origin.html"
+        },
+        {
+          "title": "Require HTTPS for communication between CloudFront and your Amazon S3 origin",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-s3-origin.html"
+        },
+        {
+          "title": "Restrict access to an Amazon S3 origin",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "cloudfront.security-policy",
@@ -1240,7 +1248,7 @@
       "id": "cloudfront.flat-rate-plans",
       "title": "月額が決まった定額のプラン",
       "kind": "pricing",
-      "text": "Amazon CloudFront には、従量課金のほかに、CloudFront の配信と AWS WAF などの機能をまとめて月額で払う、定額のプランがある。定額のプランでは、通信の急増や攻撃があっても、超過料金はかからない。プランは、ディストリビューションの作成時に選ぶことも、従量課金の既存のディストリビューションから切り替えることもできる。",
+      "text": "Amazon CloudFront には、従量課金のほかに、CloudFront の配信と AWS WAF などの機能をまとめて月額で払う、定額のプランがある。定額のプランでは、通信の急増や攻撃があっても、超過料金はかからない。プランごとに月の使用量の枠があり、大きく超えた状態を続けると、配信が調整されることがある。プランは、ディストリビューションの作成時に選ぶことも、従量課金の既存のディストリビューションから切り替えることもできる。",
       "depth": "detail",
       "sources": [
         {
@@ -1250,6 +1258,24 @@
         {
           "title": "Amazon CloudFront pricing",
           "url": "https://aws.amazon.com/cloudfront/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.s3-website-no-https",
+      "title": "S3 のウェブサイトエンドポイントは HTTPS 非対応",
+      "kind": "constraint",
+      "text": "S3 のウェブサイトエンドポイントは、HTTPS に対応しない。これを CloudFront のオリジンにすると、CloudFront とオリジンの間の通信に HTTPS を使う設定はできない。ウェブサイトエンドポイントではない通常の S3 バケットをオリジンにして、OAC でリクエストに常に署名する設定を選ぶと、CloudFront と S3 の間の通信は常に HTTPS になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Require HTTPS for communication between CloudFront and your custom origin",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-custom-origin.html"
+        },
+        {
+          "title": "Restrict access to an Amazon S3 origin",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html"
         }
       ],
       "checkedAt": "2026-12-27"

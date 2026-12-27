@@ -361,7 +361,7 @@
       "id": "elb.alb-hc-settings",
       "title": "ALB のヘルスチェックの設定項目",
       "kind": "feature",
-      "text": "ALB はヘルスチェックの間隔ごとに各ターゲットへ GET リクエストを送り、連続した失敗がしきい値を超えると外し、連続した成功がしきい値を超えると戻す。ドキュメントの時点の既定値は、間隔 30 秒、タイムアウト 5 秒、正常 5 回、異常 2 回である。",
+      "text": "ALB はヘルスチェックの間隔ごとに各ターゲットへ GET リクエストを送り、異常の判定に必要な回数だけ連続して失敗したターゲットを外し、正常の判定に必要な回数だけ連続して成功すると戻す。ドキュメントの時点の既定値は、正常 5 回、異常 2 回で、ターゲットタイプが instance か ip の場合は間隔 30 秒、タイムアウト 5 秒である。",
       "trap": "ヘルスチェックの間隔は異常の判定に関わる設定で、新規ターゲットへの集中やスロースタート、登録解除の遅延を制御するものではない。",
       "depth": "detail",
       "sources": [
@@ -370,14 +370,14 @@
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-27",
       "recheck": "default-value"
     },
     {
       "id": "elb.alb-slow-start",
       "title": "スロースタートモード",
       "kind": "feature",
-      "text": "ターゲットグループのスロースタートモードを有効にすると、新しく登録したターゲットが正常と判定されたあと、設定した期間にわたって、そのターゲットへのリクエストの割合を直線的に増やす。期間が終わるか異常になるとモードを抜け、以降は通常の割合を受ける。",
+      "text": "ターゲットグループのスロースタートモードを有効にすると、新しく登録したターゲットが正常と判定されたあと、設定した期間にわたって、そのターゲットへのリクエストの割合を直線的に増やす。期間が終わるか異常になるとモードを抜ける。期間が終わったあとは通常の割合を受け、途中で異常になったターゲットは、正常に戻ると再びこのモードに入る。",
       "examPoint": "起動直後に処理が重いターゲットへ、リクエストが一度に集中するのを避けるには、スロースタートを使う。",
       "trap": "登録解除の遅延は処理中のリクエストを待つ機能で、新規ターゲットへの集中を和らげるものではない。",
       "depth": "core",
@@ -391,7 +391,7 @@
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "elb.alb-slow-start-duration",
@@ -771,8 +771,8 @@
       "id": "elb.nlb-security-groups",
       "title": "NLB のセキュリティグループ",
       "kind": "constraint",
-      "text": "NLB へのセキュリティグループの関連付けは、作成時にだけ行える。作成時にセキュリティグループを関連付けなかった NLB には、あとから関連付けられない。関連付けた場合は、あとからセキュリティグループを変更できる。",
-      "trap": "NLB へのセキュリティグループの関連付けは、作成後に新しく追加することはできない。",
+      "text": "NLB には、作成時にセキュリティグループを関連付けられる。作成時にセキュリティグループを関連付けなかった NLB には、あとから関連付けられない。作成時に 1 つ以上を関連付けた場合は、あとからセキュリティグループを変更できる。",
+      "trap": "セキュリティグループを 1 つも関連付けずに作成した NLB には、あとから関連付けることはできない。",
       "depth": "detail",
       "sources": [
         {
@@ -780,7 +780,7 @@
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-security-groups.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "elb.lb-sg-as-target-source",
@@ -1398,6 +1398,42 @@
         {
           "title": "Use an Application Load Balancer as a target of a Network Load Balancer",
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/application-load-balancer-target.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "elb.alb-rule-transforms",
+      "title": "ALB のルールで URL を書き換える",
+      "kind": "feature",
+      "text": "ALB のリスナールールには、優先度、条件、アクションのほかに、変換（transform）を任意で設定できる。変換は、リクエストをターゲットへ転送する前に、ホストヘッダーのドメイン名や、URL のパスとクエリ文字列を書き換える。URL のリダイレクトと違い、URL の書き換えではブラウザのアドレスバーの表示は変わらない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Transforms for listener rules",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-transforms.html"
+        },
+        {
+          "title": "Listener rules for your Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-rules.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "elb.alb-lcu-reservation",
+      "title": "ALB の LCU の予約",
+      "kind": "feature",
+      "text": "ALB では、ロードバランサーキャパシティーユニット（LCU）を予約して、最小のキャパシティーを確保できる。予約しても、通信量に応じたスケールは続き、キャパシティーは設定した最小値を下回らない。イベントで通信の急増が見込まれるときなどに検討する。予約を使うと、ロードバランサーが動いている時間、予約した LCU、予約を超えて使った LCU に対して課金される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Capacity reservations for your Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/capacity-unit-reservation.html"
+        },
+        {
+          "title": "Elastic Load Balancing pricing",
+          "url": "https://aws.amazon.com/elasticloadbalancing/pricing/"
         }
       ],
       "checkedAt": "2026-12-27"

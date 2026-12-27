@@ -70,15 +70,19 @@
       "id": "iam.global-no-charge",
       "title": "IAM は追加料金なしで使える",
       "kind": "pricing",
-      "text": "IAM、AWS IAM Identity Center、AWS STS はアカウントの機能として追加料金なしで提供される。課金されるのは、IAM ユーザーや STS の一時的な認証情報を使って他の AWS サービスを利用したときの、そのサービスの料金だけである。",
+      "text": "IAM、AWS IAM Identity Center、AWS STS はアカウントの機能として追加料金なしで提供される。IAM ユーザーや STS の一時的な認証情報を使って他の AWS サービスを利用したときは、課金される。ただし、IAM Access Analyzer で未使用のアクセスを調べる分析は有料で、分析する IAM ユーザーとロールの数に応じて料金がかかる。",
       "depth": "core",
       "sources": [
         {
           "title": "What is IAM? - AWS Identity and Access Management",
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+        },
+        {
+          "title": "IAM Access Analyzer Pricing",
+          "url": "https://aws.amazon.com/iam/access-analyzer/pricing/"
         }
       ],
-      "checkedAt": "2026-11-25"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "iam.eventual-consistency",
@@ -802,15 +806,19 @@
       "id": "iam.resource-policy-service-scope",
       "title": "リソースベースポリシーが使えるサービス",
       "kind": "feature",
-      "text": "リソースを直接共有できるのは、そのリソースがリソースベースのポリシーに対応しているサービスである。対応するサービスには Amazon S3 のバケット、Amazon SNS のトピック、Amazon SQS のキューなどがある。対応していないサービスのリソースには、ロールを仲介にしたクロスアカウントのアクセスを使う。ロールなら複数のサービスの権限管理をまとめられる。",
+      "text": "IAM でクロスアカウントのアクセスを許可する場合、リソースを直接共有できるのは、そのリソースがリソースベースのポリシーに対応しているサービスである。対応するサービスには Amazon S3 のバケット、Amazon SNS のトピック、Amazon SQS のキューなどがある。対応していないサービスのリソースには、ロールを仲介にしたクロスアカウントのアクセスを使う。ロールなら複数のサービスの権限管理をまとめられる。このほか、Amazon RDS の手動 DB スナップショットのように、共有先のアカウント ID を指定して共有できるリソースもある。",
       "depth": "detail",
       "sources": [
         {
           "title": "Cross account resource access in IAM - AWS Identity and Access Management",
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_compare-resource-policies.html"
+        },
+        {
+          "title": "Sharing a DB snapshot for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ShareSnapshot.html"
         }
       ],
-      "checkedAt": "2026-11-24"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "iam.root-user-sign-in",
@@ -1132,7 +1140,7 @@
       "id": "iam.requested-region-global-services",
       "title": "リージョン制限とグローバルサービス",
       "kind": "constraint",
-      "text": "グローバルサービスのうち CloudFront、IAM、Route 53、AWS Support は、us-east-1 にある単一のエンドポイントを使う。aws:RequestedRegion で指定のリージョン以外を拒否するポリシーでは、指定に us-east-1 を含めない場合、これらの操作を NotAction で拒否の対象から外さないと、リクエストが拒否される。このポリシーだけでは操作は許可されず、別の許可のポリシーが要る。",
+      "text": "グローバルサービスのうち CloudFront、IAM、Route 53 は、us-east-1 にある単一のエンドポイントを使う。aws:RequestedRegion で指定のリージョン以外を拒否するポリシーでは、指定に us-east-1 を含めない場合、これらの操作を NotAction で拒否の対象から外さないと、リクエストが拒否される。このポリシーだけでは操作は許可されず、別の許可のポリシーが要る。",
       "depth": "core",
       "sources": [
         {
@@ -1140,7 +1148,7 @@
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_aws_deny-requested-region.html"
         }
       ],
-      "checkedAt": "2026-12-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "iam.customer-security-obligation",

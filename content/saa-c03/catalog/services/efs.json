@@ -385,9 +385,9 @@
     },
     {
       "id": "efs.elastic-default-recommended",
-      "title": "Elastic は既定かつ推奨のスループットモード",
+      "title": "Elastic は推奨のスループットモードで、コンソールでは既定",
       "kind": "feature",
-      "text": "Amazon EFS では、Elastic が既定のスループットモードであり、ほとんどのワークロードで推奨されている。コンソールの Customize で作成するときも、スループットモードは Elastic が既定で選ばれる。",
+      "text": "Amazon EFS では、Elastic スループットモードが、ほとんどのワークロードで推奨されている。コンソールの Customize で作成するときは、スループットモードは Elastic が既定で選ばれる。一方、CreateFileSystem API でスループットモードを指定しない場合の既定は、Bursting である。",
       "depth": "core",
       "sources": [
         {
@@ -395,15 +395,15 @@
           "url": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
         },
         {
-          "title": "Amazon EFS performance specifications",
-          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
-        },
-        {
           "title": "Creating EFS file systems",
           "url": "https://docs.aws.amazon.com/efs/latest/ug/creating-using-create-fs.html"
+        },
+        {
+          "title": "CreateFileSystem",
+          "url": "https://docs.aws.amazon.com/efs/latest/APIReference/API_CreateFileSystem.html"
         }
       ],
-      "checkedAt": "2026-12-06",
+      "checkedAt": "2026-12-27",
       "recheck": "default-value"
     },
     {
@@ -444,9 +444,9 @@
     },
     {
       "id": "efs.performance-mode-immutable",
-      "title": "パフォーマンスモードは利用可能になったあと変更できないが、スループットモードは変更できる",
+      "title": "パフォーマンスモードは利用可能になったあと変更できず、スループットモードの変更には制限がある",
       "kind": "constraint",
-      "text": "Amazon EFS のパフォーマンスモードは、ファイルシステムが利用可能になったあとに変更できない。スループットモードは利用可能になったあとでも変更できるが、Provisioned に切り替えた場合や Provisioned のスループット量を変更した場合は、その後 24 時間、Provisioned から Elastic や Bursting への切り替えと、Provisioned のスループット量の引き下げができない。",
+      "text": "Amazon EFS のパフォーマンスモードは、ファイルシステムが利用可能になったあとに変更できない。スループットモードは利用可能になったあとでも変更できるが、Provisioned に切り替えた場合や Provisioned のスループット量を変更した場合は、その後 24 時間、Provisioned から Elastic や Bursting への切り替えと、Provisioned のスループット量の引き下げができない。また、データを Archive へ移すライフサイクルポリシーがあるファイルシステムでは、スループットモードを Bursting や Provisioned に変更できない。",
       "depth": "detail",
       "sources": [
         {
@@ -456,9 +456,13 @@
         {
           "title": "Amazon EFS performance specifications",
           "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
+        },
+        {
+          "title": "Features of Amazon EFS",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/features.html"
         }
       ],
-      "checkedAt": "2026-12-06"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "efs.file-system-vs-s3",

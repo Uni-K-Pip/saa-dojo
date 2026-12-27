@@ -416,7 +416,7 @@
       "id": "backup.air-gapped-vault-copy-encryption",
       "title": "エアギャップボールトへコピーする条件",
       "kind": "constraint",
-      "text": "標準のバックアップボールトから、AWS Backup の論理的にエアギャップされたボールトへバックアップをコピーするとき、元のリソースの暗号化に使えるキーは、リソースの種類で決まる。Amazon S3 など、AWS Backup のフル管理に対応する種類では、カスタマーマネージドキーでも AWS マネージドキーでもよい。Amazon EBS など、フル管理でない種類では、カスタマーマネージドキーで暗号化されている必要があり、aws/ebs などの AWS マネージドキーには対応しない。また、保持期間がボールトの最小より短いバックアップと、最大より長いバックアップはコピーできない。",
+      "text": "標準のバックアップボールトから、AWS Backup の論理的にエアギャップされたボールトへバックアップをコピーするとき、元のリソースの暗号化に使えるキーは、リソースの種類で決まる。Amazon S3 など、AWS Backup のフル管理に対応する種類では、カスタマーマネージドキーでも AWS マネージドキーでもよい。Amazon EBS など、フル管理でない種類では、カスタマーマネージドキーで暗号化されている必要があり、aws/ebs などの AWS マネージドキーには対応しない。また、コピーに設定する保持期間が、ボールトの最小より短い場合と、最大より長い場合は、コピーできない。",
       "depth": "core",
       "sources": [
         {
@@ -426,9 +426,13 @@
         {
           "title": "Encryption for backups in AWS Backup",
           "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/encryption.html"
+        },
+        {
+          "title": "AWS Backup Vault Lock",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
         }
       ],
-      "checkedAt": "2026-12-26"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "backup.air-gapped-vault-sharing-mpa",
@@ -564,7 +568,7 @@
       "id": "backup.air-gapped-vault-share-operator",
       "title": "ボールトの共有と承認チームを設定する側",
       "kind": "constraint",
-      "text": "AWS Backup の論理的にエアギャップされたボールトを AWS RAM で共有する設定は、ボールトを持つアカウントで行う。共有先のアカウントでは、届いた招待を受け入れる。マルチパーティー承認（信頼できる人たちのチームが、操作を承認する仕組み）の承認チームをボールトに関連付ける操作も、ボールトを持つアカウントに入れる利用者が行う。関連付けたあとは、復旧用アカウントの側から、ボールトへのアクセスを要求できる。",
+      "text": "AWS Backup の論理的にエアギャップされたボールトを AWS RAM で共有する設定は、ボールトを持つアカウントで行う。共有先のアカウントでは、招待が届いたら受け入れる。共有先が同じ組織のアカウントで、組織内の共有が有効なら、招待を受け入れなくてもアクセスできる。マルチパーティー承認（信頼できる人たちのチームが、操作を承認する仕組み）の承認チームをボールトに関連付ける操作も、ボールトを持つアカウントの管理者が行う。関連付けたあとは、復旧用アカウントの側から、ボールトへのアクセスを要求できる。",
       "depth": "detail",
       "sources": [
         {
@@ -572,15 +576,15 @@
           "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
         },
         {
-          "title": "Requester tasks",
-          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/multipartyapproval-tasks-requester.html"
+          "title": "Accepting and rejecting resource share invitations",
+          "url": "https://docs.aws.amazon.com/ram/latest/userguide/working-with-shared-invitations.html"
         },
         {
           "title": "Multi-party approval for logically air-gapped vaults",
           "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/multipartyapproval.html"
         }
       ],
-      "checkedAt": "2026-12-25"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "backup.vault-lock-worm",

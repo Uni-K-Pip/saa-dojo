@@ -200,16 +200,20 @@
       "id": "aurora.failover-no-replica",
       "title": "レプリカがないとプライマリを作り直す",
       "kind": "constraint",
-      "text": "Aurora レプリカが 1 つもない DB クラスターでは、障害時に同じ AZ でプライマリインスタンスが作り直され、復旧は通常 10 分未満かかる。レプリカの昇格のほうがはるかに速いため、可用性が要件ならレプリカを別の AZ に置く。",
+      "text": "Aurora レプリカが 1 つもない DB クラスターでは、障害時に同じ AZ でプライマリインスタンスが作り直され、復旧は通常 10 分未満かかる。ただし、Aurora serverless でない場合、この作り直しは、AZ に広く影響する問題があると成功しないことがある。レプリカの昇格のほうがはるかに速いため、可用性が要件ならレプリカを別の AZ に置く。",
       "trap": "データが複数 AZ にあっても、レプリカがなければ書き込みの復旧は遅くなる",
       "depth": "core",
       "sources": [
         {
           "title": "High availability for Amazon Aurora",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html"
+        },
+        {
+          "title": "Amazon Aurora FAQs",
+          "url": "https://aws.amazon.com/rds/aurora/faqs/"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "aurora.failover-single-az",

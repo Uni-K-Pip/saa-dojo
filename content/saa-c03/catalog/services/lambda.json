@@ -250,9 +250,9 @@
     },
     {
       "id": "lambda.concurrency-scaling-rate",
-      "title": "同時リクエストごとに実行環境が要り、増やせる速さに上限がある",
+      "title": "既定では同時リクエストごとに実行環境が要り、増やせる速さに上限がある",
       "kind": "quota",
-      "text": "同時に処理するリクエストごとに、別々の実行環境が必要である。既存の環境が空いていなければ、Lambda が新しい実行環境を作る。関数あたりで増やせる速さは、10 秒ごとに 1,000 の実行環境までである。",
+      "text": "既定のコンピューティングタイプでは、同時に処理するリクエストごとに、別々の実行環境が必要である。既存の環境が空いていなければ、Lambda が新しい実行環境を作る。関数あたりで増やせる速さは、10 秒ごとに 1,000 の実行環境までである。Lambda Managed Instances では、1 つの実行環境が複数の呼び出しを同時に処理できる。",
       "depth": "core",
       "sources": [
         {
@@ -262,9 +262,13 @@
         {
           "title": "Lambda quotas",
           "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html"
+        },
+        {
+          "title": "Lambda Managed Instances",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "lambda.cold-start",
@@ -474,15 +478,19 @@
       "title": "リソースベースのポリシーで、ほかのアカウントやサービスに関数を使わせる",
       "kind": "feature",
       "text": "関数のリソースベースのポリシーは、ほかの AWS アカウント、ユーザー、組織、AWS のサービスに、その関数へのアクセスを許可するポリシーである。ステートメントの Principal で許可する相手を指定し、Resource で対象の関数、バージョン、エイリアスを指定する。",
-      "examPoint": "ほかのアカウントや AWS のサービスから関数を呼び出せるようにするのは、関数側のリソースベースのポリシー。",
+      "examPoint": "ほかのアカウントや、S3 などの AWS のサービスから関数を呼び出せるようにするのは、関数側のリソースベースのポリシー。Step Functions から呼び出す場合は、ステートマシンの IAM ロールで権限を与える。",
       "depth": "core",
       "sources": [
         {
           "title": "Working with resource-based policies in Lambda",
           "url": "https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html"
+        },
+        {
+          "title": "Creating an IAM role for your state machine in Step Functions",
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/procedure-create-iam-role.html"
         }
       ],
-      "checkedAt": "2026-11-24"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "lambda.vpc-access",
@@ -1056,6 +1064,21 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "lambda.snapstart-storage-limits",
+      "title": "SnapStart と併用できないストレージ",
+      "kind": "constraint",
+      "text": "Lambda の SnapStart は、Amazon EFS、Amazon S3 Files、512 MB を超える一時ストレージ（/tmp）に対応しない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Improving startup performance with Lambda SnapStart",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "examPoint": "512 MB を超える /tmp や Amazon EFS を使う関数では、SnapStart は選べない。"
     }
   ],
   "seeAlso": [

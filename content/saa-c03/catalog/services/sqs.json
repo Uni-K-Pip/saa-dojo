@@ -140,16 +140,20 @@
       "id": "sqs.fifo-queue",
       "title": "FIFO キューは順序と重複排除を扱う",
       "kind": "feature",
-      "text": "FIFO キューは、送信と受信の順序が重要なとき、または重複を許せないときのためのキュータイプである。順序は厳密に保たれ、メッセージは処理されて削除されるまで受け手に対して利用できない状態が続き、キューに重複が入り込まない。標準キューより 1 秒あたりの処理数に制限がある。",
+      "text": "FIFO キューは、送信と受信の順序が重要なとき、または重複を許せないときのためのキュータイプである。順序は、メッセージグループ ID が同じメッセージの間で厳密に保たれる。受信されたメッセージは、削除されるか可視性タイムアウトが過ぎるまで、受け手から見えない。キューに重複が入り込まない。標準キューより 1 秒あたりの処理数に制限がある。",
       "examPoint": "順序と重複排除が要件なら FIFO キュー。",
       "depth": "core",
       "sources": [
         {
           "title": "Amazon SQS FIFO queues",
           "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html"
+        },
+        {
+          "title": "FIFO queue delivery logic in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "sqs.fifo-message-group",
@@ -324,16 +328,20 @@
       "id": "sqs.delay-queue",
       "title": "遅延キューは配信を最大 15 分遅らせる",
       "kind": "feature",
-      "text": "遅延キューでは、新しく送ったメッセージが、設定した遅延の間だけ受け手から見えない。遅延は既定で 0 秒、最大は 15 分である。メッセージごとに遅延を指定するときはメッセージタイマーを使う。15 分を超える予約は、EventBridge Scheduler を使う。",
+      "text": "遅延キューでは、新しく送ったメッセージが、設定した遅延の間だけ受け手から見えない。遅延は既定で 0 秒、最大は 15 分である。メッセージごとに遅延を指定するときはメッセージタイマーを使う。ただし、FIFO キューはメッセージタイマーに対応していない。15 分を超える予約は、EventBridge Scheduler を使う。",
       "examPoint": "可視性タイムアウトは受信後に隠し、遅延キューは送信直後に隠す。",
       "depth": "core",
       "sources": [
         {
           "title": "Amazon SQS delay queues",
           "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-delay-queues.html"
+        },
+        {
+          "title": "Amazon SQS message timers",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-message-timers.html"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-27",
       "recheck": "default-value"
     },
     {
@@ -408,15 +416,19 @@
       "id": "sqs.inflight-limit",
       "title": "処理中のメッセージ数には上限がある",
       "kind": "quota",
-      "text": "受信されたものの、まだ削除されていないメッセージを処理中（in flight）と呼ぶ。標準キューでは、処理中のメッセージ数がおよそ 12 万件が目安の上限で、ショートポーリングで超えると OverLimit エラーになる。FIFO キューの上限は、アクティブなメッセージグループの数に左右される。",
+      "text": "受信されたものの、まだ削除されていないメッセージを処理中（in flight）と呼ぶ。標準キューでは、処理中のメッセージ数がおよそ 12 万件が目安の上限で、ショートポーリングで超えると OverLimit エラーになる。FIFO キューの上限は 12 万件で、達しても SQS はエラーを返さない。",
       "depth": "detail",
       "sources": [
         {
           "title": "Amazon SQS visibility timeout",
           "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+        },
+        {
+          "title": "Amazon SQS FIFO queue quotas",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-fifo.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "sqs.queue-policy",

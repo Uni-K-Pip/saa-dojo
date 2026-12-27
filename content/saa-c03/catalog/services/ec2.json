@@ -154,15 +154,19 @@
       "id": "ec2.public-ipv4-charged",
       "title": "パブリック IPv4 アドレスは料金の対象",
       "kind": "pricing",
-      "text": "AWS は、実行中のインスタンスに付いたパブリック IPv4 アドレスと Elastic IP アドレスを含め、すべてのパブリック IPv4 アドレスに料金がかかる。ロードバランサーの背後に置いてインスタンスの自動割り当てを無効にしたり、NAT ゲートウェイや PrivateLink を使ったりすると、使うアドレスの数を減らせる。",
+      "text": "AWS は、実行中のインスタンスに付いたパブリック IPv4 アドレスと Elastic IP アドレスを含め、パブリック IPv4 アドレスに料金をかける。ただし、利用者が自分の IPv4 アドレスを AWS に持ち込んで使う場合（BYOIP）、そのアドレスには料金がかからない。ロードバランサーの背後に置いてインスタンスの自動割り当てを無効にしたり、NAT ゲートウェイや PrivateLink を使ったりすると、使うアドレスの数を減らせる。",
       "depth": "core",
       "sources": [
         {
           "title": "Amazon EC2 instance IP addressing",
           "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html"
+        },
+        {
+          "title": "Amazon VPC Pricing",
+          "url": "https://aws.amazon.com/vpc/pricing/"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "ec2.hibernate-overview",
@@ -652,16 +656,20 @@
       "id": "ec2.imds-v2",
       "title": "インスタンスメタデータサービス（IMDSv2）",
       "kind": "feature",
-      "text": "インスタンスメタデータは、インスタンス内から 169.254.169.254 のサービスで取得できる。IMDSv2 はセッション方式で、PUT リクエストでセッショントークン（有効期間は最長 6 時間）を作り、以降の GET にそのトークンを付ける。既定では IMDSv1 と IMDSv2 の両方が使え、インスタンスごとに IMDSv2 だけを受け付ける設定にできる。",
+      "text": "インスタンスメタデータは、インスタンス内から 169.254.169.254 のサービスで取得できる。IMDSv2 はセッション方式で、PUT リクエストでセッショントークン（有効期間は最長 6 時間）を作り、以降の GET にそのトークンを付ける。既定では IMDSv1 と IMDSv2 の両方が使え、インスタンスごとに IMDSv2 だけを受け付ける設定にできる。ただし、Amazon Linux 2023 の AMI から起動したインスタンスは、既定で IMDSv2 が必須になる。",
       "examPoint": "SSRF などへの防御を強めるには、IMDSv2 を必須にして IMDSv1 の呼び出しを失敗させる。",
       "depth": "core",
       "sources": [
         {
           "title": "Use the Instance Metadata Service to access instance metadata",
           "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html"
+        },
+        {
+          "title": "IMDSv2",
+          "url": "https://docs.aws.amazon.com/linux/al2023/ug/imdsv2.html"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-27",
       "recheck": "default-value"
     },
     {
@@ -791,7 +799,7 @@
       "id": "ec2.monitoring-basic-detailed",
       "title": "基本モニタリングと詳細モニタリングの間隔",
       "kind": "feature",
-      "text": "EC2 は既定で、インスタンスのメトリクスを CloudWatch に送り、各データポイントは 5 分間の活動を対象とする（基本モニタリング）。詳細モニタリングを有効にすると、既定の各メトリクスのデータポイントは 1 分間の活動を対象とする。",
+      "text": "EC2 は既定で、インスタンスのメトリクスを CloudWatch に送り、各データポイントは 5 分間の活動を対象とする（基本モニタリング）。詳細モニタリングを有効にすると、既定の各メトリクスのデータポイントは 1 分間の活動を対象とする。ただし、ステータスチェックのメトリクスは、既定で 1 分間隔で、無料で使える。",
       "examPoint": "メトリクスの間隔を 1 分に短くしたいときは、詳細モニタリングを有効にする。",
       "depth": "core",
       "sources": [
@@ -800,7 +808,7 @@
           "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html"
         }
       ],
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-27",
       "recheck": "default-value"
     },
     {
@@ -1621,6 +1629,50 @@
         }
       ],
       "checkedAt": "2026-12-25"
+    },
+    {
+      "id": "ec2.root-volume-delete-on-termination",
+      "title": "終了後もルートボリュームを残す設定",
+      "kind": "feature",
+      "text": "EC2 インスタンスを終了すると、EBS ボリュームは、ボリュームごとの DeleteOnTermination 属性が true なら削除され、false なら残る。起動時に接続したルートボリュームは、既定で削除される。終了後もルートボリュームのデータを残すには、この属性を false にする。起動時にも、実行中のインスタンスにも設定できる。残したボリュームには料金がかかり続ける。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Preserve data when an instance is terminated",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ec2.capacity-reservation-targeted",
+      "title": "キャパシティ予約を使うインスタンスを絞る",
+      "kind": "feature",
+      "text": "キャパシティ予約の既定（open）では、インスタンスタイプ、プラットフォーム、AZ、テナンシーが一致するインスタンスを起動すると、自動的に予約した容量に入る。予約の作成時に targeted を選ぶと、これらの属性が一致し、かつその予約を明示的に指定したインスタンスだけが、予約した容量を使える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Create a Capacity Reservation",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-reservations-create.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ec2.bare-metal-instances",
+      "title": "ベアメタルインスタンスが向く用途",
+      "kind": "feature",
+      "text": "EC2 には、仮想化のオーバーヘッドがなく、ホストのハードウェアへの完全なアクセスが要る処理に対応する、ベアメタルインスタンスがある。仮想化された環境では使えないか、十分に対応していない低レベルのハードウェア機能（Intel VT など）が要る処理に向く。ライセンスやサポートのために、仮想化されていない環境が要るアプリケーションにも向く。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Instances built on the AWS Nitro System",
+          "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [
@@ -1639,5 +1691,5 @@
   ],
   "createdBy": "sc7",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }
