@@ -387,7 +387,7 @@
       "id": "efs.elastic-default-recommended",
       "title": "EFS のスループットモードの推奨と既定",
       "kind": "feature",
-      "text": "Amazon EFS では、ほとんどのワークロードに Elastic スループットモードが推奨されている。コンソールでファイルシステムを作成するときの既定は Elastic である。一方、CreateFileSystem API でスループットモードを指定しない場合の既定は、Bursting である。",
+      "text": "Amazon EFS では、ほとんどのワークロードに Elastic スループットモードが推奨されている。コンソールでファイルシステムを作成するときの既定も、Elastic である。",
       "depth": "detail",
       "sources": [
         {
@@ -397,10 +397,6 @@
         {
           "title": "Creating EFS file systems",
           "url": "https://docs.aws.amazon.com/efs/latest/ug/creating-using-create-fs.html"
-        },
-        {
-          "title": "CreateFileSystem",
-          "url": "https://docs.aws.amazon.com/efs/latest/APIReference/API_CreateFileSystem.html"
         }
       ],
       "checkedAt": "2026-12-27",
@@ -698,7 +694,7 @@
       "id": "efs.standard-vs-s3-storage-price",
       "title": "S3 Standard と EFS の保存単価の比較",
       "kind": "pricing",
-      "text": "AWS が 2026 年 11 月の料金で示した、米国東部（バージニア北部）の構成例の見積もりでは、1 GB あたりの月額の保存単価は、S3 Standard のほうが Amazon EFS の Standard ストレージクラスより低い。S3 Standard の保存単価は、月間の保存量の区分ごとに決められている。保存のほかに、EFS では Elastic スループットでの読み書きなどに料金がかかる。",
+      "text": "AWS が 2026 年 11 月の料金で示した、米国東部（バージニア北部）の構成例では、S3 Standard の月額の保存単価は、Amazon EFS の Standard ストレージクラスより低い。S3 Standard の保存単価は、月間の保存量の区分ごとに決められている。保存のほかに、EFS では Elastic スループットでの読み書きなどに料金がかかる。",
       "depth": "detail",
       "sources": [
         {
@@ -728,7 +724,7 @@
           "url": "https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html"
         },
         {
-          "title": "File Storage Classes",
+          "title": "File Storage Classes - Amazon EFS - AWS",
           "url": "https://aws.amazon.com/efs/storage-classes/"
         }
       ],
@@ -742,7 +738,7 @@
       "depth": "detail",
       "sources": [
         {
-          "title": "File Storage Classes",
+          "title": "File Storage Classes - Amazon EFS - AWS",
           "url": "https://aws.amazon.com/efs/storage-classes/"
         },
         {
@@ -756,7 +752,7 @@
       "id": "efs.burst-credits",
       "title": "Bursting のクレジットがたまる条件と減る条件",
       "kind": "feature",
-      "text": "Amazon EFS の Bursting スループットでは、Standard ストレージクラスの保存量に比例して、スループットの基準（ベースライン）が決まる。EFS が計測したスループットが基準を下回る間は、バーストクレジットが上限までたまる。たまったクレジットは、基準を上回ると減る。クレジットがあれば基準を超えるスループットを出せるが、なくなると、計測されるスループットは基準までになる（基準が 1 MiB/秒より低い場合は 1 MiB/秒まで）。",
+      "text": "Amazon EFS の Bursting スループットでは、Standard ストレージクラスの保存量に比例して、スループットの基準（ベースライン）が決まる。EFS が計測したスループットが基準を下回る間は、バーストクレジットが上限までたまる。計測したスループットが基準を上回ると、クレジットが減る。クレジットがあれば基準を超えるスループットを出せるが、なくなると、計測されるスループットは基準までになる（基準が 1 MiB/秒より低い場合は 1 MiB/秒まで）。",
       "depth": "detail",
       "sources": [
         {

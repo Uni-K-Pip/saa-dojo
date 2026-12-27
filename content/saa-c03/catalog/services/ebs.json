@@ -63,7 +63,7 @@
       "id": "ebs.volume-az-scope",
       "title": "単一 AZ のボリュームと接続先は同じ AZ",
       "kind": "constraint",
-      "text": "EBS ボリュームは、既定ではデータを 1 つの Availability Zone に保存する。この単一 AZ のボリュームと、それを接続するインスタンスは同じ Availability Zone にある必要がある。1 つのインスタンスには複数のボリュームを接続できる。ボリュームはインスタンスの稼働期間とは独立して存続する。ただし、インスタンスを終了すると、起動時に接続したルートボリュームは既定で削除される。",
+      "text": "EBS ボリュームは、既定ではデータを 1 つの Availability Zone に保存する。この単一 AZ のボリュームと、それを接続するインスタンスは同じ Availability Zone にある必要がある。1 つのインスタンスには複数のボリュームを接続できる。ボリュームはインスタンスの稼働期間とは独立して存続する。",
       "trap": "単一 AZ のボリュームを、別の AZ のインスタンスに直接つなぐことはできない。",
       "depth": "core",
       "sources": [
@@ -490,7 +490,7 @@
       "id": "ebs.snapshot-copy-full",
       "title": "スナップショットの完全コピーにかかる追加料金",
       "kind": "pricing",
-      "text": "EBS スナップショットを、コピー先のリージョンへ初めてコピーするときや、別の KMS キーで暗号化してコピーするときは、増分ではなく完全なコピーが作られ、追加のストレージ料金がかかる。リージョン間の転送には、データ転送料金も加わる。",
+      "text": "EBS スナップショットを別のリージョンへ初めてコピーするときや、別の KMS キーで暗号化してコピーするときは、増分ではなく完全なコピーが作られ、追加のストレージ料金がかかる。リージョン間の転送には、データ転送料金も加わる。",
       "depth": "detail",
       "sources": [
         {
@@ -1249,7 +1249,7 @@
       "id": "ebs.fsr-credit-snapshot-size",
       "title": "FSR のクレジットの決まり方と、初期化が推奨される性能",
       "kind": "constraint",
-      "text": "EBS のファストスナップショットリストア（FSR）の効果を受けて作れるボリュームの数は、ボリューム作成クレジットで決まる。クレジットをためられる上限と補充の速さは、保存されているデータの量ではなく、スナップショットのサイズ（元のボリュームのサイズ）をもとに決まる。また、64,000 IOPS か 1,000 MiB/秒を超える性能を設定したボリュームでは、性能をすべて引き出すために、FSR を使っても初期化することが推奨される。",
+      "text": "EBS のファストスナップショットリストア（FSR）による性能上の利点をすべて得られるボリュームの数は、ボリューム作成クレジットで決まる。クレジットをためられる上限と補充の速さは、保存されているデータの量ではなく、スナップショットのサイズ（元のボリュームのサイズ）をもとに決まる。また、64,000 IOPS か 1,000 MiB/秒を超える性能を設定したボリュームでは、性能をすべて引き出すために、FSR を使っても初期化することが推奨される。",
       "depth": "detail",
       "sources": [
         {
@@ -1267,7 +1267,7 @@
       "id": "ebs.exceeded-check-metrics",
       "title": "性能の上限超えが EC2 側か EBS 側かを見る指標",
       "kind": "feature",
-      "text": "CloudWatch には、EBS の性能の上限を超える要求が直近 1 分間にあったかを、0 か 1 で示す指標がある。Nitro ベースのインスタンスで使える。InstanceEBSIOPSExceededCheck と InstanceEBSThroughputExceededCheck は、インスタンスの上限を超える要求があると 1 になる（ベアメタルは対象外）。VolumeIOPSExceededCheck と VolumeThroughputExceededCheck は、ボリュームに設定した性能を超える要求が続くと 1 になる。",
+      "text": "CloudWatch には、対応する構成で、EBS の IOPS またはスループットの上限を超える要求が直近 1 分間にあったかを、0 か 1 で示す指標がある。InstanceEBSIOPSExceededCheck と InstanceEBSThroughputExceededCheck は、ベアメタル以外の Nitro ベースのインスタンスで、インスタンスの上限を超える要求があると 1 になる。VolumeIOPSExceededCheck と VolumeThroughputExceededCheck は、この指標が公開されるボリュームで、設定した性能を超える要求が続くと 1 になる。",
       "depth": "detail",
       "sources": [
         {
@@ -1301,9 +1301,9 @@
     },
     {
       "id": "ebs.detach-running-instance",
-      "title": "実行中の EC2 から取り外せる EBS ボリューム",
+      "title": "実行中の EC2 インスタンスから EBS ボリュームを取り外すときの条件",
       "kind": "constraint",
-      "text": "ルート以外の EBS ボリュームは、先に OS でアンマウントすれば、実行中の EC2 インスタンスからデタッチ（取り外し）できる。ルートボリューム（インスタンスの起動に使うイメージが入ったボリューム）は、デタッチする前にインスタンスを停止する必要がある。通常のデタッチとは別に、実行中のインスタンスのルートボリュームを置き換える機能もあるが、その途中でインスタンスは自動で再起動する。",
+      "text": "ルート以外の EBS ボリュームを、実行中の EC2 インスタンスからデタッチ（取り外し）するときは、先に OS でアンマウントする必要がある。ルートボリューム（インスタンスの起動に使うイメージが入ったボリューム）をデタッチするには、先にインスタンスを停止する必要がある。ルートが EBS の仮想化インスタンスなどでは、通常のデタッチとは別に、実行中のままルートボリュームを置き換える機能も使えるが、その途中でインスタンスは自動で再起動する。",
       "depth": "detail",
       "sources": [
         {
@@ -1325,7 +1325,7 @@
       "id": "ebs.size-set-by-user",
       "title": "空の EBS ボリュームは作成時に容量を指定する",
       "kind": "constraint",
-      "text": "空の EBS ボリュームを作るときは、利用者が容量（サイズ）を指定する。Adaptive Volumes と呼ばれる gp3a と io2a でもサイズの指定は必要で、そのサイズが、保存できる容量の上限になる。サイズを増やしたいときは、利用者が Elastic Volumes の機能を使って、停止時間なしに増やせる。",
+      "text": "空の EBS ボリュームを作るときは、利用者が容量（サイズ）を指定する。Adaptive Volumes と呼ばれる gp3a と io2a でもサイズの指定は必要で、そのサイズが、保存できる容量の上限になる。",
       "depth": "core",
       "sources": [
         {
@@ -1333,7 +1333,7 @@
           "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateVolume.html"
         },
         {
-          "title": "Amazon EBS Adaptive Volumes",
+          "title": "Amazon EBS Adaptive Volumes - Amazon EBS - AWS",
           "url": "https://aws.amazon.com/ebs/adaptive-volumes/"
         },
         {

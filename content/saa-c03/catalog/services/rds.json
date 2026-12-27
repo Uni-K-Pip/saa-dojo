@@ -79,12 +79,12 @@
       "id": "rds.storage-types",
       "title": "ストレージの種類",
       "kind": "feature",
-      "text": "RDS の DB インスタンスのストレージは、汎用 SSD（General Purpose）と Provisioned IOPS（PIOPS）から選ぶ。低い I/O レイテンシーと安定したスループットが要る本番の I/O 集約型には Provisioned IOPS が向く。マグネティックは非推奨で、新規には選ばない。",
+      "text": "RDS の DB インスタンスのストレージは、汎用 SSD（General Purpose）と Provisioned IOPS（PIOPS）から選ぶ。低い I/O レイテンシーと安定したスループットが要る本番の I/O 集約型には Provisioned IOPS が向く。マグネティックは非推奨で、新しい DB インスタンスには選べない。",
       "depth": "core",
       "sources": [
         {
-          "title": "What is Amazon Relational Database Service (Amazon RDS)?",
-          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+          "title": "Amazon RDS DB instance storage",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Storage.html"
         }
       ],
       "checkedAt": "2026-11-14",
@@ -346,7 +346,7 @@
       "title": "スナップショットの S3 へのエクスポート",
       "kind": "feature",
       "text": "RDS for MySQL、RDS for MariaDB、RDS for PostgreSQL の、エクスポートに対応した DB スナップショットのデータを、同じリージョンの S3 バケットへエクスポートできる。RDS for Db2、RDS for Oracle、RDS for SQL Server では使えない。エクスポートはバックグラウンドで動き、稼働中のデータベースの性能に影響しない。データは圧縮された Apache Parquet 形式で保存され、Athena や Redshift Spectrum で直接分析できる。",
-      "examPoint": "対応するエンジンのデータを非常に長い期間残し、DB インスタンスへの直接の復元が要らないなら、スナップショットのデータを S3 へエクスポートする。Athena で直接分析できるが、DB インスタンスへ直接復元することはできない。",
+      "examPoint": "エクスポートに対応した DB スナップショットのデータを長期保存するには、S3 にエクスポートできる。Athena で直接分析できるが、DB インスタンスへ直接復元することはできない。",
       "depth": "core",
       "sources": [
         {
@@ -627,7 +627,7 @@
     },
     {
       "id": "rds.sqlserver-winauth-managed-ad",
-      "title": "SQL Server の Windows 認証に AD Connector は使えない",
+      "title": "RDS for SQL Server の Windows 認証に AD Connector は使えない",
       "kind": "constraint",
       "text": "RDS for SQL Server の Windows 認証には、AWS Managed Microsoft AD か、自己管理の Microsoft Active Directory（AD）を使える。AD Connector を Windows 認証に使うことはサポートされない。",
       "depth": "detail",
@@ -843,10 +843,10 @@
     },
     {
       "id": "rds.read-replica-max-sqlserver",
-      "title": "SQL Server のリードレプリカは Enterprise Edition 専用で、ソースあたり最大 15 台",
+      "title": "RDS for SQL Server のリードレプリカは、ソースあたり最大 15 台",
       "kind": "quota",
-      "text": "RDS for SQL Server のリードレプリカは、Enterprise Edition のエンジンでだけ使える。DB インスタンスクラスは vCPU が 4 つ以上のものに限られる。1 つのソース DB インスタンスから最大 15 台作れるが、ソースの DB インスタンスのリードレプリカが 5 台を超えると、複製が遅れることがある。DB インスタンスを複製元にする前に、その自動バックアップを有効にする（バックアップ保持期間を 0 以外にする）必要がある。",
-      "examPoint": "RDS for SQL Server のリードレプリカは Enterprise Edition だけで使え、1 つのソース DB インスタンスから最大 15 台作れる。",
+      "text": "RDS for SQL Server のリードレプリカは、対応するバージョンの Enterprise Edition で、vCPU が 4 つ以上の DB インスタンスクラスを使う場合に作れる。複製元では自動バックアップを有効にするため、バックアップ保持期間を 0 以外にする必要がある。1 つのソース DB インスタンスから最大 15 台作れるが、5 台を超えると複製が遅れることがある。",
+      "examPoint": "RDS for SQL Server のリードレプリカは、作成の条件を満たすソース DB インスタンス 1 台につき最大 15 台である。",
       "depth": "detail",
       "sources": [
         {
@@ -979,7 +979,7 @@
       "id": "rds.increase-io-capacity",
       "title": "RDS の DB インスタンスの I/O の能力を増やす方法",
       "kind": "feature",
-      "text": "RDS の DB インスタンスの I/O の能力を増やすには、次のいずれか、または複数を行う。I/O の能力が高い別の DB インスタンスクラスへ移る。必要な増加の大きさに応じて、汎用 SSD から Provisioned IOPS SSD のストレージへ変える（その場合は、Provisioned IOPS に最適化された DB インスタンスクラスも使う）。すでに Provisioned IOPS のストレージを使っているなら、スループットの能力を追加で確保する。汎用 SSD の gp3 のままでも、IOPS とスループットを追加で確保できる（SQL Server 以外のエンジンでは、ストレージが一定の大きさ以上の場合）。",
+      "text": "RDS の DB インスタンスの I/O の能力を増やすには、次のいずれか、または複数を行う。I/O の能力が高い別の DB インスタンスクラスへ移る。必要な増加の大きさに応じて、汎用 SSD から Provisioned IOPS SSD のストレージへ変える（その場合は、Provisioned IOPS に最適化された DB インスタンスクラスも使う）。すでに Provisioned IOPS のストレージを使っているなら、スループットの能力を追加で確保する。gp3 のボリュームでは、サイズがエンジンごとのしきい値以上なら、IOPS とスループットを追加できる。RDS for SQL Server では、利用できるどのサイズでも追加できる。",
       "depth": "detail",
       "sources": [
         {
@@ -1403,9 +1403,9 @@
     },
     {
       "id": "rds.purchase-options-vs-spot",
-      "title": "RDS の支払い方法と、EC2 のスポットインスタンス",
+      "title": "RDS の DB インスタンスの料金の種類と、EC2 のスポットインスタンス",
       "kind": "pricing",
-      "text": "Amazon RDS の料金は、オンデマンドインスタンスかリザーブドインスタンスで支払える。RDS の利用は、1 時間あたりの利用額を 1 年の期間で約束して割引を受ける Database Savings Plans の対象になることもある。一方、Amazon EC2 のスポットインスタンスは、使われていない EC2 の容量を割引価格で使うものである。",
+      "text": "Amazon RDS の DB インスタンスの料金には、オンデマンドと、期間を約束して割引を受けるリザーブド DB インスタンスがある。1 時間あたりの利用額を 1 年の期間で約束する Database Savings Plans の対象になる利用もある。一方、Amazon EC2 のスポットインスタンスは、使われていない EC2 の容量を割引価格で使うものである。",
       "depth": "detail",
       "sources": [
         {
@@ -1413,7 +1413,7 @@
           "url": "https://aws.amazon.com/rds/pricing/"
         },
         {
-          "title": "Amazon EC2 Spot Instances",
+          "title": "Save up-to 90% on On-Demand Prices - Amazon EC2 Spot Instances - Amazon Web Services",
           "url": "https://aws.amazon.com/ec2/spot/"
         }
       ],
@@ -1442,14 +1442,14 @@
       "title": "OS へのアクセスが要るときの RDS Custom",
       "kind": "feature",
       "text": "Amazon RDS Custom は、基盤の OS とデータベース環境へのアクセスが必要な、レガシー、カスタム、パッケージのアプリケーション向けのマネージドデータベースサービスである。対応するエンジンは Oracle Database と Microsoft SQL Server だけである。RDS Custom for Oracle のサポートは 2027 年 3 月 31 日に終了する。",
-      "depth": "detail",
+      "depth": "core",
       "sources": [
         {
           "title": "Amazon RDS Custom",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-custom.html"
         },
         {
-          "title": "Amazon RDS Custom",
+          "title": "Amazon RDS Custom - Relational Database Hosting - Managed Database Service - Amazon Web Services",
           "url": "https://aws.amazon.com/rds/custom/faqs/"
         }
       ],

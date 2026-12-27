@@ -61,7 +61,7 @@
     {
       "id": "systems-manager.managed-node-agent",
       "title": "管理されるノードには SSM Agent が要る",
-      "kind": "feature",
+      "kind": "constraint",
       "text": "Systems Manager で、ノードにセキュリティパッチを適用する、セッションを開始する、コマンドを遠隔で実行するといった作業をするには、そのノードがマネージドノードである必要がある。マネージドノードとは、SSM Agent がインストールされ、エージェントが Systems Manager のサービスと通信できるマシンのことである。",
       "depth": "core",
       "sources": [
@@ -379,9 +379,9 @@
     },
     {
       "id": "systems-manager.just-in-time-node-access",
-      "title": "ノードへの期限付きのアクセスを申請し、承認を得て接続する",
+      "title": "ノードに接続できる期間を申請し、承認を得て接続する",
       "kind": "feature",
-      "text": "Systems Manager の just-in-time node access では、IAM Identity Center か IAM でフェデレーションした利用者が、ノードへの期限付きの一時的なアクセスを申請し、承認ポリシーで定めた承認を得てから接続する。承認ポリシーには、自動で承認する物と、指定した承認者が手動で承認する物がある。使うには、統合された Systems Manager コンソールの設定が必要である。ノードへの長期のアクセス権を与えておく必要がなくなる。",
+      "text": "Systems Manager の just-in-time node access では、IAM Identity Center か IAM でフェデレーションし、IAM ポリシーで申請を許可された利用者が、ノードへの一時的なアクセスを申請する。承認ポリシーの条件を満たすと自動で、または指定された承認者が承認すると、決められた期間、ノードへのセッションを開始できる。利用者に、いつでもセッションを開始できる権限を IAM ポリシーで与えておく必要がなくなる。使うには、統合された Systems Manager コンソールの設定が要る。",
       "depth": "detail",
       "sources": [
         {

@@ -224,7 +224,7 @@
       "title": "タスク実行ロールは ECS・Fargate エージェント用",
       "kind": "feature",
       "text": "タスク実行ロールは、ECS のコンテナエージェントと Fargate エージェントに、ユーザーに代わって AWS API を呼ぶ権限を与える IAM ロールである。Fargate のタスクでは、ECR のプライベートリポジトリからのイメージ取得や、awslogs ドライバーでの CloudWatch Logs へのログ送信などに使う。コンテナ内のアプリケーションからは直接使えない。",
-      "examPoint": "コンテナ定義の secrets で参照する値の取得、Fargate での ECR のプライベートリポジトリからのイメージ取得、awslogs でのログ送信の権限は、タスク実行ロールに付ける。",
+      "examPoint": "コンテナ定義の secrets で参照する値の取得権限は、タスク実行ロールに付ける。Fargate では、ECR のプライベートリポジトリからのイメージ取得と、awslogs による CloudWatch Logs へのログ送信の権限も、同じロールに付ける。",
       "trap": "アプリのコードが S3 など他の AWS サービスを使うための権限は、タスク実行ロールではなくタスクロールに付ける。",
       "depth": "core",
       "sources": [
@@ -330,7 +330,7 @@
       "title": "Parameter Store のパラメータも注入できる",
       "kind": "feature",
       "text": "ECS のコンテナ定義の secrets には、Secrets Manager のシークレットのほかに、Systems Manager Parameter Store のパラメータも指定でき、環境変数としてコンテナに渡せる。自動ローテーションやランダムなシークレットの生成が要る場合は Secrets Manager を使う。",
-      "depth": "detail",
+      "depth": "core",
       "sources": [
         {
           "title": "Pass sensitive data to an Amazon ECS container",
@@ -919,7 +919,7 @@
     },
     {
       "id": "ecs.service-daemon-strategy",
-      "title": "DAEMON は配置制約を満たすアクティブなインスタンスに 1 タスクずつ置く",
+      "title": "DAEMON は、配置制約を満たすアクティブなコンテナインスタンスに 1 タスクずつ置く",
       "kind": "feature",
       "text": "ECS のサービスのスケジュール戦略に DAEMON を指定すると、指定した配置制約をすべて満たすアクティブなコンテナインスタンスのそれぞれに、タスクをちょうど 1 つずつ置く。タスク数、配置戦略、サービスの Auto Scaling ポリシーを指定する必要はない。Fargate のタスクは DAEMON に対応しない。",
       "depth": "detail",
@@ -949,7 +949,7 @@
       "id": "ecs.launch-type-to-capacity-provider",
       "title": "起動タイプからキャパシティプロバイダー戦略への切り替え",
       "kind": "constraint",
-      "text": "ECS のサービスを、起動タイプの指定からキャパシティプロバイダー戦略を使う形に更新するときは、新しいデプロイを強制する設定（force new deployment）が必要である。UpdateService API で戦略を指定するだけでは、新しいデプロイは始まらない。",
+      "text": "ECS のサービスを、起動タイプの指定からキャパシティプロバイダー戦略を使う形に更新するときは、新しいデプロイを強制する設定（force new deployment）が必要である。",
       "depth": "detail",
       "sources": [
         {

@@ -1,10 +1,10 @@
 {
   "id": "msk",
   "tier": 2,
-  "summary": "Apache Kafka を使うアプリケーションを構築・実行するための、フルマネージドのサービス。オープンソースの Kafka が動くため、既存のアプリケーションやツールをコードの変更なしで使える。",
+  "summary": "Apache Kafka を使うアプリケーションを構築・実行するための、フルマネージドのサービス。オープンソースの Kafka が動くため、既存の Kafka アプリケーションをコードの変更なしで使える。",
   "chooseWhen": [
     {
-      "text": "Apache Kafka を使う既存のアプリケーションやツールを、コードを変えずに移したい",
+      "text": "既存の Kafka アプリケーションを、アプリケーションのコードを変えずに移したい",
       "factRefs": [
         "msk.managed-kafka",
         "msk.open-source-compat"
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "text": "MSK のクラスター間で、リージョンをまたいでデータを複製したい",
+      "text": "同じ AWS アカウントにある MSK のクラスターの間で、リージョンをまたいでデータを複製したい",
       "factRefs": [
         "msk.replicator"
       ]
@@ -31,9 +31,9 @@
   ],
   "avoidWhen": [
     {
-      "text": "Kafka のクライアントやツールを使い続ける必要がないなら、Kinesis Data Streams も選べる",
+      "text": "Kafka との互換性が不要で、クラスターやブローカーを管理せずに自動でスケールするストリーミングのサービスが要るなら、Kinesis Data Streams も選べる",
       "factRefs": [
-        "msk.open-source-compat"
+        "msk.choose-over-kinesis"
       ],
       "alternatives": [
         "kinesis-data-streams"
@@ -166,7 +166,7 @@
       "id": "msk.replicator",
       "title": "MSK Replicator でクラスター間のデータを複製",
       "kind": "feature",
-      "text": "MSK Replicator は、同じ AWS アカウントにある MSK クラスターの間でデータを複製できる、Amazon MSK の機能である。送信元と複製先のリージョンは、同じでも異なっていてもよい。どちらにも、MSK Provisioned と MSK Serverless のクラスターを使える。",
+      "text": "MSK Replicator は、同じ AWS アカウントにある MSK クラスターの間でデータを複製できる、Amazon MSK の機能である。送信元と複製先のリージョンは、同じでも異なっていてもよい。",
       "depth": "core",
       "sources": [
         {
@@ -203,7 +203,7 @@
       "id": "msk.client-broker-encryption",
       "title": "クライアントとブローカー間の暗号化の設定",
       "kind": "feature",
-      "text": "MSK Provisioned では、クライアントとブローカー間の通信について、TLS で暗号化されたデータだけを許可する、平文と TLS の両方を許可する、平文だけを許可する、の 3 つから設定を選ぶ。既定は、TLS で暗号化されたデータだけを許可する設定である。",
+      "text": "MSK Provisioned では、クライアントとブローカー間の通信について、TLS で暗号化されたデータだけを許可する、平文と TLS の両方を許可する、平文だけを許可する、の 3 つから設定を選ぶ。AWS マネジメントコンソールか AWS CLI で作るときの既定は、TLS で暗号化されたデータだけを許可する設定である。",
       "depth": "core",
       "sources": [
         {
@@ -248,7 +248,7 @@
     },
     {
       "id": "msk.provisioned-billing",
-      "title": "Provisioned はブローカー・ストレージ・書き込みに課金",
+      "title": "MSK Provisioned のブローカーの種類ごとの料金",
       "kind": "pricing",
       "text": "Amazon MSK Provisioned では、ブローカーの使用時間に応じて課金される。Express ブローカーでは、使ったストレージの量と、書き込んだデータの量にも課金される。Standard ブローカーのプライマリのストレージでは、プロビジョニングした量に課金される。階層型ストレージの低コストの階層では、保存した量と、そこから取り出した量に課金される。",
       "depth": "core",
@@ -266,9 +266,9 @@
     },
     {
       "id": "msk.serverless-billing",
-      "title": "Serverless の料金はクラスターとパーティションの時間と、データの量",
+      "title": "Serverless の基本の料金は、クラスターとパーティションの時間と、データの量",
       "kind": "pricing",
-      "text": "MSK Serverless では、クラスターの時間料金と、作成したパーティションの時間料金がかかる。このほかに、書き込んだデータの量、読み取ったデータの量、使ったストレージの量に応じて課金される。",
+      "text": "MSK Serverless では、クラスターの時間料金と、作成したパーティションの時間料金がかかる。このほかに、書き込んだデータの量、読み取ったデータの量、使ったストレージの量に応じて課金される。別のリージョンとのデータ転送や、パブリックインターネットへのデータ送信には、標準の AWS データ転送料金もかかる。",
       "depth": "detail",
       "sources": [
         {
@@ -336,7 +336,7 @@
       "id": "msk.tiered-storage",
       "title": "階層型ストレージで Kafka のデータを長く保持",
       "kind": "feature",
-      "text": "Amazon MSK の Standard ブローカーで階層型ストレージを使うと、データはまず性能を重視したプライマリ階層に保存され、トピックの保持の上限に達すると低コストの階層へ自動で移る。ブローカーを増やさずに、データを長く保持できる。低コストの階層は、容量のプロビジョニングが要らない。",
+      "text": "Amazon MSK の Standard ブローカーで階層型ストレージを使うと、データはまず性能を重視したプライマリ階層に保存され、その後、低コストの階層へ自動で移る。ブローカーを増やさずに、データを長く保持できる。低コストの階層は、容量のプロビジョニングが要らない。",
       "depth": "detail",
       "sources": [
         {
