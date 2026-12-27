@@ -89,6 +89,8 @@ export const QuestionSchema = z
     keyPoints: z.array(z.string().min(6).max(200)).min(1).max(5),
     references: z.array(ReferenceSchema).min(1).max(4),
     lessonRefs: z.array(z.string().regex(LESSON_ID)).max(4),
+    // 任意。この問題を確認問題に並べるレッスン（決め手を説明している物）。書かなければ lessonRefs の全部、空ならどこにも並べない
+    quizLessonRefs: z.array(z.string().regex(LESSON_ID)).max(3).optional(),
     // 図鑑の事実への参照（任意）。既存の問題には、その問題を直す機会に書き足す
     factRefs: z.array(z.string().regex(FACT_ID)).max(6).optional(),
     pool: z.enum(POOLS),
@@ -106,6 +108,10 @@ export const QuestionSchema = z
     }
     if (q.domain !== domainOfTask(q.taskStatement)) issue(`domain ${q.domain} が taskStatement ${q.taskStatement} と合わない`);
     if ((q.taskStatement === 'basics') !== (q.pool === 'basics')) issue('基礎講座の問題は pool=basics、それ以外は basics 以外にする');
+    if (q.quizLessonRefs) {
+      if (q.pool !== 'practice') issue('quizLessonRefs は演習の問題だけに書く');
+      if (q.quizLessonRefs.length >= q.lessonRefs.length || q.quizLessonRefs.some((id) => !q.lessonRefs.includes(id))) issue('quizLessonRefs は lessonRefs の一部にする（全部に並べるなら書かない）');
+    }
     for (const ref of q.knowledgeRefs) {
       if (!ref.startsWith(`${q.taskStatement}-`)) issue(`knowledgeRefs ${ref} が taskStatement ${q.taskStatement} の項目ではない`);
     }
