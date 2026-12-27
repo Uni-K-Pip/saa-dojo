@@ -324,7 +324,7 @@
       "id": "dms.cdc-latency-metrics",
       "title": "複製の遅れを CloudWatch の指標で調べる",
       "kind": "feature",
-      "text": "AWS DMS のレプリケーションインスタンスを使うタスクと、DMS Serverless では、継続的な複製の遅れの原因を、CloudWatch の 2 つの指標を見比べて調べられる。移行元からの変更の取り込みの遅れを示す CDCLatencySource と、移行先への変更の適用の遅れを示す CDCLatencyTarget が、同じくらい大きければ、まず移行元の側を調べる。CDCLatencyTarget のほうが大きければ、移行先の側を重点的に調べる。DMS Serverless では、最大容量の設定が小さすぎると、メモリの使用率を示す CapacityUtilization が最大値のままになることがある。",
+      "text": "AWS DMS のレプリケーションインスタンスを使うタスクと DMS Serverless では、継続的な複製の遅れを CloudWatch の CDCLatencySource と CDCLatencyTarget で調べられる。CDCLatencySource は移行元からの変更の取り込みの遅れを、CDCLatencyTarget は移行先への変更の適用の遅れを示す。両方が高ければ、まず移行元側を調べる。CDCLatencyTarget が高く、CDCLatencySource が高くなければ、移行先側の遅れを調べる。DMS Serverless では、最大容量の設定が小さすぎると、メモリ使用率を示す CapacityUtilization が最大値のままになることがある。",
       "depth": "detail",
       "sources": [
         {
