@@ -6,7 +6,8 @@
     {
       "text": "Lambda や HTTP バックエンドを公開するサーバーレスな API の入り口がほしいとき",
       "factRefs": [
-        "api-gateway.lambda-integration"
+        "api-gateway.lambda-integration",
+        "elb.target-types-by-lb-type"
       ],
       "alternatives": [
         "elb"
@@ -419,8 +420,8 @@
       "id": "api-gateway.payload-limit-10mb",
       "title": "ペイロードの上限 10 MB と応答のストリーミング",
       "kind": "quota",
-      "text": "REST API と HTTP API のリクエストのペイロード上限は 10 MB で、引き上げられない。REST API のプロキシ統合では、応答をストリーミングすると 10 MB を超える応答を返せる。HTTP API は応答のストリーミングに対応していない。",
-      "trap": "REST API と HTTP API では、1 回のリクエストで 10 MB を超えるペイロードは送れない。REST API のプロキシ統合では、応答をストリーミングすると 10 MB を超えられる。",
+      "text": "REST API と HTTP API のリクエストのペイロード上限は 10 MB で、引き上げられない。REST API は、10 MB を超える応答のストリーミングに対応する。HTTP API は応答のストリーミングに対応していない。",
+      "trap": "REST API と HTTP API では、1 回のリクエストで 10 MB を超えるペイロードは送れない。REST API で応答をストリーミングしても、リクエストの上限は変わらない。",
       "depth": "core",
       "sources": [
         {
