@@ -1425,6 +1425,46 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.gsi-lsi-projection-fetch",
+      "title": "GSI と LSI の Query で取得できる属性の違い",
+      "kind": "constraint",
+      "text": "DynamoDB の GSI と LSI には、元のテーブルの主キーの属性が常に射影（コピー）され、キー以外の属性は選んで射影できる。GSI の Query は、射影していない属性を元のテーブルから取得できない。LSI の Query は、射影していない属性も元のテーブルから取得できるが、遅延が大きくなり、読み取り容量も余分に使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using Global Secondary Indexes in DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html"
+        },
+        {
+          "title": "Local secondary indexes",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/LSI.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.conditional-update",
+      "title": "条件付き更新で同じ項目への同時の変更に備える",
+      "kind": "feature",
+      "text": "DynamoDB の UpdateItem に条件式を付けると、条件が真のときに更新が成功し、そうでなければ失敗する。複数の利用者が同じ項目を変更するとき、先の更新で条件が成り立たなくなっていれば、後の更新は失敗する。数え過ぎや数え不足が許されない処理では、条件を付けずに数値を増減するアトミックカウンターより、条件付き更新のほうが安全である。マルチリージョン結果整合性（MREC）のグローバルテーブルでは、書き込むリージョンにある項目の内容で条件を判定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "DynamoDB condition expression CLI example",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html"
+        },
+        {
+          "title": "Working with items and attributes in DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithItems.html"
+        },
+        {
+          "title": "Multi-Region eventual consistency (MREC)",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/global-tables-mrec.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

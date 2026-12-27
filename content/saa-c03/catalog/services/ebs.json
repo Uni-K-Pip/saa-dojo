@@ -1240,6 +1240,100 @@
       ],
       "checkedAt": "2026-12-27",
       "recheck": "default-value"
+    },
+    {
+      "id": "ebs.fsr-credit-snapshot-size",
+      "title": "FSR のクレジットの決まり方と、初期化が推奨される性能",
+      "kind": "constraint",
+      "text": "EBS のファストスナップショットリストア（FSR）を有効にしたスナップショットからボリュームを作ると、ボリューム作成クレジットを 1 つ使う。クレジットをためられる上限と補充の速さは、保存されているデータの量ではなく、スナップショットのサイズ（元のボリュームのサイズ）をもとに決まる。また、64,000 IOPS か 1,000 MiB/秒を超える性能を設定したボリュームでは、性能をすべて引き出すために、FSR を使っても初期化することが推奨される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS fast snapshot restore volume creation credits",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html"
+        },
+        {
+          "title": "Amazon EBS fast snapshot restore",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ebs.exceeded-check-metrics",
+      "title": "性能の上限超えが EC2 側か EBS 側かを見る指標",
+      "kind": "feature",
+      "text": "CloudWatch の InstanceEBSIOPSExceededCheck と InstanceEBSThroughputExceededCheck は、直近 1 分間に、インスタンスの EBS 性能の上限を超える要求があると 1 になる。VolumeIOPSExceededCheck と VolumeThroughputExceededCheck は、ボリュームに設定した性能を超える要求が続くと 1 になる。どれも Nitro ベースのインスタンスが前提で、ベアメタルや Multi-Attach では使えない指標がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CloudWatch metrics that are available for your instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html"
+        },
+        {
+          "title": "Amazon CloudWatch metrics for Amazon EBS",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/using_cloudwatch_ebs.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ebs.snapshot-restore-minimum-size",
+      "title": "スナップショットから作るボリュームの容量の下限",
+      "kind": "constraint",
+      "text": "スナップショットから EBS ボリュームを作るときに指定できる容量は、スナップショットのサイズと同じか、それより大きい値である。スナップショットのサイズとは、元のボリュームのサイズのことで、保存されているデータの量ではない。指定できる容量の範囲は、ボリュームタイプごとにも決まっている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CreateVolume",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateVolume.html"
+        },
+        {
+          "title": "Amazon EBS fast snapshot restore volume creation credits",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ebs.detach-running-instance",
+      "title": "実行中の EC2 から取り外せる EBS ボリューム",
+      "kind": "constraint",
+      "text": "ルート以外の EBS ボリュームは、先に OS でアンマウントすれば、実行中の EC2 インスタンスからデタッチ（取り外し）できる。ルートボリューム（起動に使うボリューム）は、デタッチする前にインスタンスを停止する必要がある。通常のデタッチとは別に、実行中のインスタンスのルートボリュームを置き換える機能もあるが、その途中でインスタンスは自動で再起動する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Detach an Amazon EBS volume from an Amazon EC2 instance",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-detaching-volume.html"
+        },
+        {
+          "title": "Replace the root volume for an Amazon EC2 instance without stopping it",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/replace-root.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ebs.size-set-by-user",
+      "title": "空の EBS ボリュームは作成時に容量を指定する",
+      "kind": "constraint",
+      "text": "空の EBS ボリュームを作るときは、利用者が容量（サイズ）を指定する。Adaptive Volumes と呼ばれる gp3a と io2a でもサイズの指定は必要で、そのサイズが、保存できる容量の上限になる。サイズを増やしたいときは、利用者が Elastic Volumes の機能を使って、停止時間なしに増やせる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "CreateVolume",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateVolume.html"
+        },
+        {
+          "title": "Amazon EBS Adaptive Volumes",
+          "url": "https://aws.amazon.com/ebs/adaptive-volumes/"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

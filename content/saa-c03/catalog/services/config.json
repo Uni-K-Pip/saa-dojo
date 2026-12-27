@@ -443,6 +443,38 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "config.s3-ssl-requests-only-rule",
+      "title": "S3 バケットの TLS 必須化を評価するルール",
+      "kind": "feature",
+      "text": "AWS Config のマネージドルール s3-bucket-ssl-requests-only は、S3 の汎用バケットに、リクエストで SSL/TLS を使うことを必須とするポリシーがあるかを確認する。HTTP のリクエストを許可するポリシーを持つバケットがあると、非準拠になる。TLS を必須にするポリシーの例では、aws:SecureTransport が false のとき（HTTPS でないとき）、バケットとその中のオブジェクトに対するすべての S3 の操作を拒否（Deny）する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "s3-bucket-ssl-requests-only",
+          "url": "https://docs.aws.amazon.com/config/latest/developerguide/s3-bucket-ssl-requests-only.html"
+        },
+        {
+          "title": "Security Hub CSPM controls for Amazon S3",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/s3-controls.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "config.s3-public-read-rule-evaluation",
+      "title": "S3 の公開読み取りルールの判定材料と評価時期",
+      "kind": "feature",
+      "text": "AWS Config の s3-bucket-public-read-prohibited は、S3 のブロックパブリックアクセスの設定、バケットポリシー、バケットの ACL を調べる。バケットポリシーか ACL が公開の読み取りを許可していて、それをブロックパブリックアクセスの設定が制限していなければ、非準拠になる。評価は、設定の変更時と定期の両方で行われる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "s3-bucket-public-read-prohibited",
+          "url": "https://docs.aws.amazon.com/config/latest/developerguide/s3-bucket-public-read-prohibited.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

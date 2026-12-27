@@ -689,6 +689,78 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "efs.standard-vs-s3-storage-price",
+      "title": "S3 Standard と EFS の保存単価の比較",
+      "kind": "pricing",
+      "text": "AWS が 2026 年 11 月の料金で示した、米国東部（バージニア北部）の構成例の見積もりでは、1 GB あたりの月額の保存単価は、S3 Standard のほうが Amazon EFS の Standard ストレージクラスより低い。S3 Standard の保存単価は、月間の保存量の区分ごとに決められている。保存のほかに、EFS では Elastic スループットでの読み書きなどに料金がかかる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Cost - Guidance for Deploying a Prebid Server on AWS",
+          "url": "https://docs.aws.amazon.com/solutions/latest/prebid-server-deployment-on-aws/cost1.html"
+        },
+        {
+          "title": "S3 Pricing",
+          "url": "https://aws.amazon.com/s3/pricing/"
+        },
+        {
+          "title": "EFS Pricing",
+          "url": "https://aws.amazon.com/efs/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "efs.lifecycle-whole-file-system",
+      "title": "ライフサイクルポリシーはファイルシステム全体に適用",
+      "kind": "feature",
+      "text": "Amazon EFS のライフサイクルポリシーは、ファイルシステム全体に適用される。ポリシーによってファイルがストレージクラスの間を移っても、利用者やアプリケーションは、その移動を意識せずに済む。低頻度アクセス（IA）や Archive への移動、そこからの移動にかかる時間は、ファイルのサイズとファイルシステムの負荷によって変わる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managing storage lifecycle",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html"
+        },
+        {
+          "title": "File Storage Classes",
+          "url": "https://aws.amazon.com/efs/storage-classes/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "efs.archive-regional-elastic",
+      "title": "EFS Archive を使えるファイルシステム",
+      "kind": "constraint",
+      "text": "Amazon EFS の Archive ストレージクラスに対応するのは、Elastic スループットを使う Regional ファイルシステムである。One Zone ファイルシステムで使えるストレージクラスは、Standard と低頻度アクセス（IA）である。Archive へ移すライフサイクルポリシーがあるファイルシステムでは、スループットモードを Bursting や Provisioned に変更できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "File Storage Classes",
+          "url": "https://aws.amazon.com/efs/storage-classes/"
+        },
+        {
+          "title": "Features of Amazon EFS",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/features.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "efs.burst-credits",
+      "title": "Bursting のクレジットがたまる条件と減る条件",
+      "kind": "feature",
+      "text": "Amazon EFS の Bursting スループットでは、Standard ストレージクラスの保存量に比例して、スループットの基準（ベースライン）が決まる。EFS が計測したスループットが基準を下回る間はバーストクレジットがたまり、上回ると減る。クレジットがあれば基準を超えるスループットを出せるが、なくなると、出せるのは基準の値（最低 1 MiB/秒）までになる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EFS performance specifications",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

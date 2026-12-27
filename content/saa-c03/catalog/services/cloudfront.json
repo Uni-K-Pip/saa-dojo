@@ -1159,6 +1159,100 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.signed-url-any-ip",
+      "title": "署名付き URL を使える IP アドレス",
+      "kind": "feature",
+      "text": "CloudFront は、署名付き URL の署名が有効で、期限などのポリシーの条件を満たすリクエストに、ファイルを返す。カスタムポリシーで IP アドレスを指定しなければ、この条件を満たす限り、どの IP アドレスからでもアクセスできる。アクセス元を制限するには、カスタムポリシーで IPv4 アドレスか、その範囲を 1 つ指定する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Use signed URLs",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html"
+        },
+        {
+          "title": "Create a signed URL using a custom policy",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-creating-signed-url-custom-policy.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "cloudfront.signed-url-expiry-check",
+      "title": "署名付き URL の期限はリクエスト時に確認する",
+      "kind": "feature",
+      "text": "CloudFront は、署名付き URL の有効期限を HTTP リクエストの時点で確認する。期限の直前に始めた大きなファイルのダウンロードは、途中で期限を過ぎても完了するはずである。ただし、接続が切れて期限後に再開しようとした場合や、分割して取得していて期限後に次の部分を要求した場合は、失敗する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Use signed URLs",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.default-cache-key",
+      "title": "既定のキャッシュキーに入る値",
+      "kind": "feature",
+      "text": "CloudFront の既定のキャッシュキー（キャッシュ内のオブジェクトを見分ける識別子）には、ディストリビューションのドメイン名と、リクエストされたオブジェクトの URL パスが入る。クエリ文字列、Cookie、User-Agent ヘッダーなどの値は、既定では入らない。そのため、これらの値だけが違う GET リクエストは、既定では同じオブジェクトへのリクエストとして扱われる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understand the cache key",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-the-cache-key.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "cloudfront.price-class-outside-edge",
+      "title": "価格クラスの対象外から配信されたときの料金",
+      "kind": "pricing",
+      "text": "CloudFront の従量課金で価格クラスを選んで配信対象を絞っても、対象に含まれないエッジロケーションからコンテンツが配信されることがある。その場合は、選んだ価格クラスの中で最も料金の低いロケーションの単価で課金される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon CloudFront CDN - Plans & Pricing",
+          "url": "https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.pay-as-you-go-request-free-tier",
+      "title": "従量課金のリクエストの無料枠",
+      "kind": "pricing",
+      "text": "Amazon CloudFront の従量課金では、エッジロケーションからインターネットへのデータ転送と、HTTP・HTTPS のリクエストに料金がかかる。料金ページの時点で、リクエストは毎月 1,000 万件まで無料である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon CloudFront pay-as-you-go pricing",
+          "url": "https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.flat-rate-plans",
+      "title": "月額が決まった定額のプラン",
+      "kind": "pricing",
+      "text": "Amazon CloudFront には、従量課金のほかに、CloudFront の配信と AWS WAF などの機能をまとめて月額で払う、定額のプランがある。定額のプランでは、通信の急増や攻撃があっても、超過料金はかからない。プランは、ディストリビューションの作成時に選ぶことも、従量課金の既存のディストリビューションから切り替えることもできる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CloudFront flat-rate pricing plans",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html"
+        },
+        {
+          "title": "Amazon CloudFront pricing",
+          "url": "https://aws.amazon.com/cloudfront/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

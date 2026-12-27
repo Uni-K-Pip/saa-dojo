@@ -748,6 +748,60 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "redshift.spectrum-scan-cost",
+      "title": "RA3 クラスターでの Spectrum のスキャン料金",
+      "kind": "pricing",
+      "text": "Amazon Redshift の RA3 ノードのクラスターで Redshift Spectrum を使うと、クラスターの料金に加えて、Spectrum が S3 でスキャンしたデータの量に応じて課金される。データを Parquet などの列指向の形式で保存すると、クエリに必要な列だけをスキャンするため、この料金を抑えられる。Redshift Serverless では、Spectrum の料金は Serverless の利用料に含まれ、別にはかからない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon Redshift Pricing",
+          "url": "https://aws.amazon.com/redshift/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "redshift.external-schema-glue",
+      "title": "外部スキーマで Glue のテーブル定義を使う",
+      "kind": "integration",
+      "text": "Amazon Redshift Spectrum では、AWS Glue Data Catalog にあるデータベースを参照する外部スキーマを作れる。外部テーブルが AWS Glue で定義済みなら、Redshift でテーブルを作り直さずに、テーブル名の前に外部スキーマ名を付けて SELECT 文で参照できる。クラスターには、データカタログと S3 のデータファイルにアクセスする権限を、IAM ロールで与える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "External schemas in Amazon Redshift Spectrum",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c-spectrum-external-schemas.html"
+        },
+        {
+          "title": "External tables for Redshift Spectrum",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c-spectrum-external-tables.html"
+        },
+        {
+          "title": "Getting started with Amazon Redshift Spectrum",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c-getting-started-using-spectrum-create-external-table.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "redshift.pause-requires-auto-snapshot",
+      "title": "一時停止できる条件と再開直後の性能",
+      "kind": "constraint",
+      "text": "Amazon Redshift のプロビジョンドクラスターは、自動スナップショットを無効にしていると一時停止できない。RA3 と RG のノードタイプでは、自動スナップショットを無効にできない。再開が完了したあとも、クラスターにデータを戻している間は、クエリの性能に影響が出ることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Pausing and resuming a cluster",
+          "url": "https://docs.aws.amazon.com/redshift/latest/mgmt/rs-mgmt-pause-resume-cluster.html"
+        },
+        {
+          "title": "Amazon Redshift snapshots and backups",
+          "url": "https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-snapshots.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [

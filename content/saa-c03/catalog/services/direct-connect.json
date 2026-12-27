@@ -563,6 +563,52 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "direct-connect.gateway-vpc-to-vpc",
+      "title": "Direct Connect ゲートウェイを共有する VPC の条件",
+      "kind": "constraint",
+      "text": "複数の VPC の仮想プライベートゲートウェイを同じ Direct Connect ゲートウェイに関連付けるときは、VPC どうしの CIDR ブロックが重なってはならない。関連付けた仮想プライベートゲートウェイどうしの通信は、原則として許可されない。例外として、同じ仮想インターフェイスを使い、両方の VPC の範囲を含む大きな経路をオンプレミスから広告すると、VPC どうしが通信できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Direct Connect virtual private gateway associations",
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/virtualgateways.html"
+        },
+        {
+          "title": "Direct Connect gateways",
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-gateways-intro.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "direct-connect.data-transfer-in-free",
+      "title": "Direct Connect で AWS に入る転送は無料",
+      "kind": "pricing",
+      "text": "Direct Connect を通って外部から AWS へ入るデータには、どの Direct Connect ロケーション（接続拠点）でも、データ転送料金がかからない。ただし従量課金では、ポートが用意されている時間に応じたポート時間料金が別にかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Direct Connect Pay-as-you-go Pricing",
+          "url": "https://aws.amazon.com/directconnect/pricing/pay-as-you-go/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "direct-connect.flat-rate-pricing",
+      "title": "専用接続で選べる定額の料金プラン",
+      "kind": "pricing",
+      "text": "Direct Connect には従量課金のほかに定額の料金プランがあり、対象は専用接続だけである。定額プランの 1 時間あたりの料金は、接続の帯域幅と、選んだ料金の区分（ティア）で決まる。ティアの対象リージョンから、利用する Direct Connect ロケーション（接続拠点）へ送り出すデータには、転送量に応じた料金がかからない。対象外のリージョンから送り出す分には、通常のデータ転送料金がかかる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Flat-rate pricing",
+          "url": "https://docs.aws.amazon.com/directconnect/latest/PricingGuide/pricing-flat-rate.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

@@ -1722,6 +1722,263 @@
         }
       ],
       "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "s3.unversioned-delete-permanent",
+      "title": "バージョニングを一度も有効にしていないバケットでの削除",
+      "kind": "feature",
+      "text": "S3 バージョニングは、バケットの既定では無効である。一度も有効にしていないバケットで、キー（オブジェクトの名前）を指定して削除すると、オブジェクトは完全に削除される。バージョニングが有効なバケットでは、キーだけを指定して削除すると、削除マーカーが付き、オブジェクトは完全には削除されない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Retaining multiple versions of objects with S3 Versioning",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+        },
+        {
+          "title": "Deleting Amazon S3 objects",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjects.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "s3.versioning-suspended-writes",
+      "title": "バージョニング停止中の上書き",
+      "kind": "feature",
+      "text": "S3 バージョニングを停止しても、バケットにある既存のオブジェクトは変わらない。停止中に保存したオブジェクトのバージョン ID は null になり、同じキーに null のバージョンがあれば、それを上書きする。有効だった間に固有のバージョン ID が付いたバージョンは、上書きされずに残る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Working with objects in a versioning-suspended bucket",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/VersionSuspendedBehavior.html"
+        },
+        {
+          "title": "Adding objects to versioning-suspended buckets",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/AddingObjectstoVersionSuspendedBuckets.html"
+        },
+        {
+          "title": "Retaining multiple versions of objects with S3 Versioning",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.object-lock-default-new-objects",
+      "title": "Object Lock のデフォルトの保持期間の対象",
+      "kind": "constraint",
+      "text": "S3 Object Lock でバケットに設定したデフォルトの保持期間は、そのバケットに新しく置かれるオブジェクトバージョンに適用される。保存時に保持モードと保持期間を個別に指定すると、その指定がバケットの設定より優先される。作成済みのオブジェクトには、保持の設定を後から適用できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "PutObjectLockConfiguration",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObjectLockConfiguration.html"
+        },
+        {
+          "title": "Locking objects with Object Lock",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+        },
+        {
+          "title": "Amazon S3 FAQs",
+          "url": "https://aws.amazon.com/s3/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.batch-operations-completion-report",
+      "title": "S3 バッチオペレーションの進捗と完了レポート",
+      "kind": "feature",
+      "text": "S3 バッチオペレーションでは、実行中のジョブの進捗を S3 コンソールや API で確認できる。ジョブの作成時に完了レポートを要求すると、S3 がタスク（1 つのオブジェクトに対する処理）を 1 つ以上呼び出せた場合に、ジョブの完了、失敗、キャンセルの後でレポートが作られる。レポートには、タスクごとにオブジェクトのキー、状態、エラーの説明などが載る。対象は、全タスクか、失敗したタスクだけかを選べる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Tracking job status and completion reports",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/batch-ops-job-status.html"
+        },
+        {
+          "title": "Performing object operations in bulk with Batch Operations",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/batch-ops.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.presigned-url-upload-part",
+      "title": "マルチパートアップロード用の署名付き URL",
+      "kind": "feature",
+      "text": "AWS SDK for .NET V3 では、マルチパートアップロードのアップロード ID とパート番号を指定して、S3 の署名付き URL を作れる。アップロード ID は、アップロードの開始をリクエストすると S3 が返す識別子で、パート番号は、各パートとオブジェクト内での位置を示す番号である。全パートを送った後に完了をリクエストすると、S3 がパートを 1 つのオブジェクトにまとめる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "GetPreSignedUrlRequest Class",
+          "url": "https://docs.aws.amazon.com/sdkfornet/v3/apidocs/items/S3/TGetPreSignedUrlRequest.html"
+        },
+        {
+          "title": "Uploading and copying objects using multipart upload in Amazon S3",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.post-form-upload",
+      "title": "HTML フォームの POST によるアップロード",
+      "kind": "feature",
+      "text": "S3 では、HTML フォームを使って、ブラウザからバケットへファイルを直接アップロードできる。認証されたリクエストでは、許可する条件を定めたポリシーと、それに基づく署名を、フォームに含める必要がある。ポリシー、署名、ファイルは、1 回の POST リクエストの本文に multipart/form-data 形式でまとめて送る。一度に送れるファイルは 1 つである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "POST Object",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/developerguide/RESTObjectPOST.html"
+        },
+        {
+          "title": "Browser-Based Uploads Using POST (AWS Signature Version 4)",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/developerguide/sigv4-UsingHTTPPOST.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.replication-sla-requires-rtc",
+      "title": "15 分以内の複製の SLA と S3 RTC",
+      "kind": "constraint",
+      "text": "S3 のクロスリージョンレプリケーション（CRR）と同一リージョンレプリケーション（SRR）だけでは、15 分以内の複製に SLA（サービスレベル契約）の裏付けがない。この裏付けが必要な場合は、S3 Replication Time Control（S3 RTC）を使う。大きなオブジェクトの複製には、数時間かかることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Replicating objects within and across Regions",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html"
+        },
+        {
+          "title": "Troubleshooting replication",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-troubleshoot.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.transfer-acceleration-multipart",
+      "title": "転送高速化とマルチパートアップロードの併用",
+      "kind": "feature",
+      "text": "S3 Transfer Acceleration（クライアントとバケットの間の長距離の転送を速くする機能）は、マルチパートアップロードと併用できる。この機能を有効にしたバケットでは、専用の s3-accelerate エンドポイントを使って、各パートを並列に送れる。速くなる度合いは、主に、使える帯域幅、送信元と宛先の距離、経路のパケット損失率によって変わる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon S3 FAQs",
+          "url": "https://aws.amazon.com/s3/faqs/"
+        },
+        {
+          "title": "Getting started with Amazon S3 Transfer Acceleration",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/transfer-acceleration-getting-started.html"
+        },
+        {
+          "title": "Uploading and copying objects using multipart upload in Amazon S3",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.intelligent-tiering-performance",
+      "title": "S3 Intelligent-Tiering の階層ごとの性能",
+      "kind": "feature",
+      "text": "S3 Intelligent-Tiering の高頻度アクセス、低頻度アクセス、アーカイブインスタントアクセスの 3 つの階層は、S3 Standard と同じ低レイテンシーと高スループットの性能を持つ。任意で有効にするアーカイブアクセス階層とディープアーカイブアクセス階層は、読む前にオブジェクトの復元が必要である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Object Storage Classes",
+          "url": "https://aws.amazon.com/s3/storage-classes/"
+        },
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.download-cost-payer",
+      "title": "S3 のダウンロード料金を支払う側",
+      "kind": "pricing",
+      "text": "リクエスタ支払いに設定していない S3 の汎用バケットでは、ダウンロードのリクエスト料金とデータ転送料金は、原則としてバケット所有者が支払う。S3 Transfer Acceleration でインターネットへのダウンロードを高速化すると、データ転送料金に加えて、高速化の料金がかかる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using Requester Pays general purpose buckets for storage transfers and usage",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/RequesterPaysBuckets.html"
+        },
+        {
+          "title": "S3 Pricing",
+          "url": "https://aws.amazon.com/s3/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.multipart-request-count",
+      "title": "マルチパートアップロードで課金されるリクエスト数",
+      "kind": "pricing",
+      "text": "S3 のマルチパートアップロードでは、開始、各パートの送信、完了のリクエストが、それぞれ課金の対象になる。たとえば、100 GB のファイルを 100 MB のパート 1,000 個に分けると、パートの送信 1,000 回に開始と完了の 1 回ずつを加えて、リクエストは合計 1,002 回になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Uploading and copying objects using multipart upload in Amazon S3",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.put-object-no-partial",
+      "title": "通信が途切れたときの一括送信と分割送信の違い",
+      "kind": "feature",
+      "text": "S3 の PutObject では、途中までしか送れなかったオブジェクトがバケットに追加されることはない。通信が不安定な回線では、マルチパートアップロードを使うと、アップロードを最初からやり直すことを避けられる。パートの送信が中断したときに再試行が必要なのは、中断したパートだけである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "PutObject",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html"
+        },
+        {
+          "title": "Uploading and copying objects using multipart upload in Amazon S3",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.storage-lens-mpu-noncurrent-bytes",
+      "title": "Storage Lens で未完了パートと非現行版の量を見る",
+      "kind": "feature",
+      "text": "S3 Storage Lens の無料の指標で、未完了のマルチパートアップロードが占めるバイト数と、非現行バージョン（バージョニングで残った以前の版）が占めるバイト数を確認できる。ダッシュボードでは、指標を選んでバケットを順位付けし、これらの容量が大きいバケットを探せる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon S3 Storage Lens metrics glossary",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens_metrics_glossary.html"
+        },
+        {
+          "title": "Using Amazon S3 Storage Lens to optimize your storage costs",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-lens-optimize-storage.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.storage-class-analysis-export",
+      "title": "ストレージクラス分析の対象範囲と結果の出力",
+      "kind": "feature",
+      "text": "S3 ストレージクラス分析は、バケット内の全オブジェクトを対象にすることも、プレフィックス（名前の先頭の共通の文字列）、オブジェクトタグ、またはその両方で対象を絞ることもできる。分析レポートは、分析対象と同じリージョンのバケットに CSV ファイルで出力でき、設定の 24 時間後から毎日出力される。絞り込んだデータの分析の結果は、アクセスパターンを 30 日以上観察してから出る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon S3 analytics - Storage Class Analysis",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/analytics-storage-class.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [

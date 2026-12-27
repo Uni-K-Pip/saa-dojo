@@ -991,6 +991,61 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "kms.reencrypt-to-new-key",
+      "title": "既存の暗号文を別の KMS キーで再暗号化する",
+      "kind": "feature",
+      "text": "AWS KMS の操作で KMS キーを使って暗号化した暗号文は、ReEncrypt という操作で、別の KMS キーで暗号化し直せる。復号と再暗号化は KMS の中で行われる。KMS キーを手動でローテーションしたときなどに、既存の暗号文を保護するキーを変えるために使える。エンベロープ暗号化（データをデータキーで、そのデータキーを別のキーで暗号化する方式）では、元のデータの代わりに、データキーだけを再暗号化できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "ReEncrypt",
+          "url": "https://docs.aws.amazon.com/kms/latest/APIReference/API_ReEncrypt.html"
+        },
+        {
+          "title": "AWS KMS cryptography essentials",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "kms.encryption-sdk-data-keys",
+      "title": "AWS Encryption SDK のデータキーの扱い",
+      "kind": "integration",
+      "text": "クライアント側の暗号化に使うライブラリの AWS Encryption SDK は、既定では、暗号化の操作のたびに新しいデータキーを生成する。データキーは、利用者が指定したラッピングキー（データキーを暗号化するキー）で暗号化され、暗号化したデータと一緒に、暗号化メッセージの中に保存される。ラッピングキーには、AWS KMS の対称暗号の KMS キーなどを使える。任意の機能であるデータキーのキャッシュを使うと、新しく生成せずに、キャッシュにあるデータキーを使うことがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Concepts in the AWS Encryption SDK",
+          "url": "https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/concepts.html"
+        },
+        {
+          "title": "Data key caching",
+          "url": "https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/data-key-caching.html"
+        },
+        {
+          "title": "AWS KMS cryptography essentials",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "kms.multi-region-s3-replication",
+      "title": "S3 のリージョン間複製とマルチリージョンキー",
+      "kind": "integration",
+      "text": "保存時の暗号化やデジタル署名で AWS KMS と連携する AWS サービスの多くは、現在、マルチリージョンキーを単一リージョンキーと同じように扱う。例えば Amazon S3 のクロスリージョンレプリケーション（リージョン間の複製）は、両方のリージョンの KMS キーが関連するマルチリージョンキーであっても、オブジェクトの暗号化に使ったデータキーを復号し、複製先リージョンの KMS キーで暗号化し直す。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Multi-Region keys in AWS KMS",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-keys-overview.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

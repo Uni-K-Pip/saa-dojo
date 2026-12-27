@@ -721,6 +721,28 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "elasticache.cluster-mode-client-slots",
+      "title": "クラスターモードのクライアントと MGET の条件",
+      "kind": "constraint",
+      "text": "ElastiCache for Valkey / Redis OSS のクラスターモード有効のクラスターに接続するには、クラスターに対応したクライアントライブラリが必要である。クライアントは、キーの区分（ハッシュスロット）と担当ノードの対応表を取得し、正しいノードに要求を送る。1 つの MGET コマンドで複数のキーの値を読むには、対象のキーがすべて同じハッシュスロットにある必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Cluster client discovery and exponential backoff (Valkey and Redis OSS)",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/BestPractices.Clients.Redis.Discovery.html"
+        },
+        {
+          "title": "Supported and restricted Valkey, Memcached, and Redis OSS commands",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/SupportedCommands.html"
+        },
+        {
+          "title": "Common troubleshooting steps and best practices with ElastiCache",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/wwe-troubleshooting.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

@@ -851,6 +851,46 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "route53.cname-query-charge",
+      "title": "ELB を指す CNAME とエイリアスのクエリ料金",
+      "kind": "pricing",
+      "text": "Route 53 の従量課金では、パブリックホストゾーンの CNAME レコードへの DNS クエリは、ELB のロードバランサーを指す場合も課金対象である。一方、同じロードバランサーを指す A または AAAA のエイリアスレコードなら、名前とレコードタイプが一致するクエリに料金はかからない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Choosing between alias and non-alias records",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html"
+        },
+        {
+          "title": "Amazon Route 53 pricing",
+          "url": "https://aws.amazon.com/route53/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "route53.resolver-not-filtered-by-sg",
+      "title": "Amazon の DNS サーバーへの問い合わせの制限",
+      "kind": "constraint",
+      "text": "VPC で使える Amazon の DNS サーバー（Route 53 VPC Resolver。旧称 Route 53 Resolver）との間の DNS の通信は、セキュリティグループでもネットワーク ACL でも遮断できない。このサーバーを通る DNS の問い合わせをドメイン名で制限するには、Route 53 Resolver DNS Firewall を使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understanding Amazon DNS",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html"
+        },
+        {
+          "title": "What is Route 53 VPC Resolver?",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html"
+        },
+        {
+          "title": "Using DNS Firewall to filter outbound DNS traffic",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [

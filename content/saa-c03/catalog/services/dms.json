@@ -268,6 +268,70 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dms.serverless-scale-down",
+      "title": "DMS Serverless が容量を減らす条件",
+      "kind": "feature",
+      "text": "AWS DMS Serverless は、容量の使用率が下限のしきい値を下回る状態がしばらく続くと、容量を減らす。減らすまでに見る期間は、容量を増やすときより長い。フルロード（既存データの読み込み）の実行中は、自動スケーリングで容量を減らせない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS DMS Serverless components",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Serverless.Components.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dms.serverless-billing-after-stop",
+      "title": "CDC を使う DMS Serverless の課金期間",
+      "kind": "pricing",
+      "text": "AWS DMS Serverless では、レプリケーションの実行中は、確保されている容量に対して料金がかかる。変更データキャプチャ（CDC）を含むレプリケーションが停止するか失敗すると、そのあとの 48 時間は、最小まで減らした容量に対して料金がかかる。停止か失敗のあとにレプリケーションを削除すると、課金はすぐに止まる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS DMS Serverless components",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Serverless.Components.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dms.task-prerequisites",
+      "title": "レプリケーションインスタンス方式の移行タスクの準備",
+      "kind": "feature",
+      "text": "AWS DMS でレプリケーションインスタンスを使う方式では、移行タスクを作る前に、移行元のエンドポイント、移行先のエンドポイント、レプリケーションインスタンスを作っておく。タスクの移行方法は、既存データの移行、既存データの移行と継続的な変更の複製、変更の複製のみ、の 3 つから選ぶ。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Creating a task",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.Creating.html"
+        },
+        {
+          "title": "AWS DMS Serverless components",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Serverless.Components.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dms.cdc-latency-metrics",
+      "title": "複製の遅れを CloudWatch の指標で調べる",
+      "kind": "feature",
+      "text": "AWS DMS の継続的な複製の遅れは、CloudWatch の指標で調べられる。CDCLatencySource が大きければ移行元からの変更の取り込みが、CDCLatencyTarget が大きければ移行先への変更の適用が遅れている。両方が大きいときは、先に CDCLatencySource を調べる。DMS Serverless では、最大容量の設定がデータの必要量に対して小さすぎると、メモリの使用率を示す CapacityUtilization が最大値のままになることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Monitoring AWS DMS tasks",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Monitoring.html"
+        },
+        {
+          "title": "AWS DMS Serverless components",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Serverless.Components.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [
