@@ -21,6 +21,7 @@ services:
   - AWS Identity and Access Management (IAM)
   - Amazon CloudWatch
   - AWS Elastic Beanstalk
+  - Amazon EC2 Auto Scaling
   - AWS Management Console
   - AWS Command Line Interface
 estimatedMinutes: 15
@@ -75,6 +76,8 @@ AWS の概要ホワイトペーパーは、クラウドのメリットを次の 
 | SaaS（Software as a Service） | 提供者が運用する完成したソフトウェア | データと、ソフトウェアの使い方。ソフトウェアや基盤の管理は不要 | Web メールなど |
 
 表の下の行ほど提供者が多くを管理し、利用者の手間は減りますが、細かい制御はしにくくなります。AWS には、データベースの OS やソフトウェアのパッチ適用を AWS が受け持つ Amazon RDS のように、管理の多くを任せられる「マネージドサービス」がたくさんあります。
+
+表の AWS Elastic Beanstalk では、アプリケーションのコードをアップロードすると、必要な AWS リソースを含む環境が自動で作られます。Standard モードの負荷分散・スケーラブルな環境では、Elastic Load Balancing と Amazon EC2 Auto Scaling（負荷に応じて台数を増減する仕組み）を使って EC2 インスタンスが用意され、利用者はインスタンスのタイプも変えられます。
 
 ## 使い分け
 

@@ -17,6 +17,7 @@ services:
   - Amazon Aurora Serverless
   - Amazon DynamoDB
   - Amazon Redshift
+  - Amazon OpenSearch Service
   - AWS Database Migration Service (AWS DMS)
   - AWS Schema Conversion Tool (AWS SCT)
 estimatedMinutes: 15
@@ -36,13 +37,15 @@ createdBy: w2a
 | データウェアハウス | Amazon Redshift | 大量データの集計・分析（列指向） |
 | インメモリ | Amazon ElastiCache | キャッシュ、セッション、ランキング（Valkey／Redis OSS のソート済みセットで作る） |
 | グラフ | Amazon Neptune | つながりをたどる検索 |
+| 検索エンジン | Amazon OpenSearch Service | 全文検索、あいまい検索（ファジーマッチング）、集計。日本語の形態素解析（文を単語に分ける処理）は、OpenSearch 1.0 以降のドメインで使える |
 | 時系列・ドキュメント・ワイドカラムなど | Timestream、DocumentDB、Keyspaces | 用途特化 |
 
 ### RDS と Aurora
 
 - **Amazon RDS**: MySQL、PostgreSQL、MariaDB、Oracle、SQL Server、Db2 のマネージドサービス。
 - **Amazon Aurora**: MySQL 互換と PostgreSQL 互換。ストレージが 3 つのアベイラビリティーゾーンに 6 つのコピーで保存され、自動で拡張される（エンジンのバージョンにより最大 256 TiB）。リードレプリカ（Aurora レプリカ）は通常の DB クラスターで最大 15 台（Aurora Global Database のセカンダリクラスターでは最大 16 台のリーダー）で、同じストレージを共有するので、レプリカラグは通常小さい。
-- **Aurora serverless（Aurora Serverless v2 とも呼びます）**: 負荷に応じて Aurora キャパシティーユニット（ACU）が細かく自動で増減する。利用が変動するワークロード向け。
+- **Aurora serverless（Aurora Serverless v2 とも呼びます）**: 負荷に応じて Aurora キャパシティーユニット（ACU）が細かく自動で増減する。利用が変動するワークロード向け。serverless のリーダーは、昇格ティア（ライターに昇格させる優先度）が 0 か 1 だとライターの容量に追従し、2〜15 だとライターとは独立に増減する。
+- **Aurora のクローン**: 元のクラスターとデータページを共有する、独立したクラスターをすばやく作る。追加のストレージを使うのは変更したページだけで、テスト環境や分析用に向く。別のリージョンには作れない。
 
 ## 使い分け
 

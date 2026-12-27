@@ -14,6 +14,9 @@ services:
   - Elastic Load Balancing
   - AWS Network Firewall
   - AWS Systems Manager
+  - AWS CloudTrail
+  - Amazon CloudWatch
+  - Amazon Route 53
 estimatedMinutes: 15
 createdBy: g2
 ---
@@ -97,7 +100,10 @@ VPC（Virtual Private Cloud）は、AWS の中に作る論理的に分離され�
 | パブリック IP アドレスを持たずに外へ接続する | NAT ゲートウェイ |
 | IPv6 で外向きの通信だけを許可する | Egress-Only インターネットゲートウェイ |
 | VPC の出入りの通信を、ドメイン名のリストや侵入防止（IPS）のルールで検査する | AWS Network Firewall |
+| VPC から問い合わせるドメイン名を許可・ブロックする | Route 53 Resolver DNS Firewall |
 | Systems Manager のマネージドノードに、SSH の受信ポートを開けずに管理用の接続をする | AWS Systems Manager Session Manager |
+
+DNS Firewall は、VPC の DNS サーバー（Resolver）を通る問い合わせを、優先度の数値が小さいルールから順に調べ、最初に一致したルールを適用します。どのルールにも一致しない問い合わせはブロックしません。信頼するドメインだけを許可するなら、許可ルールのあとに、すべてのドメインをブロックするルールを置きます。DNS Firewall から応答がないときは、既定では問い合わせをブロックします（フェイルクローズ）。フェイルオープンを有効にすると、応答がない問い合わせを通します。
 
 > **その場の確認**
 > 特定の IP アドレス範囲からの通信を明示的に拒否したいとき、この節の使い分けではどれを使いますか？
@@ -132,6 +138,8 @@ Web アプリケーションでは、次のように層ごとにサブネット�
 ### 管理用の接続
 
 管理のためにインターネットから SSH（22 番ポート）を開けたり、踏み台サーバーを置いたりすると、攻撃の入り口が増えます。Session Manager を使えば、Systems Manager のマネージドノード（SSM Agent がインストールされ、Systems Manager のサービスと通信できるサーバー）に、受信ポートを開けず、SSH の鍵も管理せずに接続できます。
+
+設定すると、セッション中に入力したコマンドとその出力を、S3 バケットや Amazon CloudWatch Logs に記録できます。ただし、SSH で接続するセッションやポート転送では、この記録を使えません。AWS CloudTrail が記録するのは Session Manager の API 呼び出しで、コマンドと出力の記録の代わりにはなりません。
 
 > **その場の確認**
 > Session Manager でマネージドノードに接続するとき、SSH 用の受信ポート（22 番）を開ける必要はありますか？
