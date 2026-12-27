@@ -1,16 +1,19 @@
 {
   "id": "api-gateway",
   "tier": 1,
-  "summary": "REST・HTTP・WebSocket の API を作成・公開・保護・監視するフルマネージドサービスである。認証・認可、スロットリング、カスタムドメインなどを備え、Lambda などのバックエンドの前面の入り口になる。REST API では、応答のキャッシュも使える。",
+  "summary": "REST・HTTP・WebSocket の API を作成・公開・保護・監視するマネージドサービスである。認証・認可、スロットリング、キャッシュ、カスタムドメインなどを備え、Lambda などのバックエンドの前面の入り口になる。",
   "chooseWhen": [
     {
       "text": "Lambda や HTTP バックエンドを公開するサーバーレスな API の入り口がほしいとき",
       "factRefs": [
         "api-gateway.lambda-integration"
+      ],
+      "alternatives": [
+        "elb"
       ]
     },
     {
-      "text": "REST API を外部に提供し、使用量プランで、API キーごとのリクエスト数の目標値を設けたいとき",
+      "text": "使用量プランや API キーで利用者ごとに制限して、外部に API を提供するとき",
       "factRefs": [
         "api-gateway.usage-plans-api-keys"
       ]
@@ -29,7 +32,7 @@
       ]
     },
     {
-      "text": "公開インターネットを通さず、VPC のインターフェイスエンドポイント経由でだけ呼べる API にしたいときは、プライベート API",
+      "text": "VPC 内からだけ呼べる API にしたいときは、プライベート API",
       "factRefs": [
         "api-gateway.private-endpoint",
         "api-gateway.private-resource-policy"
@@ -38,13 +41,13 @@
   ],
   "avoidWhen": [
     {
-      "text": "REST API か HTTP API で、1 回のリクエストのペイロードが 10 MB を超えるとき",
+      "text": "10 MB を超えるデータを API Gateway 経由で受け渡したいとき",
       "factRefs": [
         "api-gateway.payload-limit-10mb"
       ]
     },
     {
-      "text": "HTTP API で 30 秒を超える統合が要るとき。または、REST API で 29 秒を超える統合が要り、上限の引き上げも、プロキシ統合での応答のストリーミングも使えないとき",
+      "text": "統合の処理が 29 秒（HTTP API は 30 秒）を超える同期の API",
       "factRefs": [
         "api-gateway.integration-timeout"
       ]
@@ -793,10 +796,6 @@
     {
       "title": "Choose between REST APIs and HTTP APIs",
       "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html"
-    },
-    {
-      "title": "Amazon API Gateway FAQs",
-      "url": "https://aws.amazon.com/api-gateway/faqs/"
     }
   ],
   "createdBy": "sc9",

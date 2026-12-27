@@ -1,7 +1,7 @@
 {
   "id": "eventbridge",
   "tier": 1,
-  "summary": "Amazon EventBridge は、イベントでアプリケーションをつなぐサーバーレスのサービスである。AWS サービス・SaaS・自社アプリのイベントを、条件に応じてターゲットへ振り分けられる。スケジュール実行には Scheduler、1 対 1 の連携には Pipes を使える。",
+  "summary": "Amazon EventBridge は、イベントでアプリケーションをつなぐサーバーレスのサービスである。AWS サービス・SaaS・自社アプリのイベントを、条件に応じてターゲットへ振り分けられる。スケジュール実行には Scheduler、対応する送信元とターゲットの 1 対 1 の連携には Pipes を使える。",
   "chooseWhen": [
     {
       "text": "AWS サービスや SaaS のイベントの内容に応じて、処理を自動で起動したい",
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "text": "SQS などの 1 つの送信元から 1 つのターゲットへ、加工しながらつなぎたい",
+      "text": "SQS など、Pipes が対応する 1 つの送信元から、対応する 1 つのターゲットへ、加工しながらつなぎたい",
       "factRefs": [
         "eventbridge.pipes",
         "eventbridge.pipes-vs-bus"
@@ -46,7 +46,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "同じメッセージを複数の購読先へ配り、メールや SMS で人にも通知したい",
+      "text": "標準トピックで同じメッセージを複数の購読先へ配り、メールや SMS で人にも通知したい",
       "alternatives": [
         "sns"
       ],
@@ -65,7 +65,7 @@
       ]
     },
     {
-      "text": "複数の処理の順番、分岐、やり直しを 1 つの流れとして管理したい",
+      "text": "複数の処理の順番や分岐を、1 つの流れとして管理したい",
       "alternatives": [
         "step-functions"
       ],
