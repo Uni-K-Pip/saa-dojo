@@ -1207,7 +1207,7 @@
       "id": "dynamodb.restore-manual-settings",
       "title": "復元したテーブルで手動で設定する物",
       "kind": "constraint",
-      "text": "DynamoDB 自身の機能で、オンデマンドバックアップかポイントインタイムリカバリ（PITR）からテーブルを復元したときは、復元したテーブルに、Auto Scaling のポリシー、IAM ポリシー、タグ、ストリーム、TTL、削除保護、PITR、監視のメトリクスとアラームを手動で設定する必要がある。PITR での復元では、CloudWatch Contributor Insights も手動で設定する。",
+      "text": "DynamoDB 自身の機能で、オンデマンドバックアップかポイントインタイムリカバリ（PITR）からテーブルを復元したときは、復元したテーブルに、Auto Scaling のポリシー、IAM ポリシー、タグ、ストリーム、TTL、削除保護、PITR を手動で設定する必要がある。PITR での復元では、CloudWatch Contributor Insights も手動で設定する。",
       "depth": "detail",
       "sources": [
         {
@@ -1434,7 +1434,7 @@
       "id": "dynamodb.gsi-lsi-projection-fetch",
       "title": "GSI と LSI の Query で取得できる属性の違い",
       "kind": "constraint",
-      "text": "DynamoDB の GSI と LSI には、元のテーブルの主キーの属性が常に射影（コピー）され、キー以外の属性は選んで射影できる。GSI の Query は、射影していない属性を元のテーブルから取得できない。LSI の Query は、射影していない属性も指定すれば元のテーブルから取得できるが、その取得の分、遅延と、読み取りに使うスループットが増える。",
+      "text": "DynamoDB の GSI と LSI には、元のテーブルの主キーの属性が常に射影（コピー）され、キー以外の属性は選んで射影できる。GSI の Query は、射影していない属性を元のテーブルから取得できない。LSI の Query では、射影していない属性も指定すれば元のテーブルから取得できるが、その取得の分だけ応答が遅くなる。",
       "depth": "core",
       "sources": [
         {
@@ -1473,7 +1473,7 @@
     {
       "id": "dynamodb.transaction-capacity",
       "title": "トランザクションの書き込みは 2 倍の容量を使う",
-      "kind": "quota",
+      "kind": "feature",
       "text": "DynamoDB のトランザクションは、項目ごとに、準備とコミットの 2 回の読み取りまたは書き込みを行う。たとえば、プロビジョンドモードで 500 バイトの項目を毎秒 1 回書き込むには、通常の書き込みなら 1 書き込みキャパシティユニット（WCU）、トランザクションなら 2 WCU が必要になる。この項目を 3 つ書き込むトランザクションを毎秒 1 回実行するには、6 WCU が必要である。",
       "depth": "detail",
       "sources": [

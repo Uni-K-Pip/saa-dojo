@@ -70,7 +70,7 @@
       "id": "iam.global-no-charge",
       "title": "IAM は追加料金なしで使える",
       "kind": "pricing",
-      "text": "IAM、AWS IAM Identity Center、AWS STS は、アカウントの機能として追加料金なしで提供される。IAM ユーザーや STS の一時的な認証情報を使って他の AWS サービスを利用すると、そのサービスの料金がかかる。IAM Access Analyzer では、未使用のアクセスの分析、内部のアクセスの分析、カスタムポリシーチェックが有料である。",
+      "text": "IAM、AWS IAM Identity Center、AWS STS は、アカウントの機能として追加料金なしで提供される。IAM ユーザーや STS の一時的な認証情報で他の AWS サービスを使うとき、課金の対象になるのは、そのサービスの利用である。IAM Access Analyzer では、未使用のアクセスの分析、内部のアクセスの分析、カスタムポリシーチェックが有料である。",
       "depth": "core",
       "sources": [
         {
@@ -804,18 +804,14 @@
     },
     {
       "id": "iam.resource-policy-service-scope",
-      "title": "リソースベースポリシーが使えるサービス",
+      "title": "リソースベースのポリシーで共有できるリソース",
       "kind": "feature",
-      "text": "IAM でクロスアカウントのアクセスを許可する場合、リソースを直接共有できるのは、そのリソースがリソースベースのポリシーに対応しているサービスである。対応するサービスには Amazon S3 のバケット、Amazon SNS のトピック、Amazon SQS のキューなどがある。対応していないサービスのリソースには、ロールを仲介にしたクロスアカウントのアクセスを使う。ロールなら複数のサービスの権限管理をまとめられる。このほか、Amazon RDS の手動 DB スナップショットのように、共有先のアカウント ID を指定して共有できるリソースもある。",
+      "text": "同じパーティション（AWS の標準のリージョン、中国のリージョンなどの区分）の AWS アカウントの間では、Amazon S3 のバケット、Amazon SNS のトピック、Amazon SQS のキューなどに、リソースベースのポリシーを付けてアクセスを許可できる。共有したいリソースがこのポリシーに対応していない場合は、IAM ロールを経由してアクセスを許可できる。",
       "depth": "detail",
       "sources": [
         {
           "title": "Cross account resource access in IAM - AWS Identity and Access Management",
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_compare-resource-policies.html"
-        },
-        {
-          "title": "Sharing a DB snapshot for Amazon RDS",
-          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ShareSnapshot.html"
         }
       ],
       "checkedAt": "2026-12-27"
@@ -1140,7 +1136,7 @@
       "id": "iam.requested-region-global-services",
       "title": "リージョン制限とグローバルサービス",
       "kind": "constraint",
-      "text": "グローバルサービスのうち CloudFront、IAM、Route 53 は、us-east-1 にある単一のエンドポイントを使う。aws:RequestedRegion で指定のリージョン以外を拒否するポリシーで、指定に us-east-1 を含めない場合は、これらのサービスの操作を NotAction で拒否の対象から外す。外さないと、リクエストが拒否される。AWS のポリシー例は、操作を何も許可しないので、許可は別のポリシーで与える。",
+      "text": "グローバルサービスのうち CloudFront、IAM、Route 53 は、us-east-1 にある単一のエンドポイントを使う。aws:RequestedRegion で指定のリージョン以外を拒否するポリシーで、指定に us-east-1 を含めずにこれらのサービスを使う場合は、必要な操作を NotAction で拒否の対象から外す。外さないと、そのリクエストが拒否される。AWS のポリシー例は、操作を何も許可しないので、許可は別のポリシーで与える。",
       "depth": "core",
       "sources": [
         {
@@ -1467,7 +1463,7 @@
       "id": "iam.root-central-new-accounts",
       "title": "集中ルートアクセスで選ぶ機能と新規アカウント",
       "kind": "feature",
-      "text": "IAM の集中ルートアクセスでは、管理アカウントと IAM の委任管理者ができることを、機能ごとに選んで有効にする。機能は、メンバーアカウントのルートユーザーの認証情報の削除と、その認証情報が要る一部の作業の実行の 2 つである。ルートアクセスを一元化すると、AWS Organizations で新しく作るアカウントは、既定ではルートユーザーの認証情報を持たない。既存のメンバーアカウントの認証情報は、削除するかどうかを選べる。",
+      "text": "IAM の集中ルートアクセスでは、ルートユーザーの認証情報の管理と、メンバーアカウントでの特権の要るルート操作を、個別に有効にできる。管理アカウントと IAM の委任管理者は、前者で既存のメンバーアカウントのルートユーザーの認証情報を削除でき、後者でその認証情報が要る一部の作業を実行できる。ルートアクセスを一元化したあとに AWS Organizations で作るメンバーアカウントは、既定ではルートユーザーの認証情報を持たない。",
       "depth": "detail",
       "sources": [
         {
@@ -1500,7 +1496,7 @@
       "id": "iam.principal-org-paths-ou",
       "title": "aws:PrincipalOrgPaths で OU に絞る",
       "kind": "feature",
-      "text": "aws:PrincipalOrgPaths は、要求したプリンシパルの AWS Organizations でのパス（組織、ルート、OU の ID をつないだ文字列）を、ポリシーに書いたパスと比べる条件キーである。ForAnyValue:StringEquals で、対象の OU の ID と末尾の / までのパスを指定すると、その OU の直下のアカウントのプリンシパルに一致し、子の OU のアカウントのプリンシパルには一致しない。ForAnyValue:StringLike でパスの末尾を /* にすると、配下の OU のアカウントのプリンシパルにも一致する。",
+      "text": "aws:PrincipalOrgPaths は、AWS Organizations の組織に属するプリンシパルのパス（組織の中の位置）を、ポリシーに指定したパスと比べる条件キーである。ForAnyValue:StringEquals で、末尾が / の OU のパスを指定すると、その OU の直下のアカウントのプリンシパルに一致し、子の OU のアカウントのプリンシパルには一致しない。ForAnyValue:StringLike で末尾を /* にすると、配下の OU のアカウントのプリンシパルにも一致する。",
       "depth": "detail",
       "sources": [
         {
@@ -1514,7 +1510,7 @@
       "id": "iam.access-key-no-expiry",
       "title": "IAM ユーザーのアクセスキーは取り消すまで有効",
       "kind": "constraint",
-      "text": "IAM ユーザーのアクセスキーは、期限が切れない長期の認証情報で、手動で取り消すまで有効である。新しいキーを作っても、古いキーは有効なまま残る。交換するときは、アプリケーションを新しいキーに切り替え、古いキーがもう使われていないことを確かめてから無効化する。新しいキーで動くことを確かめ、しばらく待ってから、古いキーを削除する。これに対し、IAM ロールなどで得る一時的な認証情報は、短い時間で期限が切れる。",
+      "text": "IAM ユーザーのアクセスキーは長期の認証情報で、有効期限がなく、手動で取り消すまで有効である。新しいキーを作っても、有効な古いキーは自動では無効にならない。これに対し、IAM ロールなどで得る一時的な認証情報は、短い時間で期限が切れる。",
       "depth": "core",
       "sources": [
         {

@@ -52,7 +52,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "多数の VPC やオンプレミスを推移的につなぐ場合、ピアリングは向かず Transit Gateway を使う",
+      "text": "VPC ピアリングでは、ピアリング先の VPC を経由して、別の VPC やオンプレミスと通信できない。多数の VPC やオンプレミスの通信を中継するには Transit Gateway を使う",
       "factRefs": [
         "vpc.peering-no-transitive",
         "vpc.peering-no-edge-routing"
@@ -1038,7 +1038,7 @@
       "id": "vpc.route-priority-prefix-list",
       "title": "プレフィックスリストを参照するルートの優先順位",
       "kind": "feature",
-      "text": "ルートテーブルにプレフィックスリストを参照するルートがあっても、重なるルートでは、伝播ルート、静的ルート、プレフィックスリストを参照するルートのどれであっても、より具体的なルートが常に優先される（Site-to-Site VPN や Direct Connect からの伝播ルートが、VPC の local ルートと重なるときを除く）。伝播ルートとプレフィックスリストを参照するルートが一致するときは、プレフィックスリストを参照するルートが優先される。CIDR が重なる複数のプレフィックスリストが別々のターゲットを指すときは、どちらが優先されるかは無作為に決まる。",
+      "text": "ルートテーブルにプレフィックスリストを参照するルートがあっても、重なるルートでは、伝播ルート、静的ルート、プレフィックスリストを参照するルートのどれであっても、より具体的なルートが常に優先される（Site-to-Site VPN や Direct Connect からの伝播ルートが、VPC の local ルートと重なるときを除く）。伝播ルートとプレフィックスリストを参照するルートが一致するときは、プレフィックスリストを参照するルートが優先される。CIDR が重なる複数のプレフィックスリストを、別々のターゲットへのルートが参照するときは、優先されるルートが最初に無作為に選ばれ、その後は同じルートが優先される。",
       "depth": "detail",
       "sources": [
         {
@@ -1082,9 +1082,9 @@
     },
     {
       "id": "vpc.data-transfer-cross-az",
-      "title": "EC2 などの AZ をまたぐ転送は入りと出の両方に料金がかかる",
+      "title": "同じリージョンの AZ 間の転送では、EC2 の送受信に原則として料金がかかる",
       "kind": "pricing",
-      "text": "同じリージョンでも、EC2、Redshift、DAX のインスタンスや Elastic Network Interface（ENI）が、アベイラビリティーゾーン（AZ）をまたいで転送するデータには、入る向きと出る向きのそれぞれに料金がかかる。同じリージョンの異なる AZ にある EC2 インスタンスと VPC 内の RDS の DB インスタンスの間では、EC2 側の出入りに料金がかかり、RDS 側に追加の料金はかからない。RDS のマルチ AZ 配置で、プライマリとスタンバイの間の複製にかかるデータ転送は無料である。同じ VPC 内の EC2 インスタンスと Classic Load Balancer や Application Load Balancer の間を、プライベート IP アドレスで転送する分も無料である。",
+      "text": "同じリージョンの中で、EC2 インスタンスがアベイラビリティーゾーン（AZ）をまたいで転送すると、EC2 側の送受信に原則として料金がかかる。異なる AZ にある EC2 インスタンスと VPC 内の RDS の DB インスタンスの間では、EC2 側の送受信に料金がかかり、RDS 側に追加の料金はかからない。RDS のマルチ AZ 配置では、AZ 間の複製にかかるデータ転送は無料である。同じ VPC 内の EC2 インスタンスと Classic Load Balancer や Application Load Balancer の間を、プライベート IP アドレスで転送する分も無料である。",
       "depth": "core",
       "sources": [
         {
@@ -1096,7 +1096,7 @@
           "url": "https://aws.amazon.com/rds/pricing/"
         },
         {
-          "title": "Amazon RDS FAQs | Cloud Relational Database",
+          "title": "Amazon RDS FAQs | Cloud Relational Database | Amazon Web Services",
           "url": "https://aws.amazon.com/rds/faqs/"
         }
       ],

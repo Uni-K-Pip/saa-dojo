@@ -89,8 +89,8 @@
       "id": "macie.s3-scope",
       "title": "分析できるのは S3 汎用バケットのオブジェクト",
       "kind": "constraint",
-      "text": "Macie が機密データを分析できるのは、S3 汎用バケットに保存された、対応するストレージクラスとファイル形式のオブジェクトである。ほかの場所に保存しているデータは、一時的または恒久的に S3 へ移せば、Macie で分析できる。",
-      "examPoint": "RDS（MySQL、MariaDB、PostgreSQL）や Aurora のスナップショットを Parquet 形式で S3 へエクスポートしたり、DynamoDB のテーブルを S3 へエクスポートしたりすれば、Macie の分析対象にできる。",
+      "text": "Macie で機密データを探すには、S3 汎用バケットに保存され、対応するストレージクラスとファイル形式を使うオブジェクトが必要である。ほかの場所のデータも、この条件を満たす S3 オブジェクトとして保存すれば、分析の対象にできる。",
+      "examPoint": "RDS や Aurora のスナップショットからエクスポートした Parquet ファイルも、対応するストレージクラスで S3 汎用バケットに保存すれば、分析の対象にできる。",
       "depth": "core",
       "sources": [
         {
@@ -308,7 +308,7 @@
       "id": "macie.suppression-rules",
       "title": "抑制した検出結果は EventBridge に発行されない",
       "kind": "feature",
-      "text": "Macie の抑制ルールに条件を指定すると、条件に一致する検出結果は、作成されたうえで自動的にアーカイブされる。抑制された検出結果は、Amazon EventBridge のイベントとしても、AWS Security Hub CSPM へも発行されない。",
+      "text": "Macie は、抑制ルールで抑制した検出結果も作成し、自動的にアーカイブする。抑制した検出結果は、Amazon EventBridge のイベントとしても、AWS Security Hub CSPM へも発行されない。",
       "depth": "detail",
       "sources": [
         {
