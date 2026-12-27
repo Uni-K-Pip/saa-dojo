@@ -439,7 +439,7 @@
       "id": "glue.job-update-catalog-schema",
       "title": "ETL ジョブのカタログ更新でのスキーマの扱い",
       "kind": "constraint",
-      "text": "AWS Glue の ETL ジョブで S3 に出力するとき、対応条件（形式、Parquet での専用のライターの使用など）を満たすテーブルなら、enableUpdateCatalog を true にして Data Catalog を更新できる。パーティション分割テーブルでは、ジョブの partitionKeys に、テーブルと同じキーを同じ順序で指定する必要がある。updateBehavior が既定値の UPDATE_IN_DATABASE なら、スキーマが上書きされ、新しいパーティションも追加される。LOG なら、スキーマは上書きされず、DynamicFrame のスキーマがテーブルと同等か、DynamicFrame の列がテーブルの列の部分集合である場合に限り、新しいパーティションが追加される。パーティション分割されていないテーブルのスキーマの更新には対応しない。",
+      "text": "AWS Glue の ETL ジョブで S3 に出力するとき、対応する形式などの条件を満たすテーブルなら、enableUpdateCatalog を true にして Data Catalog を更新できる。パーティション分割テーブルでは、ジョブの partitionKeys に、テーブルと同じキーを同じ順序で指定する必要がある。そのうえで、updateBehavior が既定値の UPDATE_IN_DATABASE なら、テーブルのスキーマが上書きされ、ジョブが作った新しいパーティションも追加される。LOG なら上書きされず、DynamicFrame のスキーマがテーブルのスキーマと同等か、DynamicFrame の列がテーブルの列の部分集合である場合に限り、ジョブが作った新しいパーティションが追加される。パーティション分割されていないテーブルのスキーマの更新には対応しない。",
       "depth": "detail",
       "sources": [
         {
