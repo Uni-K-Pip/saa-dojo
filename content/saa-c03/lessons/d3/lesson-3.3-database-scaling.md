@@ -66,7 +66,7 @@ Lambda など多数のクライアントから接続が急増すると、デー�
 
 | データベース | 容量の考え方 |
 |---|---|
-| RDS | インスタンスクラス（CPU、メモリ）、ストレージの種類（gp3、Provisioned IOPS の io2 など）。低い I/O レイテンシーと安定したスループットが要る本番の I/O 集約型には、Provisioned IOPS が向く。ストレージの自動スケーリングも使える。DB インスタンスの I/O の能力を増やすには、次のいずれか、または複数を行う。I/O の能力が高いインスタンスクラスへ移る。必要な増加の大きさに応じて、汎用 SSD から Provisioned IOPS SSD へ変える（このときは、Provisioned IOPS に最適化されたインスタンスクラスも使う）。すでに Provisioned IOPS のストレージを使っているなら、スループットの能力を追加で確保する |
+| RDS | インスタンスクラス（CPU、メモリ）、ストレージの種類（gp3、Provisioned IOPS の io2 など）。低い I/O レイテンシーと安定したスループットが要る本番の I/O 集約型には、Provisioned IOPS が向く。ストレージの自動スケーリングも使える。DB インスタンスの I/O の能力を増やすには、次のいずれか、または複数を行う。I/O の能力が高いインスタンスクラスへ移る。必要な増加の大きさに応じて、汎用 SSD から Provisioned IOPS SSD へ変える（このときは、Provisioned IOPS に最適化されたインスタンスクラスも使う）。すでに Provisioned IOPS のストレージを使っているなら、スループットの能力を追加で確保する。汎用 SSD の gp3 のままでも、IOPS とスループットを追加で確保できる（SQL Server 以外では、ストレージの大きさが、エンジンごとのしきい値以上の場合） |
 | Aurora | インスタンスクラス（Aurora serverless（Aurora Serverless v2 とも呼びます）なら ACU）。ストレージはクラスターボリュームが自動で拡張する。I/O の課金は、Aurora Standard と、対応するエンジンバージョンで使える Aurora I/O-Optimized から選ぶ |
 | DynamoDB | プロビジョンドモード（RCU／WCU を指定、Auto Scaling 可）またはオンデマンドモード。パーティションキーを分散させ、特定のパーティションにアクセスが集中しないようにする |
 

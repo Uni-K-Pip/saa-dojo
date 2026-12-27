@@ -47,7 +47,7 @@
       "id": "d",
       "text": "AWS CloudTrail Lake のイベントデータストアに SQL クエリを実行して、対象ロールの API 呼び出しを抽出し、時間順に並べて独自に分析する。",
       "correct": false,
-      "rationale": "CloudTrail Lake でも API 呼び出しを SQL で分析できますが、問題文が避けたい個別の集計作業を伴います。ロールセッションや IP アドレスの関係をグラフと時系列で可視化する仕組みも、自前で用意することになります。"
+      "rationale": "CloudTrail Lake でも API 呼び出しを SQL で分析できますが、問題文が避けたい個別の集計作業を伴います。ロールセッションや IP アドレスの関係をグラフと時系列で可視化する仕組みも、自前で用意することになります。なお、CloudTrail Lake は、2026 年 5 月 31 日から新規のお客様には提供されていません。"
     }
   ],
   "explanation": "AWS のセキュリティサービスは、役割が異なります。Amazon GuardDuty は、脅威を検出するサービスです。Amazon Inspector は、脆弱性を評価します。Amazon Macie は、S3 の機密データを検出します。AWS Security Hub CSPM は、検出結果を集約して態勢を管理します。\n\nAmazon Detective は、検出された問題の根本原因を調査するためのサービスです。基本のデータソースとして、AWS CloudTrail のログ、VPC フローログ、GuardDuty の検出結果を自動で収集します。Detective は有効にしたあとに収集したデータが対象で、有効にする前の期間は遡って調べられません。EKS 監査ログなどは、有効にした場合に取り込まれるオプションのデータソースです。これらのデータから、機械学習、統計分析、グラフ理論を使って、リソース（IAM ロール、ロールセッション、IP アドレス、EC2 インスタンスなど）の動作を時系列で関連付けて可視化します。GuardDuty や AWS Security Hub CSPM の検出結果から、Detective の調査に直接移動できます。\n\n本問では、調査対象期間より前から Detective が有効で、必要なデータを収集しているため、検出後の原因調査と影響範囲の絞り込みには Detective が適しています。CloudTrail Lake での独自の分析は、問題文が避けたい個別の集計作業を伴います。",
@@ -66,12 +66,12 @@
       "url": "https://docs.aws.amazon.com/detective/latest/userguide/graph-data-structure-overview.html"
     },
     {
-      "title": "Amazon Detective とは - Amazon Detective 管理ガイド",
-      "url": "https://docs.aws.amazon.com/detective/latest/adminguide/what-is-detective.html"
+      "title": "Amazon Detective とは - Amazon Detective ユーザーガイド",
+      "url": "https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html"
     },
     {
-      "title": "AWS Security Hub CSPM とは - AWS Security Hub ユーザーガイド",
-      "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html"
+      "title": "CloudTrail Lake の提供状況の変更 - AWS CloudTrail ユーザーガイド",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake-service-availability-change.html"
     }
   ],
   "lessonRefs": [
