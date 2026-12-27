@@ -168,7 +168,7 @@ function stageDetail(config: Config, stage: Stage, direction: Direction) {
     return `${source ? '送信元' : '宛先'}を ${translate.to} に付け替え（元のアドレス ${translate.from}）`;
   }
   if (route) return routeText(config, route);
-  if (gate === 'arrive') return direction === 'forward' ? `リクエストが、${endpointInText(config, at)}に届きました。` : `応答が、${endpointInText(config, at)}に戻りました。`;
+  if (gate === 'arrive') return direction === 'forward' ? `行きの通信が、${endpointInText(config, at)}に届きました。` : `応答が、${endpointInText(config, at)}に戻りました。`;
   if (gate === 'vpce') return direction === 'forward' ? 'S3 へ運びます。' : 'このシミュレーターでは、S3 からの応答を VPC へ戻す段として並べます。';
   if (basis !== 'rule') return BASES[basis];
 

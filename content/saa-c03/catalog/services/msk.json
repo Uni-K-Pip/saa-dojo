@@ -340,12 +340,16 @@
       "id": "msk.tiered-storage",
       "title": "階層型ストレージで Kafka のデータを長く保持",
       "kind": "feature",
-      "text": "Amazon MSK の Standard ブローカーで階層型ストレージを使うと、データはまず性能を重視したプライマリ階層に保存され、Kafka のトピックの保持の上限に達すると、低コストの階層へ自動で移る。ブローカーを増やさずに、データを長く保持できる。低コストの階層は、容量のプロビジョニングが要らない。",
+      "text": "Amazon MSK の Standard ブローカーで階層型ストレージを使うと、データはまず性能を重視したプライマリ階層に保存され、書き込みの済んだまとまり（ログセグメント）から順に、低コストの階層へコピーされる。プライマリ階層に残す期間や容量（local.retention の設定）を超えたデータは、低コストの階層だけに残る。トピック全体の保持の設定（retention）は両方の階層にかかり、上限に達したデータは低コストの階層からも消える。ブローカーを増やさずに、データを長く保持できる。低コストの階層は、容量のプロビジョニングが要らない。",
       "depth": "detail",
       "sources": [
         {
           "title": "Tiered storage for Standard brokers",
           "url": "https://docs.aws.amazon.com/msk/latest/developerguide/msk-tiered-storage.html"
+        },
+        {
+          "title": "How log segments are copied to tiered storage for a Amazon MSK topic",
+          "url": "https://docs.aws.amazon.com/msk/latest/developerguide/msk-tiered-storage-retention-rules.html"
         }
       ],
       "checkedAt": "2026-12-27"

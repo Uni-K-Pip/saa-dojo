@@ -48,7 +48,7 @@ describe('VPC の通信の追跡の結果', () => {
     expect(forward[0]).toHaveTextContent('1セキュリティグループ（出る）アプリ✓ 通る');
     expect(forward[2]).toHaveTextContent('pl-s3 → ゲートウェイエンドポイント');
     expect(forward.at(-1)).toHaveTextContent('到着S3✓ 通る');
-    expect(forward.at(-1)).toHaveTextContent('リクエストが、S3 に届きました。');
+    expect(forward.at(-1)).toHaveTextContent('行きの通信が、S3 に届きました。');
     expect(back.at(-1)).toHaveTextContent('応答が、アプリに戻りました。');
     expect(screen.queryByText('ここから先へは進みません')).toBeNull();
   });
