@@ -29,7 +29,7 @@ const REASONS: Record<Reason, string> = {
   'nacl-no-match': '最後の * のルールで拒否されました。',
   'no-route': '宛先に当てはまるルートがありません。',
   'no-igw': 'インターネットゲートウェイ経由で直接通信するのに要る条件を満たしていません。インターネットゲートウェイがアタッチされていません。',
-  'no-public-ip': 'インターネットゲートウェイ経由で直接通信するのに要る条件を満たしていません。パブリック IP アドレスがありません。',
+  'no-public-ip': 'インターネットゲートウェイ経由で直接通信するのに要る条件を満たしていません。',
   'nat-inbound': '外部のサービスから NAT ゲートウェイを経由して、プライベートサブネットのインスタンスへの新しい接続を開始することはできません。',
 };
 
@@ -48,6 +48,12 @@ function endpointLabel(config: Config, id: string) {
   return config.hosts.find((host) => host.id === id)?.label
     ?? config.externals.find((external) => external.id === id)?.label
     ?? id;
+}
+
+// 文の中に名前を入れるときの形。英数字で終わる名前は、続く助詞との間を空ける（「S3 に」）
+function endpointInText(config: Config, id: string) {
+  const label = endpointLabel(config, id);
+  return /[A-Za-z0-9]$/.test(label) ? `${label} ` : label;
 }
 
 function isSubnetGate(gate: Gate) {
@@ -95,6 +101,16 @@ function routeText(config: Config, { dest, target }: NonNullable<Stage['route']>
 // どのルートテーブルにもあるローカルルート。ルートを足しても残ることが分かるよう、設定と構成の両方で先頭に出す
 function localRouteText(config: Config) {
   return `${config.vpc.cidr} → ローカルルート`;
+}
+
+// 止まった理由に、どの部品の条件かを足す。パブリック IP アドレスが要るのは、NAT ゲートウェイを通るなら NAT ゲートウェイ、通らないなら VPC の中の送信元か宛先
+function reasonText(config: Config, output: Output) {
+  if (!output.reason) return '';
+  if (output.reason !== 'no-public-ip') return REASONS[output.reason];
+  const { from, to } = config.flow;
+  const nat = output.forward.find(({ gate }) => gate === 'nat')?.at;
+  const host = nat ?? (config.hosts.some(({ id }) => id === from) ? from : to);
+  return `${REASONS[output.reason]}${endpointInText(config, host)}に、パブリック IPv4 アドレスがありません。`;
 }
 
 function portText(ports: Ports) {
@@ -152,7 +168,7 @@ function stageDetail(config: Config, stage: Stage, direction: Direction) {
     return `${source ? '送信元' : '宛先'}を ${translate.to} に付け替え（元のアドレス ${translate.from}）`;
   }
   if (route) return routeText(config, route);
-  if (gate === 'arrive') return '宛先に届きました。';
+  if (gate === 'arrive') return direction === 'forward' ? `行きの通信が、${endpointInText(config, at)}に届きました。` : `応答が、${endpointInText(config, at)}に戻りました。`;
   if (gate === 'vpce') return direction === 'forward' ? 'S3 へ運びます。' : 'このシミュレーターでは、S3 からの応答を VPC へ戻す段として並べます。';
   if (basis !== 'rule') return BASES[basis];
 
@@ -182,7 +198,7 @@ function TraceStages({ config, output, direction }: { config: Config; output: Ou
         <ol className="trace-stages" role="list">
           {stages.map((stage, index) => {
             const stopped = stage.verdict === 'stop';
-            const reason = stopped && output.reason ? REASONS[output.reason] : '';
+            const reason = stopped ? reasonText(config, output) : '';
             const detail = reason && (!stage.rule || stage.basis === 'final-deny') ? reason : stageDetail(config, stage, direction);
             const gate = stage.gate === 'igw' && !config.vpc.igw ? `${GATES.igw}（アタッチされていない）` : GATES[stage.gate];
             const place = stageLabel(config, stage);

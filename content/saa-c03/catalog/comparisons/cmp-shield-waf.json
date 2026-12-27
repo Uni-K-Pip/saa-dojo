@@ -6,45 +6,40 @@
     "waf"
   ],
   "decide": [
-    "AWS 上の Web サイトやアプリケーションを、一般的なネットワーク層・トランスポート層の DDoS 攻撃から、追加料金なしで守りたいなら Shield Standard",
+    "追加料金なしで、AWS のリソースを DDoS 攻撃から守りたいなら Shield Standard",
+    "Shield Response Team（SRT）の専用の支援を受けたいなら Shield Advanced",
     "送信元 IP アドレスやクエリ文字列の値などの条件で、HTTP・HTTPS リクエストを許可・ブロックしたいなら AWS WAF",
-    "アプリケーションの可用性に影響する DDoS 攻撃の最中に、Shield Response Team（SRT）の支援を受けたいなら Shield Advanced（対象の AWS サポートプランへの加入も要る）",
-    "条件に合う Web リクエストを、指定した時間内の件数に応じてブロックしたいなら AWS WAF のレートベースのルール"
+    "指定した時間の中で、指定した数を超えるリクエストを、ブロックまたはカウントしたいなら AWS WAF のレートベースのルール"
   ],
   "sources": [
     {
-      "title": "How AWS Shield and Shield Advanced work - AWS WAF, AWS Firewall Manager, and AWS Shield Advanced",
+      "title": "How AWS Shield and Shield Advanced work - AWS WAF, AWS Firewall Manager, AWS Shield Advanced, and AWS Shield network security director",
       "url": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-overview.html"
     },
     {
-      "title": "AWS Shield Advanced capabilities and options - AWS WAF, AWS Firewall Manager, and AWS Shield Advanced",
-      "url": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-capabilities.html"
-    },
-    {
-      "title": "What are AWS WAF, AWS Shield Advanced, and AWS Firewall Manager? - AWS WAF, AWS Firewall Manager, and AWS Shield Advanced",
+      "title": "What are AWS WAF, AWS Shield Advanced, AWS Shield network security director and AWS Firewall Manager? - AWS WAF, AWS Firewall Manager, AWS Shield Advanced, and AWS Shield network security director",
       "url": "https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html"
     }
   ],
   "rows": [
     {
-      "axis": "主に防ぐ攻撃",
+      "axis": "対象とする攻撃・リクエスト",
       "values": {
-        "shield": "Shield Standard は、一般的なネットワーク層・トランスポート層の DDoS 攻撃から守る",
-        "waf": "一般的な Web の攻撃（SQL インジェクション、クロスサイトスクリプティングなど）"
+        "shield": "ネットワークのボリューム型、ネットワークのプロトコル型、アプリケーション層の DDoS 攻撃を検出する",
+        "waf": "保護対象へ転送される HTTP・HTTPS リクエストを検査し、指定した条件でアクセスを制御する"
       },
       "factRefs": [
-        "shield.standard-free",
-        "waf.application-layer-web-exploits"
+        "shield.attack-classes",
+        "waf.http-request-inspection"
       ]
     },
     {
-      "axis": "リソースに保護を適用する方法",
+      "axis": "保護を有効にする対象",
       "values": {
-        "shield": "Shield Standard の保護は、すべての AWS 利用者に自動で提供される。Shield Advanced では、保護するリソースを明示的に指定するか、Firewall Manager の Shield Advanced ポリシーで保護する",
+        "shield": "Shield Advanced は、明示的に指定したリソースか、Firewall Manager のポリシーで保護するリソースにだけ有効になる",
         "waf": "ルールを定義したウェブ ACL を、保護対象のリソースへ関連付ける"
       },
       "factRefs": [
-        "shield.standard-free",
         "shield.explicit-protection",
         "waf.web-acl-association"
       ]
@@ -52,27 +47,26 @@
     {
       "axis": "料金のかかり方",
       "values": {
-        "shield": "Shield Standard は追加料金なし。Shield Advanced は 1 年間の契約が必要で、月額料金と、対象のサービスからのデータ転送アウトに応じた使用料がかかる",
-        "waf": "標準の従量課金の基本の料金は、2027 年 1 月 31 日の利用分まではウェブ ACL・ルール・処理したリクエストの数、2 月 1 日の利用分からは保護するリソースと検査するリクエストの数で決まる"
+        "shield": "Shield Advanced は、月額料金に加えて、CloudFront、ELB、EC2、Global Accelerator からのデータ転送アウトに基づく使用料がかかる",
+        "waf": "従量課金では、ウェブ ACL の数、ルールの数、受信する Web リクエストの数に基づいて料金がかかる"
       },
       "factRefs": [
-        "shield.standard-free",
         "shield.advanced-pricing",
         "waf.pay-as-you-go-pricing"
       ]
     },
     {
-      "axis": "HTTP リクエストのフラッドへの対策",
+      "axis": "アプリケーション層の DDoS への対策",
       "values": {
-        "shield": "既存の Shield Advanced の利用者は、Shield Advanced の従来のレイヤー 7 自動緩和も引き続き使える",
-        "waf": "2026 年 3 月 26 日以降は、Anti-DDoS マネージドルールグループが既定の対策。通常と異なる攻撃パターンを検出し、選択した感度に応じて防御を動作させる"
+        "shield": "Shield Advanced は、アプリケーション層の保護の一部として、AWS WAF のウェブ ACL、ルール、ルールグループを使う",
+        "waf": "Anti-DDoS マネージドルールグループが、トラフィックの基準線をもとに通常と異なる攻撃パターンを検出して防御する"
       },
       "factRefs": [
-        "shield.l7am-superseded",
+        "shield.waf-integration",
         "waf.anti-ddos-managed-rules"
       ]
     }
   ],
-  "checkedAt": "2026-12-28",
+  "checkedAt": "2026-11-21",
   "createdBy": "sc44"
 }
