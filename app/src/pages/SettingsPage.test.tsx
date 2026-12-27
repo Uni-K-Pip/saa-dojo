@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { db } from '../db/db';
 import { LAST_BACKUP_KEY } from '../db/repo';
 import { BACKUP_FORMAT, makeBackup, parseBackup } from '../domain/backup';
+import type { AppEvent } from '../domain/events';
 import { deriveSettings } from '../domain/settings';
 import { answer, makeContentFiles, makeQuestion } from '../test/fixtures';
 import { renderApp, resetDb, useFakeContent } from '../test/render';
@@ -56,6 +57,49 @@ describe('設定画面', () => {
     await user.type(screen.getByLabelText(/1日の目標/), '25');
     await user.tab();
     await waitFor(async () => expect(deriveSettings(await db.events.toArray())).toMatchObject({ examDate: '2026-12-20', theme: 'dark', dailyGoal: 25 }));
+  });
+
+  it('新しいカードの枚数を空にして離れると、元の値に戻して保存しない', async () => {
+    const user = userEvent.setup();
+    renderApp('/settings');
+    const cards = await screen.findByLabelText(/1日あたりの新しいカード/);
+    const before = (cards as HTMLInputElement).value;
+    await user.clear(cards);
+    await user.tab();
+    expect(cards).toHaveValue(Number(before));
+    // 0 は「新しいカードを出さない」という選択なので保存する
+    await user.clear(cards);
+    await user.type(cards, '0');
+    await user.tab();
+    await waitFor(async () => expect((await db.events.toArray()).map((e) => e.type === 'setting' && [e.key, e.value])).toEqual([['newCardsPerDay', 0]]));
+  });
+
+  it('試験日を打っている間は保存せず、欄を離れたときに 1 回だけ保存する', async () => {
+    renderApp('/settings');
+    const date = await screen.findByLabelText('試験日');
+    fireEvent.focus(date);
+    for (const [key, value] of [['1', '2027-03-01'], ['0', '2027-03-10']] as const) {
+      fireEvent.keyDown(date, { key });
+      fireEvent.change(date, { target: { value } });
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(await db.events.count()).toBe(0);
+    fireEvent.blur(date);
+    await waitFor(async () => expect((await db.events.toArray()).map((e) => e.type === 'setting' && e.value)).toEqual(['2027-03-10']));
+    expect(date).toHaveValue('2027-03-10');
+  });
+
+  it('試験日を選んだあと、欄を離れなくても、読み込みで変わった値を反映する', async () => {
+    renderApp('/settings');
+    const date = await screen.findByLabelText('試験日');
+    fireEvent.focus(date);
+    fireEvent.change(date, { target: { value: '2027-03-10' } });
+    await waitFor(async () => expect(deriveSettings(await db.events.toArray()).examDate).toBe('2027-03-10'));
+    await db.events.add({ type: 'setting', key: 'examDate', value: '2027-04-20', eventId: 'ev-set-other01', deviceId: 'other', at: Date.now() + 1000 } as AppEvent);
+    await waitFor(() => expect(date).toHaveValue('2027-04-20'));
+    fireEvent.blur(date);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(await db.events.count()).toBe(2);
   });
 
   it('くわしい説明の印の設定は、知らない値を無視する', () => {
