@@ -527,10 +527,14 @@ export function buildOutputs(parsed, schema, { includeUnverified = false } = {})
   );
   // レッスンの確認問題: lessonRefs で参照している問題と、本文で ID を挙げている問題（保留模試は除く）。
   // quizLessonRefs がある問題は、そこに書いたレッスン（決め手を説明している物）だけに並べる。
-  // 基礎レッスンには基礎の問題だけを並べ、基礎講座の画面の「回答済み」の数とそろえる
+  // 基礎レッスンには基礎の問題だけを並べ、基礎講座の画面の「回答済み」の数とそろえる。
+  // どちらの条件も、本文で挙げている問題にも当てる
   const lessonQuestions = ({ id, domain }, body) => {
-    const asked = (q) => (q.quizLessonRefs ?? q.lessonRefs).includes(id) && (domain !== 0 || q.pool === 'basics');
-    return bodyQuestions(body, new Set(questions.filter(asked).map((q) => q.id)));
+    const asked = questions.filter((q) => (q.quizLessonRefs ?? q.lessonRefs).includes(id));
+    return bodyQuestions(body, new Set(asked.map((q) => q.id))).filter((qid) => {
+      const q = visible.get(qid);
+      return (q.quizLessonRefs?.includes(id) ?? true) && (domain !== 0 || q.pool === 'basics');
+    });
   };
   const bodyQuestions = (body, ids = new Set()) => {
     for (const m of body.matchAll(QUESTION_ID_IN_TEXT)) if (visible.has(m[0])) ids.add(m[0]);

@@ -173,19 +173,21 @@ describe('コンテンツのビルド', () => {
       question('saa-1.1-a-001', { lessonRefs: refs }),
       question('saa-1.1-a-002', { lessonRefs: refs, quizLessonRefs: [] }),
       question('saa-1.1-a-004', { lessonRefs: refs, quizLessonRefs: ['lesson-4.1-s3-storage-classes'] }),
+      question('saa-1.1-a-006', { lessonRefs: [] }),
       question('saa-basics-a-001', { domain: 0, taskStatement: 'basics', knowledgeRefs: ['basics-K1'], pool: 'basics', lessonRefs: refs }),
     ];
     const basics = lesson.replace('id: lesson-4.1-s3-storage-classes', 'id: lesson-basics-storage').replace('domain: 4', 'domain: 0').replace('taskStatement: "4.1"', 'taskStatement: basics');
     const parsed = parseContent(files(qs, [
-      { rel: 'lessons/d4/lesson-4.1-s3-storage-classes.md', text: lesson },
-      { rel: 'lessons/basics/lesson-basics-storage.md', text: basics },
+      // 本文で挙げている問題は並べる（006）。ただし、quizLessonRefs で外した問題（002）と、基礎レッスンの演習（006）は並べない
+      { rel: 'lessons/d4/lesson-4.1-s3-storage-classes.md', text: `${lesson}\n\nsaa-1.1-a-002 と saa-1.1-a-006 を解きます。` },
+      { rel: 'lessons/basics/lesson-basics-storage.md', text: `${basics}\n\nsaa-1.1-a-006 を解きます。` },
     ]), schema);
     expect(parsed.errors).toEqual([]);
     const { files: out, manifest } = buildOutputs(parsed, schema);
     const lessons = JSON.parse(out.find((f) => f.rel === manifest.files.lessons.path).text);
     expect(Object.fromEntries(lessons.map((l) => [l.id, l.questionIds]))).toEqual({
       'lesson-basics-storage': ['saa-basics-a-001'],
-      'lesson-4.1-s3-storage-classes': ['saa-1.1-a-001', 'saa-1.1-a-004', 'saa-basics-a-001'],
+      'lesson-4.1-s3-storage-classes': ['saa-1.1-a-001', 'saa-1.1-a-004', 'saa-1.1-a-006', 'saa-basics-a-001'],
     });
     // lessonRefs の一部でない物、基礎レッスン、演習でない問題には書けない
     for (const over of [{ lessonRefs: refs, quizLessonRefs: refs }, { lessonRefs: refs, quizLessonRefs: ['lesson-1.1-iam'] }, { lessonRefs: refs, quizLessonRefs: ['lesson-basics-storage'] }, { lessonRefs: refs, quizLessonRefs: [], pool: 'mockA' }]) {
