@@ -60,6 +60,17 @@ test('試験日をキーボードで続けて打ち、打ち直し、消せる',
   await expect.poll(() => savedExamDate(page)).toBe('');
 });
 
+test('試験日を打ったあと、欄を離れずにブラウザの「戻る」を押しても保存される', async ({ page }) => {
+  await page.goto('./#/');
+  await expect(page.getByRole('link', { name: 'メニュー' })).toBeVisible();
+  await page.goto('./#/settings');
+  await examDate(page).focus();
+  await typeDate(page, '20270310');
+  await page.goBack();
+  await expect(examDate(page)).toHaveCount(0);
+  await expect.poll(() => savedExamDate(page)).toBe('2027-03-10');
+});
+
 test('試験日をカレンダーから選ぶと、欄を離れなくても保存される', async ({ page }) => {
   await page.goto('./#/settings');
   await examDate(page).focus();
@@ -85,7 +96,11 @@ test('新しいカードの枚数を空にして離れると元の値に戻り�
   await expect(cards).toHaveValue(before);
   await cards.fill('0');
   await cards.blur();
-  await page.waitForTimeout(300);
-  await page.reload();
-  await expect(cards).toHaveValue('0');
+  await expect.poll(async () => {
+    const other = await page.context().newPage();
+    await other.goto('./#/settings');
+    const value = await other.getByLabel(/1日あたりの新しいカード/).inputValue();
+    await other.close();
+    return value;
+  }).toBe('0');
 });

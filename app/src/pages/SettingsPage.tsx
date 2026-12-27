@@ -37,6 +37,19 @@ const isTyping = (e: KeyboardEvent) => !e.altKey && /^(\d|Process|Backspace|Dele
  */
 function useDraft(saved: string, commit: (text: string) => boolean, { picker = false } = {}) {
   const typing = useRef(!picker);
+  // まだ保存していない入力。「戻る」などで欄が取り除かれると onBlur が届かないことがあるので、そのときに保存する
+  const pending = useRef<string | null>(null);
+  const latestCommit = useRef(commit);
+  useEffect(() => {
+    latestCommit.current = commit;
+  });
+  useEffect(
+    () => () => {
+      if (pending.current !== null) latestCommit.current(pending.current);
+      pending.current = null;
+    },
+    [],
+  );
   const [text, setText] = useState(saved);
   const [shown, setShown] = useState(saved);
   const [editing, setEditing] = useState(false);
@@ -56,12 +69,14 @@ function useDraft(saved: string, commit: (text: string) => boolean, { picker = f
       setText(e.target.value);
       const picked = !typing.current && !e.target.validity.badInput;
       setEditing(!picked);
+      pending.current = picked || e.target.validity.badInput ? null : e.target.value;
       if (!picked) return;
       setShown(saved);
       if (!commit(e.target.value)) setText(saved);
     },
     onBlur: (e: FocusEvent<HTMLInputElement>) => {
       if (picker) typing.current = false;
+      pending.current = null;
       if (!editing) return;
       setEditing(false);
       setShown(saved);

@@ -89,6 +89,15 @@ describe('設定画面', () => {
     expect(date).toHaveValue('2027-03-10');
   });
 
+  it('試験日を打ったまま欄が取り除かれても、1 回だけ保存する', async () => {
+    const { unmount } = renderApp('/settings');
+    const date = await screen.findByLabelText('試験日');
+    fireEvent.keyDown(date, { key: '0' });
+    fireEvent.change(date, { target: { value: '2027-03-10' } });
+    unmount();
+    await waitFor(async () => expect((await db.events.toArray()).map((e) => e.type === 'setting' && e.value)).toEqual(['2027-03-10']));
+  });
+
   it('試験日を選んだあと、欄を離れなくても、読み込みで変わった値を反映する', async () => {
     renderApp('/settings');
     const date = await screen.findByLabelText('試験日');
