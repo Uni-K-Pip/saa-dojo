@@ -1261,9 +1261,9 @@
     },
     {
       "id": "ebs.exceeded-check-metrics",
-      "title": "性能の上限超えが EC2 側か EBS 側かを見る指標",
+      "title": "EBS の性能の上限を超える要求を調べる指標",
       "kind": "feature",
-      "text": "CloudWatch では、直近 1 分間に EBS の IOPS やスループットの上限を超えたかを、EC2 側とボリューム側の別々の指標で確認できる。InstanceEBSIOPSExceededCheck と InstanceEBSThroughputExceededCheck は、ベアメタル以外の Nitro ベースのインスタンスで、インスタンスの上限を超える要求があると 1 になる。VolumeIOPSExceededCheck と VolumeThroughputExceededCheck は、この指標が公開されるボリュームで、設定した性能を超える要求が続くと 1 になる。",
+      "text": "対応する構成では、CloudWatch の指標で、直近 1 分間に EBS の性能の上限を超える要求があったかを、インスタンス側とボリューム側に分けて調べられる。InstanceEBSIOPSExceededCheck と InstanceEBSThroughputExceededCheck は、それぞれインスタンスの IOPS とスループットの上限を超える要求があると 1 になる。VolumeIOPSExceededCheck と VolumeThroughputExceededCheck は、それぞれボリュームに設定した性能を超える要求が続くと 1 になる。",
       "depth": "detail",
       "sources": [
         {
@@ -1299,7 +1299,7 @@
       "id": "ebs.detach-running-instance",
       "title": "実行中の EC2 インスタンスから EBS ボリュームを取り外すときの条件",
       "kind": "constraint",
-      "text": "ルート以外の EBS ボリュームを、実行中の EC2 インスタンスからデタッチ（取り外し）するときは、先に OS でアンマウントする必要がある。EBS のルートボリュームをデタッチするには、先にインスタンスを停止する必要がある。",
+      "text": "ルート以外の EBS ボリュームを、実行中の EC2 インスタンスから通常の手順でデタッチ（取り外し）するときは、先に OS でアンマウントする。EBS のルートボリュームをデタッチするには、先にインスタンスを停止する必要がある。",
       "depth": "detail",
       "sources": [
         {
