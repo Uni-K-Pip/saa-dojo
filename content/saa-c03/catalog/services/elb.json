@@ -361,13 +361,17 @@
       "id": "elb.alb-hc-settings",
       "title": "ALB のヘルスチェックの設定項目",
       "kind": "feature",
-      "text": "ALB はヘルスチェックの間隔ごとに各ターゲットへ GET リクエストを送り、異常の判定に必要な回数だけ連続して失敗したターゲットを外し、正常の判定に必要な回数だけ連続して成功すると戻す。ドキュメントの時点の既定値は、正常 5 回、異常 2 回で、ターゲットタイプが instance か ip の場合は間隔 30 秒、タイムアウト 5 秒である。",
-      "trap": "ヘルスチェックの間隔は異常の判定に関わる設定で、新規ターゲットへの集中やスロースタート、登録解除の遅延を制御するものではない。",
+      "text": "ALB は、登録済みの各ターゲットに、設定した間隔でヘルスチェックの GET リクエストを送る。ターゲットは、設定した回数だけ続けて失敗すると異常、異常になったあとに設定した回数だけ続けて成功すると正常と判定される。既定の回数は、異常の判定が 2 回、正常に戻る判定が 5 回である。ターゲットタイプが instance か ip の場合、既定の間隔は 30 秒、応答を待つタイムアウトは 5 秒である。",
+      "trap": "ヘルスチェックの間隔は、同じターゲットを次に調べるまでの時間である。新しいターゲットへのリクエストを徐々に増やすのはスロースタート、登録解除の完了までに待つ時間を決めるのは登録解除の遅延の設定である。",
       "depth": "detail",
       "sources": [
         {
           "title": "Health checks for Application Load Balancer target groups",
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html"
+        },
+        {
+          "title": "Edit target group attributes for your Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html"
         }
       ],
       "checkedAt": "2026-12-27",
@@ -377,9 +381,9 @@
       "id": "elb.alb-slow-start",
       "title": "スロースタートモード",
       "kind": "feature",
-      "text": "ターゲットグループのスロースタートモードを有効にすると、新しく登録したターゲットが正常と判定されたあと、設定した期間にわたって、そのターゲットへのリクエストの割合を直線的に増やす。期間が終わるか異常になるとモードを抜ける。期間が終わったあとは通常の割合を受け、途中で異常になったターゲットは、正常に戻ると再びこのモードに入る。",
-      "examPoint": "起動直後に処理が重いターゲットへ、リクエストが一度に集中するのを避けるには、スロースタートを使う。",
-      "trap": "登録解除の遅延は処理中のリクエストを待つ機能で、新規ターゲットへの集中を和らげるものではない。",
+      "text": "ALB のスロースタートモードは、新しく登録したターゲットへ送るリクエストの割合を、設定した期間にわたって直線的に増やす機能である。新しいターゲットがこのモードに入るのは、正常と判定されたときに、このモードではない正常なターゲットが 1 つ以上ある場合である。期間が終わるか異常になるとモードを抜け、途中で異常になったターゲットは、正常に戻ると再びこのモードに入る。",
+      "examPoint": "登録したばかりのターゲットに、通常の割合のリクエストを送る前にウォームアップ（準備）の時間を与えるには、スロースタートを使う。",
+      "trap": "登録解除の遅延は、登録を解除するターゲットが処理中のリクエストを終えられるように待つ設定である。新しいターゲットへのリクエストを徐々に増やすのは、スロースタートである。",
       "depth": "core",
       "sources": [
         {
@@ -470,7 +474,7 @@
       "id": "elb.alb-listener-rules",
       "title": "リスナーとルール",
       "kind": "feature",
-      "text": "ALB のリスナーはプロトコル（HTTP・HTTPS）とポートでリクエストを待ち受け、ルールで転送先を決める。ルールは優先度、条件、アクションからなり、優先度の順に評価される。リスナーには必ずデフォルトルールがあり、削除できず、最後に評価される。",
+      "text": "ALB のリスナーはプロトコル（HTTP・HTTPS）とポートでリクエストを待ち受け、ルールで転送先を決める。リスナーには必ずデフォルトルールがあり、削除できない。ほかに追加するルールは、優先度、条件、アクションからなり、リクエストを書き換える変換（transform）も任意で設定できる。ルールは優先度の順に評価され、デフォルトルールは最後に評価される。",
       "examPoint": "リスナーのルールで、パスやホスト名ごとにターゲットグループを分ける。",
       "depth": "core",
       "sources": [
@@ -481,9 +485,13 @@
         {
           "title": "What is an Application Load Balancer?",
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html"
+        },
+        {
+          "title": "Listener rules for your Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-rules.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "elb.alb-condition-types",
@@ -1406,7 +1414,7 @@
       "id": "elb.alb-rule-transforms",
       "title": "ALB のルールで URL を書き換える",
       "kind": "feature",
-      "text": "ALB のリスナールールには、優先度、条件、アクションのほかに、変換（transform）を任意で設定できる。変換は、リクエストをターゲットへ転送する前に、ホストヘッダーのドメイン名や、URL のパスとクエリ文字列を書き換える。URL のリダイレクトと違い、URL の書き換えではブラウザのアドレスバーの表示は変わらない。",
+      "text": "ALB では、デフォルトルールを除くリスナールールに、変換（transform）を任意で設定できる。変換は、リクエストをターゲットへ転送する前に、ホストヘッダーのドメイン名や、URL のパスとクエリ文字列を書き換える機能である。URL のリダイレクトと違い、URL の書き換えではブラウザのアドレスバーの表示は変わらない。",
       "depth": "detail",
       "sources": [
         {
@@ -1424,16 +1432,12 @@
       "id": "elb.alb-lcu-reservation",
       "title": "ALB の LCU の予約",
       "kind": "feature",
-      "text": "ALB では、ロードバランサーキャパシティーユニット（LCU）を予約して、最小のキャパシティーを確保できる。予約しても、通信量に応じたスケールは続き、キャパシティーは設定した最小値を下回らない。イベントで通信の急増が見込まれるときなどに検討する。予約を使うと、ロードバランサーが動いている時間、予約した LCU、予約を超えて使った LCU に対して課金される。",
+      "text": "ALB では、ロードバランサーキャパシティーユニット（LCU）を予約して、最小のキャパシティーを確保できる。予約しても、通信量に応じたスケールは続き、キャパシティーは設定した最小値を下回らない。イベントで通信の急増が見込まれるときなどに検討する。",
       "depth": "detail",
       "sources": [
         {
           "title": "Capacity reservations for your Application Load Balancer",
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/capacity-unit-reservation.html"
-        },
-        {
-          "title": "Elastic Load Balancing pricing",
-          "url": "https://aws.amazon.com/elasticloadbalancing/pricing/"
         }
       ],
       "checkedAt": "2026-12-27"

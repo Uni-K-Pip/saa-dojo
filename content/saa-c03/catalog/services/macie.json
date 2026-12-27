@@ -90,15 +90,19 @@
       "title": "分析できるのは S3 汎用バケットのオブジェクト",
       "kind": "constraint",
       "text": "Macie が機密データを分析できるのは、S3 汎用バケットに保存された、対応するストレージクラスとファイル形式のオブジェクトである。ほかの場所に保存しているデータは、一時的または恒久的に S3 へ移せば、Macie で分析できる。",
-      "examPoint": "RDS や Aurora のスナップショットを Parquet 形式で S3 へエクスポートしたり、DynamoDB のテーブルを S3 へエクスポートしたりすれば、Macie の分析対象にできる。",
+      "examPoint": "RDS（MySQL、MariaDB、PostgreSQL）や Aurora のスナップショットを Parquet 形式で S3 へエクスポートしたり、DynamoDB のテーブルを S3 へエクスポートしたりすれば、Macie の分析対象にできる。",
       "depth": "core",
       "sources": [
         {
           "title": "Supported storage classes and formats",
           "url": "https://docs.aws.amazon.com/macie/latest/user/discovery-supported-storage.html"
+        },
+        {
+          "title": "Supported Regions and DB engines for exporting snapshots to S3 in Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RDS_Fea_Regions_DB-eng.Feature.ExportSnapshotToS3.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "macie.managed-data-identifiers",
@@ -179,7 +183,7 @@
       "id": "macie.eventbridge-findings",
       "title": "検出結果は EventBridge へ自動で発行される",
       "kind": "integration",
-      "text": "Macie は、ポリシー検出結果と機密データの検出結果を、Amazon EventBridge のイベントとして自動的に発行する。EventBridge から Lambda 関数や SNS トピックなどへ送り、検出結果をほぼリアルタイムで監視・処理できる。",
+      "text": "Macie は、ポリシー検出結果と機密データの検出結果を、Amazon EventBridge のイベントとして自動的に発行する。ただし、抑制ルールで抑制した検出結果は発行しない。EventBridge から Lambda 関数や SNS トピックなどへ送り、検出結果をほぼリアルタイムで監視・処理できる。",
       "examPoint": "検出結果への通知や自動対応は、EventBridge のイベントを起点に組める。",
       "depth": "core",
       "sources": [
@@ -190,9 +194,13 @@
         {
           "title": "What is Amazon Macie?",
           "url": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html"
+        },
+        {
+          "title": "Suppressing Macie findings",
+          "url": "https://docs.aws.amazon.com/macie/latest/user/findings-suppression.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "macie.organizations",

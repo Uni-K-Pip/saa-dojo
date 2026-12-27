@@ -223,7 +223,7 @@
       "title": "ストリームの ETL は Glue と Firehose で使い分ける",
       "kind": "feature",
       "text": "ストリームの ETL では、ストリームの結合などの複雑な ETL が要るなら、AWS Glue が勧められる。配信と、配信後に処理しやすくする準備が中心なら、Amazon Data Firehose が勧められる。データ内のキー（customer_id など）で分けて、対応する S3 のプレフィックスへ配信することは、Firehose の動的パーティションでもできる。",
-      "examPoint": "複雑なストリームの変換は Glue、配信が目的なら Firehose と選び分ける。",
+      "examPoint": "ストリームの結合などの複雑な変換は Glue、配信と、配信後の処理に向けた準備が中心なら Firehose と選び分ける。",
       "depth": "core",
       "sources": [
         {
@@ -241,7 +241,7 @@
       "id": "glue.job-dpu-billing",
       "title": "ETL ジョブは DPU 数と実行時間で課金",
       "kind": "pricing",
-      "text": "AWS Glue の ETL ジョブの料金は、ジョブの実行にかかった時間に対して、使った DPU（Data Processing Unit。1 DPU は 4 vCPU と 16 GB のメモリ）の数に基づく時間単価で、1 秒単位で切り上げて課金される。Glue 2.0 以降を使うジョブには、1 分の最低課金時間がある。管理するリソースや前払いの費用はない。",
+      "text": "AWS Glue の ETL ジョブの料金は、ジョブの実行に使った DPU（Data Processing Unit。1 DPU は 4 vCPU と 16 GB のメモリ）の数に基づく時間単価で、実行にかかった時間に対して課金される。時間は 1 秒単位で、端数は切り上げる。Glue 2.0 以降を使うジョブには、1 分の最低課金時間がある。前払いの費用はない。",
       "depth": "core",
       "sources": [
         {
@@ -285,7 +285,7 @@
       "id": "glue.schema-registry",
       "title": "Schema Registry でストリームのスキーマを管理",
       "kind": "feature",
-      "text": "AWS Glue Schema Registry は、Apache Avro、JSON Schema、Protocol Buffers（Protobuf）で登録したスキーマを使い、ストリーミングデータの検証とスキーマの変更の制御を行うサーバーレスの機能である。追加料金なしで使える。",
+      "text": "AWS Glue Schema Registry は、ストリーミングデータのスキーマ（データの構造と形式の定義）を管理するサーバーレスの機能である。Apache Avro、JSON Schema、Protocol Buffers（Protobuf）で登録したスキーマを使い、データの検証と、スキーマの変更の制御を行う。",
       "depth": "detail",
       "sources": [
         {

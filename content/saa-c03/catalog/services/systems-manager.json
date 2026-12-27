@@ -112,7 +112,7 @@
       "id": "systems-manager.session-manager",
       "title": "Session Manager は受信ポートなしで接続する",
       "kind": "feature",
-      "text": "Session Manager は、受信ポートを開けず、踏み台ホストも SSH キーも管理せずに、マネージドノードへ安全に接続できる Systems Manager のツールである。どのユーザーやグループがどのノードを使えるかは、IAM ポリシーだけで制御する。",
+      "text": "Session Manager は、受信ポートを開けず、踏み台ホストも SSH キーも管理せずに、マネージドノードへ安全に接続できる Systems Manager のツールである。どのユーザーやグループがどのノードを使えるかは、IAM ポリシーだけで制御できる。",
       "examPoint": "パブリック IP アドレスを持たないノードへの接続を許可する場面でも使える。",
       "depth": "core",
       "sources": [
@@ -121,7 +121,7 @@
           "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "systems-manager.session-logging",
@@ -311,15 +311,19 @@
       "id": "systems-manager.parameter-tiers-cost",
       "title": "標準と高度のパラメーターの料金",
       "kind": "pricing",
-      "text": "AWS Systems Manager の Parameter Store では、標準パラメーターのティアには追加料金がなく、高度のパラメーターのティアには料金がかかる。",
+      "text": "AWS Systems Manager の Parameter Store では、標準パラメーターの保管に追加料金はかからない。標準パラメーターに対する API の操作も、標準のスループットなら追加料金がなく、高スループットを有効にすると料金がかかる。高度のパラメーターは、どちらのスループットでも、保管と API の操作の両方に料金がかかる。",
       "depth": "core",
       "sources": [
         {
           "title": "Choosing parameter tiers in Parameter Store - AWS Systems Manager",
           "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-advanced-parameters.html"
+        },
+        {
+          "title": "Centralized Operations Hub - AWS Systems Manager Pricing",
+          "url": "https://aws.amazon.com/systems-manager/pricing/"
         }
       ],
-      "checkedAt": "2026-12-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "systems-manager.parameter-hierarchies",
@@ -375,7 +379,7 @@
     },
     {
       "id": "systems-manager.just-in-time-node-access",
-      "title": "承認を得て期限付きでノードに接続する",
+      "title": "ノードへの期限付きのアクセスを申請し、承認を得て接続する",
       "kind": "feature",
       "text": "Systems Manager の just-in-time node access では、利用者がノードへの期限付きの一時的なアクセスを申請し、承認ポリシーで定めた承認を得てから接続する。承認ポリシーには、自動で承認する物と、指定した承認者が手動で承認する物がある。ノードへの長期のアクセス権を与えておく必要がなくなる。",
       "depth": "detail",
@@ -389,18 +393,14 @@
     },
     {
       "id": "systems-manager.parameter-higher-throughput",
-      "title": "高スループットの設定と料金",
-      "kind": "pricing",
-      "text": "Parameter Store は、既定では標準のスループットに設定されている。リクエストの多いワークロードでは、高スループットの設定を有効にすると、そのアカウントとリージョンで処理できる 1 秒あたりのトランザクションの最大数が増える。有効にすると、標準パラメーターに対する API の操作にも料金がかかる。",
+      "title": "リクエストが多いときは高スループットを有効にする",
+      "kind": "feature",
+      "text": "Parameter Store は、既定では標準のスループットに設定されている。リクエストの多いワークロードでは、高スループットの設定を有効にすると、そのアカウントとリージョンで処理できる 1 秒あたりのトランザクションの最大数が増える。",
       "depth": "detail",
       "sources": [
         {
           "title": "Managing Parameter Store throughput",
           "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-throughput.html"
-        },
-        {
-          "title": "Centralized Operations Hub - AWS Systems Manager Pricing",
-          "url": "https://aws.amazon.com/systems-manager/pricing/"
         }
       ],
       "checkedAt": "2026-12-27",

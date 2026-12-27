@@ -252,7 +252,7 @@
       "id": "lambda.concurrency-scaling-rate",
       "title": "既定では同時リクエストごとに実行環境が要り、増やせる速さに上限がある",
       "kind": "quota",
-      "text": "既定のコンピューティングタイプでは、同時に処理するリクエストごとに、別々の実行環境が必要である。既存の環境が空いていなければ、Lambda が新しい実行環境を作る。関数あたりで増やせる速さは、10 秒ごとに 1,000 の実行環境までである。Lambda Managed Instances では、1 つの実行環境が複数の呼び出しを同時に処理できる。",
+      "text": "既定のコンピューティングタイプでは、同時に処理するリクエストごとに、別々の実行環境が必要である。空いている環境がなければ、Lambda はアカウントの同時実行数の上限に達するまで、新しい実行環境を作る。関数あたりで増やせる速さは、10 秒ごとに 1,000 の実行環境までである。Lambda Managed Instances では、1 つの実行環境が複数の呼び出しを同時に処理できる。",
       "depth": "core",
       "sources": [
         {
@@ -268,7 +268,8 @@
           "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     },
     {
       "id": "lambda.cold-start",
@@ -1075,6 +1076,10 @@
         {
           "title": "Improving startup performance with Lambda SnapStart",
           "url": "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html"
+        },
+        {
+          "title": "Configure ephemeral storage for Lambda Event Functions",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-ephemeral-storage.html"
         }
       ],
       "checkedAt": "2026-12-27",
@@ -1084,7 +1089,7 @@
       "id": "lambda.provisioned-cold-start-cases",
       "title": "プロビジョニングされた同時実行でも初期化を待つ場合",
       "kind": "constraint",
-      "text": "Lambda のプロビジョニングされた同時実行（実行環境をあらかじめ初期化しておく機能）は、要求した数の割り当てがすべて終わるまで使えない。用意した数を超えた呼び出しも、関数が使える同時実行数が残っていれば処理されるが、新しい実行環境の初期化による遅延（コールドスタート）が起こりうる。Lambda が実行環境をリセットする必要があるときも、この遅延が起こりうる。",
+      "text": "Lambda のプロビジョニングされた同時実行（実行環境をあらかじめ初期化しておく機能）は、要求した数の割り当てがすべて終わるまで使えない。用意した数を超えた呼び出しには、関数が使える残りの同時実行数を使えるが、新しい実行環境の初期化による遅延（コールドスタート）が起こりうる。Lambda が実行環境をリセットする必要があるときも、この遅延が起こりうる。",
       "depth": "detail",
       "sources": [
         {
@@ -1116,7 +1121,7 @@
       "id": "lambda.s3-event-get-object",
       "title": "S3 の作成通知を受けた関数がオブジェクトを取得する流れ",
       "kind": "integration",
-      "text": "S3 にオブジェクトがアップロードされたときに S3 が Lambda の Event Function に渡すイベントには、バケット名とオブジェクトキーが入っている。関数は、この情報を使って S3 の GetObject を呼び出し、オブジェクトを取得できる。汎用バケットからバージョン ID を指定せずに取得するには、関数の実行ロールに s3:GetObject の許可が要る。",
+      "text": "S3 にオブジェクトがアップロードされたときに S3 が Lambda の Event Function に渡すイベントには、バケット名とオブジェクトキーが入っている。関数は、この情報を使って S3 の GetObject を呼び出し、オブジェクトを取得できる。関数が AWS SDK で S3 を操作するには、関数の実行ロールに S3 の権限が要る。AWS のチュートリアルでは、実行ロールに s3:GetObject を許可している。",
       "depth": "core",
       "sources": [
         {

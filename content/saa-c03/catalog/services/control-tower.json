@@ -241,7 +241,7 @@
       "id": "control-tower.management-account-exception",
       "title": "管理アカウントのコントロールの例外",
       "kind": "constraint",
-      "text": "管理アカウントのルートユーザーと管理者は、コントロールが本来は拒否する作業を行える。管理アカウントが使えない状態になるのを防ぐための、意図的な例外である。管理アカウントでの操作は、ログアーカイブアカウントのログに引き続き記録される。",
+      "text": "管理アカウントのルートユーザーと管理者は、コントロールが本来は拒否する作業を行える。管理アカウントが使えない状態になるのを防ぐための、意図的な例外である。管理アカウントでの操作は、CloudTrail administrator アカウント（以前の名前はログアーカイブアカウント）のログに引き続き記録される。",
       "depth": "detail",
       "tags": [
         "管理アカウント"
@@ -250,9 +250,13 @@
         {
           "title": "About controls in AWS Control Tower",
           "url": "https://docs.aws.amazon.com/controltower/latest/userguide/controls.html"
+        },
+        {
+          "title": "Service integration accounts",
+          "url": "https://docs.aws.amazon.com/controltower/latest/userguide/special-accounts.html"
         }
       ],
-      "checkedAt": "2026-11-20"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "control-tower.account-factory",
@@ -680,7 +684,7 @@
       "id": "control-tower.detective-existing-resources",
       "title": "検出コントロールと既存のリソースの評価",
       "kind": "feature",
-      "text": "AWS Control Tower の検出コントロールは、AWS Config ルールを使って、アカウント内のリソースの非準拠を検出する。AWS Config は、ルールを追加した後、リソースをルールの条件と照らす初回の評価を行う。検出モードの評価では、ルールの対象になる種類の、デプロイ済みの既存のリソースの設定を評価できる。AWS Config の設定レコーダー（設定を記録する機能）を削除すると、非準拠のリソースが準拠と報告されることがある。",
+      "text": "AWS Control Tower の検出コントロールは、AWS Config ルールを使って、アカウント内のリソースの非準拠を検出する。AWS Config は、ルールを追加した後、リソースをルールの条件と照らす初回の評価を行う。検出モードの評価では、ルールの対象になる種類の、デプロイ済みの既存のリソースの設定を評価できる。AWS Config の設定レコーダーを削除すると、情報が足りないため、非準拠のリソースが準拠と報告されることがある。",
       "depth": "detail",
       "sources": [
         {

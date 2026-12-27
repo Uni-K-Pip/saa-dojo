@@ -140,7 +140,7 @@
       "id": "sqs.fifo-queue",
       "title": "FIFO キューは順序と重複排除を扱う",
       "kind": "feature",
-      "text": "FIFO キューは、送信と受信の順序が重要なとき、または重複を許せないときのためのキュータイプである。順序は、メッセージグループ ID が同じメッセージの間で厳密に保たれる。受信されたメッセージは、削除されるか可視性タイムアウトが過ぎるまで、受け手から見えない。重複したメッセージは、キューに入らない。標準キューは 1 秒あたりの API 呼び出し数にほぼ上限がないが、FIFO キューには上限がある。",
+      "text": "FIFO キューは、送信と受信の順序が重要なとき、または重複を許せないときのためのキュータイプである。順序は、メッセージグループ ID が同じメッセージの間で厳密に保たれる。受信されたメッセージは、削除されるか可視性タイムアウトが過ぎるまで、受け手から見えない。同じ重複排除 ID のメッセージを 5 分以内に送り直しても、キューに重複は入らない。1 秒あたりに処理できるトランザクション数には上限がある。",
       "examPoint": "順序と重複排除が要件なら FIFO キュー。",
       "depth": "core",
       "sources": [
@@ -153,8 +153,8 @@
           "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html"
         },
         {
-          "title": "Amazon SQS message quotas",
-          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html"
+          "title": "Exactly-once processing in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html"
         }
       ],
       "checkedAt": "2026-12-27"
@@ -420,7 +420,7 @@
       "id": "sqs.inflight-limit",
       "title": "処理中のメッセージ数には上限がある",
       "kind": "quota",
-      "text": "受信されたものの、まだ削除されていないメッセージを処理中（in flight）と呼ぶ。標準キューの上限は約 12 万件で、キューのトラフィックやたまっているメッセージの量によって変わる。ショートポーリングの使用中に上限に達すると、SQS は OverLimit エラーを返す。FIFO キューの上限は 12 万件で、引き上げを申請できる。上限に達してもエラーは返らないが、処理に影響が出ることがある。",
+      "text": "受信されたものの、まだ削除されていないメッセージを処理中（in flight）と呼ぶ。標準キューの上限は約 12 万件で、キューのトラフィックやたまっているメッセージの量によって変わる。ショートポーリングの使用中に上限に達すると、SQS は OverLimit エラーを返す。FIFO キューの上限は最大 12 万件で、アクティブなメッセージグループによって変わる。引き上げも申請できる。FIFO キューでは、上限に達してもエラーは返らないが、処理に影響が出ることがある。",
       "depth": "detail",
       "sources": [
         {

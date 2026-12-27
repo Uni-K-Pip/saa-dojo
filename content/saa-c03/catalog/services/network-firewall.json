@@ -159,12 +159,12 @@
       "id": "network-firewall.resolved-ip-check",
       "title": "HTTPS の許可リストで SNI と宛先 IP の両方を照合する",
       "kind": "feature",
-      "text": "AWS Network Firewall のポリシーで解決済み IP の検証を設定し、ドメインの許可リストの照合対象に、TLS の SNI（クライアントが示す接続先の名前）と、宛先 IP の解決元のドメインの両方を選ぶと、両方の条件に合う通信だけを許可する。SNI がドメインに一致し、宛先 IP アドレスも、Route 53 VPC Resolver（旧称 Route 53 Resolver）が同じドメインを解決して得たものである必要がある。検証に使うのは、指定した DNS Firewall ルールグループを関連付けた VPC が送る応答である。",
+      "text": "AWS Network Firewall のポリシーで解決済み IP の検証を有効にすると、宛先 IP が、Route 53 VPC Resolver（旧称 Route 53 Resolver）がドメインの DNS 応答で返したものかを確かめる。応答は、指定した DNS Firewall ルールグループを関連付けた VPC が送ったものに限る。許可リストの照合対象に、TLS の SNI（クライアントが示す接続先の名前）と、宛先 IP の解決元のドメインの両方を選ぶと、許可のルールは両方が合う通信に一致する。合わない HTTPS 通信を許可リストが拒否するのは、ポリシーが既定のアクション順序のときである。厳密順序ではこの拒否は適用されず、ポリシーの既定アクションで破棄を設定できる。",
       "depth": "detail",
       "sources": [
         {
-          "title": "RulesSourceList",
-          "url": "https://docs.aws.amazon.com/network-firewall/latest/APIReference/API_RulesSourceList.html"
+          "title": "Stateful domain list rule groups in AWS Network Firewall",
+          "url": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-domain-names.html"
         },
         {
           "title": "FirewallPolicy",

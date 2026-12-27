@@ -62,7 +62,7 @@
       ]
     },
     {
-      "text": "プライベートサブネットから IPv4 でインターネットへ出るには、NAT ゲートウェイが必要になる",
+      "text": "プライベートサブネットから IPv4 でインターネットへ出るには、NAT デバイス（NAT ゲートウェイか NAT インスタンス）が必要になる",
       "factRefs": [
         "vpc.subnet-types",
         "vpc.egress-only-igw"
@@ -1038,15 +1038,19 @@
       "id": "vpc.route-priority-prefix-list",
       "title": "プレフィックスリストを参照するルートの優先順位",
       "kind": "feature",
-      "text": "ルートテーブルにプレフィックスリストを参照するルートがあっても、重なるルートでは、伝播ルート、静的ルート、プレフィックスリストを参照するルートのどれであっても、より具体的なルートが常に優先される。伝播ルートとプレフィックスリストを参照するルートが一致するときは、プレフィックスリストを参照するルートが優先される。",
+      "text": "ルートテーブルにプレフィックスリストを参照するルートがあっても、重なるルートでは、伝播ルート、静的ルート、プレフィックスリストを参照するルートのどれであっても、より具体的なルートが常に優先される（Site-to-Site VPN や Direct Connect からの伝播ルートが、VPC の local ルートと重なるときを除く）。伝播ルートとプレフィックスリストを参照するルートが一致するときは、プレフィックスリストを参照するルートが優先される。",
       "depth": "detail",
       "sources": [
         {
           "title": "How route priority works - Amazon Virtual Private Cloud",
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html"
+        },
+        {
+          "title": "Route tables and AWS Site-to-Site VPN route priority",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-route-priority.html"
         }
       ],
-      "checkedAt": "2026-11-24"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "vpc.sg-web-server-https-rule",
@@ -1080,7 +1084,7 @@
       "id": "vpc.data-transfer-cross-az",
       "title": "EC2 などの AZ をまたぐ転送は入りと出の両方に料金がかかる",
       "kind": "pricing",
-      "text": "同じリージョンでも、EC2、Redshift、DAX のインスタンスとネットワークインターフェイスで、アベイラビリティーゾーンをまたぐデータ転送には、入る向きと出る向きのそれぞれに料金がかかる。ゾーンをまたぐ EC2 と RDS の間の転送では、EC2 の側の出入りに料金がかかり、RDS の側には追加の料金がかからない。RDS のマルチ AZ 配置で、プライマリとスタンバイの間の複製にかかるデータ転送は無料である。同じ VPC 内で、EC2 インスタンスと Classic Load Balancer や Application Load Balancer の間をプライベート IP アドレスで転送する分も無料である。",
+      "text": "同じリージョンでも、EC2、Redshift、DAX のインスタンスや Elastic Network Interface（ENI）が、アベイラビリティーゾーン（AZ）をまたいで転送するデータには、入る向きと出る向きのそれぞれに料金がかかる。異なる AZ にある EC2 インスタンスと VPC 内の RDS の DB インスタンスの間では、EC2 側の出入りに料金がかかり、RDS 側に追加の料金はかからない。RDS のマルチ AZ 配置で、プライマリとスタンバイの間の複製にかかるデータ転送は無料である。同じ VPC 内の EC2 インスタンスと Classic Load Balancer や Application Load Balancer の間を、プライベート IP アドレスで転送する分も無料である。",
       "depth": "core",
       "sources": [
         {

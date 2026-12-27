@@ -244,15 +244,19 @@
       "id": "emr.long-running-charges",
       "title": "長時間稼働のクラスターは終了するまで料金がかかる",
       "kind": "pricing",
-      "text": "Amazon EMR の長時間稼働（long-running）のクラスターは、利用者が終了させるための対応をするまで稼働を続け、料金がかかり続ける。",
+      "text": "Amazon EMR の長時間稼働（long-running）のクラスターは、自動終了ポリシーを付けていなければ、利用者が終了させるための対応をするまで稼働を続け、料金がかかり続ける。",
       "depth": "core",
       "sources": [
         {
           "title": "Configuring an Amazon EMR cluster to continue or terminate after step execution",
           "url": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-longrunning-transient.html"
+        },
+        {
+          "title": "Using an auto-termination policy for Amazon EMR cluster cleanup",
+          "url": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-auto-termination-policy.html"
         }
       ],
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "emr.long-running-large-scale",
@@ -322,7 +326,7 @@
       "id": "emr.idle-auto-termination",
       "title": "アイドル時間でクラスターを自動終了する",
       "kind": "feature",
-      "text": "Amazon EMR のクラスターに自動終了ポリシーを付けると、指定したアイドル時間（使われていない時間）が過ぎたあとに、クラスターが自動で終了する。使われていないクラスターを監視して、手動で終了する必要がない。EMR 6.4.0 以降では、コンソールで新しいクラスターを作ると、自動終了が既定で有効になる。",
+      "text": "Amazon EMR のクラスターに自動終了ポリシーを付けると、指定したアイドル時間（EMR がアイドルと判定している時間）が過ぎたあとに、クラスターが自動で終了する。使われていないクラスターを監視して、手動で終了する必要がない。ただし、Presto、Trino、HBase など、YARN を使わないアプリケーションを使う場合は、自動終了に対応しない。EMR 6.4.0 以降では、コンソールで新しいクラスターを作ると、自動終了が既定で有効になる。",
       "depth": "detail",
       "sources": [
         {

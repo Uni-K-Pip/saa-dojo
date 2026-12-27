@@ -248,7 +248,7 @@
       "kind": "constraint",
       "text": "FIFO トピックのメッセージグループ ID は、購読した SQS FIFO キューへ渡されるが、SQS 標準キューには渡されない。標準キューでは、メッセージの順序は保証されない。",
       "trap": "FIFO トピックでも、購読先が標準キューなら順序は保証されない。",
-      "depth": "detail",
+      "depth": "core",
       "sources": [
         {
           "title": "Amazon SNS message grouping for FIFO topics",
@@ -305,8 +305,8 @@
       "id": "sns.retries-aws-endpoints",
       "title": "SQS と Lambda への配信は長い期間再試行される",
       "kind": "quota",
-      "text": "SQS や Lambda といった AWS が管理する宛先でサーバー側のエラーがあると、SNS は合計 100,015 回、約 23 日にわたって配信を再試行する。この配信ポリシーは SNS が定義していて、HTTP/S を除いて変えられない。ポリシーを使い切ると、SNS は再試行をやめる。購読に DLQ を付けていなければ、メッセージは破棄される。",
-      "examPoint": "SQS・Lambda への配信は、サーバー側のエラーなら約 23 日再試行される。",
+      "text": "宛先の SQS や Lambda でサーバー側のエラーが起きると、SNS は最大 100,015 回、約 23 日にわたって配信を再試行する。再試行のしかたを決める配信ポリシーは SNS が定義していて、変えられるのは HTTP/S の宛先だけである。ポリシーの再試行を使い切ると、SNS は再試行をやめる。購読に DLQ を付けていなければ、メッセージは破棄される。",
+      "examPoint": "SQS・Lambda への配信は、サーバー側のエラーなら最大 100,015 回、約 23 日にわたって再試行される。",
       "depth": "core",
       "sources": [
         {
@@ -318,7 +318,7 @@
           "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-dead-letter-queues.html"
         }
       ],
-      "checkedAt": "2026-11-21",
+      "checkedAt": "2026-12-27",
       "recheck": "default-value"
     },
     {

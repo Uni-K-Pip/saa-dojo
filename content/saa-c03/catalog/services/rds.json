@@ -345,8 +345,8 @@
       "id": "rds.snapshot-export-s3",
       "title": "スナップショットの S3 へのエクスポート",
       "kind": "feature",
-      "text": "RDS for MySQL、RDS for MariaDB、RDS for PostgreSQL では、DB スナップショットのデータを、同じリージョンの S3 バケットへエクスポートでき、圧縮された Apache Parquet 形式で保存される。RDS for Db2、RDS for Oracle、RDS for SQL Server では使えない。エクスポートはバックグラウンドで動き、稼働中のデータベースの性能に影響しない。エクスポートしたデータは、Athena や Redshift Spectrum で直接分析できる。",
-      "examPoint": "MySQL・MariaDB・PostgreSQL のデータを非常に長い期間バックアップとして残すなら、スナップショットのデータを S3 へエクスポートする。エクスポートしたデータは Athena で直接分析できる。",
+      "text": "RDS for MySQL、RDS for MariaDB、RDS for PostgreSQL の対応するバージョンとリージョンでは、DB スナップショットのデータを、同じリージョンの S3 バケットへエクスポートできる。RDS for Db2、RDS for Oracle、RDS for SQL Server では使えない。エクスポートはバックグラウンドで動き、稼働中のデータベースの性能に影響しない。データは圧縮された Apache Parquet 形式で保存され、Athena や Redshift Spectrum で直接分析できる。",
+      "examPoint": "MySQL・MariaDB・PostgreSQL のデータを非常に長い期間残し、DB インスタンスへの直接の復元が要らないなら、スナップショットのデータを S3 へエクスポートする。データは Athena で直接分析できるが、DB インスタンスへ直接復元することはできない。",
       "depth": "core",
       "sources": [
         {
@@ -651,7 +651,7 @@
       "id": "rds.sqlserver-winauth-forest-trust",
       "title": "オンプレミスの AD は信頼関係か直接参加で Windows 認証に使う",
       "kind": "feature",
-      "text": "オンプレミスや自己管理（セルフホスト）の Microsoft Active Directory（AD）で RDS for SQL Server の Windows 認証を使う方法は 2 つある。1 つは、AWS Managed Microsoft AD との間にフォレストの信頼関係を作る方法で、信頼は一方向でも双方向でもよい。もう 1 つは、DB インスタンスを自己管理の AD のドメインに直接参加させる方法で、フォレストの信頼関係は要らない。",
+      "text": "RDS for SQL Server の Windows 認証には、オンプレミスや自己管理（セルフホスト）の Microsoft Active Directory（AD）も使える。AWS Managed Microsoft AD との間にフォレストの信頼関係を作る方法では、信頼は一方向でも双方向でもよい。DB インスタンスを自己管理の AD のドメインに直接参加させる方法では、フォレストの信頼関係は要らない。",
       "depth": "detail",
       "sources": [
         {

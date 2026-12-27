@@ -661,7 +661,7 @@
       "id": "dynamodb.global-conflict",
       "title": "MREC で同じ項目の更新が競合すると、最後の書き込みが残る",
       "kind": "feature",
-      "text": "グローバルテーブルの既定の整合性モードであるマルチリージョン結果整合性（MREC）は、非同期の複製で、異なるリージョンで同じ項目が同時に更新された場合は、最後に書き込まれた値を採用する last-writer-wins で競合を解決する。",
+      "text": "グローバルテーブルのマルチリージョン結果整合性（MREC）では、書き込みがリージョン間で非同期に複製される。異なるリージョンで同じ項目がほぼ同時に更新されて競合すると、最後の書き込みが採用される（last-writer-wins）。",
       "trap": "MREC で、異なるリージョンでの同じ項目への書き込みが競合すると、両方は残らず、先の書き込みは失われる",
       "depth": "core",
       "sources": [
@@ -674,8 +674,7 @@
           "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-global-table-design.html"
         }
       ],
-      "checkedAt": "2026-12-27",
-      "recheck": "default-value"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "dynamodb.ttl",
@@ -1208,7 +1207,7 @@
       "id": "dynamodb.restore-manual-settings",
       "title": "復元したテーブルで手動で設定する物",
       "kind": "constraint",
-      "text": "DynamoDB 自身の機能でテーブルを復元したときは、復元したテーブルに、Auto Scaling のポリシー、IAM ポリシー、タグ、ストリームの設定、TTL、削除保護、ポイントインタイムリカバリ（PITR）の設定を、手動で設定する必要がある。これは、オンデマンドバックアップからの復元でも、PITR での復元でも同じである。このほか、オンデマンドバックアップからの復元では Amazon CloudWatch のメトリクスとアラームを、PITR での復元では Amazon CloudWatch Events のメトリクスとアラームと、CloudWatch Contributor Insights の設定を、手動で設定する。",
+      "text": "DynamoDB 自身の機能で、オンデマンドバックアップかポイントインタイムリカバリ（PITR）からテーブルを復元したときは、復元したテーブルに、Auto Scaling のポリシー、IAM ポリシー、タグ、ストリーム、TTL、削除保護、PITR を手動で設定する必要がある。メトリクスとアラームも手動で設定する。その対象は、オンデマンドバックアップからの復元では Amazon CloudWatch、PITR での復元では Amazon EventBridge（旧称 CloudWatch Events）である。PITR での復元では、CloudWatch Contributor Insights も手動で設定する。",
       "depth": "detail",
       "sources": [
         {
@@ -1218,9 +1217,13 @@
         {
           "title": "Restore a table in DynamoDB",
           "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/pointintimerecovery_restores.html"
+        },
+        {
+          "title": "Amazon SQS, Amazon SNS, or Amazon EventBridge?",
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/sns-or-sqs-or-eventbridge.html"
         }
       ],
-      "checkedAt": "2026-12-26"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "dynamodb.restore-override-settings",
@@ -1475,7 +1478,7 @@
       "id": "dynamodb.transaction-capacity",
       "title": "トランザクションの書き込みは 2 倍の容量を使う",
       "kind": "quota",
-      "text": "DynamoDB のトランザクションは、項目ごとに、準備とコミットの 2 回の読み取りまたは書き込みを行う。たとえば、500 バイトの項目は、通常の書き込みなら 1 秒に 1 回で 1 書き込みキャパシティユニット（WCU）だが、トランザクションでは 2 WCU が必要になる。この項目を 3 つ書き込むトランザクションを 1 秒に 1 回実行するには、6 WCU が必要である。",
+      "text": "DynamoDB のトランザクションは、項目ごとに、準備とコミットの 2 回の読み取りまたは書き込みを行う。たとえば、プロビジョンドモードで 500 バイトの項目を毎秒 1 回書き込むには、通常の書き込みなら 1 書き込みキャパシティユニット（WCU）、トランザクションなら 2 WCU が必要になる。この項目を 3 つ書き込むトランザクションを毎秒 1 回実行するには、6 WCU が必要である。",
       "depth": "detail",
       "sources": [
         {
@@ -1485,6 +1488,10 @@
         {
           "title": "DynamoDB provisioned capacity mode",
           "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/provisioned-capacity-mode.html"
+        },
+        {
+          "title": "DynamoDB read and write operations",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/read-write-operations.html"
         }
       ],
       "checkedAt": "2026-12-27"

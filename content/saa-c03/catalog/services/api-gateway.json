@@ -32,7 +32,7 @@
       ]
     },
     {
-      "text": "VPC 内や、Direct Connect で VPC につないだオンプレミスからだけ呼べる API にしたいときは、プライベート API",
+      "text": "公開インターネットを通さず、VPC のインターフェイスエンドポイント経由でだけ呼べる API にしたいときは、プライベート API",
       "factRefs": [
         "api-gateway.private-endpoint",
         "api-gateway.private-resource-policy"
@@ -262,18 +262,22 @@
     },
     {
       "id": "api-gateway.rest-vs-http-features",
-      "title": "REST API だけにある管理機能",
+      "title": "REST API にあって HTTP API にない機能",
       "kind": "constraint",
-      "text": "API キー、クライアントごとのレート制限と使用量プラン、リクエストの検証、AWS WAF との連携、プライベートエンドポイント、キャッシュ、カナリアリリースは REST API の機能で、HTTP API にはない。これらが要らなければ HTTP API で足りる。",
+      "text": "API キー、クライアントごとのレート制限と使用量プラン、リクエストの検証、AWS WAF との連携、プライベートエンドポイント、キャッシュ、カナリアリリース、AWS X-Ray のトレースなどは、REST API の機能で、HTTP API にはない。こうした REST API の機能が要らなければ、HTTP API を選ぶ。",
       "examPoint": "「使用量プランや WAF などが不要で低価格に」なら HTTP API。必要なら REST API。",
       "depth": "core",
       "sources": [
         {
           "title": "Choose between REST APIs and HTTP APIs",
           "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html"
+        },
+        {
+          "title": "Usage plans and API keys for REST APIs in API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "api-gateway.http-api-lower-price",

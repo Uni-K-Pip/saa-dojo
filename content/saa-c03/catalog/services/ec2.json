@@ -154,7 +154,7 @@
       "id": "ec2.public-ipv4-charged",
       "title": "パブリック IPv4 アドレスは料金の対象",
       "kind": "pricing",
-      "text": "AWS は、実行中のインスタンスに付いたパブリック IPv4 アドレスと Elastic IP アドレスを含め、パブリック IPv4 アドレスに料金をかける。ただし、利用者が自分の IPv4 アドレスを AWS に持ち込んで使う場合（BYOIP）、そのアドレスには料金がかからない。ロードバランサーの背後に置いてインスタンスの自動割り当てを無効にしたり、NAT ゲートウェイや PrivateLink を使ったりすると、使うアドレスの数を減らせる。",
+      "text": "AWS は、実行中のインスタンスに付いたパブリック IPv4 アドレスと Elastic IP アドレスを含め、パブリック IPv4 アドレスに料金をかける。ただし、利用者が自分の IPv4 アドレスを AWS に持ち込んで使う場合（BYOIP）、そのアドレスには料金がかからない。",
       "depth": "core",
       "sources": [
         {
@@ -166,7 +166,8 @@
           "url": "https://aws.amazon.com/vpc/pricing/"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-27",
+      "examPoint": "インスタンスをロードバランサーの背後に置いてパブリック IP の自動割り当てを無効にするか、プライベートサブネットに移してパブリック IP アドレスを外し、NAT ゲートウェイを使うと、料金の対象になるアドレスの数を減らせる。"
     },
     {
       "id": "ec2.hibernate-overview",
@@ -385,13 +386,9 @@
       "title": "スポットインスタンスの中断時の動作",
       "kind": "feature",
       "text": "スポットリクエストを作成するときに、中断時の動作を指定できる。中断時の動作には停止、休止、終了がある。指定しなければ、EC2 は中断時にスポットインスタンスを終了する。",
-      "trap": "スポットインスタンスはいつでも中断される可能性がある。大事なデータは、インスタンスが終了しても影響を受けない場所（Amazon S3、Amazon EBS など）に定期的に保存する。",
+      "trap": "スポットインスタンスはいつでも中断される可能性がある。大事なデータは、インスタンスが終了しても影響を受けない場所（Amazon S3 や、終了後も残す設定にした Amazon EBS ボリュームなど）に定期的に保存する。",
       "depth": "core",
       "sources": [
-        {
-          "title": "Spot Instance interruptions",
-          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-interruptions.html"
-        },
         {
           "title": "Prepare for Spot Instance interruptions",
           "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/prepare-for-interruptions.html"
@@ -399,9 +396,13 @@
         {
           "title": "Behavior of Spot Instance interruptions",
           "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/interruption-behavior.html"
+        },
+        {
+          "title": "Preserve data when an instance is terminated",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html"
         }
       ],
-      "checkedAt": "2026-11-25",
+      "checkedAt": "2026-12-27",
       "recheck": "default-value"
     },
     {
@@ -583,7 +584,7 @@
       "id": "ec2.capacity-reservation",
       "title": "オンデマンドキャパシティ予約",
       "kind": "feature",
-      "text": "キャパシティ予約は、特定の AZ のコンピューティング容量を、期間を問わず予約する機能である。すぐに使う予約には期間の約束がなく、いつでも変更でき、キャンセルすれば容量が解放されて課金も止まる。インスタンスタイプ、プラットフォーム、AZ、テナンシーが一致するインスタンスが、予約した容量を使う。",
+      "text": "キャパシティ予約は、特定の AZ のコンピューティング容量を、期間を問わず予約する機能である。すぐに使う予約には期間の約束がなく、いつでも変更でき、キャンセルすれば容量が解放されて課金も止まる。既定では、インスタンスタイプ、プラットフォーム、AZ、テナンシーが一致するインスタンスが、予約した容量を使う。",
       "examPoint": "決まった日に特定の AZ で確実に起動したいとき。",
       "depth": "core",
       "sources": [
@@ -592,7 +593,8 @@
           "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     },
     {
       "id": "ec2.capacity-reservation-charges",
@@ -657,7 +659,7 @@
       "title": "インスタンスメタデータサービス（IMDSv2）",
       "kind": "feature",
       "text": "インスタンスメタデータは、インスタンス内から 169.254.169.254 のサービスで取得できる。IMDSv2 はセッション方式で、PUT リクエストでセッショントークン（有効期間は最長 6 時間）を作り、以降の GET にそのトークンを付ける。既定では IMDSv1 と IMDSv2 の両方が使え、インスタンスごとに IMDSv2 だけを受け付ける設定にできる。ただし、Amazon Linux 2023 の AMI から起動したインスタンスは、既定で IMDSv2 が必須になる。",
-      "examPoint": "SSRF などへの防御を強めるには、IMDSv2 を必須にして IMDSv1 の呼び出しを失敗させる。",
+      "examPoint": "IMDSv2 には、SSRF などの脆弱性を突いたメタデータへのアクセスに対する保護が加わっている。IMDSv2 を必須にすると、IMDSv1 の呼び出しは失敗する。",
       "depth": "core",
       "sources": [
         {
@@ -667,6 +669,10 @@
         {
           "title": "IMDSv2",
           "url": "https://docs.aws.amazon.com/linux/al2023/ug/imdsv2.html"
+        },
+        {
+          "title": "Security Hub CSPM controls for Amazon EC2",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/ec2-controls.html"
         }
       ],
       "checkedAt": "2026-12-27",
@@ -799,13 +805,17 @@
       "id": "ec2.monitoring-basic-detailed",
       "title": "基本モニタリングと詳細モニタリングの間隔",
       "kind": "feature",
-      "text": "EC2 は既定で、インスタンスのメトリクスを CloudWatch に送り、各データポイントは 5 分間の活動を対象とする（基本モニタリング）。詳細モニタリングを有効にすると、既定の各メトリクスのデータポイントは 1 分間の活動を対象とする。ただし、ステータスチェックのメトリクスは、既定で 1 分間隔で、無料で使える。",
-      "examPoint": "メトリクスの間隔を 1 分に短くしたいときは、詳細モニタリングを有効にする。",
+      "text": "EC2 は、インスタンスのメトリクスを CloudWatch に送る。既定の基本モニタリングでは、ステータスチェックのメトリクスは 1 分間隔、そのほかの既定のメトリクスは 5 分間隔である。詳細モニタリングを有効にすると、インスタンスの既定のメトリクスを 1 分間隔で受け取れる。",
+      "examPoint": "インスタンスの既定のメトリクスを、5 分ではなく 1 分の間隔で見たいときは、詳細モニタリングを有効にする。",
       "depth": "core",
       "sources": [
         {
           "title": "CloudWatch metrics that are available for your instances",
           "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html"
+        },
+        {
+          "title": "Manage detailed monitoring for your EC2 instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-detailed-monitoring.html"
         }
       ],
       "checkedAt": "2026-12-27",
@@ -1634,7 +1644,7 @@
       "id": "ec2.root-volume-delete-on-termination",
       "title": "終了後もルートボリュームを残す設定",
       "kind": "feature",
-      "text": "EC2 インスタンスを終了すると、EBS ボリュームは、ボリュームごとの DeleteOnTermination 属性が true なら削除され、false なら残る。起動時に接続したルートボリュームは、既定で削除される。終了後もルートボリュームのデータを残すには、この属性を false にする。起動時にも、実行中のインスタンスにも設定できる。残したボリュームには料金がかかり続ける。",
+      "text": "EC2 インスタンスを終了すると、EBS ボリュームは、ボリュームごとの DeleteOnTermination 属性が true なら削除され、false なら残る。起動時に接続したルートボリュームは、既定で削除される。終了後もルートボリュームのデータを残すには、起動時か実行中に、この属性を false に変える。",
       "depth": "detail",
       "sources": [
         {
@@ -1649,7 +1659,7 @@
       "id": "ec2.capacity-reservation-targeted",
       "title": "キャパシティ予約を使うインスタンスを絞る",
       "kind": "feature",
-      "text": "キャパシティ予約の既定（open）では、インスタンスタイプ、プラットフォーム、AZ、テナンシーが一致するインスタンスを起動すると、自動的に予約した容量に入る。予約の作成時に targeted を選ぶと、これらの属性が一致し、かつその予約を明示的に指定したインスタンスだけが、予約した容量を使える。",
+      "text": "すぐに使うキャパシティ予約の既定（open）では、インスタンスタイプ、プラットフォーム、AZ、テナンシーが一致するインスタンスを起動すると、自動的に予約した容量に入る。予約の作成時に targeted を選ぶと、これらの属性が一致し、かつその予約を明示的に指定したインスタンスだけが、予約した容量を使える。",
       "depth": "detail",
       "sources": [
         {
@@ -1696,7 +1706,7 @@
       "id": "ec2.c5-m5-r5-memory-per-vcpu",
       "title": "C5・M5・R5 の large サイズのメモリ量",
       "kind": "feature",
-      "text": "EC2 の仕様表で large サイズを比べると、c5.large、m5.large、r5.large の vCPU はどれも 2 で、メモリは順に 4 GiB、8 GiB、16 GiB である。vCPU 1 つあたりのメモリは 2 GiB、4 GiB、8 GiB となり、c5.large、m5.large、r5.large の順に多くなる。",
+      "text": "EC2 の仕様表で large サイズを比べると、c5.large、m5.large、r5.large の vCPU はどれも 2 で、メモリは 4 GiB、8 GiB、16 GiB の順に多くなる。",
       "depth": "detail",
       "sources": [
         {

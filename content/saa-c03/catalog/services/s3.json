@@ -180,7 +180,7 @@
       "id": "s3.acl-disabled-default",
       "title": "新しく作成する汎用バケットでは、既定で ACL が無効",
       "kind": "feature",
-      "text": "新しく作成する S3 の汎用バケットでは、既定で Object Ownership が「バケット所有者強制」になり、ACL は無効である。この設定のバケットでは、バケット所有者がすべてのオブジェクトを所有し、アクセスはポリシーで管理する。ACL を設定・更新するリクエストは失敗する。ただし、PUT によるアップロードは、ACL を指定しないものと、bucket-owner-full-control の既定 ACL か、XML で表した同等の ACL を指定したものを受け付ける。",
+      "text": "新しく作成する S3 の汎用バケットでは、既定で Object Ownership が「バケット所有者強制」になり、ACL は無効である。この設定のバケットでは、バケット所有者がすべてのオブジェクトを所有し、アクセスはポリシーで管理する。ACL を設定・更新するリクエストは失敗する。PUT によるアップロードで受け付けるのは、ACL を指定しないものと、あらかじめ定義された ACL の bucket-owner-full-control か、XML で表した同等の ACL を指定したものに限られる。",
       "depth": "detail",
       "sources": [
         {
@@ -1449,17 +1449,21 @@
     },
     {
       "id": "s3.lifecycle-no-30-day-wait-ia",
-      "title": "Standard-IA と One Zone-IA への即日の移行",
+      "title": "Standard-IA と One Zone-IA への移行に 30 日の待ちは不要",
       "kind": "feature",
-      "text": "S3 ライフサイクルのルールで、オブジェクトを作成した当日（作成から 0 日後）から S3 Standard-IA と S3 One Zone-IA へ移行できる。2026 年 7 月 16 日の更新で、S3 Standard に 30 日間置いてからでないと移行できないという以前の制約がなくなった。",
+      "text": "S3 ライフサイクルのルールでは、S3 Standard-IA と S3 One Zone-IA への移行を、オブジェクトの作成から 0 日後に指定できる。この場合の期日は、作成後の最初の午前 0 時（UTC）である。2026 年 7 月 16 日の更新で、S3 Standard に 30 日間置いてからでないと移行できないという以前の制約がなくなった。",
       "depth": "detail",
       "sources": [
         {
           "title": "Amazon S3 removes 30-day minimum for transitions to S3 Standard-IA and S3 One Zone-IA - AWS",
           "url": "https://aws.amazon.com/about-aws/whats-new/2026/07/s3-removes-30-day-transitions-standard-ia-one-zone-ia/"
+        },
+        {
+          "title": "Lifecycle configuration elements",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html"
         }
       ],
-      "checkedAt": "2026-12-06"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "s3.rrs-not-recommended",
@@ -1737,6 +1741,10 @@
         {
           "title": "Deleting Amazon S3 objects",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjects.html"
+        },
+        {
+          "title": "Naming Amazon S3 objects",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-keys.html"
         }
       ],
       "checkedAt": "2026-12-27",
@@ -1903,7 +1911,7 @@
       "title": "S3 のダウンロード料金を支払う側",
       "kind": "pricing",
       "text": "リクエスタ支払いに設定していない S3 の汎用バケットでは、ダウンロードのリクエスト料金とデータ転送料金は、原則としてバケット所有者が支払う。S3 Transfer Acceleration でインターネットへのダウンロードを高速化すると、データ転送料金に加えて、高速化の料金がかかる。",
-      "depth": "detail",
+      "depth": "core",
       "sources": [
         {
           "title": "Using Requester Pays general purpose buckets for storage transfers and usage",
@@ -1984,7 +1992,7 @@
       "id": "s3.account-regional-namespace",
       "title": "自分のアカウントだけが使えるバケットの名前空間",
       "kind": "feature",
-      "text": "汎用バケットを作るとき、共有のグローバルな名前空間か、アカウントのリージョン別の名前空間（account regional namespace）かを選べる。後者にバケットを作れるのは自分のアカウントだけで、そこに新しく作ったバケットと同じ名前のバケットを、ほかのアカウントが作り直すことはできない。バケット名の末尾には、アカウント ID とリージョンコードを含み、-an で終わる接尾辞が付く。",
+      "text": "汎用バケットを作るとき、共有のグローバルな名前空間か、アカウントのリージョン別の名前空間（account regional namespace）かを選べる。後者は、グローバルな名前空間の中に確保された区画で、そこにバケットを作れるのは自分のアカウントだけである。この区画に新しく作ったバケットと同じ名前のバケットを、ほかのアカウントが作り直すことはできない。バケット名の末尾には、アカウント ID とリージョンコードを含み、-an で終わる接尾辞が付く。",
       "depth": "detail",
       "sources": [
         {
@@ -2078,7 +2086,7 @@
       "id": "s3.update-encryption-limits",
       "title": "コピーなしの暗号化の変更で対象にならないもの",
       "kind": "constraint",
-      "text": "S3 の UpdateObjectEncryption（データをコピーせずに暗号化を変更する操作）は、暗号化されていないオブジェクトと、DSSE-KMS か SSE-C で暗号化されたオブジェクトには使えない。バージョン ID を指定しないと現行バージョンが対象になり、以前のバージョンを変更するには、その ID を指定する必要がある。Object Lock のコンプライアンスモードの保持期間が適用されたオブジェクトには使えない。ガバナンスモードの保持期間かリーガルホールドがある場合は、先にそれを解除する必要がある。",
+      "text": "S3 の UpdateObjectEncryption（データをコピーせずに暗号化を変更する操作）は、暗号化されていないオブジェクトと、DSSE-KMS か SSE-C で暗号化されたオブジェクトには使えない。Object Lock のコンプライアンスモードの保持期間が適用されたオブジェクトにも使えない。ガバナンスモードの保持期間かリーガルホールドがある場合は、先にそれを解除する必要がある。",
       "depth": "detail",
       "sources": [
         {
@@ -2086,8 +2094,7 @@
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/update-sse-encryption.html"
         }
       ],
-      "checkedAt": "2026-12-27",
-      "recheck": "default-value"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "s3.mrap-read-write-routing",
@@ -2145,9 +2152,9 @@
     },
     {
       "id": "s3.lifecycle-days-rounding",
-      "title": "ライフサイクルの日数指定で決まる実行の時点",
+      "title": "作成からの日数で指定したライフサイクルの期日",
       "kind": "feature",
-      "text": "S3 ライフサイクルで移行や有効期限を日数で指定すると、オブジェクトの作成時刻にその日数を足し、次の日の午前 0 時（UTC）に切り上げた時点が、実行の期日になる。例えば、1 月 15 日 10:30（UTC）に作成したオブジェクトの移行を 3 日で指定すると、期日は 1 月 19 日 0:00（UTC）になる。",
+      "text": "S3 ライフサイクルで、オブジェクトの移行や有効期限を作成からの日数で指定すると、作成時刻にその日数を足し、次の日の午前 0 時（UTC）に切り上げた時点が期日になる。例えば、1 月 15 日 10:30（UTC）に作成したオブジェクトの移行を 3 日で指定すると、期日は 1 月 19 日 0:00（UTC）になる。",
       "depth": "detail",
       "sources": [
         {
@@ -2161,7 +2168,7 @@
       "id": "s3.lifecycle-expired-storage-charge",
       "title": "期限切れの S3 Standard のオブジェクトの保存料",
       "kind": "pricing",
-      "text": "バージョニングを一度も有効にしていないバケットでは、S3 ライフサイクルの有効期限を過ぎたオブジェクトは、非同期で完全に削除される。S3 Standard のオブジェクトなら、実際の削除が有効期限より遅れても、期限後の保存料はかからない。",
+      "text": "バージョニングを一度も有効にしていないバケットで、S3 Standard のオブジェクトが S3 ライフサイクルのルールによって期限切れになった場合、実際の削除が遅れても、期限後の保存料はかからない。",
       "depth": "detail",
       "sources": [
         {

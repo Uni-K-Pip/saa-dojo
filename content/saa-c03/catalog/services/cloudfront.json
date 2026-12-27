@@ -397,15 +397,19 @@
       "id": "cloudfront.signer-behavior-scope",
       "title": "署名者はキャッシュビヘイビアに追加して有効になる",
       "kind": "feature",
-      "text": "署名者をキャッシュビヘイビアに追加すると、そのビヘイビアに一致するファイルへのアクセスに署名付き URL・Cookie が必須になる。署名のないリクエストは拒否される。ビヘイビアごとに設定できるが、パスパターンの順序は最初に一致したものが使われるため注意する。",
+      "text": "署名者をキャッシュビヘイビアに追加すると、そのビヘイビアに一致するファイルへのアクセスに署名付き URL か署名付き Cookie が必須になり、有効なものがないリクエストは拒否される。ただし、OPTIONS リクエスト（ブラウザーが CORS の事前確認で送るものなど）には、どちらも要らない。リクエストが複数のビヘイビアのパスパターンに一致するときは、最初に一致したビヘイビアの設定に従う。",
       "depth": "detail",
       "sources": [
         {
           "title": "Specify signers that can create signed URLs and signed cookies - Amazon CloudFront",
           "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-trusted-signers.html"
+        },
+        {
+          "title": "Use signed URLs - Amazon CloudFront",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "cloudfront.geo-restriction",
@@ -620,7 +624,7 @@
       "id": "cloudfront.origin-protocol-separate",
       "title": "オリジンとの HTTPS の決まり方はオリジンの種類で違う",
       "kind": "constraint",
-      "text": "ビューアープロトコルポリシーでは、ビューアーと CloudFront の間の通信で HTTPS を必須にできる。CloudFront とカスタムオリジンの間でも HTTPS を必須にするには、オリジンプロトコルポリシーを別に設定する必要がある。ウェブサイトエンドポイントではない通常の S3 バケットがオリジンなら、CloudFront はビューアーが使ったプロトコルで S3 へ転送する。ただし、OAC でリクエストに常に署名する設定にすると、S3 との通信は常に HTTPS になる。",
+      "text": "ビューアープロトコルポリシーでは、ビューアーと CloudFront の間で HTTPS を必須にできる。CloudFront とカスタムオリジンの間でも HTTPS を必須にするには、オリジンプロトコルポリシーを別に設定する。オリジンがウェブサイトエンドポイントではない通常の S3 バケットで、OAC を使わない場合、CloudFront はビューアーと同じプロトコルで S3 へ転送する。OAC でリクエストに常に署名する設定なら、S3 との通信は常に HTTPS になる。",
       "trap": "ビューアー側を HTTPS のみにしても、カスタムオリジンとの通信まで暗号化されるとは限らない。",
       "depth": "core",
       "sources": [
@@ -1173,7 +1177,7 @@
       "id": "cloudfront.signed-url-any-ip",
       "title": "署名付き URL を使える IP アドレス",
       "kind": "feature",
-      "text": "CloudFront は、署名付き URL の署名が有効で、期限などのポリシーの条件を満たすリクエストに、ファイルを返す。カスタムポリシーで IP アドレスを指定しなければ、この条件を満たす限り、どの IP アドレスからでもアクセスできる。アクセス元を制限するには、カスタムポリシーで IPv4 アドレスか、その範囲を 1 つ指定する。",
+      "text": "CloudFront の署名付き URL は、カスタムポリシーで IP アドレスを指定しなければ、署名が有効で、期限などのポリシーの条件を満たす限り、どの IP アドレスからでも使える。アクセス元を制限するには、カスタムポリシーで IPv4 アドレスか、その範囲を 1 つ指定する。このとき、ディストリビューションの IPv6 は有効にしない。",
       "depth": "detail",
       "sources": [
         {
@@ -1235,7 +1239,7 @@
       "id": "cloudfront.pay-as-you-go-request-free-tier",
       "title": "従量課金のリクエストの無料枠",
       "kind": "pricing",
-      "text": "Amazon CloudFront の従量課金では、エッジロケーションからインターネットへのデータ転送と、HTTP・HTTPS のリクエストに料金がかかる。料金ページの時点で、リクエストは毎月 1,000 万件まで無料である。",
+      "text": "Amazon CloudFront の従量課金の料金表では、HTTP・HTTPS のリクエストは毎月最初の 1,000 万件まで無料で、超えた分に料金がかかる。",
       "depth": "detail",
       "sources": [
         {
@@ -1249,7 +1253,7 @@
       "id": "cloudfront.flat-rate-plans",
       "title": "月額が決まった定額のプラン",
       "kind": "pricing",
-      "text": "Amazon CloudFront には、従量課金のほかに、CloudFront の配信と AWS WAF などの機能をまとめて月額で払う、定額のプランがある。定額のプランでは、通信の急増や攻撃があっても、超過料金はかからない。プランごとに月の使用量の枠があり、大きく超えた状態を続けると、配信が調整されることがある。",
+      "text": "Amazon CloudFront には、従量課金のほかに、CloudFront の配信と AWS WAF などの機能をまとめて月額で払う、定額のプランがある。プランごとに月の使用量の枠があるが、枠をどれだけ超えても、超過料金はかからない。通信の急増や攻撃があったときも同じである。",
       "depth": "detail",
       "sources": [
         {
