@@ -20,7 +20,7 @@ export function BackupReminder() {
     return typeof v === 'number' ? v : null;
   }, []);
   if (last === undefined) return null;
-  const first = events.length ? Math.min(...events.map((e) => e.at)) : null;
+  const first = events.reduce<number | null>((min, e) => (min === null || e.at < min ? e.at : min), null);
   if (!needsBackup(first, last, Date.now())) return null;
   return (
     <div className="notice warn" role="status">

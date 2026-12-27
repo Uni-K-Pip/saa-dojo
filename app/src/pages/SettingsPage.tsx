@@ -1,11 +1,12 @@
 // 設定: 試験日、1日の目標、テーマ、文字サイズ、くわしい説明の印、フラッシュカード、書き出し・読み込み、リセット、同期
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { appendEvent, getAllEvents, getDeviceId, LAST_BACKUP_KEY, mergeEvents, resetAllData, setMeta } from '../db/repo';
 import { backupFileName, makeBackup, parseBackup } from '../domain/backup';
 import type { FontSizeSetting, SettingKey, Settings, ThemeSetting } from '../domain/settings';
+import { lazyScreen } from '../components/lazyScreen';
 import { useStudy } from '../state/study';
 
-const SyncSection = lazy(() => import('../components/SyncSection'));
+const SyncSection = lazyScreen(() => import('../components/SyncSection'));
 
 const THEMES: { value: ThemeSetting; label: string }[] = [
   { value: 'system', label: '端末に合わせる' },
@@ -27,22 +28,46 @@ function useSetting() {
   };
 }
 
+/** 欄を離れたときに保存する入力欄。読み込みや同期で設定が変わったら、入力の途中でなければ欄にも反映する */
+function useDraft(saved: string, commit: (text: string) => boolean) {
+  const [text, setText] = useState(saved);
+  const [shown, setShown] = useState(saved);
+  const [editing, setEditing] = useState(false);
+  if (saved !== shown && !editing) {
+    setShown(saved);
+    setText(saved);
+  }
+  return {
+    value: text,
+    onChange: (e: ChangeEvent<HTMLInputElement>) => {
+      setEditing(true);
+      setText(e.target.value);
+    },
+    onBlur: () => {
+      if (!editing) return;
+      setEditing(false);
+      setShown(saved);
+      if (!commit(text)) setText(saved);
+    },
+  };
+}
+
 function GeneralSection() {
   const { settings } = useStudy();
   const set = useSetting();
-  const [goal, setGoal] = useState(settings.dailyGoal ? String(settings.dailyGoal) : '');
-  const [cards, setCards] = useState(String(settings.newCardsPerDay));
-  const commitGoal = () => {
-    const n = Number(goal);
-    if (goal.trim() === '') set('dailyGoal', null);
+  const goal = useDraft(settings.dailyGoal ? String(settings.dailyGoal) : '', (text) => {
+    const n = Number(text);
+    if (text.trim() === '') set('dailyGoal', null);
     else if (Number.isInteger(n) && n >= 1 && n <= 500) set('dailyGoal', n);
-    else setGoal(settings.dailyGoal ? String(settings.dailyGoal) : '');
-  };
-  const commitCards = () => {
-    const n = Number(cards);
-    if (Number.isInteger(n) && n >= 0 && n <= 200) set('newCardsPerDay', n);
-    else setCards(String(settings.newCardsPerDay));
-  };
+    else return false;
+    return true;
+  });
+  const cards = useDraft(String(settings.newCardsPerDay), (text) => {
+    const n = Number(text);
+    if (!Number.isInteger(n) || n < 0 || n > 200) return false;
+    set('newCardsPerDay', n);
+    return true;
+  });
   return (
     <section className="card" aria-labelledby="general-h">
       <h2 id="general-h">学習</h2>
@@ -52,11 +77,11 @@ function GeneralSection() {
       </label>
       <label className="field">
         <span>1日の目標（問題数。空欄なら試験日から逆算）</span>
-        <input type="number" inputMode="numeric" min={1} max={500} value={goal} onChange={(e) => setGoal(e.target.value)} onBlur={commitGoal} placeholder="自動" />
+        <input type="number" inputMode="numeric" min={1} max={500} {...goal} placeholder="自動" />
       </label>
       <label className="field">
         <span>フラッシュカードの1日あたりの新しいカード</span>
-        <input type="number" inputMode="numeric" min={0} max={200} value={cards} onChange={(e) => setCards(e.target.value)} onBlur={commitCards} />
+        <input type="number" inputMode="numeric" min={0} max={200} {...cards} />
       </label>
     </section>
   );

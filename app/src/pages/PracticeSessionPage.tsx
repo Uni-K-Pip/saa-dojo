@@ -3,7 +3,7 @@ import { use, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
-import { appendEvent } from '../db/repo';
+import { appendEvent, recordInSession } from '../db/repo';
 import { fileKeysFor, loadQuestionIndex, loadQuestionMap } from '../content/loader';
 import type { Question } from '../content/types';
 import type { Confidence, MissReason } from '../domain/events';
@@ -12,6 +12,8 @@ import type { PracticeSession } from '../domain/session';
 import { AnswerFeedback } from '../components/AnswerFeedback';
 import { QuestionView, selectionHint } from '../components/QuestionView';
 import { useStudy } from '../state/study';
+import { useSaveAction } from '../state/useSaveAction';
+import { SaveError } from '../components/SaveError';
 import { useCatalogContext } from '../state/useContent';
 import { createPracticeSession, updateSession } from '../state/sessions';
 import { loadLessons } from '../content/loader';
@@ -73,11 +75,10 @@ function PracticeRunner({ session }: { session: PracticeSession }) {
 function NextButton({ session, label }: { session: PracticeSession; label?: string }) {
   const last = session.index + 1 >= session.questionIds.length;
   const next = () =>
-    updateSession<PracticeSession>(session.id, (s) => ({
-      ...s,
-      index: s.index + 1,
-      ...(s.index + 1 >= s.questionIds.length ? { finishedAt: Date.now() } : {}),
-    }));
+    updateSession<PracticeSession>(session.id, (s) => {
+      if (s.index !== session.index) return s; // 別の画面で進めたあと
+      return { ...s, index: s.index + 1, ...(s.index + 1 >= s.questionIds.length ? { finishedAt: Date.now() } : {}) };
+    });
   return (
     <button type="button" className="btn primary" onClick={next}>
       {label ?? (last ? '結果を見る' : '次の問題へ')}
@@ -93,7 +94,7 @@ function QuestionStep({ session, q, position }: { session: PracticeSession; q: Q
   const result = session.results[q.id];
   const [selected, setSelected] = useState<string[]>([]);
   const [confidence, setConfidence] = useState<Confidence | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useSaveAction('回答を記録できませんでした。もう一度お試しください。');
   const startedAt = useRef(Date.now());
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -106,28 +107,19 @@ function QuestionStep({ session, q, position }: { session: PracticeSession; q: Q
   const ready = !hint && confidence !== null;
 
   async function submit() {
-    if (!ready || busy || !confidence) return;
-    setBusy(true);
-    try {
-      const correct = isCorrectSelection(q, selected);
-      const durationMs = Date.now() - startedAt.current;
-      const ev = await appendEvent({
-        type: 'answer',
-        questionId: q.id,
-        selected,
-        correct,
-        confidence,
-        mode: session.mode,
-        sessionId: session.id,
-        durationMs,
-      });
-      await updateSession<PracticeSession>(session.id, (s) => ({
-        ...s,
-        results: { ...s.results, [q.id]: { selected, confidence, correct, answerEventId: ev.eventId, durationMs } },
-      }));
-    } finally {
-      setBusy(false);
-    }
+    if (!ready || !confidence) return;
+    const correct = isCorrectSelection(q, selected);
+    const durationMs = Date.now() - startedAt.current;
+    await run(() =>
+      recordInSession<PracticeSession>(session.id, (s, make) => {
+        if (s.results[q.id]) return null; // 別の画面で回答済み
+        const events = make([
+          { type: 'answer', questionId: q.id, selected, correct, confidence, mode: session.mode, sessionId: session.id, durationMs },
+        ]);
+        const result = { selected, confidence, correct, answerEventId: events[0]!.eventId, durationMs };
+        return { session: { ...s, results: { ...s.results, [q.id]: result } }, events };
+      }),
+    );
   }
 
   const flagged = history.flags.get(q.id) ?? false;
@@ -171,6 +163,7 @@ function QuestionStep({ session, q, position }: { session: PracticeSession; q: Q
             onConfidence={setConfidence}
             position={position}
           />
+          <SaveError text={error} />
           <div className="sticky-actions">
             <span className="hint" aria-live="polite">
               {hint || (confidence === null ? '自信度を選んでください' : '')}

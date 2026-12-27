@@ -1,5 +1,5 @@
 // 同期のデータ形式: イベントを改行区切り JSON（1行1イベント）にして、1ファイル 1 MB 以下に分割する。
-// マージはイベント ID の和集合。
+// マージはイベント ID の和集合。読めない行は、書き戻すときも原文のまま残す（あとで復旧できるように）。
 import { isEventLike, sortEvents, type AppEvent } from './events';
 
 export const SYNC_DESCRIPTION = 'saa-dojo sync';
@@ -19,8 +19,8 @@ export function syncFileName(i: number): string {
 const encoder = new TextEncoder();
 const bytes = (s: string) => encoder.encode(s).length;
 
-/** イベントを時刻順に並べ、1ファイル maxBytes 以下の改行区切り JSON に分ける */
-export function toSyncFiles(events: readonly AppEvent[], maxBytes = MAX_FILE_BYTES): Record<string, string> {
+/** イベントを時刻順に並べ、読めなかった行を原文のまま続けて、1ファイル maxBytes 以下の改行区切り JSON に分ける */
+export function toSyncFiles(events: readonly AppEvent[], maxBytes = MAX_FILE_BYTES, unreadable: readonly string[] = []): Record<string, string> {
   const files: Record<string, string> = {};
   let lines: string[] = [];
   let size = 0;
@@ -31,8 +31,8 @@ export function toSyncFiles(events: readonly AppEvent[], maxBytes = MAX_FILE_BYT
     lines = [];
     size = 0;
   };
-  for (const e of sortEvents([...events])) {
-    const line = `${JSON.stringify(e)}\n`;
+  for (const text of [...sortEvents([...events]).map((e) => JSON.stringify(e)), ...unreadable]) {
+    const line = `${text}\n`;
     const b = bytes(line);
     if (size + b > maxBytes) flush();
     lines.push(line);
@@ -42,21 +42,21 @@ export function toSyncFiles(events: readonly AppEvent[], maxBytes = MAX_FILE_BYT
   return files;
 }
 
-/** 改行区切り JSON からイベントを読む（壊れた行・形の合わない行は数えて捨てる） */
-export function parseSyncFile(text: string): { events: AppEvent[]; skipped: number } {
+/** 改行区切り JSON からイベントを読む。壊れた行・形の合わない行は数え、あれば原文も返す */
+export function parseSyncFile(text: string): { events: AppEvent[]; skipped: number; unreadable?: string[] } {
   const events: AppEvent[] = [];
-  let skipped = 0;
+  const unreadable: string[] = [];
   for (const line of text.split(/\r?\n/)) {
     if (!line.trim()) continue;
     try {
       const v: unknown = JSON.parse(line);
       if (isEventLike(v)) events.push(v as unknown as AppEvent);
-      else skipped++;
+      else unreadable.push(line);
     } catch {
-      skipped++;
+      unreadable.push(line);
     }
   }
-  return { events, skipped };
+  return { events, skipped: unreadable.length, ...(unreadable.length ? { unreadable } : {}) };
 }
 
 export interface SyncPlan {
@@ -69,7 +69,13 @@ export interface SyncPlan {
   total: number;
 }
 
-export function planSync(local: readonly AppEvent[], remote: readonly AppEvent[], remoteFileNames: readonly string[], maxBytes = MAX_FILE_BYTES): SyncPlan {
+export function planSync(
+  local: readonly AppEvent[],
+  remote: readonly AppEvent[],
+  remoteFileNames: readonly string[],
+  maxBytes = MAX_FILE_BYTES,
+  unreadable: readonly string[] = [],
+): SyncPlan {
   const localIds = new Set(local.map((e) => e.eventId));
   const remoteIds = new Set(remote.map((e) => e.eventId));
   const toLocal: AppEvent[] = [];
@@ -85,7 +91,7 @@ export function planSync(local: readonly AppEvent[], remote: readonly AppEvent[]
   const upload = localOnly || duplicated || (remoteFileNames.length === 0 && union.length > 0);
   const files: Record<string, string | null> = {};
   if (upload) {
-    const next = toSyncFiles(union, maxBytes);
+    const next = toSyncFiles(union, maxBytes, unreadable);
     Object.assign(files, next);
     for (const name of remoteFileNames) if (!(name in next)) files[name] = null;
   }

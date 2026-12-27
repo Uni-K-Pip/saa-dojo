@@ -15,6 +15,10 @@ export function getDeviceId(): Promise<string> {
     const id = uuid();
     await db.meta.put({ key: 'deviceId', value: id });
     return id;
+  }).catch((e: unknown) => {
+    // 失敗を覚えたままにしない（空き容量が戻っても、記録できないままになる）
+    deviceIdPromise = null;
+    throw e;
   });
   return deviceIdPromise;
 }
@@ -33,14 +37,42 @@ export function onEventsAppended(fn: Listener): () => void {
   return () => appendListeners.delete(fn);
 }
 
+function makeEvents(items: readonly NewEvent[], deviceId: string): AppEvent[] {
+  const now = Date.now();
+  return items.map((e) => ({ ...e, eventId: uuid(), deviceId, at: e.at ?? now }) as AppEvent);
+}
+
+function notifyAppended(events: AppEvent[]): void {
+  if (events.length) for (const fn of appendListeners) fn(events);
+}
+
 export async function appendEvents(items: NewEvent[]): Promise<AppEvent[]> {
   if (items.length === 0) return [];
-  const deviceId = await getDeviceId();
-  const now = Date.now();
-  const events = items.map((e) => ({ ...e, eventId: uuid(), deviceId, at: e.at ?? now }) as AppEvent);
+  const events = makeEvents(items, await getDeviceId());
   await db.events.bulkAdd(events);
-  for (const fn of appendListeners) fn(events);
+  notifyAppended(events);
   return events;
+}
+
+/**
+ * セッションの更新と学習記録の追加を、まとめて成功させるか、まとめてやめる。
+ * decide には保存されている最新のセッションを渡す。同じセッションを開いた別の画面が先に済ませていたら null を返してやめる
+ * （読み取りから保存までの間に、ほかの画面の保存は割り込まない）。decide の中で await しない。
+ */
+export async function recordInSession<T extends SessionRecord>(
+  id: string,
+  decide: (saved: T, make: (items: readonly NewEvent[]) => AppEvent[]) => { session: T; events: AppEvent[] } | null,
+): Promise<void> {
+  const deviceId = await getDeviceId();
+  const events = await db.transaction('rw', db.sessions, db.events, async () => {
+    const saved = (await db.sessions.get(id)) as T | undefined;
+    const next = saved && decide(saved, (items) => makeEvents(items, deviceId));
+    if (!next) return [];
+    await db.events.bulkAdd(next.events);
+    await db.sessions.put({ ...next.session, updatedAt: Date.now() });
+    return next.events;
+  });
+  notifyAppended(events);
 }
 
 export async function appendEvent(item: NewEvent): Promise<AppEvent> {

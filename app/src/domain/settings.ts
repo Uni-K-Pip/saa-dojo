@@ -38,7 +38,14 @@ export type SettingKey = keyof Settings;
 /** 保留模試の解放の設定名 */
 export const unlockKey = (pool: HeldOutPool) => `unlockMock${mockLetter(pool)}` as 'unlockMockA' | 'unlockMockB' | 'unlockMockC';
 
-const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+/** 暦にある日付か。日付の欄に年を打っている途中の値（0002 年など）も通す（無視すると、欄が前の値に戻って年を打てない） */
+const isDate = (v: unknown): v is string => {
+  const m = typeof v === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(v) : null;
+  if (!m) return false;
+  const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  // Date は 0〜99 年を 1900 年代と読むので、うるう年の周期（400 年）でずらして月の日数を求める
+  return month >= 1 && month <= 12 && day >= 1 && day <= new Date(Date.UTC(2000 + (year % 400), month, 0)).getUTCDate();
+};
 const isCount = (v: unknown, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= max;
 
 // 不正な値は無視する（他の端末・新しい版の値でも壊れないように）
@@ -58,7 +65,7 @@ export function deriveSettings(events: readonly AppEvent[]): Settings {
   const s: Settings = { ...DEFAULT_SETTINGS };
   const list = events.filter((e) => e.type === 'setting').sort(compareEvents);
   for (const e of list) {
-    if (e.type !== 'setting' || !(e.key in PARSERS)) continue;
+    if (e.type !== 'setting' || !Object.prototype.hasOwnProperty.call(PARSERS, e.key)) continue;
     const key = e.key as SettingKey;
     const v = PARSERS[key](e.value);
     if (v !== undefined) (s as unknown as Record<string, unknown>)[key] = v;

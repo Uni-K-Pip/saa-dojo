@@ -3,6 +3,7 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import type { AppEvent } from '../domain/events';
+import { usableEvents } from '../domain/event-check';
 import { buildHistory, type History } from '../domain/history';
 import { deriveSettings, type Settings } from '../domain/settings';
 
@@ -15,7 +16,7 @@ export interface StudyState {
 const StudyContext = createContext<StudyState | null>(null);
 
 export function StudyProvider({ children }: { children: ReactNode }) {
-  const events = useLiveQuery(() => db.events.orderBy('at').toArray(), []);
+  const events = useLiveQuery(async () => usableEvents(await db.events.orderBy('at').toArray()), []);
   const value = useMemo<StudyState | null>(
     () => (events ? { events, history: buildHistory(events), settings: deriveSettings(events) } : null),
     [events],

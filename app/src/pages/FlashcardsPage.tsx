@@ -7,7 +7,9 @@ import type { FlashcardRating } from '../domain/events';
 import { buildFlashcardSchedule, flashcardQueue } from '../domain/flashcards';
 import { Rating, formatDays, previewDays, type Grade, type SrsState } from '../domain/srs';
 import { useStudy } from '../state/study';
+import { useSaveAction } from '../state/useSaveAction';
 import { useNow } from '../state/useNow';
+import { SaveError } from '../components/SaveError';
 import { FactLine } from '../components/FactSheet';
 import { ReviewBadge } from '../components/ReviewStatus';
 
@@ -64,16 +66,13 @@ export default function FlashcardsPage() {
 
 function CardView({ card, isNew, state, now }: { card: Flashcard; isNew: boolean; state: SrsState | null; now: number }) {
   const [shown, setShown] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useSaveAction('評価を記録できませんでした。もう一度お試しください。');
   const startedAt = useRef(Date.now());
   const preview = useMemo(() => previewDays(state, now), [state, now]);
   const revealRef = useRef<HTMLButtonElement>(null);
 
-  async function rate(grade: Grade) {
-    if (busy) return;
-    setBusy(true);
-    await appendEvent({ type: 'flashcard', cardId: card.id, rating: grade as FlashcardRating, durationMs: Date.now() - startedAt.current });
-  }
+  const rate = (grade: Grade) =>
+    run(() => appendEvent({ type: 'flashcard', cardId: card.id, rating: grade as FlashcardRating, durationMs: Date.now() - startedAt.current }));
 
   useEffect(() => {
     revealRef.current?.focus({ preventScroll: true });
@@ -135,6 +134,7 @@ function CardView({ card, isNew, state, now }: { card: Flashcard; isNew: boolean
           ))}
         </div>
       )}
+      <SaveError text={error} />
       {card.services.length > 0 && <p className="small muted">{card.services.join('、')}</p>}
     </div>
   );
