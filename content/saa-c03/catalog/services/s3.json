@@ -178,22 +178,18 @@
     },
     {
       "id": "s3.acl-disabled-default",
-      "title": "ACL の無効化（2026年12月時点の既定値）",
+      "title": "新しく作成する汎用バケットでは、既定で ACL が無効",
       "kind": "feature",
-      "text": "2026年12月時点の既定値では、S3 Object Ownership が「バケット所有者強制」になり、ACL は無効である。ACL が無効なバケットでは、所有者がすべてのオブジェクトを所有してポリシーだけでアクセスを管理し、ACL を設定・更新するリクエストは失敗する。ただし、アップロードは、ACL を指定しないものと、バケット所有者にフルコントロールを渡す ACL（bucket-owner-full-control など）を指定したものを受け付ける。",
+      "text": "新しく作成する S3 の汎用バケットでは、既定で Object Ownership が「バケット所有者強制」になり、ACL は無効である。この設定のバケットでは、バケット所有者がすべてのオブジェクトを所有し、アクセスはポリシーで管理する。ACL を設定・更新するリクエストは失敗する。ただし、PUT によるアップロードは、ACL を指定しないものと、bucket-owner-full-control の既定 ACL か、XML で表した同等の ACL を指定したものを受け付ける。",
       "depth": "detail",
       "sources": [
         {
-          "title": "Access control list (ACL) overview - Amazon S3",
-          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/acl-overview.html"
-        },
-        {
-          "title": "What is Amazon S3? - Amazon Simple Storage Service",
-          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
-        },
-        {
           "title": "Controlling ownership of objects and disabling ACLs for your bucket",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html"
+        },
+        {
+          "title": "Access control list (ACL) overview",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/acl-overview.html"
         }
       ],
       "checkedAt": "2026-12-27",

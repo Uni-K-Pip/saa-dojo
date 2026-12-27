@@ -41,13 +41,13 @@
   ],
   "avoidWhen": [
     {
-      "text": "10 MB を超えるリクエストを API Gateway 経由で受け取りたいとき",
+      "text": "REST API か HTTP API で、1 回のリクエストのペイロードが 10 MB を超えるとき",
       "factRefs": [
         "api-gateway.payload-limit-10mb"
       ]
     },
     {
-      "text": "同期の統合の処理に、HTTP API で 30 秒、REST API で 29 秒を超える時間がかかるとき（REST API は、リージョンとプライベートの API での引き上げか、応答のストリーミングで 29 秒を超えられる）",
+      "text": "HTTP API で 30 秒を超える統合が要るとき。または、REST API で 29 秒を超える統合が要り、上限の引き上げも、プロキシ統合での応答のストリーミングも使えないとき",
       "factRefs": [
         "api-gateway.integration-timeout"
       ]
