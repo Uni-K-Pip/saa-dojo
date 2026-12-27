@@ -135,14 +135,18 @@
     },
     {
       "id": "msk.serverless-iam-auth",
-      "title": "MSK Serverless のクライアント認証は IAM",
+      "title": "MSK Serverless のクライアントの認証と認可には IAM を使う",
       "kind": "constraint",
-      "text": "MSK Serverless がクライアントの認証と認可に現在サポートしているのは IAM である。クライアントは IAM ロールを引き受けて認証し、関連付けた IAM ポリシーでアクセス制御を行う。",
+      "text": "MSK Serverless では、すべてのクラスターで IAM アクセスコントロールが必要で、Apache Kafka の ACL（アクセスコントロールリスト）には対応しない。クライアントは IAM ロールを引き受けて認証し、関連付けた IAM ポリシーでアクセス制御を行う。",
       "depth": "core",
       "sources": [
         {
           "title": "Fully Managed Apache Kafka - Amazon MSK FAQs",
           "url": "https://aws.amazon.com/msk/faqs/"
+        },
+        {
+          "title": "What is MSK Serverless?",
+          "url": "https://docs.aws.amazon.com/msk/latest/developerguide/serverless.html"
         }
       ],
       "checkedAt": "2026-11-21"
@@ -362,10 +366,6 @@
     {
       "title": "Managed Apache Kafka - Amazon MSK pricing",
       "url": "https://aws.amazon.com/msk/pricing/"
-    },
-    {
-      "title": "What is MSK Serverless?",
-      "url": "https://docs.aws.amazon.com/msk/latest/developerguide/serverless.html"
     }
   ],
   "createdBy": "sc37",
