@@ -1558,6 +1558,23 @@
       ],
       "answer": ["cognito.user-pool-with-identity-pool","cognito.s3-identity-prefix","cognito.identity-pool-credentials"]
     },
+    "saa-1.2-w2m-006": {
+      "hash": "c3269e1a66c1",
+      "options": {
+        "b": ["eventbridge.guardduty-findings","guardduty.continuous-threat-detection"],
+        "c": ["eventbridge.guardduty-findings","lambda.serverless-services"],
+        "d": ["inspector.ec2-package-vulnerabilities","guardduty.instance-compromise-activity","inspector.eventbridge-automated-response"]
+      },
+      "marks": [
+        {"start":0,"end":60,"tail":"を検出するサービスです。","facts":["guardduty.foundational-data-sources"]},
+        {"start":172,"end":248,"tail":"で、対応を自動化します。","facts":["eventbridge.guardduty-findings"]},
+        {"start":250,"end":460,"tail":"知する、というものです。","facts":["eventbridge.guardduty-findings"]},
+        {"start":560,"end":584,"tail":"すぐには切断されません。","facts":["ec2.security-group-change-connections"]},
+        {"start":584,"end":646,"tail":"ループが適用されません。","facts":["route53.resolver-not-filtered-by-sg"]},
+        {"start":648,"end":697,"tail":"違いも押さえておきます。","facts":["inspector.ec2-package-vulnerabilities","guardduty.continuous-threat-detection"]}
+      ],
+      "answer": ["eventbridge.guardduty-findings","lambda.serverless-services"]
+    },
     "saa-1.2-w2m-007": {
       "hash": "611636bb3482",
       "options": {
@@ -2663,6 +2680,25 @@
         {"start":791,"end":867,"tail":" グループで構成します。","facts":["ec2.accelerated-gpu-p-family"]}
       ],
       "answer": ["sqs.fully-managed","ec2-auto-scaling.sqs-backlog-per-instance","sqs.visibility-timeout"]
+    },
+    "saa-2.1-g4-001": {
+      "hash": "9caf6ebeef25",
+      "options": {
+        "a": ["api-gateway.usage-plans-api-keys","api-gateway.usage-plan-quota-period"],
+        "b": ["waf.rate-evaluation-window","waf.rate-aggregation-keys"],
+        "c": ["lambda.reserved-concurrency"],
+        "d": ["api-gateway.stage-method-throttle"]
+      },
+      "marks": [
+        {"start":0,"end":82,"tail":"品」として提供できます。","facts":["api-gateway.usage-plans-api-keys"]},
+        {"start":82,"end":175,"tail":"るクォータを設定します。","facts":["api-gateway.usage-plans-api-keys","api-gateway.usage-plan-quota-period"]},
+        {"start":175,"end":271,"tail":"の利用量も確認できます。","facts":["api-gateway.usage-plans-api-keys"]},
+        {"start":273,"end":325,"tail":"比べて抑える仕組みです。","facts":["waf.rate-evaluation-window"]},
+        {"start":376,"end":420,"tail":"イアントを区別しません。","facts":["api-gateway.stage-method-throttle"]},
+        {"start":422,"end":521,"tail":"ープールなどを使います。","facts":["api-gateway.api-keys-not-auth"]},
+        {"start":521,"end":582,"tail":"スの遮断には使いません。","facts":["api-gateway.usage-plan-best-effort"]}
+      ],
+      "answer": ["api-gateway.usage-plans-api-keys","api-gateway.usage-plan-quota-period"]
     },
     "saa-2.1-g4-002": {
       "hash": "d1a37dcf866b",
@@ -3780,13 +3816,14 @@
       "hash": "d24bf61087e9",
       "options": {
         "a": ["ecs.ebs-volume-one-per-task","ebs.multi-attach-instances"],
-        "b": ["fargate.ephemeral-storage-scope"],
+        "b": ["fargate.ephemeral-storage-scope","fargate.ephemeral-storage-deleted"],
         "c": ["ecs.efs-security-group"],
         "d": ["ecs.efs-volume","efs.concurrent-access"],
         "e": ["ecs.container-writes-not-in-image"]
       },
       "marks": [
-        {"start":37,"end":111,"tail":"ク間で共有もできません。","facts":["fargate.ephemeral-storage-scope"]},
+        {"start":37,"end":97,"tail":"終了すると削除されます。","facts":["fargate.ephemeral-storage-scope","fargate.ephemeral-storage-deleted"]},
+        {"start":97,"end":111,"tail":"ク間で共有もできません。","facts":["fargate.ephemeral-storage-scope"]},
         {"start":113,"end":272,"tail":"クにもマウントされます。","facts":["ecs.efs-volume","efs.concurrent-access"]},
         {"start":272,"end":304,"tail":"、アクセスを制御します。","facts":["ecs.efs-access-points","efs.nfs-ingress"]},
         {"start":306,"end":375,"tail":"タスクで共有できません。","facts":["ecs.ebs-volume-one-per-task","ecs.ebs-volume-fargate-support"]},
@@ -4842,7 +4879,7 @@
       "hash": "3019efdc26f3",
       "options": {
         "a": ["backup.vault-lock-governance"],
-        "b": ["backup.cross-account-protection","backup.cross-account-copy"],
+        "b": ["backup.cross-account-protection","backup.cross-account-restore-copy-first","backup.cross-account-copy"],
         "c": ["backup.vault-lock-compliance","backup.vault-lock-early-deletion","backup.vault-lock-nonconforming-job-fails"],
         "d": ["organizations.multi-account-impact-isolation"],
         "e": ["backup.cross-region-copy","elastic-disaster-recovery.backup-restore-cross-region"]
@@ -11576,6 +11613,7 @@
     "api-gateway.rest-request-validation": "28495ae7354c",
     "api-gateway.rest-vs-http-features": "92d99669b98b",
     "api-gateway.service-purpose": "630720297883",
+    "api-gateway.stage-method-throttle": "8ab65ca16f77",
     "api-gateway.throttling-429": "8fc055607951",
     "api-gateway.throttling-protects-backend": "c762846bb988",
     "api-gateway.usage-plan-best-effort": "5d0d491a3357",
@@ -11721,6 +11759,7 @@
     "backup.continuous-pitr": "8cca99c8e499",
     "backup.cross-account-copy": "4af16a5d1596",
     "backup.cross-account-protection": "9a3fc808c0ce",
+    "backup.cross-account-restore-copy-first": "4fff9df43e8e",
     "backup.cross-region-copy": "de1e6aaebe9e",
     "backup.efs-item-restore-directory": "eb061dfc9a10",
     "backup.efs-storage-class-vs-cold-storage": "00e0ca8e18f1",
@@ -12445,6 +12484,7 @@
     "ec2.ri-scope": "51e1020821fb",
     "ec2.ri-standard-convertible": "cc344b0c2ef0",
     "ec2.rightsize-before-commit": "53f849ae740f",
+    "ec2.security-group-change-connections": "9a2d2109fbba",
     "ec2.security-group-virtual-firewall": "f2482d923f58",
     "ec2.service-scopes": "7bb53496d386",
     "ec2.shared-responsibility-aws-side": "331b51ed1b3d",
@@ -12804,6 +12844,7 @@
     "fargate.billing-duration": "7d1ced266728",
     "fargate.capacity-provider-strategy": "405dabbb9b27",
     "fargate.ecs-and-eks": "2f8a24335930",
+    "fargate.ephemeral-storage-deleted": "769a43b5c9ca",
     "fargate.ephemeral-storage-scope": "f26885140e2f",
     "fargate.ephemeral-storage-size": "ee5e83b6ca4c",
     "fargate.image-pull-network": "8bdea395736e",
@@ -13060,6 +13101,7 @@
     "inspector.ec2-package-vulnerabilities": "a374e105f1f3",
     "inspector.ecr-image-package-vulnerabilities": "fd6c42661dcf",
     "inspector.ecr-monitoring-criteria": "d9bc2eb522da",
+    "inspector.eventbridge-automated-response": "a314cf363572",
     "inspector.lambda-standard-scanning": "bc61d8dca94b",
     "keyspaces.cql-compatibility": "f1875f3ceb6a",
     "keyspaces.on-demand-billing": "b7ba7cd4ebd3",
@@ -15955,7 +15997,7 @@
       ]
     },
     "lesson-4.2-purchase-and-cost-tools": {
-      "hash": "2b3353763c14",
+      "hash": "2f9cc5abb6f8",
       "marks": [
         {"row":true,"start":189,"end":261,"at":197,"tail":"オンデマンド","facts":["ec2.spot-no-commitment","ec2.on-demand-use"]},
         {"row":true,"start":262,"end":347,"at":299,"tail":"C2 Instance）","facts":["savings-plans.compute-hourly-commitment","savings-plans.discount-rates","savings-plans.steady-vs-elastic"]},
@@ -16004,23 +16046,23 @@
         {"row":true,"start":3639,"end":3742,"at":3662,"tail":"用状況レポート（CUR）","facts":["cost-and-usage-report.detailed-data","cost-and-usage-report.s3-delivery","cost-and-usage-report.cur2-recommended","cost-and-usage-report.athena-integration"]},
         {"row":true,"start":3743,"end":3796,"at":3752,"tail":"コスト配分タグ","facts":["cost-explorer.cost-allocation-tags","cost-explorer.cost-allocation-tags-account"]},
         {"row":true,"start":3797,"end":3869,"at":3822,"tail":"ations の一括請求","facts":["organizations.consolidated-payment","organizations.combined-usage-discounts"]},
-        {"start":3871,"end":3939,"tail":"発生することがあります。","facts":["budgets.update-frequency"]},
-        {"start":3960,"end":3992,"tail":"ョンによって異なります。","facts":["ec2.region-price"]},
-        {"start":4125,"end":4204,"tail":"料金も含めて比較します。","facts":["ec2.region-price"]},
-        {"start":4346,"end":4433,"tail":"約分の費用は減らない）。","facts":["ec2.on-demand-billing-unit","savings-plans.commit-to-steady-floor","ec2.ri-payment-options"]},
-        {"start":4433,"end":4471,"tail":"ンスなら、休止を選べる。","facts":["ec2.hibernate-overview"]},
-        {"start":4471,"end":4533,"tail":"リュームの暗号化が必要。","facts":["ec2.hibernate-encrypted-root","ec2.stop-ebs-only","ec2.hibernate-enable-at-launch"]},
-        {"start":4536,"end":4584,"tail":"ト別・環境別に集計する。","facts":["cost-explorer.cost-allocation-tags-account"]},
-        {"start":4587,"end":4631,"tail":"予測アラートを設定する。","facts":["budgets.forecast-alerts"]},
-        {"start":4661,"end":4769,"tail":"gs Plans です。","facts":["ec2.spot-overview","savings-plans.steady-vs-elastic","savings-plans.compute-hourly-commitment","savings-plans.compute-ec2-flexibility"]},
-        {"start":4787,"end":4873,"tail":"適化（C5 など）です。","facts":["ec2.family-workloads","ec2.family-name-examples"]},
-        {"start":4911,"end":4985,"tail":"出力」は CUR です。","facts":["budgets.forecast-alerts","cost-explorer.cost-usage-visualization","cost-explorer.forecast","cost-and-usage-report.detailed-data","cost-and-usage-report.cur2-recommended","cost-and-usage-report.s3-delivery"]},
-        {"start":5013,"end":5086,"tail":"効化する必要があります。","facts":["cost-explorer.cost-allocation-tags"]},
-        {"start":5103,"end":5140,"tail":"運用するのは不適切です。","facts":["ec2.spot-workload-fit"]},
-        {"start":5140,"end":5214,"tail":"ンド料金でまかないます。","facts":["ec2.purchase-options-choice","savings-plans.steady-vs-elastic","savings-plans.compute-hourly-commitment","savings-plans.excess-on-demand","ec2.on-demand-use"]},
-        {"start":5214,"end":5244,"tail":"Spot を使います。","facts":["ec2.spot-overview"]},
-        {"start":5261,"end":5293,"tail":"析・予測するツールです。","facts":["cost-explorer.cost-usage-visualization","cost-explorer.forecast"]},
-        {"start":5293,"end":5333,"tail":"dgets を使います。","facts":["budgets.budget-types","budgets.forecast-alerts"]}
+        {"start":3871,"end":3997,"tail":"数分以内に更新されます。","facts":["budgets.update-frequency"]},
+        {"start":4018,"end":4050,"tail":"ョンによって異なります。","facts":["ec2.region-price"]},
+        {"start":4183,"end":4262,"tail":"料金も含めて比較します。","facts":["ec2.region-price"]},
+        {"start":4404,"end":4491,"tail":"約分の費用は減らない）。","facts":["ec2.on-demand-billing-unit","savings-plans.commit-to-steady-floor","ec2.ri-payment-options"]},
+        {"start":4491,"end":4529,"tail":"ンスなら、休止を選べる。","facts":["ec2.hibernate-overview"]},
+        {"start":4529,"end":4591,"tail":"リュームの暗号化が必要。","facts":["ec2.hibernate-encrypted-root","ec2.stop-ebs-only","ec2.hibernate-enable-at-launch"]},
+        {"start":4594,"end":4642,"tail":"ト別・環境別に集計する。","facts":["cost-explorer.cost-allocation-tags-account"]},
+        {"start":4645,"end":4689,"tail":"予測アラートを設定する。","facts":["budgets.forecast-alerts"]},
+        {"start":4719,"end":4827,"tail":"gs Plans です。","facts":["ec2.spot-overview","savings-plans.steady-vs-elastic","savings-plans.compute-hourly-commitment","savings-plans.compute-ec2-flexibility"]},
+        {"start":4845,"end":4931,"tail":"適化（C5 など）です。","facts":["ec2.family-workloads","ec2.family-name-examples"]},
+        {"start":4969,"end":5043,"tail":"出力」は CUR です。","facts":["budgets.forecast-alerts","cost-explorer.cost-usage-visualization","cost-explorer.forecast","cost-and-usage-report.detailed-data","cost-and-usage-report.cur2-recommended","cost-and-usage-report.s3-delivery"]},
+        {"start":5071,"end":5144,"tail":"効化する必要があります。","facts":["cost-explorer.cost-allocation-tags"]},
+        {"start":5161,"end":5198,"tail":"運用するのは不適切です。","facts":["ec2.spot-workload-fit"]},
+        {"start":5198,"end":5272,"tail":"ンド料金でまかないます。","facts":["ec2.purchase-options-choice","savings-plans.steady-vs-elastic","savings-plans.compute-hourly-commitment","savings-plans.excess-on-demand","ec2.on-demand-use"]},
+        {"start":5272,"end":5302,"tail":"Spot を使います。","facts":["ec2.spot-overview"]},
+        {"start":5319,"end":5351,"tail":"析・予測するツールです。","facts":["cost-explorer.cost-usage-visualization","cost-explorer.forecast"]},
+        {"start":5351,"end":5391,"tail":"dgets を使います。","facts":["budgets.budget-types","budgets.forecast-alerts"]}
       ]
     },
     "lesson-4.2-scaling-and-compute-choice": {
