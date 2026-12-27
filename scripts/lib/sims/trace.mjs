@@ -125,7 +125,7 @@ export const RULES = {
     factRef: 'vpc-endpoints.gateway-route-precedence', evidence: ['0.0.0.0/0 がインターネットゲートウェイへ向いていても', 'エンドポイントの経路が優先される'],
   },
   'route-prefix-list': {
-    label: 'プレフィックスリストのルートの優先', text: '1 つのルートテーブルの中でルートの宛先が重なるときは、プレフィックスリストを参照するルートであっても、原則として、より具体的なルートが優先されます',
+    label: 'プレフィックスリストのルートの優先', text: '同じルートテーブルで、通信の宛先に複数のルートが当てはまるときは、プレフィックスリストを参照するルートが含まれていても、原則として、より具体的なルートが優先されます',
     factRef: 'vpc.route-priority-prefix-list', evidence: ['より具体的なルートが優先される'],
   },
   's3-public-endpoint': {
@@ -137,7 +137,7 @@ export const RULES = {
     factRef: 'vpc.sg-rule-sources', evidence: ['プレフィックスリストの ID'],
   },
   'vpce-sg-nacl': {
-    label: 'エンドポイントを通る通信の許可', text: 'ゲートウェイエンドポイントを使っても、セキュリティグループとネットワーク ACL が S3 との通信を許可している必要があります',
+    label: 'エンドポイントを通る通信の許可', text: 'ゲートウェイエンドポイントを使っても、インスタンスのセキュリティグループと、サブネットのネットワーク ACL が、S3 との通信を許可している必要があります',
     factRef: 'vpc-endpoints.gateway-sg-nacl', evidence: ['セキュリティグループとサブネットのネットワーク ACL は、S3 や DynamoDB との通信を許可している必要'],
   },
   'address-match': {
