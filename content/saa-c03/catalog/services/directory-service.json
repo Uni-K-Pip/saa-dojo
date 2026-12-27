@@ -154,15 +154,19 @@
       "id": "directory-service.rds-sql-server-compat",
       "title": "AD Connector と Simple AD は RDS for SQL Server に使えない",
       "kind": "constraint",
-      "text": "AD Connector と Simple AD は、RDS for SQL Server と互換性がない。RDS for SQL Server でディレクトリを使う場合は、AWS Managed Microsoft AD を選ぶ。",
+      "text": "AD Connector と Simple AD は、RDS for SQL Server と互換性がない。RDS for SQL Server で AWS Directory Service のディレクトリを使う場合は、AWS Managed Microsoft AD を選ぶ。DB インスタンスを、自己管理の Active Directory のドメインに直接参加させることもできる。",
       "depth": "core",
       "sources": [
         {
           "title": "What is AWS Directory Service?",
           "url": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html"
+        },
+        {
+          "title": "Working with self-managed Active Directory with an Amazon RDS for SQL Server DB instance",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_SQLServer_SelfManagedActiveDirectory.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "directory-service.simple-ad-new-customers",
@@ -233,15 +237,19 @@
       "id": "directory-service.hybrid-edition",
       "title": "Hybrid Edition は自己管理の AD を AWS へ広げる",
       "kind": "feature",
-      "text": "AWS Managed Microsoft AD（Hybrid Edition）は、自己管理の Active Directory と AWS Directory Service for Microsoft Active Directory をつなぎ、AWS へディレクトリサービスを広げる。ユーザー ID は同期せず、環境間に信頼関係を設定して、既存の認証情報でアクセスできる。",
+      "text": "AWS Managed Microsoft AD（Hybrid Edition）は、自己管理の Active Directory（AD）と AWS をつなぎ、既存の AD を AWS へ広げる。AWS Managed Microsoft AD のドメインコントローラーが既存の AD フォレストの一部になり、AD のデータは既存の AD の環境から AWS へ複製される。",
       "depth": "detail",
       "sources": [
         {
-          "title": "AWS Managed Microsoft AD",
-          "url": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_microsoft_ad.html"
+          "title": "AWS Directory Service FAQs",
+          "url": "https://aws.amazon.com/directoryservice/faqs/"
+        },
+        {
+          "title": "CreateHybridAD",
+          "url": "https://docs.aws.amazon.com/directoryservice/latest/devguide/API_CreateHybridAD.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "directory-service.managed-ad-editions",

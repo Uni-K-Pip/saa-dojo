@@ -212,7 +212,7 @@
       "id": "dax.vpc-only",
       "title": "DAX は VPC の中で動く",
       "kind": "constraint",
-      "text": "DAX クラスターは Amazon VPC の中で動き、サブネットグループで配置先を決める。アプリケーションは同じ VPC の EC2 インスタンスなどから、クラスターのエンドポイントとセキュリティグループで許可したポート（8111）経由でアクセスする。",
+      "text": "DAX クラスターは Amazon VPC の中で動き、サブネットグループで配置先を決める。アプリケーションは同じ VPC の EC2 インスタンスなどから、クラスターのエンドポイントとセキュリティグループで許可したポート経由でアクセスする。既定のポートは 8111 で、転送中の暗号化を使うクラスターでは 9111 である。",
       "depth": "detail",
       "sources": [
         {
@@ -220,11 +220,16 @@
           "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.concepts.cluster.html"
         },
         {
-          "title": "DAX: How it works",
-          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.concepts.html"
+          "title": "Creating a DAX cluster using the AWS Management Console",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.create-cluster.console.html"
+        },
+        {
+          "title": "create-cluster",
+          "url": "https://docs.aws.amazon.com/cli/latest/reference/dax/create-cluster.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     },
     {
       "id": "dax.cluster-nodes",
@@ -244,8 +249,8 @@
       "id": "dax.ha-failover",
       "title": "プライマリノードの障害時にリードレプリカが昇格する",
       "kind": "feature",
-      "text": "DAX クラスターは、プライマリノードに障害が起きると、自動でリードレプリカをプライマリに昇格させる。リードレプリカを別の AZ に置いておけば、AZ 全体が使えなくなってもクラスターは動き続けられる。",
-      "examPoint": "DAX の可用性は、複数 AZ にノードを置くことで高める",
+      "text": "DAX クラスターは、プライマリノードに障害が起きると、自動でリードレプリカをプライマリに昇格させる。プライマリを含む 3 つ以上のノードを別々の AZ に置いておけば、AZ 全体が使えなくなってもクラスターは動き続けられる。",
+      "examPoint": "DAX の可用性は、3 つ以上のノードを別々の AZ に置くことで高める",
       "depth": "core",
       "sources": [
         {
@@ -253,7 +258,7 @@
           "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.concepts.cluster.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "dax.not-ideal",

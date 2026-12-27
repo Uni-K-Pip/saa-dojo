@@ -444,9 +444,9 @@
     },
     {
       "id": "efs.performance-mode-immutable",
-      "title": "パフォーマンスモードは利用可能になったあと変更できず、スループットモードの変更には制限がある",
+      "title": "パフォーマンスモードはあとから変更できず、スループットモードの変更には制限がある",
       "kind": "constraint",
-      "text": "Amazon EFS のパフォーマンスモードは、ファイルシステムが利用可能になったあとに変更できない。スループットモードは利用可能になったあとでも変更できるが、Provisioned に切り替えた場合や Provisioned のスループット量を変更した場合は、その後 24 時間、Provisioned から Elastic や Bursting への切り替えと、Provisioned のスループット量の引き下げができない。また、データを Archive へ移すライフサイクルポリシーがあるファイルシステムでは、スループットモードを Bursting や Provisioned に変更できない。",
+      "text": "Amazon EFS のパフォーマンスモードは、ファイルシステムが利用可能になったあとは変更できない。スループットモードは利用可能になったあとも変更できるが、Provisioned に切り替えるか、Provisioned のスループット量を増やしたあとは、少なくとも 24 時間待たないと、モードの再変更も、スループット量の引き下げもできない。データを Archive へ移すライフサイクルポリシーがあるファイルシステムでは、スループットモードを Bursting や Provisioned に変更できない。",
       "depth": "detail",
       "sources": [
         {
@@ -454,8 +454,8 @@
           "url": "https://docs.aws.amazon.com/efs/latest/ug/creating-using-create-fs.html"
         },
         {
-          "title": "Amazon EFS performance specifications",
-          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
+          "title": "Managing file system throughput",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/managing-throughput.html"
         },
         {
           "title": "Features of Amazon EFS",
@@ -756,7 +756,7 @@
       "id": "efs.burst-credits",
       "title": "Bursting のクレジットがたまる条件と減る条件",
       "kind": "feature",
-      "text": "Amazon EFS の Bursting スループットでは、Standard ストレージクラスの保存量に比例して、スループットの基準（ベースライン）が決まる。EFS が計測したスループットが基準を下回る間はバーストクレジットがたまり、上回ると減る。クレジットがあれば基準を超えるスループットを出せるが、なくなると、出せるのは基準の値（最低 1 MiB/秒）までになる。",
+      "text": "Amazon EFS の Bursting スループットでは、Standard ストレージクラスの保存量に比例して、スループットの基準（ベースライン）が決まる。EFS が計測したスループットが基準を下回る間はバーストクレジットがたまり、上回ると減る。クレジットがあれば基準を超えるスループットを出せるが、なくなると、計測されるスループットは基準までになる（基準が 1 MiB/秒より低い場合は 1 MiB/秒まで）。",
       "depth": "detail",
       "sources": [
         {

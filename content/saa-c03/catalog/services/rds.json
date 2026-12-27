@@ -345,8 +345,8 @@
       "id": "rds.snapshot-export-s3",
       "title": "スナップショットの S3 へのエクスポート",
       "kind": "feature",
-      "text": "RDS for MySQL、RDS for MariaDB、RDS for PostgreSQL では、DB スナップショットのデータを S3 バケットへエクスポートでき、圧縮された Apache Parquet 形式で保存される。RDS for Db2、RDS for Oracle、RDS for SQL Server では使えない。エクスポートはバックグラウンドで動き、稼働中のデータベースの性能に影響しない。Athena や Redshift Spectrum で直接分析できる。",
-      "examPoint": "MySQL・MariaDB・PostgreSQL の古いデータの長期保管・分析は、S3 へエクスポートして Athena で分析。",
+      "text": "RDS for MySQL、RDS for MariaDB、RDS for PostgreSQL では、DB スナップショットのデータを、同じリージョンの S3 バケットへエクスポートでき、圧縮された Apache Parquet 形式で保存される。RDS for Db2、RDS for Oracle、RDS for SQL Server では使えない。エクスポートはバックグラウンドで動き、稼働中のデータベースの性能に影響しない。エクスポートしたデータは、Athena や Redshift Spectrum で直接分析できる。",
+      "examPoint": "MySQL・MariaDB・PostgreSQL のデータを非常に長い期間バックアップとして残すなら、スナップショットのデータを S3 へエクスポートする。エクスポートしたデータは Athena で直接分析できる。",
       "depth": "core",
       "sources": [
         {
@@ -356,6 +356,10 @@
         {
           "title": "Supported Regions and DB engines for exporting snapshots to S3 in Amazon RDS",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RDS_Fea_Regions_DB-eng.Feature.ExportSnapshotToS3.html"
+        },
+        {
+          "title": "Creating a DB snapshot for a Single-AZ DB instance for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_CreateSnapshot.html"
         }
       ],
       "checkedAt": "2026-12-27"

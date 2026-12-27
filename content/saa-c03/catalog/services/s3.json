@@ -1997,6 +1997,201 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.deny-read-by-missing-tag",
+      "title": "タグの値が違うか、タグがないオブジェクトの読み取りの拒否",
+      "kind": "feature",
+      "text": "S3 のバケットポリシーでは、条件キー s3:ExistingObjectTag/<タグのキー> を使い、オブジェクトに付いているタグの値で読み取りを制御できる。拒否（Deny）の文で StringNotEquals に読み取りを認める値を書くと、値が違うオブジェクトに加え、そのタグがまだ付いていないオブジェクトの読み取りも拒否できる。StringNotEquals は、比べる条件キーがリクエストの情報にないときも、条件が成立するためである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Tagging and access control policies",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging-and-policies.html"
+        },
+        {
+          "title": "Using tag-based access control (TBAC) with Malware Protection for S3",
+          "url": "https://docs.aws.amazon.com/guardduty/latest/ug/tag-based-access-s3-malware-protection.html"
+        },
+        {
+          "title": "IAM JSON policy elements: Condition operators",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_condition_operators.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.restore-deleted-or-old-version",
+      "title": "削除マーカーの除去と、以前のバージョンのコピーによる復元",
+      "kind": "feature",
+      "text": "S3 バージョニングが有効なバケットで削除したオブジェクトは、現行バージョンになっている削除マーカーを、そのバージョン ID を指定して削除すると、残っている直前のバージョンが現行に戻る。直前のバージョンも削除マーカーなら、オブジェクトは削除された状態のままになる。上書きしたオブジェクトは、以前のバージョンを同じバケットの同じキーにコピーすると、その内容の新しいバージョンが現行になり、既存のバージョンも残る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managing delete markers",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ManagingDelMarkers.html"
+        },
+        {
+          "title": "Restoring previous versions",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/RestoringPreviousVersions.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.tls-versions-by-endpoint",
+      "title": "S3 への接続で使える TLS のバージョン",
+      "kind": "constraint",
+      "text": "S3 に HTTPS で接続するクライアントは、TLS 1.2 に対応している必要がある。TLS 1.3 は、S3 Multi-Region Access Points を除く、S3 のすべてのエンドポイントで使える。AWS PrivateLink で S3 に接続するインターフェイスエンドポイントは、TLS 1.0 と TLS 1.1 に対応しない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Infrastructure security in Amazon S3",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/network-isolation.html"
+        },
+        {
+          "title": "Protecting data in transit with encryption",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryptionInTransit.html"
+        },
+        {
+          "title": "AWS PrivateLink for Amazon S3",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/privatelink-interface-endpoints.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.update-encryption-in-place",
+      "title": "コピーなしの SSE-S3 から SSE-KMS への変更",
+      "kind": "feature",
+      "text": "S3 の汎用バケットでは、UpdateObjectEncryption 操作を使うと、データをコピーせずに、オブジェクトの暗号化を SSE-S3（S3 が管理するキー）から SSE-KMS（AWS KMS のキー）に変更できる。変更しても、ストレージクラス、最終更新日時、ETag は変わらない。S3 Glacier Flexible Retrieval や S3 Glacier Deep Archive のオブジェクトも、復元せずに変更できる。Object Lock の保持期間かリーガルホールドが適用されたオブジェクトには使えない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Updating server-side encryption for existing data",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/update-sse-encryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.update-encryption-limits",
+      "title": "コピーなしの暗号化の変更で対象にならないもの",
+      "kind": "constraint",
+      "text": "S3 の UpdateObjectEncryption（データをコピーせずに暗号化を変更する操作）は、暗号化されていないオブジェクトと、DSSE-KMS か SSE-C で暗号化されたオブジェクトには使えない。バージョン ID を指定しないと現行バージョンが対象になり、以前のバージョンを変更するには、その ID を指定する必要がある。Object Lock のコンプライアンスモードの保持期間が適用されたオブジェクトには使えない。ガバナンスモードの保持期間かリーガルホールドがある場合は、先にそれを解除する必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Updating server-side encryption for existing data",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/update-sse-encryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "s3.mrap-read-write-routing",
+      "title": "グローバルエンドポイント経由の S3 の読み書き先",
+      "kind": "feature",
+      "text": "S3 Multi-Region Access Points では、同じグローバルエンドポイントで、オブジェクトの読み取りも書き込みもできる。書き込んだオブジェクトは、ルーティングがアクティブなバケットのうち、最も近いものに置かれる。読み取りでは、送り先を選ぶときにオブジェクトの名前が考慮されないため、目的のオブジェクトがないバケットに送られて、取得に失敗することがある。双方向の S3 クロスリージョンレプリケーション（CRR）を使うと、関連付けたバケットの内容を同期できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managing multi-Region traffic with Multi-Region Access Points",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/MultiRegionAccessPoints.html"
+        },
+        {
+          "title": "Multi-Region Access Point request routing",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/MultiRegionAccessPointRequestRouting.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.sse-kms-multipart-decrypt",
+      "title": "SSE-KMS の分割アップロードに復号の権限が要る理由",
+      "kind": "constraint",
+      "text": "S3 の汎用バケットに、SSE-KMS で暗号化するマルチパートアップロードを行うには、その KMS キーに対する kms:GenerateDataKey と kms:Decrypt の権限が必要である。アップロードなのに復号（Decrypt）の権限も要るのは、S3 がアップロードを完了する前に、暗号化されたパートを復号してデータを読み取る必要があるためである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CreateMultipartUpload",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_CreateMultipartUpload.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.directory-bucket-no-versioning",
+      "title": "ディレクトリバケットは S3 バージョニングに対応しない",
+      "kind": "constraint",
+      "text": "S3 Express One Zone のオブジェクトを保存するディレクトリバケットは、S3 バージョニング（オブジェクトの複数のバージョンを同じバケットに残す機能）に対応しない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "GetObject",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html"
+        },
+        {
+          "title": "High performance workloads",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-bucket-high-performance.html"
+        },
+        {
+          "title": "Retaining multiple versions of objects with S3 Versioning",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.lifecycle-days-rounding",
+      "title": "ライフサイクルの日数指定で決まる実行の時点",
+      "kind": "feature",
+      "text": "S3 ライフサイクルで移行や有効期限を日数で指定すると、オブジェクトの作成時刻にその日数を足し、次の日の午前 0 時（UTC）に切り上げた時点が、実行の期日になる。例えば、1 月 15 日 10:30（UTC）に作成したオブジェクトの移行を 3 日で指定すると、期日は 1 月 19 日 0:00（UTC）になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Lifecycle configuration elements",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.lifecycle-expired-storage-charge",
+      "title": "期限切れの S3 Standard のオブジェクトの保存料",
+      "kind": "pricing",
+      "text": "バージョニングを一度も有効にしていないバケットでは、S3 ライフサイクルの有効期限を過ぎたオブジェクトは、非同期で完全に削除される。S3 Standard のオブジェクトなら、実際の削除が有効期限より遅れても、期限後の保存料はかからない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Expiring objects",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-expire-general-considerations.html"
+        },
+        {
+          "title": "Retaining multiple versions of objects with S3 Versioning",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+        },
+        {
+          "title": "Understanding and managing Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.event-notifications-at-least-once",
+      "title": "S3 のイベント通知の重複と順序",
+      "kind": "feature",
+      "text": "Amazon S3 のイベント通知は、少なくとも 1 回配信するように設計されている。まれに、S3 の再試行の仕組みによって、同じオブジェクトイベントの通知が重複して届くことがある。また、イベントが起きた順に通知が届くとは限らない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Event notification types and destinations",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-how-to-event-types-and-destinations.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [

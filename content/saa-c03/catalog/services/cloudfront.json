@@ -618,7 +618,7 @@
     },
     {
       "id": "cloudfront.origin-protocol-separate",
-      "title": "カスタムオリジンとの HTTPS はビューアー側の設定と別",
+      "title": "オリジンとの HTTPS の決まり方はオリジンの種類で違う",
       "kind": "constraint",
       "text": "ビューアープロトコルポリシーでは、ビューアーと CloudFront の間の通信で HTTPS を必須にできる。CloudFront とカスタムオリジンの間でも HTTPS を必須にするには、オリジンプロトコルポリシーを別に設定する必要がある。ウェブサイトエンドポイントではない通常の S3 バケットがオリジンなら、CloudFront はビューアーが使ったプロトコルで S3 へ転送する。ただし、OAC でリクエストに常に署名する設定にすると、S3 との通信は常に HTTPS になる。",
       "trap": "ビューアー側を HTTPS のみにしても、カスタムオリジンとの通信まで暗号化されるとは限らない。",
@@ -637,7 +637,8 @@
           "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     },
     {
       "id": "cloudfront.security-policy",
@@ -1191,7 +1192,7 @@
       "id": "cloudfront.signed-url-expiry-check",
       "title": "署名付き URL の期限はリクエスト時に確認する",
       "kind": "feature",
-      "text": "CloudFront は、署名付き URL の有効期限を HTTP リクエストの時点で確認する。期限の直前に始めた大きなファイルのダウンロードは、途中で期限を過ぎても完了するはずである。ただし、接続が切れて期限後に再開しようとした場合や、分割して取得していて期限後に次の部分を要求した場合は、失敗する。",
+      "text": "CloudFront は、署名付き URL の有効期限を HTTP リクエストの時点で確認する。期限の直前に始めた大きなファイルのダウンロードは、途中で期限を過ぎても完了するはずである。ただし、TCP 接続が切れ、期限後にダウンロードを再開しようとすると失敗する。1 つのファイルを Range GET で分割して取得している場合も、期限後に送った GET リクエストは失敗する。",
       "depth": "detail",
       "sources": [
         {
@@ -1248,7 +1249,7 @@
       "id": "cloudfront.flat-rate-plans",
       "title": "月額が決まった定額のプラン",
       "kind": "pricing",
-      "text": "Amazon CloudFront には、従量課金のほかに、CloudFront の配信と AWS WAF などの機能をまとめて月額で払う、定額のプランがある。定額のプランでは、通信の急増や攻撃があっても、超過料金はかからない。プランごとに月の使用量の枠があり、大きく超えた状態を続けると、配信が調整されることがある。プランは、ディストリビューションの作成時に選ぶことも、従量課金の既存のディストリビューションから切り替えることもできる。",
+      "text": "Amazon CloudFront には、従量課金のほかに、CloudFront の配信と AWS WAF などの機能をまとめて月額で払う、定額のプランがある。定額のプランでは、通信の急増や攻撃があっても、超過料金はかからない。プランごとに月の使用量の枠があり、大きく超えた状態を続けると、配信が調整されることがある。",
       "depth": "detail",
       "sources": [
         {
@@ -1267,7 +1268,7 @@
       "title": "S3 のウェブサイトエンドポイントは HTTPS 非対応",
       "kind": "constraint",
       "text": "S3 のウェブサイトエンドポイントは、HTTPS に対応しない。これを CloudFront のオリジンにすると、CloudFront とオリジンの間の通信に HTTPS を使う設定はできない。ウェブサイトエンドポイントではない通常の S3 バケットをオリジンにして、OAC でリクエストに常に署名する設定を選ぶと、CloudFront と S3 の間の通信は常に HTTPS になる。",
-      "depth": "detail",
+      "depth": "core",
       "sources": [
         {
           "title": "Require HTTPS for communication between CloudFront and your custom origin",

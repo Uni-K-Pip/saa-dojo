@@ -140,7 +140,7 @@
       "id": "sqs.fifo-queue",
       "title": "FIFO キューは順序と重複排除を扱う",
       "kind": "feature",
-      "text": "FIFO キューは、送信と受信の順序が重要なとき、または重複を許せないときのためのキュータイプである。順序は、メッセージグループ ID が同じメッセージの間で厳密に保たれる。受信されたメッセージは、削除されるか可視性タイムアウトが過ぎるまで、受け手から見えない。キューに重複が入り込まない。標準キューより 1 秒あたりの処理数に制限がある。",
+      "text": "FIFO キューは、送信と受信の順序が重要なとき、または重複を許せないときのためのキュータイプである。順序は、メッセージグループ ID が同じメッセージの間で厳密に保たれる。受信されたメッセージは、削除されるか可視性タイムアウトが過ぎるまで、受け手から見えない。重複したメッセージは、キューに入らない。標準キューは 1 秒あたりの API 呼び出し数にほぼ上限がないが、FIFO キューには上限がある。",
       "examPoint": "順序と重複排除が要件なら FIFO キュー。",
       "depth": "core",
       "sources": [
@@ -151,6 +151,10 @@
         {
           "title": "FIFO queue delivery logic in Amazon SQS",
           "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html"
+        },
+        {
+          "title": "Amazon SQS message quotas",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html"
         }
       ],
       "checkedAt": "2026-12-27"
@@ -328,7 +332,7 @@
       "id": "sqs.delay-queue",
       "title": "遅延キューは配信を最大 15 分遅らせる",
       "kind": "feature",
-      "text": "遅延キューでは、新しく送ったメッセージが、設定した遅延の間だけ受け手から見えない。遅延は既定で 0 秒、最大は 15 分である。メッセージごとに遅延を指定するときはメッセージタイマーを使う。ただし、FIFO キューはメッセージタイマーに対応していない。15 分を超える予約は、EventBridge Scheduler を使う。",
+      "text": "遅延キューでは、新しく送ったメッセージが、設定した遅延の間だけ受け手から見えない。遅延は既定で 0 秒、最大は 15 分である。メッセージごとに遅延を指定するときはメッセージタイマーを使う。ただし、FIFO キューはメッセージタイマーに対応していない。15 分より先の配信など、より柔軟な予約が要るときは、EventBridge Scheduler が推奨されている。",
       "examPoint": "可視性タイムアウトは受信後に隠し、遅延キューは送信直後に隠す。",
       "depth": "core",
       "sources": [
@@ -416,7 +420,7 @@
       "id": "sqs.inflight-limit",
       "title": "処理中のメッセージ数には上限がある",
       "kind": "quota",
-      "text": "受信されたものの、まだ削除されていないメッセージを処理中（in flight）と呼ぶ。標準キューでは、処理中のメッセージ数がおよそ 12 万件が目安の上限で、ショートポーリングで超えると OverLimit エラーになる。FIFO キューの上限は 12 万件で、達しても SQS はエラーを返さない。",
+      "text": "受信されたものの、まだ削除されていないメッセージを処理中（in flight）と呼ぶ。標準キューの上限は約 12 万件で、キューのトラフィックやたまっているメッセージの量によって変わる。ショートポーリングの使用中に上限に達すると、SQS は OverLimit エラーを返す。FIFO キューの上限は 12 万件で、引き上げを申請できる。上限に達してもエラーは返らないが、処理に影響が出ることがある。",
       "depth": "detail",
       "sources": [
         {
