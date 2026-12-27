@@ -3,7 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { db } from '../db/db';
 import type { LessonMeta } from '../content/types';
-import { makeContentFiles, makeQuestion } from '../test/fixtures';
+import { answer, makeContentFiles, makeQuestion } from '../test/fixtures';
 import { renderApp, resetDb, useFakeContent } from '../test/render';
 
 const questions = [makeQuestion({ id: 'saa-1.1-t-001', lessonRefs: ['lesson-1.1-iam'] }), makeQuestion({ id: 'saa-1.1-t-002' })];
@@ -89,6 +89,40 @@ describe('レッスン', () => {
     const sessions = await db.sessions.toArray();
     expect(sessions[0]).toMatchObject({ kind: 'practice', mode: 'lesson' });
     expect(sessions[0]!.questionIds).toHaveLength(2);
+  });
+
+  it('確認問題が 10 問までなら全部を、11 問以上なら未回答を先にして 10 問を始める', async () => {
+    const user = userEvent.setup();
+    const ids = Array.from({ length: 13 }, (_, i) => `saa-1.1-t-${String(i + 1).padStart(3, '0')}`);
+    const open = async (count: number) => {
+      await resetDb();
+      const used = ids.slice(0, count);
+      useFakeContent(
+        makeContentFiles(used.map((id) => makeQuestion({ id })), {
+          lessons: [{ ...lessons[0]!, questionIds: used }],
+          'lesson:lesson-1.1-iam': { id: 'lesson-1.1-iam', body },
+        }),
+      );
+      // 先頭の 5 問は回答済み（1 問目だけ誤答）
+      await db.events.bulkAdd(used.slice(0, 5).map((id, i) => answer(id, i > 0)));
+      return renderApp('/lessons/lesson-1.1-iam');
+    };
+
+    const ten = await open(10);
+    await user.click(await screen.findByRole('button', { name: '確認問題を解く（10 問）' }));
+    await screen.findByRole('button', { name: '回答する' });
+    expect([...(await db.sessions.toArray())[0]!.questionIds].sort()).toEqual(ids.slice(0, 10));
+    ten.unmount();
+
+    await open(13);
+    expect(await screen.findByText('13 問（回答済み 5 問・最後の回答が正解 4 問）')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^確認問題を解く/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '確認問題を 10 問解く（未回答を優先）' }));
+    await screen.findByRole('button', { name: '回答する' });
+    const started = (await db.sessions.toArray())[0]!.questionIds;
+    expect(started).toHaveLength(10);
+    expect(started.slice(0, 8).sort()).toEqual(ids.slice(5)); // 未回答の 8 問が先
+    expect(started[8]).toBe(ids[0]); // 次に、前回まちがえた問題
   });
 
   it('本文中の問題 ID から1問だけ解ける', async () => {

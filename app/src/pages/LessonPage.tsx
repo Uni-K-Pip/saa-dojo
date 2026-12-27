@@ -15,6 +15,9 @@ import { ServiceLinkList } from '../components/ServiceLinks';
 import { useServiceLinker } from '../state/useContent';
 import { useStudy } from '../state/study';
 
+/** 1 回で始める確認問題の上限。超えるレッスンでは、未回答を優先して選ぶ */
+const QUIZ_LIMIT = 10;
+
 export default function LessonPage() {
   const { id = '' } = useParams();
   const lessons = use(loadLessons());
@@ -68,7 +71,7 @@ function LessonView({ lesson, lessons }: { lesson: LessonMeta; lessons: LessonMe
 
   const startQuiz = () => {
     const metas = index.filter((q) => quizSet.has(q.id));
-    void start(pickQuestions(metas, history, metas.length, randomRng()), `確認問題: ${lesson.title}`);
+    void start(pickQuestions(metas, history, QUIZ_LIMIT, randomRng()), `確認問題: ${lesson.title}`);
   };
 
   return (
@@ -132,7 +135,7 @@ function LessonView({ lesson, lessons }: { lesson: LessonMeta; lessons: LessonMe
             </p>
             <div className="btn-row">
               <button type="button" className="btn primary" onClick={startQuiz} disabled={busy}>
-                確認問題を解く（{quizIds.length} 問）
+                {quizIds.length > QUIZ_LIMIT ? `確認問題を ${QUIZ_LIMIT} 問解く（未回答を優先）` : `確認問題を解く（${quizIds.length} 問）`}
               </button>
             </div>
           </>
