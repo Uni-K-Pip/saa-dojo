@@ -1,7 +1,7 @@
 {
   "id": "api-gateway",
   "tier": 1,
-  "summary": "REST・HTTP・WebSocket の API を作成・公開・保護・監視するマネージドサービスである。認証・認可、スロットリング、キャッシュ、カスタムドメインなどを備え、Lambda などのバックエンドの前面の入り口になる。",
+  "summary": "REST・HTTP・WebSocket の API を作成・公開・保護・監視するフルマネージドサービスである。認証・認可、スロットリング、キャッシュ、カスタムドメインなどを備え、Lambda などのバックエンドの前面の入り口になる。",
   "chooseWhen": [
     {
       "text": "Lambda や HTTP バックエンドを公開するサーバーレスな API の入り口がほしいとき",
@@ -47,7 +47,7 @@
       ]
     },
     {
-      "text": "統合の処理が 29 秒（HTTP API は 30 秒）を超える同期の API（REST API で応答をストリーミングする場合を除く）",
+      "text": "同期の統合の処理に、HTTP API で 30 秒、REST API で 29 秒を超える時間がかかるとき（REST API は、リージョンとプライベートの API での引き上げか、応答のストリーミングで 29 秒を超えられる）",
       "factRefs": [
         "api-gateway.integration-timeout"
       ]
@@ -415,8 +415,8 @@
       "id": "api-gateway.payload-limit-10mb",
       "title": "ペイロードの上限 10 MB と応答のストリーミング",
       "kind": "quota",
-      "text": "API Gateway の REST API と HTTP API は、ペイロードサイズの上限が 10 MB で、引き上げられない。リクエストのストリーミングには対応しないので、10 MB を超えるリクエストは受け渡せない。REST API では、プロキシ統合の応答の転送モードを既定の BUFFERED から STREAM に変えると、10 MB を超える応答を返せる。HTTP API は、応答のストリーミングに対応しない。",
-      "trap": "10 MB を超えるファイルのアップロードは、API Gateway を経由して渡せない。応答は、REST API で転送モードを STREAM にすると 10 MB を超えられる。",
+      "text": "API Gateway の REST API と HTTP API は、ペイロードの上限が 10 MB で、引き上げられない。リクエストのストリーミングには対応していない。REST API のプロキシ統合では、応答の転送モードを STREAM にすると、10 MB を超える応答を返せる。HTTP API は、応答のストリーミングに対応していない。",
+      "trap": "REST API と HTTP API では、1 回のリクエストで 10 MB を超えるペイロードは送れない。REST API のプロキシ統合では、応答をストリーミングすると 10 MB を超えられる。",
       "depth": "core",
       "sources": [
         {
@@ -438,7 +438,7 @@
       "id": "api-gateway.integration-timeout",
       "title": "統合のタイムアウトは通常 29 秒まで",
       "kind": "quota",
-      "text": "REST API の統合のタイムアウトは 50 ミリ秒〜29 秒で、Lambda を含むすべての統合に適用される。リージョンとプライベートの API では 29 秒より長くできるが、アカウントのリージョンのスロットルクォータを下げる必要が出ることがある。エッジ最適化 API は引き上げられない。HTTP API の上限は 30 秒である。REST API のプロキシ統合で応答をストリーミングすると、この上限の引き上げを申請せずに 29 秒を超えられ、最長 15 分まで応答を送れる。",
+      "text": "REST API の統合のタイムアウトは、既定では 50 ミリ秒〜29 秒で、Lambda を含むすべての統合に適用される。リージョンとプライベートの API では 29 秒より長くできるが、アカウントのリージョンのスロットルクォータを下げる必要が出ることがある。エッジ最適化 API では引き上げられない。REST API のプロキシ統合で応答をストリーミングすると、引き上げを申請せずに 29 秒を超えられ、最長 15 分まで応答を送れる。HTTP API の上限は 30 秒である。",
       "depth": "core",
       "sources": [
         {
@@ -792,6 +792,10 @@
     {
       "title": "Choose between REST APIs and HTTP APIs",
       "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html"
+    },
+    {
+      "title": "Amazon API Gateway FAQs",
+      "url": "https://aws.amazon.com/api-gateway/faqs/"
     }
   ],
   "createdBy": "sc9",

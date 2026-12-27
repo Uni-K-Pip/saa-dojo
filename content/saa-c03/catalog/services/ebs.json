@@ -518,7 +518,7 @@
       "id": "ebs.fsr",
       "title": "ファストスナップショットリストア",
       "kind": "feature",
-      "text": "ファストスナップショットリストア（FSR）を有効にしたスナップショットから、ボリューム作成クレジットの残高が 1 以上あるときに EBS ボリュームを作ると、作成時点で完全に初期化されており、初回アクセス時の遅延がなく、プロビジョニングした性能がすぐに出る。FSR の効果を完全に受けられるのは、プロビジョニングした性能が 64,000 IOPS、1,000 MiB/s までのボリュームである。有効化はスナップショットと AZ の組ごとに行う。",
+      "text": "ファストスナップショットリストア（FSR）を使ってスナップショットから復元した EBS ボリュームは、作成した時点で初期化が完了している。FSR は、スナップショットと AZ の組ごとに有効にし、その組のボリューム作成クレジットが 1 以上必要である。プロビジョニングした性能が 64,000 IOPS 以下で、スループットが 1,000 MiB/s 以下のボリュームなら、作成直後からその性能をすべて発揮できる。",
       "examPoint": "スナップショットから作ったボリュームを作成直後から全性能で使いたいときの機能。",
       "depth": "core",
       "sources": [
@@ -588,16 +588,12 @@
       "id": "ebs.manual-initialization",
       "title": "手動の初期化は全ブロックの読み取りで時間がかかる",
       "kind": "constraint",
-      "text": "ボリュームを手動で初期化するには dd や fio ですべてのブロックを読み取る。完了まで数分から数時間かかり、インスタンスの帯域、IOPS、ボリュームのサイズに左右される。作成直後から全性能が要る場合は、高速スナップショット復元（FSR）を有効にしたスナップショットから、ボリューム作成クレジットの残高が 1 以上あるときに作る。",
+      "text": "スナップショットから作成した EBS ボリュームを手動で初期化するには、作成後に dd や fio で、すべてのブロックを読み取る。読み取りには、数分から数時間かかることがある。",
       "depth": "detail",
       "sources": [
         {
           "title": "Initialize Amazon EBS volumes",
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html"
-        },
-        {
-          "title": "Amazon EBS fast snapshot restore volume creation credits",
-          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html"
         }
       ],
       "checkedAt": "2026-12-27"
@@ -1230,7 +1226,7 @@
       "id": "ebs.multi-attach-nvme-reservations",
       "title": "NVMe 予約で Multi-Attach のアクセスを制御できる",
       "kind": "feature",
-      "text": "EBS の Multi-Attach で複数の Linux インスタンスがボリュームを共有する場合、NVMe 予約を作成・管理して、アクセスを制御できる。対応するのは io1・io2・io2a で、Nitro ベースのインスタンスと、Amazon Linux 2 以降などの対応 OS が必要である。2023 年 9 月 18 日より前に作成した io2 と、2026 年 10 月 1 日より前に作成した io1 では、全インスタンスをデタッチしたあと、必要なインスタンスを再アタッチすると有効になる。データの整合性を保つには、アプリケーションが書き込みの順序を制御する必要もある。",
+      "text": "EBS の Multi-Attach を有効にした io1・io2・io2a のボリュームを、複数の Linux インスタンスで共有する場合、NVMe 予約を作成・管理して、アクセスを制御できる。Nitro ベースのインスタンスと、対応する OS（Amazon Linux 2 以降など）が必要である。NVMe 予約のサポートは、2023 年 9 月 18 日より後に作成した io2 と、2026 年 10 月 1 日より後に作成した io1 では、既定で有効である。それぞれの日より前に作成した io2 と io1 では、全インスタンスをデタッチしたあと、必要なインスタンスを再アタッチすると有効になる。データの整合性を保つには、アプリケーションが書き込みの順序を制御する必要もある。",
       "depth": "detail",
       "sources": [
         {
