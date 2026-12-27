@@ -63,7 +63,7 @@
       "id": "ebs.volume-az-scope",
       "title": "単一 AZ のボリュームと接続先は同じ AZ",
       "kind": "constraint",
-      "text": "EBS ボリュームは、既定ではデータを 1 つの Availability Zone に保存する。この単一 AZ のボリュームと、それを接続するインスタンスは同じ Availability Zone にある必要がある。1 つのインスタンスには複数のボリュームを接続できる。ボリュームはインスタンスの稼働期間とは独立して存続する。",
+      "text": "EBS ボリュームは、既定ではデータを 1 つの Availability Zone に保存する。この単一 AZ のボリュームと、それを接続するインスタンスは同じ Availability Zone にある必要がある。1 つのインスタンスには複数のボリュームを接続できる。",
       "trap": "単一 AZ のボリュームを、別の AZ のインスタンスに直接つなぐことはできない。",
       "depth": "core",
       "sources": [
@@ -72,7 +72,7 @@
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html"
         }
       ],
-      "checkedAt": "2026-12-23",
+      "checkedAt": "2026-12-27",
       "recheck": "default-value"
     },
     {
@@ -448,9 +448,9 @@
     },
     {
       "id": "ebs.snapshot-restore-any-az",
-      "title": "スナップショットから任意の AZ に復元",
+      "title": "スナップショットから同じリージョンの任意の AZ に復元",
       "kind": "feature",
-      "text": "スナップショットのデータはリージョン内のすべての AZ に自動で複製されるため、そのリージョンのどの AZ にも新しいボリュームを復元できる。AZ をまたいでボリュームを移すにはスナップショットを経由する。",
+      "text": "リージョンに保存した EBS スナップショットのデータは、そのリージョンのすべての AZ に自動で複製されるため、同じリージョンのどの AZ にも新しいボリュームを復元できる。スナップショットを使って、ボリュームのデータを別の AZ に移行できる。",
       "depth": "core",
       "sources": [
         {
@@ -462,7 +462,7 @@
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "ebs.snapshot-copy-region-account",
@@ -484,9 +484,9 @@
     },
     {
       "id": "ebs.snapshot-copy-full",
-      "title": "別リージョンや別キーへのコピーは完全コピー",
+      "title": "スナップショットの完全コピーにかかる追加料金",
       "kind": "pricing",
-      "text": "スナップショットを新しいリージョンへコピーするときや、別の KMS キーで暗号化してコピーするときは、増分ではなく完全なコピーが作られる。そのぶん追加のストレージ料金がかかり、リージョン間の転送にはデータ転送料金も加わる。",
+      "text": "EBS スナップショットを別のリージョンへ初めてコピーするときや、別の KMS キーで暗号化してコピーするときは、増分ではなく完全なコピーが作られ、追加のストレージ料金がかかる。リージョン間の転送には、データ転送料金も加わる。",
       "depth": "detail",
       "sources": [
         {
@@ -494,7 +494,7 @@
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-copy-snapshot.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "ebs.snapshot-archive",
@@ -518,16 +518,20 @@
       "id": "ebs.fsr",
       "title": "ファストスナップショットリストア",
       "kind": "feature",
-      "text": "ファストスナップショットリストア（FSR）を有効にしたスナップショットからボリュームを作ると、作成時点で完全に初期化されており、初回アクセス時の遅延がなく、プロビジョニングした性能がすぐに出る。有効化はスナップショットと AZ の組ごとに行う。",
-      "examPoint": "スナップショットから作ったボリュームを作成直後から全性能で使いたいときの機能。",
+      "text": "ファストスナップショットリストア（FSR）を使ってスナップショットから復元した EBS ボリュームは、作成した時点で初期化が完了している。FSR は、スナップショットと AZ の組ごとに有効にする。初期化済みのボリュームを作るには、その組のボリューム作成クレジットが 1 以上必要である。プロビジョニングした性能が 64,000 IOPS 以下で、スループットが 1,000 MiB/s 以下のボリュームなら、作成直後からその性能をすべて発揮できる。",
+      "examPoint": "スナップショットから復元したボリュームで、各ブロックへの初回アクセス時の遅延をなくしたいときに使う。",
       "depth": "core",
       "sources": [
         {
           "title": "Amazon EBS fast snapshot restore",
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html"
+        },
+        {
+          "title": "Amazon EBS fast snapshot restore volume creation credits",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "ebs.fsr-quota",
@@ -584,7 +588,7 @@
       "id": "ebs.manual-initialization",
       "title": "手動の初期化は全ブロックの読み取りで時間がかかる",
       "kind": "constraint",
-      "text": "ボリュームを手動で初期化するには dd や fio ですべてのブロックを読み取る。完了まで数分から数時間かかり、インスタンスの帯域、IOPS、ボリュームのサイズに左右される。作成直後から全性能が要る場合は、高速スナップショット復元（FSR）を有効にしたスナップショットから作る。",
+      "text": "スナップショットから作成した EBS ボリュームを手動で初期化するには、作成後に dd や fio で、すべてのブロックを読み取る。読み取りには、数分から数時間かかることがある。",
       "depth": "detail",
       "sources": [
         {
@@ -592,7 +596,7 @@
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "ebs.encryption-how",
@@ -1214,6 +1218,101 @@
         {
           "title": "Amazon EBS Throughput Optimized HDD and Cold HDD volumes",
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/hdd-vols.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ebs.multi-attach-nvme-reservations",
+      "title": "NVMe 予約で Multi-Attach のアクセスを制御できる",
+      "kind": "feature",
+      "text": "EBS の Multi-Attach を有効にした io1・io2・io2a のボリュームを、複数の Linux インスタンスで共有する場合、NVMe 予約を作成・管理して、アクセスを制御できる。Nitro ベースのインスタンスと、対応する OS（Amazon Linux 2 以降など）が必要である。NVMe 予約のサポートは、2023 年 9 月 18 日より後に作成した io2 と、2026 年 10 月 1 日より後に作成した io1 では、既定で有効である。それぞれの日より前に作成した io2 と io1 では、全インスタンスをデタッチしたあと、必要なインスタンスを再アタッチすると有効になる。データの整合性を保つには、アプリケーションが書き込みの順序を制御する必要もある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Use NVMe reservations with Multi-Attach enabled Amazon EBS volumes",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/nvme-reservations.html"
+        },
+        {
+          "title": "Attach an EBS volume to multiple EC2 instances using Multi-Attach",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ebs.fsr-credit-snapshot-size",
+      "title": "FSR のクレジットの決まり方と、初期化が推奨される性能",
+      "kind": "constraint",
+      "text": "EBS のファストスナップショットリストア（FSR）で使うボリューム作成クレジットは、ためられる上限と補充の速さが、スナップショットのサイズ（元のボリュームのサイズ）をもとに決まる。保存されているデータの量では決まらない。また、64,000 IOPS か 1,000 MiB/秒を超える性能を設定したボリュームでは、性能をすべて引き出すために、FSR を使っても初期化することが推奨される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EBS fast snapshot restore volume creation credits",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html"
+        },
+        {
+          "title": "Amazon EBS fast snapshot restore",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ebs.exceeded-check-metrics",
+      "title": "EBS の性能の上限を超える要求を調べる指標",
+      "kind": "feature",
+      "text": "CloudWatch の InstanceEBSIOPSExceededCheck か InstanceEBSThroughputExceededCheck の値が 1 なら、直近 1 分間に、インスタンス側の EBS の IOPS かスループットの上限を超える要求があったことを示す。VolumeIOPSExceededCheck か VolumeThroughputExceededCheck の値が 1 なら、直近 1 分間に、ボリュームに割り当てた IOPS かスループットを超える要求が続いたことを示す。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CloudWatch metrics that are available for your instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html"
+        },
+        {
+          "title": "Amazon CloudWatch metrics for Amazon EBS",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/using_cloudwatch_ebs.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ebs.snapshot-restore-minimum-size",
+      "title": "スナップショットから作るボリュームの容量の下限",
+      "kind": "constraint",
+      "text": "スナップショットから EBS ボリュームを作るときに指定できる容量は、スナップショットのサイズと同じか、それより大きい値である。スナップショットのサイズとは、元のボリュームのサイズのことで、保存されているデータの量ではない。指定できる容量の範囲は、ボリュームタイプごとにも決まっている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CreateVolume",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateVolume.html"
+        },
+        {
+          "title": "Amazon EBS fast snapshot restore volume creation credits",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ebs.size-set-by-user",
+      "title": "空の EBS ボリュームは作成時に容量を指定する",
+      "kind": "constraint",
+      "text": "空の EBS ボリュームを作るときは、利用者が容量（サイズ）を指定する。Adaptive Volumes と呼ばれる gp3a と io2a でもサイズの指定は必要で、そのサイズが、保存できる容量の上限になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "CreateVolume",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateVolume.html"
+        },
+        {
+          "title": "Amazon EBS Adaptive Volumes - Amazon EBS - AWS",
+          "url": "https://aws.amazon.com/ebs/adaptive-volumes/"
+        },
+        {
+          "title": "Amazon EBS volume types",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
         }
       ],
       "checkedAt": "2026-12-27"

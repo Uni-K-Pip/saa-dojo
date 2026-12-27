@@ -416,7 +416,7 @@
       "id": "backup.air-gapped-vault-copy-encryption",
       "title": "エアギャップボールトへコピーする条件",
       "kind": "constraint",
-      "text": "標準のバックアップボールトから、AWS Backup の論理的にエアギャップされたボールトへバックアップをコピーするとき、元のリソースの暗号化に使えるキーは、リソースの種類で決まる。Amazon S3 など、AWS Backup のフル管理に対応する種類では、カスタマーマネージドキーでも AWS マネージドキーでもよい。Amazon EBS など、フル管理でない種類では、カスタマーマネージドキーで暗号化されている必要があり、aws/ebs などの AWS マネージドキーには対応しない。また、保持期間がボールトの最小より短いバックアップと、最大より長いバックアップはコピーできない。",
+      "text": "標準のバックアップボールトから、AWS Backup の論理的にエアギャップされたボールトへバックアップをコピーするとき、元のリソースの暗号化に使えるキーは、リソースの種類で決まる。Amazon S3 など、AWS Backup のフル管理に対応する種類では、カスタマーマネージドキーでも AWS マネージドキーでもよい。Amazon EBS など、フル管理でない種類では、カスタマーマネージドキーで暗号化されている必要があり、aws/ebs などの AWS マネージドキーには対応しない。また、コピーに設定する保持期間が、ボールトの最小より短い場合と、最大より長い場合は、コピーできない。",
       "depth": "core",
       "sources": [
         {
@@ -426,9 +426,13 @@
         {
           "title": "Encryption for backups in AWS Backup",
           "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/encryption.html"
+        },
+        {
+          "title": "AWS Backup Vault Lock",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
         }
       ],
-      "checkedAt": "2026-12-26"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "backup.air-gapped-vault-sharing-mpa",
@@ -562,9 +566,9 @@
     },
     {
       "id": "backup.air-gapped-vault-share-operator",
-      "title": "ボールトの共有と承認チームを設定する側",
+      "title": "エアギャップボールトの共有と、承認チームの関連付けを行う側",
       "kind": "constraint",
-      "text": "AWS Backup の論理的にエアギャップされたボールトを AWS RAM で共有する設定は、ボールトを持つアカウントで行う。共有先のアカウントでは、届いた招待を受け入れる。マルチパーティー承認（信頼できる人たちのチームが、操作を承認する仕組み）の承認チームをボールトに関連付ける操作も、ボールトを持つアカウントに入れる利用者が行う。関連付けたあとは、復旧用アカウントの側から、ボールトへのアクセスを要求できる。",
+      "text": "AWS Backup の論理的にエアギャップされたボールトを AWS RAM で共有する設定は、ボールトを持つアカウントで、共有に必要な権限を使って行う。共有先に招待が届いた場合は、承諾するとボールトにアクセスできるようになる。共有先が同じ組織のアカウントで、組織内の共有が有効なら、招待の承諾がなくてもアクセスできる。マルチパーティー承認（信頼できる人たちのチームが、一部の操作を承認する仕組み）では、ボールトを持つアカウントの管理者が、承認チームをボールトに関連付ける手順を AWS が推奨している。",
       "depth": "detail",
       "sources": [
         {
@@ -572,15 +576,15 @@
           "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
         },
         {
-          "title": "Requester tasks",
-          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/multipartyapproval-tasks-requester.html"
+          "title": "Accepting and rejecting resource share invitations",
+          "url": "https://docs.aws.amazon.com/ram/latest/userguide/working-with-shared-invitations.html"
         },
         {
           "title": "Multi-party approval for logically air-gapped vaults",
           "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/multipartyapproval.html"
         }
       ],
-      "checkedAt": "2026-12-25"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "backup.vault-lock-worm",
@@ -624,6 +628,92 @@
         {
           "title": "Restoring an Amazon EFS file system",
           "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/restoring-efs.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "backup.cross-account-copy-encryption-keys",
+      "title": "フル管理でないリソースの別アカウントへのコピーと暗号化キー",
+      "kind": "constraint",
+      "text": "AWS Backup のフル管理の対象でないリソース（Amazon EC2、Amazon EBS など）のバックアップを、別のアカウントの標準のバックアップボールトへコピーするには、コピー先のボールトにカスタマーマネージドキーを使う必要がある。元のリソースをカスタマーマネージドキーで暗号化している場合は、そのキーをコピー先のアカウントと共有する必要もある。元のリソースを AWS マネージドキーで暗号化している場合、このコピーには対応しないので、カスタマーマネージドキーへの変更などの対処が要る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Encryption for backups in AWS Backup",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/encryption.html"
+        },
+        {
+          "title": "Creating backup copies across AWS accounts",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
+        },
+        {
+          "title": "Logically air-gapped vault",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "backup.continuous-copy-becomes-snapshot",
+      "title": "S3 の継続的バックアップを別のリージョンやアカウントへコピーした物は、PITR に使えない",
+      "kind": "constraint",
+      "text": "AWS Backup で Amazon S3 の継続的バックアップを別のリージョンや別のアカウントへコピーすると、コピー先の復旧ポイント（バックアップ）はスナップショットになる。このコピーでは、時点を指定して復元するポイントインタイムリカバリ（PITR）は使えず、復元すると、コピーが作られた時点の状態に戻る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS Backup feature availability",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html"
+        },
+        {
+          "title": "Continuous backups and point-in-time recovery",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/point-in-time-recovery.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "backup.s3-versions-in-recovery-point",
+      "title": "S3 のバックアップに入る旧バージョンと削除マーカー",
+      "kind": "feature",
+      "text": "AWS Backup で Amazon S3 をバックアップするには、バケットのバージョニングを有効にする必要がある。復旧ポイント（完了したバックアップ）には、対象になるオブジェクトが、古いバージョンや削除マーカーも含めて保存される。対象外のオブジェクトもあり、たとえば S3 Glacier Flexible Retrieval と S3 Glacier Deep Archive のストレージクラスには対応していない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon S3 backups",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/s3-backups.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "backup.air-gapped-copy-source-key-policy",
+      "title": "EBS をエアギャップボールトへコピーするときのキーの許可",
+      "kind": "constraint",
+      "text": "カスタマーマネージドキーで暗号化した Amazon EBS ボリュームのバックアップを、AWS Backup の論理的にエアギャップされたボールトへコピーするには、元のキーのキーポリシーで、ジョブに使う IAM ロールに、キーの使用とグラント（KMS キーの使用を許可する仕組み）の作成を許可する必要がある。これは、コピー先のボールトの暗号化に AWS 所有のキーを使う場合も同じである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Logically air-gapped vault",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
+        },
+        {
+          "title": "Grants in AWS KMS",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/grants.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "backup.air-gapped-restore-vault-key-policy",
+      "title": "共有エアギャップボールトのカスタマーマネージドキーの許可（RDS DB インスタンスの復元時）",
+      "kind": "constraint",
+      "text": "別のアカウントから共有された、AWS Backup の論理的にエアギャップされたボールトが、カスタマーマネージドキーで暗号化されている場合、そこから Amazon RDS の DB インスタンスを復元するには、キーポリシーでキーの使用を許可しておく必要がある。許可する相手は、復元に使うロールと、復元する側のアカウントにある AWS Backup のサービスリンクロールである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Logically air-gapped vault",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
         }
       ],
       "checkedAt": "2026-12-27"

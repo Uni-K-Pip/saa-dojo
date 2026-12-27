@@ -1,7 +1,7 @@
 {
   "id": "polly",
   "tier": 2,
-  "summary": "Amazon Polly は、テキストを自然な音声に変換するクラウドサービス（テキスト読み上げ）。SSML による発音や速度の調整、スピーチマークの取得に対応し、長い文章は非同期の合成タスクで S3 に出力できる。",
+  "summary": "Amazon Polly は、テキストを自然な音声に変換するクラウドサービス（テキスト読み上げ）。SSML で発音や速度を調整でき、対応する音声エンジンではスピーチマークも取得できる。長い文章は、非同期の合成タスクで S3 に出力できる。",
   "chooseWhen": [
     {
       "text": "ニュースの読み上げ、eラーニング、視覚に障害のある人向けのアクセシビリティなど、テキストを音声にしたい",
@@ -16,15 +16,14 @@
       ]
     },
     {
-      "text": "音声と同期して単語をハイライトしたり、口の動きをアニメーションに合わせたりしたい（スピーチマーク）",
+      "text": "読み上げに合わせて、単語を強調表示したり、アニメーションの口を動かしたりしたい（スピーチマーク。対応する音声エンジンで使える）",
       "factRefs": [
         "polly.speech-marks"
       ]
     },
     {
-      "text": "短いテキストは同期で即時に、3,000 文字を超える長文は非同期の合成タスクで S3 に出力する",
+      "text": "長い文章を、非同期の合成タスクで音声にして、S3 バケットに出力したい",
       "factRefs": [
-        "polly.sync-limit",
         "polly.async-synthesis",
         "polly.async-s3-sns"
       ]
@@ -41,7 +40,7 @@
       ]
     },
     {
-      "text": "3,000 文字を超える長文を、near-real time の同期 API（SynthesizeSpeech）で処理しようとする",
+      "text": "3,000 課金文字を超える長文を、ニアリアルタイムの API（SynthesizeSpeech）で処理しようとする",
       "factRefs": [
         "polly.sync-limit",
         "polly.async-synthesis"
@@ -135,18 +134,22 @@
     },
     {
       "id": "polly.sync-limit",
-      "title": "同期の SynthesizeSpeech は 3,000 文字まで",
+      "title": "SynthesizeSpeech は 3,000 課金文字まで",
       "kind": "quota",
-      "text": "SynthesizeSpeech は、ほとんどの場合に比較的小さい遅延で、ニアリアルタイムに音声を作る。そのために合成できるのは 3,000 文字までである。",
-      "examPoint": "ニアリアルタイムの同期処理は 3,000 文字までで、長いテキストは非同期の合成を使う。",
+      "text": "SynthesizeSpeech は、ニアリアルタイムで音声を作り、ほとんどの場合、遅延は比較的小さい。入力できるテキストは、3,000 課金文字（合計 6,000 文字）までである。SSML のタグは課金文字に数えない。",
+      "examPoint": "ニアリアルタイムで音声を作る SynthesizeSpeech は 3,000 課金文字まで。長いテキストには非同期の合成を使う。",
       "depth": "core",
       "sources": [
         {
           "title": "Long audio files",
           "url": "https://docs.aws.amazon.com/polly/latest/dg/asynchronous.html"
+        },
+        {
+          "title": "Quotas in Amazon Polly",
+          "url": "https://docs.aws.amazon.com/polly/latest/dg/limits.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "polly.async-synthesis",

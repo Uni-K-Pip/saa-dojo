@@ -387,16 +387,20 @@
       "id": "eks.node-autoscaling",
       "title": "ノードを自動で増減する手段の EKS Auto Mode、Karpenter、Cluster Autoscaler",
       "kind": "feature",
-      "text": "EKS Auto Mode は、クラスターのコンピューティングリソースを自動で増減し、Pod が既存のノードに収まらなければ新しいノードを作る。EKS は、ほかに Karpenter と Cluster Autoscaler もサポートする。Karpenter は、アプリケーションの負荷の変化に応じて、適切な大きさのコンピューティングリソース（EC2 インスタンスなど）を起動する。オープンソースのソフトウェアで、クラスターへの導入、設定、管理は利用者が担う。Kubernetes の Cluster Autoscaler は、Pod が失敗したときや、ほかのノードに再スケジュールされるときに、クラスターのノードの数を自動で調整し、Auto Scaling グループを使う。",
+      "text": "EKS Auto Mode は、クラスターのコンピューティングリソースを自動で増減し、Pod が既存のノードに収まらなければ新しいノードを作る。EKS は、ほかに Karpenter と Cluster Autoscaler もサポートする。Karpenter は、アプリケーションの負荷の変化に応じて、適切な大きさのコンピューティングリソース（EC2 インスタンスなど）を起動する。オープンソースのソフトウェアで、クラスターへの導入、設定、管理は利用者が担う。Kubernetes の Cluster Autoscaler は、ノードへの配置（スケジュール）に失敗する Pod と、使用率の低いノードを監視して、クラスターのノードの数を自動で調整し、Auto Scaling グループを使う。",
       "examPoint": "EKS のクラスターのノードを自動で増減する手段として、EKS Auto Mode、Karpenter、Cluster Autoscaler を使える。",
       "depth": "core",
       "sources": [
         {
           "title": "Scale cluster compute with Karpenter and Cluster Autoscaler",
           "url": "https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html"
+        },
+        {
+          "title": "Cluster Autoscaler",
+          "url": "https://docs.aws.amazon.com/eks/latest/best-practices/cas.html"
         }
       ],
-      "checkedAt": "2026-12-13"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "eks.anywhere-customer-managed",
@@ -462,6 +466,46 @@
         {
           "title": "Customize the secondary network interface in Amazon EKS nodes",
           "url": "https://docs.aws.amazon.com/eks/latest/userguide/cni-custom-network-tutorial.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "eks.update-cluster-subnets",
+      "title": "クラスターのサブネットは同じ VPC の中で変更する",
+      "kind": "constraint",
+      "text": "EKS クラスターに指定したサブネットは作成後に変更できるが、クラスターを作ったときのサブネットと同じ VPC のものに限られ、別の VPC には変えられない。変更するときは、作成時に指定したサブネットと同じ組み合わせのアベイラビリティーゾーンから選ぶ。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "UpdateClusterConfig",
+          "url": "https://docs.aws.amazon.com/eks/latest/APIReference/API_UpdateClusterConfig.html"
+        },
+        {
+          "title": "View Amazon EKS networking requirements for VPC and subnets",
+          "url": "https://docs.aws.amazon.com/eks/latest/userguide/network-reqs.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "eks.imds-hop-limit",
+      "title": "ホップ数の上限で Pod から IMDS への通信を制限",
+      "kind": "constraint",
+      "text": "EKS の EC2 ノードでは、インスタンスメタデータサービス（IMDS）で IMDSv2 を必須にし、トークンの応答が届くホップ数（経由の回数）の上限を 1 にすると、Pod からのアクセスを制限できる。ただし、hostNetwork: true を設定した Pod は、この設定をしても IMDS にアクセスできる。IMDS そのものを無効にすると、IMDS に依存するノードのコンポーネントが正しく動かなくなる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Identity and access management",
+          "url": "https://docs.aws.amazon.com/eks/latest/best-practices/identity-and-access-management.html"
+        },
+        {
+          "title": "IAM roles for service accounts",
+          "url": "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html"
+        },
+        {
+          "title": "Configure the Instance Metadata Service options",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-options.html"
         }
       ],
       "checkedAt": "2026-12-27"

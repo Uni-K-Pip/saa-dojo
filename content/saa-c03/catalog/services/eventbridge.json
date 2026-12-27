@@ -1,14 +1,15 @@
 {
   "id": "eventbridge",
   "tier": 1,
-  "summary": "イベントを受け取り、ルールの条件に合うターゲットへ振り分けるサーバーレスのイベントバスである。AWS サービス・SaaS・自社アプリのイベントに反応でき、スケジュール実行やパイプでの連携にも使える。",
+  "summary": "Amazon EventBridge は、イベントでアプリケーションをつなぐサーバーレスのサービスである。AWS サービス・SaaS・自社アプリのイベントを、条件に応じてターゲットへ振り分けられる。スケジュール実行には Scheduler、1 対 1 の連携には Pipes を使える。",
   "chooseWhen": [
     {
       "text": "AWS サービスや SaaS のイベントの内容に応じて、処理を自動で起動したい",
       "factRefs": [
         "eventbridge.event-pattern",
         "eventbridge.default-bus",
-        "eventbridge.guardduty-findings"
+        "eventbridge.guardduty-findings",
+        "eventbridge.event-bus-routing"
       ]
     },
     {
@@ -29,7 +30,7 @@
       ]
     },
     {
-      "text": "過去のイベントを保存し、障害後や新機能の検証で再送したい",
+      "text": "イベントバスのイベントをアーカイブに保存し、障害からの復旧や新機能の検証のために、保存したイベントを元のバスへ再送したい",
       "factRefs": [
         "eventbridge.archive",
         "eventbridge.replay"
@@ -45,7 +46,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "同じメッセージを購読者全員へ配り、メールや SMS で人にも通知したい",
+      "text": "同じメッセージを複数の購読先へ配り、メールや SMS で人にも通知したい",
       "alternatives": [
         "sns"
       ],
@@ -93,7 +94,7 @@
       "id": "eventbridge.event-bus-routing",
       "title": "イベントバスは複数の送信元から複数のターゲットへ振り分ける",
       "kind": "feature",
-      "text": "イベントバスは、AWS サービス、自社のアプリケーション、SaaS などの送信元からイベントを受け取り、バスに付けたルールで評価して、ゼロ個以上のターゲットへ届けるルーターである。多くの送信元から多くのターゲットへ振り分けるのに向き、配信前にイベントを変換することもできる。",
+      "text": "イベントバスは、AWS サービス、自社のアプリケーション、SaaS などの送信元からイベントを受け取り、ゼロ個以上のターゲットへ届けるルーターである。既定のイベントバスと Custom Event Bus - Classic は、バスに付けたルールでイベントを評価し、一致したイベントをターゲットへ送る。Custom Event Bus は、利用者が作る購読者へ振り分ける。イベントバスは、多くの送信元から多くのターゲットへ振り分けるのに向き、配信前にイベントを変換することもできる。",
       "depth": "core",
       "sources": [
         {
@@ -105,7 +106,7 @@
           "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "eventbridge.default-bus",
@@ -607,6 +608,28 @@
         {
           "title": "How EventBridge retries delivering events",
           "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "eventbridge.scheduler-execution-role",
+      "title": "Scheduler の実行ロールに要る権限",
+      "kind": "constraint",
+      "text": "EventBridge Scheduler は、実行ロールと呼ぶ IAM ロールを引き受けて、ターゲットを呼び出す。多くの AWS サービスの API 操作を呼び出せるユニバーサルターゲットでは、実行ロールに、呼び出す API 操作の権限が必要である。なお、Amazon RDS の DB インスタンスの起動を許可する IAM のアクションは rds:StartDBInstance、停止を許可するアクションは rds:StopDBInstance である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Setting up Amazon EventBridge Scheduler",
+          "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/setting-up.html"
+        },
+        {
+          "title": "Using universal targets in EventBridge Scheduler",
+          "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/managing-targets-universal.html"
+        },
+        {
+          "title": "Actions, resources, and condition keys for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/service-authorization/latest/reference/list_rds.html"
         }
       ],
       "checkedAt": "2026-12-27"

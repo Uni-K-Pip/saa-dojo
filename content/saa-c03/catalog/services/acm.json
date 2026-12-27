@@ -108,9 +108,9 @@
     },
     {
       "id": "acm.dns-record-removal",
-      "title": "CNAME の削除で自動更新が止まる",
+      "title": "検証用の CNAME を削除すると、ACM の自動更新が止まる",
       "kind": "constraint",
-      "text": "DNS 検証の自動更新は、証明書を連携サービスから外すか、検証用の CNAME レコードを削除すると止まる。更新したい証明書の CNAME レコードは、削除せずに残しておく必要がある。",
+      "text": "ACM が DNS 検証で発行したパブリック証明書は、使用中でも、検証用の CNAME レコードを DNS から削除すると、自動更新が止まる。",
       "depth": "detail",
       "tags": [
         "検証",
@@ -122,7 +122,7 @@
           "url": "https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "acm.imported-no-auto-renewal",
@@ -195,9 +195,9 @@
     },
     {
       "id": "acm.no-extra-charge",
-      "title": "証明書そのものの追加料金はない",
+      "title": "パブリック証明書そのものの追加料金はない",
       "kind": "pricing",
-      "text": "ACM で管理する SSL/TLS 証明書には、追加の料金はかからない。料金が発生するのは、Web サイトやアプリケーションを動かすために作成した AWS のリソースに対してだけである。最新の料金は料金のページで確認する。",
+      "text": "ACM のパブリック SSL/TLS 証明書そのものには、連携サービスで使う場合も、エクスポートして使う場合も、追加の料金はかからない。ただし、証明書をエクスポートする API の呼び出しは、アカウントごとの毎月の無料の回数を超えた分に料金がかかる。Web サイトやアプリケーションを動かすために作成した AWS のリソースにも、料金がかかる。",
       "depth": "core",
       "tags": [
         "料金"
@@ -206,9 +206,13 @@
         {
           "title": "What is AWS Certificate Manager?",
           "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html"
+        },
+        {
+          "title": "AWS Certificate Manager Pricing | Certificate Management | Amazon Web Services",
+          "url": "https://aws.amazon.com/certificate-manager/pricing/"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "acm.integrated-services",
@@ -334,6 +338,20 @@
           "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html"
         }
       ]
+    },
+    {
+      "id": "acm.exportable-public-certificate",
+      "title": "エクスポート可能として発行したパブリック証明書は、持ち出して使える",
+      "kind": "feature",
+      "text": "エクスポートできる証明書として発行した ACM のパブリック証明書は、エクスポートして、EC2 インスタンス、コンテナ、オンプレミスのホストなどで使える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "What is AWS Certificate Manager?",
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [
@@ -348,5 +366,5 @@
   ],
   "createdBy": "sc2",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-24"
+  "updatedAt": "2026-12-27"
 }

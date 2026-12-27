@@ -298,6 +298,38 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "privatelink.consumer-initiated-only",
+      "title": "インターフェイスエンドポイントで接続を始められる側",
+      "kind": "constraint",
+      "text": "AWS PrivateLink のインターフェイスエンドポイントを使うと、利用する側（コンシューマー）の VPC から、ほかの VPC にあるサービスや、対応する AWS のサービスへ接続できる。サービスへの接続を開始できるのは、コンシューマーの VPC の側でアクセスできるクライアントだけである。AWS のサービスに接続する場合も、サービスの側から VPC エンドポイントを通じてリソースへ要求を始めることはできない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS PrivateLink",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/aws-privatelink.html"
+        },
+        {
+          "title": "Access AWS services through AWS PrivateLink",
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "privatelink.resource-endpoint",
+      "title": "リソースエンドポイントにロードバランサーは不要",
+      "kind": "feature",
+      "text": "リソースエンドポイントは、別の VPC などにあるデータベースや EC2 インスタンスといったリソースへ、プライベートに接続するための VPC エンドポイントである。ロードバランサーは不要で、リソースへ直接アクセスできる。TCP の通信に対応し、UDP には対応しない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Access VPC resources through AWS PrivateLink",
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-resources.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

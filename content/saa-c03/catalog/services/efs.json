@@ -385,25 +385,21 @@
     },
     {
       "id": "efs.elastic-default-recommended",
-      "title": "Elastic は既定かつ推奨のスループットモード",
+      "title": "EFS のスループットモードの推奨と既定",
       "kind": "feature",
-      "text": "Amazon EFS では、Elastic が既定のスループットモードであり、ほとんどのワークロードで推奨されている。コンソールの Customize で作成するときも、スループットモードは Elastic が既定で選ばれる。",
-      "depth": "core",
+      "text": "Amazon EFS では、ほとんどのワークロードに Elastic スループットモードが推奨されている。コンソールでファイルシステムを作成するときの既定も、Elastic である。",
+      "depth": "detail",
       "sources": [
         {
           "title": "What is Amazon Elastic File System?",
           "url": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
         },
         {
-          "title": "Amazon EFS performance specifications",
-          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
-        },
-        {
           "title": "Creating EFS file systems",
           "url": "https://docs.aws.amazon.com/efs/latest/ug/creating-using-create-fs.html"
         }
       ],
-      "checkedAt": "2026-12-06",
+      "checkedAt": "2026-12-27",
       "recheck": "default-value"
     },
     {
@@ -444,9 +440,9 @@
     },
     {
       "id": "efs.performance-mode-immutable",
-      "title": "パフォーマンスモードは利用可能になったあと変更できないが、スループットモードは変更できる",
+      "title": "パフォーマンスモードはあとから変更できず、スループットモードの変更には制限がある",
       "kind": "constraint",
-      "text": "Amazon EFS のパフォーマンスモードは、ファイルシステムが利用可能になったあとに変更できない。スループットモードは利用可能になったあとでも変更できるが、Provisioned に切り替えた場合や Provisioned のスループット量を変更した場合は、その後 24 時間、Provisioned から Elastic や Bursting への切り替えと、Provisioned のスループット量の引き下げができない。",
+      "text": "Amazon EFS のパフォーマンスモードは、ファイルシステムが利用可能になったあとは変更できない。スループットモードは利用可能になったあとも変更できるが、Provisioned に切り替えるか、Provisioned のスループット量を増やしたあとは、少なくとも 24 時間待たないと、モードの再変更も、スループット量の引き下げもできない。データを Archive へ移すライフサイクルポリシーがあるファイルシステムでは、スループットモードを Bursting や Provisioned に変更できない。",
       "depth": "detail",
       "sources": [
         {
@@ -454,11 +450,15 @@
           "url": "https://docs.aws.amazon.com/efs/latest/ug/creating-using-create-fs.html"
         },
         {
-          "title": "Amazon EFS performance specifications",
-          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
+          "title": "Managing file system throughput",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/managing-throughput.html"
+        },
+        {
+          "title": "Features of Amazon EFS",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/features.html"
         }
       ],
-      "checkedAt": "2026-12-06"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "efs.file-system-vs-s3",
@@ -686,6 +686,78 @@
         {
           "title": "Using VPC security groups",
           "url": "https://docs.aws.amazon.com/efs/latest/ug/network-access.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "efs.standard-vs-s3-storage-price",
+      "title": "S3 Standard と EFS の保存単価の比較",
+      "kind": "pricing",
+      "text": "AWS が 2026 年 11 月の料金で示した、米国東部（バージニア北部）の構成例では、S3 Standard の月額の保存単価は、Amazon EFS の Standard ストレージクラスより低い。S3 Standard の保存単価は、月間の保存量の区分ごとに決められている。保存のほかに、EFS では Elastic スループットでの読み書きなどに料金がかかる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Cost - Guidance for Deploying a Prebid Server on AWS",
+          "url": "https://docs.aws.amazon.com/solutions/latest/prebid-server-deployment-on-aws/cost1.html"
+        },
+        {
+          "title": "S3 Pricing",
+          "url": "https://aws.amazon.com/s3/pricing/"
+        },
+        {
+          "title": "EFS Pricing",
+          "url": "https://aws.amazon.com/efs/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "efs.lifecycle-whole-file-system",
+      "title": "ライフサイクルポリシーはファイルシステム全体に適用",
+      "kind": "feature",
+      "text": "Amazon EFS のライフサイクルポリシーは、ファイルシステム全体に適用される。ポリシーによってファイルがストレージクラスの間を移っても、利用者やアプリケーションは、その移動を意識せずに済む。低頻度アクセス（IA）や Archive への移動、そこからの移動にかかる時間は、ファイルのサイズとファイルシステムの負荷によって変わる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managing storage lifecycle",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html"
+        },
+        {
+          "title": "File Storage Classes - Amazon EFS - AWS",
+          "url": "https://aws.amazon.com/efs/storage-classes/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "efs.archive-regional-elastic",
+      "title": "EFS Archive を使えるファイルシステム",
+      "kind": "constraint",
+      "text": "Amazon EFS の Archive ストレージクラスに対応するのは、Elastic スループットを使う Regional ファイルシステムである。One Zone ファイルシステムで使えるストレージクラスは、Standard と低頻度アクセス（IA）である。Archive へ移すライフサイクルポリシーがあるファイルシステムでは、スループットモードを Bursting や Provisioned に変更できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "File Storage Classes - Amazon EFS - AWS",
+          "url": "https://aws.amazon.com/efs/storage-classes/"
+        },
+        {
+          "title": "Features of Amazon EFS",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/features.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "efs.burst-credits",
+      "title": "Bursting のクレジットがたまる条件と使いみち",
+      "kind": "feature",
+      "text": "Amazon EFS の Bursting スループットでは、Standard ストレージクラスの保存量に応じた基準（ベースライン）がある。EFS が計測したスループットが基準を下回る間は、バーストクレジットが上限までたまる。たまったクレジットを使って、一時的に基準を超えるスループットを出せる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EFS performance specifications",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
         }
       ],
       "checkedAt": "2026-12-27"

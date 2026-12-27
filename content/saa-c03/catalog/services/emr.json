@@ -244,15 +244,19 @@
       "id": "emr.long-running-charges",
       "title": "長時間稼働のクラスターは終了するまで料金がかかる",
       "kind": "pricing",
-      "text": "Amazon EMR の長時間稼働（long-running）のクラスターは、利用者が終了させるための対応をするまで稼働を続け、料金がかかり続ける。",
+      "text": "Amazon EMR on EC2 の長時間稼働（long-running）のクラスターは、自動終了ポリシーを付けていなければ、利用者が終了させるための対応をするまで稼働を続け、料金がかかり続ける。",
       "depth": "core",
       "sources": [
         {
           "title": "Configuring an Amazon EMR cluster to continue or terminate after step execution",
           "url": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-longrunning-transient.html"
+        },
+        {
+          "title": "Using an auto-termination policy for Amazon EMR cluster cleanup",
+          "url": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-auto-termination-policy.html"
         }
       ],
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "emr.long-running-large-scale",
@@ -317,6 +321,20 @@
         }
       ],
       "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "emr.idle-auto-termination",
+      "title": "アイドル時間でクラスターを自動終了する",
+      "kind": "feature",
+      "text": "自動終了に対応する Amazon EMR on EC2 の環境では、自動終了ポリシーで、EMR がアイドルと判定した状態が指定した時間続いたクラスターを、自動で終了できる。待機中か実行中のステップがあるときは、その時間を過ぎても、ステップが終わるまでクラスターは動き続ける。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using an auto-termination policy for Amazon EMR cluster cleanup",
+          "url": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-auto-termination-policy.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [
@@ -335,5 +353,5 @@
   ],
   "createdBy": "cx30",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-25"
+  "updatedAt": "2026-12-27"
 }

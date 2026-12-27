@@ -71,18 +71,22 @@
   "facts": [
     {
       "id": "ec2-auto-scaling.capacity-bounds",
-      "title": "最小・希望・最大の台数",
+      "title": "最小・希望・最大の容量",
       "kind": "feature",
-      "text": "EC2 Auto Scaling はインスタンスを Auto Scaling グループとしてまとめて扱う。最小台数を下回らず、最大台数を超えないことを保証し、希望容量を指定すればその台数を保つ。スケーリングポリシーを設定すると、最小と最大の範囲内で需要に応じて起動・終了する。",
-      "examPoint": "台数を保つ・自動で増減するには、最小・希望・最大の範囲を持つ Auto Scaling グループを使う。",
+      "text": "EC2 Auto Scaling は、EC2 インスタンスを Auto Scaling グループにまとめる。グループに最小容量と最大容量を設定でき、希望容量を指定すると、その容量を保つように管理する。スケーリングポリシーを設定すると、需要に応じてインスタンスを起動・終了できる。",
+      "examPoint": "スケーリングポリシーによる増減の範囲は最小容量と最大容量で決まり、希望容量が目標になる。",
       "depth": "core",
       "sources": [
         {
           "title": "What is Amazon EC2 Auto Scaling?",
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
+        },
+        {
+          "title": "Auto Scaling benefits for application architecture",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "ec2-auto-scaling.multi-az-balance",
@@ -191,9 +195,9 @@
     },
     {
       "id": "ec2-auto-scaling.health-replace-process",
-      "title": "異常なインスタンスの置換の進め方",
+      "title": "インスタンスの状態による異常の判定と置き換え",
       "kind": "feature",
-      "text": "インスタンスが running でなくなったときは、即座に Unhealthy として置換する。ステータスチェックが impaired になっても、すぐには置換せず、数分待つ。そのほかの異常なインスタンスは、グループの希望容量の 10% ずつを置換し、新しいインスタンスが最初のヘルスチェックとウォームアップを通過するのを待つ。",
+      "text": "Auto Scaling グループの既定の動作では、InService のインスタンスが running でなくなったことを検出すると、EC2 Auto Scaling が直ちに Unhealthy と判定して置き換える。running のまま、EC2 のインスタンスまたはシステムのステータスチェックが impaired になったときは、すぐには Unhealthy と判定せず、数分待つ。",
       "depth": "detail",
       "sources": [
         {
@@ -201,7 +205,8 @@
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     },
     {
       "id": "ec2-auto-scaling.health-check-grace-period",
@@ -1179,6 +1184,21 @@
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/video-streaming-advertising-lens/advcost02-bp04.html"
         }
       ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ec2-auto-scaling.rebalance-exceeds-max",
+      "title": "AZ 間の再分散では最大容量を一時的に超えられる",
+      "kind": "constraint",
+      "text": "Auto Scaling グループの容量が、指定した最大容量に達しているか、それに近い状態で、アベイラビリティーゾーン（AZ）間の再分散が必要になると、EC2 Auto Scaling は、再分散に必要な間だけ最大容量を超えられる。超えられる幅は、既定では最大容量の 10% か 1 台の、大きいほうである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Auto Scaling benefits for application architecture",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html"
+        }
+      ],
+      "recheck": "default-value",
       "checkedAt": "2026-12-27"
     }
   ],

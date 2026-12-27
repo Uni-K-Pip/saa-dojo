@@ -361,25 +361,29 @@
       "id": "elb.alb-hc-settings",
       "title": "ALB のヘルスチェックの設定項目",
       "kind": "feature",
-      "text": "ALB はヘルスチェックの間隔ごとに各ターゲットへ GET リクエストを送り、連続した失敗がしきい値を超えると外し、連続した成功がしきい値を超えると戻す。ドキュメントの時点の既定値は、間隔 30 秒、タイムアウト 5 秒、正常 5 回、異常 2 回である。",
-      "trap": "ヘルスチェックの間隔は異常の判定に関わる設定で、新規ターゲットへの集中やスロースタート、登録解除の遅延を制御するものではない。",
+      "text": "ALB のターゲットグループでは、ヘルスチェックの失敗が設定した回数だけ続くと、ターゲットを異常と判定し、異常なターゲットは、成功が設定した回数だけ続くと正常に戻る。既定の回数は、異常の判定が 2 回、正常に戻る判定が 5 回である。ターゲットタイプが instance か ip の場合、ヘルスチェックの間隔とタイムアウトの既定値は、それぞれ 30 秒と 5 秒である。",
+      "trap": "ヘルスチェックの間隔は、同じターゲットを次に調べるまでの時間の目安である。",
       "depth": "detail",
       "sources": [
         {
           "title": "Health checks for Application Load Balancer target groups",
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html"
+        },
+        {
+          "title": "Edit target group attributes for your Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-27",
       "recheck": "default-value"
     },
     {
       "id": "elb.alb-slow-start",
       "title": "スロースタートモード",
       "kind": "feature",
-      "text": "ターゲットグループのスロースタートモードを有効にすると、新しく登録したターゲットが正常と判定されたあと、設定した期間にわたって、そのターゲットへのリクエストの割合を直線的に増やす。期間が終わるか異常になるとモードを抜け、以降は通常の割合を受ける。",
-      "examPoint": "起動直後に処理が重いターゲットへ、リクエストが一度に集中するのを避けるには、スロースタートを使う。",
-      "trap": "登録解除の遅延は処理中のリクエストを待つ機能で、新規ターゲットへの集中を和らげるものではない。",
+      "text": "ALB のスロースタートは、ターゲットタイプが instance か ip のターゲットグループで、このモードに入っているターゲットに送れるリクエストの数を、直線的に増やす。新しく登録したターゲットがこのモードに入るには、そのターゲットが正常と判定され、同じターゲットグループに、このモードではない別の正常なターゲットが必要である。",
+      "examPoint": "ラウンドロビンを使うターゲットグループ（ターゲットタイプは instance か ip）では、スロースタートに入ったターゲットに、ウォームアップ（準備）の時間を与えられる。",
+      "trap": "登録を解除するターゲットに、処理中のリクエストを終える猶予を与えるのは、スロースタートではなく登録解除の遅延である（ターゲットタイプが instance か ip のターゲットグループの設定）。",
       "depth": "core",
       "sources": [
         {
@@ -391,7 +395,7 @@
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "elb.alb-slow-start-duration",
@@ -470,7 +474,7 @@
       "id": "elb.alb-listener-rules",
       "title": "リスナーとルール",
       "kind": "feature",
-      "text": "ALB のリスナーはプロトコル（HTTP・HTTPS）とポートでリクエストを待ち受け、ルールで転送先を決める。ルールは優先度、条件、アクションからなり、優先度の順に評価される。リスナーには必ずデフォルトルールがあり、削除できず、最後に評価される。",
+      "text": "ALB のリスナーはプロトコル（HTTP・HTTPS）とポートでリクエストを待ち受け、ルールに従って、ターゲットグループへの転送などの処理をする。リスナーには必ずデフォルトルールがあり、削除できない。ほかに追加するルールは、優先度、条件、アクションからなり、リクエストを書き換える変換（transform）も任意で設定できる。ルールは優先度の順に評価され、デフォルトルールは最後に評価される。",
       "examPoint": "リスナーのルールで、パスやホスト名ごとにターゲットグループを分ける。",
       "depth": "core",
       "sources": [
@@ -481,9 +485,13 @@
         {
           "title": "What is an Application Load Balancer?",
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html"
+        },
+        {
+          "title": "Listener rules for your Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-rules.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "elb.alb-condition-types",
@@ -771,8 +779,8 @@
       "id": "elb.nlb-security-groups",
       "title": "NLB のセキュリティグループ",
       "kind": "constraint",
-      "text": "NLB へのセキュリティグループの関連付けは、作成時にだけ行える。作成時にセキュリティグループを関連付けなかった NLB には、あとから関連付けられない。関連付けた場合は、あとからセキュリティグループを変更できる。",
-      "trap": "NLB へのセキュリティグループの関連付けは、作成後に新しく追加することはできない。",
+      "text": "NLB には、作成時にセキュリティグループを関連付けられる。作成時にセキュリティグループを関連付けなかった NLB には、あとから関連付けられない。作成時に 1 つ以上を関連付けた場合は、あとからセキュリティグループを変更できる。",
+      "trap": "セキュリティグループを 1 つも関連付けずに作成した NLB には、あとから関連付けることはできない。",
       "depth": "detail",
       "sources": [
         {
@@ -780,7 +788,7 @@
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-security-groups.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "elb.lb-sg-as-target-source",
@@ -1401,6 +1409,57 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "elb.alb-rule-transforms",
+      "title": "ALB のルールで URL を書き換える",
+      "kind": "feature",
+      "text": "ALB では、デフォルトルールを除くリスナールールに、変換（transform）を任意で設定できる。変換は、リクエストをターゲットへ転送する前に、ホストヘッダーのドメイン名や、URL のパスとクエリ文字列を書き換える機能である。URL のリダイレクトと違い、URL の書き換えではブラウザのアドレスバーの表示は変わらない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Transforms for listener rules",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-transforms.html"
+        },
+        {
+          "title": "Listener rules for your Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-rules.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "elb.alb-lcu-reservation",
+      "title": "ALB の LCU の予約",
+      "kind": "feature",
+      "text": "ALB では、ロードバランサーキャパシティーユニット（LCU）を予約して、最小のキャパシティーを確保できる。予約しても、通信量に応じたスケールは続き、キャパシティーは設定した最小値を下回らない。イベントで通信の急増が見込まれるときなどに検討する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Capacity reservations for your Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/capacity-unit-reservation.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "elb.idle-timeout-alb-nlb",
+      "title": "ALB と NLB のアイドルタイムアウト",
+      "kind": "feature",
+      "text": "ALB は、クライアントやターゲットとの接続でデータの送受信がない時間がアイドルタイムアウト（既定は 60 秒）に達すると、その接続を閉じる。NLB は、TCP 接続でデータが送られない時間がアイドルタイムアウトを超えると、その接続の追跡をやめる。クライアントかターゲットが TCP キープアライブのパケットを送れば、NLB のこの時間を数え直せる。NLB のこの時間は、TCP では既定の 350 秒から変更できるが、TLS リスナーでは 350 秒のまま変更できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Edit attributes for your Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html"
+        },
+        {
+          "title": "Network Load Balancers",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [

@@ -123,9 +123,9 @@
     },
     {
       "id": "direct-connect.transit-vif",
-      "title": "トランジット VIF で Transit Gateway へ接続する",
+      "title": "Direct Connect ゲートウェイから Transit Gateway へはトランジット VIF",
       "kind": "integration",
-      "text": "Direct Connect から AWS Transit Gateway へアクセスするときは、Direct Connect ゲートウェイに関連付けられたトランジットゲートウェイへ到達するためのトランジット仮想インターフェイスを使う。",
+      "text": "Direct Connect から、Direct Connect ゲートウェイを通って、それに関連付けた AWS Transit Gateway へ接続するときは、トランジット仮想インターフェイス（トランジット VIF）を使う。",
       "depth": "core",
       "sources": [
         {
@@ -133,7 +133,7 @@
           "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html"
         }
       ],
-      "checkedAt": "2026-11-16"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "direct-connect.gateway-multi-region",
@@ -304,17 +304,17 @@
     },
     {
       "id": "direct-connect.data-transfer-out-pricing",
-      "title": "AWS からの送信データ量に応じた料金",
+      "title": "Direct Connect の従量課金では、AWS から送るデータの量に応じて課金される",
       "kind": "pricing",
-      "text": "Direct Connect 経由で AWS から外部へ送るデータには、送信量に応じたデータ転送料金が発生する。適用される単価は、送信元の AWS リージョンまたは Local Zone と、接続する Direct Connect ロケーションによって決まる。",
+      "text": "Direct Connect の従量課金では、Direct Connect を通って AWS から外部へ送るデータの量に応じて、データ転送料金がかかる。単価は、送信元の AWS リージョンまたは Local Zone と、接続する Direct Connect ロケーション（接続拠点）によって決まる。",
       "depth": "core",
       "sources": [
         {
-          "title": "AWS Direct Connect Pay-as-you-go Pricing",
+          "title": "AWS Direct Connect Pay-as-you-go Pricing | Amazon Web Services",
           "url": "https://aws.amazon.com/directconnect/pricing/pay-as-you-go/"
         }
       ],
-      "checkedAt": "2026-11-16"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "direct-connect.dedicated-provisioning",
@@ -560,6 +560,66 @@
         {
           "title": "AWS Direct Connect FAQs",
           "url": "https://aws.amazon.com/directconnect/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "direct-connect.gateway-vpc-to-vpc",
+      "title": "同じ Direct Connect ゲートウェイに仮想プライベートゲートウェイを関連付けた VPC の条件",
+      "kind": "constraint",
+      "text": "複数の VPC の仮想プライベートゲートウェイを同じ Direct Connect ゲートウェイに関連付けるときは、VPC どうしの CIDR ブロックが重なってはならない。関連付けた仮想プライベートゲートウェイどうしの通信は、原則として許可されない。例外として、同じ仮想インターフェイスを使い、両方の VPC の CIDR ブロックをまとめて含む経路（スーパーネット）をオンプレミスから広告すると、VPC どうしが Direct Connect エンドポイントを経由して通信できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Direct Connect virtual private gateway associations",
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/virtualgateways.html"
+        },
+        {
+          "title": "Direct Connect gateways",
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-gateways-intro.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "direct-connect.data-transfer-in-free",
+      "title": "Direct Connect の従量課金では AWS に入る転送は無料",
+      "kind": "pricing",
+      "text": "Direct Connect の従量課金では、外部から AWS へ入るデータには、どの Direct Connect ロケーション（接続拠点）でも、データ転送料金がかからない。ただし、ポートが用意されている時間に応じたポート時間料金が別にかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "AWS Direct Connect Pay-as-you-go Pricing | Amazon Web Services",
+          "url": "https://aws.amazon.com/directconnect/pricing/pay-as-you-go/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "direct-connect.flat-rate-pricing",
+      "title": "専用接続で選べる定額の料金プラン",
+      "kind": "pricing",
+      "text": "Direct Connect には従量課金のほかに定額の料金プランがあり、対象は専用接続だけである。定額プランの 1 時間あたりの料金は、接続の帯域幅と、選んだ料金の区分（ティア）で決まる。ティアの対象リージョンから、利用する Direct Connect ロケーション（接続拠点）へ送り出すデータには、転送量に応じた料金がかからない。対象外のリージョンから送り出す分には、通常のデータ転送料金がかかる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Flat-rate pricing",
+          "url": "https://docs.aws.amazon.com/directconnect/latest/PricingGuide/pricing-flat-rate.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "direct-connect.public-vif-transit-gateway-vpn",
+      "title": "パブリック VIF の上で Transit Gateway へ VPN を張る",
+      "kind": "integration",
+      "text": "Direct Connect のパブリック VIF で、拠点のネットワークと Site-to-Site VPN のエンドポイントとの間に専用の接続を作り、その上で Transit Gateway への IPsec 接続を作れる。拠点と、VPC をまとめる Transit Gateway との間を、専用の接続の上で暗号化できる。パブリック VIF の代わりに、トランジット VIF を使う構成もある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS Direct Connect + AWS Transit Gateway + AWS Site-to-Site VPN",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-vpc-connectivity-options/aws-direct-connect-aws-transit-gateway-vpn.html"
         }
       ],
       "checkedAt": "2026-12-27"

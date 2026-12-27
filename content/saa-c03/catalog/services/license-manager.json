@@ -6,24 +6,33 @@
     {
       "text": "手持ちのソフトウェアライセンスを持ち込み（BYOL）、使用数を追跡して上限を超える利用を防ぎたい場合。",
       "factRefs": [
-        "license-manager.license-limits"
+        "license-manager.license-limits",
+        "license-manager.hard-soft-limit-behavior"
       ]
     }
   ],
   "facts": [
     {
       "id": "license-manager.license-limits",
-      "title": "ルールでライセンスの消費に上限を設ける",
+      "title": "EC2 のライセンスの消費数に上限を設ける",
       "kind": "feature",
-      "text": "License Manager は、仮想コア（vCPU）、物理コア、ソケット、マシンの数に基づいてライセンスされるソフトウェアの使用を追跡できる。管理者はライセンスの消費にルールに基づくハード制限またはソフト制限を設定でき、その制限に基づいて、条件に違反するサーバーの使用を起きる前に止める手助けをする。",
+      "text": "License Manager は、仮想コア（vCPU）、物理コア、ソケット、マシンの数に基づいてライセンスされるソフトウェアの使用を追跡できる。EC2 のセルフマネージドライセンスでは、ライセンスの消費数にハード制限かソフト制限を設定できる。",
       "depth": "core",
       "sources": [
         {
           "title": "What is AWS License Manager?",
           "url": "https://docs.aws.amazon.com/license-manager/latest/userguide/license-manager.html"
+        },
+        {
+          "title": "AWS License Manager Features",
+          "url": "https://aws.amazon.com/license-manager/features/"
+        },
+        {
+          "title": "Create a self-managed license in License Manager",
+          "url": "https://docs.aws.amazon.com/license-manager/latest/userguide/create-license-configuration.html"
         }
       ],
-      "checkedAt": "2026-11-22"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "license-manager.organizations",
@@ -81,6 +90,24 @@
         {
           "title": "Bring licenses for Windows and SQL Server workloads",
           "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/optimize-costs-microsoft-workloads/byol-ded-hosts.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "license-manager.hard-soft-limit-behavior",
+      "title": "EC2 の起動時のハード制限とソフト制限の違い",
+      "kind": "feature",
+      "text": "AWS License Manager のライセンスルールを適用した EC2 インスタンスでは、ライセンス数の上限がハード制限なら、上限を超える新しいインスタンスの起動が止められる。ソフト制限なら、上限を超える起動も許可され、超えたときに Amazon SNS を使って管理者などに通知が送られる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Create a self-managed license in License Manager",
+          "url": "https://docs.aws.amazon.com/license-manager/latest/userguide/create-license-configuration.html"
+        },
+        {
+          "title": "AWS License Manager Features",
+          "url": "https://aws.amazon.com/license-manager/features/"
         }
       ],
       "checkedAt": "2026-12-27"

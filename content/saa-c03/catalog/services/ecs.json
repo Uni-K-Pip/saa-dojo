@@ -223,17 +223,25 @@
       "id": "ecs.task-execution-role",
       "title": "タスク実行ロールは ECS・Fargate エージェント用",
       "kind": "feature",
-      "text": "タスク実行ロールは、ECS のコンテナエージェントと Fargate エージェントが、ユーザーに代わって AWS API を呼ぶための権限である。ECR のプライベートリポジトリからのイメージ取得や、awslogs ドライバーでの CloudWatch Logs への送信などに使い、コンテナ内のアプリケーションからは直接使えない。",
-      "examPoint": "イメージ取得・ログ送信・シークレットの注入に要る権限はタスク実行ロール。",
-      "trap": "アプリのコードが S3 や DynamoDB を呼ぶ権限はタスク実行ロールではなくタスクロール。",
+      "text": "タスク実行ロールは、ECS のコンテナエージェントと Fargate エージェントに、ユーザーに代わって AWS API を呼ぶ権限を与える IAM ロールである。Fargate のタスクでは、ECR のプライベートリポジトリからのイメージ取得や、awslogs ドライバーでの CloudWatch Logs へのログ送信などに使う。コンテナ内のアプリケーションからは直接使えない。",
+      "examPoint": "Fargate のタスク定義で Secrets Manager のシークレットや Parameter Store の値を参照するときは、取得の権限をタスク実行ロールに付ける。",
+      "trap": "アプリのコードが S3 など他の AWS サービスを使うための権限は、タスク実行ロールではなくタスクロールに付ける。",
       "depth": "core",
       "sources": [
         {
           "title": "Amazon ECS task execution IAM role",
           "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html"
+        },
+        {
+          "title": "Using Amazon ECR images with Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/ECR_on_ECS.html"
+        },
+        {
+          "title": "Amazon ECS task IAM role",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "ecs.task-role",
@@ -321,15 +329,15 @@
       "id": "ecs.secrets-parameter-store",
       "title": "Parameter Store のパラメータも注入できる",
       "kind": "feature",
-      "text": "タスク定義の secrets には、Secrets Manager のシークレットのほかに、Systems Manager Parameter Store のパラメータも指定できる。自動ローテーション、ランダムなシークレットの生成、アカウント間の共有が要る場合は Secrets Manager を使う。",
-      "depth": "detail",
+      "text": "ECS のコンテナ定義の secrets には、Secrets Manager のシークレットのほかに、Systems Manager Parameter Store のパラメータも指定でき、環境変数としてコンテナに渡せる。自動ローテーションやランダムなシークレットの生成が要る場合は Secrets Manager を使う。",
+      "depth": "core",
       "sources": [
         {
           "title": "Pass sensitive data to an Amazon ECS container",
           "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "ecs.efs-volume",
@@ -905,6 +913,119 @@
         {
           "title": "ResourceRequirement",
           "url": "https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_ResourceRequirement.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ecs.service-daemon-strategy",
+      "title": "DAEMON は、クラスターの中で配置制約を満たすアクティブなコンテナインスタンスに 1 タスクずつ置く",
+      "kind": "feature",
+      "text": "ECS のサービスのスケジュール戦略に DAEMON を指定すると、クラスターの中で、指定した配置制約をすべて満たすアクティブなコンテナインスタンスのそれぞれに、タスクをちょうど 1 つずつ置く。タスク数、配置戦略、サービスの Auto Scaling ポリシーを指定する必要はない。Fargate のタスクは DAEMON に対応しない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon ECS service definition parameters",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service_definition_parameters.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ecs.existing-asg-capacity-provider",
+      "title": "既存の Auto Scaling グループを使うときの注意",
+      "kind": "constraint",
+      "text": "ECS のキャパシティプロバイダーを既存の Auto Scaling グループから作ると、そのグループの EC2 インスタンスのうち、すでに動いていて ECS クラスターに登録済みだったものは、キャパシティプロバイダーに正しく登録されないことがある。空の Auto Scaling グループを新しく作ることが推奨されている。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon ECS capacity providers for EC2 workloads",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/asg-capacity-providers.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ecs.launch-type-to-capacity-provider",
+      "title": "起動タイプからキャパシティプロバイダー戦略への切り替え",
+      "kind": "constraint",
+      "text": "ローリングデプロイを使う ECS のサービスで、EC2 の起動タイプから Fargate のキャパシティプロバイダーへ、または Fargate の起動タイプから Auto Scaling グループのキャパシティプロバイダーへ切り替えるときは、新しいデプロイを強制する設定（force new deployment）が必要である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon ECS capacity providers for EC2 workloads",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/asg-capacity-providers.html"
+        },
+        {
+          "title": "Amazon ECS clusters for Fargate",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-capacity-providers.html"
+        },
+        {
+          "title": "UpdateService",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_UpdateService.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "ecs.container-writes-not-in-image",
+      "title": "コンテナの書き込み層のファイルは元のイメージに入らない",
+      "kind": "feature",
+      "text": "ECS は、タスク定義の Docker イメージからコンテナを起動する。コンテナの書き込み層（イメージの上に重なる、読み書きできる層）に書いたファイルは、元のイメージにも、同じイメージから作ったほかのコンテナにも反映されない。複数のタスクから同じファイルを使う方法には、Amazon EFS のボリュームのマウントがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "What's the Difference Between Docker Images and Containers?",
+          "url": "https://aws.amazon.com/compare/the-difference-between-docker-images-and-containers/"
+        },
+        {
+          "title": "Use Amazon EFS volumes with Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/efs-volumes.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ecs.secrets-kms-decrypt",
+      "title": "シークレットの取得に kms:Decrypt も要る場合",
+      "kind": "constraint",
+      "text": "ECS がコンテナの起動時に Secrets Manager のシークレットを環境変数として渡すには、タスク実行ロールに secretsmanager:GetSecretValue の許可が要る。シークレットを KMS のカスタマーマネージドキーで暗号化している場合は、同じロールに、そのキーに対する kms:Decrypt の許可も要る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon ECS task execution IAM role",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html"
+        },
+        {
+          "title": "Pass Secrets Manager secrets through Amazon ECS environment variables",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/secrets-envvar-secrets-manager.html"
+        },
+        {
+          "title": "GetSecretValue",
+          "url": "https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_GetSecretValue.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ecs.service-target-registration",
+      "title": "ECS がロードバランサーへの登録と解除を管理する",
+      "kind": "integration",
+      "text": "ALB または NLB を使う ECS のサービスでは、ロードバランサーへの転送先（ターゲット）の登録と解除を ECS が管理する。ECS は、タスクの作成に合わせてターゲットを登録し、タスクの停止に合わせて登録を解除する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using roles to allow Amazon ECS to manage clusters",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/using-service-linked-roles-for-clusters.html"
+        },
+        {
+          "title": "Use an Application Load Balancer for Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/alb.html"
+        },
+        {
+          "title": "Use a Network Load Balancer for Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/nlb.html"
         }
       ],
       "checkedAt": "2026-12-27"

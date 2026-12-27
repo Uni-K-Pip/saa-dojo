@@ -63,7 +63,7 @@
       "id": "ecr.private-repository-permissions",
       "title": "プライベートリポジトリは IAM のリソースベースの権限で守る",
       "kind": "feature",
-      "text": "ECR のプライベートリポジトリは、IAM を使ったリソースベースの権限をサポートし、指定したユーザーや EC2 インスタンスだけがリポジトリとイメージにアクセスできるようにできる。リポジトリポリシーは個別のリポジトリへのアクセスを制御し、レジストリポリシーはレプリケーションなどレジストリ単位の操作を制御する。",
+      "text": "ECR のプライベートリポジトリでは、リポジトリポリシー（リソースベースのポリシー）で、IAM のユーザーやロールに、個別のリポジトリへのアクセスを許可できる。イメージをプッシュまたはプルする利用者には、認証に使う ecr:GetAuthorizationToken の権限も、IAM ポリシーで許可する。レジストリポリシーは、プライベートレジストリの単位でアクセス許可を与える。",
       "depth": "core",
       "sources": [
         {
@@ -71,11 +71,15 @@
           "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html"
         },
         {
-          "title": "Private image replication in Amazon ECR",
-          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html"
+          "title": "Private repository policies in Amazon ECR",
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html"
+        },
+        {
+          "title": "Private registry permissions in Amazon ECR",
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/registry-permissions.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "ecr.scanning-types",
