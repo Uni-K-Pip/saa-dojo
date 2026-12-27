@@ -16,7 +16,9 @@ import {
   type PracticeFilter,
   type StatusFilter,
 } from '../domain/selection';
+import { SaveError } from '../components/SaveError';
 import { useStudy } from '../state/study';
+import { useSaveAction } from '../state/useSaveAction';
 import { createPracticeSession } from '../state/sessions';
 
 const STATUS_LABELS: Record<StatusFilter, string> = {
@@ -73,7 +75,7 @@ export default function PracticeSetupPage() {
   const [filter, setFilter] = useState<PracticeFilter>(() => canonicalServiceFilter(filterFromQuery(params), serviceEntries));
   const [count, setCount] = useState<number>(10);
   const [serviceQuery, setServiceQuery] = useState('');
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useSaveAction('演習を始められませんでした。もう一度お試しください。');
 
   const pool = useMemo(() => practicePool(index), [index]);
   const matched = useMemo(() => filterPractice(index, filter, history), [index, filter, history]);
@@ -85,13 +87,12 @@ export default function PracticeSetupPage() {
   const filteredServices = services.filter(([s]) => s.toLowerCase().includes(serviceQuery.trim().toLowerCase()));
   const take = Math.min(count, matched.length);
 
-  async function start() {
-    if (take === 0 || busy) return;
-    setBusy(true);
-    const ids = pickQuestions(matched, history, count, randomRng());
-    const id = await createPracticeSession({ mode: 'practice', title: '演習', questionIds: ids });
-    navigate(`/session/${id}`);
-  }
+  const start = () =>
+    run(async () => {
+      const ids = pickQuestions(matched, history, count, randomRng());
+      const id = await createPracticeSession({ mode: 'practice', title: '演習', questionIds: ids });
+      navigate(`/session/${id}`);
+    });
 
   return (
     <div>
@@ -103,7 +104,7 @@ export default function PracticeSetupPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            void start();
+            if (take > 0) void start();
           }}
         >
           <div className="card">
@@ -171,6 +172,7 @@ export default function PracticeSetupPage() {
               </div>
             </fieldset>
           </div>
+          <SaveError text={error} />
           <div className="sticky-actions">
             <span className="hint" aria-live="polite">
               条件に合う問題: {matched.length} 問（演習問題 全 {pool.length} 問）

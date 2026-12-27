@@ -1,48 +1,50 @@
-import { lazy, useEffect } from 'react';
+import { useEffect } from 'react';
 import { HashRouter, Route, Routes } from 'react-router';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
+import { lazyScreen } from './components/lazyScreen';
 import { StudyProvider, useStudy } from './state/study';
 import { applyAppearance } from './appearance';
 import { UpdateToast } from './components/UpdateToast';
 import { startAutoSync } from './sync/sync';
 
-const HomePage = lazy(() => import('./pages/HomePage'));
-const PracticeSetupPage = lazy(() => import('./pages/PracticeSetupPage'));
-const PracticeSessionPage = lazy(() => import('./pages/PracticeSessionPage'));
-const MockPage = lazy(() => import('./pages/MockPage'));
-const MockSessionPage = lazy(() => import('./pages/MockSessionPage'));
-const MockResultPage = lazy(() => import('./pages/MockResultPage'));
-const BasicsPage = lazy(() => import('./pages/BasicsPage'));
-const RoadmapPage = lazy(() => import('./pages/RoadmapPage'));
-const CoursePage = lazy(() => import('./pages/CoursePage'));
-const UnitPage = lazy(() => import('./pages/CoursePage').then((m) => ({ default: m.UnitPage })));
-const LessonPage = lazy(() => import('./pages/LessonPage'));
-const ReviewPage = lazy(() => import('./pages/ReviewPage'));
-const FlashcardsPage = lazy(() => import('./pages/FlashcardsPage'));
-const ReadinessPage = lazy(() => import('./pages/ReadinessPage'));
-const ServicesPage = lazy(() => import('./pages/ServicesPage'));
-const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage'));
-const ComparePage = lazy(() => import('./pages/ComparePage'));
-const GlossaryPage = lazy(() => import('./pages/GlossaryPage'));
-const DocsPage = lazy(() => import('./pages/DocsPage'));
-const DocPage = lazy(() => import('./pages/DocsPage').then((m) => ({ default: m.DocPage })));
-const AnalysisPage = lazy(() => import('./pages/AnalysisPage'));
-const DrillPage = lazy(() => import('./pages/DrillPage'));
-const SettingsPage = lazy(() => import('./pages/SettingsPage'));
-const AboutPage = lazy(() => import('./pages/AboutPage'));
-const MenuPage = lazy(() => import('./pages/MenuPage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-const DiagramPage = lazy(() => import('./pages/DiagramPage'));
-const DiagramsPage = lazy(() => import('./pages/DiagramPage').then((m) => ({ default: m.DiagramsPage })));
-const ArtifactPage = lazy(() => import('./pages/ArtifactPage'));
-const SimsPage = lazy(() => import('./pages/SimsPage'));
-const SimulatorPage = lazy(() => import('./pages/SimsPage').then((m) => ({ default: m.SimulatorPage })));
-const SimScenarioPage = lazy(() => import('./pages/SimsPage').then((m) => ({ default: m.SimScenarioPage })));
-const ArtifactsPage = lazy(() => import('./pages/ArtifactPage').then((m) => ({ default: m.ArtifactsPage })));
-const LabPage = lazy(() => import('./pages/LabPage'));
-const LabsPage = lazy(() => import('./pages/LabPage').then((m) => ({ default: m.LabsPage })));
-const PatternPage = lazy(() => import('./pages/PatternPage'));
-const PatternsPage = lazy(() => import('./pages/PatternPage').then((m) => ({ default: m.PatternsPage })));
+const HomePage = lazyScreen(() => import('./pages/HomePage'));
+const PracticeSetupPage = lazyScreen(() => import('./pages/PracticeSetupPage'));
+const PracticeSessionPage = lazyScreen(() => import('./pages/PracticeSessionPage'));
+const MockPage = lazyScreen(() => import('./pages/MockPage'));
+const MockSessionPage = lazyScreen(() => import('./pages/MockSessionPage'));
+const MockResultPage = lazyScreen(() => import('./pages/MockResultPage'));
+const BasicsPage = lazyScreen(() => import('./pages/BasicsPage'));
+const RoadmapPage = lazyScreen(() => import('./pages/RoadmapPage'));
+const CoursePage = lazyScreen(() => import('./pages/CoursePage'));
+const UnitPage = lazyScreen(() => import('./pages/CoursePage').then((m) => ({ default: m.UnitPage })));
+const LessonPage = lazyScreen(() => import('./pages/LessonPage'));
+const ReviewPage = lazyScreen(() => import('./pages/ReviewPage'));
+const FlashcardsPage = lazyScreen(() => import('./pages/FlashcardsPage'));
+const ReadinessPage = lazyScreen(() => import('./pages/ReadinessPage'));
+const ServicesPage = lazyScreen(() => import('./pages/ServicesPage'));
+const ServiceDetailPage = lazyScreen(() => import('./pages/ServiceDetailPage'));
+const ComparePage = lazyScreen(() => import('./pages/ComparePage'));
+const GlossaryPage = lazyScreen(() => import('./pages/GlossaryPage'));
+const DocsPage = lazyScreen(() => import('./pages/DocsPage'));
+const DocPage = lazyScreen(() => import('./pages/DocsPage').then((m) => ({ default: m.DocPage })));
+const AnalysisPage = lazyScreen(() => import('./pages/AnalysisPage'));
+const DrillPage = lazyScreen(() => import('./pages/DrillPage'));
+const SettingsPage = lazyScreen(() => import('./pages/SettingsPage'));
+const AboutPage = lazyScreen(() => import('./pages/AboutPage'));
+const MenuPage = lazyScreen(() => import('./pages/MenuPage'));
+const NotFoundPage = lazyScreen(() => import('./pages/NotFoundPage'));
+const DiagramPage = lazyScreen(() => import('./pages/DiagramPage'));
+const DiagramsPage = lazyScreen(() => import('./pages/DiagramPage').then((m) => ({ default: m.DiagramsPage })));
+const ArtifactPage = lazyScreen(() => import('./pages/ArtifactPage'));
+const SimsPage = lazyScreen(() => import('./pages/SimsPage'));
+const SimulatorPage = lazyScreen(() => import('./pages/SimsPage').then((m) => ({ default: m.SimulatorPage })));
+const SimScenarioPage = lazyScreen(() => import('./pages/SimsPage').then((m) => ({ default: m.SimScenarioPage })));
+const ArtifactsPage = lazyScreen(() => import('./pages/ArtifactPage').then((m) => ({ default: m.ArtifactsPage })));
+const LabPage = lazyScreen(() => import('./pages/LabPage'));
+const LabsPage = lazyScreen(() => import('./pages/LabPage').then((m) => ({ default: m.LabsPage })));
+const PatternPage = lazyScreen(() => import('./pages/PatternPage'));
+const PatternsPage = lazyScreen(() => import('./pages/PatternPage').then((m) => ({ default: m.PatternsPage })));
 
 function Appearance() {
   const { settings } = useStudy();
@@ -110,13 +112,16 @@ export function AppRoutes() {
 
 export default function App() {
   return (
-    <StudyProvider>
-      <Appearance />
-      <BackgroundTasks />
-      <HashRouter>
-        <AppRoutes />
-      </HashRouter>
-      <UpdateToast />
-    </StudyProvider>
+    // 記録の読み取り（StudyProvider）に失敗したときも、空の画面にしない
+    <ErrorBoundary outermost>
+      <StudyProvider>
+        <Appearance />
+        <BackgroundTasks />
+        <HashRouter>
+          <AppRoutes />
+        </HashRouter>
+        <UpdateToast />
+      </StudyProvider>
+    </ErrorBoundary>
   );
 }

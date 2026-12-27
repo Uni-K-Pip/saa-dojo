@@ -1,9 +1,12 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { clearContentCache, dropFailedContent } from '../content/cache';
+import { ScreenLoadError } from './lazyScreen';
 
 interface Props {
   children: ReactNode;
   resetKey?: string;
+  /** アプリの全体を包むとき。データベースを開けなかった失敗は描き直しでは戻らないので、再試行でページを読み込み直す */
+  outermost?: boolean;
 }
 
 interface State {
@@ -28,6 +31,10 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   retry = () => {
+    if (this.props.outermost || this.state.error instanceof ScreenLoadError) {
+      window.location.reload();
+      return;
+    }
     clearContentCache();
     this.setState({ error: null });
   };
@@ -44,9 +51,11 @@ export class ErrorBoundary extends Component<Props, State> {
             <button type="button" className="btn" onClick={this.retry}>
               再試行
             </button>
-            <a className="btn" href="#/">
-              ホームへ
-            </a>
+            {!this.props.outermost && (
+              <a className="btn" href="#/">
+                ホームへ
+              </a>
+            )}
           </div>
         </div>
       );

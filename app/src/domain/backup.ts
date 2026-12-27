@@ -52,9 +52,10 @@ export function parseBackup(text: string): ParseResult {
       try {
         parsed.push(JSON.parse(l));
       } catch {
-        return { ok: false, error: 'JSON として読めません' };
+        parsed.push(null); // 壊れた行。同期のファイルには原文のまま残るので、ほかの記録は読めるようにする
       }
     }
+    if (!parsed.some(isEventLike)) return { ok: false, error: 'JSON として読めません' };
     list = parsed;
   }
   if (!list) return { ok: false, error: 'SAA Dojo の書き出しファイルではありません' };

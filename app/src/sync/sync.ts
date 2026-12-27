@@ -1,7 +1,7 @@
 // 端末の学習記録とシークレット Gist の同期（起動時・学習後・ボタンで実行）
 import { db } from '../db/db';
 import { getAllEvents, getMeta, LAST_BACKUP_KEY, mergeEvents, onEventsAppended, setMeta } from '../db/repo';
-import { isSyncFile, parseSyncFile, planSync } from '../domain/sync';
+import { isSyncFile, MAX_FILE_BYTES, parseSyncFile, planSync } from '../domain/sync';
 import type { AppEvent } from '../domain/events';
 import { GistClient, GistError, type FetchLike } from './gist';
 
@@ -10,6 +10,7 @@ export const GIST_ID_KEY = 'syncGistId';
 export const SYNC_STATUS_KEY = 'syncStatus';
 
 export interface SyncStatus {
+  /** 最後に成功した同期で、端末の記録を読んだ時刻（これより後の記録は、まだ送っていないことがある） */
   lastSyncAt: number | null;
   lastError: string | null;
   lastErrorAt: number | null;
@@ -34,7 +35,8 @@ export async function setToken(token: string | null): Promise<void> {
   }
 }
 
-let running: Promise<SyncStatus> | null = null;
+let running: Promise<SyncStatus | null> | null = null;
+let queued: Promise<SyncStatus | null> | null = null;
 let fetcher: FetchLike | undefined;
 
 /** テスト用: GitHub API の呼び出しを差し替える */
@@ -42,9 +44,22 @@ export function setSyncFetcher(f: FetchLike | undefined): void {
   fetcher = f;
 }
 
-/** 同期する。トークンがなければ何もしない。同時に複数回は走らせない */
+/**
+ * 同期する。トークンがなければ何もしない。同時に複数回は走らせない。
+ * 同期の途中で呼ばれたら、終わってからもう 1 回だけ走らせる（途中の同期は、そのあとに増えた記録を含まないことがある）
+ */
 export function syncNow(): Promise<SyncStatus | null> {
-  if (running) return running;
+  if (queued) return queued;
+  if (!running) return start();
+  const again = () => {
+    queued = null;
+    return start();
+  };
+  queued = running.then(again, again);
+  return queued;
+}
+
+function start(): Promise<SyncStatus | null> {
   const p = (async () => {
     const token = await getToken();
     if (!token) return null;
@@ -52,7 +67,7 @@ export function syncNow(): Promise<SyncStatus | null> {
   })().finally(() => {
     running = null;
   });
-  running = p as Promise<SyncStatus>;
+  running = p;
   return p;
 }
 
@@ -76,16 +91,20 @@ async function runSync(client: GistClient): Promise<SyncStatus> {
 
     const remote: AppEvent[] = [];
     const names: string[] = [];
+    const unreadable: string[] = [];
     if (gist) {
       for (const [name, file] of Object.entries(gist.files)) {
         if (!file || !isSyncFile(name)) continue;
         names.push(name);
-        remote.push(...parseSyncFile(await client.content(file)).events);
+        const parsed = parseSyncFile(await client.content(file));
+        for (const e of parsed.events) remote.push(e);
+        for (const line of parsed.unreadable ?? []) unreadable.push(line);
       }
     }
     const pulled = await mergeEvents(remote);
+    const readAt = Date.now();
     const local = await getAllEvents();
-    const plan = planSync(local, remote, names);
+    const plan = planSync(local, remote, names, MAX_FILE_BYTES, unreadable);
     if (!gist) {
       // 記録がまだなければ Gist は作らない（空のファイルは作れないため）
       const files = Object.fromEntries(Object.entries(plan.files).filter((x): x is [string, string] => x[1] !== null));
@@ -94,10 +113,9 @@ async function runSync(client: GistClient): Promise<SyncStatus> {
       await client.update(gist.id, plan.files);
     }
     if (gist) await setMeta(GIST_ID_KEY, gist.id);
-    const now = Date.now();
-    const status: SyncStatus = { lastSyncAt: now, lastError: null, lastErrorAt: null, pulled, pushed: plan.upload, total: plan.total };
+    const status: SyncStatus = { lastSyncAt: readAt, lastError: null, lastErrorAt: null, pulled, pushed: plan.upload, total: plan.total };
     await setMeta(SYNC_STATUS_KEY, status);
-    await setMeta(LAST_BACKUP_KEY, now);
+    await setMeta(LAST_BACKUP_KEY, readAt);
     return status;
   } catch (e) {
     const status: SyncStatus = { ...prev, lastError: e instanceof Error ? e.message : String(e), lastErrorAt: Date.now() };

@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { loadManifest } from '../content/loader';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -85,9 +85,18 @@ function SideNav() {
 
 export function Layout({ toast }: { toast?: ReactNode }) {
   const location = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
   return (
     <div className="app">
-      <a className="skip-link" href="#main">
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(e) => {
+          // URL の # は画面の切り替えに使うので、たどらずにフォーカスだけを移す
+          e.preventDefault();
+          mainRef.current?.focus();
+        }}
+      >
         本文へ移動
       </a>
       <header className="app-header">
@@ -102,7 +111,7 @@ export function Layout({ toast }: { toast?: ReactNode }) {
       </header>
       <div className="app-body">
         <SideNav />
-        <main id="main" className="main" tabIndex={-1}>
+        <main id="main" ref={mainRef} className="main" tabIndex={-1}>
           <ErrorBoundary resetKey={location.pathname}>
             <Suspense
               fallback={
