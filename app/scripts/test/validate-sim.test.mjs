@@ -29,10 +29,15 @@ const scenarios = ['alb-subnet', 'peering-overlap', 'reserved-addresses', 'three
 });
 const factIds = new Set([
   ...scenarios.flatMap(([, value]) => value.factRefs),
+  ...readSource(traceRel).factRefs,
   ...trace.READING_REFS.factRefs,
   ...Object.values(trace.RULES).flatMap(({ factRef }) => factRef ? [factRef] : []),
 ]);
-const lessonIds = new Set([...scenarios.flatMap(([, value]) => value.lessonRefs), ...trace.READING_REFS.lessonRefs]);
+const lessonIds = new Set([
+  ...scenarios.flatMap(([, value]) => value.lessonRefs),
+  ...trace.READING_REFS.lessonRefs,
+  ...Object.values(trace.RULES).flatMap(({ lessonRef }) => lessonRef ? [lessonRef] : []),
+]);
 const catalog = [...new Set([...factIds].map((fact) => fact.split('.')[0]))].map((id) => {
   const file = `catalog/services/${id}.json`;
   const { chooseWhen, avoidWhen, seeAlso, lessonRefs, docRefs, ...entry } = readSource(file);
