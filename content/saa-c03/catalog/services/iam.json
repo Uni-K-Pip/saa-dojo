@@ -807,7 +807,7 @@
       "title": "リソースベースのポリシーで共有できるリソース",
       "kind": "feature",
       "text": "同じパーティション（AWS の標準のリージョン、中国のリージョンなどの区分）の AWS アカウントの間では、Amazon S3 のバケット、Amazon SNS のトピック、Amazon SQS のキューなどに、リソースベースのポリシーを付けてアクセスを許可できる。共有したいリソースがこのポリシーに対応していない場合は、IAM ロールを経由してアクセスを許可できる。",
-      "depth": "detail",
+      "depth": "core",
       "sources": [
         {
           "title": "Cross account resource access in IAM - AWS Identity and Access Management",
@@ -1136,7 +1136,7 @@
       "id": "iam.requested-region-global-services",
       "title": "リージョン制限とグローバルサービス",
       "kind": "constraint",
-      "text": "グローバルサービスのうち CloudFront、IAM、Route 53 は、us-east-1 にある単一のエンドポイントを使う。aws:RequestedRegion で指定のリージョン以外を拒否するポリシーで、指定に us-east-1 を含めずにこれらのサービスを使う場合は、必要な操作を NotAction で拒否の対象から外す。外さないと、そのリクエストが拒否される。AWS のポリシー例は、操作を何も許可しないので、許可は別のポリシーで与える。",
+      "text": "グローバルサービスのうち CloudFront、IAM、Route 53 は、us-east-1 にある単一のエンドポイントを使う。AWS のポリシー例では、aws:RequestedRegion で指定のリージョン以外を拒否し、使うグローバルサービスの操作を NotAction で拒否の対象から外す。指定に us-east-1 がなく、操作も外していないと、そのリクエストは拒否される。操作の許可は、別のポリシーで与える。",
       "depth": "core",
       "sources": [
         {

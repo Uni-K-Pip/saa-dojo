@@ -125,8 +125,8 @@ export const RULES = {
     factRef: 'vpc-endpoints.gateway-route-precedence', evidence: ['0.0.0.0/0 がインターネットゲートウェイへ向いていても', 'エンドポイントの経路が優先される'],
   },
   'route-prefix-list': {
-    label: 'プレフィックスリストのルートの優先', text: '重なるルートでは、プレフィックスリストを参照するルートであっても、より具体的なルートが常に優先されます',
-    factRef: 'vpc.route-priority-prefix-list', evidence: ['より具体的なルートが常に優先される'],
+    label: 'プレフィックスリストのルートの優先', text: '重なるルートでは、プレフィックスリストを参照するルートであっても、原則として、より具体的なルートが優先されます',
+    factRef: 'vpc.route-priority-prefix-list', evidence: ['より具体的なルートが優先される'],
   },
   's3-public-endpoint': {
     label: 'ゲートウェイエンドポイントの関連付けと S3 への経路', text: 'ゲートウェイエンドポイントを使うのは、エンドポイントに関連付けたルートテーブルのサブネットにあるインスタンスだけです。関連付けのないルートテーブルのサブネットのインスタンスは、ゲートウェイエンドポイントを通らずに、S3 の公開のサービスエンドポイントを使います',
