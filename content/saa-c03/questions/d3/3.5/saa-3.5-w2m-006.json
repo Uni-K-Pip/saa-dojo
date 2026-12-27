@@ -50,7 +50,7 @@
       "rationale": "Lake Formation は、クロスアカウントで、データベース、テーブル、列の単位でアクセス権限を付与できます。データのコピーが不要で、S3 のポリシーを複雑にせずに済みます。"
     }
   ],
-  "explanation": "AWS Lake Formation は、データレイクのアクセス制御を一元管理するサービスです。Glue Data Catalog のデータベース、テーブル、列に対して、プリンシパル（IAM ロールなど）や、別の AWS アカウントに権限を付与でき、列レベルや行レベルのアクセス制御ができます。対象の S3 ロケーションが Lake Formation に登録されていて、対象テーブルに Lake Formation のアクセス制御を適用していることが前提です。S3 のポリシーで細かく制御する必要がありません。\n\nクロスアカウントで共有する場合は、付与する側のアカウントで、対象のアカウントに対して、テーブルと許可する列を指定して SELECT などの権限を付与します。共有には AWS Resource Access Manager（AWS RAM）を使用し、共有先が同じ組織内であれば共有されたリソースをすぐに利用でき、組織外であれば招待の受諾が必要です。受け取ったアカウントでは、共有されたテーブルへのリソースリンクを自分の Data Catalog に作成し、Athena や Redshift Spectrum、EMR でクエリします。リソースリンクへの権限と、共有元テーブルへの権限は別です。アカウント宛ての共有では、クエリを実行するロールに、共有テーブルの列限定の SELECT と、リソースリンクの DESCRIBE などの必要な権限を付与します。データは元の場所に保持され、コピーが不要です。タグベースのアクセス制御（LF-TBAC）を使えば、大規模な環境でも、権限の管理を簡単にできます。\n\nS3 のバケットポリシーは列を制御できません。コピーは管理の手間が増え、ワークグループは別の用途です。",
+  "explanation": "AWS Lake Formation は、データレイクのアクセス制御を一元管理するサービスです。Glue Data Catalog のデータベース、テーブル、列に対して、プリンシパル（IAM ロールなど）や、別の AWS アカウントに権限を付与でき、列レベルや行レベルのアクセス制御ができます。対象の S3 ロケーションが Lake Formation に登録されていて、対象テーブルに Lake Formation のアクセス制御を適用していることが前提です。S3 のポリシーで細かく制御する必要がありません。\n\nクロスアカウントで共有する場合は、付与する側のアカウントで、対象のアカウントに対して、テーブルと許可する列を指定して SELECT などの権限を付与します。このとき、共有先の管理者が自分のアカウントのロールへ権限を付与できるように、付与可能な権限（Grantable permissions）のオプションも付けます。共有には AWS Resource Access Manager（AWS RAM）を使用し、共有先が同じ組織内であれば共有されたリソースをすぐに利用でき、組織外であれば招待の受諾が必要です。受け取ったアカウントでは、共有されたテーブルへのリソースリンクを自分の Data Catalog に作成し、Athena や Redshift Spectrum、EMR でクエリします。リソースリンクへの権限と、共有元テーブルへの権限は別です。アカウント宛ての共有では、クエリを実行するロールに、共有テーブルの列限定の SELECT と、リソースリンクの DESCRIBE などの必要な権限を付与します。データは元の場所に保持され、コピーが不要です。タグベースのアクセス制御（LF-TBAC）を使えば、大規模な環境でも、権限の管理を簡単にできます。\n\nS3 のバケットポリシーは列を制御できません。コピーは管理の手間が増え、ワークグループは別の用途です。",
   "keyPoints": [
     "データレイクのクロスアカウント共有（列レベル・行レベル）→ Lake Formation の権限付与＋リソースリンク",
     "データのコピーを作らずに共有できる",
@@ -60,6 +60,10 @@
     {
       "title": "Lake Formation でのクロスアカウントのデータ共有 - AWS Lake Formation デベロッパーガイド",
       "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/cross-account-permissions.html"
+    },
+    {
+      "title": "Cross-account data sharing using the named resource method - AWS Lake Formation",
+      "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/cross-account-named-resource.html"
     }
   ],
   "lessonRefs": [],
