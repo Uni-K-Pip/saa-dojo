@@ -69,10 +69,16 @@ describe('図鑑のスキーマ', () => {
     expect(msgs.some((m) => m.includes('seeAlso'))).toBe(true);
   });
 
+  const withFacts = (id, n) => entry(id, { facts: Array.from({ length: n }, (_, i) => fact(`${id}.f${i}`)) });
+
   it('事実の件数は 100 件まで通り、101 件は拒む', () => {
-    const facts = (n) => Array.from({ length: n }, (_, i) => fact(`s3.f${i}`));
-    expect(issues(CatalogEntrySchema.safeParse(entry('s3', { facts: facts(100) })))).toEqual([]);
-    expect(CatalogEntrySchema.safeParse(entry('s3', { facts: facts(101) })).success).toBe(false);
+    expect(issues(CatalogEntrySchema.safeParse(withFacts('iam', 100)))).toEqual([]);
+    expect(issues(CatalogEntrySchema.safeParse(withFacts('iam', 101)))).toEqual(['エントリ iam の事実は 100 件までです（今は 101 件）']);
+  });
+
+  it.each(['s3', 'ec2'])('%s の事実の件数は 150 件まで通り、151 件は拒む', (id) => {
+    expect(issues(CatalogEntrySchema.safeParse(withFacts(id, 150)))).toEqual([]);
+    expect(issues(CatalogEntrySchema.safeParse(withFacts(id, 151)))).toEqual([`エントリ ${id} の事実は 150 件までです（今は 151 件）`]);
   });
 
   it('比較は rows と docRef のどちらか一方だけで、values は services の全員分', () => {
