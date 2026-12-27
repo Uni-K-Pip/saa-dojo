@@ -586,6 +586,35 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "fsx.ontap-tiering-thresholds",
+      "title": "ONTAP の階層化は SSD の使用率で動きが変わる",
+      "kind": "constraint",
+      "text": "Amazon FSx for NetApp ONTAP の Auto と Snapshot-only の階層化ポリシーでは、ファイルシステムの SSD の使用率が 50% を超えているときに、冷却期間の設定に基づいてデータが容量プール層へ移る。使用率が 90% 以上になると、この 2 つのポリシーでは、容量プール層のコールドデータを読み取っても SSD へ戻さなくなる。98% 以上になると、階層化の機能がすべて止まる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Volume storage capacity",
+          "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/volume-storage-capacity.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "fsx.ontap-auto-read-retrieval",
+      "title": "ONTAP の Auto でデータが SSD に戻る条件",
+      "kind": "feature",
+      "text": "Amazon FSx for NetApp ONTAP の Auto 階層化ポリシーでは、クラウド取り出しポリシーが Default（階層化ポリシーに従う設定）のとき、容量プール層のコールドデータは、ランダムに読み取ると SSD に書き戻される。ウイルス対策のスキャンのように順番に読み取った場合は、容量プール層に残る。ファイルシステムの SSD の使用率が 90% 以上のときは、読み取っても SSD へ移らない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Volume storage capacity",
+          "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/volume-storage-capacity.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [

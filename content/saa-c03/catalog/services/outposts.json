@@ -226,17 +226,21 @@
     },
     {
       "id": "outposts.dns-service-link",
-      "title": "Route 53 の DNS にはサービスリンクが必要",
+      "title": "Outpost での Route 53 の名前解決とサービスリンク",
       "kind": "constraint",
-      "text": "Route 53 のリゾルバーはリージョンにホストされるため、Outpost のインスタンスが Route 53 の DNS 機能を使うには、リージョンへのサービスリンクが稼働している必要がある。自前の DNS サーバーを使うには、そのための DHCP オプションセットを作り、VPC に関連付ける。",
+      "text": "Outpost のサブネットの EC2 インスタンスが、VPC に接続したネットワークインターフェイスから、リージョンにある Route 53 のリゾルバーを使うには、リージョンへのサービスリンクが稼働している必要がある。Outposts ラックで Route 53 on Outposts の VPC Resolver を使うと、リージョンから切断されても、Outpost にあるリソースの名前を解決できる。ただし、切断中にリソースの IP アドレスが変わると、古い応答が返ることがある。",
       "depth": "detail",
       "sources": [
         {
           "title": "How AWS Outposts works",
           "url": "https://docs.aws.amazon.com/outposts/latest/userguide/how-outposts-works.html"
+        },
+        {
+          "title": "What is Amazon Route 53 on Outposts?",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/outpost-resolver.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "outposts.no-outpost-to-outpost",
@@ -342,6 +346,20 @@
       ],
       "checkedAt": "2026-12-27",
       "recheck": "default-value"
+    },
+    {
+      "id": "outposts.physical-security-customer",
+      "title": "Outposts ラックのまわりの物理的なセキュリティ",
+      "kind": "feature",
+      "text": "利用者のデータセンターにある AWS Outposts ラックのまわりについて、物理的なセキュリティとアクセス制御を証明する責任は、責任共有モデルでは利用者にある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS Outposts racks FAQs | Amazon Web Services",
+          "url": "https://aws.amazon.com/outposts/rack/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

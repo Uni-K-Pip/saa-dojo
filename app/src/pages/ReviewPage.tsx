@@ -7,7 +7,9 @@ import { buildConceptSchedule, dueConcepts, pickReviewQuestions } from '../domai
 import { randomRng } from '../domain/rng';
 import { dueAt, endOfDay } from '../domain/srs';
 import { createPracticeSession } from '../state/sessions';
+import { SaveError } from '../components/SaveError';
 import { useStudy } from '../state/study';
+import { useSaveAction } from '../state/useSaveAction';
 import { useNow } from '../state/useNow';
 
 const LIMITS = [10, 20, 30] as const;
@@ -19,7 +21,7 @@ export default function ReviewPage() {
   const { events, history } = useStudy();
   const navigate = useNavigate();
   const [limit, setLimit] = useState<number>(20);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useSaveAction('復習を始められませんでした。もう一度お試しください。');
   const now = useNow(60_000);
   const schedule = useMemo(() => buildConceptSchedule(events, index), [events, index]);
   const due = useMemo(() => dueConcepts(schedule, endOfDay(now)), [schedule, now]);
@@ -37,20 +39,17 @@ export default function ReviewPage() {
   const items = itemIndex(blueprint);
 
   async function start() {
-    if (busy) return;
-    setBusy(true);
     const { picks } = pickReviewQuestions(due, index, history, limit, randomRng());
-    if (picks.length === 0) {
-      setBusy(false);
-      return;
-    }
-    const id = await createPracticeSession({
-      mode: 'review',
-      title: '復習',
-      questionIds: picks.map((p) => p.questionId),
-      concepts: Object.fromEntries(picks.map((p) => [p.questionId, p.conceptId])),
+    if (picks.length === 0) return;
+    await run(async () => {
+      const id = await createPracticeSession({
+        mode: 'review',
+        title: '復習',
+        questionIds: picks.map((p) => p.questionId),
+        concepts: Object.fromEntries(picks.map((p) => [p.questionId, p.conceptId])),
+      });
+      navigate(`/session/${id}`);
     });
-    navigate(`/session/${id}`);
   }
 
   const startable = pickReviewQuestions(due, index, history, limit, () => 0.5).picks.length;
@@ -92,6 +91,7 @@ export default function ReviewPage() {
                 {startable > 0 ? `${startable} 問を復習する` : '出せる問題がありません'}
               </button>
             </div>
+            <SaveError text={error} />
           </>
         )}
       </div>

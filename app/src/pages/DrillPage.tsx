@@ -37,7 +37,7 @@ export default function DrillPage() {
     setRun({ id: uuid(), items, index: 0, picks: items.map(() => null), startedAt: Date.now() });
   }
 
-  if (run) return <DrillRun run={run} setRun={setRun} onRestart={start} />;
+  if (run) return <DrillRun key={run.id} run={run} setRun={setRun} onRestart={start} />;
 
   return (
     <div>

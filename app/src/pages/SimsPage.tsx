@@ -1,5 +1,6 @@
-import { lazy, use } from 'react';
+import { use } from 'react';
 import { Link, useParams } from 'react-router';
+import { lazyScreen } from '../components/lazyScreen';
 import { loadSim, loadSimIndex } from '../content/loader';
 import type { SimIndexEntry } from '../content/types';
 import { compareEvents, type SimRunEvent } from '../domain/events';
@@ -9,20 +10,20 @@ import './SimsPage.css';
 // 画面の部品だけを持つ。シミュレーターの名前と説明は、読み込んだ一覧（scripts/lib/sims/index.mjs の SIMULATORS から作る）から取る
 const simulators = {
   cidr: {
-    Scenario: lazy(() => import('../sims/cidr/CidrSimulator').then((m) => ({ default: m.CidrScenario }))),
-    Explore: lazy(() => import('../sims/cidr/CidrSimulator').then((m) => ({ default: m.CidrExplore }))),
-    Limitations: lazy(() => import('../sims/cidr/CidrSimulator').then((m) => ({ default: m.CidrLimitations }))),
+    Scenario: lazyScreen(() => import('../sims/cidr/CidrSimulator').then((m) => ({ default: m.CidrScenario }))),
+    Explore: lazyScreen(() => import('../sims/cidr/CidrSimulator').then((m) => ({ default: m.CidrExplore }))),
+    Limitations: lazyScreen(() => import('../sims/cidr/CidrSimulator').then((m) => ({ default: m.CidrLimitations }))),
   },
   trace: {
-    Scenario: lazy(() => import('../sims/trace/TraceSimulator').then((m) => ({ default: m.TraceScenario }))),
-    Explore: lazy(() => import('../sims/trace/TraceSimulator').then((m) => ({ default: m.TraceExplore }))),
-    Limitations: lazy(() => import('../sims/trace/TraceSimulator').then((m) => ({ default: m.TraceLimitations }))),
-    Reading: lazy(() => import('../sims/trace/TraceSimulator').then((m) => ({ default: m.TraceReading }))),
+    Scenario: lazyScreen(() => import('../sims/trace/TraceSimulator').then((m) => ({ default: m.TraceScenario }))),
+    Explore: lazyScreen(() => import('../sims/trace/TraceSimulator').then((m) => ({ default: m.TraceExplore }))),
+    Limitations: lazyScreen(() => import('../sims/trace/TraceSimulator').then((m) => ({ default: m.TraceLimitations }))),
+    Reading: lazyScreen(() => import('../sims/trace/TraceSimulator').then((m) => ({ default: m.TraceReading }))),
   },
   iam: {
-    Scenario: lazy(() => import('../sims/iam/IamSimulator').then((m) => ({ default: m.IamScenario }))),
-    Explore: lazy(() => import('../sims/iam/IamSimulator').then((m) => ({ default: m.IamExplore }))),
-    Limitations: lazy(() => import('../sims/iam/IamSimulator').then((m) => ({ default: m.IamLimitations }))),
+    Scenario: lazyScreen(() => import('../sims/iam/IamSimulator').then((m) => ({ default: m.IamScenario }))),
+    Explore: lazyScreen(() => import('../sims/iam/IamSimulator').then((m) => ({ default: m.IamExplore }))),
+    Limitations: lazyScreen(() => import('../sims/iam/IamSimulator').then((m) => ({ default: m.IamLimitations }))),
   },
 };
 

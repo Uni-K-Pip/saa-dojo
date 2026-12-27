@@ -129,17 +129,18 @@
     },
     {
       "id": "wavelength.carrier-gateway-no-inbound",
-      "title": "インターネットからのインバウンド接続の設定はない",
+      "title": "キャリアゲートウェイが通すインターネットの TCP と UDP",
       "kind": "constraint",
-      "text": "キャリアゲートウェイには、インターネットから Wavelength Zone へのインバウンド接続を設定する仕組みがない。インバウンドを受けるのは、通信事業者のネットワークからの通信である。",
-      "depth": "core",
+      "text": "Wavelength Zone のキャリアゲートウェイは、EC2 インスタンスとインターネットの間では、TCP は EC2 から始まる接続とその応答を許可し、UDP はどちらの方向も拒否する。ただし、親リージョンが eu-west-3 のアフリカの Wavelength Zone では、TCP と UDP のどちらも許可する。EC2 インスタンスと通信事業者のネットワーク上のデバイスの間では、どの Wavelength Zone でも TCP と UDP を許可する。",
+      "depth": "detail",
       "sources": [
         {
-          "title": "How AWS Wavelength works",
-          "url": "https://docs.aws.amazon.com/wavelength/latest/developerguide/how-wavelengths-work.html"
+          "title": "Quotas and considerations for Wavelength Zones - AWS Wavelength",
+          "url": "https://docs.aws.amazon.com/wavelength/latest/developerguide/wavelength-quotas.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     },
     {
       "id": "wavelength.carrier-ip",

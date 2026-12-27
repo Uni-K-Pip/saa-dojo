@@ -21,7 +21,9 @@ import { unlockKey } from '../domain/settings';
 import { READINESS_POOLS, mockLetter, type HeldOutPool } from '../../../scripts/lib/pools.mjs';
 import { activeSessions, createMockSession } from '../state/sessions';
 import { useStudy } from '../state/study';
+import { useSaveAction } from '../state/useSaveAction';
 import { TableWrap } from '../components/TableWrap';
+import { SaveError } from '../components/SaveError';
 import { Keep } from '../components/Keep';
 
 
@@ -45,7 +47,7 @@ export default function MockPage() {
   const { history, events, settings } = useStudy();
   const navigate = useNavigate();
   const [size, setSize] = useState<number>(65);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useSaveAction('模擬試験を始められませんでした。もう一度お試しください。');
   const [confirming, setConfirming] = useState<HeldOutPool | null>(null);
   const active = useLiveQuery(async () => (await activeSessions()).filter((s) => s.kind === 'mock'), []);
   const practiceCount = index.filter((q) => q.pool === 'practice').length;
@@ -54,28 +56,29 @@ export default function MockPage() {
   const uncounted = pools.filter((kind) => !READINESS_POOLS.includes(kind));
   const countedLetters = READINESS_POOLS.map(mockLetter).join('・');
 
-  async function startRandom() {
-    if (busy) return;
-    setBusy(true);
-    const ids = buildRandomMock(index, history, size, randomRng());
-    const title = ids.length >= 65 ? 'ランダム模試（本番形式）' : `ランダム模試（${ids.length} 問）`;
-    const id = await createMockSession({ mockKind: 'random', title, questionIds: ids, timeLimitMs: timeLimitMsFor(ids.length) });
-    navigate(`/mock/session/${id}`);
-  }
+  const startRandom = () =>
+    run(async () => {
+      const ids = buildRandomMock(index, history, size, randomRng());
+      const title = ids.length >= 65 ? 'ランダム模試（本番形式）' : `ランダム模試（${ids.length} 問）`;
+      const id = await createMockSession({ mockKind: 'random', title, questionIds: ids, timeLimitMs: timeLimitMsFor(ids.length) });
+      navigate(`/mock/session/${id}`);
+    });
 
   async function startFixed(kind: HeldOutPool) {
-    if (busy || !planFixedMock(index, kind).ready) return;
-    setBusy(true);
+    if (!planFixedMock(index, kind).ready) return;
     setConfirming(null);
-    const ids = buildFixedMock(index, kind, randomRng());
-    const id = await createMockSession({ mockKind: kind, title: mockKindLabel(kind), questionIds: ids, timeLimitMs: timeLimitMsFor(ids.length) });
-    navigate(`/mock/session/${id}`);
+    await run(async () => {
+      const ids = buildFixedMock(index, kind, randomRng());
+      const id = await createMockSession({ mockKind: kind, title: mockKindLabel(kind), questionIds: ids, timeLimitMs: timeLimitMsFor(ids.length) });
+      navigate(`/mock/session/${id}`);
+    });
   }
 
   const take = Math.min(size, practiceCount);
   return (
     <div>
       <h1>模擬試験</h1>
+      <SaveError text={error} />
       {active && active.length > 0 && (
         <div className="notice warn">
           <p>途中の模擬試験があります。</p>

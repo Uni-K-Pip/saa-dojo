@@ -14,14 +14,13 @@ export function needsBackup(firstEventAt: number | null, lastBackupAt: number | 
 }
 
 export function BackupReminder() {
-  const { events } = useStudy();
+  const { stored } = useStudy();
   const last = useLiveQuery(async () => {
     const v = (await db.meta.get(LAST_BACKUP_KEY))?.value;
     return typeof v === 'number' ? v : null;
   }, []);
   if (last === undefined) return null;
-  const first = events.length ? Math.min(...events.map((e) => e.at)) : null;
-  if (!needsBackup(first, last, Date.now())) return null;
+  if (!needsBackup(stored.firstAt, last, Date.now())) return null;
   return (
     <div className="notice warn" role="status">
       {last ? `最後の書き出し・同期から1週間以上たっています。` : '学習記録はこの端末のブラウザにだけ保存されています。'}

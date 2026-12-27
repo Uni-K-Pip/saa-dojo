@@ -1,23 +1,23 @@
 {
   "id": "budgets",
   "tier": 2,
-  "summary": "コストと使用量の予算を決め、実績や予測がしきい値を超えたときに通知し、必要なら自動で対応も実行するコスト管理のサービスである。リザーブドインスタンスや Savings Plans の使用率とカバレッジの予算も作れる。",
+  "summary": "コストや使用量の予算を設定し、実績値や予測値がしきい値を超えたときの通知と、必要なら自動での対応も設定できるコスト管理のサービスである。リザーブドインスタンスや Savings Plans の使用率とカバレッジの予算も作れる。",
   "chooseWhen": [
     {
-      "text": "予算を決め、実績や見込みが予算を超えそうなときに、メールや SNS で通知を受けたい場合。",
+      "text": "コストや使用量の実績値か予測値が、設定したしきい値を超えたときに、メールや Amazon SNS で通知を受けたい場合。",
       "factRefs": [
         "budgets.budget-types",
         "budgets.forecast-alerts"
       ]
     },
     {
-      "text": "しきい値を超えたときに、IAM ポリシーや SCP の適用、EC2 や RDS のインスタンスの操作を自動で行いたい場合。",
+      "text": "コストや使用量のしきい値を超えたときに、予算アクションで自動で対応したい場合。",
       "factRefs": [
         "budgets.budget-actions"
       ]
     },
     {
-      "text": "リザーブドインスタンスや Savings Plans の使用率やカバレッジが下がったときに気づきたい場合。",
+      "text": "リザーブドインスタンスや Savings Plans の使用率やカバレッジが、しきい値を下回ったときに気づきたい場合。",
       "factRefs": [
         "budgets.reservation-budgets"
       ]
@@ -25,7 +25,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "コストと使用状況の推移を分析し、支出の内訳や傾向を調べたい場合は、Cost Explorer を選ぶ。",
+      "text": "コストと使用状況の推移を分析したい場合は、Cost Explorer を選ぶ。",
       "alternatives": [
         "cost-explorer"
       ],
@@ -34,7 +34,7 @@
       ]
     },
     {
-      "text": "リアルタイムに近い通知が要る場合は、予算の情報の更新が 1 日に最大 3 回である点に注意する。",
+      "text": "リアルタイムに近い通知が要る場合は、予算の情報の更新が、AI コスト予算を除いて 1 日に最大 3 回である点に注意する。",
       "factRefs": [
         "budgets.update-frequency"
       ]
@@ -157,9 +157,9 @@
     },
     {
       "id": "budgets.update-frequency",
-      "title": "予算の情報は 1 日に最大 3 回更新される",
+      "title": "予算の情報の更新は通常 1 日に最大 3 回",
       "kind": "constraint",
-      "text": "AWS Budgets の情報は、1 日に最大 3 回更新され、更新は通常、前回の更新から 8〜12 時間後に行われる。料金が発生してから通知が届くまでに遅れがあり、通知のしきい値を超える費用や使用量が先に発生することがある。",
+      "text": "AWS Budgets の情報は、1 日に最大 3 回更新され、更新は通常、前回の更新から 8〜12 時間後に行われる。例外は、Amazon Bedrock などの支出の上限を決める AI コスト予算で、利用から数分以内に更新される。料金が発生してから通知が届くまでに遅れが出ることがあり、通知が届く前に、しきい値を超える費用や使用量が発生することがある。",
       "trap": "予算を設定しても、費用の発生を即座に通知するわけではない。",
       "depth": "core",
       "sources": [
@@ -168,7 +168,8 @@
           "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     },
     {
       "id": "budgets.custom-period",
@@ -230,6 +231,24 @@
         }
       ],
       "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "budgets.cost-budget-filters",
+      "title": "コスト予算の対象をサービスやタグで絞る",
+      "kind": "feature",
+      "text": "AWS Budgets のコスト予算では、サービスやタグなどのフィルターで、対象の費用を絞れる。タグで絞るには、そのタグをコスト配分タグとして有効化しておく必要がある。一括請求を使う組織の管理アカウントでは、リンクされたアカウントのフィルターで、特定のメンバーアカウントの費用を追う予算を作れる。このフィルターは、メンバーアカウントでは使えない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Budget filters",
+          "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create-filters.html"
+        },
+        {
+          "title": "Managing your costs with AWS Budgets",
+          "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [

@@ -26,9 +26,9 @@
     },
     {
       "id": "c",
-      "text": "Lambda 関数の予約済み同時実行数を、ピークの要求数を処理できない値まで下げて、データベースのインスタンスクラスも小さくする。",
+      "text": "Lambda 関数の予約済み同時実行数を、小さなインスタンスクラスの最大接続数に収まる値まで下げて、データベースのインスタンスクラスも小さくする。",
       "correct": false,
-      "rationale": "ピーク時の要求を処理しきれず、スロットリングで失敗するリクエストが増えます。ピーク時の処理能力を維持するという要件に反します。"
+      "rationale": "接続数は抑えられますが、ピーク時に必要な同時実行数に足りなくなり、スロットリングで失敗するリクエストが増えます。ピーク時の処理能力を維持するという要件に反します。"
     },
     {
       "id": "d",
@@ -55,6 +55,10 @@
     {
       "title": "Avoiding pinning an RDS Proxy - Amazon Relational Database Service",
       "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html"
+    },
+    {
+      "title": "Configuring reserved concurrency for an Event Function - AWS Lambda",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html"
     }
   ],
   "lessonRefs": ["lesson-4.3-caching-backup-and-migration"],

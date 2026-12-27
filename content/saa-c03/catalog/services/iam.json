@@ -70,15 +70,19 @@
       "id": "iam.global-no-charge",
       "title": "IAM は追加料金なしで使える",
       "kind": "pricing",
-      "text": "IAM、AWS IAM Identity Center、AWS STS はアカウントの機能として追加料金なしで提供される。課金されるのは、IAM ユーザーや STS の一時的な認証情報を使って他の AWS サービスを利用したときの、そのサービスの料金だけである。",
+      "text": "IAM、AWS IAM Identity Center、AWS STS は、アカウントの機能として追加料金なしで提供される。IAM ユーザーや STS の一時的な認証情報で他の AWS サービスを使うとき、課金の対象になるのは、そのサービスの利用である。IAM Access Analyzer では、未使用のアクセスの分析、内部のアクセスの分析、カスタムポリシーチェックが有料である。",
       "depth": "core",
       "sources": [
         {
           "title": "What is IAM? - AWS Identity and Access Management",
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+        },
+        {
+          "title": "IAM Access Analyzer Pricing",
+          "url": "https://aws.amazon.com/iam/access-analyzer/pricing/"
         }
       ],
-      "checkedAt": "2026-11-25"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "iam.eventual-consistency",
@@ -800,17 +804,17 @@
     },
     {
       "id": "iam.resource-policy-service-scope",
-      "title": "リソースベースポリシーが使えるサービス",
+      "title": "リソースベースのポリシーで共有できるリソース",
       "kind": "feature",
-      "text": "リソースを直接共有できるのは、そのリソースがリソースベースのポリシーに対応しているサービスである。対応するサービスには Amazon S3 のバケット、Amazon SNS のトピック、Amazon SQS のキューなどがある。対応していないサービスのリソースには、ロールを仲介にしたクロスアカウントのアクセスを使う。ロールなら複数のサービスの権限管理をまとめられる。",
-      "depth": "detail",
+      "text": "同じ AWS パーティションの別の AWS アカウントには、Amazon S3 のバケット、Amazon SNS のトピック、Amazon SQS のキューなどに付けたリソースベースのポリシーで、リソース側の許可を与えられる。共有したいリソースがこのポリシーに対応していない場合は、同じパーティションの別のアカウントに、IAM ロールを経由してアクセスを許可できる。",
+      "depth": "core",
       "sources": [
         {
           "title": "Cross account resource access in IAM - AWS Identity and Access Management",
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_compare-resource-policies.html"
         }
       ],
-      "checkedAt": "2026-11-24"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "iam.root-user-sign-in",
@@ -1132,7 +1136,7 @@
       "id": "iam.requested-region-global-services",
       "title": "リージョン制限とグローバルサービス",
       "kind": "constraint",
-      "text": "グローバルサービスのうち CloudFront、IAM、Route 53、AWS Support は、us-east-1 にある単一のエンドポイントを使う。aws:RequestedRegion で指定のリージョン以外を拒否するポリシーでは、指定に us-east-1 を含めない場合、これらの操作を NotAction で拒否の対象から外さないと、リクエストが拒否される。このポリシーだけでは操作は許可されず、別の許可のポリシーが要る。",
+      "text": "CloudFront、IAM、Route 53 は、それぞれ us-east-1 にある単一のグローバルエンドポイントを使う。AWS のポリシー例は、リクエスト先のリージョンが aws:RequestedRegion の指定に含まれず、操作が NotAction の一覧にもない場合に、リクエストを拒否する。この書き方で us-east-1 を指定に入れないときは、これらのサービスで使う操作を NotAction に書いておかないと、拒否される。操作の許可は、別のポリシーで与える。",
       "depth": "core",
       "sources": [
         {
@@ -1140,7 +1144,7 @@
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_aws_deny-requested-region.html"
         }
       ],
-      "checkedAt": "2026-12-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "iam.customer-security-obligation",
@@ -1451,6 +1455,71 @@
         {
           "title": "Recover an MFA protected identity in IAM",
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_lost-or-broken.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "iam.root-central-new-accounts",
+      "title": "集中ルートアクセスで選ぶ機能と新規アカウント",
+      "kind": "feature",
+      "text": "IAM の集中ルートアクセスでは、ルートユーザーの認証情報の管理と、メンバーアカウントでの特権の要るルート操作を、個別に有効にできる。管理アカウントと IAM の委任管理者は、前者で既存のメンバーアカウントのルートユーザーの認証情報を削除でき、後者でその認証情報が要る一部の作業を実行できる。ルートアクセスを一元化したあとに AWS Organizations で作るメンバーアカウントは、既定ではルートユーザーの認証情報を持たない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Centralize root access for member accounts",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-enable-root-access.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "iam.mfa-notaction-setup-actions",
+      "title": "MFA の登録に使う操作は拒否から外し、別に許可する",
+      "kind": "feature",
+      "text": "IAM ユーザーに MFA の設定を求めるポリシーの例では、MFA でサインインしていないとき、Deny と NotAction で、一覧にある操作以外を拒否する。一覧には iam:EnableMFADevice など MFA の登録に使う操作が入るが、拒否から外れるだけなので、ほかの文かポリシーでの許可も要る。一方、一覧にある sts:GetSessionToken は MFA でユーザーを認証するための操作で、呼び出すのに権限は要らない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS: Allows MFA-authenticated IAM users to manage their own credentials on the Security credentials page",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_aws_my-sec-creds-self-manage.html"
+        },
+        {
+          "title": "Permissions for GetSessionToken",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_getsessiontoken.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "iam.principal-org-paths-ou",
+      "title": "aws:PrincipalOrgPaths で OU に絞る",
+      "kind": "feature",
+      "text": "aws:PrincipalOrgPaths は、AWS Organizations の組織に属するプリンシパルのパス（組織の中の位置）を、ポリシーに指定したパスと比べる条件キーである。ForAnyValue:StringEquals で、末尾が / の OU のパスを指定すると、その OU の直下のアカウントのプリンシパルに一致し、子の OU のアカウントのプリンシパルには一致しない。ForAnyValue:StringLike で末尾を /* にすると、配下の OU のアカウントのプリンシパルにも一致する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS global condition context keys",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "iam.access-key-no-expiry",
+      "title": "IAM ユーザーのアクセスキーは取り消すまで有効",
+      "kind": "constraint",
+      "text": "IAM ユーザーのアクセスキーは長期の認証情報で、有効期限がなく、手動で取り消すまで有効である。新しいキーを作っても、有効な古いキーは自動では無効にならない。これに対し、IAM ロールなどで得る一時的な認証情報は、短い時間で期限が切れる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Secure access keys",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/securing_access-keys.html"
+        },
+        {
+          "title": "Update access keys",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html"
         }
       ],
       "checkedAt": "2026-12-27"

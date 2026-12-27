@@ -341,7 +341,7 @@
       "id": "step-functions.no-adhoc-orchestration",
       "title": "Lambda の中に進行管理を独自に作るときの問題",
       "kind": "feature",
-      "text": "分岐や再試行を含む処理の進行管理を Lambda 関数の中に独自に作ると、密結合になり、処理を振り分けるコードが複雑になる。状態の自動復旧もない。AWS Step Functions を使うと、エラー処理、振り分け、分岐のロジックを、コードからステートマシンの定義に移せる。",
+      "text": "分岐や再試行を含む処理の進行管理を Lambda 関数の中に独自に作ると、密結合になり、処理を振り分けるコードが複雑になる。状態の自動復旧もない。独自に作る代わりに、専用の仕組みである AWS Step Functions か Lambda durable functions を使う。Step Functions を使うと、エラー処理、振り分け、分岐のロジックを、コードからステートマシンの定義に移せる。",
       "depth": "core",
       "sources": [
         {
@@ -431,6 +431,52 @@
         {
           "title": "ResultWriter (Map)",
           "url": "https://docs.aws.amazon.com/step-functions/latest/dg/input-output-resultwriter.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "step-functions.express-logging",
+      "title": "Express の実行履歴はログ出力を設定して見る",
+      "kind": "constraint",
+      "text": "Step Functions の Express ワークフローは、Standard と違い、実行履歴を Step Functions に記録しない。Express の実行履歴を見るには、CloudWatch Logs へのログ出力を設定する必要がある。ログの配信はベストエフォートで、記録がすべてそろうことは保証されない。実行履歴の保証が必要な場合は、Standard を使う選択肢がある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using CloudWatch Logs to log execution history in Step Functions",
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/cw-logs.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "step-functions.redrive",
+      "title": "redrive で失敗したステップから再開",
+      "kind": "feature",
+      "text": "Step Functions の redrive を使うと、失敗、中止、タイムアウトで終わった Standard ワークフローの実行を、成功しなかったステップから再開できる。対象は、終了から 14 日以内などの条件を満たす実行である。成功したステップの結果は保たれ、再実行されない。ただし、Parallel や Map のステートが States.DataLimitExceeded のエラーで失敗したときは、その中で成功していた分岐、反復、子ワークフローも再実行される。再開には、元の実行と同じステートマシンの定義が使われる。更新した定義で動かすには、新しい実行を開始する必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Restarting state machine executions with redrive in Step Functions",
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/redrive-executions.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "step-functions.vs-lambda-durable-functions",
+      "title": "Lambda durable functions との使い分け",
+      "kind": "feature",
+      "text": "AWS Lambda durable functions は、複数ステップの処理を、標準のプログラミング言語で Lambda の中に作る機能である。進み具合をチェックポイントで記録し、障害が起きると自動で回復する。主に Lambda で構成するアプリケーションの開発には durable functions が、複数の AWS サービスを組み込みの連携で調整するワークフローには Step Functions が向く。両方を組み合わせて使うこともできる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Lambda durable functions",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html"
+        },
+        {
+          "title": "Durable functions or Step Functions",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-step-functions.html"
         }
       ],
       "checkedAt": "2026-12-27"

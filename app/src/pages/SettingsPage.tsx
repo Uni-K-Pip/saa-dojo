@@ -1,11 +1,12 @@
 // 設定: 試験日、1日の目標、テーマ、文字サイズ、くわしい説明の印、フラッシュカード、書き出し・読み込み、リセット、同期
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState, type ChangeEvent, type FocusEvent, type KeyboardEvent } from 'react';
 import { appendEvent, getAllEvents, getDeviceId, LAST_BACKUP_KEY, mergeEvents, resetAllData, setMeta } from '../db/repo';
 import { backupFileName, makeBackup, parseBackup } from '../domain/backup';
 import type { FontSizeSetting, SettingKey, Settings, ThemeSetting } from '../domain/settings';
+import { lazyScreen } from '../components/lazyScreen';
 import { useStudy } from '../state/study';
 
-const SyncSection = lazy(() => import('../components/SyncSection'));
+const SyncSection = lazyScreen(() => import('../components/SyncSection'));
 
 const THEMES: { value: ThemeSetting; label: string }[] = [
   { value: 'system', label: '端末に合わせる' },
@@ -27,36 +28,104 @@ function useSetting() {
   };
 }
 
+/** 日付の欄の中身を直接書き換えるキー（Process は日本語入力がオンのときの打鍵。Alt と矢印はカレンダーを開くので除く） */
+const isTyping = (e: KeyboardEvent) => !e.altKey && /^(\d|Process|Backspace|Delete|Arrow(Up|Down|Left|Right))$/.test(e.key);
+
+/**
+ * 欄を離れたときに保存する入力欄。読み込みや同期で設定が変わったら、入力の途中でなければ欄にも反映する。
+ * picker は、カレンダーから選べる欄。キーで打っている間は待ち、選んだときはその場で保存する
+ */
+function useDraft(saved: string, commit: (text: string) => boolean, { picker = false } = {}) {
+  const typing = useRef(!picker);
+  // まだ保存していない入力。「戻る」などで欄が取り除かれると onBlur が届かないことがあるので、そのときに保存する
+  const pending = useRef<string | null>(null);
+  const latestCommit = useRef(commit);
+  useEffect(() => {
+    latestCommit.current = commit;
+  });
+  useEffect(
+    () => () => {
+      if (pending.current !== null) latestCommit.current(pending.current);
+      pending.current = null;
+    },
+    [],
+  );
+  const [text, setText] = useState(saved);
+  const [shown, setShown] = useState(saved);
+  const [editing, setEditing] = useState(false);
+  if (saved !== shown && !editing) {
+    setShown(saved);
+    setText(saved);
+  }
+  return {
+    value: text,
+    onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
+      if (picker) typing.current = isTyping(e);
+    },
+    onPointerDown: () => {
+      if (picker) typing.current = false;
+    },
+    onChange: (e: ChangeEvent<HTMLInputElement>) => {
+      setText(e.target.value);
+      const picked = !typing.current && !e.target.validity.badInput;
+      setEditing(!picked);
+      pending.current = picked || e.target.validity.badInput ? null : e.target.value;
+      if (!picked) return;
+      setShown(saved);
+      if (!commit(e.target.value)) setText(saved);
+    },
+    onBlur: (e: FocusEvent<HTMLInputElement>) => {
+      if (picker) typing.current = false;
+      pending.current = null;
+      if (!editing) return;
+      setEditing(false);
+      setShown(saved);
+      // 書きかけ（日付の一部だけなど）は値が空として届くので、空欄と区別して元に戻す
+      if (e.target.validity.badInput || !commit(text)) setText(saved);
+    },
+  };
+}
+
 function GeneralSection() {
   const { settings } = useStudy();
   const set = useSetting();
-  const [goal, setGoal] = useState(settings.dailyGoal ? String(settings.dailyGoal) : '');
-  const [cards, setCards] = useState(String(settings.newCardsPerDay));
-  const commitGoal = () => {
-    const n = Number(goal);
-    if (goal.trim() === '') set('dailyGoal', null);
+  const examDate = useDraft(
+    settings.examDate ?? '',
+    (text) => {
+      if (text && !/^[2-9]\d{3}-/.test(text)) return false; // 年の打ちかけ（0020 年など）
+      set('examDate', text || null);
+      return true;
+    },
+    { picker: true },
+  );
+  const goal = useDraft(settings.dailyGoal ? String(settings.dailyGoal) : '', (text) => {
+    const n = Number(text);
+    if (text.trim() === '') set('dailyGoal', null);
     else if (Number.isInteger(n) && n >= 1 && n <= 500) set('dailyGoal', n);
-    else setGoal(settings.dailyGoal ? String(settings.dailyGoal) : '');
-  };
-  const commitCards = () => {
-    const n = Number(cards);
-    if (Number.isInteger(n) && n >= 0 && n <= 200) set('newCardsPerDay', n);
-    else setCards(String(settings.newCardsPerDay));
-  };
+    else return false;
+    return true;
+  });
+  const cards = useDraft(String(settings.newCardsPerDay), (text) => {
+    const n = Number(text);
+    if (text.trim() === '' || !Number.isInteger(n) || n < 0 || n > 200) return false;
+    set('newCardsPerDay', n);
+    return true;
+  });
   return (
     <section className="card" aria-labelledby="general-h">
       <h2 id="general-h">学習</h2>
       <label className="field">
         <span>試験日</span>
-        <input type="date" value={settings.examDate ?? ''} onChange={(e) => set('examDate', e.target.value || null)} />
+        {/* 上限を 4 桁の年にしないと、年の欄が 6 桁まで待ち、続けて打った月と日が年に入る */}
+        <input type="date" max="9999-12-31" {...examDate} />
       </label>
       <label className="field">
         <span>1日の目標（問題数。空欄なら試験日から逆算）</span>
-        <input type="number" inputMode="numeric" min={1} max={500} value={goal} onChange={(e) => setGoal(e.target.value)} onBlur={commitGoal} placeholder="自動" />
+        <input type="number" inputMode="numeric" min={1} max={500} {...goal} placeholder="自動" />
       </label>
       <label className="field">
         <span>フラッシュカードの1日あたりの新しいカード</span>
-        <input type="number" inputMode="numeric" min={0} max={200} value={cards} onChange={(e) => setCards(e.target.value)} onBlur={commitCards} />
+        <input type="number" inputMode="numeric" min={0} max={200} {...cards} />
       </label>
     </section>
   );
@@ -129,7 +198,7 @@ function readText(file: Blob): Promise<string> {
 }
 
 function BackupSection() {
-  const { events } = useStudy();
+  const { stored } = useStudy();
   const fileRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
@@ -166,7 +235,7 @@ function BackupSection() {
     <section className="card" aria-labelledby="backup-h">
       <h2 id="backup-h">書き出し・読み込み</h2>
       <p className="small muted">
-        学習記録（{events.length} 件）はこのブラウザにだけ保存されています。週に1回は書き出すか、下の同期を使ってください。読み込むと、いまの記録に足し合わされます（同じ記録は重複しません）。
+        学習記録（{stored.count} 件）はこのブラウザにだけ保存されています。週に1回は書き出すか、下の同期を使ってください。読み込むと、いまの記録に足し合わされます（同じ記録は重複しません）。
       </p>
       {persisted === false && <p className="notice warn small">このブラウザでは保存領域が永続化されていません。空き容量が減ると記録が消されることがあります。</p>}
       <div className="btn-row">

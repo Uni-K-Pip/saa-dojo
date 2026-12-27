@@ -89,6 +89,8 @@ export const QuestionSchema = z
     keyPoints: z.array(z.string().min(6).max(200)).min(1).max(5),
     references: z.array(ReferenceSchema).min(1).max(4),
     lessonRefs: z.array(z.string().regex(LESSON_ID)).max(4),
+    // 任意。この問題を確認問題に並べるレッスン（決め手を説明している物）。書かなければ lessonRefs の全部、空ならどこにも並べない
+    quizLessonRefs: z.array(z.string().regex(LESSON_ID)).max(3).optional(),
     // 図鑑の事実への参照（任意）。既存の問題には、その問題を直す機会に書き足す
     factRefs: z.array(z.string().regex(FACT_ID)).max(6).optional(),
     pool: z.enum(POOLS),
@@ -106,6 +108,11 @@ export const QuestionSchema = z
     }
     if (q.domain !== domainOfTask(q.taskStatement)) issue(`domain ${q.domain} が taskStatement ${q.taskStatement} と合わない`);
     if ((q.taskStatement === 'basics') !== (q.pool === 'basics')) issue('基礎講座の問題は pool=basics、それ以外は basics 以外にする');
+    if (q.quizLessonRefs) {
+      if (q.pool !== 'practice') issue('quizLessonRefs は演習の問題だけに書く');
+      if (q.quizLessonRefs.length >= q.lessonRefs.length || q.quizLessonRefs.some((id) => !q.lessonRefs.includes(id))) issue('quizLessonRefs は lessonRefs の一部にする（全部に並べるなら書かない）');
+      if (q.quizLessonRefs.some((id) => id.startsWith('lesson-basics-'))) issue('quizLessonRefs は基礎レッスンを指さない（基礎レッスンに並ぶのは基礎の問題だけ）');
+    }
     for (const ref of q.knowledgeRefs) {
       if (!ref.startsWith(`${q.taskStatement}-`)) issue(`knowledgeRefs ${ref} が taskStatement ${q.taskStatement} の項目ではない`);
     }
@@ -322,6 +329,11 @@ const CatalogPointSchema = z
   })
   .strict();
 
+// 1エントリの事実の件数の上限（docs/service-catalog-design.md の U-16）。例外のサービスだけ、下の表に書く
+export const CATALOG_FACT_LIMIT = 100;
+export const CATALOG_FACT_LIMIT_BY_ENTRY = Object.freeze({ s3: 150, ec2: 150 });
+export const catalogFactLimit = (entryId) => (Object.hasOwn(CATALOG_FACT_LIMIT_BY_ENTRY, entryId) ? CATALOG_FACT_LIMIT_BY_ENTRY[entryId] : CATALOG_FACT_LIMIT);
+
 // 図鑑のエントリ（1サービス1ファイル。content/saa-c03/catalog/services/<id>.json）
 export const CatalogEntrySchema = z
   .object({
@@ -330,7 +342,7 @@ export const CatalogEntrySchema = z
     summary: z.string().min(40).max(200),
     chooseWhen: z.array(CatalogPointSchema).min(1).max(6).optional(),
     avoidWhen: z.array(CatalogPointSchema).min(1).max(6).optional(),
-    facts: z.array(CatalogFactSchema).max(100),
+    facts: z.array(CatalogFactSchema),
     seeAlso: z.array(factId).max(12).optional(),
     lessonRefs: z.array(z.string().regex(LESSON_ID)).max(6).optional(),
     docRefs: z.array(z.string().regex(DOC_ID)).max(6).optional(),
@@ -342,6 +354,8 @@ export const CatalogEntrySchema = z
   .strict()
   .superRefine((e, ctx) => {
     const issue = (message) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+    const limit = catalogFactLimit(e.id);
+    if (e.facts.length > limit) issue(`エントリ ${e.id} の事実は ${limit} 件までです（今は ${e.facts.length} 件）`);
     const ids = e.facts.map((f) => f.id);
     for (const id of ids) if (!id.startsWith(`${e.id}.`)) issue(`事実 ${id} の接頭辞がエントリの id ${e.id} と違う`);
     if (!unique(ids)) issue('事実の id が重複している');

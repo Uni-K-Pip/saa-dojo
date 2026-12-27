@@ -32,7 +32,9 @@ export function flashcardQueue(
 ): FlashcardQueue {
   const cards = decks.filter((d) => !deckFilter || d.deck === deckFilter).flatMap((d) => d.cards);
   const today = startOfDay(now);
-  const newToday = [...schedule.values()].filter((s) => s.firstAt >= today).length;
+  // 時計の進んだ端末から届いた、明日以降の記録は今日に数えない
+  const tomorrow = new Date(now).setHours(24, 0, 0, 0);
+  const newToday = [...schedule.values()].filter((s) => s.firstAt >= today && s.firstAt < tomorrow).length;
   const due = cards
     .filter((c) => {
       const s = schedule.get(c.id);

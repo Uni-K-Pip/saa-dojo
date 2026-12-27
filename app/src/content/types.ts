@@ -39,6 +39,8 @@ export interface Question {
   keyPoints: string[];
   references: Reference[];
   lessonRefs: string[];
+  /** 確認問題に並べるレッスン。lessonRefs の全部に並べる問題には付かない */
+  quizLessonRefs?: string[];
   /** 図鑑の事実への参照（任意） */
   factRefs?: string[];
   /** 採点後に開ける説明。選択肢の理由は id ごと、解説は文の範囲ごと。 */
@@ -118,7 +120,7 @@ export interface LessonMeta {
   knowledgeRefs: string[];
   services: string[];
   estimatedMinutes: number;
-  /** 確認問題（lessonRefs で参照している問題と本文で挙げている問題。保留模試は含まない） */
+  /** 確認問題（lessonRefs か、あれば quizLessonRefs で参照している問題と、本文で挙げている問題。保留模試は含まない。基礎レッスンは基礎の問題だけ） */
   questionIds: string[];
   /** 本文のその場の確認の ID */
   checkIds: string[];

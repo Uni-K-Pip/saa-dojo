@@ -3,15 +3,17 @@ import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
-import { appendEvents } from '../db/repo';
+import { recordInSession } from '../db/repo';
 import { fileKeysFor, loadQuestionIndex, loadQuestionMap } from '../content/loader';
 import type { Question } from '../content/types';
 import { optionOrder } from '../domain/grading';
 import { formatDuration, gradeMock } from '../domain/mock';
 import type { MockSession } from '../domain/session';
 import { QuestionView } from '../components/QuestionView';
+import { SaveError } from '../components/SaveError';
 import { updateSession } from '../state/sessions';
 import { useStudy } from '../state/study';
+import { useSaveAction } from '../state/useSaveAction';
 import { useNow } from '../state/useNow';
 
 export default function MockSessionPage() {
@@ -50,7 +52,7 @@ export default function MockSessionPage() {
       </div>
     );
   }
-  return <MockRunner session={session} />;
+  return <MockRunner key={session.id} session={session} />;
 }
 
 type View = 'question' | 'review';
@@ -62,7 +64,7 @@ function MockRunner({ session }: { session: MockSession }) {
   const now = useNow(1000);
   const [view, setView] = useState<View>('question');
   const [confirming, setConfirming] = useState(false);
-  const submitting = useRef(false);
+  const { error, run } = useSaveAction('提出できませんでした。もう一度お試しください。');
   const total = session.questionIds.length;
   const currentQid = session.questionIds[Math.min(session.index, total - 1)] ?? null;
   // いま時間を数えている問題（見直し画面やタブが隠れている間は null）
@@ -73,12 +75,21 @@ function MockRunner({ session }: { session: MockSession }) {
     const { qid, at } = timing.current;
     timing.current = { qid: nextQid, at: t };
     if (!qid) return s;
-    return { ...s, timeSpent: { ...s.timeSpent, [qid]: (s.timeSpent[qid] ?? 0) + Math.max(0, t - at) } };
+    return { ...s, timeSpent: { ...s.timeSpent, [qid]: (s.timeSpent[qid] ?? 0) + Math.max(0, Math.min(t, s.startedAt + s.timeLimitMs) - at) } };
   }, []);
 
   const update = useCallback(
     (fn: (s: MockSession) => MockSession) => updateSession<MockSession>(session.id, fn),
     [session.id],
+  );
+
+  // 時間切れのあとは、提出の保存に失敗していても回答を変えさせない
+  const updateAnswer = useCallback(
+    (fn: (s: MockSession) => MockSession) => {
+      const pressedAt = Date.now(); // 保存を待つあいだに締切を過ぎても、締切の前に選んだ回答は残す
+      return update((s) => (pressedAt >= s.startedAt + s.timeLimitMs ? s : fn(s)));
+    },
+    [update],
   );
 
   // 画面を離れる・タブを隠すときに、表示していた時間を保存する
@@ -92,25 +103,27 @@ function MockRunner({ session }: { session: MockSession }) {
   }, [update, withElapsed, view, currentQid]);
   useEffect(() => () => void update((s) => withElapsed(s, null)), [update, withElapsed]);
 
-  const submit = useCallback(async () => {
-    if (submitting.current) return;
-    submitting.current = true;
-    const s = (await db.sessions.get(session.id)) as MockSession | undefined;
-    if (!s || s.finishedAt !== undefined) return;
-    const final = withElapsed(s, null);
-    const t = Date.now();
-    const answered = s.questionIds.some((qid) => questions.has(qid) && (s.answers[qid]?.length ?? 0) > 0);
-    if (!answered && t >= s.startedAt + s.timeLimitMs) {
-      // 時間切れで未回答なら採点しない（保留模試の初回が 0% で確定するのを防ぐ）
-      const done: MockSession = { ...final, finishedAt: t, updatedAt: t, discarded: true };
-      await db.sessions.put(done);
-      submitting.current = false;
-      return;
-    }
-    await appendEvents(gradeMock(final, questions, t));
-    await db.sessions.put({ ...final, finishedAt: t, updatedAt: t });
-    navigate(`/mock/result/${session.id}`, { replace: true });
-  }, [navigate, questions, session.id, withElapsed]);
+  const submit = useCallback(
+    () =>
+      run(async () => {
+        const measured = timing.current;
+        await recordInSession<MockSession>(session.id, (s, make) => {
+          if (s.finishedAt !== undefined) return null; // 別の画面で提出済み
+          const final = withElapsed(s, null);
+          const t = Date.now();
+          const answered = s.questionIds.some((qid) => questions.has(qid) && (s.answers[qid]?.length ?? 0) > 0);
+          // 時間切れで未回答なら採点しない（保留模試の初回が 0% で確定するのを防ぐ）
+          if (!answered && t >= s.startedAt + s.timeLimitMs) return { session: { ...final, finishedAt: t, discarded: true }, events: [] };
+          return { session: { ...final, finishedAt: t }, events: make(gradeMock(final, questions, t)) };
+        }).catch((e: unknown) => {
+          timing.current = measured; // 計っていた時間を、次の提出に残す
+          throw e;
+        });
+        const saved = await db.sessions.get(session.id);
+        if (saved?.kind === 'mock' && !saved.discarded) navigate(`/mock/result/${session.id}`, { replace: true });
+      }),
+    [navigate, questions, run, session.id, withElapsed],
+  );
 
   const remaining = session.startedAt + session.timeLimitMs - now;
   useEffect(() => {
@@ -137,12 +150,15 @@ function MockRunner({ session }: { session: MockSession }) {
   };
 
   const header = (
-    <div className="row-between" style={{ marginBottom: 8 }}>
-      <h1 style={{ margin: 0, fontSize: '1.15rem' }}>{session.title}</h1>
-      <span className={`timer ${remaining < 5 * 60_000 ? 'low' : ''}`} role="timer" aria-label="残り時間">
-        残り {formatDuration(remaining)}
-      </span>
-    </div>
+    <>
+      <div className="row-between" style={{ marginBottom: 8 }}>
+        <h1 style={{ margin: 0, fontSize: '1.15rem' }}>{session.title}</h1>
+        <span className={`timer ${remaining < 5 * 60_000 ? 'low' : ''}`} role="timer" aria-label="残り時間">
+          残り {formatDuration(remaining)}
+        </span>
+      </div>
+      <SaveError text={error} />
+    </>
   );
 
   const grid = (
@@ -245,7 +261,7 @@ function MockRunner({ session }: { session: MockSession }) {
         <span style={{ width: `${(answeredCount / Math.max(1, graded)) * 100}%` }} />
       </div>
       {q ? (
-        <MockQuestion key={q.id} session={session} q={q} position={`問 ${session.index + 1} / ${total}`} update={update} />
+        <MockQuestion key={q.id} session={session} q={q} position={`問 ${session.index + 1} / ${total}`} update={updateAnswer} />
       ) : (
         <div className="card">この問題は現在のコンテンツにありません。採点には含めません。次へ進んでください。</div>
       )}

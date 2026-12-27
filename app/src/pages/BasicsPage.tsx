@@ -2,6 +2,7 @@
 import { use, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { LessonRereadBadge, LessonRereadFilter, NO_REREAD_LESSONS } from '../components/LessonReread';
+import { SaveError } from '../components/SaveError';
 import { RevisionBadge } from '../components/ReviewStatus';
 import { loadBlueprint, loadLessons, loadQuestionIndex } from '../content/loader';
 import { lessonRereadCounts } from '../domain/lesson-reread';
@@ -10,6 +11,7 @@ import { randomRng } from '../domain/rng';
 import { pickQuestions } from '../domain/selection';
 import { createPracticeSession } from '../state/sessions';
 import { useStudy } from '../state/study';
+import { useSaveAction } from '../state/useSaveAction';
 
 export default function BasicsPage() {
   const lessons = use(loadLessons()).filter((l) => l.domain === 0);
@@ -17,7 +19,7 @@ export default function BasicsPage() {
   const blueprint = use(loadBlueprint());
   const { events, history } = useStudy();
   const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useSaveAction('確認問題を始められませんでした。もう一度お試しください。');
   const [rereadOnly, setRereadOnly] = useState(false);
   const read = lessonReadMap(events);
   const pool = index.filter((q) => q.pool === 'basics');
@@ -25,13 +27,12 @@ export default function BasicsPage() {
   const readCount = lessons.filter((l) => read.has(l.id)).length;
   const reread = lessonRereadCounts(events, lessons);
 
-  async function startAll() {
-    if (busy || pool.length === 0) return;
-    setBusy(true);
-    const ids = pickQuestions(pool, history, 10, randomRng());
-    const id = await createPracticeSession({ mode: 'basics', title: '基礎講座の確認問題', questionIds: ids });
-    navigate(`/session/${id}`);
-  }
+  const startAll = () =>
+    run(async () => {
+      const ids = pickQuestions(pool, history, 10, randomRng());
+      const id = await createPracticeSession({ mode: 'basics', title: '基礎講座の確認問題', questionIds: ids });
+      navigate(`/session/${id}`);
+    });
 
   return (
     <div>
@@ -65,6 +66,7 @@ export default function BasicsPage() {
             </button>
           </div>
         )}
+        <SaveError text={error} />
       </div>
       {lessons.some((l) => l.checkIds?.length) && (
         <LessonRereadFilter checked={rereadOnly} onChange={setRereadOnly} count={lessons.filter((l) => reread.has(l.id)).length} />

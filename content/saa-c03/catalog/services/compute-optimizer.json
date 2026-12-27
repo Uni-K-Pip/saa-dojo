@@ -122,31 +122,39 @@
     },
     {
       "id": "compute-optimizer.memory-cloudwatch-agent",
-      "title": "メモリの分析には CloudWatch エージェントが要る",
+      "title": "CloudWatch エージェントで EC2 のメモリも分析させる",
       "kind": "integration",
-      "text": "Compute Optimizer が EC2 インスタンスのメモリ使用率を分析するには、インスタンスに CloudWatch エージェントをインストールする。メモリのデータがあると、Compute Optimizer が扱うデータが増え、推奨が良くなる。",
+      "text": "Compute Optimizer に EC2 インスタンスのメモリも分析させるには、インスタンスに CloudWatch エージェントを入れて、Compute Optimizer が読み取れる形でメモリのメトリクスを CloudWatch に送る方法がある。分析に使えるデータが増えるので、推奨が良くなる。Datadog など、対応する 4 つの外部の監視製品のいずれかからメモリ使用率を取り込む方法もあるが、EC2 Auto Scaling グループに属するインスタンスには対応していない。",
       "depth": "core",
       "sources": [
         {
           "title": "EC2 instance metrics",
           "url": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/ec2-metrics-analyzed.html"
+        },
+        {
+          "title": "External metrics ingestion",
+          "url": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/external-metrics-ingestion.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "compute-optimizer.external-metrics",
-      "title": "外部の監視製品のメモリのメトリクス",
+      "title": "外部の監視製品から EC2 のメモリ使用率を取り込む",
       "kind": "integration",
-      "text": "Compute Optimizer は、Datadog、Dynatrace、Instana、New Relic の 4 つのオブザーバビリティ製品から取り込んだ外部の EC2 インスタンスのメモリ使用率のメトリクスも分析する。",
+      "text": "Compute Optimizer は、Datadog、Dynatrace、Instana、New Relic の 4 つの監視製品のどれかから、EC2 インスタンスのメモリ使用率のメトリクスを取り込んで分析するように設定できる。この取り込みは、EC2 Auto Scaling グループに含まれるインスタンスには対応していない。",
       "depth": "detail",
       "sources": [
         {
           "title": "EC2 instance metrics",
           "url": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/ec2-metrics-analyzed.html"
+        },
+        {
+          "title": "External metrics ingestion",
+          "url": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/external-metrics-ingestion.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "compute-optimizer.enhanced-infrastructure-metrics",
