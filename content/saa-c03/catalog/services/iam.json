@@ -806,7 +806,7 @@
       "id": "iam.resource-policy-service-scope",
       "title": "リソースベースのポリシーで共有できるリソース",
       "kind": "feature",
-      "text": "同じパーティション（AWS の標準のリージョン、中国のリージョンなどの区分）の別の AWS アカウントに、Amazon S3 のバケット、Amazon SNS のトピック、Amazon SQS のキューなどでは、リソースベースのポリシーで、リソース側の許可を与えられる。共有したいリソースがこのポリシーに対応していない場合は、IAM ロールを経由してアクセスを許可できる。",
+      "text": "同じパーティション（AWS の標準のリージョン、中国のリージョンなどの区分）の別の AWS アカウントには、Amazon S3 のバケット、Amazon SNS のトピック、Amazon SQS のキューなどに付けたリソースベースのポリシーで、リソース側の許可を与えられる。共有したいリソースがこのポリシーに対応していない場合は、同じパーティションの別のアカウントに、IAM ロールを経由してアクセスを許可できる。",
       "depth": "core",
       "sources": [
         {
@@ -1136,7 +1136,7 @@
       "id": "iam.requested-region-global-services",
       "title": "リージョン制限とグローバルサービス",
       "kind": "constraint",
-      "text": "CloudFront、IAM、Route 53 は、それぞれ us-east-1 にある単一のグローバルエンドポイントを使う。AWS のポリシー例では、aws:RequestedRegion で指定のリージョン以外へのリクエストを拒否する。これらのサービスへのリクエストは、指定に us-east-1 がなく、操作を NotAction に書いていないと、このポリシーで拒否される。使う操作は、NotAction に書いて拒否の対象から外せる。操作の許可は、別のポリシーで与える。",
+      "text": "CloudFront、IAM、Route 53 は、それぞれ us-east-1 にある単一のグローバルエンドポイントを使う。AWS のポリシー例は、リクエスト先のリージョンが aws:RequestedRegion の指定に含まれず、操作が NotAction の一覧にもない場合に、リクエストを拒否する。この書き方で us-east-1 を指定に入れないときは、これらのサービスで使う操作を NotAction に書いておかないと、拒否される。操作の許可は、別のポリシーで与える。",
       "depth": "core",
       "sources": [
         {
