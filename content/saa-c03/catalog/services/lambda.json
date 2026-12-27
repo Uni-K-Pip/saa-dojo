@@ -1126,20 +1126,20 @@
       "id": "lambda.s3-event-get-object",
       "title": "S3 の作成通知を受けた関数がオブジェクトを取得する流れ",
       "kind": "integration",
-      "text": "S3 にオブジェクトがアップロードされたときに S3 が Lambda の Event Function に渡すイベントには、バケット名とオブジェクトキーが入っている。関数は、この情報を使って S3 の GetObject を呼び出し、オブジェクトを取得できる。関数が AWS SDK で S3 を操作するには、関数の実行ロールに S3 の権限が要る。AWS のチュートリアルでは、実行ロールに s3:GetObject を許可している。",
+      "text": "S3 にオブジェクトがアップロードされたときに S3 が Lambda の Event Function に渡すイベントには、バケット名とオブジェクトキーが入っている。関数は、この情報を使って S3 の GetObject を呼び出し、オブジェクトを取得できる。イベントの中のオブジェクトキーは URL エンコードされている（空白は「+」になる）ので、デコードしてから渡す。関数が AWS SDK で S3 を操作するには、関数の実行ロールに S3 の権限が要る。AWS のチュートリアルでは、実行ロールに s3:GetObject を許可している。",
       "depth": "core",
       "sources": [
-        {
-          "title": "Process Amazon S3 event notifications with Lambda",
-          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html"
-        },
         {
           "title": "Tutorial: Using an Amazon S3 trigger to invoke a Lambda Event Function",
           "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3-example.html"
         },
         {
-          "title": "GetObject",
-          "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html"
+          "title": "Process Amazon S3 event notifications with Lambda",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html"
+        },
+        {
+          "title": "Event message structure",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html"
         }
       ],
       "checkedAt": "2026-12-27"
