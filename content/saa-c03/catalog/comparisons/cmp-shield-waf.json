@@ -7,14 +7,18 @@
   ],
   "decide": [
     "追加料金なしで、ネットワーク層とトランスポート層の一般的な DDoS 攻撃から、AWS のリソースを守りたいなら Shield Standard",
-    "Shield Response Team（SRT）の専用の支援を備えた DDoS 対策を選ぶなら Shield Advanced",
+    "DDoS 攻撃の最中に、Shield Response Team（SRT）の支援を受けたいなら Shield Advanced（対象の AWS サポートプランへの加入も要る）",
     "送信元 IP アドレスやクエリ文字列の値などの条件で、HTTP・HTTPS リクエストを許可・ブロックしたいなら AWS WAF",
-    "条件に合い、1 分間や 5 分間などに指定した数を超えるリクエストを、ブロックまたはカウントしたいなら AWS WAF のレートベースのルール"
+    "条件に合うリクエストが、1 分間または 5 分間に指定した数を超えたら、ブロックまたはカウントしたいなら AWS WAF のレートベースのルール"
   ],
   "sources": [
     {
       "title": "How AWS Shield and Shield Advanced work - AWS WAF, AWS Firewall Manager, and AWS Shield Advanced",
       "url": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-overview.html"
+    },
+    {
+      "title": "AWS Shield Advanced capabilities and options - AWS WAF, AWS Firewall Manager, and AWS Shield Advanced",
+      "url": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-capabilities.html"
     },
     {
       "title": "What are AWS WAF, AWS Shield Advanced, and AWS Firewall Manager? - AWS WAF, AWS Firewall Manager, and AWS Shield Advanced",
@@ -23,10 +27,10 @@
   ],
   "rows": [
     {
-      "axis": "対象とする攻撃・リクエスト",
+      "axis": "検出・検査の対象",
       "values": {
-        "shield": "ネットワークのボリューム型、ネットワークのプロトコル型、アプリケーション層の DDoS 攻撃を検出する",
-        "waf": "保護対象の Web アプリケーションへ転送される HTTP・HTTPS リクエストを検査し、指定した条件でアクセスを制御する"
+        "shield": "検出する DDoS 攻撃は、ネットワークのボリューム型、ネットワークのプロトコル型、アプリケーション層に分類される",
+        "waf": "保護対象の Web アプリケーションへ転送される HTTP・HTTPS リクエストを検査する"
       },
       "factRefs": [
         "shield.attack-classes",
@@ -34,7 +38,7 @@
       ]
     },
     {
-      "axis": "保護を有効にする対象",
+      "axis": "リソースに保護を適用する方法",
       "values": {
         "shield": "Shield Advanced は、明示的に指定したリソースか、Firewall Manager の Shield Advanced ポリシーで保護するリソースにだけ有効になる",
         "waf": "ルールを定義したウェブ ACL を、保護対象のリソースへ関連付ける"
@@ -47,8 +51,8 @@
     {
       "axis": "料金のかかり方",
       "values": {
-        "shield": "Shield Advanced は、月額料金に加えて、CloudFront、ELB、EC2、Global Accelerator からのデータ転送アウトに基づく使用料がかかる",
-        "waf": "標準の従量課金の基本の料金は、2027 年 1 月 31 日の利用分までは、ウェブ ACL の数、ルールの数、処理した Web リクエストの数で決まり、2 月 1 日の利用分からは、ウェブ ACL を関連付けて保護するリソースの数と、検査する Web リクエストの数で決まる"
+        "shield": "Shield Advanced は、1 年間の利用の約束が必要で、月額料金に加えて、CloudFront、ELB、EC2、Global Accelerator からのデータ転送アウトに基づく使用料がかかる",
+        "waf": "標準の従量課金の基本の料金は、2027 年 1 月 31 日の利用分までは、作成したウェブ ACL、追加したルール、処理した Web リクエストの数で決まり、2 月 1 日の利用分からは、ウェブ ACL を関連付けて保護するリソースと、検査する Web リクエストの数で決まる"
       },
       "factRefs": [
         "shield.advanced-pricing",
@@ -56,7 +60,7 @@
       ]
     },
     {
-      "axis": "アプリケーション層の DDoS への対策",
+      "axis": "アプリケーション層の DDoS 対策に使う仕組み",
       "values": {
         "shield": "Shield Advanced は、アプリケーション層の保護の一部として、AWS WAF のウェブ ACL、ルール、ルールグループを使う",
         "waf": "Anti-DDoS マネージドルールグループが、保護対象のトラフィックの基準線をもとに、通常と異なる攻撃パターンを検出し、選択した感度に応じて防御する"
