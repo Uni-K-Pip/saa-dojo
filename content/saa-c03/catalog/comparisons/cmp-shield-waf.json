@@ -7,9 +7,9 @@
   ],
   "decide": [
     "追加料金なしで、Web サイトやアプリケーションを狙う、一般的なネットワーク層・トランスポート層の DDoS 攻撃から守りたいなら Shield Standard",
-    "アプリケーションの可用性に影響する DDoS 攻撃の最中に、Shield Response Team（SRT）の支援を受けたいなら Shield Advanced（対象の AWS サポートプランへの加入も要る）",
     "送信元 IP アドレスやクエリ文字列の値などの条件で、HTTP・HTTPS リクエストを許可・ブロックしたいなら AWS WAF",
-    "条件に合う Web リクエストの数が、短い期間のうちに、設定したしきい値を超えたら、ブロックまたはカウントしたいなら AWS WAF のレートベースのルール"
+    "アプリケーションの可用性に影響する DDoS 攻撃の最中に、Shield Response Team（SRT）の支援を受けたいなら Shield Advanced（対象の AWS サポートプランへの加入も要る）",
+    "短時間に集中する過剰な Web リクエストを抑えたいなら AWS WAF のレートベースのルール"
   ],
   "sources": [
     {
@@ -27,10 +27,10 @@
   ],
   "rows": [
     {
-      "axis": "攻撃の種類",
+      "axis": "主な対象",
       "values": {
-        "shield": "ネットワークのボリューム型、ネットワークのプロトコル型、アプリケーション層の DDoS 攻撃",
-        "waf": "SQL インジェクションやクロスサイトスクリプティング（XSS）などの、一般的な Web の攻撃"
+        "shield": "DDoS 攻撃（TCP SYN フラッド、Web リクエストのフラッドなど）",
+        "waf": "一般的な Web の攻撃（SQL インジェクション、クロスサイトスクリプティングなど）"
       },
       "factRefs": [
         "shield.attack-classes",
@@ -51,8 +51,8 @@
     {
       "axis": "料金のかかり方",
       "values": {
-        "shield": "Shield Advanced は、1 年間の利用の約束が必要で、月額料金に加えて、CloudFront、ELB、EC2、Global Accelerator からのデータ転送アウトに基づく使用料がかかる",
-        "waf": "標準の従量課金の基本料金は、2027 年 1 月 31 日の利用分までは、ウェブ ACL の数、各ウェブ ACL に追加したルールの数、処理した Web リクエストの数をもとに、2 月 1 日の利用分からは、ウェブ ACL を関連付けて保護するリソースの数と、検査するリクエストの数をもとに決まる"
+        "shield": "Shield Advanced は、1 年間の利用の約束が必要で、月額料金と、対象のサービスからのデータ転送アウトに応じた使用料がかかる",
+        "waf": "標準の従量課金では、Web リクエストの数などに応じて、基本の料金が決まる"
       },
       "factRefs": [
         "shield.advanced-pricing",
@@ -62,8 +62,8 @@
     {
       "axis": "アプリケーション層の DDoS 対策での役割",
       "values": {
-        "shield": "Shield Advanced は、アプリケーション層の保護の一部として、AWS WAF のウェブ ACL、ルール、ルールグループを使う",
-        "waf": "Anti-DDoS マネージドルールグループが、保護対象のトラフィックの基準線をもとに通常と異なる攻撃パターンを検出し、DDoS が疑われるときに、選択した感度に応じてリクエストを管理する"
+        "shield": "Shield Advanced は、AWS WAF のウェブ ACL、ルール、ルールグループを、保護の一部として使う",
+        "waf": "Anti-DDoS マネージドルールグループで、通常と異なる攻撃パターンを検出し、DDoS が疑われる状況でリクエストを管理する"
       },
       "factRefs": [
         "shield.waf-integration",
@@ -71,6 +71,6 @@
       ]
     }
   ],
-  "checkedAt": "2026-12-27",
+  "checkedAt": "2026-12-28",
   "createdBy": "sc44"
 }
