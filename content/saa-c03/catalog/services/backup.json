@@ -655,6 +655,24 @@
       "checkedAt": "2026-12-27"
     },
     {
+      "id": "backup.cross-account-restore-copy-first",
+      "title": "標準のバックアップボールト間でコピーして、別のアカウントで復元する手順",
+      "kind": "constraint",
+      "text": "AWS Backup では、標準のバックアップボールトにあるバックアップを、別のアカウントへ直接は復元できない。コピー先にも標準のバックアップボールトを使う場合は、アカウント間のコピーに対応するバックアップを、AWS Organizations の同じ組織にある復元先のアカウントへコピーしてから、そこで復元する。このコピーの前に、管理アカウントでクロスアカウントバックアップを有効にし、既定以外のコピー先ボールトのアクセスポリシーでコピーを許可する。このコピーでは、コピー先のボールトに使えるキーがリソースの種類によって異なり、元のリソースをカスタマーマネージドキーで暗号化している場合は、そのキーをコピー先のアカウントと共有する必要がある。復元の前に、復元するリソースの種類に応じたサービスリンクロールが、復元先のアカウントにあることを確かめる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Creating backup copies across AWS accounts",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
+        },
+        {
+          "title": "Logically air-gapped vault",
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
       "id": "backup.continuous-copy-becomes-snapshot",
       "title": "S3 の継続的バックアップを別のリージョンやアカウントへコピーした物は、PITR に使えない",
       "kind": "constraint",

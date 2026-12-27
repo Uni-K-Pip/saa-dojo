@@ -436,6 +436,21 @@
       "recheck": "default-value"
     },
     {
+      "id": "glue.job-update-catalog-schema",
+      "title": "ETL ジョブのカタログ更新でのスキーマの扱い",
+      "kind": "constraint",
+      "text": "AWS Glue の ETL ジョブで、S3 への出力に合わせて Data Catalog を更新する機能（enableUpdateCatalog）を使うと、updateBehavior の既定値 UPDATE_IN_DATABASE では、ジョブで partitionKeys を指定するパーティション分割テーブルのスキーマが上書きされる。LOG にすると、スキーマは上書きされず、DynamicFrame のスキーマが Data Catalog のテーブルのスキーマと同等か、そのテーブルで定義された列の部分集合に当たる場合に限り、新しいパーティションが追加される。形式は JSON・CSV・Avro・Parquet に限られ、ガバナンステーブルと、更新に使うスキーマがネストした（構造体の中に配列があるなど）テーブルは対象外である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Updating the schema, and adding new partitions in the Data Catalog using AWS Glue ETL jobs",
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/update-from-job.html"
+        }
+      ],
+      "checkedAt": "2026-12-28",
+      "recheck": "default-value"
+    },
+    {
       "id": "glue.s3-input-partition-filter",
       "title": "S3 の入力を、必要なパーティションに絞って読む",
       "kind": "feature",
