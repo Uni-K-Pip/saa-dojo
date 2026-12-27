@@ -42,6 +42,21 @@ describe('アプリの外枠', () => {
     expect(reloads()).toBe(1);
   });
 
+  it('データベースを開けないときも、読み込み中のまま止まらずに理由を出す', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    db.close({ disableAutoOpen: false });
+    vi.spyOn(indexedDB, 'open').mockImplementation(() => {
+      throw new DOMException('Internal error opening backing store', 'UnknownError');
+    });
+    try {
+      render(<App />);
+      expect(await screen.findByRole('alert', {}, { timeout: 4000 })).toHaveTextContent('Internal error opening backing store');
+    } finally {
+      vi.restoreAllMocks();
+      await db.open();
+    }
+  });
+
   it('画面の読み込みに失敗したら、「再試行」でページを読み込み直す', async () => {
     const reloads = watchReload();
     const user = userEvent.setup();
