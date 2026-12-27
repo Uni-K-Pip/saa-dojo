@@ -75,7 +75,7 @@ function MockRunner({ session }: { session: MockSession }) {
     const { qid, at } = timing.current;
     timing.current = { qid: nextQid, at: t };
     if (!qid) return s;
-    return { ...s, timeSpent: { ...s.timeSpent, [qid]: (s.timeSpent[qid] ?? 0) + Math.max(0, t - at) } };
+    return { ...s, timeSpent: { ...s.timeSpent, [qid]: (s.timeSpent[qid] ?? 0) + Math.max(0, Math.min(t, s.startedAt + s.timeLimitMs) - at) } };
   }, []);
 
   const update = useCallback(
@@ -85,7 +85,10 @@ function MockRunner({ session }: { session: MockSession }) {
 
   // 時間切れのあとは、提出の保存に失敗していても回答を変えさせない
   const updateAnswer = useCallback(
-    (fn: (s: MockSession) => MockSession) => update((s) => (Date.now() >= s.startedAt + s.timeLimitMs ? s : fn(s))),
+    (fn: (s: MockSession) => MockSession) => {
+      const pressedAt = Date.now(); // 保存を待つあいだに締切を過ぎても、締切の前に選んだ回答は残す
+      return update((s) => (pressedAt >= s.startedAt + s.timeLimitMs ? s : fn(s)));
+    },
     [update],
   );
 

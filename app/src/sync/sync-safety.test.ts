@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '../db/db';
 import { appendEvent, getMeta, LAST_BACKUP_KEY } from '../db/repo';
+import type { AppEvent } from '../domain/events';
 import { SYNC_DESCRIPTION } from '../domain/sync';
 import { answer } from '../test/fixtures';
 import { resetDb } from '../test/render';
@@ -63,6 +64,16 @@ describe('同期で記録を失わない', () => {
     await syncNow();
     expect(allLines(gist.files).filter((l) => l === cut || l === noId)).toEqual([cut, noId]);
     expect(await syncNow()).toMatchObject({ pushed: false });
+  });
+
+  it('端末に項目の欠けた記録があっても、同期先にある同じ ID の正しい記録を上書きしない', async () => {
+    const good = answer('saa-1.1-t-001', true);
+    const { selected: _, ...cut } = good;
+    const gist = fakeGist({ 'events-000.ndjson': `${JSON.stringify(good)}\n` });
+    await db.events.bulkAdd([cut as AppEvent, answer('saa-1.1-t-002', true)]);
+    expect(await syncNow()).toMatchObject({ lastError: null, pushed: true, total: 2 });
+    expect(allLines(gist.files)).toContain(JSON.stringify(good));
+    expect(allLines(gist.files)).toHaveLength(2);
   });
 
   it('送信中に増えた記録も、頼まれた同期で送る', async () => {

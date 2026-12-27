@@ -1,5 +1,6 @@
 // 同期のデータ形式: イベントを改行区切り JSON（1行1イベント）にして、1ファイル 1 MB 以下に分割する。
 // マージはイベント ID の和集合。読めない行は、書き戻すときも原文のまま残す（あとで復旧できるように）。
+import { usableEvents } from './event-check';
 import { isEventLike, sortEvents, type AppEvent } from './events';
 
 export const SYNC_DESCRIPTION = 'saa-dojo sync';
@@ -85,7 +86,10 @@ export function planSync(
     seen.add(e.eventId);
     toLocal.push(e);
   }
-  const union = [...local, ...toLocal];
+  // 同じ ID で中身が違うときは端末の物を使う。ただし、項目の欠けた記録で、同期先の正しい記録を上書きしない
+  const usable = new Set(usableEvents(local));
+  const intact = new Map(usableEvents(remote).map((e) => [e.eventId, e]));
+  const union = [...local.map((e) => (usable.has(e) ? e : (intact.get(e.eventId) ?? e))), ...toLocal];
   const localOnly = local.some((e) => !remoteIds.has(e.eventId));
   const duplicated = remote.length !== remoteIds.size;
   const upload = localOnly || duplicated || (remoteFileNames.length === 0 && union.length > 0);

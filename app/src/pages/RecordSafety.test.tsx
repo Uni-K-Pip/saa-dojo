@@ -196,7 +196,7 @@ describe('保存の失敗', () => {
     vi.spyOn(db.sessions, 'put').mockImplementation(((s: MockSession) =>
       s.finishedAt !== undefined && broken ? Promise.reject(full()) : put(s)) as typeof db.sessions.put);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    await db.sessions.put(mock({ startedAt: Date.now() - 600_000 + 700 }));
+    await db.sessions.put(mock({ startedAt: Date.now() - 600_000 + 3000 }));
     renderApp('/mock/session/m1');
     const other = await screen.findByRole('radio', { name: /誤りの選択肢1/ });
     expect(await screen.findByRole('alert')).toHaveTextContent('提出できませんでした');
@@ -207,7 +207,24 @@ describe('保存の失敗', () => {
     expect(await screen.findByRole('heading', { name: /の結果/ })).toBeInTheDocument();
     const [saved] = await ofType('answer');
     expect(saved).toMatchObject({ selected: ['a'], correct: true });
-    expect(saved!.type === 'answer' && saved!.durationMs).toBeGreaterThan(300);
+    expect(saved!.type === 'answer' && saved!.durationMs).toBeGreaterThan(200);
+    // 保存できるまで待った時間は、問題の時間に入れない
+    expect(saved!.type === 'answer' && saved!.durationMs).toBeLessThanOrEqual(3000);
+  });
+
+  it('締切の直前に選んだ回答は、保存が締切のあとになっても残す', async () => {
+    await db.sessions.put(mock({ answers: {}, startedAt: Date.now() - 60_000 }));
+    renderApp('/mock/session/m1');
+    const choice = await screen.findByRole('radio', { name: /正しい選択肢/ });
+    const clicked = Date.now();
+    const get = db.sessions.get.bind(db.sessions);
+    const clock = vi.spyOn(Date, 'now');
+    vi.spyOn(db.sessions, 'get').mockImplementation(((id: string) => {
+      clock.mockReturnValue(clicked + 600_000); // 保存を待つあいだに締切を過ぎた
+      return get(id);
+    }) as typeof db.sessions.get);
+    fireEvent.click(choice);
+    await waitFor(async () => expect((await db.sessions.toArray())[0]).toMatchObject({ answers: { [questions[0]!.id]: ['a'] } }));
   });
 
   it('演習の回答に失敗したら理由を出し、もう一度回答できる', async () => {

@@ -1,7 +1,7 @@
 // フラッシュカードの間隔反復（評価イベントから再計算）
 import type { Flashcard, FlashcardDeck } from '../content/types';
 import { compareEvents, type AppEvent, type FlashcardEvent } from './events';
-import { dueAt, endOfDay, newState, review, startOfDay, type Grade, type SrsState } from './srs';
+import { dueAt, newState, review, startOfDay, type Grade, type SrsState } from './srs';
 
 export function buildFlashcardSchedule(events: readonly AppEvent[]): Map<string, SrsState> {
   const map = new Map<string, SrsState>();
@@ -33,8 +33,8 @@ export function flashcardQueue(
   const cards = decks.filter((d) => !deckFilter || d.deck === deckFilter).flatMap((d) => d.cards);
   const today = startOfDay(now);
   // 時計の進んだ端末から届いた、明日以降の記録は今日に数えない
-  const tonight = endOfDay(now);
-  const newToday = [...schedule.values()].filter((s) => s.firstAt >= today && s.firstAt <= tonight).length;
+  const tomorrow = new Date(now).setHours(24, 0, 0, 0);
+  const newToday = [...schedule.values()].filter((s) => s.firstAt >= today && s.firstAt < tomorrow).length;
   const due = cards
     .filter((c) => {
       const s = schedule.get(c.id);
