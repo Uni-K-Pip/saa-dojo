@@ -128,31 +128,40 @@
     },
     {
       "id": "xray.lambda-integration",
-      "title": "Lambda は能動と受動の計装に対応する",
+      "title": "Lambda はアクティブトレースで X-Ray へトレースを送る",
       "kind": "integration",
-      "text": "AWS Lambda は、受信リクエストの能動的な計装と受動的な計装に、すべてのランタイムで対応する。Lambda はトレースマップに、Lambda サービスと関数の 2 つのノードを追加する。",
+      "text": "AWS Lambda は、アクティブトレースを有効にすると、記録の対象に選ばれたリクエストのトレースを X-Ray へ自動で送る。トレースマップには、Lambda サービスと関数の 2 つのノードが加わる。有効にしない場合は PassThrough モードになり、API Gateway などの上流のサービスが記録の対象に選んだリクエストでも、Lambda はトレースを自動では送らない。",
       "depth": "core",
       "sources": [
+        {
+          "title": "Visualize Lambda Event Function invocations using AWS X-Ray",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html"
+        },
         {
           "title": "Integrating AWS X-Ray with other AWS services",
           "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-services.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     },
     {
       "id": "xray.api-gateway-integration",
       "title": "API Gateway はサンプリングルールで記録するリクエストを決める",
       "kind": "integration",
-      "text": "Amazon API Gateway は、能動的な計装と受動的な計装に対応する。API Gateway はサンプリングルールを使って記録するリクエストを決め、サービスマップにゲートウェイのステージのノードを追加する。",
+      "text": "Amazon API Gateway の REST API は、能動的な計装と受動的な計装に対応する。HTTP API は X-Ray のトレースに対応しない。API Gateway はサンプリングルールを使って記録するリクエストを決め、サービスマップにゲートウェイのステージのノードを追加する。",
       "depth": "detail",
       "sources": [
         {
           "title": "Integrating AWS X-Ray with other AWS services",
           "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-services.html"
+        },
+        {
+          "title": "Choose between REST APIs and HTTP APIs",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "xray.annotations-metadata",
