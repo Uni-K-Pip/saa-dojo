@@ -222,22 +222,26 @@
       "id": "glue.streaming-vs-firehose",
       "title": "ストリームの ETL は Glue と Firehose で使い分ける",
       "kind": "feature",
-      "text": "ストリームの ETL では、ストリームの結合などの複雑な ETL や、データの内容に基づく S3 のパーティション出力が要るなら、AWS Glue が勧められる。配信と、配信後に処理しやすくする準備が中心なら、Amazon Data Firehose が勧められる。",
+      "text": "ストリームの ETL では、ストリームの結合などの複雑な ETL が要るなら、AWS Glue が勧められる。配信と、配信後に処理しやすくする準備が中心なら、Amazon Data Firehose が勧められる。データ内のキー（customer_id など）で分けて、対応する S3 のプレフィックスへ配信することは、Firehose の動的パーティションでもできる。",
       "examPoint": "複雑なストリームの変換は Glue、配信が目的なら Firehose と選び分ける。",
       "depth": "core",
       "sources": [
         {
           "title": "Serverless Data Integration - AWS Glue FAQs",
           "url": "https://aws.amazon.com/glue/faqs/"
+        },
+        {
+          "title": "Partition streaming data in Amazon Data Firehose",
+          "url": "https://docs.aws.amazon.com/firehose/latest/dev/dynamic-partitioning.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "glue.job-dpu-billing",
       "title": "ETL ジョブは DPU 数と実行時間で課金",
       "kind": "pricing",
-      "text": "AWS Glue の ETL ジョブの料金は、ジョブの実行にかかった時間分だけ、使った DPU（Data Processing Unit。1 DPU は 4 vCPU と 16 GB のメモリ）の数に基づく時間単価で、1 秒単位で切り上げて課金される。管理するリソースや前払いの費用はない。",
+      "text": "AWS Glue の ETL ジョブの料金は、ジョブの実行にかかった時間に対して、使った DPU（Data Processing Unit。1 DPU は 4 vCPU と 16 GB のメモリ）の数に基づく時間単価で、1 秒単位で切り上げて課金される。Glue 2.0 以降を使うジョブには、1 分の最低課金時間がある。管理するリソースや前払いの費用はない。",
       "depth": "core",
       "sources": [
         {
@@ -245,7 +249,7 @@
           "url": "https://aws.amazon.com/glue/pricing/"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "glue.catalog-free-tier",
@@ -281,15 +285,19 @@
       "id": "glue.schema-registry",
       "title": "Schema Registry でストリームのスキーマを管理",
       "kind": "feature",
-      "text": "AWS Glue Schema Registry は、Apache Avro と JSON Schema で登録したスキーマを使い、ストリーミングデータの検証とスキーマの変更の制御を行うサーバーレスの機能である。追加料金なしで使える。",
+      "text": "AWS Glue Schema Registry は、Apache Avro、JSON Schema、Protocol Buffers（Protobuf）で登録したスキーマを使い、ストリーミングデータの検証とスキーマの変更の制御を行うサーバーレスの機能である。追加料金なしで使える。",
       "depth": "detail",
       "sources": [
+        {
+          "title": "AWS Glue Schema registry",
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/schema-registry.html"
+        },
         {
           "title": "Serverless Data Integration - AWS Glue FAQs",
           "url": "https://aws.amazon.com/glue/faqs/"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "glue.s3-format-partitions",

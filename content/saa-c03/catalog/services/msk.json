@@ -122,16 +122,20 @@
       "id": "msk.serverless",
       "title": "MSK Serverless は容量を管理しないクラスター",
       "kind": "feature",
-      "text": "MSK Serverless は、コンピューティングとストレージの容量を管理せずに Apache Kafka のクラスターを実行できる、Amazon MSK のクラスタータイプである。クラスターのプロビジョニング、設定、最適化は要らず、ストリーミングして保持したデータの量に応じて支払う。",
+      "text": "MSK Serverless は、コンピューティングとストレージの容量を管理せずに Apache Kafka のクラスターを実行できる、Amazon MSK のクラスタータイプである。クラスターのプロビジョニング、設定、最適化は要らない。料金は、クラスターとパーティションの時間単位の料金、書き込みと読み取りのデータ量、使ったストレージの量で決まる。",
       "examPoint": "Kafka の容量管理を不要にしたいときの選択肢になる。",
       "depth": "core",
       "sources": [
         {
           "title": "Fully Managed Apache Kafka - Amazon MSK FAQs",
           "url": "https://aws.amazon.com/msk/faqs/"
+        },
+        {
+          "title": "Managed Apache Kafka - Amazon MSK pricing",
+          "url": "https://aws.amazon.com/msk/pricing/"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "msk.serverless-iam-auth",
@@ -166,15 +170,19 @@
       "id": "msk.replicator",
       "title": "MSK Replicator でクラスター間のデータを複製",
       "kind": "feature",
-      "text": "MSK Replicator は、MSK Provisioned のクラスター間で、異なるリージョンまたは同じリージョンのクラスターへデータを確実に複製する Amazon MSK の機能である。",
+      "text": "MSK Replicator は、異なるリージョンまたは同じリージョンにある MSK クラスターの間で、データを確実に複製する Amazon MSK の機能である。送信元と複製先には、MSK Provisioned と MSK Serverless のどちらのクラスターも使える。",
       "depth": "core",
       "sources": [
         {
-          "title": "Welcome to the Amazon MSK Developer Guide",
-          "url": "https://docs.aws.amazon.com/msk/latest/developerguide/what-is-msk.html"
+          "title": "Amazon MSK Replicator",
+          "url": "https://docs.aws.amazon.com/msk/latest/developerguide/msk-replicator.html"
+        },
+        {
+          "title": "Prepare source and target clusters",
+          "url": "https://docs.aws.amazon.com/msk/latest/developerguide/msk-replicator-prepare-clusters.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "msk.encryption-at-rest",
@@ -297,6 +305,24 @@
         {
           "title": "Actions",
           "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_Operations.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "msk.tiered-storage",
+      "title": "階層型ストレージで Kafka のデータを長く保持",
+      "kind": "feature",
+      "text": "Amazon MSK の Standard ブローカーで階層型ストレージを使うと、データはまず性能を重視したプライマリ階層に保存され、トピックの保持の上限に達すると低コストの階層へ自動で移る。ブローカーを増やさずに、データを長く保持できる。低コストの階層は容量のプロビジョニングが要らず、保存した量と、そこから取り出した量に応じて料金がかかる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Tiered storage for Standard brokers",
+          "url": "https://docs.aws.amazon.com/msk/latest/developerguide/msk-tiered-storage.html"
+        },
+        {
+          "title": "Managed Apache Kafka - Amazon MSK pricing",
+          "url": "https://aws.amazon.com/msk/pricing/"
         }
       ],
       "checkedAt": "2026-12-27"

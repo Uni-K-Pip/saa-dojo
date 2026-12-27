@@ -62,7 +62,7 @@
       "id": "systems-manager.managed-node-agent",
       "title": "管理されるノードには SSM Agent が要る",
       "kind": "feature",
-      "text": "Systems Manager でノードを操作するには、そのノードがマネージドノードである必要がある。マネージドノードとは、SSM Agent がインストールされ、エージェントが Systems Manager のサービスと通信できるマシンのことである。",
+      "text": "Systems Manager で、ノードにセキュリティパッチを適用する、セッションを開始する、コマンドを遠隔で実行するといった作業をするには、そのノードがマネージドノードである必要がある。マネージドノードとは、SSM Agent がインストールされ、エージェントが Systems Manager のサービスと通信できるマシンのことである。",
       "depth": "core",
       "sources": [
         {
@@ -70,7 +70,7 @@
           "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "systems-manager.agent-network",
@@ -372,6 +372,39 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "systems-manager.just-in-time-node-access",
+      "title": "承認を得て期限付きでノードに接続する",
+      "kind": "feature",
+      "text": "Systems Manager の just-in-time node access では、利用者がノードへの期限付きの一時的なアクセスを申請し、承認ポリシーで定めた承認を得てから接続する。承認ポリシーには、自動で承認する物と、指定した承認者が手動で承認する物がある。ノードへの長期のアクセス権を与えておく必要がなくなる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Just-in-time node access using Systems Manager",
+          "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-just-in-time-node-access.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "systems-manager.parameter-higher-throughput",
+      "title": "高スループットの設定と料金",
+      "kind": "pricing",
+      "text": "Parameter Store は、既定では標準のスループットに設定されている。リクエストの多いワークロードでは、高スループットの設定を有効にすると、そのアカウントとリージョンで処理できる 1 秒あたりのトランザクションの最大数が増える。有効にすると、標準パラメーターに対する API の操作にも料金がかかる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managing Parameter Store throughput",
+          "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-throughput.html"
+        },
+        {
+          "title": "Centralized Operations Hub - AWS Systems Manager Pricing",
+          "url": "https://aws.amazon.com/systems-manager/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [

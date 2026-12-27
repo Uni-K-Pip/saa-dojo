@@ -1673,6 +1673,118 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ec2.future-capacity-reservation-terms",
+      "title": "将来の日付で始めるキャパシティ予約の審査と最低期間",
+      "kind": "constraint",
+      "text": "開始日を先に指定する EC2 のキャパシティ予約は、申請すると、対応できるかどうかの審査を受ける。申請では、容量が用意されてから予約を保つと約束する最低期間を指定する。この期間は、C、G、I、M、R、T のインスタンスでは 14 日以上、U と X のインスタンスでは 12 週間以上にする。審査の結果、約束する期間が申請より短くなることもある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Create a Capacity Reservation",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-reservations-create.html"
+        },
+        {
+          "title": "Concepts for Amazon EC2 Capacity Reservations",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/cr-concepts.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ec2.c5-m5-r5-memory-per-vcpu",
+      "title": "C5・M5・R5 の large サイズのメモリ量",
+      "kind": "feature",
+      "text": "EC2 の仕様表で large サイズを比べると、c5.large、m5.large、r5.large の vCPU はどれも 2 で、メモリは順に 4 GiB、8 GiB、16 GiB である。vCPU 1 つあたりのメモリは 2 GiB、4 GiB、8 GiB となり、c5.large、m5.large、r5.large の順に多くなる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EC2 C5 Instances",
+          "url": "https://aws.amazon.com/ec2/instance-types/c5/"
+        },
+        {
+          "title": "Amazon EC2 M5 Instances",
+          "url": "https://aws.amazon.com/ec2/instance-types/m5/"
+        },
+        {
+          "title": "Amazon EC2 R5 Instances",
+          "url": "https://aws.amazon.com/ec2/instance-types/r5/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ec2.protect-access-control-tags",
+      "title": "アクセス制御に使うタグの変更権限",
+      "kind": "feature",
+      "text": "EC2 でタグを付ける操作（CreateTags）に、リソースにすでに付いているタグと同じキーを指定すると、値は新しい値に上書きされる。タグをもとにリソースへのアクセスを許可または拒否していると、利用者がタグを変更して制限をすり抜けるおそれがある。そのため、同じリソースにそのタグを付ける操作と外す操作を、利用者に明示的に拒否することを検討する必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CreateTags",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateTags.html"
+        },
+        {
+          "title": "Identity-based policies for Amazon EC2",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-policies-for-amazon-ec2.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ec2.vm-import-ami-ready",
+      "title": "VM Import/Export の AMI が使えるまで",
+      "kind": "feature",
+      "text": "VM Import/Export で仮想マシンのイメージを取り込むと、AMI に変換される。取り込みのタスクが完了すると、その AMI から EC2 インスタンスを起動できる。災害対策としてあらかじめ取り込んでおけば、イメージは AMI として保存され、必要なときに EC2 で起動できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "VM Import/Export",
+          "url": "https://aws.amazon.com/ec2/vm-import/"
+        },
+        {
+          "title": "Monitor an import image task",
+          "url": "https://docs.aws.amazon.com/vm-import/latest/userguide/check-import-task-status.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ec2.capacity-reservation-create-failure",
+      "title": "キャパシティ予約の作成が失敗する場合",
+      "kind": "constraint",
+      "text": "すぐに使う EC2 のキャパシティ予約は、アベイラビリティーゾーンやインスタンスタイプを指定して作る。要求を満たせる容量が EC2 にないと作成に失敗することがあり、その場合は、別のアベイラビリティーゾーンにするなどして試し直す。要求した台数が、選んだインスタンスタイプのオンデマンドインスタンスのクォータの残りを超えるときも、作成に失敗する。このクォータは、アカウントのリージョンごとに、vCPU の数で管理される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Create a Capacity Reservation",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-reservations-create.html"
+        },
+        {
+          "title": "Purchasing On-Demand Instances for Amazon EC2",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ec2.security-group-change-connections",
+      "title": "セキュリティグループの変更後も残る接続",
+      "kind": "feature",
+      "text": "EC2 のセキュリティグループのルールを、新しい接続を許可しないように変えても、追跡中の（通信の情報が記録されている）既存の接続はすぐには切れず、タイムアウトするまで通信が許可される。追跡されていない接続は、許可していたルールを外すか、許可されなくなるように変えると、すぐに切れる。サブネットに出入りする通信なら、ネットワーク ACL で受信か送信のどちらかをブロックすると、追跡中の接続も切れる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EC2 security group connection tracking",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html"
+        },
+        {
+          "title": "Control subnet traffic with network access control lists",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "references": [

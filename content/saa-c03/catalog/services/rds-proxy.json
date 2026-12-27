@@ -197,9 +197,9 @@
     },
     {
       "id": "rds-proxy.single-target-instance",
-      "title": "1 つのプロキシの対象は 1 つの DB インスタンス",
+      "title": "1 つのプロキシの対象は 1 つの DB インスタンスか DB クラスター",
       "kind": "constraint",
-      "text": "1 つのプロキシが関連付けられる対象の DB インスタンスは 1 つだけである。一方、同じ DB インスタンスに複数のプロキシを関連付けることはできる。",
+      "text": "1 つのプロキシが関連付けられる対象は、RDS では 1 つの DB インスタンス、Aurora では 1 つの DB クラスターだけである。一方、同じ DB インスタンスや同じ DB クラスターに複数のプロキシを関連付けることはできる。",
       "depth": "detail",
       "sources": [
         {
@@ -207,11 +207,11 @@
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html"
         },
         {
-          "title": "RDS Proxy concepts and terminology",
-          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.howitworks.html"
+          "title": "Amazon RDS Proxy for Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "rds-proxy.aurora-reader-endpoint",
@@ -245,17 +245,21 @@
     },
     {
       "id": "rds-proxy.proxies-quota",
-      "title": "プロキシは 1 アカウント 20 個が既定の上限",
+      "title": "プロキシは 1 アカウントのリージョンごとに 20 個が既定の上限",
       "kind": "quota",
-      "text": "2026 年 11 月時点の既定では、1 つの AWS アカウントで作成できるプロキシは 20 個までである。上限は、Service Quotas の Amazon RDS の Proxies から引き上げを申請できる。",
+      "text": "2026 年 12 月時点の既定では、1 つの AWS アカウントで作成できるプロキシは、リージョンごとに 20 個までである。上限は、Service Quotas の Amazon RDS の Proxies から引き上げを申請できる。",
       "depth": "detail",
       "sources": [
+        {
+          "title": "Quotas and constraints for Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html"
+        },
         {
           "title": "Amazon RDS Proxy",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html"
         }
       ],
-      "checkedAt": "2026-11-21",
+      "checkedAt": "2026-12-27",
       "recheck": "default-value"
     },
     {
