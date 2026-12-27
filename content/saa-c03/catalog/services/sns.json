@@ -90,16 +90,20 @@
       "id": "sns.subscriber-endpoints",
       "title": "購読者に指定できる宛先",
       "kind": "feature",
-      "text": "トピックの購読者には、Amazon SQS、Lambda、HTTP(S) エンドポイント、メール、モバイルプッシュ通知、SMS、Amazon Data Firehose、Datadog や Splunk などの外部サービスを指定できる。宛先の種類によって、アプリケーション間（A2A）と、人へ送る（A2P）の両方に使える。",
+      "text": "トピックの購読者には、Amazon SQS、Lambda、HTTP(S) エンドポイント、メール、モバイルプッシュ通知、SMS、Amazon Data Firehose、Datadog や Splunk などの外部サービスを指定できる。宛先の種類によって、アプリケーション間（A2A）と、人へ送る（A2P）の両方に使える。ただし、FIFO トピックは、メール、モバイルアプリ、SMS、HTTP(S) エンドポイントには配信できない。FIFO トピックから Lambda へ届けるには、SQS キューをトピックに購読させ、そのキューから関数を起動する。",
       "examPoint": "メールや SMS で人へ通知できるのは SNS（A2P）。",
       "depth": "core",
       "sources": [
         {
           "title": "What is Amazon SNS?",
           "url": "https://docs.aws.amazon.com/sns/latest/dg/welcome.html"
+        },
+        {
+          "title": "Amazon SNS message delivery for FIFO topics",
+          "url": "https://docs.aws.amazon.com/sns/latest/dg/fifo-message-delivery.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "sns.fanout",
@@ -242,7 +246,7 @@
       "id": "sns.fifo-sqs-standard",
       "title": "FIFO トピックから標準キューへは順序が保証されない",
       "kind": "constraint",
-      "text": "FIFO トピックのメッセージグループ ID は、購読した SQS FIFO キューへ渡されるが、SQS 標準キューには渡されない。標準キューではメッセージグループが存在せず、順序も保証されない。",
+      "text": "FIFO トピックのメッセージグループ ID は、購読した SQS FIFO キューへ渡されるが、SQS 標準キューには渡されない。標準キューでは、メッセージの順序は保証されない。",
       "trap": "FIFO トピックでも、購読先が標準キューなら順序は保証されない。",
       "depth": "detail",
       "sources": [
@@ -251,7 +255,7 @@
           "url": "https://docs.aws.amazon.com/sns/latest/dg/fifo-message-grouping.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "sns.fifo-group-throughput",
@@ -387,17 +391,25 @@
     },
     {
       "id": "sns.dlq-encrypted",
-      "title": "暗号化した DLQ にはカスタムの KMS キーが要る",
+      "title": "SSE-KMS で暗号化した DLQ にはカスタムの KMS キーが要る",
       "kind": "constraint",
-      "text": "暗号化した SQS キューを SNS の DLQ にするには、SNS のサービスプリンシパルに AWS KMS の操作を許可するキーポリシーを持つカスタムの KMS キーが必要である。",
+      "text": "AWS KMS のキー（SSE-KMS）で暗号化した SQS キューを SNS の DLQ にするには、SNS のサービスプリンシパルに AWS KMS の操作を許可するキーポリシーを持つカスタムの KMS キーが必要である。SQS が管理するキー（SSE-SQS）による暗号化では、暗号化キーの作成や管理は要らない。",
       "depth": "detail",
       "sources": [
         {
           "title": "Amazon SNS dead-letter queues",
           "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-dead-letter-queues.html"
+        },
+        {
+          "title": "Configuring server-side encryption for a queue using SQS-managed encryption keys",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-configure-sqs-sse-queue.html"
+        },
+        {
+          "title": "Encryption at rest in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-server-side-encryption.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "sns.raw-message-delivery",
