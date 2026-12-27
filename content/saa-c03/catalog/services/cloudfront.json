@@ -624,7 +624,7 @@
       "id": "cloudfront.origin-protocol-separate",
       "title": "オリジンとの HTTPS の決まり方はオリジンの種類で違う",
       "kind": "constraint",
-      "text": "ビューアープロトコルポリシーでは、ビューアーと CloudFront の間で HTTPS を必須にできる。CloudFront とカスタムオリジンの間でも HTTPS を必須にするには、オリジンプロトコルポリシーを別に設定する。オリジンがウェブサイトエンドポイントではない通常の S3 バケットで、OAC を使わない場合、CloudFront はビューアーと同じプロトコルで S3 へ転送する。OAC でリクエストに常に署名する設定なら、S3 との通信は常に HTTPS になる。",
+      "text": "ビューアープロトコルポリシーでは、ビューアーと CloudFront の間で HTTPS を必須にできる。HTTPS に対応するカスタムオリジンと CloudFront の間でも必須にするには、オリジンプロトコルポリシーを別に設定する。オリジンがウェブサイトエンドポイントではない通常の S3 バケットで、OAC を使わない場合、CloudFront はビューアーと同じプロトコルで S3 へ転送する。OAC でリクエストに常に署名する設定なら、S3 との通信は常に HTTPS になる。",
       "trap": "ビューアー側を HTTPS のみにしても、カスタムオリジンとの通信まで暗号化されるとは限らない。",
       "depth": "core",
       "sources": [
@@ -1175,9 +1175,9 @@
     },
     {
       "id": "cloudfront.signed-url-any-ip",
-      "title": "署名付き URL を使える IP アドレス",
+      "title": "署名付き URL は既定では使う IP アドレスを限定しない",
       "kind": "feature",
-      "text": "CloudFront の署名付き URL は、カスタムポリシーで IP アドレスを指定しなければ、署名が有効で、期限などのポリシーの条件を満たす限り、どの IP アドレスからでも使える。アクセス元を制限するには、カスタムポリシーで IPv4 アドレスか、その範囲を 1 つ指定する。このとき、ディストリビューションの IPv6 は有効にしない。",
+      "text": "CloudFront の署名付き URL では、カスタムポリシーに IP アドレスの条件を入れなければ、ポリシーによるアクセス元の制限はかからない。制限するには、カスタムポリシーで IPv4 アドレスか、その範囲を 1 つ指定する。このとき、ディストリビューションの IPv6 は有効にしない。",
       "depth": "detail",
       "sources": [
         {
@@ -1239,7 +1239,7 @@
       "id": "cloudfront.pay-as-you-go-request-free-tier",
       "title": "従量課金のリクエストの無料枠",
       "kind": "pricing",
-      "text": "Amazon CloudFront の従量課金の料金表では、HTTP・HTTPS のリクエストは毎月最初の 1,000 万件まで無料で、超えた分に料金がかかる。",
+      "text": "Amazon CloudFront の従量課金には、HTTP と HTTPS のリクエストを合わせて、毎月 1,000 万件までの無料枠がある。",
       "depth": "detail",
       "sources": [
         {
@@ -1253,7 +1253,7 @@
       "id": "cloudfront.flat-rate-plans",
       "title": "月額が決まった定額のプラン",
       "kind": "pricing",
-      "text": "Amazon CloudFront には、従量課金のほかに、CloudFront の配信と AWS WAF などの機能をまとめて月額で払う、定額のプランがある。プランごとに月の使用量の枠があるが、枠をどれだけ超えても、超過料金はかからない。通信の急増や攻撃があったときも同じである。",
+      "text": "Amazon CloudFront には、従量課金のほかに、CloudFront の配信と AWS WAF などの機能をまとめて月額で払う、定額のプランがある。配信のリクエスト数やデータ転送量が、プランの月の利用枠を超えても、超過料金はかからない。通信の急増や攻撃があったときも同じである。",
       "depth": "detail",
       "sources": [
         {

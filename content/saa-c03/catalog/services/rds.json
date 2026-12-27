@@ -345,8 +345,8 @@
       "id": "rds.snapshot-export-s3",
       "title": "スナップショットの S3 へのエクスポート",
       "kind": "feature",
-      "text": "RDS for MySQL、RDS for MariaDB、RDS for PostgreSQL の対応するバージョンとリージョンでは、DB スナップショットのデータを、同じリージョンの S3 バケットへエクスポートできる。RDS for Db2、RDS for Oracle、RDS for SQL Server では使えない。エクスポートはバックグラウンドで動き、稼働中のデータベースの性能に影響しない。データは圧縮された Apache Parquet 形式で保存され、Athena や Redshift Spectrum で直接分析できる。",
-      "examPoint": "MySQL・MariaDB・PostgreSQL のデータを非常に長い期間残し、DB インスタンスへの直接の復元が要らないなら、スナップショットのデータを S3 へエクスポートする。データは Athena で直接分析できるが、DB インスタンスへ直接復元することはできない。",
+      "text": "RDS for MySQL、RDS for MariaDB、RDS for PostgreSQL の、エクスポートに対応した DB スナップショットのデータを、同じリージョンの S3 バケットへエクスポートできる。RDS for Db2、RDS for Oracle、RDS for SQL Server では使えない。エクスポートはバックグラウンドで動き、稼働中のデータベースの性能に影響しない。データは圧縮された Apache Parquet 形式で保存され、Athena や Redshift Spectrum で直接分析できる。",
+      "examPoint": "対応するエンジンのデータを非常に長い期間残し、DB インスタンスへの直接の復元が要らないなら、スナップショットのデータを S3 へエクスポートする。Athena で直接分析できるが、DB インスタンスへ直接復元することはできない。",
       "depth": "core",
       "sources": [
         {
@@ -629,7 +629,7 @@
       "id": "rds.sqlserver-winauth-managed-ad",
       "title": "SQL Server の Windows 認証に AD Connector は使えない",
       "kind": "constraint",
-      "text": "RDS for SQL Server の Windows 認証には、AWS Managed Microsoft AD か、自己管理の Active Directory（AD）を使える。RDS は AD Connector を Windows 認証に使うことをサポートしない。DB インスタンスは使う AD のドメインに参加し、認証要求がそのドメインに転送される。",
+      "text": "RDS for SQL Server の Windows 認証には、AWS Managed Microsoft AD か、自己管理の Microsoft Active Directory（AD）を使える。AD Connector を Windows 認証に使うことはサポートされない。",
       "depth": "detail",
       "sources": [
         {
@@ -1454,7 +1454,7 @@
         }
       ],
       "checkedAt": "2026-12-27",
-      "examPoint": "依存するアプリケーションを動かすために、データベースと基盤の OS の管理者権限が要るなら、RDS Custom を選ぶ。",
+      "examPoint": "Oracle か SQL Server のアプリケーションを動かすために、データベースと基盤の OS の管理者権限が要るなら、RDS Custom を選ぶ。",
       "recheck": "end-of-life"
     }
   ],
