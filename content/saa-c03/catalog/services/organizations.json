@@ -334,17 +334,21 @@
     },
     {
       "id": "organizations.all-features-migration-approval",
-      "title": "すべての機能への移行には招待済みアカウントの承認",
-      "kind": "feature",
-      "text": "一括請求のみの組織で「すべての機能」を有効にするには、招待して参加させたすべてのメンバーアカウントが変更を承認する必要がある。Organizations で作成したアカウントには、この変更の承認は求められない。",
+      "title": "「すべての機能」への標準の移行は、招待で参加したアカウントの承認が必要",
+      "kind": "constraint",
+      "text": "一括請求のみの組織で「すべての機能」への標準の移行を行うときは、招待で参加したすべてのメンバーアカウントの承認が必要である。AWS Organizations で作成したアカウントには、「すべての機能」への移行そのものの承認は求められない。",
       "depth": "detail",
       "sources": [
         {
           "title": "Enabling all features for an organization with AWS Organizations",
           "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_org_support-all-features.html"
+        },
+        {
+          "title": "Standard migration process to enable all features with Organizations",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/manage-begin-all-features-standard-migration.html"
         }
       ],
-      "checkedAt": "2026-11-16"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "organizations.management-and-member-accounts",
@@ -634,6 +638,38 @@
         {
           "title": "Using cost allocation S3 bucket tags",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/CostAllocTagging.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "organizations.billing-transfer",
+      "title": "別の組織の管理アカウントに支払いを移せる",
+      "kind": "feature",
+      "text": "請求の移管（billing transfer）を使うと、組織の管理アカウントは、一括請求の管理と支払いを、別の組織の管理アカウントに任せられる。移管先からの招待を期限までに承諾すると、指定された開始日から、移管先が請求を管理し、支払う。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Transfer billing management to external accounts",
+          "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/orgs_transfer_billing.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "organizations.tag-policy-required-keys",
+      "title": "タグポリシーの必須タグキーを IaC で強制する",
+      "kind": "feature",
+      "text": "AWS Organizations のタグポリシーでは、対応するリソースの種類ごとに、必須のタグキーを指定できる。タグポリシーの報告モードを使い、対応する IaC ツール（インフラをコードで管理するツール）で検証を有効にすると、リソースの作成前に必須のタグの欠落を検出し、設定に応じて、警告を出すかデプロイを止められる。タグの値やキーの大文字・小文字を強制する基本のルールでは、タグキーの欠落は防げない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Enforce \"Required tag key\" with IaC",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/enforce-required-tag-keys-iac.html"
+        },
+        {
+          "title": "Enforce tagging consistency",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_tag-policies-enforcement.html"
         }
       ],
       "checkedAt": "2026-12-27"

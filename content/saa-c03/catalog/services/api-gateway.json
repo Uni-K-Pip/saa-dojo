@@ -262,18 +262,22 @@
     },
     {
       "id": "api-gateway.rest-vs-http-features",
-      "title": "REST API だけにある管理機能",
+      "title": "REST API にあって HTTP API にない機能",
       "kind": "constraint",
-      "text": "API キー、クライアントごとのレート制限と使用量プラン、リクエストの検証、AWS WAF との連携、プライベートエンドポイント、キャッシュ、カナリアリリースは REST API の機能で、HTTP API にはない。これらが要らなければ HTTP API で足りる。",
+      "text": "API キー、クライアントごとのレート制限と使用量プラン、リクエストの検証、AWS WAF との連携、プライベートエンドポイント、キャッシュ、カナリアリリース、AWS X-Ray のトレースなどは、REST API の機能で、HTTP API にはない。こうした REST API の機能が要らなければ、HTTP API を選ぶ。",
       "examPoint": "「使用量プランや WAF などが不要で低価格に」なら HTTP API。必要なら REST API。",
       "depth": "core",
       "sources": [
         {
           "title": "Choose between REST APIs and HTTP APIs",
           "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html"
+        },
+        {
+          "title": "Usage plans and API keys for REST APIs in API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "api-gateway.http-api-lower-price",
@@ -413,10 +417,10 @@
     },
     {
       "id": "api-gateway.payload-limit-10mb",
-      "title": "リクエストペイロードの上限は 10 MB",
+      "title": "ペイロードの上限 10 MB と応答のストリーミング",
       "kind": "quota",
-      "text": "REST API と HTTP API のペイロードサイズの上限は 10 MB で、引き上げられない。API Gateway を通して、この大きさを超えるリクエストやレスポンスのデータを受け渡すことはできない。",
-      "trap": "大きなファイルは API Gateway を経由して渡せない。上限は引き上げ不可。",
+      "text": "REST API と HTTP API のリクエストのペイロード上限は 10 MB で、引き上げられない。REST API のプロキシ統合で、応答をストリーミングする設定にすると、10 MB を超える応答を返せる。HTTP API は応答のストリーミングに対応していない。",
+      "trap": "REST API と HTTP API では、1 回のリクエストで 10 MB を超えるペイロードは送れない。REST API で応答をストリーミングしても、リクエストの上限は変わらない。",
       "depth": "core",
       "sources": [
         {
@@ -426,15 +430,19 @@
         {
           "title": "Quotas for configuring and running an HTTP API in API Gateway",
           "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-quotas.html"
+        },
+        {
+          "title": "Stream the integration response for your proxy integrations in API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/response-transfer-mode.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "api-gateway.integration-timeout",
-      "title": "統合のタイムアウトは通常 29 秒まで",
+      "title": "統合のタイムアウトの上限は、REST が既定で 29 秒、HTTP が 30 秒",
       "kind": "quota",
-      "text": "REST API の統合のタイムアウトは 50 ミリ秒〜29 秒で、Lambda を含むすべての統合に適用される。リージョンとプライベートの API では 29 秒より長くできるが、アカウントのリージョンのスロットルクォータを下げる必要が出ることがある。エッジ最適化 API は引き上げられない。HTTP API の上限は 30 秒である。",
+      "text": "REST API の統合のタイムアウトは、既定のクォータでは 50 ミリ秒〜29 秒の範囲で、Lambda を含むすべての統合に適用される。リージョンとプライベートの API では、このクォータを引き上げられるが、アカウントのリージョンのスロットルクォータを下げる必要が出ることがある。エッジ最適化 API では、クォータを引き上げられない。REST API の HTTP_PROXY か AWS_PROXY の統合で、応答の転送モードを STREAM にすると、クォータを引き上げずに 29 秒を超えられる。ストリーミング全体の上限は 15 分で、通信がない時間にも上限がある。HTTP API の上限は 30 秒である。",
       "depth": "core",
       "sources": [
         {
@@ -444,9 +452,13 @@
         {
           "title": "Quotas for configuring and running an HTTP API in API Gateway",
           "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-quotas.html"
+        },
+        {
+          "title": "Stream the integration response for your proxy integrations in API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/response-transfer-mode.html"
         }
       ],
-      "checkedAt": "2026-11-21",
+      "checkedAt": "2026-12-27",
       "recheck": "default-value"
     },
     {

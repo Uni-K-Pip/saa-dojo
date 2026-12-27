@@ -1,7 +1,7 @@
 {
   "id": "vpc",
   "tier": 1,
-  "summary": "Amazon VPC は、AWS 内に論理的に分離した仮想ネットワークを作るサービス。CIDR・サブネット・ルートテーブル・ゲートウェイ・VPC エンドポイント・ピアリング・セキュリティグループ・ネットワーク ACL・フローログで、通信の経路と制御を設計する。",
+  "summary": "Amazon VPC は、AWS 内に論理的に分離した仮想ネットワークを作るサービス。CIDR・サブネット・ルートテーブル・ゲートウェイ・VPC エンドポイント・ピアリングでネットワークと経路を作り、セキュリティグループとネットワーク ACL で通信を制御する。フローログで IP 通信の情報を記録できる。",
   "chooseWhen": [
     {
       "text": "AWS 上に、IP アドレス範囲やルーティングを自分で決められる論理的に分離したネットワークを作りたい",
@@ -12,7 +12,7 @@
       ]
     },
     {
-      "text": "プライベートサブネットから S3・DynamoDB へ、追加料金なしでインターネットを通らず接続したい",
+      "text": "プライベートサブネットから、同じリージョンの S3・DynamoDB へ、インターネットゲートウェイも NAT も使わず、エンドポイントの追加料金なしで接続したい（ゲートウェイエンドポイント）",
       "factRefs": [
         "vpc.gateway-endpoint-services"
       ],
@@ -21,7 +21,7 @@
       ]
     },
     {
-      "text": "VPC 内のリソースから AWS サービスへ、プライベート IP アドレスで接続したい（インターフェイスエンドポイント）",
+      "text": "VPC 内のリソースから、AWS PrivateLink に対応する AWS サービスへ、プライベート IP アドレスで接続したい（インターフェイスエンドポイント）",
       "factRefs": [
         "vpc.interface-endpoint"
       ],
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "text": "複数のアカウントのリソースを、組織で一元管理する共通の VPC に置きたい（VPC 共有）",
+      "text": "同じ AWS Organizations の組織の複数のアカウントで、一元管理する VPC のサブネットを共有したい（VPC 共有）",
       "factRefs": [
         "vpc.sharing-basics",
         "vpc.sharing-responsibilities"
@@ -52,7 +52,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "多数の VPC やオンプレミスを推移的につなぐ場合、ピアリングは向かず Transit Gateway を使う",
+      "text": "VPC ピアリングでは、ピアリング先の VPC を経由して、別の VPC やオンプレミスと通信できない。多数の VPC やオンプレミスの通信を中継するには Transit Gateway を使う",
       "factRefs": [
         "vpc.peering-no-transitive",
         "vpc.peering-no-edge-routing"
@@ -62,7 +62,7 @@
       ]
     },
     {
-      "text": "プライベートサブネットから IPv4 でインターネットへ出るには、NAT ゲートウェイが必要になる",
+      "text": "プライベートサブネットから IPv4 でインターネットへ出るには、NAT ゲートウェイなどの NAT デバイスが必要になる",
       "factRefs": [
         "vpc.subnet-types",
         "vpc.egress-only-igw"
@@ -72,7 +72,7 @@
       ]
     },
     {
-      "text": "S3 に VPC の外（オンプレミスなど）から届けるにはゲートウェイエンドポイントでは足りず、インターフェイスエンドポイントを使う",
+      "text": "オンプレミスなど VPC の外から、VPC エンドポイントを通って S3 に接続するには、ゲートウェイエンドポイントではなくインターフェイスエンドポイントを使う",
       "factRefs": [
         "vpc.gateway-endpoint-scope"
       ],
@@ -214,7 +214,7 @@
       "id": "vpc.subnet-types",
       "title": "パブリック・プライベート・分離サブネット",
       "kind": "feature",
-      "text": "サブネットの種類はルーティングで決まる。インターネットゲートウェイへの直接のルートがあればパブリック、なければプライベート、VPC の外へのルートが一切なければ分離サブネットである。プライベートサブネットのインターネット接続には NAT デバイスが必要になる。",
+      "text": "サブネットの種類はルーティングで決まる。パブリックサブネットにはインターネットゲートウェイへの直接のルートがあり、プライベートサブネットにはそのルートがない。分離サブネットには VPC の外へのルートがない。プライベートサブネットから IPv4 でインターネットに接続するには、NAT デバイスが必要になる。",
       "depth": "core",
       "sources": [
         {
@@ -224,9 +224,13 @@
         {
           "title": "Enable internet access for a VPC using an internet gateway - Amazon Virtual Private Cloud",
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html"
+        },
+        {
+          "title": "Enable outbound IPv6 traffic using an egress-only internet gateway",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/egress-only-internet-gateway.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "vpc.subnet-dual-stack",
@@ -265,15 +269,19 @@
       "id": "vpc.route-priority",
       "title": "ルートの優先順位",
       "kind": "feature",
-      "text": "ルートテーブルに複数のルートが当てはまるときは、最も具体的な（プレフィックスが最も長い）ルートが使われる。宛先が同じなら、インターネットゲートウェイやピアリングなどの静的ルートが、VPN などの伝播ルートより優先される。",
+      "text": "ルートテーブルに複数のルートが当てはまるときは、原則として、最も具体的な（プレフィックスが最も長い）ルートが使われる。ただし、Site-to-Site VPN や Direct Connect の接続から伝播したルートが VPC の local ルートと重なるときは、伝播ルートのほうが具体的でも local ルートが優先される。宛先が同じなら、インターネットゲートウェイやピアリングなどの静的ルートが、VPN などの伝播ルートより優先される。",
       "depth": "core",
       "sources": [
         {
           "title": "How route priority works - Amazon Virtual Private Cloud",
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html"
+        },
+        {
+          "title": "Route tables and AWS Site-to-Site VPN route priority",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-route-priority.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "vpc.route-default-ipv4",
@@ -829,7 +837,7 @@
       "id": "vpc.sharing-responsibilities",
       "title": "VPC 共有での所有者と参加者の役割",
       "kind": "constraint",
-      "text": "VPC 共有では、所有者も参加者も、それぞれが所有する VPC リソースに責任を持つ。所有者は、共有 VPC に関連付けられたリソースの作成・管理・削除に責任を持ち、サブネット、ルートテーブル、ネットワーク ACL、ピアリング接続、ゲートウェイエンドポイント、インターフェイスエンドポイント、Route 53 Resolver エンドポイント、インターネットゲートウェイ、NAT ゲートウェイ、仮想プライベートゲートウェイ、トランジットゲートウェイのアタッチがこれに当たる。参加者が共有 VPC に作れる VPC リソースは、ネットワークインターフェイスやセキュリティグループなど限られたもので、参加者はそれらに責任を持つ。",
+      "text": "VPC 共有では、所有者も参加者も、それぞれが所有する VPC リソースに責任を持つ。所有者は、共有 VPC に関連付けられたリソースの作成・管理・削除に責任を持ち、サブネット、ルートテーブル、ネットワーク ACL、ピアリング接続、ゲートウェイエンドポイント、インターフェイスエンドポイント、インターネットゲートウェイ、NAT ゲートウェイ、仮想プライベートゲートウェイ、トランジットゲートウェイのアタッチなどがこれに当たる。参加者が共有 VPC に作れる VPC リソースは、ネットワークインターフェイスやセキュリティグループなど限られたもので、参加者はそれらに責任を持つ。",
       "depth": "core",
       "sources": [
         {
@@ -837,7 +845,7 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-share-limitations.html"
         }
       ],
-      "checkedAt": "2026-11-30"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "vpc.sharing-security-groups",
@@ -1030,15 +1038,19 @@
       "id": "vpc.route-priority-prefix-list",
       "title": "プレフィックスリストを参照するルートの優先順位",
       "kind": "feature",
-      "text": "ルートテーブルにプレフィックスリストを参照するルートがあっても、重なるルートでは、伝播ルート、静的ルート、プレフィックスリストを参照するルートのどれであっても、より具体的なルートが常に優先される。伝播ルートとプレフィックスリストを参照するルートが一致するときは、プレフィックスリストを参照するルートが優先される。",
+      "text": "ルートテーブルにプレフィックスリストを参照するルートがあるとき、重なるルートでは、伝播ルート、静的ルート、プレフィックスリストを参照するルートのどれであっても、原則として、より具体的なルートが優先される。次の場合には、別の決まりがある。Site-to-Site VPN や Direct Connect からの伝播ルートが VPC の local ルートと重なるときは、local ルートが優先される。伝播ルートとプレフィックスリストを参照するルートが一致するときは、プレフィックスリストを参照するルートが優先される。CIDR が重なる複数のプレフィックスリストを、別々のターゲットへのルートが参照するときは、優先されるルートが最初に無作為に選ばれ、その後は同じルートが優先される。",
       "depth": "detail",
       "sources": [
         {
           "title": "How route priority works - Amazon Virtual Private Cloud",
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html"
+        },
+        {
+          "title": "Route tables and AWS Site-to-Site VPN route priority",
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-route-priority.html"
         }
       ],
-      "checkedAt": "2026-11-24"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "vpc.sg-web-server-https-rule",
@@ -1070,21 +1082,25 @@
     },
     {
       "id": "vpc.data-transfer-cross-az",
-      "title": "EC2 などの AZ をまたぐ転送は入りと出の両方に料金がかかる",
+      "title": "同じリージョンの AZ 間の転送では、EC2 の送受信に原則として料金がかかる",
       "kind": "pricing",
-      "text": "同じリージョンでも、EC2、RDS、Redshift、DAX、ElastiCache のインスタンスとネットワークインターフェイスで、アベイラビリティーゾーンをまたぐデータ転送には、入る向きと出る向きのそれぞれに料金がかかる。ただし、同じ VPC 内で、EC2 インスタンスと Classic Load Balancer や Application Load Balancer の間をプライベート IP アドレスで転送する分は無料である。",
+      "text": "同じリージョンの中で、EC2 インスタンスがアベイラビリティーゾーン（AZ）をまたいで転送すると、EC2 側の送受信に原則として料金がかかる。同じリージョンの別の AZ にある EC2 インスタンスと VPC 内の RDS の DB インスタンスの間では、EC2 側の送受信に料金がかかり、RDS 側に追加の料金はかからない。RDS のマルチ AZ 配置では、AZ 間の複製にかかるデータ転送は無料である。同じ VPC 内の EC2 インスタンスと Classic Load Balancer や Application Load Balancer の間を、プライベート IP アドレスで転送する分も無料である。",
       "depth": "core",
       "sources": [
         {
-          "title": "Amazon EC2 On-Demand Pricing",
+          "title": "EC2 On-Demand Instance Pricing",
           "url": "https://aws.amazon.com/ec2/pricing/on-demand/"
         },
         {
-          "title": "Understanding data transfer charges",
-          "url": "https://docs.aws.amazon.com/cur/latest/userguide/cur-data-transfers-charges.html"
+          "title": "Managed Relational Database - Amazon RDS Pricing - Amazon Web Services",
+          "url": "https://aws.amazon.com/rds/pricing/"
+        },
+        {
+          "title": "Amazon RDS FAQs | Cloud Relational Database | Amazon Web Services",
+          "url": "https://aws.amazon.com/rds/faqs/"
         }
       ],
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "vpc.data-transfer-region-internet",
@@ -1690,6 +1706,20 @@
         {
           "title": "CloudTrail userIdentity element",
           "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-user-identity.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "vpc.prefix-list-region-ip-type",
+      "title": "カスタマーマネージドプレフィックスリストの制約",
+      "kind": "constraint",
+      "text": "カスタマーマネージドプレフィックスリスト（利用者が定義して管理する IP アドレス範囲の集まり）は、作成したリージョンでだけ使える。1 つのリストに入れられるのは IPv4 と IPv6 のどちらか一方の CIDR ブロックで、両方を混ぜることはできない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Consolidate and manage network CIDR blocks with managed prefix lists",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/managed-prefix-lists.html"
         }
       ],
       "checkedAt": "2026-12-27"

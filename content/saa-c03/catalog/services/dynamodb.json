@@ -337,16 +337,20 @@
       "id": "dynamodb.gsi",
       "title": "グローバルセカンダリインデックス（GSI）",
       "kind": "feature",
-      "text": "グローバルセカンダリインデックスは、テーブルとは異なるパーティションキーとソートキーを持つインデックスで、本来のキー以外の属性で効率よく Query できるようにする。インデックスのキー値は一意でなくてよい。",
-      "examPoint": "主キー以外の属性で検索したいときは GSI",
+      "text": "グローバルセカンダリインデックスは、テーブルとは異なるパーティションキーとソートキーを持てるインデックスで、本来のキー以外の属性で効率よく Query できるようにする。インデックスのキー値は一意でなくてよい。",
+      "examPoint": "テーブルとは別の属性をパーティションキーにして Query したいときは GSI",
       "depth": "core",
       "sources": [
         {
           "title": "Using Global Secondary Indexes in DynamoDB",
           "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html"
+        },
+        {
+          "title": "Improving data access with secondary indexes in DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SecondaryIndexes.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "dynamodb.gsi-eventual",
@@ -655,22 +659,22 @@
     },
     {
       "id": "dynamodb.global-conflict",
-      "title": "同時更新は最後に書き込まれた値が採用される",
+      "title": "MREC で同じ項目の更新が競合すると、最後の書き込みが残る",
       "kind": "feature",
-      "text": "グローバルテーブルは非同期の複製で、異なるリージョンで同じ項目が同時に更新された場合は、最後に書き込まれた値を採用する last-writer-wins で競合を解決する。",
-      "trap": "同時更新が両方とも保持されるわけではなく、片方の更新は失われる",
+      "text": "グローバルテーブルのマルチリージョン結果整合性（MREC）では、書き込みがリージョン間で非同期に複製される。異なるリージョンで同じ項目がほぼ同時に更新されて競合すると、最後の書き込みが採用される（last-writer-wins）。",
+      "trap": "MREC で、異なるリージョンでの同じ項目への書き込みが競合すると、両方は残らず、先の書き込みは失われる",
       "depth": "core",
       "sources": [
         {
-          "title": "Global tables - multi-active, multi-Region replication",
-          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html"
+          "title": "How DynamoDB global tables work",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_HowItWorks.html"
         },
         {
-          "title": "DynamoDB read consistency",
-          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+          "title": "Using DynamoDB global tables",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-global-table-design.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "dynamodb.ttl",
@@ -1203,7 +1207,7 @@
       "id": "dynamodb.restore-manual-settings",
       "title": "復元したテーブルで手動で設定する物",
       "kind": "constraint",
-      "text": "DynamoDB 自身の機能でテーブルを復元したときは、復元したテーブルに、Auto Scaling のポリシー、IAM ポリシー、タグ、ストリームの設定、TTL、削除保護、ポイントインタイムリカバリ（PITR）の設定を、手動で設定する必要がある。これは、オンデマンドバックアップからの復元でも、PITR での復元でも同じである。このほか、オンデマンドバックアップからの復元では Amazon CloudWatch のメトリクスとアラームを、PITR での復元では Amazon CloudWatch Events のメトリクスとアラームと、CloudWatch Contributor Insights の設定を、手動で設定する。",
+      "text": "DynamoDB 自身の機能で、オンデマンドバックアップかポイントインタイムリカバリ（PITR）からテーブルを復元したときは、復元したテーブルに、Auto Scaling のポリシー、IAM ポリシー、タグ、ストリーム、TTL、削除保護、PITR などを手動で設定する必要がある。PITR での復元では、CloudWatch Contributor Insights も手動で設定する。",
       "depth": "detail",
       "sources": [
         {
@@ -1215,7 +1219,7 @@
           "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/pointintimerecovery_restores.html"
         }
       ],
-      "checkedAt": "2026-12-26"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "dynamodb.restore-override-settings",
@@ -1422,6 +1426,68 @@
         {
           "title": "DynamoDB burst and adaptive capacity",
           "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/burst-adaptive-capacity.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.gsi-lsi-projection-fetch",
+      "title": "GSI と LSI の Query で取得できる属性の違い",
+      "kind": "constraint",
+      "text": "DynamoDB の GSI と LSI には、元のテーブルの主キーの属性が常に射影（コピー）され、キー以外の属性は選んで射影できる。GSI の Query は、射影していない属性を元のテーブルから取得できない。LSI の Query では、射影していない属性も指定すれば元のテーブルから取得できるが、その取得の分だけ応答が遅くなる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Using Global Secondary Indexes in DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html"
+        },
+        {
+          "title": "Local secondary indexes",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/LSI.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.conditional-update",
+      "title": "条件付き更新で同じ項目への同時の変更に備える",
+      "kind": "feature",
+      "text": "DynamoDB の UpdateItem に条件式を付けると、条件が真でないときは更新が失敗する。複数の利用者が同じ項目を変更するとき、先の更新で条件が成り立たなくなっていれば、後の更新は失敗する。数え過ぎや数え不足が許されない処理では、条件を付けずに数値を増減するアトミックカウンターより、条件付き更新のほうが安全である。マルチリージョン結果整合性（MREC）のグローバルテーブルでは、書き込むリージョンにある項目の内容で条件を判定する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "DynamoDB condition expression CLI example",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html"
+        },
+        {
+          "title": "Working with items and attributes in DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithItems.html"
+        },
+        {
+          "title": "Multi-Region eventual consistency (MREC)",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/global-tables-mrec.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.transaction-capacity",
+      "title": "トランザクションの書き込みは 2 倍の容量を使う",
+      "kind": "feature",
+      "text": "DynamoDB のトランザクションは、項目ごとに、準備とコミットの 2 回の読み取りまたは書き込みを行う。たとえば、プロビジョンドモードで 500 バイトの項目を毎秒 1 回書き込むには、通常の書き込みなら 1 書き込みキャパシティユニット（WCU）、トランザクションなら 2 WCU が必要になる。この項目を 3 つ書き込むトランザクションを毎秒 1 回実行するには、6 WCU が必要である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon DynamoDB Transactions: How it works",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html"
+        },
+        {
+          "title": "DynamoDB provisioned capacity mode",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/provisioned-capacity-mode.html"
+        },
+        {
+          "title": "DynamoDB read and write operations",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/read-write-operations.html"
         }
       ],
       "checkedAt": "2026-12-27"

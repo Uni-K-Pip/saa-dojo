@@ -397,15 +397,19 @@
       "id": "cloudfront.signer-behavior-scope",
       "title": "署名者はキャッシュビヘイビアに追加して有効になる",
       "kind": "feature",
-      "text": "署名者をキャッシュビヘイビアに追加すると、そのビヘイビアに一致するファイルへのアクセスに署名付き URL・Cookie が必須になる。署名のないリクエストは拒否される。ビヘイビアごとに設定できるが、パスパターンの順序は最初に一致したものが使われるため注意する。",
+      "text": "署名者をキャッシュビヘイビアに追加すると、そのビヘイビアに一致するファイルへのアクセスに署名付き URL か署名付き Cookie が必須になり、有効なものがないリクエストは拒否される。ただし、OPTIONS リクエスト（ブラウザーが CORS の事前確認で送るものなど）には、どちらも要らない。リクエストが複数のビヘイビアのパスパターンに一致するときは、最初に一致したビヘイビアの設定に従う。",
       "depth": "detail",
       "sources": [
         {
           "title": "Specify signers that can create signed URLs and signed cookies - Amazon CloudFront",
           "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-trusted-signers.html"
+        },
+        {
+          "title": "Use signed URLs - Amazon CloudFront",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "cloudfront.geo-restriction",
@@ -618,18 +622,27 @@
     },
     {
       "id": "cloudfront.origin-protocol-separate",
-      "title": "オリジンとの HTTPS はビューアー側の設定と別",
+      "title": "オリジンとの HTTPS の決まり方はオリジンの種類で違う",
       "kind": "constraint",
-      "text": "ビューアープロトコルポリシーが制御するのは、ビューアーと CloudFront の間の通信である。CloudFront とオリジンの間を暗号化するには、常に HTTPS を使うよう別に設定する必要がある。CloudFront は、ビューアーとオリジンのプロトコルが一致しなくてもオブジェクトを返す。",
-      "trap": "ビューアー側を HTTPS のみにしても、オリジンまで暗号化されるとは限らない。",
+      "text": "ビューアープロトコルポリシーでは、ビューアーと CloudFront の間で HTTPS を必須にできる。HTTPS に対応するカスタムオリジンと CloudFront の間でも必須にするには、オリジンプロトコルポリシーを別に設定する。オリジンがウェブサイトエンドポイントではない通常の S3 バケットで、OAC を使わない場合、CloudFront はビューアーと同じプロトコルで S3 へ転送する。OAC でリクエストに常に署名する設定なら、S3 との通信は常に HTTPS になる。",
+      "trap": "ビューアー側を HTTPS のみにしても、カスタムオリジンとの通信まで暗号化されるとは限らない。",
       "depth": "core",
       "sources": [
         {
-          "title": "Require HTTPS for communication between viewers and CloudFront - Amazon CloudFront",
-          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-viewers-to-cloudfront.html"
+          "title": "Require HTTPS for communication between CloudFront and your custom origin",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-custom-origin.html"
+        },
+        {
+          "title": "Require HTTPS for communication between CloudFront and your Amazon S3 origin",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-s3-origin.html"
+        },
+        {
+          "title": "Restrict access to an Amazon S3 origin",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     },
     {
       "id": "cloudfront.security-policy",
@@ -1156,6 +1169,118 @@
         {
           "title": "FAQs | What is Amazon CloudFront CDN?",
           "url": "https://aws.amazon.com/cloudfront/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.signed-url-any-ip",
+      "title": "署名付き URL は既定では使う IP アドレスを限定しない",
+      "kind": "feature",
+      "text": "CloudFront の署名付き URL では、カスタムポリシーに IP アドレスの条件を入れなければ、ポリシーによるアクセス元の制限はかからない。制限するには、カスタムポリシーで IPv4 アドレスか、その範囲を 1 つ指定する。このとき、ディストリビューションの IPv6 は有効にしない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Use signed URLs",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html"
+        },
+        {
+          "title": "Create a signed URL using a custom policy",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-creating-signed-url-custom-policy.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "cloudfront.signed-url-expiry-check",
+      "title": "署名付き URL の期限はリクエスト時に確認する",
+      "kind": "feature",
+      "text": "CloudFront は、署名付き URL の有効期限を HTTP リクエストの時点で確認する。期限の直前に始めた大きなファイルのダウンロードは、途中で期限を過ぎても完了するはずである。ただし、TCP 接続が切れ、期限後にダウンロードを再開しようとすると失敗する。1 つのファイルを Range GET で分割して取得している場合も、期限後に送った GET リクエストは失敗する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Use signed URLs",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.default-cache-key",
+      "title": "既定のキャッシュキーに入る値",
+      "kind": "feature",
+      "text": "CloudFront の既定のキャッシュキー（キャッシュ内のオブジェクトを見分ける識別子）には、ディストリビューションのドメイン名と、リクエストされたオブジェクトの URL パスが入る。クエリ文字列、Cookie、User-Agent ヘッダーなどの値は、既定では入らない。そのため、これらの値だけが違う GET リクエストは、既定では同じオブジェクトへのリクエストとして扱われる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Understand the cache key",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-the-cache-key.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "cloudfront.price-class-outside-edge",
+      "title": "価格クラスの対象外から配信されたときの料金",
+      "kind": "pricing",
+      "text": "CloudFront の従量課金で価格クラスを選んで配信対象を絞っても、対象に含まれないエッジロケーションからコンテンツが配信されることがある。その場合は、選んだ価格クラスの中で最も料金の低いロケーションの単価で課金される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon CloudFront CDN - Plans & Pricing - Try For Free",
+          "url": "https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.pay-as-you-go-request-free-tier",
+      "title": "従量課金のリクエストの無料枠",
+      "kind": "pricing",
+      "text": "Amazon CloudFront の従量課金では、HTTP と HTTPS のリクエストに、期限のない無料利用枠（Always Free Tier）が月ごとにある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon CloudFront CDN - Plans & Pricing - Try For Free",
+          "url": "https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.flat-rate-plans",
+      "title": "月額が決まった定額のプラン",
+      "kind": "pricing",
+      "text": "Amazon CloudFront には、従量課金のほかに、CloudFront の配信と AWS WAF などの機能をまとめて月額で払う、定額のプランがある。配信のリクエスト数やデータ転送量が、プランの月の利用枠を超えても、超過料金はかからない。通信の急増や攻撃があったときも同じである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CloudFront flat-rate pricing plans",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html"
+        },
+        {
+          "title": "CDN Pricing, Plans & Free Tier - Amazon CloudFront - AWS",
+          "url": "https://aws.amazon.com/cloudfront/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.s3-website-no-https",
+      "title": "S3 のウェブサイトエンドポイントは HTTPS 非対応",
+      "kind": "constraint",
+      "text": "S3 のウェブサイトエンドポイントは、HTTPS に対応しない。これを CloudFront のオリジンにすると、CloudFront とオリジンの間の通信に HTTPS を使う設定はできない。ウェブサイトエンドポイントではない通常の S3 バケットをオリジンにして、OAC でリクエストに常に署名する設定を選ぶと、CloudFront と S3 の間の通信は常に HTTPS になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Require HTTPS for communication between CloudFront and your custom origin",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-custom-origin.html"
+        },
+        {
+          "title": "Restrict access to an Amazon S3 origin",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html"
         }
       ],
       "checkedAt": "2026-12-27"

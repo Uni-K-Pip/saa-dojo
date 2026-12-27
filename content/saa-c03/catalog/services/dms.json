@@ -242,18 +242,22 @@
     },
     {
       "id": "dms.data-migration-no-code-objects",
-      "title": "DMS のデータ移行が自動で作るもの、作らないもの",
+      "title": "DMS のレプリケーションで作れるもの、自動では作らないもの",
       "kind": "feature",
-      "text": "AWS DMS のデータ移行は、テーブルと主キーの作成などの基本的なスキーマ移行には対応するが、移行先にセカンダリインデックス、外部キー、ユーザーアカウントなどを自動では作らない。継続的なレプリケーションが複製する DDL は一部に限られ、インデックス、ユーザー、権限、ストアドプロシージャなど、テーブルのデータに直接関係しない変更は伝えない。",
-      "examPoint": "継続的なレプリケーションは、ストアドプロシージャなどの変更を伝えない。異なるエンジンへのスキーマの変換には、DMS Schema Conversion を使える。",
+      "text": "AWS DMS のレプリケーションインスタンスを使う移行は、テーブルと主キーの作成などの基本的なスキーマ移行には対応するが、移行先にセカンダリインデックス、外部キー、ユーザーアカウントなどを自動では作らない。この方式の継続的なレプリケーションが複製する DDL は一部に限られ、インデックス、ユーザー、権限、ストアドプロシージャなど、テーブルのデータに直接関係しない変更は伝えない。Amazon RDS か Amazon Aurora への、対応する DMS の同種データ移行では、データベースのネイティブのツールで、関数やストアドプロシージャなども移行できる。",
+      "examPoint": "レプリケーションインスタンスを使う継続的な複製は、ストアドプロシージャなどの変更を伝えない。異なるエンジンへのスキーマの変換には、DMS Schema Conversion を使える。",
       "depth": "core",
       "sources": [
         {
           "title": "Best practices for AWS Database Migration Service - AWS Database Migration Service",
           "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_BestPractices.html"
+        },
+        {
+          "title": "Migrating databases to their Amazon RDS equivalents with AWS DMS",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/data-migrations.html"
         }
       ],
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "dms.on-demand-hourly-billing",
@@ -265,6 +269,71 @@
         {
           "title": "AWS DMS Pricing",
           "url": "https://aws.amazon.com/dms/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dms.serverless-scale-down",
+      "title": "DMS Serverless が容量を減らす条件",
+      "kind": "feature",
+      "text": "AWS DMS Serverless は、レプリケーションの実行中に、容量の使用率が下限のしきい値を下回る状態がしばらく続くと、設定した最小容量を下限に、容量を減らす。減らすまでに見る期間は、容量を増やすときより長い。フルロード（既存データの読み込み）の実行中は、自動スケーリングで容量を減らせない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS DMS Serverless components",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Serverless.Components.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dms.serverless-billing-after-stop",
+      "title": "CDC を使う DMS Serverless の課金期間",
+      "kind": "pricing",
+      "text": "AWS DMS Serverless では、レプリケーションの実行中は、確保されている容量に対して料金がかかる。変更データキャプチャ（CDC）を含むレプリケーションが停止するか失敗したあとは、最大 48 時間、最小まで減らした容量に対して料金がかかる。停止か失敗のあとにレプリケーションを削除すると、そのレプリケーションの課金はすぐに止まる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS DMS Serverless components",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Serverless.Components.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
+    },
+    {
+      "id": "dms.task-prerequisites",
+      "title": "レプリケーションインスタンス方式の移行タスクの準備",
+      "kind": "feature",
+      "text": "AWS DMS でレプリケーションインスタンスを使う方式では、移行タスクを作る前に、移行元のエンドポイント、移行先のエンドポイント、レプリケーションインスタンスを作っておく。タスクの移行方法は、既存データの移行、既存データの移行と継続的な変更の複製、変更の複製のみ、の 3 つから選ぶ。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Creating a task",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.Creating.html"
+        },
+        {
+          "title": "AWS DMS Serverless components",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Serverless.Components.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dms.cdc-latency-metrics",
+      "title": "複製の遅れを CloudWatch の指標で調べる",
+      "kind": "feature",
+      "text": "AWS DMS のレプリケーションインスタンスを使うタスクと DMS Serverless では、継続的な複製の遅れを CloudWatch の CDCLatencySource と CDCLatencyTarget で調べられる。CDCLatencySource は移行元からの変更の取り込みの遅れを、CDCLatencyTarget は移行先への変更の適用の遅れを示す。両方が高ければ、まず移行元側を調べる。CDCLatencyTarget が高く、CDCLatencySource が高くなければ、移行先側の遅れを調べる。DMS Serverless では、最大容量の設定が小さすぎると、メモリ使用率を示す CapacityUtilization が最大値のままになることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Monitoring AWS DMS tasks",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Monitoring.html"
+        },
+        {
+          "title": "AWS DMS Serverless components",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Serverless.Components.html"
         }
       ],
       "checkedAt": "2026-12-27"

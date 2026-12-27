@@ -198,10 +198,10 @@
     },
     {
       "id": "aurora.failover-no-replica",
-      "title": "レプリカがないとプライマリを作り直す",
+      "title": "レプリカがない場合のプライマリの復旧",
       "kind": "constraint",
-      "text": "Aurora レプリカが 1 つもない DB クラスターでは、障害時に同じ AZ でプライマリインスタンスが作り直され、復旧は通常 10 分未満かかる。レプリカの昇格のほうがはるかに速いため、可用性が要件ならレプリカを別の AZ に置く。",
-      "trap": "データが複数 AZ にあっても、レプリカがなければ書き込みの復旧は遅くなる",
+      "text": "Aurora レプリカが 1 つもない DB クラスターでは、障害時に、プライマリのホストが同じ AZ で自動で復旧される。復旧するまで読み書きは失敗し、復旧には通常 10 分未満かかる。ただし、AZ 全体が停止した場合は、別の AZ に新しい DB インスタンスを手動で作る。レプリカの昇格はホストの復旧よりはるかに速いため、可用性を高めるには、レプリカを別の AZ に置く。",
+      "trap": "データが複数の AZ に保存されていても、レプリカがなければ、プライマリの AZ 全体が停止したときに、自動では切り替わらない。",
       "depth": "core",
       "sources": [
         {
@@ -209,7 +209,7 @@
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "aurora.failover-single-az",
@@ -1268,6 +1268,99 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "aurora.serverless-auto-pause-blocked",
+      "title": "自動で一時停止しないインスタンスが残る構成",
+      "kind": "constraint",
+      "text": "Aurora PostgreSQL の論理レプリケーション、Aurora MySQL のバイナリログのレプリケーション、Redshift との zero-ETL 統合のどれかを使うクラスター、Aurora Global Database のプライマリクラスター、プロビジョニングした DB インスタンスを含むクラスターでは、最小容量を 0 ACU にしても、Aurora serverless のライターは自動で一時停止しない。フェイルオーバーの優先度が 0 か 1 の Aurora serverless のリーダーも同じである。Global Database のセカンダリクラスターでは、Aurora serverless のインスタンスは自動で一時停止しない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Scaling to Zero ACUs with automatic pause and resume for Aurora serverless",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "aurora.reader-endpoint-per-connection",
+      "title": "リーダーエンドポイントは接続ごとに振り分ける",
+      "kind": "feature",
+      "text": "Aurora レプリカがある場合、リーダーエンドポイントは、接続ごとにいずれかのレプリカへ振り分ける。クエリを 1 つずつ振り分けるものではないので、クエリごとに分散させたい場合は、クエリのたびに新しい接続を開く。クライアント側に DNS の情報がキャッシュされていると、同じレプリカにつながり続けたり、追加したレプリカに気づかなかったりすることがある。プライマリだけのクラスターでは、プライマリに接続する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Reader endpoints for Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Endpoints.Reader.html"
+        },
+        {
+          "title": "Common usage scenarios",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy-best-practices.usage-scenarios.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "aurora.custom-endpoint-dns",
+      "title": "カスタムエンドポイントは DNS で接続先を 1 台返す",
+      "kind": "feature",
+      "text": "Aurora のカスタムエンドポイントは、関連付けた DB インスタンスのうち 1 台の IP アドレスを DNS で無作為に返すことで、接続を振り分ける。関連付けた DB インスタンスの 1 台が使えなくなっても、同じエンドポイントに使える DB インスタンスがほかにあれば、その後の接続はそちらへ向けられる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Custom endpoints for Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Endpoints.Custom.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "aurora.backtrack-window-interruption",
+      "title": "バックトラックで戻せる期間と、実行中の中断",
+      "kind": "constraint",
+      "text": "Aurora MySQL のバックトラックで実際に戻せる期間は、一定の時間に DB クラスターへ加える変更の数が極端に多いと、設定した目標の期間より短くなることがある。巻き戻しを始める前に、新しい読み書きの要求が来ないように、アプリケーションを停止か一時停止しておく必要がある。巻き戻している間、Aurora はデータベースを一時停止し、開いている接続を閉じ、コミットしていない読み書きを破棄する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Backtracking an Aurora DB cluster",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Managing.Backtrack.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "aurora.instance-class-change-outage",
+      "title": "DB インスタンスクラスの変更には中断が伴う",
+      "kind": "constraint",
+      "text": "Aurora の DB インスタンスの DB インスタンスクラスを変更すると、その変更の際に、対象の DB インスタンスが使えない時間が生じる。同じ DB クラスターのほかの DB インスタンスは止まらない。変更は、すぐに適用するか、次のメンテナンスウィンドウで適用するかを選べる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Modifying an Amazon Aurora DB cluster",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Modifying.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "aurora.max-connections-memory",
+      "title": "最大接続数の既定値はインスタンスのメモリから決まる",
+      "kind": "quota",
+      "text": "プロビジョニングした Aurora の DB インスタンスの最大接続数は、max_connections パラメータで決まる。その既定値は、DB インスタンスクラスのメモリの量をもとにした計算式で決まる。Aurora MySQL では、メモリの多いクラスへ変更するか、このパラメータの値を大きくすると、最大接続数を増やせる。ただし、大きいクラスへ変更しても、既定値が変わらない組み合わせもある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managing performance and scaling for Amazon Aurora MySQL",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Managing.Performance.html"
+        },
+        {
+          "title": "Performance and scaling for Amazon Aurora PostgreSQL",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraPostgreSQL.Managing.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [

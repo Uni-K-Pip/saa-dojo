@@ -220,6 +220,25 @@
         }
       ],
       "checkedAt": "2026-11-21"
+    },
+    {
+      "id": "cli.s3-auto-multipart-no-resume",
+      "title": "aws s3 コマンドの自動分割と再開の制約",
+      "kind": "constraint",
+      "text": "AWS CLI の aws s3 コマンド（cp、sync など）で S3 へアップロードするとき、ファイルがしきい値（既定は 8 MB）を超えると、自動でマルチパートアップロードが使われる。ただし、これらの aws s3 コマンドでは、失敗したアップロードを途中から再開できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Using high-level (s3) commands in the AWS CLI",
+          "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-services-s3-commands.html"
+        },
+        {
+          "title": "Configuration and credential file settings in the AWS CLI",
+          "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [

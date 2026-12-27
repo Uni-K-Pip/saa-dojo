@@ -241,7 +241,7 @@
       "id": "control-tower.management-account-exception",
       "title": "管理アカウントのコントロールの例外",
       "kind": "constraint",
-      "text": "管理アカウントのルートユーザーと管理者は、コントロールが本来は拒否する作業を行える。管理アカウントが使えない状態になるのを防ぐための、意図的な例外である。管理アカウントでの操作は、ログアーカイブアカウントのログに引き続き記録される。",
+      "text": "管理アカウントのルートユーザーと管理者は、コントロールが本来は拒否する作業を行える。管理アカウントが使えない状態になるのを防ぐための、意図的な例外である。",
       "depth": "detail",
       "tags": [
         "管理アカウント"
@@ -252,7 +252,7 @@
           "url": "https://docs.aws.amazon.com/controltower/latest/userguide/controls.html"
         }
       ],
-      "checkedAt": "2026-11-20"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "control-tower.account-factory",
@@ -312,9 +312,9 @@
     },
     {
       "id": "control-tower.enroll-audit-log-limit",
-      "title": "監査・ログアーカイブへの既存アカウントの割り当て",
+      "title": "サービス統合アカウントへの既存アカウントの割り当て",
       "kind": "constraint",
-      "text": "既存の AWS アカウントを監査アカウントやログアーカイブアカウントとして登録できるのは、最初のランディングゾーンのセットアップ時だけである。セットアップ後の登録（エンロール）では、既存のアカウントをこれらの役割にはできない。",
+      "text": "AWS Control Tower のサービス統合アカウントとは、Config aggregator アカウント（以前の名前は監査アカウント）と CloudTrail administrator アカウント（以前の名前はログアーカイブアカウント）である。既存の AWS アカウントをこれらのアカウントとして登録できるのは、最初のランディングゾーンのセットアップ時だけである。セットアップ後の登録（エンロール）では、既存のアカウントをこれらの役割にはできない。",
       "depth": "detail",
       "tags": [
         "エンロール"
@@ -323,9 +323,13 @@
         {
           "title": "About enrolling existing accounts - AWS Control Tower",
           "url": "https://docs.aws.amazon.com/controltower/latest/userguide/enroll-account.html"
+        },
+        {
+          "title": "Service integration accounts",
+          "url": "https://docs.aws.amazon.com/controltower/latest/userguide/special-accounts.html"
         }
       ],
-      "checkedAt": "2026-11-20"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "control-tower.enroll-vpc-handling",
@@ -668,6 +672,24 @@
         {
           "title": "Feature comparison with and without AWS Config integration",
           "url": "https://docs.aws.amazon.com/controltower/latest/userguide/config-integration-feature-comparison.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "control-tower.detective-existing-resources",
+      "title": "検出コントロールと既存のリソースの評価",
+      "kind": "feature",
+      "text": "AWS Control Tower の検出コントロールは、対応するリージョンで AWS Config ルールを使い、デプロイ済みのリソースの設定を評価して、非準拠を検出する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Control behavior and guidance",
+          "url": "https://docs.aws.amazon.com/controltower/latest/controlreference/control-behavior.html"
+        },
+        {
+          "title": "Components of an AWS Config Rule",
+          "url": "https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config_components.html"
         }
       ],
       "checkedAt": "2026-12-27"

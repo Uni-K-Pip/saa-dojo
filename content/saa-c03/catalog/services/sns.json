@@ -90,16 +90,20 @@
       "id": "sns.subscriber-endpoints",
       "title": "購読者に指定できる宛先",
       "kind": "feature",
-      "text": "トピックの購読者には、Amazon SQS、Lambda、HTTP(S) エンドポイント、メール、モバイルプッシュ通知、SMS、Amazon Data Firehose、Datadog や Splunk などの外部サービスを指定できる。宛先の種類によって、アプリケーション間（A2A）と、人へ送る（A2P）の両方に使える。",
-      "examPoint": "メールや SMS で人へ通知できるのは SNS（A2P）。",
+      "text": "SNS のトピックの購読先には、トピックの種類に応じて、SQS キュー、Lambda 関数、HTTP(S) エンドポイント、メール、モバイルプッシュ通知、SMS などを指定できる。アプリケーションどうし（A2A）と、人への通知（A2P）の両方に使える。FIFO トピックは、SQS の標準キューと FIFO キューに配信できるが、メール、モバイルアプリ、SMS、HTTP(S) エンドポイントには配信できない。FIFO トピックから Lambda へ届けるには、SQS キューをトピックに購読させ、そのキューから関数を起動する。",
+      "examPoint": "SNS は、メールや SMS で人へ通知できる（A2P）。",
       "depth": "core",
       "sources": [
         {
           "title": "What is Amazon SNS?",
           "url": "https://docs.aws.amazon.com/sns/latest/dg/welcome.html"
+        },
+        {
+          "title": "Amazon SNS message delivery for FIFO topics",
+          "url": "https://docs.aws.amazon.com/sns/latest/dg/fifo-message-delivery.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "sns.fanout",
@@ -242,16 +246,16 @@
       "id": "sns.fifo-sqs-standard",
       "title": "FIFO トピックから標準キューへは順序が保証されない",
       "kind": "constraint",
-      "text": "FIFO トピックのメッセージグループ ID は、購読した SQS FIFO キューへ渡されるが、SQS 標準キューには渡されない。標準キューではメッセージグループが存在せず、順序も保証されない。",
+      "text": "FIFO トピックのメッセージグループ ID は、購読した SQS FIFO キューへ渡されるが、SQS 標準キューには渡されない。標準キューでは、メッセージの順序は保証されない。",
       "trap": "FIFO トピックでも、購読先が標準キューなら順序は保証されない。",
-      "depth": "detail",
+      "depth": "core",
       "sources": [
         {
           "title": "Amazon SNS message grouping for FIFO topics",
           "url": "https://docs.aws.amazon.com/sns/latest/dg/fifo-message-grouping.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "sns.fifo-group-throughput",
@@ -299,11 +303,11 @@
     },
     {
       "id": "sns.retries-aws-endpoints",
-      "title": "SQS と Lambda への配信は長い期間再試行される",
+      "title": "SQS と Lambda への配信は、サーバー側のエラーなら長い期間再試行される",
       "kind": "quota",
-      "text": "SQS や Lambda といった AWS が管理する宛先でサーバー側のエラーがあると、SNS は合計 100,015 回、約 23 日にわたって配信を再試行する。この配信ポリシーは SNS が定義していて、HTTP/S を除いて変えられない。ポリシーを使い切ると、SNS は再試行をやめる。購読に DLQ を付けていなければ、メッセージは破棄される。",
-      "examPoint": "SQS・Lambda への配信は、サーバー側のエラーなら約 23 日再試行される。",
-      "depth": "core",
+      "text": "SNS から SQS や Lambda への配信が、宛先のサーバー側のエラーで失敗すると、SNS は最大 100,015 回、約 23 日にわたって配信を再試行する。再試行のしかたを決める配信ポリシーは SNS が定義していて、変えられるのは HTTP/S の宛先だけである。ポリシーの再試行を使い切ると、SNS は再試行をやめる。購読に DLQ を付けていなければ、メッセージは破棄される。",
+      "examPoint": "SQS・Lambda への配信は、サーバー側のエラーなら最大 100,015 回、約 23 日にわたって再試行される。",
+      "depth": "detail",
       "sources": [
         {
           "title": "Amazon SNS message delivery retries",
@@ -314,7 +318,7 @@
           "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-dead-letter-queues.html"
         }
       ],
-      "checkedAt": "2026-11-21",
+      "checkedAt": "2026-12-27",
       "recheck": "default-value"
     },
     {
@@ -387,17 +391,21 @@
     },
     {
       "id": "sns.dlq-encrypted",
-      "title": "暗号化した DLQ にはカスタムの KMS キーが要る",
+      "title": "SSE-KMS で暗号化した DLQ にはカスタムの KMS キーが要る",
       "kind": "constraint",
-      "text": "暗号化した SQS キューを SNS の DLQ にするには、SNS のサービスプリンシパルに AWS KMS の操作を許可するキーポリシーを持つカスタムの KMS キーが必要である。",
+      "text": "AWS KMS のキー（SSE-KMS）で暗号化した SQS キューを SNS の購読の DLQ にするには、SNS のサービスプリンシパルに AWS KMS の操作を許可するキーポリシーを持つ、カスタムの KMS キーが必要である。",
       "depth": "detail",
       "sources": [
         {
           "title": "Amazon SNS dead-letter queues",
           "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-dead-letter-queues.html"
+        },
+        {
+          "title": "Encryption at rest in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-server-side-encryption.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "sns.raw-message-delivery",
@@ -544,6 +552,20 @@
         }
       ],
       "checkedAt": "2026-12-24"
+    },
+    {
+      "id": "sns.sqs-delivery-filter-charges",
+      "title": "標準トピックから SQS への配信と、フィルターの料金",
+      "kind": "pricing",
+      "text": "SNS の標準トピックから SQS キューへの配信には、SNS の通知の配信料金はかからない。ただし、SNS から SQS へのデータ転送は、同じリージョンの中でも課金の対象になる。標準トピックのメッセージのフィルターは、属性で絞る場合は無料で、本文で絞る場合は、有効なフィルターポリシーがある購読ごとに、調べた本文のデータ量（1 件につき最低 1 KB 分）に応じて料金がかかる。このデータ量には、フィルターで除かれたメッセージも含まれる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon SNS pricing",
+          "url": "https://aws.amazon.com/sns/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-27"
     }
   ],
   "seeAlso": [
@@ -565,5 +587,5 @@
   ],
   "createdBy": "sc11",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-24"
+  "updatedAt": "2026-12-27"
 }

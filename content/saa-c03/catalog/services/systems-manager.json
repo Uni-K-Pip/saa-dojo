@@ -61,8 +61,8 @@
     {
       "id": "systems-manager.managed-node-agent",
       "title": "管理されるノードには SSM Agent が要る",
-      "kind": "feature",
-      "text": "Systems Manager でノードを操作するには、そのノードがマネージドノードである必要がある。マネージドノードとは、SSM Agent がインストールされ、エージェントが Systems Manager のサービスと通信できるマシンのことである。",
+      "kind": "constraint",
+      "text": "Systems Manager で、ノードにセキュリティパッチを適用する、ログが記録されるセッションを開始する、コマンドを遠隔で実行するといった作業をするには、そのノードがマネージドノードである必要がある。マネージドノードとは、SSM Agent がインストールされ、エージェントが Systems Manager のサービスと通信できるマシンのことである。",
       "depth": "core",
       "sources": [
         {
@@ -70,7 +70,7 @@
           "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "systems-manager.agent-network",
@@ -112,7 +112,7 @@
       "id": "systems-manager.session-manager",
       "title": "Session Manager は受信ポートなしで接続する",
       "kind": "feature",
-      "text": "Session Manager は、受信ポートを開けず、踏み台ホストも SSH キーも管理せずに、マネージドノードへ安全に接続できる Systems Manager のツールである。どのユーザーやグループがどのノードを使えるかは、IAM ポリシーだけで制御する。",
+      "text": "Session Manager は、受信ポートを開けず、踏み台ホストも SSH キーも管理せずに、マネージドノードへ安全に接続できる Systems Manager のツールである。どのユーザーやグループがどのノードを使えるかは、IAM ポリシーだけで制御できる。",
       "examPoint": "パブリック IP アドレスを持たないノードへの接続を許可する場面でも使える。",
       "depth": "core",
       "sources": [
@@ -121,7 +121,7 @@
           "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "systems-manager.session-logging",
@@ -311,15 +311,19 @@
       "id": "systems-manager.parameter-tiers-cost",
       "title": "標準と高度のパラメーターの料金",
       "kind": "pricing",
-      "text": "AWS Systems Manager の Parameter Store では、標準パラメーターのティアには追加料金がなく、高度のパラメーターのティアには料金がかかる。",
+      "text": "AWS Systems Manager の Parameter Store では、標準パラメーターの保管に追加料金はかからない。標準パラメーターに対する API の操作も、標準のスループットなら追加料金がなく、高スループットを有効にすると料金がかかる。高度のパラメーターは、どちらのスループットでも、保管と API の操作の両方に料金がかかる。",
       "depth": "core",
       "sources": [
         {
           "title": "Choosing parameter tiers in Parameter Store - AWS Systems Manager",
           "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-advanced-parameters.html"
+        },
+        {
+          "title": "Centralized Operations Hub - AWS Systems Manager Pricing",
+          "url": "https://aws.amazon.com/systems-manager/pricing/"
         }
       ],
-      "checkedAt": "2026-12-14"
+      "checkedAt": "2026-12-27"
     },
     {
       "id": "systems-manager.parameter-hierarchies",
@@ -372,6 +376,35 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "systems-manager.just-in-time-node-access",
+      "title": "ノードへのアクセスを申請し、承認のあとにセッションを開始する",
+      "kind": "feature",
+      "text": "Systems Manager の just-in-time node access では、IAM Identity Center か IAM でフェデレーションし、IAM ポリシーで申請を許可された利用者が、ノードへの一時的なアクセスを申請する。承認ポリシーに従ってアクセスが承認されると、そのポリシーで定めた期間、ノードへのセッションを開始できる。承認には、自動と手動の方法がある。利用者に、いつでもセッションを開始できる権限を IAM ポリシーで与えておく必要がなくなる。使うには、統合された Systems Manager コンソールの設定が要る。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Just-in-time node access using Systems Manager",
+          "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-just-in-time-node-access.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "systems-manager.parameter-higher-throughput",
+      "title": "高スループットを有効にすると、API の処理の上限が増える",
+      "kind": "feature",
+      "text": "Parameter Store は、既定では標準のスループットに設定されている。リクエストの多いワークロードでは、高スループットの設定を有効にすると、そのアカウントとリージョンで処理できる 1 秒あたりのトランザクションの最大数が増える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managing Parameter Store throughput",
+          "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-throughput.html"
+        }
+      ],
+      "checkedAt": "2026-12-27",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [

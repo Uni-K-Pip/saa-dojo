@@ -280,7 +280,7 @@
       "id": "sts.regional-endpoints",
       "title": "グローバルとリージョンのエンドポイント",
       "kind": "feature",
-      "text": "AWS STS は既定でグローバルなエンドポイント（sts.amazonaws.com）を使うが、対応する他のリージョンのエンドポイントへ API を送ることもできる。近いリージョンを選ぶと遅延を減らせ、どのリージョンで発行した認証情報も世界中で使える。",
+      "text": "AWS STS には、グローバルなエンドポイント（sts.amazonaws.com）とリージョンのエンドポイントがあり、既定でどちらを使うかは SDK や CLI によって異なる。近いリージョンを選ぶと遅延を減らせる。リージョンのエンドポイントのセッショントークンは、すべてのリージョンで使える。グローバルなエンドポイントのトークンは、設定を変えない限り、既定で有効なリージョンでだけ使える。",
       "depth": "detail",
       "tags": [
         "エンドポイント",
@@ -290,9 +290,17 @@
         {
           "title": "Temporary security credentials in IAM",
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html"
+        },
+        {
+          "title": "Manage AWS STS in an AWS Region",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_enable-regions.html"
+        },
+        {
+          "title": "AWS STS Regional endpoints",
+          "url": "https://docs.aws.amazon.com/sdkref/latest/guide/feature-sts-regionalized-endpoints.html"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-27",
       "recheck": "default-value"
     },
     {
@@ -373,6 +381,24 @@
         {
           "title": "AWS global condition context keys",
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "sts.sdk-assume-role-profile",
+      "title": "AWS SDK は共有プロファイルでロールを引き受けられる",
+      "kind": "integration",
+      "text": "対応する AWS SDK は、共有の config ファイルに書いたプロファイルを使って、IAM ロールの一時的な認証情報を得られる。プロファイルには、role_arn にロールの ARN を書き、source_profile などで、引き受けに使う認証情報の取得元を指定する。ロールは別の AWS アカウントも信頼でき、引き受ける側は、そのロールに信頼されている必要がある。認証情報を探す各段階では、同じ設定項目の値が複数あると、コードで指定した値が、共有ファイルや環境変数の値より優先される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Assume role credential provider",
+          "url": "https://docs.aws.amazon.com/sdkref/latest/guide/feature-assume-role-credentials.html"
+        },
+        {
+          "title": "AWS SDKs and Tools standardized credential providers",
+          "url": "https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html"
         }
       ],
       "checkedAt": "2026-12-27"
