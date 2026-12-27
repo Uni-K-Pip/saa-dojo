@@ -9,7 +9,7 @@
     "AWS 上の Web サイトやアプリケーションを、一般的なネットワーク層・トランスポート層の DDoS 攻撃から、追加料金なしで守りたいなら Shield Standard",
     "送信元 IP アドレスやクエリ文字列の値などの条件で、HTTP・HTTPS リクエストを許可・ブロックしたいなら AWS WAF",
     "アプリケーションの可用性に影響する DDoS 攻撃の最中に、Shield Response Team（SRT）の支援を受けたいなら Shield Advanced（対象の AWS サポートプランへの加入も要る）",
-    "短時間に集中する Web リクエストを、自分で設定したリクエスト数のしきい値をもとにブロックしたいなら AWS WAF のレートベースのルール"
+    "条件に合う Web リクエストを直近の一定時間について数え、設定した件数を目安にブロックしたいなら AWS WAF のレートベースのルール"
   ],
   "sources": [
     {
@@ -27,23 +27,24 @@
   ],
   "rows": [
     {
-      "axis": "主な対象",
+      "axis": "主に防ぐ攻撃",
       "values": {
-        "shield": "DDoS 攻撃（TCP SYN フラッド、Web リクエストのフラッドなど）",
+        "shield": "DDoS 攻撃。Shield Standard は、一般的なネットワーク層・トランスポート層の攻撃から守る",
         "waf": "一般的な Web の攻撃（SQL インジェクション、クロスサイトスクリプティングなど）"
       },
       "factRefs": [
-        "shield.attack-classes",
+        "shield.standard-free",
         "waf.application-layer-web-exploits"
       ]
     },
     {
       "axis": "リソースに保護を適用する方法",
       "values": {
-        "shield": "Shield Advanced は、明示的に指定したリソースか、Firewall Manager の Shield Advanced ポリシーで保護するリソースにだけ有効になる",
+        "shield": "Shield Standard の保護は、すべての AWS 利用者に自動で提供される。Shield Advanced では、保護するリソースを明示的に指定するか、Firewall Manager の Shield Advanced ポリシーで保護する",
         "waf": "ルールを定義したウェブ ACL を、保護対象のリソースへ関連付ける"
       },
       "factRefs": [
+        "shield.standard-free",
         "shield.explicit-protection",
         "waf.web-acl-association"
       ]
@@ -51,22 +52,22 @@
     {
       "axis": "料金のかかり方",
       "values": {
-        "shield": "Shield Advanced は、月額料金と、対象のサービスからのデータ転送アウトに応じた使用料がかかる",
+        "shield": "Shield Standard は追加料金なし。Shield Advanced は、月額料金と、対象のサービスからのデータ転送アウトに応じた使用料がかかる",
         "waf": "標準の従量課金では、検査した Web リクエストの数などで、基本の料金が決まる"
       },
       "factRefs": [
+        "shield.standard-free",
         "shield.advanced-pricing",
         "waf.pay-as-you-go-pricing"
       ]
     },
     {
-      "axis": "アプリケーション層の DDoS 対策での役割",
+      "axis": "HTTP リクエストのフラッドへの対策",
       "values": {
-        "shield": "Shield Advanced は、保護の一部として AWS WAF のウェブ ACL やルールを使う。HTTP リクエストのフラッドへの既定の対策は、AWS WAF の Anti-DDoS マネージドルールグループになっている",
+        "shield": "Shield Advanced の従来のレイヤー 7 自動緩和に代わり、AWS WAF の Anti-DDoS マネージドルールグループが既定の対策になった。既存の Shield Advanced の利用者は、従来の自動緩和も使える",
         "waf": "Anti-DDoS マネージドルールグループで、通常と異なる攻撃パターンを検出し、選択した感度に応じて防御を動作させる"
       },
       "factRefs": [
-        "shield.waf-integration",
         "shield.l7am-superseded",
         "waf.anti-ddos-managed-rules"
       ]
