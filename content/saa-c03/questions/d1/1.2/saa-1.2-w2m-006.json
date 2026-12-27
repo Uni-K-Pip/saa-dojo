@@ -39,9 +39,9 @@
     },
     {
       "id": "c",
-      "text": "GuardDuty の検出結果を EventBridge のルールで受け取り、重大度で絞り込んで Lambda 関数を起動する。Lambda 関数がセキュリティグループを隔離用のものに置き換え、SNS でセキュリティチームへ通知する。",
+      "text": "GuardDuty の検出結果を EventBridge のルールで重大度と検出タイプにより絞り込み、Lambda 関数を起動する。Lambda 関数が、対象の全ネットワークインターフェイスのセキュリティグループを隔離用のものだけに置き換え、SNS で通知する。",
       "correct": true,
-      "rationale": "GuardDuty の検出結果は EventBridge にイベントとして送られます。ルールで絞り込み、Lambda で自動対応と SNS 通知を行う構成なら、サーバーを常時動かす必要がありません。"
+      "rationale": "GuardDuty の検出結果は EventBridge にイベントとして送られます。ルールで、重大度と、EC2 インスタンスの侵害を示す検出タイプに絞り込み、Lambda でセキュリティグループの置き換えと SNS 通知を行う構成なら、サーバーを常時動かす必要がありません。"
     },
     {
       "id": "d",
