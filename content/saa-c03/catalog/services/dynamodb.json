@@ -842,9 +842,9 @@
     },
     {
       "id": "dynamodb.on-demand-backup-restore",
-      "title": "DynamoDB のオンデマンドバックアップから、テーブルのデータ全体を新しいテーブルに復元できる",
+      "title": "オンデマンドバックアップからテーブル全体を新しいテーブルに復元する",
       "kind": "feature",
-      "text": "DynamoDB のオンデマンドバックアップは、DynamoDB 自身の機能か AWS Backup で作成し、管理できる。バックアップからは、テーブルのデータ全体を新しいテーブルに復元できる。DynamoDB 自身の機能では、復元の操作で既存のテーブルを上書きすることはできない。DynamoDB 自身の機能で作ったバックアップには、要求した時点までの変更が入る。このバックアップでは、項目の間の因果整合性は保証されないが、バックアップの中の更新のずれは、通常 1 秒よりずっと短い。DynamoDB 自身の機能で復元したテーブルでは、タグ、TTL、ストリーム、PITR、Auto Scaling のポリシーなどを手動で設定する必要がある。",
+      "text": "DynamoDB のオンデマンドバックアップは、DynamoDB 自身の機能か AWS Backup で作成し、管理できる。バックアップからは、テーブルのデータ全体を新しいテーブルに復元できる。DynamoDB 自身の機能では、復元の操作で既存のテーブルを上書きすることはできない。",
       "depth": "detail",
       "sources": [
         {
@@ -856,11 +856,11 @@
           "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/CreateBackup.html"
         },
         {
-          "title": "Restore a Amazon DynamoDB table",
+          "title": "Restoring an Amazon DynamoDB table",
           "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/restoring-dynamodb.html"
         }
       ],
-      "checkedAt": "2026-12-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "dynamodb.reserved-capacity",
@@ -1452,7 +1452,7 @@
       "id": "dynamodb.conditional-update",
       "title": "条件付き更新で同じ項目への同時の変更に備える",
       "kind": "feature",
-      "text": "DynamoDB の UpdateItem に条件式を付けると、条件が真でないときは更新が失敗する。複数の利用者が同じ項目を変更するとき、先の更新で条件が成り立たなくなっていれば、後の更新は失敗する。数え過ぎや数え不足が許されない処理では、条件を付けずに数値を増減するアトミックカウンターより、条件付き更新のほうが安全である。マルチリージョン結果整合性（MREC）のグローバルテーブルでは、書き込むリージョンにある項目の内容で条件を判定する。",
+      "text": "DynamoDB の UpdateItem に条件式を付けると、条件が真でないときは更新が失敗する。複数の利用者が同じ項目を変更するとき、先の更新で条件が成り立たなくなっていれば、後の更新は失敗する。条件を付けずに数値を増減するアトミックカウンターは、再試行で二重に数えるおそれがある。数え過ぎや数え不足が許されない処理では、条件付き更新のほうが安全である。マルチリージョン結果整合性（MREC）のグローバルテーブルでは、書き込むリージョンにある項目の内容で条件を判定する。",
       "depth": "core",
       "sources": [
         {
@@ -1468,7 +1468,7 @@
           "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/global-tables-mrec.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "dynamodb.transaction-capacity",
@@ -1491,6 +1491,42 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.global-tables-ttl-support",
+      "title": "グローバルテーブルの整合性モードと TTL",
+      "kind": "constraint",
+      "text": "DynamoDB のグローバルテーブルでは、マルチリージョン結果整合性（MREC）は TTL による削除に対応し、TTL の設定はレプリカ間で同期される。マルチリージョン強整合性（MRSC）は TTL に対応しない。既存の単一リージョンのテーブルを MRSC のグローバルテーブルに変換するときは、先に TTL が無効になっていることを確かめる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Multi-Region eventual consistency (MREC)",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/global-tables-mrec.html"
+        },
+        {
+          "title": "Multi-Region strong consistency (MRSC)",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/global-tables-mrsc.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "dynamodb.table-class-same-performance",
+      "title": "テーブルクラスを変えても変わらない性能と API",
+      "kind": "feature",
+      "text": "DynamoDB のテーブルクラスは、Standard と Standard-IA のどちらを選んでも、テーブルの性能、可用性、信頼性、耐久性に影響しない。Standard-IA のテーブルは通常の DynamoDB のテーブルと同じ API を使うので、既存のアプリケーションからコードを変えずに使える。テーブルクラスは、30 日間に 2 回まで、ダウンタイムなしで切り替えられる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Evaluate your DynamoDB table class selection",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/CostOptimization_TableClass.html"
+        },
+        {
+          "title": "Amazon DynamoDB FAQs",
+          "url": "https://aws.amazon.com/dynamodb/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [
@@ -1509,5 +1545,5 @@
   ],
   "createdBy": "sc10",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

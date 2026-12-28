@@ -301,7 +301,7 @@
       "id": "elasticache.data-tiering-r6gd",
       "title": "R6gd などによるメモリと SSD の階層化",
       "kind": "feature",
-      "text": "ElastiCache for Valkey / Redis OSS では、レプリケーショングループを構成する r6gd・r7gd・r8gd ファミリーのノードでデータ階層化を利用できる。データの保存先として、メモリに加えてノードのローカル SSD を使う。",
+      "text": "ElastiCache のデータ階層化は、データの保存先として、メモリに加えてノードのローカル SSD を使う機能である。データ階層化を使うには、r6gd・r7gd・r8gd のどれかのファミリーのノードを選ぶ。",
       "depth": "core",
       "sources": [
         {
@@ -309,7 +309,7 @@
           "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/data-tiering.html"
         }
       ],
-      "checkedAt": "2026-11-16"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "elasticache.data-tiering-lru",
@@ -743,6 +743,20 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "elasticache.data-tiering-versions",
+      "title": "データ階層化に必要なエンジンのバージョン",
+      "kind": "constraint",
+      "text": "ElastiCache のデータ階層化（メモリに加えてローカル SSD にもデータを置く機能）は、レプリケーショングループに属するクラスターでのみ使える。必要なエンジンはノードのファミリーで異なり、r6gd では Valkey 7.2 以降か Redis OSS 6.2 以降、r7gd と r8gd では Valkey 7.2 以降である。耐久性（durability）を有効にしたクラスターでは使えない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Data tiering in ElastiCache",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/data-tiering.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [

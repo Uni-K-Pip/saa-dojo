@@ -581,8 +581,8 @@
       "id": "rds.database-insights",
       "title": "データベース負荷の可視化（Database Insights）",
       "kind": "feature",
-      "text": "CloudWatch Database Insights のダッシュボードは、既存の RDS のモニタリング機能を拡張したもので、RDS のデータベースの負荷を可視化し、待機イベント、SQL ステートメント、ホスト、ユーザーで絞り込める。負荷の原因になっているクエリを調べる用途に使う。",
-      "examPoint": "負荷の原因の SQL を特定したい要件は、Database Insights（Performance Insights）。",
+      "text": "CloudWatch Database Insights は、既存の RDS のモニタリング機能を拡張したものである。ダッシュボードで、対応する RDS の DB インスタンスの負荷を可視化し、待機イベント、SQL ステートメント、ホスト、ユーザーで絞り込める。負荷への寄与が大きい SQL を調べられる。",
+      "examPoint": "DB の負荷への寄与が大きい SQL を調べたい要件は、Database Insights。Performance Insights のサポート終了日は 2026 年 7 月 31 日で、その利用者は Database Insights に移された。",
       "depth": "core",
       "sources": [
         {
@@ -592,16 +592,20 @@
         {
           "title": "What is Amazon Relational Database Service (Amazon RDS)?",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+        },
+        {
+          "title": "CloudWatch Database Insights",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Database-Insights.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28",
+      "recheck": "end-of-life"
     },
     {
       "id": "rds.cloudtrail-api-calls",
       "title": "CloudTrail は RDS の API 呼び出しを記録する",
       "kind": "integration",
-      "text": "RDS のすべてのアクションは CloudTrail に記録される。記録の単位は RDS のコンソールやコードからの API 呼び出しで、誰がいつ何を要求したかが分かる。コンソールの Event history で、直近 90 日分を確認できる。",
-      "trap": "記録されるのは RDS の API 呼び出し（誰がいつ何を要求したか）。",
+      "text": "CloudTrail は、コンソールやコードからの RDS の API 呼び出しを記録する。記録から、誰がいつ何を要求したかが分かる。直近 90 日分は、CloudTrail のコンソールの Event history（イベント履歴）で、リージョンごとに確認できる。",
       "depth": "core",
       "sources": [
         {
@@ -609,7 +613,7 @@
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/logging-using-cloudtrail.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "rds.proxy-integration",
@@ -979,7 +983,7 @@
       "id": "rds.increase-io-capacity",
       "title": "RDS の DB インスタンスの I/O の能力を増やす方法",
       "kind": "feature",
-      "text": "RDS の DB インスタンスの I/O の能力を増やすには、次のいずれか、または複数を行う。I/O の能力が高い別の DB インスタンスクラスへ移る。必要な増加の大きさに応じて、汎用 SSD から Provisioned IOPS SSD のストレージへ変える（その場合は、Provisioned IOPS に最適化された DB インスタンスクラスも使う）。すでに Provisioned IOPS のストレージを使っているなら、スループットの能力を追加で確保する。gp3 のボリュームでは、サイズがエンジンごとのしきい値以上なら、IOPS とスループットを追加できる。RDS for SQL Server では、利用できるどのサイズでも追加できる。",
+      "text": "RDS の DB インスタンスの I/O の能力は、I/O の能力が高い DB インスタンスクラスへの移行や、必要な増加の幅に応じた、汎用 SSD から Provisioned IOPS SSD へのストレージの変更で増やせる。AWS のガイドラインは、Provisioned IOPS SSD に変えるなら、それに最適化されたクラスも使うよう求めている。汎用 SSD の gp3 では、ストレージボリュームのサイズがエンジンごとのしきい値以上なら（RDS for SQL Server では利用できるどのサイズでも）、IOPS を追加できる。",
       "depth": "detail",
       "sources": [
         {
@@ -991,7 +995,7 @@
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Storage.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "rds.stop-period",
@@ -1405,7 +1409,7 @@
       "id": "rds.purchase-options-vs-spot",
       "title": "RDS の DB インスタンスの時間料金と、EC2 のスポットインスタンス",
       "kind": "pricing",
-      "text": "Amazon RDS のオンデマンドの DB インスタンスは、利用可能な状態で稼働している時間に応じて、コンピューティングの料金がかかる。リザーブド DB インスタンスを期間を決めて購入すると、条件の合う DB インスタンスの時間単価が割引される。1 時間あたりの利用額を 1 年の期間で約束する Database Savings Plans の対象になる利用もある。Amazon EC2 のスポットインスタンスは、使われていない EC2 の容量を割引価格で使うものである。",
+      "text": "Amazon RDS のオンデマンドの DB インスタンスは、利用可能な状態で稼働している時間に応じて、コンピューティングの料金がかかる。リザーブド DB インスタンスを期間を決めて購入すると、条件の合う DB インスタンスの時間単価が割引される。1 時間あたりの利用額を 1 年の期間で約束する Database Savings Plans の対象になる利用もある。Amazon EC2 のスポットインスタンスは、EC2 が容量を必要としたときに返すことを条件に、EC2 の余っている容量を割引価格で使うものである。",
       "depth": "detail",
       "sources": [
         {
@@ -1413,11 +1417,11 @@
           "url": "https://aws.amazon.com/rds/pricing/"
         },
         {
-          "title": "Save up-to 90% on On-Demand Prices - Amazon EC2 Spot Instances - Amazon Web Services",
-          "url": "https://aws.amazon.com/ec2/spot/"
+          "title": "Spot Instance interruptions",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-interruptions.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "rds.snapshot-export-cost",
@@ -1441,7 +1445,7 @@
       "id": "rds.custom-os-access",
       "title": "OS へのアクセスが要るときの RDS Custom",
       "kind": "feature",
-      "text": "Amazon RDS Custom は、基盤の OS とデータベース環境へのアクセスが必要な、レガシー、カスタム、パッケージのアプリケーション向けのマネージドデータベースサービスである。対応するエンジンは Oracle Database と Microsoft SQL Server だけである。RDS Custom for Oracle のサポートは 2027 年 3 月 31 日に終了する。",
+      "text": "Amazon RDS Custom は、基盤の OS とデータベース環境へのアクセスが必要な、レガシー、カスタム、パッケージのアプリケーション向けのマネージドデータベースサービスである。対応するデータベースエンジンは、Microsoft SQL Server と Oracle Database だけである。Oracle 向けの RDS Custom for Oracle は、2027 年 3 月 31 日がサポートの期限で、この日より後は DB インスタンスやスナップショットにアクセスできない。",
       "depth": "core",
       "sources": [
         {
@@ -1453,9 +1457,50 @@
           "url": "https://aws.amazon.com/rds/custom/faqs/"
         }
       ],
-      "checkedAt": "2026-12-27",
-      "examPoint": "SQL Server に依存するアプリケーションのために、データベースと基盤の OS の管理者権限が要るなら、マネージドの構成では RDS Custom for SQL Server が向く。Oracle 向けの RDS Custom は、2027 年 3 月 31 日にサポートが終わる。",
+      "checkedAt": "2026-12-28",
+      "examPoint": "SQL Server に依存するアプリケーションのために、データベースと基盤の OS の管理者権限が要るなら、マネージドの構成では RDS Custom for SQL Server が向く。Oracle 向けの RDS Custom は、2027 年 3 月 31 日がサポートの期限。",
       "recheck": "end-of-life"
+    },
+    {
+      "id": "rds.database-insights-standard-mode",
+      "title": "Database Insights の Standard モード",
+      "kind": "feature",
+      "text": "CloudWatch Database Insights では、既定の Standard モードでも、対応する RDS の DB インスタンスの負荷の主な要因を、SQL や待機イベント（SQL の実行を待たせる出来事）などの区分ごとに分析できる。クエリごとの詳細なメトリクスとデータベースのカウンターメトリクスの収集をオフにすると、その DB インスタンスの詳細な性能の履歴は、Database Insights で見られなくなる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CloudWatch Database Insights",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Database-Insights.html"
+        },
+        {
+          "title": "Database load",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PerfInsights.Overview.ActiveSessions.html"
+        },
+        {
+          "title": "Enabling and disabling detailed per-query and database counter metrics",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PerfInsights.Enabling.html"
+        }
+      ],
+      "checkedAt": "2026-12-28",
+      "recheck": "default-value"
+    },
+    {
+      "id": "rds.storage-modification-limits",
+      "title": "ストレージを続けて変更するときの制限",
+      "kind": "constraint",
+      "text": "RDS の DB インスタンスでストレージのサイズか種類の変更が始まると、ストレージの最適化が完了するまで、サイズ、性能、種類の変更を新たに要求できない。ストレージの変更は、どの 24 時間を取っても最大 4 回までである。自動スケーリングにも、最適化が終わるまでの待ち時間と変更の回数の制限があるため、大量のデータを DB に取り込むときにストレージが満杯になるのを、完全には防げない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Settings for DB instances",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ModifyInstance.Settings.html"
+        },
+        {
+          "title": "Managing capacity automatically with Amazon RDS storage autoscaling",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "references": [
@@ -1470,5 +1515,5 @@
   ],
   "createdBy": "sc4",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

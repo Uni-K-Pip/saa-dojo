@@ -767,7 +767,7 @@
       "id": "redshift.external-schema-glue",
       "title": "外部スキーマで Glue のテーブル定義を使う",
       "kind": "integration",
-      "text": "Amazon Redshift Spectrum では、AWS Glue Data Catalog にあるデータベースを参照する外部スキーマを作れる。外部テーブルが AWS Glue で定義済みなら、Redshift でテーブルを作り直さずに、テーブル名の前に外部スキーマ名を付けて SELECT 文で参照できる。クラスターには、データカタログと S3 のデータファイルにアクセスする権限を、IAM ロールで与える。",
+      "text": "Amazon Redshift Spectrum では、AWS Glue Data Catalog にあるデータベースを参照する外部スキーマを作れる。外部テーブルが AWS Glue で定義済みなら、Redshift でテーブルを作り直さずに、テーブル名の前に外部スキーマ名を付けて SELECT 文で参照できる。クラスターには、データカタログと S3 のデータファイルにアクセスする権限を、IAM ロールで与える。クラスターと S3 のデータファイルは、同じリージョンにある必要がある。",
       "depth": "detail",
       "sources": [
         {
@@ -783,7 +783,7 @@
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/c-getting-started-using-spectrum-create-external-table.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "redshift.pause-requires-auto-snapshot",
@@ -802,6 +802,53 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "redshift.concurrency-scaling-credits",
+      "title": "コンカレンシースケーリングの無料クレジット",
+      "kind": "pricing",
+      "text": "Amazon Redshift のプロビジョンドクラスターには、稼働 24 時間あたり最大 1 時間分の、コンカレンシースケーリングの無料クレジットがたまる。ためられるのは、クラスターごとに 30 時間分までである。無料クレジットを超えて使うと、追加のクラスターがクエリを処理した時間に、秒単位のオンデマンド料金がかかる。この超えた分の課金には、追加のクラスターの起動ごとに、最低 1 分ぶんの料金が適用される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon Redshift Pricing",
+          "url": "https://aws.amazon.com/redshift/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "redshift.snapshot-restore-new-cluster",
+      "title": "クラスターとして復元すると新しいクラスターができる",
+      "kind": "feature",
+      "text": "Amazon Redshift のスナップショットからクラスターを復元すると、新しいクラスターが作られ、全データの読み込みが終わる前からクエリを実行できる。VPC に復元するとき、API で VPC セキュリティグループを指定しなければ、既定の VPC セキュリティグループが関連付けられる（ドキュメントの時点の既定の動作）。別のセキュリティグループは、復元時に指定することも、復元後に関連付けることもできる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon Redshift snapshots and backups",
+          "url": "https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-snapshots.html"
+        },
+        {
+          "title": "RestoreFromClusterSnapshot",
+          "url": "https://docs.aws.amazon.com/redshift/latest/APIReference/API_RestoreFromClusterSnapshot.html"
+        }
+      ],
+      "checkedAt": "2026-12-28",
+      "recheck": "default-value"
+    },
+    {
+      "id": "redshift.auto-distribution",
+      "title": "AUTO 分散はデータ量に応じて方式を選ぶ",
+      "kind": "feature",
+      "text": "Amazon Redshift の AUTO 分散では、Redshift がテーブルのデータの大きさに基づいて分散方式を割り当てる。たとえば、小さいテーブルには初めに ALL 分散を割り当て、テーブルが大きくなると KEY 分散に変えることがある。大きくなったテーブルに分散キーに適した列がなければ、EVEN 分散に変える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Distribution styles",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_choosing_dist_sort.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "references": [
@@ -820,5 +867,5 @@
   ],
   "createdBy": "cx12",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

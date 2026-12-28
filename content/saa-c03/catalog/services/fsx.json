@@ -615,6 +615,60 @@
       ],
       "checkedAt": "2026-12-27",
       "recheck": "default-value"
+    },
+    {
+      "id": "fsx.storage-capacity-increase",
+      "title": "作成済みの FSx のストレージ容量を増やす",
+      "kind": "constraint",
+      "text": "Amazon FSx では、Windows File Server、Lustre、OpenZFS、NetApp ONTAP のどの種類にも、作成したあとでストレージ容量を増やせる構成がある。FSx for ONTAP では、SSD の容量を増やせる。FSx for Lustre では、スクラッチ 1 のデプロイタイプは容量を増やせないが、スクラッチ 2 などほかのデプロイタイプは増やせる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "UpdateFileSystem",
+          "url": "https://docs.aws.amazon.com/fsx/latest/APIReference/API_UpdateFileSystem.html"
+        },
+        {
+          "title": "Managing storage capacity",
+          "url": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/managing-storage-capacity.html"
+        },
+        {
+          "title": "How Amazon FSx for NetApp ONTAP works",
+          "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/how-it-works-fsx-ontap.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "fsx.ontap-capacity-pool-read",
+      "title": "ONTAP の容量プール層のデータの読み取りと遅延",
+      "kind": "feature",
+      "text": "Amazon FSx for NetApp ONTAP では、アクセスの少ないデータが SSD 層から容量プール層に移ったあとも、そのデータを読み取れる。読み取ったデータが SSD 層に戻るかどうかは、ボリュームの階層化ポリシーなどによって変わる。ファイル操作の遅延の目安は、SSD では 1 ミリ秒未満、容量プール層では数十ミリ秒である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Volume storage capacity",
+          "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/volume-storage-capacity.html"
+        },
+        {
+          "title": "Amazon FSx for NetApp ONTAP performance",
+          "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/performance.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "fsx.ontap-capacity-pool-pricing",
+      "title": "ONTAP の容量プール層の保存料とリクエスト料",
+      "kind": "pricing",
+      "text": "Amazon FSx for NetApp ONTAP の容量プール層の保存料金は、実際に使ったストレージの量の月間平均に応じてかかる。容量プール層にあるデータにアクセスすると、読み取りと書き込みのリクエストの回数に応じた料金もかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon FSx for NetApp ONTAP Pricing",
+          "url": "https://aws.amazon.com/fsx/netapp-ontap/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [
@@ -636,5 +690,5 @@
   ],
   "createdBy": "cx20",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

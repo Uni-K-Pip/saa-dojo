@@ -415,7 +415,7 @@
       "id": "eventbridge.replay-order",
       "title": "リプレイでのイベントの順序",
       "kind": "constraint",
-      "text": "アーカイブからリプレイされるイベントは、元のイベントが発生した順序どおりに配信されるとは限らない。",
+      "text": "アーカイブのイベントをリプレイするとき、イベントは、アーカイブに追加された順序どおりに再送されるとは限らない。",
       "depth": "detail",
       "sources": [
         {
@@ -423,14 +423,14 @@
           "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "eventbridge.guardduty-findings",
       "title": "GuardDuty の検出結果をルールで絞って自動対応する",
       "kind": "integration",
-      "text": "GuardDuty は検出結果を自動的に EventBridge へイベントとして送る。既定のバスに、source が aws.guardduty のイベントを拾うルールを作り、detail の severity などの値でイベントパターンを絞り込み、Lambda 関数や SNS トピックをターゲットにすると、重大度が高い検出結果にだけ自動で対応や通知ができる。",
-      "examPoint": "検出結果への自動対応は、EventBridge のルール＋ Lambda や SNS。",
+      "text": "GuardDuty は検出結果を自動的に EventBridge へイベントとして送る。ただし、抑制ルールによって自動でアーカイブされた検出結果は送らない。EventBridge のルールで、GuardDuty の検出結果を重大度で絞り、Lambda 関数で自動対応したり、SNS トピックで通知したりできる。",
+      "examPoint": "GuardDuty の検出結果は、EventBridge のルールで拾い、Lambda で自動対応するか、SNS で通知する。",
       "depth": "core",
       "sources": [
         {
@@ -442,7 +442,7 @@
           "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "eventbridge.s3-events",
@@ -632,7 +632,7 @@
           "url": "https://docs.aws.amazon.com/service-authorization/latest/reference/list_rds.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [

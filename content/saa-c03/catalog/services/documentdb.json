@@ -167,9 +167,9 @@
     },
     {
       "id": "documentdb.backup-pitr",
-      "title": "連続バックアップで保持期間内の任意の時点へ復元できる",
+      "title": "インスタンスベースのクラスターは、時点を指定して復元できる",
       "kind": "feature",
-      "text": "Amazon DocumentDB は、データを Amazon S3 へ連続的にバックアップし、1〜35 日の保持期間内の任意の時点へ復元できる。ポイントインタイムリカバリでは、保持期間内の任意の 1 秒へ、直近 5 分前まで復元できる。",
+      "text": "Amazon DocumentDB のインスタンスベースのクラスターは、データを Amazon S3 へ連続的にバックアップする。1〜35 日の保持期間内なら、直近 5 分前までの任意の 1 秒を選んで復元できる（ポイントインタイムリカバリ）。エラスティッククラスターの現行リリースは、この復元に対応していない。",
       "depth": "core",
       "sources": [
         {
@@ -179,9 +179,13 @@
         {
           "title": "What is Amazon DocumentDB (with MongoDB compatibility)",
           "url": "https://docs.aws.amazon.com/documentdb/latest/devguide/what-is.html"
+        },
+        {
+          "title": "Using Amazon DocumentDB Elastic Clusters",
+          "url": "https://docs.aws.amazon.com/documentdb/latest/devguide/docdb-using-elastic-clusters.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "documentdb.encryption-at-rest",
@@ -257,10 +261,10 @@
     },
     {
       "id": "documentdb.pricing-storage-config",
-      "title": "ストレージの構成は Standard と I/O-Optimized",
+      "title": "Standard と I/O-Optimized の課金の違い",
       "kind": "pricing",
-      "text": "インスタンスベースのクラスターは、ストレージの構成として Standard と I/O-Optimized を選べる。Standard は、インスタンス、I/O、ストレージ、バックアップのストレージの 4 つの要素で課金される。I/O-Optimized は I/O の料金がなく、3 つの要素で課金される。",
-      "trap": "I/O-Optimized では、データベースの I/O の操作に課金されない",
+      "text": "Amazon DocumentDB 5.0 以降のインスタンスベースのクラスターでは、ストレージの構成を Standard と I/O-Optimized から選べる。クラスターのデータを読み書きする I/O に、Standard では課金され、I/O-Optimized では課金されない。",
+      "trap": "グローバルクラスターでは、I/O-Optimized でも、セカンダリリージョンへ複製する書き込みの I/O に課金される",
       "depth": "core",
       "sources": [
         {
@@ -268,11 +272,11 @@
           "url": "https://aws.amazon.com/documentdb/pricing/"
         },
         {
-          "title": "What is Amazon DocumentDB (with MongoDB compatibility)",
-          "url": "https://docs.aws.amazon.com/documentdb/latest/devguide/what-is.html"
+          "title": "Amazon DocumentDB cluster storage configurations",
+          "url": "https://docs.aws.amazon.com/documentdb/latest/devguide/db-cluster-storage-configs.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "documentdb.vpc-only",
