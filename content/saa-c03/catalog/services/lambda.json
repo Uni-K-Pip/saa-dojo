@@ -478,13 +478,13 @@
       "id": "lambda.resource-based-policy",
       "title": "Event Function のリソースベースのポリシーで、ほかのアカウントやサービスにアクセスを許可する",
       "kind": "feature",
-      "text": "Lambda の Event Function には、リソースベースのポリシーで、ほかの AWS アカウントや AWS のサービスなどからのアクセスを許可できる。ステートメントの Resource で、適用先の関数、バージョン、エイリアスを指定する。ほかのアカウントのユーザーが関数を呼び出すには、そのユーザーの側にも呼び出しの権限が要る。",
-      "examPoint": "S3 には、関数のリソースベースのポリシーで呼び出しを許可できる。Step Functions から呼び出すときは、ステートマシンの IAM ロールに呼び出しの権限を与える。",
+      "text": "Lambda の Event Function には、リソースベースのポリシーで、ほかの AWS アカウントや AWS のサービスなどからのアクセスを許可できる。ほかのアカウントのユーザーが関数を呼び出すには、そのユーザーの側にも呼び出しの権限が要る。",
+      "examPoint": "S3 が関数を呼び出すときに Lambda が見るのは、関数のリソースベースのポリシーだけなので、そこで S3 に呼び出しを許可する必要がある。Step Functions から呼び出すときは、ステートマシンの IAM ロールに呼び出しの権限を与える。",
       "depth": "core",
       "sources": [
         {
-          "title": "Working with resource-based policies in Lambda",
-          "url": "https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html"
+          "title": "Granting other AWS entities access to your Event Functions",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/permissions-granting-access.html"
         },
         {
           "title": "Granting Event Function access to other accounts",

@@ -140,14 +140,10 @@
       "id": "sqs.fifo-queue",
       "title": "FIFO キューは順序と重複排除を扱う",
       "kind": "feature",
-      "text": "FIFO キューは、同じメッセージグループ ID のメッセージの送受信の順序を厳密に保つ。メッセージの送信に成功したあと、5 分の重複排除間隔の中で、同じメッセージ重複排除 ID を付けてもう一度送ると、送信は受け付けられるが、そのメッセージは配信されない。",
+      "text": "FIFO キューは、同じメッセージグループ ID のメッセージの送受信の順序を厳密に保つ。メッセージの送信に成功したあと、5 分の重複排除間隔の中で、同じメッセージ重複排除 ID を付けてもう一度送ると、送信は受け付けられるが、そのメッセージは配信されない。重複排除の範囲は、キュー全体かメッセージグループごとで、高スループットモードではメッセージグループごとになる。",
       "examPoint": "同じメッセージグループの中で、メッセージの順序を厳密に保つ必要があるなら、FIFO キューを選ぶ。",
       "depth": "core",
       "sources": [
-        {
-          "title": "Amazon SQS FIFO queues",
-          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html"
-        },
         {
           "title": "FIFO queue delivery logic in Amazon SQS",
           "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html"
@@ -155,6 +151,10 @@
         {
           "title": "SendMessage",
           "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessage.html"
+        },
+        {
+          "title": "CreateQueue",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_CreateQueue.html"
         }
       ],
       "checkedAt": "2026-12-28"
@@ -611,7 +611,7 @@
       "id": "sqs.lambda-fifo-concurrency",
       "title": "FIFO キューで最大同時実行数を設定したときの上限",
       "kind": "integration",
-      "text": "SQS の FIFO キューを Lambda のイベントソースにして最大同時実行数を設定すると、そのキューからの同時実行数の上限は、メッセージグループ ID の数と設定値のうち小さい方になる。たとえばグループ ID が 6 つで設定値が 10 なら、同時実行数は最大 6 である。この例では、グループ ID の数を増やすと、上限を 10 まで上げられる。",
+      "text": "SQS の FIFO キューを Lambda のイベントソースにして最大同時実行数を設定すると、そのキューからの同時実行数の上限は、メッセージグループ ID の数と設定値のうち小さい方になる。たとえばグループ ID が 6 つで設定値が 10 なら、同時実行数は最大 6 である。この例では、互いに独立して処理できるメッセージを別々のグループに分け、グループ ID の数を増やすと、上限を 10 まで上げられる。",
       "depth": "core",
       "services": [
         "AWS Lambda"
@@ -620,6 +620,10 @@
         {
           "title": "Configuring scaling behavior for SQS event source mappings",
           "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html"
+        },
+        {
+          "title": "FIFO queue delivery logic in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html"
         }
       ],
       "checkedAt": "2026-12-28"

@@ -654,7 +654,7 @@
       "id": "s3.default-encryption-new-objects",
       "title": "バケットの既定の暗号化と既存のオブジェクト",
       "kind": "feature",
-      "text": "バケットの既定の暗号化は、バケットに新しくアップロードするオブジェクトの暗号化の動作を決める設定である（SSE-S3、SSE-KMS、DSSE-KMS）。2023 年 1 月 5 日以降、S3 に新しくアップロードするオブジェクトはすべて自動で暗号化され、この暗号化は無効にできない。すでに保存されている暗号化されていないオブジェクトは、自動では暗号化されない。暗号化する方法には、S3 バッチオペレーションのコピー操作で同じバケットへ書き戻す方法と、CopyObject API を使う方法がある。",
+      "text": "バケットの既定の暗号化は、バケットに新しくアップロードするオブジェクトの暗号化の動作を決める設定である。汎用バケットでは、SSE-S3、SSE-KMS、DSSE-KMS から選べる。2023 年 1 月 5 日以降、S3 に新しくアップロードするオブジェクトはすべて自動で暗号化され、この暗号化は無効にできない。すでに保存されている暗号化されていないオブジェクトは、自動では暗号化されない。暗号化する方法には、S3 バッチオペレーションのコピー操作で同じバケットへ書き戻す方法と、CopyObject API を使う方法がある。",
       "depth": "detail",
       "sources": [
         {
@@ -664,6 +664,10 @@
         {
           "title": "Default encryption FAQ - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html"
+        },
+        {
+          "title": "PutBucketEncryption - Amazon S3",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketEncryption.html"
         }
       ],
       "checkedAt": "2026-12-28",
@@ -1784,7 +1788,7 @@
       "id": "s3.object-lock-default-new-objects",
       "title": "Object Lock のデフォルトの保持期間の対象",
       "kind": "constraint",
-      "text": "S3 Object Lock でバケットに設定したデフォルトの保持期間は、そのバケットに新しく置かれるオブジェクトバージョンに適用される。保存時に保持モードと保持期間を個別に指定すると、その指定がバケットの設定より優先される。S3 レプリケーションで複製されたオブジェクトには、複製元のバケットの Object Lock の設定が使われる。作成済みのオブジェクトには、保持の設定を後から適用できる。",
+      "text": "S3 Object Lock でバケットに設定したデフォルトの保持期間は、そのバケットに新しく置かれるオブジェクトバージョンに適用される。保存時に保持モードと保持期間を個別に指定すると、その指定がバケットの設定より優先される。ロックされたオブジェクトを S3 レプリケーションで複製すると、そのオブジェクトバージョンに付いた保持の情報も複製される。作成済みのオブジェクトには、保持の設定を後から適用できる。",
       "depth": "detail",
       "sources": [
         {
