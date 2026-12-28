@@ -29,11 +29,11 @@
       "id": "a",
       "text": "Amazon EC2 に OpenSSH の SFTP サーバーを構築し、既存のホスト秘密鍵をコピーして EBS ボリュームにファイルを受け取る。受け取ったファイルは cron で aws s3 sync を実行して S3 に同期し、Auto Scaling で障害時に自動復旧させる。",
       "correct": false,
-      "rationale": "ホスト秘密鍵に加えて、ホスト名、ユーザー名、アクセス先パス、ユーザー認証用の公開鍵も引き継げば、取引先の設定は変えずに済みますが、EC2 の OS や SFTP サーバーソフトウェアの管理、パッチ適用、冗長化を自分で行う必要があります。サーバーの OS の管理を減らすという要件を満たしません。"
+      "rationale": "ホスト秘密鍵を引き継げば取引先の設定は変えずに済みますが、EC2 の OS や SFTP サーバーソフトウェアの管理、パッチ適用、冗長化を自分で行う必要があります。サーバーの OS の管理を減らすという要件を満たしません。"
     },
     {
       "id": "b",
-      "text": "AWS Transfer Family で、現行サーバーのホスト秘密鍵を指定して SFTP サーバーを作成し、ストレージに S3 バケットを指定する。既存のユーザー名とアクセス先パスで取引先の SSH 公開鍵を登録し、現行のホスト名を DNS でサーバーのエンドポイントに向ける。",
+      "text": "AWS Transfer Family で SFTP サーバーのエンドポイントを作成し、ストレージに S3 バケットを指定する。既存のユーザー名とアクセス先パスで取引先の SSH 公開鍵を登録し、ホスト秘密鍵をインポートして、現行のホスト名を DNS でエンドポイントに向ける。",
       "correct": true,
       "rationale": "Transfer Family は SFTP などのプロトコルでファイルを S3 に直接送受信できるマネージドサーバーです。ユーザー認証用の公開鍵と、サーバーの識別に使うホスト鍵の両方を引き継ぎ、ホスト名を DNS で切り替えれば、取引先は同じ SFTP クライアントと設定のまま接続できます。ホスト鍵を引き継がないと known_hosts の検証で接続が失敗するおそれがあります。OS の管理も不要です。"
     },
@@ -50,7 +50,7 @@
       "rationale": "DataSync は、ストレージ間のデータ転送のサービスで、取引先が SFTP で接続するサーバーの機能は持ちません。受信ディレクトリを S3 にコピーするだけで、引き続きオンプレミスの SFTP サーバーが必要になり、老朽化の問題が残ります。"
     }
   ],
-  "explanation": "AWS Transfer Family は、SFTP、FTPS、FTP、AS2 などのプロトコルでファイルを送受信できるフルマネージドのサービスです。ストレージは、SFTP、FTPS、FTP では Amazon S3 または Amazon EFS、AS2 では Amazon S3 を利用できます。サーバーのエンドポイントを作成し、ストレージとして S3 バケットを指定して、ユーザーに SSH 公開鍵などの認証情報を登録します。接続先は DNS（Amazon Route 53 など）で既存のホスト名を新しいエンドポイントに向ければ切り替えられます。サーバーの OS の管理、パッチ適用、冗長化は不要です。\n\nクライアント側の設定を変えずに移行するには、ユーザー名とアクセス先パス、ユーザー認証用の公開鍵に加えて、サーバーの識別に使うホスト鍵も引き継ぐ必要があります。取引先のクライアントは known_hosts に現行サーバーのホスト公開鍵を保存しており、ホスト鍵が変わると接続に失敗したり警告が出たりします。Transfer Family では、サーバーを作成するときに、既存サーバーのホスト秘密鍵を指定できます。こうすると、取引先の known_hosts を更新せずに済みます。\n\nEC2 上に自前の SFTP サーバーを立てると OS の管理が残ります。Storage Gateway の S3 File Gateway は NFS／SMB の共有で、SFTP とは異なります。DataSync はストレージ間の転送サービスで、外部の取引先が接続する窓口にはなりません。",
+  "explanation": "AWS Transfer Family は、SFTP、FTPS、FTP、AS2 などのプロトコルでファイルを送受信できるフルマネージドのサービスです。ストレージは、SFTP、FTPS、FTP では Amazon S3 または Amazon EFS、AS2 では Amazon S3 を利用できます。サーバーのエンドポイントを作成し、ストレージとして S3 バケットを指定して、ユーザーに SSH 公開鍵などの認証情報を登録します。接続先は DNS（Amazon Route 53 など）で既存のホスト名を新しいエンドポイントに向ければ切り替えられます。サーバーの OS の管理、パッチ適用、冗長化は不要です。\n\nクライアント側の設定を変えずに移行するには、ユーザー名とアクセス先パス、ユーザー認証用の公開鍵に加えて、サーバーの識別に使うホスト鍵も引き継ぐ必要があります。取引先のクライアントは known_hosts に現行サーバーのホスト公開鍵を保存しており、ホスト鍵が変わると接続に失敗したり警告が出たりします。Transfer Family では、既存サーバーのホスト秘密鍵をインポートすることで、取引先の known_hosts を更新せずに済みます。\n\nEC2 上に自前の SFTP サーバーを立てると OS の管理が残ります。Storage Gateway の S3 File Gateway は NFS／SMB の共有で、SFTP とは異なります。DataSync はストレージ間の転送サービスで、外部の取引先が接続する窓口にはなりません。",
   "keyPoints": [
     "外部の取引先が SFTP／FTPS で S3 や EFS にファイルを送る、クライアント側の変更を避けたい → AWS Transfer Family",
     "クライアント側の変更を避けるには、既存のホスト名を DNS でエンドポイントに向け、ユーザー認証用の公開鍵とサーバー識別用のホスト鍵の両方を引き継ぐ",
@@ -63,12 +63,8 @@
       "url": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html"
     },
     {
-      "title": "Managing host keys for your SFTP-enabled server - AWS Transfer Family",
+      "title": "Manage host keys for your SFTP-enabled server - AWS Transfer Family",
       "url": "https://docs.aws.amazon.com/transfer/latest/userguide/configuring-servers-change-host-key.html"
-    },
-    {
-      "title": "Create an SFTP-enabled server - AWS Transfer Family",
-      "url": "https://docs.aws.amazon.com/transfer/latest/userguide/create-server-sftp.html"
     },
     {
       "title": "AWS Transfer Family",
@@ -76,6 +72,7 @@
     }
   ],
   "lessonRefs": ["lesson-3.1-hybrid-storage"],
+  "quizLessonRefs": [],
   "pool": "practice",
   "needsSourceCheck": false,
   "createdBy": "w2c",
