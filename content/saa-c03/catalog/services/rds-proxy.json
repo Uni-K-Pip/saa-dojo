@@ -179,17 +179,17 @@
     },
     {
       "id": "rds-proxy.writer-only-target",
-      "title": "RDS のレプリケーション構成で対象にできるのはライターだけ",
+      "title": "レプリケーション構成の RDS DB インスタンスで対象にできるのはライターだけ",
       "kind": "constraint",
       "text": "レプリケーション構成の RDS DB インスタンスでは、プロキシを関連付けられるのはライターの DB インスタンスだけで、リードレプリカには関連付けられない。",
       "depth": "core",
       "sources": [
         {
-          "title": "Amazon RDS Proxy",
+          "title": "Amazon RDS Proxy - Amazon Relational Database Service",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html"
         },
         {
-          "title": "RDS Proxy concepts and terminology",
+          "title": "RDS Proxy concepts and terminology - Amazon Relational Database Service",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.howitworks.html"
         }
       ],
@@ -397,17 +397,13 @@
     },
     {
       "id": "rds-proxy.reader-connection-capacity",
-      "title": "リーダーの台数と読み取り用の接続の上限",
+      "title": "Aurora のリーダーの追加で、同時に処理できる接続を増やせる",
       "kind": "feature",
-      "text": "Aurora クラスターで RDS Proxy の読み取り専用エンドポイントを使う場合、利用可能なリーダーを増やすと、同時に張れる接続の上限も増える。プロキシから各リーダーへの接続の上限は、MaxConnectionsPercent で、リーダーの最大接続数に対する割合として指定する。プロキシが監視や内部処理用の接続を確保するため、アプリの処理に使える接続は、この割合で計算した数より少ないことがある。",
+      "text": "Aurora クラスターで RDS Proxy の読み取り専用エンドポイントを使い、必要に応じてリーダーインスタンスを追加すると、クラスターが同時に処理できるクエリと接続の数を増やせる。",
       "depth": "detail",
       "sources": [
         {
-          "title": "RDS Proxy connection considerations",
-          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy-connections.html"
-        },
-        {
-          "title": "Working with Amazon RDS Proxy endpoints",
+          "title": "Working with Amazon RDS Proxy endpoints - Amazon Aurora",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy-endpoints.html"
         }
       ],

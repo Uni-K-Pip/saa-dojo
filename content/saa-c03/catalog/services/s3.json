@@ -280,11 +280,11 @@
       "depth": "core",
       "sources": [
         {
-          "title": "Amazon S3 Multi-Region Access Points",
+          "title": "Amazon S3 Multi-Region Access Points routing states - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/FailoverConfiguration.html"
         },
         {
-          "title": "Managing multi-Region traffic with Multi-Region Access Points",
+          "title": "Managing multi-Region traffic with Multi-Region Access Points - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/MultiRegionAccessPoints.html"
         }
       ],
@@ -654,7 +654,7 @@
       "id": "s3.default-encryption-new-objects",
       "title": "バケットの既定の暗号化と既存のオブジェクト",
       "kind": "feature",
-      "text": "バケットの既定の暗号化は、バケットに新しくアップロードするオブジェクトの暗号化の動作を決める設定である（SSE-S3、SSE-KMS、DSSE-KMS）。2023 年 1 月 5 日以降、S3 に新しくアップロードするオブジェクトはすべて自動で暗号化され、この暗号化は無効にできない。すでに保存されている暗号化されていないオブジェクトは、自動では暗号化されない。5 GB までのオブジェクトなら、S3 バッチオペレーションのコピー操作で同じバケットへ暗号化したオブジェクトとして書き戻すか、CopyObject API を使って暗号化できる。",
+      "text": "バケットの既定の暗号化は、バケットに新しくアップロードするオブジェクトの暗号化の動作を決める設定である（SSE-S3、SSE-KMS、DSSE-KMS）。2023 年 1 月 5 日以降、S3 に新しくアップロードするオブジェクトはすべて自動で暗号化され、この暗号化は無効にできない。すでに保存されている暗号化されていないオブジェクトは、自動では暗号化されない。暗号化する方法には、S3 バッチオペレーションのコピー操作で同じバケットへ書き戻す方法と、CopyObject API を使う方法がある。",
       "depth": "detail",
       "sources": [
         {
@@ -662,12 +662,8 @@
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html"
         },
         {
-          "title": "Default encryption FAQ",
+          "title": "Default encryption FAQ - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html"
-        },
-        {
-          "title": "Copy objects - Amazon Simple Storage Service",
-          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/batch-ops-copy-object.html"
         }
       ],
       "checkedAt": "2026-12-28",
@@ -677,11 +673,11 @@
       "id": "s3.glacier-retrieval-tiers",
       "title": "S3 Glacier Flexible Retrieval の取り出しオプション",
       "kind": "feature",
-      "text": "S3 Glacier Flexible Retrieval のアーカイブは、RestoreObject の Tier で迅速（Expedited）・標準（Standard）・大容量（Bulk）から選んで取り出す。迅速は 250 MB 未満のオブジェクトなら通常 1〜5 分で、プレミアム機能として迅速用の料金で課金される。標準は通常 3〜5 時間で、指定しない場合の既定。大容量は通常 5〜12 時間で、S3 Glacier の取り出しで最も低コストである。",
+      "text": "S3 Glacier Flexible Retrieval のアーカイブは、RestoreObject の Tier で迅速（Expedited）・標準（Standard）・大容量（Bulk）から選んで取り出す。迅速は 250 MB 未満のオブジェクトなら通常 1〜5 分で取り出せる。標準は通常 3〜5 時間で、指定しない場合の既定。大容量は通常 5〜12 時間かかる。",
       "depth": "core",
       "sources": [
         {
-          "title": "Understanding archive retrieval options - Amazon S3",
+          "title": "Understanding archive retrieval options - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/restoring-objects-retrieval-options.html"
         }
       ],
@@ -1394,11 +1390,11 @@
       "id": "s3.change-class-copyobject",
       "title": "既存のオブジェクトのストレージクラスの変更",
       "kind": "feature",
-      "text": "汎用バケットに保存済みのオブジェクトのストレージクラスは、S3 コンソール、AWS SDK、AWS CLI で別のクラスに変更できる。API では、同じ場所へ新しいストレージクラスを指定して CopyObject でコピーすることで変更する。CopyObject でコピーできるのは 5 GB までである。5 GB を超える場合は、バケットに S3 ライフサイクル設定を追加して変更する方法が推奨されている。ライフサイクル設定では、ストレージクラスを自動で変更させることができる。",
+      "text": "汎用バケットに保存済みのオブジェクトのストレージクラスは、S3 コンソール、AWS SDK、AWS CLI で別のクラスに変更できる。API では、同じ場所へ新しいストレージクラスを指定して CopyObject でコピーすることで変更する。CopyObject でコピーできるのは 5 GB までである。バケットに S3 ライフサイクル設定を追加して、ストレージクラスを自動で変更させることもできる。",
       "depth": "detail",
       "sources": [
         {
-          "title": "Setting the storage class of an object",
+          "title": "Setting the storage class of an object - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/sc-howtoset.html"
         },
         {
@@ -2085,11 +2081,11 @@
       "id": "s3.update-encryption-in-place",
       "title": "コピーなしの SSE-S3 から SSE-KMS への変更",
       "kind": "feature",
-      "text": "S3 の汎用バケットでは、UpdateObjectEncryption 操作を使うと、データをコピーせずに、オブジェクトの暗号化を SSE-S3（S3 が管理するキー）から SSE-KMS（AWS KMS のキー）に変更できる。変更しても、ストレージクラス、最終更新日時、ETag は変わらない。S3 Glacier Flexible Retrieval や S3 Glacier Deep Archive のオブジェクトも、復元せずに変更できる。バージョン ID を指定しないと、現行バージョンが対象になる。ライブレプリケーションの複製先には反映されないので、複製先も変更するなら別に操作する。",
+      "text": "S3 の汎用バケットでは、UpdateObjectEncryption 操作を使うと、データをコピーせずに、オブジェクトの暗号化を SSE-S3（S3 が管理するキー）から SSE-KMS（AWS KMS のキー）に変更できる。変更しても、ストレージクラス、最終更新日時、ETag は変わらない。S3 Glacier Flexible Retrieval や S3 Glacier Deep Archive のオブジェクトも、復元せずに変更できる。ライブレプリケーションの複製先には反映されないので、複製先も変更するなら別に操作する。",
       "depth": "detail",
       "sources": [
         {
-          "title": "Updating server-side encryption for existing data",
+          "title": "Updating server-side encryption for existing data - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/update-sse-encryption.html"
         }
       ],

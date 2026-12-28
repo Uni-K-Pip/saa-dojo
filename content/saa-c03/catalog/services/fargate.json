@@ -226,7 +226,7 @@
       "id": "fargate.storage-types",
       "title": "Amazon ECS の Fargate タスクで使えるストレージの種類",
       "kind": "feature",
-      "text": "Amazon ECS の Fargate タスクでは、EBS ボリュームと EFS ボリュームを使える。1 つのタスクに接続できる EBS ボリュームは、新しいボリューム 1 つまでである。既存の EBS ボリュームは接続できないが、そのスナップショットから新しいボリュームを用意できる。EFS は永続ストレージに、バインドマウントは一時ストレージに使える。Windows コンテナのタスクでは、EBS ボリュームと EFS ボリュームを使えない。",
+      "text": "Amazon ECS の Fargate タスクでは、EFS ボリュームを永続ストレージに、バインドマウントを一時ストレージに使える。EBS ボリュームを使うには、Linux のプラットフォームバージョン 1.4.0 以降が必要である。1 つのタスクに接続できる EBS ボリュームは、新しいボリューム 1 つまでで、既存の EBS ボリュームは接続できない。Windows コンテナのタスクでは、EBS ボリュームと EFS ボリュームを使えない。",
       "depth": "detail",
       "sources": [
         {
@@ -413,7 +413,7 @@
       "id": "fargate.log-drivers",
       "title": "ログの出力先",
       "kind": "integration",
-      "text": "Fargate のタスク定義では、awslogs、splunk、awsfirelens のログドライバーを使える。awslogs では、コンテナのログを CloudWatch Logs に送る。Windows コンテナのタスクでは、awsfirelens（FireLens）を使えない。",
+      "text": "Amazon ECS の Fargate タスクでは、awslogs ログドライバーで、コンテナのログを CloudWatch Logs に送れる。awsfirelens（FireLens）は、ログを AWS のサービスや AWS パートナーの送り先に送るときに使える。Windows コンテナのタスクでは、awslogs は使えるが、awsfirelens は使えない。",
       "depth": "detail",
       "sources": [
         {
