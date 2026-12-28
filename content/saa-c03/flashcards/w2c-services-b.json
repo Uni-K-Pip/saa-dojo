@@ -62,7 +62,7 @@
     {
       "id": "fc-w2c-053",
       "front": "DB のパスワードを自動ローテーションしたい。Secrets Manager と Parameter Store のどちらか。",
-      "back": "AWS Secrets Manager。自動ローテーション（RDS や Aurora のマスターユーザーの認証情報などは Lambda 不要のマネージドローテーション、それ以外は Lambda 関数を使う）と、リージョン間のレプリケーションを備える。Systems Manager Parameter Store は設定値や SecureString の保管に向き、標準パラメータは追加料金なしだが、シークレットの自動ローテーションの機能はない。",
+      "back": "AWS Secrets Manager。自動ローテーションと、リージョン間のレプリケーションを備える。ローテーションは、RDS や Aurora のマスターユーザーの認証情報などなら Lambda 不要のマネージドローテーション、それ以外は Lambda 関数を使う。Systems Manager Parameter Store は設定値や SecureString の保管に向き、標準パラメータは追加料金なしだが、シークレットの自動ローテーションの機能はない。",
       "taskStatements": ["1.2"],
       "services": ["AWS Secrets Manager", "AWS Systems Manager"],
       "tags": ["シークレット", "ローテーション", "使い分け"]

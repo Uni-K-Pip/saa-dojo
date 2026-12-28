@@ -20,7 +20,7 @@
     },
     {
       "id": "b",
-      "text": "車両ごとに同じクライアントから、車両 ID をパーティションキーにした PutRecord で、直前のシーケンス番号を SequenceNumberForOrdering に渡して Amazon Kinesis Data Streams に書き込む。保持期間を 2 日以上に延長し、3 つのアプリケーションがそれぞれ、シャード内の順に（分割・結合後は親シャードから）読む。",
+      "text": "車両 ID をパーティションキーにした PutRecord で、直前のシーケンス番号を SequenceNumberForOrdering に渡して Amazon Kinesis Data Streams に書き込む。保持期間を 2 日以上にし、各アプリケーションがシャード内の順に（分割・結合後は親シャードから）読む。",
       "correct": true,
       "rationale": "Kinesis Data Streams は、既定では、同じパーティションキーのレコードを同じシャードに振り分けます。車両ごとに同じクライアントから PutRecord で 1 件ずつ書き込み、2 件目からは直前の成功応答のシーケンス番号を SequenceNumberForOrdering に渡せば、送信順に並びます。保持期間（既定 24 時間、最長 365 日）を延ばせば、復旧後に、過去のデータを車両ごとに同じ順序で読み直せます。複数のコンシューマーが同じストリームを独立して読めます。"
     },
