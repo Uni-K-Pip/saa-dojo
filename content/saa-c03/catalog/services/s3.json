@@ -677,7 +677,7 @@
       "id": "s3.glacier-retrieval-tiers",
       "title": "S3 Glacier Flexible Retrieval の取り出しオプション",
       "kind": "feature",
-      "text": "S3 Glacier Flexible Retrieval のアーカイブは、RestoreObject の Tier で迅速（Expedited）・標準（Standard）・大容量（Bulk）から選んで取り出す。迅速は 250 MB 未満のオブジェクトなら通常 1〜5 分で取り出せる。標準は通常 3〜5 時間で、指定しない場合の既定。大容量は通常 5〜12 時間かかる。",
+      "text": "S3 Glacier Flexible Retrieval のアーカイブは、RestoreObject の Tier で迅速（Expedited）・標準（Standard）・大容量（Bulk）から選んで取り出す。迅速は、リクエストが受け付けられれば、250 MB 未満のオブジェクトを通常 1〜5 分で取り出せる。標準は通常 3〜5 時間で、指定しない場合の既定。大容量は通常 5〜12 時間かかる。",
       "depth": "core",
       "sources": [
         {
@@ -1394,7 +1394,7 @@
       "id": "s3.change-class-copyobject",
       "title": "既存のオブジェクトのストレージクラスの変更",
       "kind": "feature",
-      "text": "汎用バケットに保存済みのオブジェクトのストレージクラスは、新しいストレージクラスを指定し、CopyObject で同じ場所へコピーすると変更できる。CopyObject で一度にコピーできるのは 5 GB までである。バケットに S3 ライフサイクル設定を追加して、ストレージクラスを自動で変更させることもできる。",
+      "text": "汎用バケットに保存済みのオブジェクトのストレージクラスは、新しいストレージクラスを指定し、CopyObject で同じ場所へコピーすると変更できる。復元が必要なアーカイブ済みのオブジェクトは、先に復元する。CopyObject で一度にコピーできるのは 5 GB までである。バケットに S3 ライフサイクル設定を追加して、ストレージクラスを自動で変更させることもできる。",
       "depth": "detail",
       "sources": [
         {
@@ -2085,7 +2085,7 @@
       "id": "s3.update-encryption-in-place",
       "title": "コピーなしの SSE-S3 から SSE-KMS への変更",
       "kind": "feature",
-      "text": "S3 の汎用バケットでは、UpdateObjectEncryption 操作を使うと、データをコピーせずに、オブジェクトの暗号化を SSE-S3（S3 が管理するキー）から SSE-KMS（AWS KMS のキー）に変更できる。変更しても、ストレージクラス、最終更新日時、ETag は変わらない。S3 Glacier Flexible Retrieval や S3 Glacier Deep Archive のオブジェクトも、復元せずに変更できる。ライブレプリケーションの複製先には反映されないので、複製先も変更するなら別に操作する。",
+      "text": "S3 の汎用バケットでは、UpdateObjectEncryption 操作を使うと、データをコピーせずに、オブジェクトの暗号化を SSE-S3（S3 が管理するキー）から SSE-KMS（AWS KMS のキー）に変更できる。ただし、S3 Object Lock の保持期間かリーガルホールドが適用されているオブジェクトは、変更できない。変更しても、ストレージクラス、最終更新日時、ETag は変わらない。S3 Glacier Flexible Retrieval や S3 Glacier Deep Archive のオブジェクトも、復元せずに変更できる。ライブレプリケーションの複製先には反映されないので、複製先も変更するなら別に操作する。",
       "depth": "detail",
       "sources": [
         {
@@ -2235,7 +2235,7 @@
       "id": "s3.cloudwatch-storage-request-metrics",
       "title": "S3 の日次ストレージメトリクスとリクエストメトリクス",
       "kind": "feature",
-      "text": "S3 の汎用バケットでは、保存量をバイト数で示す BucketSizeBytes と、オブジェクトの総数を示す NumberOfObjects が、CloudWatch に 1 日 1 回報告される。リクエストメトリクスを有効にすると、リクエスト数なども 1 分間隔で確認できる。ただし、リクエストメトリクスのデータは、遅れたり届かなかったりすることがある。",
+      "text": "S3 の汎用バケットでは、バケットの保存量などのストレージメトリクスが、CloudWatch に 1 日 1 回報告される。リクエストメトリクスを有効にすると、リクエスト数なども 1 分間隔で確認できる。ただし、リクエストメトリクスのデータは、遅れたり届かなかったりすることがある。",
       "depth": "detail",
       "sources": [
         {
