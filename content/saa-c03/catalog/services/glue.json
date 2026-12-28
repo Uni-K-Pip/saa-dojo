@@ -424,7 +424,7 @@
       "id": "glue.job-update-catalog-partitions",
       "title": "ETL ジョブからカタログのパーティションを追加",
       "kind": "feature",
-      "text": "S3 に書き出す AWS Glue の ETL ジョブで enableUpdateCatalog を true にすると、ジョブが作った新しいパーティションを、クローラーを再実行せずに Data Catalog へ追加できる。ジョブで指定するパーティションキーは、カタログのテーブルと内容と順序をそろえる。updateBehavior を LOG にした場合は、書き出す DynamicFrame のスキーマが、テーブルのスキーマと同等か、テーブルの列の一部を含むときに限って、パーティションが追加される。対応する形式は、JSON・CSV・Avro・Parquet に限られ、governed テーブルには対応していない。",
+      "text": "S3 に書き出す AWS Glue の ETL ジョブでは、対応条件を満たす Data Catalog のテーブルを更新先に指定し、enableUpdateCatalog を true にすると、クローラーを再実行せずに、新しいパーティションを登録できる。ジョブのパーティションキーは、テーブルの定義と同じキーを、同じ順序で指定する必要がある。",
       "depth": "detail",
       "sources": [
         {
