@@ -1,15 +1,12 @@
 {
   "id": "api-gateway",
   "tier": 1,
-  "summary": "REST・HTTP・WebSocket の API を作成・公開・保護・監視するマネージドサービスである。認証・認可、スロットリング、カスタムドメインなどを備え、Lambda などのバックエンドの前面の入り口になる。",
+  "summary": "REST・HTTP・WebSocket の API を作成・公開・保護・監視するマネージドサービスである。認証・認可、スロットリング、カスタムドメインなどを備え、Lambda などのバックエンドへの入り口になる。",
   "chooseWhen": [
     {
       "text": "Lambda や HTTP バックエンドを公開するサーバーレスな API の入り口がほしいとき",
       "factRefs": [
         "api-gateway.lambda-integration"
-      ],
-      "alternatives": [
-        "elb"
       ]
     },
     {
@@ -47,7 +44,7 @@
       ]
     },
     {
-      "text": "統合の処理が、HTTP API で 30 秒、REST API で既定の上限の 29 秒を超えるとき（REST API は、リージョンとプライベートならクォータを引き上げられ、プロキシ統合なら応答のストリーミングでも超えられる）",
+      "text": "統合の処理が、HTTP API の 30 秒、REST API の既定の 29 秒を超えるとき（REST API は、リージョンとプライベートなら引き上げられるが、スロットリングのクォータを下げる必要が出ることがある）",
       "factRefs": [
         "api-gateway.integration-timeout"
       ]
