@@ -53,7 +53,7 @@ ECS で Fargate を使うときは、タスク定義の**タスクサイズ**（
 | 短時間のイベント駆動の処理 | Lambda |
 | 通常の Lambda 関数の上限（通常 30 分。Amazon MQ・DocumentDB のイベントソースマッピングは 14 分）を超える処理や、ECS・EKS でコンテナとして動かす処理で、サーバーを管理したくない | Fargate（ECS または EKS。GPU など、Fargate が対応しない要件がない場合） |
 | 既存の Kubernetes の資産・知識を活かす | Amazon EKS |
-| 自社のサーバーを EKS のノードとして使い、コントロールプレーンの管理は AWS に任せる（自社と AWS の間に信頼できる接続が必要。ノードは利用者が管理する） | Amazon EKS Hybrid Nodes |
+| 自社のサーバーを EKS のノードとして使い、コントロールプレーン（ノードの管理や、処理の割り当てを担う部分）の管理は AWS に任せる（自社と AWS の間に信頼できる接続が必要。ノードは利用者が管理する） | Amazon EKS Hybrid Nodes |
 | 自社やエッジのインフラで、コントロールプレーンも利用者が管理する（AWS との接続が途切れる環境での選択肢） | Amazon EKS Anywhere |
 | AWS ネイティブで、Kubernetes のコントロールプレーンを管理せずにシンプルに運用する | Amazon ECS |
 | ECS で、GPU などの特殊なハードウェア、特定のインスタンスタイプ、インスタンスの完全な制御が必要 | ECS の実行基盤に EC2（EC2 起動タイプ。AWS にインスタンスを管理させながら GPU を使うなら ECS Managed Instances） |

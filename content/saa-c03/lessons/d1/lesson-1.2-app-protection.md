@@ -63,11 +63,11 @@ createdBy: g2
 | HTTP リクエストのフラッド攻撃 | AWS WAF のレートベースのルール、Anti-DDoS マネージドルールグループ |
 | SQL インジェクション、クロスサイトスクリプティング | AWS WAF の SQL インジェクションや XSS の一致条件を使うルール（一般的な Web アプリケーションの脆弱性への防御にはマネージドルールグループも使える） |
 
-AWS WAF は、HTTP リクエストのヘッダーや本文などをルールで検査して、許可・ブロック・カウントなどを決める Web アプリケーションファイアウォールです。ルールをまとめた「ウェブ ACL」を、Amazon CloudFront、Application Load Balancer、Amazon API Gateway の REST API、AWS AppSync の GraphQL API、Amazon Cognito ユーザープールなどに関連付けて使います。
+AWS WAF は、HTTP リクエストのヘッダー、クエリ文字列（URL の ? より後ろの部分）、本文などをルールで検査して、許可・ブロック・カウントなどを決める Web アプリケーションファイアウォールです。ルールをまとめた「ウェブ ACL」を、Amazon CloudFront、Application Load Balancer、Amazon API Gateway の REST API、AWS AppSync の GraphQL API、Amazon Cognito ユーザープールなどに関連付けて使います。
 
 新しいルールは、まず Count アクションで試すと、一致するリクエストを数えるだけで、許可やブロックの扱いを変えずに確認できます。ウェブ ACL のロギングを有効にすると、リクエストの受信時刻や一致したルールなどを記録できます。
 
-レートベースのルールは、既定では送信元 IP アドレスごとにリクエストを数えます。送信元で分けずにまとめて数えるには、集約の選択肢で Count all を選びます。このとき、対象を絞る条件（スコープダウンステートメント）が必須で、その条件に合うリクエストだけを数えて制限します。
+レートベースのルールは、既定では送信元 IP アドレスごとにリクエストを数えます。送信元で分けずにまとめて数えるには、集約の選択肢で Count all を選びます（ルールの動作を決める Count アクションとは別の設定です）。このとき、対象を絞る条件（スコープダウンステートメント）が必須で、その条件に合うリクエストだけを数えて制限します。
 
 AWS Shield Advanced は有料の DDoS 対策で、保護対象のリソースについて、アプリケーションの可用性に影響する DDoS 攻撃の最中の Shield Response Team（SRT）の支援、DDoS 攻撃による料金の急増に対する、サービスクレジットの形のある程度の補填（コスト保護）などを追加します。SRT の利用には、対象の AWS サポートプランの契約も必要です（公式の文書は、Business Support+、ビジネスサポート、エンタープライズサポートを挙げています。このうちビジネスサポートの終了日は、AWS GovCloud (US) リージョンを除き、2027 年 1 月 1 日です）。
 
@@ -75,7 +75,7 @@ AWS Shield Advanced は有料の DDoS 対策で、保護対象のリソースに
 
 | サービス | 役割 |
 |---|---|
-| Amazon GuardDuty | CloudTrail の管理イベント、EC2 の VPC フローログ、DNS クエリログ（EC2 が AWS の DNS リゾルバーを使う場合）などを分析し、不審な通信や認証情報の悪用などの脅威を検出する。Malware Protection for S3 の機能では、選んだ S3 バケットに新しくアップロードされたオブジェクトのマルウェアも検査する。Runtime Monitoring の機能では、セキュリティエージェントを使って、ファイルアクセスやプロセス実行などの実行時の挙動を分析する |
+| Amazon GuardDuty | CloudTrail の管理イベント、EC2 の VPC フローログ、DNS クエリログ（EC2 が AWS の DNS リゾルバーを使う場合）などを分析し、不審な通信や認証情報の悪用などの脅威を検出する。Malware Protection for S3 の機能では、選んだ S3 バケットに新しくアップロードされたオブジェクトのマルウェアも検査する。Runtime Monitoring の機能では、セキュリティエージェントを使って、EC2、Amazon EKS、AWS Fargate 上の Amazon ECS を対象に、ファイルアクセスやプロセス実行などの実行時の挙動を分析する |
 | Amazon Macie | S3 汎用バケットにある、対応するストレージクラスとファイル形式のオブジェクトから、個人情報などの機密データを検出する |
 | Amazon Inspector | EC2、Amazon ECR のコンテナイメージ、Lambda 関数のソフトウェアパッケージの脆弱性と、EC2 のネットワーク到達可能性の問題を検出する。Lambda 標準スキャンは、関数とレイヤーに含まれる依存パッケージを調べる |
 | Amazon Detective | 検出結果をきっかけにした調査と根本原因の特定を助ける |
