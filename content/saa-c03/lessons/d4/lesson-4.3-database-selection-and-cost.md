@@ -82,7 +82,7 @@ RDS では MySQL、PostgreSQL、MariaDB、Oracle、SQL Server、Db2 のエンジ
 | 読み取りの負荷が高い | リードレプリカ、またはキャッシュ（ElastiCache） |
 | Aurora で I/O の料金が大きい | Aurora I/O-Optimized（読み書きの I/O に追加料金がない。ただし、Aurora Global Database でほかのリージョンへ複製する書き込み I/O には料金がかかる。I/O の支出が Aurora の総支出の 25% 以上なら向く） |
 | RDS のデータがどこまで増えるか読めない | 小さめのストレージで始めて、ストレージの自動スケーリングを有効にする |
-| SQL Server や、オンプレミスの Oracle のライセンス費用を減らしたい | SQL Server は Aurora PostgreSQL などへ作り替えて移行する。Oracle は Aurora PostgreSQL などのオープンソース互換のエンジンへ異種移行する |
+| SQL Server や、オンプレミスの Oracle のライセンス費用を減らしたい | SQL Server は Aurora PostgreSQL などへ作り替えて移行する。Oracle はオープンソースのエンジンへ異種移行する。Aurora PostgreSQL も移行先の候補になる |
 
 - **リザーブド DB インスタンス**: 1 年か 3 年の約束で、オンデマンドより安くなります。割引はインスタンスの時間料金だけが対象で、ストレージ、バックアップ、I/O は対象外です。購入した予約は取り消せません。
 - **支払い方法**: 前払いなし、一部前払い、全額前払いがあります。インスタンスクラスによっては、すべてを選べるとは限りません。前払いなしを選べるのは 1 年の予約だけです。
