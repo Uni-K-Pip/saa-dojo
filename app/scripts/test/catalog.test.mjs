@@ -76,7 +76,7 @@ describe('図鑑のスキーマ', () => {
     expect(issues(CatalogEntrySchema.safeParse(withFacts('iam', 101)))).toEqual(['エントリ iam の事実は 100 件までです（今は 101 件）']);
   });
 
-  it.each(['s3', 'ec2'])('%s の事実の件数は 150 件まで通り、151 件は拒む', (id) => {
+  it.each(['s3', 'ec2', 'vpc'])('%s の事実の件数は 150 件まで通り、151 件は拒む', (id) => {
     expect(issues(CatalogEntrySchema.safeParse(withFacts(id, 150)))).toEqual([]);
     expect(issues(CatalogEntrySchema.safeParse(withFacts(id, 151)))).toEqual([`エントリ ${id} の事実は 150 件までです（今は 151 件）`]);
   });
