@@ -741,7 +741,7 @@
       "id": "backup.cross-region-copy-encryption-key",
       "title": "別リージョンへのコピーを暗号化するキー",
       "kind": "feature",
-      "text": "AWS Backup のフル管理に対応するリソース（Amazon EFS など）のバックアップを別のリージョンへコピーすると、コピー先のボールトのキーで暗号化される。フル管理でないリソース（Amazon EBS など）のバックアップを同じアカウントの別のリージョンへコピーする場合は、コピー先のボールトのキーがカスタマーマネージドキーならそのキー、AWS Backup のマネージドキー（aws/backup）なら、コピー先のリージョンにある元のサービスのキーで暗号化される。ただし、暗号化されていない Aurora、DocumentDB、Neptune のクラスターのコピーは、暗号化されない。",
+      "text": "AWS Backup のフル管理に対応するリソース（Amazon EFS など）のバックアップを別のリージョンへコピーすると、コピー先のボールトのキーで暗号化される。フル管理でない Amazon EBS のバックアップを同じアカウントの別のリージョンへコピーする場合は、コピー先のボールトのキーがカスタマーマネージドキーなら、そのキーで暗号化される。ボールトのキーが AWS Backup のマネージドキー（aws/backup）なら、アカウントの EBS の既定のキーを変えていない限り、コピー先のリージョンの aws/ebs キーで暗号化される。",
       "depth": "detail",
       "sources": [
         {
@@ -753,7 +753,8 @@
           "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html"
         }
       ],
-      "checkedAt": "2026-12-28"
+      "checkedAt": "2026-12-28",
+      "recheck": "default-value"
     }
   ],
   "references": [

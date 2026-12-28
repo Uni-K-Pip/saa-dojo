@@ -39,9 +39,12 @@
       ]
     },
     {
-      "text": "同じ VPC の別の Wavelength Zone のインスタンスとは直接通信できないので、Zone 間の通信が前提の構成は避ける",
+      "text": "同じ VPC の別の Wavelength Zone にある EC2 インスタンスとは通信できない。Zone 間の通信が前提なら、Zone ごとに VPC を分けて Transit Gateway でつなぐ",
       "factRefs": [
         "wavelength.no-inter-zone"
+      ],
+      "alternatives": [
+        "transit-gateway"
       ]
     },
     {
@@ -172,9 +175,9 @@
     },
     {
       "id": "wavelength.no-inter-zone",
-      "title": "同じ VPC の異なる Wavelength Zone の間では通信できない",
+      "title": "同じ VPC の異なる Wavelength Zone の EC2 間は通信できない",
       "kind": "constraint",
-      "text": "同じ VPC にある、2 つの異なる Wavelength Zone の EC2 インスタンスは、互いに通信できない。Wavelength Zone の間で通信させるには、Zone ごとに VPC を作り、トランジットゲートウェイでつなぐ構成が推奨される。",
+      "text": "同じ VPC にある、2 つの異なる Wavelength Zone の EC2 インスタンスは、互いに通信できない。Wavelength Zone の間で通信させるには、Zone ごとに VPC を分ける構成が推奨される。VPC の間は、トランジットゲートウェイでつなげる。",
       "depth": "core",
       "sources": [
         {
