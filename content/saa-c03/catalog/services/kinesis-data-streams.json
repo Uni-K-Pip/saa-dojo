@@ -512,9 +512,9 @@
     },
     {
       "id": "kinesis-data-streams.put-record-ordering",
-      "title": "送った順に記録するには PutRecord で 1 件ずつ書き込む",
+      "title": "PutRecords は、書き込むレコードの順序を保証しない",
       "kind": "constraint",
-      "text": "Kinesis Data Streams の PutRecords は、複数のレコードを 1 回のリクエストで書き込むが、レコードの順序は保証しない。途中のレコードの書き込みが失敗しても、後続のレコードの処理は止まらないからである。送った順のまま読み取りたいときは、PutRecords ではなく PutRecord を使い、同じシャードに 1 件ずつ続けて書き込む。このとき、直前のレコードを書き込んだときに返されたシーケンス番号を SequenceNumberForOrdering に指定すると、同じクライアントから同じパーティションキーで書き込むレコードのシーケンス番号が、必ず増えていくことが保証される。指定しない場合、レコードは到着した時刻に基づいて、おおまかに並ぶ。",
+      "text": "Kinesis Data Streams の PutRecords は、複数のレコードを 1 回のリクエストで書き込むが、レコードの順序は保証しない。1 件の書き込みが失敗しても、後続のレコードの処理は止まらないからである。ストリームに書き込んだ順のまま読み取る必要があるときは、PutRecords ではなく PutRecord を使い、同じシャードに 1 件ずつ続けて書き込む。このとき、直前のレコードを書き込んだときに返されたシーケンス番号を、次の PutRecord の SequenceNumberForOrdering に指定すると、同じクライアントから同じパーティションキーで書き込むレコードのシーケンス番号が、必ず増えていくことが保証される。",
       "depth": "detail",
       "sources": [
         {

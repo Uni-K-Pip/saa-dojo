@@ -361,6 +361,24 @@
       "checkedAt": "2026-11-14"
     },
     {
+      "id": "s3.bucket-policy-vpce-conditions",
+      "title": "バケットへのアクセスを、特定の VPC エンドポイントや VPC を通るリクエストに限る",
+      "kind": "feature",
+      "text": "S3 のバケットポリシーでは、条件キー aws:SourceVpce や aws:SourceVpc を使って、バケットへのアクセスを、特定の VPC エンドポイントや特定の VPC を通るリクエストに限れる。aws:SourceVpce では、リクエストが通った VPC エンドポイントの ID を、aws:SourceVpc では、そのエンドポイントがある VPC の ID を、ポリシーに書いた値と比べる。値が一致しないリクエストを拒否（Deny）するように書くと、指定したエンドポイントや VPC を通らないアクセスは、すべて拒否される。aws:SourceVpc は、同じ VPC に複数のエンドポイントがあり、それらを通るアクセスをまとめて管理したいときに役立つ。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Controlling access from VPC endpoints with bucket policies",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies-vpc-endpoint.html"
+        },
+        {
+          "title": "AWS global condition context keys",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
       "id": "s3.multipart-upload",
       "title": "マルチパートアップロード",
       "kind": "feature",
@@ -1724,6 +1742,20 @@
         }
       ],
       "checkedAt": "2026-12-26"
+    },
+    {
+      "id": "s3.access-point-vpce-policy",
+      "title": "VPC からアクセスポイントを使うときの VPC エンドポイントポリシー",
+      "kind": "constraint",
+      "text": "VPC から S3 のアクセスポイントを使うには、VPC エンドポイントのアクセスポリシー（エンドポイントポリシー）を変更する。エンドポイントポリシーが、アクセスポイントと、その元になるバケットの両方へのアクセスを許可している場合にだけ、VPC からアクセスポイントを通して S3 に送るリクエストが成功する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Creating access points restricted to a virtual private cloud",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-vpc.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "s3.lifecycle-newer-noncurrent-versions",
