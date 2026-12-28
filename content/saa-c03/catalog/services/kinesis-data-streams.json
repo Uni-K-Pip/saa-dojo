@@ -514,7 +514,7 @@
       "id": "kinesis-data-streams.put-record-ordering",
       "title": "PutRecords は、書き込むレコードの順序を保証しない",
       "kind": "constraint",
-      "text": "Kinesis Data Streams の PutRecords は、複数のレコードを 1 回のリクエストで書き込むが、レコードの順序は保証しない。1 件の書き込みが失敗しても、後続のレコードの処理は止まらないからである。書き込む順序を保つ必要があるときは、PutRecords ではなく PutRecord を使い、同じシャードに 1 件ずつ続けて書き込む。このとき、直前のレコードを書き込んだときに返されたシーケンス番号を、次の PutRecord の SequenceNumberForOrdering に指定すると、同じクライアントから同じパーティションキーで書き込むレコードのシーケンス番号が、必ず増えていくことが保証される。",
+      "text": "Kinesis Data Streams の PutRecords は、複数のレコードを 1 回のリクエストで書き込むが、レコードの順序は保証しない。1 件の書き込みが失敗しても、後続のレコードの処理は止まらないからである。ストリームから、書き込んだ順のままレコードを読み取る必要があるときは、PutRecords ではなく PutRecord を使い、同じシャードに 1 件ずつ続けて書き込む。このとき、直前のレコードを書き込んだときに返されたシーケンス番号を、次の PutRecord の SequenceNumberForOrdering に指定すると、同じクライアントから同じパーティションキーで書き込むレコードのシーケンス番号が、必ず増えていくことが保証される。",
       "depth": "detail",
       "sources": [
         {
