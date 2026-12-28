@@ -581,8 +581,8 @@
       "id": "rds.database-insights",
       "title": "データベース負荷の可視化（Database Insights）",
       "kind": "feature",
-      "text": "CloudWatch Database Insights のダッシュボードは、既存の RDS のモニタリング機能を拡張したもので、RDS のデータベースの負荷を可視化し、待機イベント、SQL ステートメント、ホスト、ユーザーで絞り込める。負荷の原因になっているクエリを調べる用途に使う。",
-      "examPoint": "負荷の原因の SQL を特定したい要件は、Database Insights。Performance Insights の提供終了日は 2026 年 7 月 31 日で、その利用者は Database Insights に移された。",
+      "text": "CloudWatch Database Insights は、既存の RDS のモニタリング機能を拡張したものである。ダッシュボードで、対応する RDS の DB インスタンスの負荷を可視化し、待機イベント、SQL ステートメント、ホスト、ユーザーで絞り込める。負荷の原因になっているクエリを調べる用途に使う。",
+      "examPoint": "負荷の原因の SQL を特定したい要件は、Database Insights。Performance Insights のサポート終了日は 2026 年 7 月 31 日で、その利用者は Database Insights に移された。",
       "depth": "core",
       "sources": [
         {
@@ -1465,7 +1465,7 @@
       "id": "rds.database-insights-standard-mode",
       "title": "Database Insights の Standard モード",
       "kind": "feature",
-      "text": "CloudWatch Database Insights では、既定の Standard モードでも、対応する RDS の DB インスタンスの負荷の主な要因を、SQL や待機イベント（SQL が実行を続けるために待つ出来事）などの区分ごとに分析できる。クエリごとの詳細なメトリクスとデータベースのカウンターメトリクスの収集をオフにすると、その DB インスタンスの詳細な性能の履歴は、Database Insights で見られなくなる。",
+      "text": "CloudWatch Database Insights では、既定の Standard モードでも、対応する RDS の DB インスタンスの負荷の主な要因を、SQL や待機イベント（SQL の実行を待たせる出来事）などの区分ごとに分析できる。クエリごとの詳細なメトリクスとデータベースのカウンターメトリクスの収集をオフにすると、その DB インスタンスの詳細な性能の履歴は、Database Insights で見られなくなる。",
       "depth": "detail",
       "sources": [
         {
@@ -1488,7 +1488,7 @@
       "id": "rds.storage-modification-limits",
       "title": "ストレージを続けて変更するときの制限",
       "kind": "constraint",
-      "text": "RDS の DB インスタンスでストレージのサイズか種類の変更が始まると、ストレージの最適化が完了するまで、サイズ、性能、種類の変更を新たに要求できない。ストレージの変更は、どの 24 時間を取っても最大 4 回までである。この 2 つの制限は自動スケーリングにもあるため、大量のデータを読み込むときにストレージが満杯になるのを、完全には防げない。",
+      "text": "RDS の DB インスタンスでストレージのサイズか種類の変更が始まると、ストレージの最適化が完了するまで、サイズ、性能、種類の変更を新たに要求できない。ストレージの変更は、どの 24 時間を取っても最大 4 回までである。自動スケーリングにも、最適化が終わるまでの待ち時間と変更の回数の制限があるため、大量のデータを読み込むときにストレージが満杯になるのを、完全には防げない。",
       "depth": "detail",
       "sources": [
         {

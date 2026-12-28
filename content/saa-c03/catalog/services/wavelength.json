@@ -1,27 +1,24 @@
 {
   "id": "wavelength",
   "tier": 2,
-  "summary": "AWS Wavelength は、通信事業者のネットワークのエッジに標準的な AWS のコンピューティングとストレージを展開し、モバイル端末やエンドユーザーへ低レイテンシーで提供するサービス。VPC を Wavelength Zone へ拡張して使う。",
+  "summary": "AWS Wavelength は、通信事業者のネットワークのエッジでアプリケーションを動かし、モバイル端末やエンドユーザーに低レイテンシーで届けるサービス。VPC を Wavelength Zone へ拡張して使う。",
   "chooseWhen": [
     {
-      "text": "モバイル端末やエンドユーザーへ、アプリケーションを低レイテンシーで提供したい",
+      "text": "Wavelength Zone と同じ都市圏にいて、その通信事業者のネットワークを使う端末へ、アプリケーションを低レイテンシーで提供したい",
       "factRefs": [
         "wavelength.edge-compute",
         "wavelength.latency-scope"
       ]
     },
     {
-      "text": "通信事業者のネットワークのエッジで EC2 を動かし、リージョンの AWS サービスとも通信させたい",
+      "text": "通信事業者のネットワークのエッジで EC2 を動かし、親リージョンの AWS サービスとも通信させたい",
       "factRefs": [
         "wavelength.edge-compute",
         "wavelength.subnet-vpc"
-      ],
-      "alternatives": [
-        "ec2"
       ]
     },
     {
-      "text": "通信事業者のネットワーク上のデバイスから、Wavelength Zone のアプリケーションへ直接接続させたい",
+      "text": "通信事業者のネットワークにつながった端末から、キャリアゲートウェイを通って、その Wavelength Zone のアプリケーションへ接続させたい",
       "factRefs": [
         "wavelength.carrier-gateway"
       ]
@@ -29,7 +26,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "低レイテンシーが得られるのは同じ都市圏・同じ通信事業者のデバイスに限られ、広い地域の利用者向けには別の手段を検討する",
+      "text": "1 つの Wavelength Zone で、同じ都市圏と同じ通信事業者のネットワークの範囲を超えて、低レイテンシーで提供したい",
       "factRefs": [
         "wavelength.latency-scope"
       ],
@@ -39,7 +36,7 @@
       ]
     },
     {
-      "text": "同じ VPC の別の Wavelength Zone にある EC2 インスタンスとは通信できない。Zone 間の通信が前提なら、Zone ごとに VPC を分けて Transit Gateway でつなぐ",
+      "text": "同じ VPC の異なる Wavelength Zone にある EC2 インスタンスどうしを通信させたい（通信できないので、Zone ごとに VPC を分け、Transit Gateway でつなぐ）",
       "factRefs": [
         "wavelength.no-inter-zone"
       ],
@@ -48,7 +45,7 @@
       ]
     },
     {
-      "text": "Dedicated Instances・Dedicated Hosts が必要な構成や、オンデマンドと Instance Savings Plan 以外の購入オプションが前提の構成には向かない",
+      "text": "Dedicated Instances や Dedicated Hosts が必要な構成や、スポットインスタンスのように、オンデマンド以外でインスタンスを起動する構成",
       "factRefs": [
         "wavelength.ec2-restrictions",
         "wavelength.pricing"
