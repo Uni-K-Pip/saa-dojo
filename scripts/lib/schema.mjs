@@ -331,7 +331,7 @@ const CatalogPointSchema = z
 
 // 1エントリの事実の件数の上限（docs/service-catalog-design.md の U-16）。例外のサービスだけ、下の表に書く
 export const CATALOG_FACT_LIMIT = 100;
-export const CATALOG_FACT_LIMIT_BY_ENTRY = Object.freeze({ s3: 150, ec2: 150 });
+export const CATALOG_FACT_LIMIT_BY_ENTRY = Object.freeze({ s3: 150, ec2: 150, vpc: 150 });
 export const catalogFactLimit = (entryId) => (Object.hasOwn(CATALOG_FACT_LIMIT_BY_ENTRY, entryId) ? CATALOG_FACT_LIMIT_BY_ENTRY[entryId] : CATALOG_FACT_LIMIT);
 
 // 図鑑のエントリ（1サービス1ファイル。content/saa-c03/catalog/services/<id>.json）
