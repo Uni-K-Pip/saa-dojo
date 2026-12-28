@@ -429,8 +429,8 @@
       "id": "eventbridge.guardduty-findings",
       "title": "GuardDuty の検出結果をルールで絞って自動対応する",
       "kind": "integration",
-      "text": "GuardDuty は検出結果を自動的に EventBridge へイベントとして送る。ただし、抑制ルールによって自動でアーカイブされた検出結果は送らない。既定のバスに、source が aws.guardduty のイベントを拾うルールを作り、detail の severity などの値でイベントパターンを絞り込み、Lambda 関数や SNS トピックをターゲットにすると、重大度が高い検出結果にだけ自動で対応や通知ができる。",
-      "examPoint": "検出結果への自動対応は、EventBridge のルール＋ Lambda や SNS。",
+      "text": "GuardDuty は検出結果を自動的に EventBridge へイベントとして送る。ただし、抑制ルールによって自動でアーカイブされた検出結果は送らない。既定のバスに、source が aws.guardduty で、detail の severity が高い値のイベントを拾うルールを作り、Lambda 関数や SNS トピックをターゲットにすると、重大度が高い検出結果にだけ自動で対応や通知ができる。",
+      "examPoint": "GuardDuty の検出結果は、EventBridge のルールで拾い、Lambda で自動対応するか、SNS で通知する。",
       "depth": "core",
       "sources": [
         {
@@ -616,7 +616,7 @@
       "id": "eventbridge.scheduler-execution-role",
       "title": "Scheduler の実行ロールに要る権限",
       "kind": "constraint",
-      "text": "EventBridge Scheduler は、実行ロールと呼ぶ IAM ロールを引き受けて、ターゲットを呼び出す。多くの AWS サービスの API 操作を呼び出せるユニバーサルターゲットでは、実行ロールに、呼び出す API 操作の権限が必要である。例えば、Amazon RDS の DB インスタンスを起動するなら rds:StartDBInstance、停止するなら rds:StopDBInstance の権限が要る。",
+      "text": "EventBridge Scheduler は、実行ロールと呼ぶ IAM ロールを引き受けて、ターゲットを呼び出す。多くの AWS サービスの API 操作を呼び出せるユニバーサルターゲットでは、実行ロールに、呼び出す API 操作の権限が必要である。例えば、Amazon RDS の DB クラスターを停止する StopDBCluster を呼び出すなら、rds:StopDBCluster の権限が要る。",
       "depth": "detail",
       "sources": [
         {
@@ -628,8 +628,8 @@
           "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/managing-targets-universal.html"
         },
         {
-          "title": "Actions, resources, and condition keys for Amazon RDS",
-          "url": "https://docs.aws.amazon.com/service-authorization/latest/reference/list_rds.html"
+          "title": "Amazon EventBridge Scheduler Targets Construct Library | AWS CDK Reference",
+          "url": "https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_scheduler_targets-readme.html"
         }
       ],
       "checkedAt": "2026-12-28"
