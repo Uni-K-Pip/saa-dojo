@@ -42,7 +42,7 @@ createdBy: w2a
 | Amazon Managed Service for Apache Flink（旧称 Amazon Kinesis Data Analytics for Apache Flink） | ストリームのデータをリアルタイムに処理し、時間のウィンドウで集計する |
 | Kinesis Video Streams | 動画を取り込み、ライブでも録画でも再生できる |
 
-> なお、SQL でストリームを処理していた Amazon Kinesis Data Analytics for SQL Applications は提供の終了が決まったサービスです。AWS の計画では、2025 年 10 月 15 日から新しいアプリケーションを作成できず、2026 年 1 月 27 日からは既存のアプリケーションも削除の対象になり、起動も操作もできません。AWS は、既存のアプリケーションを 2025 年 10 月 15 日より前に Amazon Managed Service for Apache Flink や Amazon Managed Service for Apache Flink Studio へ移行するよう推奨していました。いまストリームを処理するなら、Amazon Managed Service for Apache Flink を検討します。
+> なお、SQL でストリームを処理していた Amazon Kinesis Data Analytics for SQL Applications は、提供を終了したサービスです。2025 年 10 月 15 日から新しいアプリケーションを作成できず、2026 年 1 月 27 日からは既存のアプリケーションも削除の対象で、起動も操作もできません。AWS が推奨する移行先は、Amazon Managed Service for Apache Flink か Amazon Managed Service for Apache Flink Studio です。いまストリームを処理するなら、Amazon Managed Service for Apache Flink を検討します。
 
 ## 使い分け
 
