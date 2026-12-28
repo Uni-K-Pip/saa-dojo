@@ -245,6 +245,20 @@
       "recheck": "default-value"
     },
     {
+      "id": "sqs.visibility-timeout-setting",
+      "title": "可視性タイムアウトは、処理と削除にふだんかかる最長の時間を目安にする",
+      "kind": "feature",
+      "text": "SQS の可視性タイムアウトは、最初は、アプリケーションがメッセージの処理と削除にふだんかける最長の時間に合わせて設定する。処理中に切れると、まだ削除していないメッセージがまた見えるようになり、別の受け手が同じ処理を始めることがある。長すぎると、処理されなかったメッセージが再び見えるのが遅くなり、再試行が遅れることがある。必要な時間が分からなければ、短めに設定し、必要に応じて延長する。延長しても、最初に受信したときから 12 時間が上限である。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Amazon SQS visibility timeout",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
       "id": "sqs.visibility-timeout-limit",
       "title": "可視性タイムアウトは最大 12 時間",
       "kind": "quota",
