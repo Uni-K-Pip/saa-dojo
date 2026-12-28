@@ -190,6 +190,34 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "network-firewall.domain-list-wildcard",
+      "title": "ドメインリストの先頭のドットで一致範囲が変わる",
+      "kind": "feature",
+      "text": "AWS Network Firewall のドメインリストに「abc.example.com」のように名前をそのまま指定すると、そのドメインだけに一致する。「.example.com」のように先頭にドットを付けると、example.com 自体と、そのすべてのサブドメインに一致する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Stateful domain list rule groups in AWS Network Firewall",
+          "url": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-domain-names.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "network-firewall.domain-list-no-port-scope",
+      "title": "ドメインリストでは照合をポートで絞れない",
+      "kind": "constraint",
+      "text": "AWS Network Firewall のドメインリストのルールグループでは、照合の対象を特定のポートに絞ることはできない。ドメインの照合をポートで制限したい場合は、ドメインリストを使わず、プロトコルやポートを明示する Suricata 互換のステートフルルールなどを使う。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Stateful domain list rule groups in AWS Network Firewall",
+          "url": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-domain-names.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "references": [
@@ -208,5 +236,5 @@
   ],
   "createdBy": "cx28",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

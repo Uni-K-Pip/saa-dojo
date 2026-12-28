@@ -4,14 +4,13 @@
   "summary": "SSL/TLS 証明書の発行・保管・更新を引き受けるサービスである。パブリック証明書とプライベート証明書を扱え、ロードバランサーや CloudFront などの連携サービスに証明書を設定できる。",
   "chooseWhen": [
     {
-      "text": "ALB や CloudFront などの連携サービスで HTTPS を終端し、証明書の運用を任せたい",
+      "text": "ALB や CloudFront などの連携サービスに ACM の証明書を設定して、HTTPS を使いたい",
       "factRefs": [
-        "acm.integrated-services",
-        "acm.no-extra-charge"
+        "acm.integrated-services"
       ]
     },
     {
-      "text": "証明書の更新作業を自動化したい（DNS 検証のパブリック証明書を使う）",
+      "text": "連携サービスで使うパブリック証明書を、DNS 検証で自動更新したい（検証用の CNAME レコードは残しておく）",
       "factRefs": [
         "acm.dns-validation-auto-renewal"
       ]
@@ -25,20 +24,19 @@
   ],
   "avoidWhen": [
     {
-      "text": "インポートした証明書の更新まで自動化したい（自動更新の対象外なので自分で入れ替える）",
+      "text": "インポートした証明書の更新まで、ACM のマネージド更新に任せたい（インポートした証明書の更新と入れ替えは、利用者が行う）",
       "factRefs": [
         "acm.imported-no-auto-renewal"
       ]
     },
     {
-      "text": "DNS を編集できず E メール検証を使うと、更新のたびにドメイン管理者の承認が要る",
+      "text": "DNS を編集できず、E メール検証のパブリック証明書を更新し続けたい（ACM は 2027 年 9 月 30 日に、この証明書の更新を終了する）",
       "factRefs": [
-        "acm.email-validation-renewal",
         "acm.email-validation-deprecation"
       ]
     },
     {
-      "text": "EC2 インスタンスに ACM の証明書を直接関連づけたい（Nitro Enclaves が必要で、通常は ACME を使う）",
+      "text": "Nitro Enclaves を使わない EC2 インスタンスに、ACM が管理する証明書を直接関連づけたい",
       "factRefs": [
         "acm.ec2-nitro-enclaves-acme"
       ]
@@ -67,9 +65,9 @@
     },
     {
       "id": "acm.email-validation-deprecation",
-      "title": "E メール検証は廃止の予定",
+      "title": "パブリック証明書の E メール検証は非推奨で、終了の時期は 2027 年",
       "kind": "constraint",
-      "text": "ACM のドキュメントによると、2027 年を通じて、新しいパブリック証明書と更新に対する E メール検証は廃止される予定で、DNS 検証を使うよう案内されている。E メール検証は新規には選ばない。",
+      "text": "ACM のパブリック証明書の E メール検証は非推奨である。新しい証明書の申請に対する E メール検証の提供の終了日は 2027 年 3 月 31 日、E メール検証で発行した証明書の更新の終了日は 2027 年 9 月 30 日である。ACM から直接発行するパブリック証明書では、ドメインの DNS 設定を変更できるなら、DNS 検証が推奨される。",
       "depth": "detail",
       "tags": [
         "検証"
@@ -78,9 +76,13 @@
         {
           "title": "AWS Certificate Manager email validation",
           "url": "https://docs.aws.amazon.com/acm/latest/userguide/email-validation.html"
+        },
+        {
+          "title": "AWS Certificate Manager FAQs | Certificate Management | Amazon Web Services",
+          "url": "https://aws.amazon.com/certificate-manager/faqs/"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-28",
       "recheck": "end-of-life"
     },
     {
@@ -343,15 +345,59 @@
       "id": "acm.exportable-public-certificate",
       "title": "エクスポート可能として発行したパブリック証明書は、持ち出して使える",
       "kind": "feature",
-      "text": "エクスポートできる証明書として発行した ACM のパブリック証明書は、エクスポートして、EC2 インスタンス、コンテナ、オンプレミスのホストなどで使える。",
+      "text": "エクスポートできる証明書として発行した ACM のパブリック証明書は、エクスポートして、EC2 インスタンス、コンテナ、オンプレミスのホストなどで使える。エクスポートした証明書をサーバーなどに配備する作業は、ACM が証明書を更新したあとも、利用者が管理する。",
       "depth": "detail",
       "sources": [
         {
           "title": "What is AWS Certificate Manager?",
           "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html"
+        },
+        {
+          "title": "AWS Certificate Manager exportable public certificates",
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-exportable-certificates.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "acm.route53-create-records",
+      "title": "ACM から Route 53 に検証用レコードを作れる条件",
+      "kind": "integration",
+      "text": "ACM のパブリック証明書の DNS 検証では、ドメインの公開 DNS を Route 53 で管理し、そのホストゾーンに書き込む権限があれば、検証前のドメインの検証用 CNAME レコードを ACM のコンソールから作成できる。ACM と Route 53 に別々のアカウントでログインしている場合は、この作成ボタンを使えないことがある。Route 53 以外の DNS を使う場合は、ACM が示す CNAME の情報を手動で DNS に追加する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS Certificate Manager DNS validation",
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html"
+        },
+        {
+          "title": "Troubleshoot DNS validation problems",
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/troubleshooting-DNS-validation.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "acm.renewal-keeps-arn",
+      "title": "ACM が更新しても証明書の ARN は変わらない",
+      "kind": "feature",
+      "text": "ACM が発行したパブリック証明書は、ACM が更新しても ARN が変わらない。この証明書を CloudFront などの連携サービスで使っていれば、更新後の証明書は ACM が自動で配備する。ACM が更新後の証明書を取得してから、それを使う AWS リソースに配備されるまでに、遅れが生じることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managed certificate renewal in AWS Certificate Manager",
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html"
+        },
+        {
+          "title": "AWS Certificate Manager FAQs",
+          "url": "https://aws.amazon.com/certificate-manager/faqs/"
+        },
+        {
+          "title": "Troubleshoot managed certificate renewal",
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/troubleshooting-renewal.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "references": [
@@ -366,5 +412,5 @@
   ],
   "createdBy": "sc2",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

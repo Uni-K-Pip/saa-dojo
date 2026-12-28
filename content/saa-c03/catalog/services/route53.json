@@ -891,6 +891,60 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "route53.cloudwatch-alarm-supported-types",
+      "title": "ヘルスチェックに使える CloudWatch アラームの条件",
+      "kind": "constraint",
+      "text": "Route 53 のヘルスチェックで監視できる CloudWatch アラームは、ヘルスチェックと同じ AWS アカウントにある物だけである。Route 53 は、標準解像度のメトリクスと、平均、最小、最大、合計、サンプル数の統計を使うアラームに対応し、高解像度のメトリクスと拡張統計には対応しない。複数のメトリクスを数式（Metric Math）で照会するアラームには対応しない。「M out of N」のアラームにも対応しない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Types of Amazon Route 53 health checks",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-types.html"
+        },
+        {
+          "title": "Alarm evaluation",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-evaluation.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "route53.weighted-no-mixed-policy",
+      "title": "同じ名前とタイプで加重とシンプルは混在できない",
+      "kind": "constraint",
+      "text": "Route 53 の加重ルーティングでは、まとめるレコードのすべてに、同じ名前とタイプを指定する。1 つのホストゾーン（ドメインのレコードをまとめて管理する入れ物）の中で、加重ルーティングのレコードと名前もタイプも同じレコードを、シンプルルーティングなどの加重以外のルーティングポリシーで作ることはできない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Values specific for weighted records",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-values-weighted.html"
+        },
+        {
+          "title": "Simple routing",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-simple.html"
+        },
+        {
+          "title": "Amazon Route 53 FAQs",
+          "url": "https://aws.amazon.com/route53/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "route53.edns-client-subnet-location",
+      "title": "利用者の場所の推定に使う IP アドレス",
+      "kind": "feature",
+      "text": "Route 53 の位置情報ルーティングでは、DNS リゾルバーが edns-client-subnet という拡張に対応していれば、リゾルバーが送る短縮された利用者の IP アドレスから、利用者の場所を判断する。対応していなければ、リゾルバーの送信元 IP アドレスから利用者の場所を推測する。プライベートホストゾーンには、この拡張の仕組みは適用されない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How Amazon Route 53 uses EDNS0 to estimate the location of a user",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-edns0.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "references": [
@@ -909,5 +963,5 @@
   ],
   "createdBy": "cx4",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

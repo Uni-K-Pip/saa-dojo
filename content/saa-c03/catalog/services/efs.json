@@ -761,6 +761,72 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "efs.access-point-optional-settings",
+      "title": "アクセスポイントのルートとユーザーは別々の任意設定",
+      "kind": "feature",
+      "text": "Amazon EFS のアクセスポイントを作るとき、ルートディレクトリのパスと POSIX ユーザー（ユーザー ID とグループ ID）は、どちらも任意の設定である。アクセスポイントのルートは、既定では / である。アクセスポイントを通したリクエストに、決まったユーザーとグループを強制するには、作るときに POSIX ユーザーを指定する必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Creating access points",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/create-access-point.html"
+        },
+        {
+          "title": "Enforcing a user identity using an access point",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/enforce-identity-access-points.html"
+        }
+      ],
+      "checkedAt": "2026-12-28",
+      "recheck": "default-value"
+    },
+    {
+      "id": "efs.replication-existing-destination",
+      "title": "既存のファイルシステムを複製先にする条件",
+      "kind": "constraint",
+      "text": "EFS レプリケーションでは、既存のファイルシステムも複製先にできる。ソースも複製先も、ほかのレプリケーション設定で使っていない物を選ぶ。複製先では、既定で有効なレプリケーション上書き保護を先に無効にする。ソースが暗号化されていれば、複製先も暗号化されている必要がある。複製先だけが暗号化されている場合、フェイルオーバーのあと、ソースへフェイルバックできない。複製先が別の AWS アカウントにある場合は、EFS に複製を許可する IAM ロールと、両方のファイルシステムのリソースポリシーも要る。最初に設定するとき、EFS はソースに合わせて、複製先のデータを書き込んだり削除したりする。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Configuring replication to an existing EFS file system",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/replicate-existing-destination.html"
+        }
+      ],
+      "checkedAt": "2026-12-28",
+      "recheck": "default-value"
+    },
+    {
+      "id": "efs.replication-time-since-last-sync",
+      "title": "複製の遅れを TimeSinceLastSync で監視する",
+      "kind": "feature",
+      "text": "EFS レプリケーションでは、CloudWatch の TimeSinceLastSync メトリクスで、複製先への最後の同期が成功してからの経過時間を秒単位で監視できる。最後に同期が成功した時点より前にソースで行われたデータの変更は、複製先に複製されている。それより後の変更は、完全には複製されていないことがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CloudWatch metrics for Amazon EFS",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/efs-metrics.html"
+        },
+        {
+          "title": "Viewing replication details",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/monitoring-replication-status.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "efs.standard-latency",
+      "title": "EFS Standard の読み書きの遅延の目安",
+      "kind": "feature",
+      "text": "Amazon EFS の Regional のファイルシステムで General Purpose パフォーマンスモードを使う場合、EFS Standard ストレージクラスの最初の 1 バイトまでの遅延は、最良の条件で、読み取りが約 1 ミリ秒、書き込みが約 2.7 ミリ秒である。実際の値は、ネットワークやワークロードなどによって変わることがある。低頻度アクセス（IA）と Archive のストレージクラスでは、最初の 1 バイトまでの遅延が数十ミリ秒になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EFS performance specifications",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [
@@ -784,5 +850,5 @@
   ],
   "createdBy": "cx19",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

@@ -74,7 +74,7 @@
       "title": "最小・希望・最大の容量",
       "kind": "feature",
       "text": "EC2 Auto Scaling は、EC2 インスタンスを Auto Scaling グループにまとめる。グループに最小容量と最大容量を設定でき、希望容量を指定すると、その容量を保つように管理する。スケーリングポリシーを設定すると、需要に応じてインスタンスを起動・終了できる。",
-      "examPoint": "スケーリングポリシーによる増減の範囲は最小容量と最大容量で決まり、希望容量が目標になる。",
+      "examPoint": "スケーリングポリシーは、最小容量と最大容量の範囲内で、希望容量を増減する。",
       "depth": "core",
       "sources": [
         {
@@ -84,9 +84,28 @@
         {
           "title": "Auto Scaling benefits for application architecture",
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html"
+        },
+        {
+          "title": "Step and simple scaling policies for Amazon EC2 Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "ec2-auto-scaling.desired-within-limits",
+      "title": "希望容量は、最小容量から最大容量までの範囲で指定する",
+      "kind": "constraint",
+      "text": "Auto Scaling グループの希望容量は、グループの最小容量以上、最大容量以下でなければならない。この範囲は、スケーリングポリシーで増減するときだけでなく、希望容量を手動で変更するときにも適用される。スケジュールされたアクションで希望容量を変更するときは、そのアクションで新しい最小容量と最大容量を指定しなければ、グループの現在の最小容量と最大容量が適用される。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Set scaling limits for your Auto Scaling group",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-capacity-limits.html"
+        }
+      ],
+      "checkedAt": "2026-12-28",
+      "recheck": "default-value"
     },
     {
       "id": "ec2-auto-scaling.multi-az-balance",
@@ -279,23 +298,23 @@
       "id": "ec2-auto-scaling.warmup-excludes-metrics",
       "title": "ウォームアップ中のインスタンスの扱い",
       "kind": "feature",
-      "text": "スケールアウトで起動したインスタンスは、InService になりウォームアップが終わるまで、グループの集約メトリクスに含まれない。ウォームアップ中は、ウォームアップ中でないインスタンスの値がしきい値を超えたときだけスケールアウトし、スケールインはウォームアップが終わるまで止まる。",
+      "text": "ターゲット追跡スケーリングとステップスケーリングでは、新しく起動したインスタンスのメトリクスは、ウォームアップが終わるまで、Auto Scaling グループの EC2 インスタンスのメトリクスの集計に含まれない。ウォームアップ中は、ウォームアップ中でないインスタンスのメトリクスの値が、ターゲット追跡では目標値を、ステップスケーリングではスケールアウト用のアラームのしきい値を超えたときだけ、さらにスケールアウトする。スケールアウトで追加したインスタンスのウォームアップが終わるまで、これらのポリシーによるスケールインは行われない。",
       "depth": "core",
       "sources": [
         {
-          "title": "Set the default instance warmup for an Auto Scaling group",
+          "title": "Set the default instance warmup for an Auto Scaling group - Amazon EC2 Auto Scaling",
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-default-instance-warmup.html"
         },
         {
-          "title": "Amazon EC2 Auto Scaling lifecycle hooks",
-          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html"
+          "title": "Target tracking scaling policies for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"
         },
         {
-          "title": "Target tracking scaling policies for Amazon EC2 Auto Scaling",
-          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"
+          "title": "Step and simple scaling policies for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "ec2-auto-scaling.warmup-fallbacks",
@@ -316,8 +335,8 @@
       "id": "ec2-auto-scaling.target-tracking",
       "title": "ターゲット追跡スケーリング",
       "kind": "feature",
-      "text": "ターゲット追跡スケーリングは、メトリクスと目標値（たとえば平均 CPU 使用率 50%）を決めると、その値を保つようにグループの容量を調整する。CloudWatch アラームは EC2 Auto Scaling が作成・管理するので、編集や削除をしない。複数のポリシーがあれば、どれかがスケールアウトできる状態なら増やし、すべてがスケールインできる状態のときだけ減らす。",
-      "examPoint": "需要に比例して台数を調整する場合、最初に選ぶのはターゲット追跡スケーリング。",
+      "text": "ターゲット追跡スケーリングは、メトリクスと目標値（たとえば平均 CPU 使用率 50%）を決めると、その値を保つようにグループの容量を調整する。CloudWatch アラームは EC2 Auto Scaling が作成・管理するので、編集や削除をしない。メトリクスの異なるポリシーを併用すると、どれかがスケールアウトできる状態なら増やす。減らすのは、スケールインを有効にしたポリシーがすべて、スケールインできる状態のときだけである。",
+      "examPoint": "平均 CPU 使用率などを目標値の近くに保つように台数を増減するには、ターゲット追跡スケーリングを使う。",
       "depth": "core",
       "sources": [
         {
@@ -325,7 +344,7 @@
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "ec2-auto-scaling.target-tracking-metrics",
@@ -621,7 +640,7 @@
       "id": "ec2-auto-scaling.eip-ebs-not-retained",
       "title": "置換時に引き継がれないもの",
       "kind": "constraint",
-      "text": "インスタンスが終了されると、関連付けられていた Elastic IP アドレスは関連付けが外れ、新しいインスタンスへは自動で関連付けられない。アタッチされていた EBS ボリュームも、デタッチされるか DeleteOnTermination に従って削除される。必要な場合は、手動で関連付けるか、ライフサイクルフックによる仕組みで自動にする。",
+      "text": "インスタンスが終了されると、関連付けられていた Elastic IP アドレスは外れ、新しいインスタンスへは自動で関連付けられない。アタッチされていた EBS ボリュームも、デタッチされるか、DeleteOnTermination の設定に従って削除される。Elastic IP アドレスや残ったボリュームを新しいインスタンスで使うには、手動で付け直すか、ライフサイクルフックを使う仕組みで自動にする。",
       "depth": "detail",
       "sources": [
         {
@@ -629,7 +648,7 @@
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "ec2-auto-scaling.no-extra-charge",
@@ -1200,6 +1219,20 @@
       ],
       "recheck": "default-value",
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ec2-auto-scaling.termination-oldest-policies",
+      "title": "古いインスタンスや古い起動テンプレートを優先する終了ポリシー",
+      "kind": "feature",
+      "text": "EC2 Auto Scaling は、終了ポリシーよりも、有効な AZ の間の台数の均衡を優先する。Auto Scaling のヘルスチェックで異常と判定されたインスタンスは、終了ポリシーの評価の対象にならない。終了ポリシーの OldestInstance は、グループの中で最も古いインスタンスを選ぶが、AZ 間の均衡のために、新しいインスタンスが先に終了することもある。OldestLaunchTemplate は、現在のものではない起動テンプレートを使うインスタンスを先に選び、次に、現在の起動テンプレートの最も古いバージョンを使うインスタンスを選ぶ。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Configure termination policies for Amazon EC2 Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-termination-policies.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [
@@ -1223,5 +1256,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

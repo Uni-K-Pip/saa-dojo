@@ -179,21 +179,21 @@
     },
     {
       "id": "rds-proxy.writer-only-target",
-      "title": "RDS では書き込み側の DB インスタンスだけを対象にする",
+      "title": "レプリケーション構成の RDS DB インスタンスで対象にできるのはライターだけ",
       "kind": "constraint",
       "text": "レプリケーション構成の RDS DB インスタンスでは、プロキシを関連付けられるのはライターの DB インスタンスだけで、リードレプリカには関連付けられない。",
       "depth": "core",
       "sources": [
         {
-          "title": "Amazon RDS Proxy",
+          "title": "Amazon RDS Proxy - Amazon Relational Database Service",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html"
         },
         {
-          "title": "RDS Proxy concepts and terminology",
+          "title": "RDS Proxy concepts and terminology - Amazon Relational Database Service",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.howitworks.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "rds-proxy.single-target-instance",
@@ -394,6 +394,20 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "rds-proxy.reader-connection-capacity",
+      "title": "読み取り専用エンドポイントなら、リーダーの追加で同時接続を増やせる",
+      "kind": "feature",
+      "text": "Aurora クラスターで RDS Proxy の読み取り専用エンドポイントを使い、必要に応じてリーダーインスタンスを追加すると、クラスターが同時に処理できるクエリと接続の数を増やせる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Working with Amazon RDS Proxy endpoints - Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy-endpoints.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [

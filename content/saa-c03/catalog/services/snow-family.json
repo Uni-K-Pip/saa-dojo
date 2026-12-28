@@ -4,7 +4,7 @@
   "summary": "AWS Snowball は、ストレージとコンピューティングを備えた堅牢な物理デバイスを配送し、オフラインで大容量のデータを AWS へ運んだり、エッジで処理したりするサービス。このエントリは AWS Snowball Edge を扱う。そのデバイスは新規の利用者には提供されておらず、商用リージョンでのデバイスのサポートは 2026 年 12 月 31 日まで。",
   "chooseWhen": [
     {
-      "text": "帯域が足りず、数十テラバイトからペタバイトのデータを物理デバイスで運ぶ（新規の利用者には提供されず、商用リージョンのサポートは 2026 年 12 月 31 日まで）",
+      "text": "帯域が足りず、数十テラバイトからペタバイトのデータを AWS へ運ぶ（Storage Optimized の用途。新規の利用者には提供されず、商用リージョンのサポートは 2026 年 12 月 31 日まで）",
       "factRefs": [
         "snow-family.large-transfer-low-bandwidth",
         "snow-family.job-types",
@@ -23,10 +23,9 @@
   ],
   "avoidWhen": [
     {
-      "text": "新規の利用者は選べない。商用リージョンのサポートは 2026 年末で終わる。新規には DataSync、Data Transfer Terminal（現時点では Enterprise Support 向け）、パートナーが案内されている",
+      "text": "新規の利用者は選べない。オンライン転送は DataSync、物理的な転送は Data Transfer Terminal（現時点では Enterprise Support の利用者のみ）かパートナーが案内されている",
       "factRefs": [
-        "snow-family.snowball-edge-not-for-new",
-        "snow-family.end-of-support"
+        "snow-family.snowball-edge-not-for-new"
       ],
       "alternatives": [
         "datasync"
@@ -95,30 +94,30 @@
       "id": "snow-family.device-configurations",
       "title": "Snowball Edge のデバイスの構成",
       "kind": "feature",
-      "text": "Snowball Edge のデバイスの構成は 2 つある。Storage Optimized 210 TB は使える容量が 210 TB で、データ転送向け。Compute Optimized（AMD EPYC Gen2）は、コンピューティングインスタンス用の 28 TB の専用 NVMe SSD を持つ。比較表では、どちらの構成も 104 vCPU、使えるメモリは 416 GB である。どちらも、デバイス上の S3 互換ストレージを使う場合は、使える容量が変わる。どちらも新規の利用者には提供されておらず、商用リージョンでは両方のデバイスのサポートが 2026 年 12 月 31 日で終了する。",
+      "text": "Snowball Edge のデバイスの構成は、Storage Optimized 210 TB と Compute Optimized の 2 つある。Storage Optimized は、数十テラバイトからペタバイトのデータを AWS へ転送する用途に向く。Compute Optimized は、AWS へ転送する前のデータ処理に、高い計算能力と高速なストレージが要る用途に向く。どちらも新規の利用者には提供されておらず、商用リージョンでのサポートの期限は 2026 年 12 月 31 日である。",
       "depth": "core",
       "sources": [
         {
-          "title": "AWS Snowball Edge device hardware information",
-          "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/device-differences.html"
+          "title": "What is Snowball Edge?",
+          "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html"
+        },
+        {
+          "title": "AWS Snowball FAQs",
+          "url": "https://aws.amazon.com/snowball/faqs/"
         },
         {
           "title": "AWS Snowball",
           "url": "https://aws.amazon.com/snowball/"
-        },
-        {
-          "title": "What is Snowball Edge?",
-          "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html"
         }
       ],
-      "checkedAt": "2026-12-25",
+      "checkedAt": "2026-12-28",
       "recheck": "end-of-life"
     },
     {
       "id": "snow-family.large-transfer-low-bandwidth",
       "title": "帯域が足りないときの大容量データの転送",
       "kind": "feature",
-      "text": "Snowball Edge は、DataSync のような高速なオンライン転送サービスを使える帯域がないときの、大規模なデータ転送や移行の手段である。Storage Optimized は、数十テラバイトからペタバイトのデータを AWS へ安全かつ速く転送する用途に向く。ただし新規の利用者には提供されていない。商用リージョンでは、デバイスのサポートが 2026 年 12 月 31 日で終わり、その日を過ぎると AWS Snow コンソールと Snowball のリソースにアクセスできなくなる。",
+      "text": "Snowball Edge は、DataSync のような高速なオンライン転送サービスを使える帯域がないときの、大規模なデータ転送や移行の手段である。Storage Optimized は、数十テラバイトからペタバイトのデータを AWS へ安全かつ速く転送する用途に向く。ただし新規の利用者には提供されていない。商用リージョンでのデバイスのサポートの期限は 2026 年 12 月 31 日である。",
       "depth": "core",
       "sources": [
         {
@@ -134,7 +133,7 @@
           "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html"
         }
       ],
-      "checkedAt": "2026-12-25",
+      "checkedAt": "2026-12-28",
       "recheck": "end-of-life"
     },
     {

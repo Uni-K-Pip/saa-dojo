@@ -196,17 +196,21 @@
       "id": "vpc-endpoints.s3-cost-dns",
       "title": "S3 のプライベート DNS で接続元ごとに経路を分ける",
       "kind": "feature",
-      "text": "S3 のゲートウェイエンドポイントとインターフェイスエンドポイントを併用し、プライベート DNS を「インバウンド Resolver エンドポイントのみ」にすると、オンプレミスからインバウンド Resolver に転送した S3 の問い合わせには、インターフェイスエンドポイントのプライベート IP が返る。VPC 内から同じリージョンの S3 のパブリック IP 宛てに通信する場合は、ゲートウェイエンドポイントへの経路が選ばれれば、そのエンドポイントを使う。この設定には、ゲートウェイエンドポイントの DNS レコードの IP タイプを、インターフェイスエンドポイントと同じ値か service-defined にする必要がある。",
+      "text": "S3 のゲートウェイエンドポイントとインターフェイスエンドポイントを併用し、インターフェイスエンドポイントのプライベート DNS を「インバウンド Resolver エンドポイントのみ」に設定した構成では、接続元によって使うエンドポイントが分かれる。この設定で扱う S3 の名前を、オンプレミスからインバウンド Resolver エンドポイントに問い合わせると、インターフェイスエンドポイントのプライベート IP アドレスが返る。VPC 内から Route 53 VPC Resolver（旧称 Route 53 Resolver）に問い合わせると、S3 のパブリック IP アドレスが返り、その宛先への経路がゲートウェイエンドポイントを指していれば、ゲートウェイエンドポイントを使う。",
       "trap": "S3 のインターフェイスエンドポイントでプライベート DNS を有効にし、「インバウンド Resolver エンドポイントのみ」を選ばないと、その DNS で名前解決した S3 への通信は、オンプレミスからも VPC 内からもインターフェイスエンドポイントを使う。",
       "depth": "detail",
       "sources": [
         {
           "title": "Gateway endpoints for Amazon S3",
           "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"
+        },
+        {
+          "title": "What is Route 53 VPC Resolver?",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html"
         }
       ],
-      "checkedAt": "2026-12-27",
-      "examPoint": "S3 のインターフェイスエンドポイントのプライベート DNS を「インバウンド Resolver エンドポイントのみ」に設定し、VPC 内から S3 への通信をゲートウェイエンドポイントに通せる構成にすると、料金を抑えられる。"
+      "checkedAt": "2026-12-28",
+      "examPoint": "S3 のプライベート DNS を「インバウンド Resolver エンドポイントのみ」に設定すると、そこで名前を解決したオンプレミスの通信はインターフェイスエンドポイントを使い、VPC 内の通信は、S3 への経路がゲートウェイエンドポイントを指していれば、そちらを使う。"
     },
     {
       "id": "vpc-endpoints.policy-basics",
@@ -424,9 +428,9 @@
     },
     {
       "id": "vpc-endpoints.centralized-interface-dns",
-      "title": "集約したインターフェイスエンドポイントのエイリアスレコードと名前解決",
+      "title": "集約したエンドポイントの名前解決に、ホストゾーンを手動で作る",
       "kind": "feature",
-      "text": "AWS の構成例では、サービスのエンドポイント名と同名のプライベートホストゾーンに、集約したインターフェイスエンドポイントを指すエイリアスレコードを追加する。利用側の VPC のホストは、共有されたこのゾーンを参照するために、自分の VPC の Route 53 VPC Resolver（旧称 Route 53 Resolver）の IP アドレスに問い合わせる。",
+      "text": "複数の VPC でインターフェイスエンドポイントを共用する AWS の構成例では、エンドポイントのプライベート DNS を無効にする。有効にすると作られるプライベートホストゾーンは、エンドポイントのある VPC の中でしか機能しないからだ。代わりに、サービスのエンドポイント名と同名のプライベートホストゾーンを手動で作り、インターフェイスエンドポイントを指すエイリアスレコードを追加する。このゾーンを利用側の VPC に関連付け、利用側の VPC のホストは、自分の VPC の Route 53 VPC Resolver（旧称 Route 53 Resolver）の IP アドレスに問い合わせるようにする。",
       "depth": "detail",
       "sources": [
         {
@@ -438,7 +442,7 @@
           "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "vpc-endpoints.s3-endpoint-specific-dns",

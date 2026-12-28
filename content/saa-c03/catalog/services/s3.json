@@ -274,17 +274,21 @@
     },
     {
       "id": "s3.mrap-failover",
-      "title": "Multi-Region Access Points のフェイルオーバー",
+      "title": "S3 Multi-Region Access Points の障害時の切り替え",
       "kind": "feature",
-      "text": "Multi-Region Access Points は、リクエストが最も近いアクティブなリージョンのバケットへ自動的に振り分けられるアクティブ-アクティブ構成と、アクティブなリージョンとパッシブなリージョンの間でトラフィックをフェイルオーバーさせるアクティブ-パッシブ構成を取れる。リージョンで障害が起きたときは、フェイルオーバーコントロールでリージョン間のトラフィックを数分以内に切り替えられる。",
+      "text": "S3 Multi-Region Access Points は、アクティブ-アクティブとアクティブ-パッシブの 2 つの構成を取れる。アクティブ-アクティブでは、アクセスポイントへのすべてのリクエストが、構成内の最も近いリージョンへ自動で送られ、通信の障害が起きると、トラフィックはアクティブなリージョンの 1 つへ自動で向け直される。アクティブ-パッシブでは、アクティブなリージョンがトラフィックを受け、パッシブなリージョンは受けない。リージョンの障害のときは、フェイルオーバーコントロールを使って、トラフィックを数分以内に別のリージョンへ移せる。",
       "depth": "core",
       "sources": [
         {
-          "title": "Managing multi-Region traffic with Multi-Region Access Points",
+          "title": "Amazon S3 Multi-Region Access Points routing states - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/FailoverConfiguration.html"
+        },
+        {
+          "title": "Managing multi-Region traffic with Multi-Region Access Points - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/MultiRegionAccessPoints.html"
         }
       ],
-      "checkedAt": "2026-11-25"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "s3.batch-operations",
@@ -355,6 +359,24 @@
         }
       ],
       "checkedAt": "2026-11-14"
+    },
+    {
+      "id": "s3.bucket-policy-vpce-conditions",
+      "title": "バケットへのアクセスを、特定の VPC エンドポイント経由か、特定の VPC にあるエンドポイント経由に限る",
+      "kind": "feature",
+      "text": "S3 のバケットポリシーでは、リクエストが通った VPC エンドポイントの ID（aws:SourceVpce）か、そのエンドポイントがある VPC の ID（aws:SourceVpc）を条件にして、バケットへのアクセスを制限できる。aws:SourceVpc は、同じ VPC に複数のエンドポイントがあり、それらを通るアクセスをまとめて管理したいときに役立つ。指定したエンドポイントを経由しないリクエストを一律に拒否（Deny）するポリシーを書くと、AWS マネジメントコンソールからも、そのバケットにアクセスできなくなる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Controlling access from VPC endpoints with bucket policies",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies-vpc-endpoint.html"
+        },
+        {
+          "title": "AWS global condition context keys",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "s3.multipart-upload",
@@ -650,7 +672,7 @@
       "id": "s3.default-encryption-new-objects",
       "title": "バケットの既定の暗号化と既存のオブジェクト",
       "kind": "feature",
-      "text": "バケットの既定の暗号化は、バケットに新しくアップロードするオブジェクトの暗号化の動作を決める設定である（SSE-S3、SSE-KMS、DSSE-KMS）。2023 年 1 月 5 日以降、S3 への新しいオブジェクトのアップロードはすべて自動で暗号化され、新しいオブジェクトの暗号化を無効にすることはできない。すでに保存されている暗号化されていないオブジェクトは、自動では暗号化されない。暗号化するには、S3 バッチオペレーションのコピー操作で同じバケットへ暗号化したオブジェクトとして書き戻す方法や、CopyObject API を使う方法がある。",
+      "text": "バケットの既定の暗号化は、バケットに新しくアップロードするオブジェクトの暗号化の動作を決める設定である。汎用バケットでは、SSE-S3、SSE-KMS、DSSE-KMS から選べる。2023 年 1 月 5 日以降、S3 に新しくアップロードするオブジェクトはすべて自動で暗号化され、この暗号化は無効にできない。すでに保存されている暗号化されていないオブジェクトは、自動では暗号化されない。暗号化する方法には、S3 バッチオペレーションのコピー操作で同じバケットへ書き戻す方法と、CopyObject API を使う方法がある。",
       "depth": "detail",
       "sources": [
         {
@@ -658,26 +680,30 @@
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html"
         },
         {
-          "title": "Default encryption FAQ",
+          "title": "Default encryption FAQ - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html"
+        },
+        {
+          "title": "PutBucketEncryption - Amazon S3",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketEncryption.html"
         }
       ],
-      "checkedAt": "2026-12-24",
+      "checkedAt": "2026-12-28",
       "recheck": "default-value"
     },
     {
       "id": "s3.glacier-retrieval-tiers",
       "title": "S3 Glacier Flexible Retrieval の取り出しオプション",
       "kind": "feature",
-      "text": "S3 Glacier Flexible Retrieval のアーカイブは、RestoreObject の Tier で迅速（Expedited）・標準（Standard）・大容量（Bulk）から選んで取り出す。迅速は通常 1〜5 分で、プレミアム機能として迅速用の料金で課金される。標準は通常 3〜5 時間で、指定しない場合の既定。大容量は通常 5〜12 時間で、S3 Glacier の取り出しで最も低コストである。",
+      "text": "S3 Glacier Flexible Retrieval のアーカイブは、RestoreObject の Tier で迅速（Expedited）・標準（Standard）・大容量（Bulk）から選んで取り出す。迅速は、リクエストが受け付けられれば、250 MB 未満のオブジェクトを通常 1〜5 分で取り出せる。標準は通常 3〜5 時間で、指定しない場合の既定。大容量は通常 5〜12 時間かかる。",
       "depth": "core",
       "sources": [
         {
-          "title": "Understanding archive retrieval options - Amazon S3",
+          "title": "Understanding archive retrieval options - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/restoring-objects-retrieval-options.html"
         }
       ],
-      "checkedAt": "2026-11-20",
+      "checkedAt": "2026-12-28",
       "recheck": "default-value"
     },
     {
@@ -1386,15 +1412,19 @@
       "id": "s3.change-class-copyobject",
       "title": "既存のオブジェクトのストレージクラスの変更",
       "kind": "feature",
-      "text": "汎用バケットに保存済みのオブジェクトのストレージクラスは、S3 コンソール、AWS SDK、AWS CLI で別のクラスに変更できる。API では、同じ場所へ新しいストレージクラスを指定して CopyObject でコピーすることで変更する。バケットに S3 ライフサイクル設定を追加して、ストレージクラスを自動で変更させることもできる。",
+      "text": "汎用バケットに保存済みのオブジェクトのストレージクラスは、新しいストレージクラスを指定し、CopyObject で同じ場所へコピーすると変更できる。復元が必要なアーカイブ済みのオブジェクトは、先に復元する。CopyObject で一度にコピーできるのは 5 GB までである。バケットに S3 ライフサイクル設定を追加して、ストレージクラスを自動で変更させることもできる。",
       "depth": "detail",
       "sources": [
         {
-          "title": "Setting the storage class of an object",
+          "title": "Setting the storage class of an object - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/sc-howtoset.html"
+        },
+        {
+          "title": "CopyObject - Amazon S3",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_CopyObject.html"
         }
       ],
-      "checkedAt": "2026-12-06"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "s3.lifecycle-small-objects-default",
@@ -1714,6 +1744,20 @@
       "checkedAt": "2026-12-26"
     },
     {
+      "id": "s3.access-point-vpce-policy",
+      "title": "バケットに付けた S3 アクセスポイントを VPC エンドポイント経由で使うときに必要な許可",
+      "kind": "constraint",
+      "text": "バケットに付けた S3 アクセスポイントを VPC エンドポイント経由で使うには、その VPC エンドポイントのポリシー（エンドポイントポリシー）で、アクセスポイントとバケットの両方へのアクセスを許可する必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Creating access points restricted to a virtual private cloud",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-vpc.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
       "id": "s3.lifecycle-newer-noncurrent-versions",
       "title": "残す非現行バージョンの数の指定",
       "kind": "feature",
@@ -1776,23 +1820,23 @@
       "id": "s3.object-lock-default-new-objects",
       "title": "Object Lock のデフォルトの保持期間の対象",
       "kind": "constraint",
-      "text": "S3 Object Lock でバケットに設定したデフォルトの保持期間は、そのバケットに新しく置かれるオブジェクトバージョンに適用される。保存時に保持モードと保持期間を個別に指定すると、その指定がバケットの設定より優先される。作成済みのオブジェクトには、保持の設定を後から適用できる。",
+      "text": "S3 Object Lock でバケットに設定したデフォルトの保持期間は、そのバケットに新しく置かれるオブジェクトバージョンに適用される。保存時に保持モードと保持期間を個別に指定すると、その指定がバケットの設定より優先される。ロックされたオブジェクトを S3 レプリケーションで複製すると、そのオブジェクトバージョンに付いた保持の情報も複製される。作成済みのオブジェクトには、保持の設定を後から適用できる。",
       "depth": "detail",
       "sources": [
         {
-          "title": "PutObjectLockConfiguration",
-          "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObjectLockConfiguration.html"
-        },
-        {
           "title": "Locking objects with Object Lock",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+        },
+        {
+          "title": "Object Lock considerations - Amazon Simple Storage Service",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-managing.html"
         },
         {
           "title": "Amazon S3 FAQs",
           "url": "https://aws.amazon.com/s3/faqs/"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "s3.batch-operations-completion-report",
@@ -2073,21 +2117,21 @@
       "id": "s3.update-encryption-in-place",
       "title": "コピーなしの SSE-S3 から SSE-KMS への変更",
       "kind": "feature",
-      "text": "S3 の汎用バケットでは、UpdateObjectEncryption 操作を使うと、データをコピーせずに、オブジェクトの暗号化を SSE-S3（S3 が管理するキー）から SSE-KMS（AWS KMS のキー）に変更できる。変更しても、ストレージクラス、最終更新日時、ETag は変わらない。S3 Glacier Flexible Retrieval や S3 Glacier Deep Archive のオブジェクトも、復元せずに変更できる。Object Lock の保持期間かリーガルホールドが適用されたオブジェクトには使えない。",
+      "text": "S3 の汎用バケットでは、UpdateObjectEncryption 操作を使うと、データをコピーせずに、オブジェクトの暗号化を SSE-S3（S3 が管理するキー）から SSE-KMS（AWS KMS のキー）に変更できる。ただし、S3 Object Lock の保持期間かリーガルホールドが適用されているオブジェクトは、変更できない。変更しても、ストレージクラス、最終更新日時、ETag は変わらない。S3 Glacier Flexible Retrieval や S3 Glacier Deep Archive のオブジェクトも、復元せずに変更できる。ライブレプリケーションの複製先には反映されないので、複製先も変更するなら別に操作する。",
       "depth": "detail",
       "sources": [
         {
-          "title": "Updating server-side encryption for existing data",
+          "title": "Updating server-side encryption for existing data - Amazon Simple Storage Service",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/update-sse-encryption.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "s3.update-encryption-limits",
-      "title": "コピーなしの暗号化の変更で対象にならないもの",
+      "title": "コピーなしで暗号化を変更できない場合",
       "kind": "constraint",
-      "text": "S3 の UpdateObjectEncryption（データをコピーせずに暗号化を変更する操作）は、暗号化されていないオブジェクトと、DSSE-KMS か SSE-C で暗号化されたオブジェクトには使えない。Object Lock のコンプライアンスモードの保持期間が適用されたオブジェクトにも使えない。ガバナンスモードの保持期間かリーガルホールドがある場合は、先にそれを解除する必要がある。",
+      "text": "S3 の UpdateObjectEncryption（データをコピーせずに暗号化を変更する操作）は、暗号化されていないオブジェクトと、DSSE-KMS か SSE-C で暗号化されたオブジェクトには使えない。Object Lock のコンプライアンスモードの保持期間が適用されたオブジェクトにも使えない。ガバナンスモードの保持期間かリーガルホールドがある場合は、先にそれを解除する必要がある。また、変更先の暗号化に SSE-S3 は指定できない。",
       "depth": "detail",
       "sources": [
         {
@@ -2095,7 +2139,7 @@
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/update-sse-encryption.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "s3.mrap-read-write-routing",
@@ -2200,6 +2244,43 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "s3.inventory-encryption-status",
+      "title": "S3 インベントリの暗号化ステータス",
+      "kind": "feature",
+      "text": "S3 インベントリのレポートには、任意の項目として、オブジェクトのサーバー側暗号化の状態を示す暗号化ステータスを加えられる。例えば、Amazon S3 が管理するキーで暗号化したオブジェクトは SSE-S3 と示される。S3 バッチオペレーションで暗号化を更新するジョブを作るときは、指定した種類のサーバー側暗号化のオブジェクトだけを集めた一覧を、元のバケットから生成することもできる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Cataloging and analyzing your data with S3 Inventory",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-inventory.html"
+        },
+        {
+          "title": "Update object encryption",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/batch-ops-update-encryption.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "s3.cloudwatch-storage-request-metrics",
+      "title": "S3 の日次ストレージメトリクスとリクエストメトリクス",
+      "kind": "feature",
+      "text": "S3 の汎用バケットでは、バケットの保存量などのストレージメトリクスが、CloudWatch に 1 日 1 回報告される。リクエストメトリクスを有効にすると、処理に少し時間がかかったあと、リクエスト数なども 1 分間隔のデータで確認できる。ただし、リクエストメトリクスのデータは、遅れたり届かなかったりすることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Monitoring metrics with Amazon CloudWatch",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudwatch-monitoring.html"
+        },
+        {
+          "title": "Metrics and dimensions",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/metrics-dimensions.html"
+        }
+      ],
+      "checkedAt": "2026-12-28",
+      "recheck": "default-value"
     }
   ],
   "references": [
@@ -2218,5 +2299,5 @@
   ],
   "createdBy": "sc1",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

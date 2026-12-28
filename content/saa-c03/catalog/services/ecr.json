@@ -63,13 +63,9 @@
       "id": "ecr.private-repository-permissions",
       "title": "プライベートリポジトリは IAM のリソースベースの権限で守る",
       "kind": "feature",
-      "text": "ECR のプライベートリポジトリでは、リポジトリポリシー（リソースベースのポリシー）で、IAM のユーザーやロールに、個別のリポジトリへのアクセスを許可できる。イメージをプッシュまたはプルする利用者には、認証に使う ecr:GetAuthorizationToken の権限も、IAM ポリシーで許可する。レジストリポリシーは、プライベートレジストリの単位でアクセス許可を与える。",
+      "text": "ECR のプライベートリポジトリでは、リポジトリポリシー（リソースベースのポリシー）で、IAM のユーザーやロールに、個別のリポジトリへのアクセスを許可できる。別のアカウントのユーザーやロールに、リポジトリポリシーで直接のアクセスを許可する場合は、そのユーザーやロールの側の IAM ポリシーでも、同じ操作の許可が要る。イメージをプッシュまたはプルする利用者には、認証に使う ecr:GetAuthorizationToken の権限も、IAM ポリシーで許可する。レジストリポリシーは、プライベートレジストリの単位でアクセス許可を与える。",
       "depth": "core",
       "sources": [
-        {
-          "title": "What is Amazon Elastic Container Registry?",
-          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html"
-        },
         {
           "title": "Private repository policies in Amazon ECR",
           "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html"
@@ -77,9 +73,13 @@
         {
           "title": "Private registry permissions in Amazon ECR",
           "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/registry-permissions.html"
+        },
+        {
+          "title": "Cross-account policy evaluation logic",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "ecr.scanning-types",

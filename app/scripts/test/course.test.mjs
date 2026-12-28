@@ -113,7 +113,7 @@ describe('学習コースのスキーマと検査', () => {
     expect(unitPracticePool(unit('u00', [lesson, second, practice]), { lessons, questions })).toEqual(['q2', 'q5']);
   });
 
-  it('実データでは全 47 レッスンが 1 回ずつ入り、ユニット演習に保留模試が入らない', () => {
+  it('実データでは全 48 レッスンが 1 回ずつ入り、ユニット演習に保留模試が入らない', () => {
     const root = fileURLToPath(new URL('../../..', import.meta.url));
     const raw = JSON.parse(fs.readFileSync(new URL('../../../content/saa-c03/course.json', import.meta.url), 'utf8'));
     const course = CourseSchema.parse(raw);
@@ -129,7 +129,7 @@ describe('学習コースのスキーマと検査', () => {
     expect(checkCourse(course, { lessons, questions, docIds, ...materials })).toEqual({ errors: [], warnings: [] });
     const units = course.stages.flatMap(({ units }) => units);
     const refs = units.flatMap(({ items }) => items.filter(({ kind }) => kind === 'lesson').map(({ ref }) => ref));
-    expect(refs).toHaveLength(47);
+    expect(refs).toHaveLength(48);
     expect(refs.sort()).toEqual(lessons.map(({ id }) => id).sort());
     const heldOut = new Set(questions.filter(({ pool }) => pool === 'mockA' || pool === 'mockB').map(({ id }) => id));
     for (const u of units.filter(({ items }) => items.some(({ kind }) => kind === 'practice'))) {
