@@ -68,7 +68,7 @@ KMS の鍵には、AWS が自分のサービスのために持つ AWS 所有の�
 | 「シングルテナントの HSM」「鍵を AWS にも触らせない」が規制の要件 | AWS CloudHSM |
 | データベースのパスワードを、コードに書かずに、自動でローテーションしたい | AWS Secrets Manager |
 | アプリケーションの設定値を、追加の料金をかけずに一元管理したい | Parameter Store（標準パラメーターを、標準のスループットで使う） |
-| ALB や CloudFront で、証明書の更新の手間なく HTTPS を使いたい | ACM が DNS 検証で発行した証明書（検証用の CNAME レコードは残す） |
+| ALB や CloudFront で、証明書の更新の手間なく HTTPS を使いたい | ACM が DNS 検証で発行した証明書（ALB なら同じリージョン、CloudFront なら米国東部（バージニア北部）で発行し、検証用の CNAME レコードは残す） |
 | S3 への通信を HTTPS だけに限りたい | バケットポリシーで `aws:SecureTransport` が false のリクエストを拒否する |
 
 > **試験のポイント**
