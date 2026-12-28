@@ -1,7 +1,7 @@
 {
   "id": "api-gateway",
   "tier": 1,
-  "summary": "REST・HTTP・WebSocket の API を作成・公開・保護・監視するマネージドサービスである。認証・認可、スロットリング、キャッシュ、カスタムドメインなどを備え、Lambda などのバックエンドの前面の入り口になる。",
+  "summary": "REST・HTTP・WebSocket の API を作成・公開・保護・監視するマネージドサービスである。認証・認可、スロットリング、カスタムドメインなどを備え、Lambda などのバックエンドの前面の入り口になる。",
   "chooseWhen": [
     {
       "text": "Lambda や HTTP バックエンドを公開するサーバーレスな API の入り口がほしいとき",
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "text": "使用量プランや API キーで利用者ごとに制限して、外部に API を提供するとき",
+      "text": "外部に提供する REST API で、使用量プランを使い、API キーごとにスロットリングとクォータを設定したいとき",
       "factRefs": [
         "api-gateway.usage-plans-api-keys"
       ]
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "text": "VPC 内からだけ呼べる API にしたいときは、プライベート API",
+      "text": "インターネットに公開せず、VPC のインターフェイスエンドポイント経由でだけ呼び出せる API にしたいときは、プライベート API",
       "factRefs": [
         "api-gateway.private-endpoint",
         "api-gateway.private-resource-policy"
@@ -41,13 +41,13 @@
   ],
   "avoidWhen": [
     {
-      "text": "10 MB を超えるデータを API Gateway 経由で受け渡したいとき",
+      "text": "REST API か HTTP API で、10 MB を超えるデータを 1 回のリクエストで受け取りたいとき",
       "factRefs": [
         "api-gateway.payload-limit-10mb"
       ]
     },
     {
-      "text": "統合の処理が 29 秒（HTTP API は 30 秒）を超える同期の API",
+      "text": "統合の処理が、HTTP API で 30 秒、REST API で既定の上限の 29 秒を超えるとき（REST API は、リージョンとプライベートならクォータを引き上げられ、プロキシ統合なら応答のストリーミングでも超えられる）",
       "factRefs": [
         "api-gateway.integration-timeout"
       ]
@@ -419,7 +419,7 @@
       "id": "api-gateway.payload-limit-10mb",
       "title": "ペイロードの上限 10 MB と応答のストリーミング",
       "kind": "quota",
-      "text": "REST API と HTTP API のリクエストのペイロード上限は 10 MB で、引き上げられない。REST API のプロキシ統合で、応答をストリーミングする設定にすると、10 MB を超える応答を返せる。HTTP API は応答のストリーミングに対応していない。",
+      "text": "REST API と HTTP API のペイロードの上限は 10 MB で、引き上げられない。REST API のプロキシ統合で、応答をストリーミングする設定にすると、10 MB を超える応答を返せる。HTTP API は応答のストリーミングに対応していない。",
       "trap": "REST API と HTTP API では、1 回のリクエストで 10 MB を超えるペイロードは送れない。REST API で応答をストリーミングしても、リクエストの上限は変わらない。",
       "depth": "core",
       "sources": [
@@ -436,7 +436,7 @@
           "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/response-transfer-mode.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "api-gateway.integration-timeout",
@@ -783,6 +783,38 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "api-gateway.rest-proxy-cors-headers",
+      "title": "REST API のプロキシ統合の CORS ヘッダー",
+      "kind": "integration",
+      "text": "API Gateway の REST API で Lambda プロキシ統合か HTTP プロキシ統合を使う場合、CORS に必要な Access-Control-Allow-Origin などのヘッダーは、バックエンドが応答に付けて返す。Lambda プロキシ統合では、Lambda 関数の出力のヘッダーに加える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CORS for REST APIs in API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-cors.html"
+        },
+        {
+          "title": "Lambda proxy integrations in API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-lambda-proxy-integrations.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "api-gateway.http-api-512kb-metering",
+      "title": "HTTP API の課金では、呼び出しを 512 KB 単位で数える",
+      "kind": "pricing",
+      "text": "API Gateway の HTTP API では、料金の対象になる API コールを 512 KB 単位で計量する。そのため、大きなデータを送る 1 回の呼び出しが、複数のリクエストとして課金されることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon API Gateway Pricing",
+          "url": "https://aws.amazon.com/api-gateway/pricing/"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [
@@ -800,5 +832,5 @@
   ],
   "createdBy": "sc9",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

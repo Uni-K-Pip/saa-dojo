@@ -120,10 +120,9 @@
     },
     {
       "id": "cloudfront.origin-transfer-free",
-      "title": "AWS オリジンから CloudFront への転送は無料",
+      "title": "CloudFront が AWS のオリジンから取得するデータの転送は無料",
       "kind": "pricing",
-      "text": "S3、Elastic Load Balancing、API Gateway など AWS のオリジンから CloudFront へのデータ転送は無料である。AWS のオリジンを使う場合に課金されるのは、CloudFront からビューアーへ送り出すデータ転送と、HTTP・HTTPS のリクエストである。",
-      "examPoint": "世界中への配信コストを下げる設計で、CloudFront が選ばれる理由の一つになる。",
+      "text": "CloudFront が、S3、Elastic Load Balancing、API Gateway などの AWS のオリジンからコンテンツを取得するとき、オリジンからエッジロケーションへのデータ転送は無料である。一方、CloudFront からインターネットへのデータ転送と、HTTP・HTTPS のリクエストは、従量課金の対象である。",
       "depth": "core",
       "sources": [
         {
@@ -131,11 +130,11 @@
           "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
         },
         {
-          "title": "Amazon CloudFront Pay-as-you-go pricing",
+          "title": "Amazon CloudFront pay-as-you-go pricing",
           "url": "https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "cloudfront.price-classes",
@@ -415,7 +414,7 @@
       "id": "cloudfront.geo-restriction",
       "title": "地理的制限（国単位の許可・拒否）",
       "kind": "feature",
-      "text": "CloudFront の地理的制限は、許可リストにある国のユーザーだけにアクセスを許す、または拒否リストにある国のユーザーを拒否する機能である。ユーザーの国はサードパーティのデータベースで判定する。拒否されたリクエストには HTTP 403 が返る。",
+      "text": "CloudFront の地理的制限は、コンテンツを求めたユーザーの国をサードパーティのデータベースで判定し、国単位でアクセスを制限する機能である。許可リストにない国、または拒否リストにある国と判定したユーザーのアクセスを拒否できる。地理的制限で拒否したユーザーには、HTTP 403（Forbidden）を返す。",
       "depth": "core",
       "sources": [
         {
@@ -423,7 +422,7 @@
           "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/georestrictions.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "cloudfront.geo-restriction-limits",
@@ -1284,6 +1283,20 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudfront.failover-503-504",
+      "title": "オリジンの切り替え条件に選ぶ 503 と 504",
+      "kind": "feature",
+      "text": "CloudFront のオリジングループでは、GET や HEAD のリクエストをプライマリオリジンからセカンダリオリジンへ切り替える条件にする HTTP ステータスコードを選ぶ。プライマリへの接続に失敗したときにも切り替えるには、条件に 503 を含める。プライマリの応答に時間がかかりすぎてタイムアウトしたときにも切り替えるには、条件に 504 を含める。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Optimize high availability with CloudFront origin failover",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [
@@ -1301,5 +1314,5 @@
   ],
   "createdBy": "sc6",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

@@ -83,8 +83,8 @@
       "id": "batch.compute-types",
       "title": "マネージド型の環境で選べるコンピューティングの種類",
       "kind": "feature",
-      "text": "マネージド型のコンピューティング環境では、コンピューティングの種類として Fargate、Amazon EC2、Amazon ECS Managed Instances を指定できる。インスタンスのサイズも指定できる。",
-      "examPoint": "インフラの用意を意識したくないなら Fargate、特定のプロセッサー・GPU・アーキテクチャが要る場合や非常に大規模な処理なら EC2。",
+      "text": "マネージド型のコンピューティング環境では、コンピューティングの種類として Fargate、Amazon EC2、Amazon ECS Managed Instances を指定できる。",
+      "examPoint": "EC2 の基盤を意識せず、コンピューティングリソースの用意を AWS Batch に任せたいなら Fargate。特定のプロセッサー・GPU・アーキテクチャのインスタンスが要る場合や、非常に大規模な処理なら EC2。",
       "depth": "core",
       "sources": [
         {
@@ -96,7 +96,7 @@
           "url": "https://aws.amazon.com/batch/faqs/"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "batch.managed-unmanaged",
@@ -133,9 +133,9 @@
     },
     {
       "id": "batch.queue-priority",
-      "title": "ジョブキューの優先度で実行の順番を決める",
+      "title": "同じコンピューティング環境では、優先度の高いジョブキューを先に評価する",
       "kind": "feature",
-      "text": "1 つのアカウントに複数のジョブキューを作れ、各キューの優先度をスケジューラーが使って、どのキューのジョブを先に実行の対象にするかを決める。たとえば、オンデマンドインスタンスを使う優先度の高いキューと、スポットインスタンスを使う優先度の低いキューに分けられる。",
+      "text": "1 つのアカウントに複数のジョブキューを作り、それぞれに優先度を付けられる。同じコンピューティング環境に関連付けたキューどうしでは、スケジューラーが優先度の高いキューから先に評価する。たとえば、優先度の高いジョブ用にオンデマンドインスタンスを使うキュー、優先度の低いジョブ用にスポットインスタンスを使うキューを作れる。",
       "depth": "core",
       "sources": [
         {
@@ -143,11 +143,11 @@
           "url": "https://docs.aws.amazon.com/batch/latest/userguide/job_queues.html"
         },
         {
-          "title": "Components of AWS Batch",
-          "url": "https://docs.aws.amazon.com/batch/latest/userguide/batch_components.html"
+          "title": "CreateJobQueue",
+          "url": "https://docs.aws.amazon.com/batch/latest/APIReference/API_CreateJobQueue.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "batch.job-dependencies",
@@ -202,9 +202,9 @@
     },
     {
       "id": "batch.retry-attempts",
-      "title": "再試行の試行回数は 1〜10 回",
+      "title": "ジョブの試行回数は、最初の実行を含めて 1〜10 回の範囲で指定する",
       "kind": "quota",
-      "text": "ジョブが RUNNING 状態になることが 1 回の試行と数えられる。既定では各ジョブに 1 回の試行が与えられ、ジョブ定義かジョブの投入で、再試行戦略の試行回数を 1〜10 回の範囲で指定できる（2026 年 11 月時点の既定値）。",
+      "text": "ジョブが RUNNING 状態になることが 1 回の試行と数えられ、最初の実行が 1 回目になる。試行回数は既定で 1 回である。ジョブ定義かジョブの投入で、再試行戦略として 1〜10 回の範囲で指定できる。",
       "depth": "detail",
       "sources": [
         {
@@ -212,7 +212,7 @@
           "url": "https://docs.aws.amazon.com/batch/latest/userguide/job_retries.html"
         }
       ],
-      "checkedAt": "2026-11-21",
+      "checkedAt": "2026-12-28",
       "recheck": "default-value"
     },
     {
@@ -237,7 +237,7 @@
       "id": "batch.timeout-default",
       "title": "ジョブのタイムアウトは既定では設定されない",
       "kind": "feature",
-      "text": "AWS Batch のジョブには、既定ではタイムアウトがなく、設定しなければコンテナが終了するまで実行される。ただし、Fargate のリソースで動くジョブは、14 日を超える実行が保証されない。ジョブ定義か投入時に、1 回の試行に適用するタイムアウト（60 秒以上）を設定できる。設定した時間を過ぎた試行は、AWS Batch が終了させる対象になる。",
+      "text": "AWS Batch のジョブには、既定ではタイムアウトがなく、設定しなければコンテナが終了するまで実行される。ただし、Fargate のリソースで動くジョブは、14 日を超える実行が保証されない。ジョブ定義か投入時に、60 秒以上のタイムアウトを設定できる。",
       "trap": "タイムアウトが原因で終了されたジョブは、再試行されない。",
       "depth": "detail",
       "sources": [
@@ -250,7 +250,7 @@
           "url": "https://docs.aws.amazon.com/batch/latest/APIReference/API_SubmitJob.html"
         }
       ],
-      "checkedAt": "2026-12-27",
+      "checkedAt": "2026-12-28",
       "recheck": "default-value"
     },
     {
@@ -362,6 +362,28 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "batch.job-definition-image-resources",
+      "title": "ジョブ定義で指定するイメージ、vCPU、メモリ",
+      "kind": "feature",
+      "text": "AWS Batch のジョブ定義では、ジョブのコンテナに使う Docker イメージや、コンテナが使う vCPU の数とメモリの量などを指定できる。Fargate で実行するジョブでは、vCPU とメモリを、対応している組み合わせで指定する必要がある。ジョブ定義で指定した設定の多くは、ジョブを投入するときに上書きできる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Job definitions",
+          "url": "https://docs.aws.amazon.com/batch/latest/userguide/job_definitions.html"
+        },
+        {
+          "title": "ResourceRequirement",
+          "url": "https://docs.aws.amazon.com/batch/latest/APIReference/API_ResourceRequirement.html"
+        },
+        {
+          "title": "SubmitJob",
+          "url": "https://docs.aws.amazon.com/batch/latest/APIReference/API_SubmitJob.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [

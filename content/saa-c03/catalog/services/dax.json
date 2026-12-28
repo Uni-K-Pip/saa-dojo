@@ -339,6 +339,20 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dax.node-replication-lag",
+      "title": "DAX のノード間の複製と古い値",
+      "kind": "feature",
+      "text": "複数ノードの DAX クラスターを通して UpdateItem を実行すると、DynamoDB への書き込みが成功し、プライマリノードの項目キャッシュが更新されてから、成功が返る。ほかのノードへの複製は非同期で進む。複製が終わるまでは、結果整合性のある GetItem で同じキーを読むと、アクセスしたノードによって更新前の値が返ることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "DAX and DynamoDB consistency models",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.consistency.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [

@@ -190,7 +190,7 @@
       "id": "fargate.ephemeral-storage-scope",
       "title": "エフェメラルストレージはタスクごとの一時領域",
       "kind": "feature",
-      "text": "Linux コンテナを使う Fargate のタスクでは、エフェメラルストレージはバインドマウントとして提供され、同じタスク内のコンテナ間で共有できる。タスクごとに割り当てられる一時的な領域である。",
+      "text": "Linux コンテナを使う Amazon ECS の Fargate タスクには、バインドマウント用の一時領域（エフェメラルストレージ）が、タスクごとに割り当てられる。この領域は、同じタスク内のコンテナ間で共有できる。",
       "depth": "core",
       "sources": [
         {
@@ -202,13 +202,13 @@
           "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "fargate.ephemeral-storage-deleted",
       "title": "ECS の Fargate タスクのバインドマウントのデータは、使うコンテナがすべて停止すると消える",
       "kind": "constraint",
-      "text": "Linux コンテナを使う Amazon ECS の Fargate タスクには、バインドマウント用の一時領域（エフェメラルストレージ）が割り当てられる。バインドマウントのデータは、そのマウントを使うコンテナがすべて停止すると削除される。たとえば、タスクが停止したときである。",
+      "text": "Linux コンテナを使う Amazon ECS の Fargate タスクには、バインドマウント用の一時領域（エフェメラルストレージ）が割り当てられる。タスクの停止などで、バインドマウントを使うコンテナがすべて停止すると、そのデータは削除される。",
       "depth": "core",
       "sources": [
         {
@@ -226,7 +226,7 @@
       "id": "fargate.storage-types",
       "title": "Amazon ECS の Fargate タスクで使えるストレージの種類",
       "kind": "feature",
-      "text": "Amazon ECS の Fargate タスクでは、EBS ボリュームと EFS ボリュームを使える。EFS は永続ストレージに、バインドマウントは一時ストレージに使える。Windows コンテナのタスクでは、EBS ボリュームと EFS ボリュームを使えない。",
+      "text": "Amazon ECS の Fargate タスクでは、EFS ボリュームを永続ストレージに、バインドマウントを一時ストレージに使える。EBS ボリュームを使うには、Linux のプラットフォームバージョン 1.4.0 以降が必要である。1 つのタスクに接続できる EBS ボリュームは、新しいボリューム 1 つまでで、既存の EBS ボリュームは接続できない。Windows コンテナのタスクでは、EBS ボリュームと EFS ボリュームを使えない。",
       "depth": "detail",
       "sources": [
         {
@@ -236,9 +236,13 @@
         {
           "title": "Windows containers on Fargate considerations for Amazon ECS",
           "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/windows-considerations.html"
+        },
+        {
+          "title": "Use Amazon EBS volumes with Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ebs-volumes.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "fargate.ephemeral-storage-encryption",
@@ -409,15 +413,23 @@
       "id": "fargate.log-drivers",
       "title": "ログの出力先",
       "kind": "integration",
-      "text": "Fargate のタスク定義では、awslogs、splunk、awsfirelens のログドライバーを使える。awslogs では、コンテナのログを CloudWatch Logs に送る。",
+      "text": "Amazon ECS の Fargate タスクでは、awslogs ログドライバーで、コンテナのログを CloudWatch Logs に送れる。awsfirelens ログドライバーを指定すると、FireLens を使って、ログを AWS のサービスや AWS パートナーの送り先に送れる。Windows コンテナのタスクでは、awslogs は使えるが、FireLens は使えない。",
       "depth": "detail",
       "sources": [
         {
           "title": "Amazon ECS task definition differences for Fargate",
           "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html"
+        },
+        {
+          "title": "Windows containers on Fargate considerations for Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/windows-considerations.html"
+        },
+        {
+          "title": "Send Amazon ECS logs to an AWS service or AWS Partner",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/using_firelens.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "fargate.no-execution-time-limit",

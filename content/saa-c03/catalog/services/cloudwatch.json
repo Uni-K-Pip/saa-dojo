@@ -383,22 +383,17 @@
     },
     {
       "id": "cloudwatch.agent-metrics-billing",
-      "title": "CloudWatch エージェントが収集するメトリクスはカスタムメトリクスとして課金される",
+      "title": "サーバーからエージェントで集めるメトリクスの課金",
       "kind": "pricing",
-      "text": "CloudWatch エージェントが収集するメトリクスは、カスタムメトリクスとして課金される。CloudWatch エージェントでメモリなどの追加のメトリクスを収集する場合は、追加料金がかかることがある。",
-      "examPoint": "CloudWatch エージェントで収集するメトリクスは、カスタムメトリクスとして料金がかかる。",
+      "text": "CloudWatch エージェントでサーバーから集めるメモリ使用率などのメトリクスは、カスタムメトリクスとして課金される。",
       "depth": "detail",
       "sources": [
         {
           "title": "Using the resource health view in the CloudWatch console",
           "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/servicelens_resource_health.html"
-        },
-        {
-          "title": "Configure monitoring for Auto Scaling instances",
-          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/enable-as-instance-metrics.html"
         }
       ],
-      "checkedAt": "2026-12-13"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "cloudwatch.agent-mem-used-percent",
@@ -531,8 +526,8 @@
       "id": "cloudwatch.synthetics-canary-vpc",
       "title": "カナリアで VPC 内のエンドポイントを監視",
       "kind": "feature",
-      "text": "CloudWatch Synthetics のカナリアは、実行のスケジュールを設定できる監視スクリプトで、VPC 内のエンドポイントも監視できる。VPC でカナリアを実行するには、VPC の DNS 解決と DNS ホスト名の両方を有効にする。VPC 内のエンドポイントを監視するときは、メトリクスを CloudWatch に、カナリアの成果物（アーティファクト）を S3 に送れるようにする。VPC をインターネットにつながないときは、CloudWatch の VPC エンドポイントと S3 のゲートウェイエンドポイントを使える。",
-      "depth": "core",
+      "text": "CloudWatch Synthetics のカナリアは、スケジュールに従って動き、エンドポイントや API を監視するスクリプトで、VPC 内のエンドポイントも監視できる。VPC でカナリアを実行するには、VPC の DNS 解決と DNS ホスト名の両方を有効にし、メトリクスを CloudWatch に、成果物（アーティファクト）を S3 に送れるようにする必要がある。インターネットにつながない VPC からは、CloudWatch の VPC エンドポイントと S3 のゲートウェイエンドポイントを経由して送れる。",
+      "depth": "detail",
       "sources": [
         {
           "title": "Synthetic monitoring (canaries)",
@@ -543,7 +538,7 @@
           "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_VPC.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "cloudwatch.billing-alarm-current",
@@ -558,6 +553,28 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudwatch.application-signals-instrumentation",
+      "title": "コードを変えずに監視できる Application Signals",
+      "kind": "feature",
+      "text": "CloudWatch Application Signals を使うと、アプリケーションのコードを変えずに、レイテンシー、エラー率、リクエスト率などを自動で監視できる。対応するアプリケーションには、Java、Python、Node.js、.NET の物がある。Amazon ECS で、カスタムセットアップという手順を使って有効にする場合は、CloudWatch エージェントと AWS Distro for OpenTelemetry を利用者が導入して設定する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "What is Amazon CloudWatch?",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+        },
+        {
+          "title": "Application Signals",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Application-Monitoring-Sections.html"
+        },
+        {
+          "title": "Enable your applications on Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Application-Signals-Enable-ECSMain.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [
@@ -584,7 +601,7 @@
       "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html"
     }
   ],
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "createdBy": "cx5",
   "createdAt": "2026-11-16"
 }

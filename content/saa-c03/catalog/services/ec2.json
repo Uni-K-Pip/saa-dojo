@@ -1663,7 +1663,7 @@
       "id": "ec2.capacity-reservation-targeted",
       "title": "キャパシティ予約を使うインスタンスを絞る",
       "kind": "feature",
-      "text": "すぐに使うキャパシティ予約の既定（open）では、インスタンスタイプ、プラットフォーム、AZ、テナンシーが一致するインスタンスを起動すると、自動的に予約した容量に入る。予約の作成時に targeted を選ぶと、これらの属性が一致し、かつその予約を明示的に指定したインスタンスだけが、予約した容量を使える。",
+      "text": "すぐに使うキャパシティ予約の既定（open）では、インスタンスタイプ、プラットフォーム、AZ、テナンシーが一致するインスタンスを起動すると、自動的に予約した容量に入る。予約が有効になった時点で稼働中のインスタンスも、これらの属性が一致すれば、自動的に予約した容量で動く。これを避けるには、予約の作成時に targeted を選び、属性が一致し、かつその予約を明示的に指定したインスタンスだけが、予約した容量を使えるようにする。",
       "depth": "detail",
       "sources": [
         {
@@ -1671,7 +1671,7 @@
           "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-reservations-create.html"
         }
       ],
-      "checkedAt": "2026-12-27",
+      "checkedAt": "2026-12-28",
       "recheck": "default-value"
     },
     {
@@ -1799,6 +1799,74 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "ec2.ebs-burst-balance-metrics",
+      "title": "インスタンス側の EBS バーストの残量を示すメトリクス",
+      "kind": "feature",
+      "text": "EC2 インスタンス側の EBS のバースト（一時的に性能を上げること）に使うクレジットの残量は、CloudWatch で割合として確認でき、EBSIOBalance% が I/O 用、EBSByteBalance% がスループット用である。対象は、ベアメタルを除く Nitro ベースのインスタンスのうち、24 時間に少なくとも 1 回、30 分間だけ最大性能までバーストできる、*.4xlarge 以下のサイズの一部である。どちらも基本モニタリングでのみ利用できる。残りの割合が低い状態が続くインスタンスは、サイズを上げる候補になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CloudWatch metrics that are available for your instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html"
+        },
+        {
+          "title": "Get the maximum Amazon EBS optimized performance",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimization-performance.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "ec2.accelerated-gpu-g-family",
+      "title": "G5・G6 が向くグラフィックス処理と機械学習",
+      "kind": "feature",
+      "text": "EC2 の G5 と G6 は NVIDIA の GPU を備え、グラフィックスを多用する処理と、機械学習の推論に向く。G5 は、動画のレンダリングや、機械学習モデルの学習にも使える。G6 の GPU には動画のエンコーダーがあり、AV1 形式のハードウェアエンコードに対応する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon EC2 G5 Instances",
+          "url": "https://aws.amazon.com/ec2/instance-types/g5/"
+        },
+        {
+          "title": "Amazon EC2 G6 Instances",
+          "url": "https://aws.amazon.com/ec2/instance-types/g6/"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "ec2.efa-no-additional-cost",
+      "title": "EFA を有効にしても追加料金はかからない",
+      "kind": "pricing",
+      "text": "対応する EC2 インスタンスで Elastic Fabric Adapter（EFA）を有効にしても、追加料金はかからない。オンデマンドインスタンスを使う場合は、インスタンスのコンピューティング容量に対する料金を支払う。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Elastic Fabric Adapter for AI/ML and HPC workloads on Amazon EC2",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html"
+        },
+        {
+          "title": "Purchasing On-Demand Instances for Amazon EC2",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "ec2.graviton-arm64-build",
+      "title": "Graviton へ移すときのアプリケーションのビルド",
+      "kind": "constraint",
+      "text": "x86 の EC2 インスタンスから AWS Graviton のインスタンスへ移すとき、C、C++、Go などのコンパイル言語で作ったアプリケーションは、Arm64 アーキテクチャ向けにコンパイルする必要がある。自分でビルドしているコンテナイメージも、Arm64 向けにビルドする必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS EC2 Graviton Getting Started Step-by-Step Guide",
+          "url": "https://aws.amazon.com/ec2/graviton/getting-started/"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "references": [
@@ -1817,5 +1885,5 @@
   ],
   "createdBy": "sc7",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

@@ -277,16 +277,20 @@
       "id": "elb.scheme",
       "title": "インターネット向きと内部向き",
       "kind": "feature",
-      "text": "ロードバランサーは作成時に、インターネット向き（internet-facing）か内部向き（internal）かを選ぶ。インターネット向きのノードはパブリック IP を持つ。内部向きのノードはプライベート IP だけで、そのロードバランサーの VPC にアクセスできるクライアントからのリクエストだけを処理する。",
+      "text": "GWLB を除くロードバランサーは作成時に、インターネット向き（internet-facing）か内部向き（internal）かを選ぶ。インターネット向きのノードはパブリック IP を持つ。内部向きのノードはプライベート IP だけで、そのロードバランサーの VPC にアクセスできるクライアントからのリクエストだけを処理する。",
       "examPoint": "Web サーバーはインターネットにつなぎ、アプリケーションサーバーは Web サーバーとだけつなぐ多層構成では、たとえば、Web サーバーをインターネット向きのロードバランサーに、アプリケーションサーバーを内部向きのロードバランサーに登録する構成を取れる。",
       "depth": "core",
       "sources": [
         {
           "title": "How Elastic Load Balancing works - Elastic Load Balancing",
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html"
+        },
+        {
+          "title": "CreateLoadBalancer - Elastic Load Balancing",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_CreateLoadBalancer.html"
         }
       ],
-      "checkedAt": "2026-11-30"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "elb.alb-internet-facing-vpc",
@@ -361,20 +365,24 @@
       "id": "elb.alb-hc-settings",
       "title": "ALB のヘルスチェックの設定項目",
       "kind": "feature",
-      "text": "ALB のターゲットグループでは、ヘルスチェックの失敗が設定した回数だけ続くと、ターゲットを異常と判定し、異常なターゲットは、成功が設定した回数だけ続くと正常に戻る。既定の回数は、異常の判定が 2 回、正常に戻る判定が 5 回である。ターゲットタイプが instance か ip の場合、ヘルスチェックの間隔とタイムアウトの既定値は、それぞれ 30 秒と 5 秒である。",
-      "trap": "ヘルスチェックの間隔は、同じターゲットを次に調べるまでの時間の目安である。",
+      "text": "ALB のターゲットグループでは、ヘルスチェックの失敗が設定した回数だけ続くと、ターゲットを異常と判定し、異常なターゲットは、成功が設定した回数だけ続くと正常に戻る。ターゲットタイプが instance か ip の場合の既定値は、異常の判定が 2 回、正常に戻る判定が 5 回、ヘルスチェックの間隔が 30 秒である。",
+      "trap": "ターゲットタイプが lambda のターゲットグループでは、ヘルスチェックは既定で無効である。使うには有効にする。",
       "depth": "detail",
       "sources": [
         {
-          "title": "Health checks for Application Load Balancer target groups",
+          "title": "Health checks for Application Load Balancer target groups - Elastic Load Balancing",
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html"
         },
         {
-          "title": "Edit target group attributes for your Application Load Balancer",
-          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html"
+          "title": "CreateTargetGroup - Elastic Load Balancing",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_CreateTargetGroup.html"
+        },
+        {
+          "title": "Use Lambda functions as targets of an Application Load Balancer - Elastic Load Balancing",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/lambda-functions.html"
         }
       ],
-      "checkedAt": "2026-12-27",
+      "checkedAt": "2026-12-28",
       "recheck": "default-value"
     },
     {
@@ -474,7 +482,7 @@
       "id": "elb.alb-listener-rules",
       "title": "リスナーとルール",
       "kind": "feature",
-      "text": "ALB のリスナーはプロトコル（HTTP・HTTPS）とポートでリクエストを待ち受け、ルールに従って、ターゲットグループへの転送などの処理をする。リスナーには必ずデフォルトルールがあり、削除できない。ほかに追加するルールは、優先度、条件、アクションからなり、リクエストを書き換える変換（transform）も任意で設定できる。ルールは優先度の順に評価され、デフォルトルールは最後に評価される。",
+      "text": "ALB のリスナーはプロトコル（HTTP・HTTPS）とポートでリクエストを待ち受け、ルールに従って、ターゲットグループへの転送などの処理をする。リスナーには必ずデフォルトルールがあり、削除できない。ほかに追加するルールは、優先度、条件、アクションからなり、リクエストを書き換える変換（transform）も任意で設定できる。ルールは優先度の値が小さい順に評価され、デフォルトルールは最後に評価される。",
       "examPoint": "リスナーのルールで、パスやホスト名ごとにターゲットグループを分ける。",
       "depth": "core",
       "sources": [
@@ -491,7 +499,7 @@
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-rules.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "elb.alb-condition-types",
@@ -1414,7 +1422,7 @@
       "id": "elb.alb-rule-transforms",
       "title": "ALB のルールで URL を書き換える",
       "kind": "feature",
-      "text": "ALB では、デフォルトルールを除くリスナールールに、変換（transform）を任意で設定できる。変換は、リクエストをターゲットへ転送する前に、ホストヘッダーのドメイン名や、URL のパスとクエリ文字列を書き換える機能である。URL のリダイレクトと違い、URL の書き換えではブラウザのアドレスバーの表示は変わらない。",
+      "text": "ALB では、デフォルトルールを除くリスナールールに、変換（transform）を任意で設定できる。変換は、リクエストをターゲットへ転送する前に、ホストヘッダーのドメイン名や、URL のパスとクエリ文字列を書き換える機能である。書き換えても、ルールの条件の評価で決まった転送先は変わらない。URL のリダイレクトと違い、URL の書き換えではブラウザのアドレスバーの表示は変わらない。",
       "depth": "detail",
       "sources": [
         {
@@ -1426,7 +1434,7 @@
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-rules.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "elb.alb-lcu-reservation",
@@ -1460,6 +1468,20 @@
       ],
       "checkedAt": "2026-12-27",
       "recheck": "default-value"
+    },
+    {
+      "id": "elb.nlb-client-ip-toggle",
+      "title": "NLB でクライアント IP の保持を変更できる条件",
+      "kind": "constraint",
+      "text": "NLB のターゲットタイプが instance か ip のターゲットグループでは、プロトコルが TCP か TLS なら、ターゲットグループの属性で、クライアント IP の保持を有効にも無効にもできる。UDP、TCP_UDP、QUIC、TCP_QUIC では有効になっていて、無効にできない。有効にする場合、ターゲットは、NLB と同じ VPC か、同じリージョンにあるピアリングした VPC に置き、通信が NLB から直接届くようにする必要がある。Transit Gateway を経由する構成では、保持できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Edit target group attributes for your Network Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/edit-target-group-attributes.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [
@@ -1483,5 +1505,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

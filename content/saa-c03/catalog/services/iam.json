@@ -1490,7 +1490,8 @@
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_getsessiontoken.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28",
+      "trap": "この例の NotAction の一覧には、パスワードの変更（iam:ChangePassword）が入っていない。そのため、IAM ユーザーはコンソールへの初回サインイン時にパスワードを変更できない。"
     },
     {
       "id": "iam.principal-org-paths-ou",
@@ -1523,6 +1524,42 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "iam.policy-generation-action-level",
+      "title": "ポリシー生成でアクションまで特定できる場合",
+      "kind": "feature",
+      "text": "IAM Access Analyzer のポリシー生成は、Amazon EC2 などの一部のサービスでは、指定した期間の CloudTrail のイベントから使われたアクションを特定し、生成するポリシーに載せられる。データイベントのアクションは特定しない。使われたサービスまでしか分からない場合は、必要なアクションを、利用者がポリシーのテンプレートに追加できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "IAM Access Analyzer policy generation",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "iam.username-variable-own-user",
+      "title": "ポリシー変数で本人の IAM ユーザーに絞る",
+      "kind": "feature",
+      "text": "パスを付けていない IAM ユーザーに自分の認証情報を管理させるには、iam:ChangePassword や iam:EnableMFADevice を許可する文の Resource に、arn:aws:iam::*:user/${aws:username} と書く方法がある。ポリシーの Version を 2012-10-17 にすると、${aws:username} は、評価のときに、リクエストした IAM ユーザーの名前に置き換わる。引き受けたロールの認証情報によるリクエストには、aws:username の値がない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS: Allows MFA-authenticated IAM users to manage their own credentials on the Security credentials page",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_aws_my-sec-creds-self-manage.html"
+        },
+        {
+          "title": "IAM policy elements: Variables and tags",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_variables.html"
+        },
+        {
+          "title": "IAM identifiers",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [
@@ -1547,5 +1584,5 @@
   ],
   "createdBy": "sc3",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

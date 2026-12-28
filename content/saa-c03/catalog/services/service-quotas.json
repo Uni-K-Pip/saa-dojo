@@ -15,7 +15,7 @@
       "id": "service-quotas.request-increase",
       "title": "調整可能なクォータは引き上げを申請できる",
       "kind": "feature",
-      "text": "Service Quotas では、サービスごとのクォータと、アカウントレベルで調整可能かどうかを確認できる。調整可能なクォータは、コンソール、API、AWS CLI から引き上げを申請できる。申請の審査や処理には時間がかかることがあり、Support は申請を承認、却下、一部承認することがある。",
+      "text": "Service Quotas では、サービスごとのクォータと、調整可能かどうかを確認できる。調整可能なクォータは、コンソール、API、AWS CLI から引き上げを申請できる。申請は、クォータに応じて、アカウント単位かリソース単位で行う。申請の審査や処理には時間がかかることがあり、Support は申請を承認、却下、一部承認することがある。",
       "examPoint": "クォータを調整できるかどうかは、コンソールのサービスの詳細ページで確認する。",
       "depth": "core",
       "sources": [
@@ -28,7 +28,7 @@
           "url": "https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "service-quotas.region-based-quotas",
@@ -62,6 +62,24 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "service-quotas.sg-prefix-list-rule-count",
+      "title": "プレフィックスリストを参照するルールの数え方",
+      "kind": "quota",
+      "text": "カスタマーマネージドプレフィックスリスト（利用者が定義して管理する IP アドレス範囲の集まり）を作るときは、最大エントリ数を指定する。このリストを参照するセキュリティグループのルールは、1 件でも、最大エントリ数と同じ件数として、ルール数の上限に数えられる（最大エントリ数が 20 なら 20 件）。AWS マネージドプレフィックスリストを参照するルールは、リストごとに決まった「重み」の数で数えられる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Consolidate and manage network CIDR blocks with managed prefix lists",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/managed-prefix-lists.html"
+        },
+        {
+          "title": "Security group rules",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [
