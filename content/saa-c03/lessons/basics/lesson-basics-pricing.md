@@ -20,6 +20,7 @@ services:
   - AWS Cost Explorer
   - AWS Budgets
   - AWS Cost and Usage Report
+  - AWS DataSync
 estimatedMinutes: 20
 createdBy: f
 ---
@@ -62,6 +63,8 @@ AWS の料金を決める基本の要素は、次の 3 つです。
 | 同じ AZ の中で、プライベート IP アドレスを使った EC2 インスタンスどうし | 通常かからない |
 
 データ転送の料金はサービスによって例外があるので、正確な金額は各サービスの料金ページで確かめます。
+
+インターネット経由で S3 へデータを移すときも、受信の料金はかかりません。AWS CLI の `aws s3 sync` などで直接アップロードするなら、S3 のリクエストと保存の料金を見込みます。転送の管理を自動化する AWS DataSync を使うと、一度きりの移行でも、転送したデータ量に応じた料金が加わります。S3 Transfer Acceleration（離れた場所と S3 の間の転送を速くする機能）を使うと、追加のデータ転送料金がかかる場合があります。
 
 ### EC2 の購入オプション
 

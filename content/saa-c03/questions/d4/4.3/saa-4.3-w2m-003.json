@@ -39,13 +39,13 @@
     },
     {
       "id": "c",
-      "text": "スナップショットを Amazon S3 に Apache Parquet 形式でエクスポートし、S3 のライフサイクルで S3 Glacier Instant Retrieval に移す。エクスポートの完了とデータの検証後に元のスナップショットを削除し、必要なときに Amazon Athena でクエリする。",
+      "text": "スナップショットを Parquet 形式で S3 にエクスポートし、S3 Glacier Instant Retrieval に移して Athena で分析する。元のスナップショットは削除する。",
       "correct": true,
       "rationale": "スナップショットのエクスポートは、データを Apache Parquet 形式で S3 に出力します。S3 Glacier Instant Retrieval はミリ秒で直接アクセスでき、Athena で SQL を使って分析できます。DB の復元が不要という前提なので、費用を下げつつ、分析の要件を満たせます。"
     },
     {
       "id": "d",
-      "text": "AWS Backup で取得した RDS のバックアップを、ライフサイクルルールでコールドストレージに移行して、保存料金を下げる。",
+      "text": "AWS Backup のバックアッププランで RDS のバックアップを毎月取得し、ライフサイクルの設定でコールドストレージに移行して、7 年間保持する。",
       "correct": false,
       "rationale": "AWS Backup の RDS の復旧ポイントは、コールドストレージへのライフサイクル移行の対象外です。移行できない前提の計画なので、費用削減策として成立しません。"
     }
