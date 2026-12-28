@@ -1361,6 +1361,56 @@
       ],
       "checkedAt": "2026-12-27",
       "recheck": "default-value"
+    },
+    {
+      "id": "aurora.babelfish-compass",
+      "title": "Babelfish Compass で移行前に互換性を調べる",
+      "kind": "feature",
+      "text": "Babelfish Compass は、SQL Server のコードが Babelfish for Aurora PostgreSQL でどの程度サポートされるかを調べる、オープンソースのツールである。移行前に、SQL Server から生成した DDL（テーブルやストアドプロシージャなどを定義する SQL）を調べ、修正が必要になりそうな T-SQL のコードを見つける。クライアント側の SQL クエリは別に集めて評価する必要があり、その解析にも Babelfish Compass を使える。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Migrating a SQL Server database to Babelfish for Aurora PostgreSQL",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/babelfish-migration.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "aurora.storage-config-switch-downtime",
+      "title": "ストレージ構成の切り替えとダウンタイム",
+      "kind": "feature",
+      "text": "Aurora の DB クラスターのストレージ構成を Aurora Standard と Aurora I/O-Optimized の間で切り替えるとき、NVMe ベースではない DB インスタンスにはダウンタイムがない。NVMe ベースの DB インスタンスでは、切り替えに DB エンジンの再起動が必要で、短いダウンタイムが発生することがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon Aurora storage",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.StorageReliability.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "aurora.standard-read-io-cache",
+      "title": "Aurora Standard の読み取り I/O とキャッシュ",
+      "kind": "pricing",
+      "text": "Aurora Standard では、クエリに必要なデータベースページが DB インスタンスのメモリ上のキャッシュ（バッファキャッシュ）になく、ストレージから読み出すと、読み取り I/O の料金がかかる。この読み取りは、1 ページごとに 1 回の I/O と数えられる。Aurora MySQL のパラレルクエリは、データの一部がメモリにあってもストレージ層で走査するため、読み取り I/O の料金が増えることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Amazon Aurora FAQs",
+          "url": "https://aws.amazon.com/rds/aurora/faqs/"
+        },
+        {
+          "title": "Amazon CloudWatch metrics for Amazon Aurora",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.AuroraMonitoring.Metrics.html"
+        },
+        {
+          "title": "Working with Amazon RDS Proxy endpoints",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy-endpoints.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [
@@ -1384,5 +1434,5 @@
   ],
   "createdBy": "sc10",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

@@ -450,6 +450,42 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "cloudformation.drift-update-delete-impact",
+      "title": "ドリフトがスタックの更新と削除に及ぼす影響",
+      "kind": "constraint",
+      "text": "AWS CloudFormation のスタックのリソースを CloudFormation の外で変更または削除すると、テンプレートと実際の状態にずれ（ドリフト）が生じ、スタックの更新や削除でエラーが起きることがある。外で変更したあとにスタックを更新すると、リソースに直接加えた変更が失われ、テンプレートの設定に戻ることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "CloudFormation best practices",
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/best-practices.html"
+        },
+        {
+          "title": "Detect unmanaged configuration changes to stacks and resources with drift detection",
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "cloudformation.drift-resource-status",
+      "title": "ドリフト検出は変更と削除を区別する",
+      "kind": "feature",
+      "text": "AWS CloudFormation のドリフト検出は、対応するリソースごとに、テンプレートの想定と一致（IN_SYNC）、想定と相違（MODIFIED）、リソースの削除（DELETED）などの状態を示す。相違が見つかったプロパティの期待値と実際の値を確認できるのは、MODIFIED のリソースだけである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Detect unmanaged configuration changes to stacks and resources with drift detection",
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html"
+        },
+        {
+          "title": "PropertyDifference",
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_PropertyDifference.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [
@@ -472,5 +508,5 @@
   ],
   "createdBy": "cx33",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

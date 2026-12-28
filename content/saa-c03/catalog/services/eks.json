@@ -509,6 +509,43 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "eks.pod-identity-agent",
+      "title": "Pod Identity のエージェントが認証情報を渡す",
+      "kind": "feature",
+      "text": "EKS Pod Identity では、ノードで動く EKS Pod Identity Agent が一時的な認証情報を取得する。Pod のコンテナでは、対応するバージョンの AWS SDK を使い、コンテナ用の認証情報プロバイダーを通じてエージェントから認証情報を受け取る。SDK が既定の順番で認証情報を探す場合、このプロバイダーより前の場所にある認証情報を使っていると、Pod Identity の関連付けを設定しても、前の認証情報が使われ続ける。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Understand how EKS Pod Identity works",
+          "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-id-how-it-works.html"
+        },
+        {
+          "title": "Use pod identity with the AWS SDK",
+          "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-id-minimum-sdk.html"
+        }
+      ],
+      "checkedAt": "2026-12-28",
+      "recheck": "default-value"
+    },
+    {
+      "id": "eks.scheduling-by-requests",
+      "title": "Pod の配置先を決めるときに見るリソースの要求量",
+      "kind": "feature",
+      "text": "Kubernetes のスケジューラーは、Pod を置くワーカーノードを決めるときに、Pod のリソースの要求量（requests）を見る。一般に、この要求量をノードで割り当てられる量と比べ、使用量の上限（limits）は考慮しない。CPU の要求量は、コンテナの設定の resources.requests.cpu で指定できる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Karpenter",
+          "url": "https://docs.aws.amazon.com/eks/latest/best-practices/karpenter.html"
+        },
+        {
+          "title": "EKS data plane",
+          "url": "https://docs.aws.amazon.com/eks/latest/best-practices/data-plane.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [
@@ -529,5 +566,5 @@
   ],
   "createdBy": "sc12",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

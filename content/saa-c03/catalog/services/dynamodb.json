@@ -1491,6 +1491,42 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "dynamodb.global-tables-ttl-support",
+      "title": "グローバルテーブルの整合性モードと TTL",
+      "kind": "constraint",
+      "text": "DynamoDB のグローバルテーブルでは、マルチリージョン結果整合性（MREC）は TTL による削除に対応し、TTL の設定はレプリカ間で同期される。マルチリージョン強整合性（MRSC）は TTL に対応しない。既存の単一リージョンのテーブルを MRSC のグローバルテーブルに変換するときは、先に TTL が無効になっていることを確かめる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Multi-Region eventual consistency (MREC)",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/global-tables-mrec.html"
+        },
+        {
+          "title": "Multi-Region strong consistency (MRSC)",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/global-tables-mrsc.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "dynamodb.table-class-same-performance",
+      "title": "テーブルクラスを変えても変わらない性能と API",
+      "kind": "feature",
+      "text": "DynamoDB のテーブルクラスは、Standard と Standard-IA のどちらを選んでも、テーブルの性能、可用性、信頼性、耐久性に影響しない。Standard-IA のテーブルは通常の DynamoDB のテーブルと同じ API を使うので、既存のアプリケーションからコードを変えずに使える。テーブルクラスは、30 日間に 2 回まで、ダウンタイムなしで切り替えられる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Evaluate your DynamoDB table class selection",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/CostOptimization_TableClass.html"
+        },
+        {
+          "title": "Amazon DynamoDB FAQs",
+          "url": "https://aws.amazon.com/dynamodb/faqs/"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [
@@ -1509,5 +1545,5 @@
   ],
   "createdBy": "sc10",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

@@ -352,6 +352,46 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "acm.route53-create-records",
+      "title": "ACM から Route 53 に検証用レコードを作れる条件",
+      "kind": "integration",
+      "text": "ACM のパブリック証明書の DNS 検証では、ドメインの公開 DNS を Route 53 で管理し、そのホストゾーンに書き込む権限があれば、検証前のドメインの検証用 CNAME レコードを ACM のコンソールから作成できる。ACM と Route 53 に別々のアカウントでログインしている場合は、この作成ボタンを使えないことがある。Route 53 以外の DNS を使う場合は、ACM が示す CNAME の情報を手動で DNS に追加する。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS Certificate Manager DNS validation",
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html"
+        },
+        {
+          "title": "Troubleshoot DNS validation problems",
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/troubleshooting-DNS-validation.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "acm.renewal-keeps-arn",
+      "title": "ACM が更新しても証明書の ARN は変わらない",
+      "kind": "feature",
+      "text": "ACM が発行したパブリック証明書は、ACM が更新しても ARN が変わらない。この証明書を CloudFront などの連携サービスで使っていれば、更新後の証明書は ACM が自動で配備する。ACM が更新後の証明書を取得してから、それを使う AWS リソースに配備されるまでに、遅れが生じることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Managed certificate renewal in AWS Certificate Manager",
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html"
+        },
+        {
+          "title": "AWS Certificate Manager FAQs",
+          "url": "https://aws.amazon.com/certificate-manager/faqs/"
+        },
+        {
+          "title": "Troubleshoot managed certificate renewal",
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/troubleshooting-renewal.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "references": [
@@ -366,5 +406,5 @@
   ],
   "createdBy": "sc2",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }

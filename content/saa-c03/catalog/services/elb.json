@@ -1460,6 +1460,20 @@
       ],
       "checkedAt": "2026-12-27",
       "recheck": "default-value"
+    },
+    {
+      "id": "elb.nlb-client-ip-toggle",
+      "title": "NLB でクライアント IP の保持を変更できる条件",
+      "kind": "constraint",
+      "text": "NLB のターゲットタイプが instance か ip のターゲットグループでは、プロトコルが TCP か TLS なら、ターゲットグループの属性で、クライアント IP の保持を有効にも無効にもできる。UDP、TCP_UDP、QUIC、TCP_QUIC では有効になっていて、無効にできない。有効にする場合、ターゲットは、NLB と同じ VPC か、同じリージョンにあるピアリングした VPC に置く必要がある。設定の変更は、新しい TCP 接続にだけ反映される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Edit target group attributes for your Network Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/edit-target-group-attributes.html"
+        }
+      ],
+      "checkedAt": "2026-12-28"
     }
   ],
   "seeAlso": [
@@ -1483,5 +1497,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-28"
 }
