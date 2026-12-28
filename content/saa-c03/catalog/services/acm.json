@@ -4,7 +4,7 @@
   "summary": "SSL/TLS 証明書の発行・保管・更新を引き受けるサービスである。パブリック証明書とプライベート証明書を扱え、ロードバランサーや CloudFront などの連携サービスに証明書を設定できる。",
   "chooseWhen": [
     {
-      "text": "ALB や CloudFront などの連携サービスに証明書を設定し、HTTPS を終端したい",
+      "text": "ALB や CloudFront などの連携サービスに ACM の証明書を設定して、HTTPS を使いたい",
       "factRefs": [
         "acm.integrated-services"
       ]
@@ -24,7 +24,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "インポートした証明書の更新まで自動化したい（自動更新の対象外なので自分で入れ替える）",
+      "text": "インポートした証明書の更新まで、ACM のマネージド更新に任せたい（インポートした証明書の更新と入れ替えは、利用者が行う）",
       "factRefs": [
         "acm.imported-no-auto-renewal"
       ]
@@ -45,11 +45,11 @@
   "facts": [
     {
       "id": "acm.email-validation-renewal",
-      "title": "E メール検証の証明書の更新には、ドメイン所有者の操作が要る",
+      "title": "E メール検証の更新には承認が要る",
       "kind": "constraint",
-      "text": "E メール検証で発行した ACM の証明書を更新するには、ドメイン所有者の操作が必要である。ACM は、有効期限の前に、更新の通知メールを送る。通知には、ドメイン所有者が更新のためにクリックするリンクが入っている。証明書に載せたすべてのドメインの検証が済むと、ACM は更新した証明書を発行する。",
-      "examPoint": "検証用の CNAME レコードを DNS に追加でき、更新のたびの操作をなくしたい要件では、E メール検証ではなく DNS 検証を選ぶ。証明書が使用中で、その CNAME レコードが残っている限り、ACM が自動で更新する。",
-      "trap": "E メール検証の証明書も、ドメイン所有者が何もしなくても ACM が更新してくれると思い込む。",
+      "text": "ACM の E メール検証では、ドメインの所有確認のために、ACM が送る検証メールのリンクをドメインの管理者が選ぶ必要がある。更新も同様で、有効期限の 45 日前から通知が届き、管理者の操作が必要になる。自動では更新されない。",
+      "examPoint": "更新作業をなくしたい要件では、E メール検証ではなく DNS 検証を選ぶ。",
+      "trap": "E メール検証でも ACM が自動更新してくれると思い込む。",
       "depth": "core",
       "tags": [
         "検証",
@@ -57,16 +57,11 @@
       ],
       "sources": [
         {
-          "title": "Renewal for email-validated domains",
-          "url": "https://docs.aws.amazon.com/acm/latest/userguide/email-renewal-validation.html"
-        },
-        {
-          "title": "AWS Certificate Manager DNS validation",
-          "url": "https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html"
+          "title": "AWS Certificate Manager email validation",
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/email-validation.html"
         }
       ],
-      "checkedAt": "2026-12-28",
-      "recheck": "end-of-life"
+      "checkedAt": "2026-11-14"
     },
     {
       "id": "acm.email-validation-deprecation",
