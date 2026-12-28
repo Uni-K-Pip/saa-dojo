@@ -88,7 +88,7 @@
       "id": "glue.spark-etl-jobs",
       "title": "Apache Spark ベースの ETL エンジン",
       "kind": "feature",
-      "text": "AWS Glue の ETL ジョブは、Apache Spark ベースのサーバーレスな ETL エンジンで実行される。ETL のコードは Scala または Python で書け、Glue が自動で生成したコードをカスタマイズすることもできる。",
+      "text": "AWS Glue の ETL ジョブは、Apache Spark ベースのサーバーレスな ETL エンジンで実行できる。ETL のコードは Scala または Python で書け、Glue が自動で生成したコードをカスタマイズすることもできる。",
       "depth": "core",
       "sources": [
         {
@@ -100,7 +100,7 @@
           "url": "https://aws.amazon.com/glue/faqs/"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "glue.data-catalog",
@@ -424,7 +424,7 @@
       "id": "glue.job-update-catalog-partitions",
       "title": "ETL ジョブからカタログのパーティションを追加",
       "kind": "feature",
-      "text": "AWS Glue の ETL ジョブで enableUpdateCatalog を有効にすると、updateBehavior が既定値なら、ジョブが S3 に作った新しいパーティションを、クローラーを再実行せずに Data Catalog へ追加でき、テーブルのスキーマも上書きされる。形式は JSON・CSV・Avro・Parquet に限られ、ガバナンステーブルと、更新に使うスキーマがネストしたテーブルは対象外である。Parquet 分類のテーブルには DynamicFrame 用の Glue 最適化 Parquet ライターを使い、既存のテーブルなら、更新前にテーブルプロパティ useGlueParquetWriter を true にする。パーティションキーは、スクリプトとテーブルで順序も含めてそろえる。",
+      "text": "AWS Glue の ETL ジョブで enableUpdateCatalog を有効にすると、ジョブが S3 に作った新しいパーティションを、クローラーを再実行せずに Data Catalog へ追加できる。形式は JSON・CSV・Avro・Parquet に限られる。パーティションキーは、スクリプトとテーブルで順序も含めてそろえる。",
       "depth": "detail",
       "sources": [
         {
@@ -432,8 +432,7 @@
           "url": "https://docs.aws.amazon.com/glue/latest/dg/update-from-job.html"
         }
       ],
-      "checkedAt": "2026-12-27",
-      "recheck": "default-value"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "glue.job-update-catalog-schema",

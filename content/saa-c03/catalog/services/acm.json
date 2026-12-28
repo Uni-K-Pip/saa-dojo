@@ -31,7 +31,7 @@
       ]
     },
     {
-      "text": "DNS を編集できず E メール検証を使うと、更新のたびにドメイン管理者の承認が要る",
+      "text": "DNS を編集できず、E メール検証で証明書を更新し続けたい（更新のたびにドメイン管理者の承認が要り、E メール検証の証明書の更新の終了日は 2027 年 9 月 30 日）",
       "factRefs": [
         "acm.email-validation-renewal",
         "acm.email-validation-deprecation"
@@ -49,7 +49,7 @@
       "id": "acm.email-validation-renewal",
       "title": "E メール検証の更新には承認が要る",
       "kind": "constraint",
-      "text": "ACM の E メール検証では、ドメインの所有確認のために、ACM が送る検証メールのリンクをドメインの管理者が選ぶ必要がある。更新も同様で、有効期限の 45 日前から通知が届き、管理者の操作が必要になる。自動では更新されない。",
+      "text": "ACM の E メール検証では、ドメインの所有確認のために、ACM が送る検証メールのリンクをドメインの管理者が選ぶ必要がある。更新も同様で、有効期限の 45 日前から通知が届き、管理者の操作が必要になる。自動では更新されない。E メール検証の証明書の更新の終了日は 2027 年 9 月 30 日である。",
       "examPoint": "更新作業をなくしたい要件では、E メール検証ではなく DNS 検証を選ぶ。",
       "trap": "E メール検証でも ACM が自動更新してくれると思い込む。",
       "depth": "core",
@@ -61,15 +61,20 @@
         {
           "title": "AWS Certificate Manager email validation",
           "url": "https://docs.aws.amazon.com/acm/latest/userguide/email-validation.html"
+        },
+        {
+          "title": "AWS Certificate Manager FAQs | Certificate Management | Amazon Web Services",
+          "url": "https://aws.amazon.com/certificate-manager/faqs/"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28",
+      "recheck": "end-of-life"
     },
     {
       "id": "acm.email-validation-deprecation",
-      "title": "E メール検証は廃止の予定",
+      "title": "E メール検証は非推奨で、終了日は 2027 年",
       "kind": "constraint",
-      "text": "ACM のドキュメントによると、2027 年を通じて、新しいパブリック証明書と更新に対する E メール検証は廃止される予定で、DNS 検証を使うよう案内されている。E メール検証は新規には選ばない。",
+      "text": "ACM の E メール検証は非推奨で、新しい証明書には DNS 検証を使う。E メール検証の終了日は、新しい証明書の申請が 2027 年 3 月 31 日、E メール検証の証明書の更新が 2027 年 9 月 30 日である。",
       "depth": "detail",
       "tags": [
         "検証"
@@ -78,9 +83,13 @@
         {
           "title": "AWS Certificate Manager email validation",
           "url": "https://docs.aws.amazon.com/acm/latest/userguide/email-validation.html"
+        },
+        {
+          "title": "AWS Certificate Manager FAQs | Certificate Management | Amazon Web Services",
+          "url": "https://aws.amazon.com/certificate-manager/faqs/"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-28",
       "recheck": "end-of-life"
     },
     {
@@ -343,15 +352,19 @@
       "id": "acm.exportable-public-certificate",
       "title": "エクスポート可能として発行したパブリック証明書は、持ち出して使える",
       "kind": "feature",
-      "text": "エクスポートできる証明書として発行した ACM のパブリック証明書は、エクスポートして、EC2 インスタンス、コンテナ、オンプレミスのホストなどで使える。",
+      "text": "エクスポートできる証明書として発行した ACM のパブリック証明書は、エクスポートして、EC2 インスタンス、コンテナ、オンプレミスのホストなどで使える。証明書の更新は ACM が行うが、エクスポートした証明書をサーバーなどに配備する作業は、更新のあとも利用者が管理する。",
       "depth": "detail",
       "sources": [
         {
           "title": "What is AWS Certificate Manager?",
           "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html"
+        },
+        {
+          "title": "AWS Certificate Manager exportable public certificates",
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-exportable-certificates.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "acm.route53-create-records",

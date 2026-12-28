@@ -41,13 +41,13 @@
   ],
   "avoidWhen": [
     {
-      "text": "10 MB を超えるデータを API Gateway 経由で受け渡したいとき",
+      "text": "10 MB を超えるファイルを、API Gateway 経由でアップロードさせたいとき",
       "factRefs": [
         "api-gateway.payload-limit-10mb"
       ]
     },
     {
-      "text": "統合の処理が 29 秒（HTTP API は 30 秒）を超える同期の API",
+      "text": "統合の処理が、HTTP API で 30 秒、REST API で既定の 29 秒を超えるとき（REST API は、クォータの引き上げか応答のストリーミングで延ばせる場合がある）",
       "factRefs": [
         "api-gateway.integration-timeout"
       ]
@@ -419,7 +419,7 @@
       "id": "api-gateway.payload-limit-10mb",
       "title": "ペイロードの上限 10 MB と応答のストリーミング",
       "kind": "quota",
-      "text": "REST API と HTTP API のリクエストのペイロード上限は 10 MB で、引き上げられない。REST API のプロキシ統合で、応答をストリーミングする設定にすると、10 MB を超える応答を返せる。HTTP API は応答のストリーミングに対応していない。",
+      "text": "REST API と HTTP API のペイロードの上限は 10 MB で、引き上げられない。REST API のプロキシ統合で、応答をストリーミングする設定にすると、10 MB を超える応答を返せる。HTTP API は応答のストリーミングに対応していない。",
       "trap": "REST API と HTTP API では、1 回のリクエストで 10 MB を超えるペイロードは送れない。REST API で応答をストリーミングしても、リクエストの上限は変わらない。",
       "depth": "core",
       "sources": [
@@ -436,7 +436,7 @@
           "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/response-transfer-mode.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "api-gateway.integration-timeout",

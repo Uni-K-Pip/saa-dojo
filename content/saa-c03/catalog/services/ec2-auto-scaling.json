@@ -74,7 +74,7 @@
       "title": "最小・希望・最大の容量",
       "kind": "feature",
       "text": "EC2 Auto Scaling は、EC2 インスタンスを Auto Scaling グループにまとめる。グループに最小容量と最大容量を設定でき、希望容量を指定すると、その容量を保つように管理する。スケーリングポリシーを設定すると、需要に応じてインスタンスを起動・終了できる。",
-      "examPoint": "スケーリングポリシーによる増減の範囲は最小容量と最大容量で決まり、希望容量が目標になる。",
+      "examPoint": "スケーリングポリシーは、最小容量と最大容量の範囲内で、希望容量を増減する。",
       "depth": "core",
       "sources": [
         {
@@ -84,9 +84,13 @@
         {
           "title": "Auto Scaling benefits for application architecture",
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html"
+        },
+        {
+          "title": "Step and simple scaling policies for Amazon EC2 Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "ec2-auto-scaling.multi-az-balance",
@@ -279,7 +283,7 @@
       "id": "ec2-auto-scaling.warmup-excludes-metrics",
       "title": "ウォームアップ中のインスタンスの扱い",
       "kind": "feature",
-      "text": "スケールアウトで起動したインスタンスは、InService になりウォームアップが終わるまで、グループの集約メトリクスに含まれない。ウォームアップ中は、ウォームアップ中でないインスタンスの値がしきい値を超えたときだけスケールアウトし、スケールインはウォームアップが終わるまで止まる。",
+      "text": "スケールアウトで起動したインスタンスは、InService になりウォームアップが終わるまで、グループの集約メトリクスに含まれない。その間、動的スケーリングは、ウォームアップ中でないインスタンスの値がしきい値を超えたときだけスケールアウトし、スケールインはしない。",
       "depth": "core",
       "sources": [
         {
@@ -295,7 +299,7 @@
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "ec2-auto-scaling.warmup-fallbacks",
@@ -316,7 +320,7 @@
       "id": "ec2-auto-scaling.target-tracking",
       "title": "ターゲット追跡スケーリング",
       "kind": "feature",
-      "text": "ターゲット追跡スケーリングは、メトリクスと目標値（たとえば平均 CPU 使用率 50%）を決めると、その値を保つようにグループの容量を調整する。CloudWatch アラームは EC2 Auto Scaling が作成・管理するので、編集や削除をしない。複数のポリシーがあれば、どれかがスケールアウトできる状態なら増やし、すべてがスケールインできる状態のときだけ減らす。",
+      "text": "ターゲット追跡スケーリングは、メトリクスと目標値（たとえば平均 CPU 使用率 50%）を決めると、その値を保つようにグループの容量を調整する。CloudWatch アラームは EC2 Auto Scaling が作成・管理するので、編集や削除をしない。ターゲット追跡のポリシーが複数あれば、どれかがスケールアウトできる状態なら増やす。減らすのは、スケールインを有効にしたポリシーがすべて、スケールインできる状態のときだけである。",
       "examPoint": "需要に比例して台数を調整する場合、最初に選ぶのはターゲット追跡スケーリング。",
       "depth": "core",
       "sources": [
@@ -325,7 +329,7 @@
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "ec2-auto-scaling.target-tracking-metrics",
@@ -621,7 +625,7 @@
       "id": "ec2-auto-scaling.eip-ebs-not-retained",
       "title": "置換時に引き継がれないもの",
       "kind": "constraint",
-      "text": "インスタンスが終了されると、関連付けられていた Elastic IP アドレスは関連付けが外れ、新しいインスタンスへは自動で関連付けられない。アタッチされていた EBS ボリュームも、デタッチされるか DeleteOnTermination に従って削除される。必要な場合は、手動で関連付けるか、ライフサイクルフックによる仕組みで自動にする。",
+      "text": "インスタンスが終了されると、関連付けられていた Elastic IP アドレスは外れ、新しいインスタンスへは自動で関連付けられない。アタッチされていた EBS ボリュームも、デタッチされるか、DeleteOnTermination の設定に従って削除される。Elastic IP アドレスや残ったボリュームを新しいインスタンスで使うには、手動で付け直すか、ライフサイクルフックを使う仕組みで自動にする。",
       "depth": "detail",
       "sources": [
         {
@@ -629,7 +633,7 @@
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "ec2-auto-scaling.no-extra-charge",
