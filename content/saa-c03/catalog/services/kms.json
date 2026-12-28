@@ -633,15 +633,19 @@
       "id": "kms.key-type-pricing",
       "title": "鍵の種類ごとの料金のかかり方",
       "kind": "pricing",
-      "text": "KMS キーの料金のかかり方は種類で違う。カスタマーマネージドキーは、キーがあるだけで月額料金（時間単位で按分）がかかり、無料利用枠を超える使用にも料金がかかる。AWS マネージドキーは月額料金がなく、無料利用枠を超える使用には料金がかかることがある（AWS のサービスが負担する場合もある）。AWS 所有のキーは、利用者に料金がかからない。",
+      "text": "KMS キーの料金のかかり方は種類で違う。カスタマーマネージドキーは、削除を予約したものを除き、キーがあるだけで月額料金（時間単位で按分）がかかり、無料利用枠を超える使用にも料金がかかる。AWS マネージドキーは月額料金がなく、無料利用枠を超える使用には料金がかかることがある（AWS のサービスが負担する場合もある）。AWS 所有のキーは、利用者に料金がかからない。",
       "depth": "detail",
       "sources": [
         {
           "title": "AWS KMS keys",
           "url": "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html"
+        },
+        {
+          "title": "Pricing - AWS Key Management Service (KMS)",
+          "url": "https://aws.amazon.com/kms/pricing/"
         }
       ],
-      "checkedAt": "2026-12-24"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "kms.deletion-irreversible-exceptions",
@@ -675,15 +679,19 @@
       "id": "kms.s3-sse-kms-key-choice",
       "title": "SSE-KMS で使う KMS キー",
       "kind": "feature",
-      "text": "Amazon S3 の SSE-KMS では、AWS マネージドキー（aws/s3）か、利用者が作成した対称暗号のカスタマーマネージドキーを使える。KMS キーは、バケットと同じリージョンにある必要がある。",
+      "text": "Amazon S3 の SSE-KMS では、AWS マネージドキー（aws/s3）か、利用者が作成した対称暗号のカスタマーマネージドキーを使える。ただし、ディレクトリバケットでは AWS マネージドキー（aws/s3）を使えない。KMS キーは、バケットと同じリージョンにある必要がある。",
       "depth": "detail",
       "sources": [
         {
           "title": "Using server-side encryption with AWS KMS keys (SSE-KMS)",
           "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html"
+        },
+        {
+          "title": "Using server-side encryption with AWS KMS keys (SSE-KMS) in directory buckets",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-UsingKMSEncryption.html"
         }
       ],
-      "checkedAt": "2026-12-24"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "kms.s3-sse-c-customer-provided-keys",
@@ -1037,15 +1045,20 @@
       "id": "kms.multi-region-s3-replication",
       "title": "S3 のリージョン間複製とマルチリージョンキー",
       "kind": "integration",
-      "text": "保存時の暗号化やデジタル署名で AWS KMS と連携する AWS サービスの多くは、現在、マルチリージョンキーを単一リージョンキーと同じように扱う。例えば、Amazon S3 が KMS キーを使って暗号化したオブジェクトを別のリージョンへ複製するとき、S3 は、両方のリージョンの KMS キーが関連するマルチリージョンキーであっても、オブジェクトの暗号化に使ったデータキーを復号し、複製先のリージョンの KMS キーで暗号化し直す。",
+      "text": "保存時の暗号化やデジタル署名で AWS KMS と連携する AWS サービスの多くは、マルチリージョンキーを単一リージョンキーと同じように扱う。例えば、Amazon S3 のリージョン間の複製では、両方のリージョンの KMS キーが関連するマルチリージョンキーであっても、S3 はデータキーを復号し、複製先のリージョンの KMS キーで暗号化し直す。なお、S3 は既定では SSE-KMS や DSSE-KMS で暗号化したオブジェクトを複製しないので、複製の設定で有効にする必要がある。",
       "depth": "detail",
       "sources": [
         {
           "title": "Multi-Region keys in AWS KMS",
           "url": "https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-keys-overview.html"
+        },
+        {
+          "title": "Replicating encrypted objects (SSE-S3, SSE-KMS, DSSE-KMS, SSE-C)",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-config-for-kms-objects.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28",
+      "recheck": "default-value"
     },
     {
       "id": "kms.grants-temporary-permission",

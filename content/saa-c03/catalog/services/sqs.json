@@ -90,7 +90,7 @@
       "title": "キューで送る側と処理する側を切り離す",
       "kind": "feature",
       "text": "SQS は、分散したシステムやコンポーネントを疎結合にするためのホスト型キューである。送る側（プロデューサー）がキューにメッセージを入れ、処理する側（コンシューマー）が取り出し、処理後に削除する。メッセージは複数のサーバーに冗長に保存され、急な負荷の増加にも事前の設定なしで対応する。",
-      "examPoint": "疎結合、負荷の吸収、メッセージを失わず受け手のペースで処理、は SQS の典型。",
+      "examPoint": "送る側と処理する側を切り離したいときや、急な負荷の増加を受け止めたいときは、SQS を使う。処理する側は、準備ができたときにメッセージを取り出す。",
       "depth": "core",
       "sources": [
         {
@@ -98,7 +98,7 @@
           "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "sqs.fully-managed",
@@ -140,7 +140,7 @@
       "id": "sqs.fifo-queue",
       "title": "FIFO キューは順序と重複排除を扱う",
       "kind": "feature",
-      "text": "FIFO キューは、同じメッセージグループ ID のメッセージの送受信の順序を厳密に保つ。送信側が失敗した送信を同じメッセージ重複排除 ID で再試行し、再試行と確認応答の受信が 5 分の重複排除間隔内なら、その再試行で重複メッセージはキューに追加されない。",
+      "text": "FIFO キューは、同じメッセージグループ ID のメッセージの送受信の順序を厳密に保つ。メッセージの送信に成功したあと、5 分の重複排除間隔の中で、同じメッセージ重複排除 ID を付けてもう一度送ると、送信は受け付けられるが、そのメッセージは配信されない。",
       "examPoint": "同じメッセージグループの中で、メッセージの順序を厳密に保つ必要があるなら、FIFO キューを選ぶ。",
       "depth": "core",
       "sources": [
@@ -153,11 +153,11 @@
           "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html"
         },
         {
-          "title": "Exactly-once processing in Amazon SQS",
-          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html"
+          "title": "SendMessage",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessage.html"
         }
       ],
-      "checkedAt": "2026-12-27"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "sqs.fifo-message-group",
@@ -233,7 +233,7 @@
       "kind": "feature",
       "text": "メッセージを受信すると、そのメッセージはキューに残ったまま、可視性タイムアウトの間だけ他の受け手から見えなくなる。この間に削除しないと、メッセージはまた見えるようになり、別の受け手が受信できる。キューの既定は 30 秒で、処理に必要な時間に合わせて設定し、ChangeMessageVisibility でメッセージごとに延長や短縮もできる。",
       "examPoint": "二重処理を避けるには、可視性タイムアウトを処理にかかる時間より長くする。",
-      "trap": "可視性タイムアウトが過ぎると処理中でもメッセージが再び見え、別の受け手に渡る。",
+      "trap": "可視性タイムアウトが過ぎると、処理中でもメッセージが再び見える。別の受け手だけでなく、同じ受け手がもう一度受信することもある。",
       "depth": "core",
       "sources": [
         {
@@ -241,7 +241,7 @@
           "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-28",
       "recheck": "default-value"
     },
     {
@@ -609,10 +609,10 @@
     },
     {
       "id": "sqs.lambda-fifo-concurrency",
-      "title": "FIFO を読む Lambda の並列度はグループ数で決まる",
+      "title": "FIFO を読む Lambda の同時実行数の上限",
       "kind": "integration",
-      "text": "FIFO キューを読む Lambda の同時実行数は、メッセージグループ ID の数と最大同時実行数のうち小さい方が上限である。たとえばグループ ID が 6 つで最大同時実行数が 10 なら、同時実行数は最大 6 である。並列度を上げるには、独立したメッセージグループ ID を増やす。",
-      "examPoint": "FIFO の並列度の上限は、メッセージグループ ID の数。",
+      "text": "FIFO キューを読む Lambda の同時実行数は、メッセージグループ ID の数と最大同時実行数のうち小さい方が上限である。たとえばグループ ID が 6 つで最大同時実行数が 10 なら、同時実行数は最大 6 である。この例では、グループ ID の数を増やすと、上限を 10 まで上げられる。",
+      "examPoint": "上限は、メッセージグループ ID の数と、設定した最大同時実行数の小さい方。",
       "depth": "core",
       "services": [
         "AWS Lambda"
@@ -623,7 +623,7 @@
           "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "sqs.lambda-scaling",

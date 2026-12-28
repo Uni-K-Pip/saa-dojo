@@ -313,15 +313,19 @@
       "title": "バックトラックは Aurora MySQL のみ",
       "kind": "constraint",
       "text": "バックトラックを使えるのは Aurora MySQL（バージョン 2、3、8.4）だけで、Aurora PostgreSQL では使えない。リージョンにも制限があり、すべてのリージョンで使えるわけではない。",
-      "trap": "PostgreSQL 互換の Aurora で誤操作を戻すにはポイントインタイムリストアかクローンを使う",
+      "trap": "Aurora PostgreSQL で誤操作の前の時点のデータに戻すときは、ポイントインタイムリストアで新しい DB クラスターに復元する",
       "depth": "core",
       "sources": [
         {
           "title": "Backtracking an Aurora DB cluster",
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Managing.Backtrack.html"
+        },
+        {
+          "title": "Restoring a DB cluster to a specified time",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-pitr.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-28"
     },
     {
       "id": "aurora.backtrack-enable-at-creation",
