@@ -1,7 +1,7 @@
 {
   "id": "wavelength",
   "tier": 2,
-  "summary": "AWS Wavelength は、通信事業者のネットワークのエッジでアプリケーションを動かし、モバイル端末やエンドユーザーに低レイテンシーで届けるサービス。VPC を Wavelength Zone へ拡張して使う。",
+  "summary": "AWS Wavelength は、モバイル端末やエンドユーザーへの遅延を抑えるために、通信事業者のネットワークのエッジでアプリケーションを動かすサービス。VPC を Wavelength Zone へ拡張して使う。",
   "chooseWhen": [
     {
       "text": "Wavelength Zone と同じ都市圏にいて、その通信事業者のネットワークを使う端末へ、アプリケーションを低レイテンシーで提供したい",
@@ -18,7 +18,7 @@
       ]
     },
     {
-      "text": "通信事業者のネットワークにつながった端末から、キャリアゲートウェイを通って、その Wavelength Zone のアプリケーションへ接続させたい",
+      "text": "Wavelength Zone のある場所の通信事業者のネットワークから、キャリアゲートウェイを通って、その Zone のアプリケーションへ接続させたい",
       "factRefs": [
         "wavelength.carrier-gateway"
       ]
@@ -26,17 +26,13 @@
   ],
   "avoidWhen": [
     {
-      "text": "1 つの Wavelength Zone で、同じ都市圏と同じ通信事業者のネットワークの範囲を超えて、低レイテンシーで提供したい",
+      "text": "通信事業者のネットワークを通じて、1 つの Wavelength Zone から、複数の都市圏の端末へ低レイテンシーで提供したい",
       "factRefs": [
         "wavelength.latency-scope"
-      ],
-      "alternatives": [
-        "cloudfront",
-        "global-accelerator"
       ]
     },
     {
-      "text": "同じ VPC の異なる Wavelength Zone にある EC2 インスタンスどうしを通信させたい（通信できないので、Zone ごとに VPC を分け、Transit Gateway でつなぐ）",
+      "text": "同じ VPC の異なる Wavelength Zone にある EC2 インスタンスどうしを通信させたい（通信できないので、Zone ごとに VPC を分ける構成が推奨される）",
       "factRefs": [
         "wavelength.no-inter-zone"
       ],
@@ -45,7 +41,7 @@
       ]
     },
     {
-      "text": "Dedicated Instances や Dedicated Hosts が必要な構成や、スポットインスタンスのように、オンデマンド以外でインスタンスを起動する構成",
+      "text": "Dedicated Instances や Dedicated Hosts が必要な構成、または EC2 インスタンスをオンデマンド以外で起動する構成",
       "factRefs": [
         "wavelength.ec2-restrictions",
         "wavelength.pricing"
