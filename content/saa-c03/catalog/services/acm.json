@@ -4,7 +4,7 @@
   "summary": "SSL/TLS 証明書の発行・保管・更新を引き受けるサービスである。パブリック証明書とプライベート証明書を扱え、ロードバランサーや CloudFront などの連携サービスに証明書を設定できる。",
   "chooseWhen": [
     {
-      "text": "ALB や CloudFront などの連携サービスに証明書を設定し、HTTPS を終端したい",
+      "text": "ALB や CloudFront などの連携サービスに ACM の証明書を設定して、HTTPS を使いたい",
       "factRefs": [
         "acm.integrated-services"
       ]
@@ -24,7 +24,7 @@
   ],
   "avoidWhen": [
     {
-      "text": "インポートした証明書の更新まで自動化したい（自動更新の対象外なので自分で入れ替える）",
+      "text": "インポートした証明書の更新まで、ACM のマネージド更新に任せたい（インポートした証明書の更新と入れ替えは、利用者が行う）",
       "factRefs": [
         "acm.imported-no-auto-renewal"
       ]
