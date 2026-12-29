@@ -5,6 +5,7 @@ import { dropFailedContent } from '../content/cache';
 import { loadCatalogEntry, loadServices } from '../content/loader';
 import { catalogPath } from '../domain/catalog';
 import { entryIdsOf, factDetails, groupFacts, type FactDetail } from '../domain/fact-links';
+import { HEADER_HEIGHT, shouldRecenter } from './anchor-visibility';
 import { withWordBreaks } from './word-breaks';
 import './FactSheet.css';
 
@@ -58,6 +59,8 @@ function useStillPage(): void {
   }, []);
 }
 
+const viewportSize = () => ({ width: window.innerWidth, height: window.innerHeight });
+
 const ANCHOR_GAP = 12;
 /**
  * 押した印が紙か上の帯に隠れるときだけ、見える所まで後ろの画面を送る。戻す関数を返す。
@@ -77,7 +80,7 @@ function useVisibleAnchor(dialog: RefObject<HTMLDialogElement | null>, anchor: (
     if (!mark || !dialog.current) return;
     // 下から出る動きの途中でも、offsetHeight は動きに左右されない
     const { top, bottom } = mark.getBoundingClientRect();
-    const hidden = Math.max(bottom + ANCHOR_GAP - (window.innerHeight - dialog.current.offsetHeight), Math.min(0, top - 64)); // 64: 上の帯に隠れない高さ
+    const hidden = Math.max(bottom + ANCHOR_GAP - (window.innerHeight - dialog.current.offsetHeight), Math.min(0, top - HEADER_HEIGHT));
     if (hidden === 0) return;
     before.current ??= window.scrollY;
     document.body.style.minHeight = `${Math.ceil(window.scrollY + hidden + window.innerHeight)}px`;
@@ -139,6 +142,7 @@ export function FactSheet({ kind, facts, anchor, onClose }: Props) {
   const closeButton = useRef<HTMLButtonElement>(null);
   const pressedOutside = useRef(false);
   const openedAt = useRef(Infinity);
+  const openedSize = useRef(viewportSize());
   const [loaded, retry] = useFactDetails(facts);
   useStillPage();
 
@@ -159,9 +163,8 @@ export function FactSheet({ kind, facts, anchor, onClose }: Props) {
     if (el?.open && typeof el.close === 'function') el.close();
     restore();
     onClose();
-    // 開いている間に画面を回すと、元の位置へ戻しても押した印が画面の外に出る
-    const box = mark?.getBoundingClientRect();
-    if (box && (box.bottom > window.innerHeight || box.top < 0)) mark?.scrollIntoView({ block: 'center' });
+    // 開いている間に画面を回すと、元の位置へ戻しても押した印が隠れる
+    if (mark && shouldRecenter(mark.getBoundingClientRect(), openedSize.current, viewportSize())) mark.scrollIntoView({ block: 'center' });
   };
 
   return (
