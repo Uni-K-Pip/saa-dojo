@@ -154,10 +154,14 @@ export function FactSheet({ kind, facts, anchor, onClose }: Props) {
 
   // 先に dialog を閉じる（開いたままだと、後ろの印はフォーカスを受け取れない）
   const close = () => {
+    const mark = anchor();
     const el = dialog.current;
     if (el?.open && typeof el.close === 'function') el.close();
     restore();
     onClose();
+    // 開いている間に画面を回すと、元の位置へ戻しても押した印が画面の外に出る
+    const box = mark?.getBoundingClientRect();
+    if (box && (box.bottom > window.innerHeight || box.top < 0)) mark?.scrollIntoView({ block: 'center' });
   };
 
   return (
