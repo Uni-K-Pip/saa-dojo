@@ -1,6 +1,6 @@
 // 模擬試験の結果: ドメイン別の正答率、1問あたりの時間、全問の解説
-import { use, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { use, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigationType, useParams } from 'react-router';
 import { appendEvent } from '../db/repo';
 import { fileKeysFor, loadBlueprint, loadQuestionIndex, loadQuestionMap } from '../content/loader';
 import type { QuestionMeta } from '../content/types';
@@ -18,6 +18,7 @@ import { withWordBreaks } from '../components/word-breaks';
 
 export default function MockResultPage() {
   const { id = '' } = useParams();
+  const { key } = useLocation();
   const { events } = useStudy();
   const index = use(loadQuestionIndex());
   const report = useMemo(() => mockReport(events, id, index), [events, id, index]);
@@ -31,10 +32,46 @@ export default function MockResultPage() {
       </div>
     );
   }
-  return <MockResultView report={report} index={index} />;
+  return <MockResultView key={`${id}:${key}`} report={report} index={index} />;
 }
 
 type Filter = 'all' | 'wrong' | 'flagged' | 'unanswered';
+
+type ResultPosition = { filter: Filter; open: string[]; y: number };
+
+function useResultPosition(sessionId: string) {
+  const key = `mock-result:${sessionId}:${useLocation().key}`;
+  const navigation = useNavigationType();
+  const section = useRef<HTMLElement>(null);
+  const [saved] = useState<ResultPosition | null>(() => {
+    if (navigation !== 'POP') return null;
+    try {
+      const value = JSON.parse(sessionStorage.getItem(key) ?? 'null');
+      if (['all', 'wrong', 'flagged', 'unanswered'].includes(value?.filter) && Array.isArray(value.open) && Number.isFinite(value.y)) return value;
+    } catch { /* 保存できない端末でも結果は表示する */ }
+    return null;
+  });
+  const [filter, setFilter] = useState<Filter>(saved?.filter ?? 'all');
+  const save = useEffectEvent((el: HTMLElement) => {
+    const open = Array.from(el.querySelectorAll<HTMLDetailsElement>('details[open][data-question]'), (d) => d.dataset.question);
+    try {
+      sessionStorage.setItem(key, JSON.stringify({ filter, open, y: window.scrollY }));
+    } catch { /* 空き容量がないときも移動を妨げない */ }
+  });
+
+  // 教材の読み込みと絞り込みが済んでから解説を開く。離れるときは一覧が消える前に記録する。
+  useLayoutEffect(() => {
+    const el = section.current!;
+    if (saved) {
+      for (const detail of el.querySelectorAll<HTMLDetailsElement>('details[data-question]')) {
+        detail.open = saved.open.includes(detail.dataset.question!);
+      }
+    }
+    window.scrollTo(0, saved?.y ?? 0);
+    return () => save(el);
+  }, [saved]);
+  return { section, filter, setFilter };
+}
 
 const OTHER_CONDITIONS = '解いた問題の正誤と自信度は、ほかの条件に入ります。';
 
@@ -63,7 +100,7 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
   const missingCount = report.questions.filter(({ questionId }) => !questions.has(questionId)).length;
   const lessons = use(loadLessons());
   const catalog = useCatalogContext();
-  const [filter, setFilter] = useState<Filter>('all');
+  const { section, filter, setFilter } = useResultPosition(result.sessionId);
   const pct = Math.round((result.correct / Math.max(1, result.total)) * 100);
   const domainName = (d: number) => blueprint?.domains.find((x) => x.id === d)?.nameJa ?? (d === 0 ? '基礎' : `ドメイン ${d}`);
   const note = readinessNote(result, events, pct);
@@ -156,7 +193,7 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
         )}
       </section>
 
-      <section aria-labelledby="all-h">
+      <section ref={section} aria-labelledby="all-h">
         <h2 id="all-h">全問の解説</h2>
         <div className="chips" role="group" aria-label="表示する問題">
           {FILTERS.map(([f, label]) => (
@@ -180,7 +217,7 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
           const order = optionOrder(result.sessionId, q);
           const flagged = history.flags.get(q.id) ?? false;
           return (
-            <details key={questionId} className="card">
+            <details key={questionId} className="card" data-question={questionId}>
               <summary className="row-between" style={{ cursor: 'pointer' }}>
                 <span>
                   {badge} 問 {i + 1}{' '}

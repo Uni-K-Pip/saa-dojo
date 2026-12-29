@@ -16,16 +16,18 @@ import { withWordBreaks } from '../components/word-breaks';
 function ResumeCard() {
   const sessions = useLiveQuery(() => activeSessions(), []);
   if (!sessions || sessions.length === 0) return null;
+  const current = new Set(use(loadQuestionIndex()).map((q) => q.id));
   return (
     <section className="card" aria-labelledby="resume-h">
       <h2 id="resume-h">続きから再開</h2>
       <ul className="list">
         {sessions.slice(0, 3).map((s) => {
-          const done = s.kind === 'mock' ? Object.keys(s.answers).length : Object.keys(s.results).length;
+          const ids = s.kind === 'mock' ? s.questionIds.filter((id) => current.has(id)) : s.questionIds;
+          const done = s.kind === 'mock' ? ids.filter((id) => s.answers[id]?.length).length : Object.keys(s.results).length;
           return (
             <li key={s.id} className="row-between">
               <span>
-                {withWordBreaks(s.title)}（{done} / {s.questionIds.length} 問）
+                {withWordBreaks(s.title)}（{done} / {ids.length} 問）
               </span>
               <Link className="btn small primary" to={sessionPath(s)}>
                 再開

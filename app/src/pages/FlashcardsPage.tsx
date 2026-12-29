@@ -21,14 +21,29 @@ const RATINGS: { grade: Grade; label: string; key: string }[] = [
   { grade: Rating.Easy, label: '簡単', key: '4' },
 ];
 
+interface ActiveCard {
+  card: Flashcard;
+  key: string;
+  ratingId?: string;
+}
+
 export default function FlashcardsPage() {
   const decks = use(loadFlashcards());
   const { events, settings } = useStudy();
   const [deck, setDeck] = useState('');
+  const [active, setActive] = useState<ActiveCard | null>(null);
   const now = useNow(60_000);
   const schedule = useMemo(() => buildFlashcardSchedule(events), [events]);
   const queue = useMemo(() => flashcardQueue(decks, schedule, now, settings.newCardsPerDay, deck || undefined), [decks, schedule, now, settings.newCardsPerDay, deck]);
-  const current = queue.due[0] ?? queue.fresh[0] ?? null;
+  const next = queue.due[0] ?? queue.fresh[0] ?? null;
+  const ratingId = active?.ratingId;
+  const savedRating = ratingId && events.some((event) => event.eventId === ratingId) ? ratingId : undefined;
+  // 保存した評価が復習予定に反映されてから、次のカードを選ぶ。
+  let current = active;
+  if ((!active && next) || savedRating) {
+    current = next ? { card: next, key: savedRating ?? next.id } : null;
+    setActive(current);
+  }
   const total = decks.reduce((n, d) => n + d.cards.length, 0);
 
   return (
@@ -41,7 +56,10 @@ export default function FlashcardsPage() {
           <div className="card">
             <label className="field" style={{ marginTop: 0 }}>
               <span>デッキ</span>
-              <select value={deck} onChange={(e) => setDeck(e.target.value)}>
+              <select value={deck} onChange={(e) => {
+                setDeck(e.target.value);
+                setActive(null);
+              }}>
                 <option value="">すべて（{total} 枚）</option>
                 {decks.map((d) => (
                   <option key={d.deck} value={d.deck}>
@@ -55,7 +73,13 @@ export default function FlashcardsPage() {
             </p>
           </div>
           {current ? (
-            <CardView key={current.id} card={current} isNew={!schedule.has(current.id)} state={schedule.get(current.id) ?? null} now={now} />
+            <CardView
+              key={`${deck}:${current.key}`}
+              card={current.card}
+              state={schedule.get(current.card.id) ?? null}
+              now={now}
+              onRated={(id) => setActive((prev) => prev === current ? { ...prev, ratingId: id } : prev)}
+            />
           ) : (
             <div className="notice ok">今日のカードは終わりました。新しいカードの上限は設定で変えられます。</div>
           )}
@@ -65,7 +89,7 @@ export default function FlashcardsPage() {
   );
 }
 
-function CardView({ card, isNew, state, now }: { card: Flashcard; isNew: boolean; state: SrsState | null; now: number }) {
+function CardView({ card, state, now, onRated }: { card: Flashcard; state: SrsState | null; now: number; onRated: (id: string) => void }) {
   const [shown, setShown] = useState(false);
   const { busy, error, run } = useSaveAction('評価を記録できませんでした。もう一度お試しください。');
   const startedAt = useRef(Date.now());
@@ -73,7 +97,10 @@ function CardView({ card, isNew, state, now }: { card: Flashcard; isNew: boolean
   const revealRef = useRef<HTMLButtonElement>(null);
 
   const rate = (grade: Grade) =>
-    run(() => appendEvent({ type: 'flashcard', cardId: card.id, rating: grade as FlashcardRating, durationMs: Date.now() - startedAt.current }));
+    run(async () => {
+      const event = await appendEvent({ type: 'flashcard', cardId: card.id, rating: grade as FlashcardRating, durationMs: Date.now() - startedAt.current });
+      onRated(event.eventId);
+    });
 
   useEffect(() => {
     revealRef.current?.focus({ preventScroll: true });
@@ -81,11 +108,13 @@ function CardView({ card, isNew, state, now }: { card: Flashcard; isNew: boolean
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const target = e.target instanceof Element ? e.target : null;
+      if (target?.closest('input, select, textarea') || (target instanceof HTMLElement && target.isContentEditable)) return;
+      if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
       // くわしい説明を開いているあいだは、後ろのカードを評価しない
       if (document.querySelector('dialog[open]')) return;
       if (!shown && (e.key === ' ' || e.key === 'Enter')) {
+        if (target?.closest('a[href], area[href], button, summary, audio[controls], video[controls], [role="button"], [role="link"], [tabindex]:not([tabindex="-1"])')) return;
         e.preventDefault();
         setShown(true);
         return;
@@ -103,9 +132,9 @@ function CardView({ card, isNew, state, now }: { card: Flashcard; isNew: boolean
   return (
     <div className="card">
       <div className="flashcard">
-        {(isNew || card.status === 'pending') && (
+        {(state === null || card.status === 'pending') && (
           <p className="meta-row" style={{ margin: 0 }}>
-            {isNew && <span className="badge info">新しいカード</span>}
+            {state === null && <span className="badge info">新しいカード</span>}
             <ReviewBadge status={card.status} label="カード" />
           </p>
         )}

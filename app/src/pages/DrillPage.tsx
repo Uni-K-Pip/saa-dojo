@@ -9,7 +9,7 @@ import { uuid } from '../domain/events';
 import { LETTERS } from '../domain/grading';
 import { QUALIFIER_LABELS } from '../domain/labels';
 import { formatDuration } from '../domain/mock';
-import { randomRng } from '../domain/rng';
+import { mulberry32, randomRng } from '../domain/rng';
 import { withWordBreaks } from '../components/word-breaks';
 
 const FILES = ['practice-d1', 'practice-d2', 'practice-d3', 'practice-d4', 'basics'];
@@ -30,7 +30,7 @@ export default function DrillPage() {
   const [qualifiers, setQualifiers] = useState<Qualifier[]>([]);
   const [count, setCount] = useState<number>(10);
   const [run, setRun] = useState<Run | null>(null);
-  const available = qualifiers.length ? sources.filter((s) => qualifiers.includes(s.qualifier)).length : sources.length;
+  const available = useMemo(() => buildDrill(sources, count, mulberry32(0), qualifiers).length, [sources, count, qualifiers]);
 
   function start() {
     const items = buildDrill(sources, count, randomRng(), qualifiers);
@@ -78,7 +78,7 @@ export default function DrillPage() {
           </fieldset>
           <div className="btn-row">
             <button type="button" className="btn primary" onClick={start} disabled={available === 0}>
-              {available === 0 ? '該当なし' : `${Math.min(count, available)} 問で始める`}
+              {available === 0 ? '該当なし' : `${available} 問で始める`}
             </button>
           </div>
         </div>

@@ -43,11 +43,15 @@ function PrefixSlider({ label, value, onChange }: { label: string; value: number
   );
 }
 
-function SizeExplore() {
+type ExploreProps = { active: boolean };
+
+function SizeExplore({ active }: ExploreProps) {
   const [cidr, setCidr] = useState('10.0.0.0/24');
   const [role, setRole] = useState<SizeConfig['role']>('subnet');
   const [alb, setAlb] = useState(false);
   const [inUse, setInUse] = useState('0');
+  if (!active) return null;
+
   const config: SizeConfig = {
     op: 'size', cidr, role,
     ...(alb && role === 'subnet' ? { purpose: 'alb', inUse: Number(inUse) } : {}),
@@ -89,10 +93,12 @@ function SizeExplore() {
   );
 }
 
-function OverlapExplore() {
+function OverlapExplore({ active }: ExploreProps) {
   const [a, setA] = useState('10.0.0.0/16');
   const [b, setB] = useState('10.0.128.0/17');
   const [context, setContext] = useState<OverlapConfig['context']>('peering');
+  if (!active) return null;
+
   return (
     <>
       <div className="cidr-fields">
@@ -114,10 +120,12 @@ function OverlapExplore() {
   );
 }
 
-function SplitExplore() {
+function SplitExplore({ active }: ExploreProps) {
   const [config, setConfig] = useState<SplitConfig>({
     op: 'split', vpc: '10.0.0.0/24', azs: 2, tiers: TIER_DEFAULTS, prefix: 26,
   });
+  if (!active) return null;
+
   const update = (changes: Partial<SplitConfig>) => setConfig((old) => ({ ...old, ...changes }));
   const updateTier = (index: number, changes: Partial<Tier>) => {
     setConfig((old) => ({ ...old, tiers: old.tiers.map((tier, i) => i === index ? { ...tier, ...changes } : tier) }));
@@ -170,7 +178,6 @@ const OPERATIONS = [
 
 export function CidrExplore() {
   const [operation, setOperation] = useState<Config['op']>('size');
-  const Explore = OPERATIONS.find(({ id }) => id === operation)!.Explore;
   return (
     <section className="card" aria-labelledby="cidr-explore">
       <h2 id="cidr-explore">自由に試す</h2>
@@ -179,7 +186,7 @@ export function CidrExplore() {
           <button key={id} type="button" className="btn" onClick={() => setOperation(id)} aria-pressed={operation === id}>{label}</button>
         ))}
       </div>
-      <Explore />
+      {OPERATIONS.map(({ id, Explore }) => <Explore key={id} active={operation === id} />)}
     </section>
   );
 }

@@ -1,5 +1,6 @@
 // 用語集（検索つき）
 import { use, useDeferredValue, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { loadGlossary } from '../content/loader';
 import { searchGlossary } from '../domain/search';
 import { FactLine } from '../components/FactSheet';
@@ -12,6 +13,8 @@ import { withWordBreaks } from '../components/word-breaks';
 const LIMIT = 200;
 
 export default function GlossaryPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const entries = use(loadGlossary());
   const { link } = useServiceLinker();
   const { text: query, setText: setQuery } = useSearchText();
@@ -58,7 +61,8 @@ export default function GlossaryPage() {
                       <ServiceLink key={s} name={s} link={link} className="badge info" />
                     ))}
                     {e.related.map((r) => (
-                      <button key={r} type="button" className="link-button small" onClick={() => setQuery(r)}>
+                      // 今の位置を履歴に 1 つ積んでから、入力と同じように語を替える（「戻る」で元の用語に戻れる）
+                      <button key={r} type="button" className="link-button small" onClick={() => { navigate({ search: location.search }); setQuery(r); }}>
                         関連: {withWordBreaks(r)}
                       </button>
                     ))}

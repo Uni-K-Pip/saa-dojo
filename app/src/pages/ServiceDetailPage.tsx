@@ -1,4 +1,4 @@
-// サービス図鑑の詳細（5.3）。エントリがなくても、名前・分類・関連する教材・演習への入口は出す
+// サービス図鑑の詳細（5.3）。エントリがなくても、名前・分類・利用できる教材への入口を出す
 import { use, useEffect, useMemo } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import {
@@ -6,13 +6,14 @@ import {
   loadCatalogIndex,
   loadDocs,
   loadLessons,
+  loadQuestionIndex,
   loadServices,
 } from '../content/loader';
 import type { CatalogEntry, CatalogFact, CatalogFactKind, CatalogIndex, CatalogIndexService, CatalogPoint, ServiceEntry } from '../content/types';
 import { appendEvent } from '../db/repo';
 import { catalogPath, resolveFactLinks, type ServiceLinker } from '../domain/catalog';
 import { catalogReadMap } from '../domain/progress';
-import { filterToQuery } from '../domain/selection';
+import { canonicalServiceFilter, filterFromQuery, filterPractice, filterToQuery } from '../domain/selection';
 import { ServiceLinkList } from '../components/ServiceLinks';
 import { useServiceLinker } from '../state/useContent';
 import { useStudy } from '../state/study';
@@ -105,10 +106,10 @@ function ServiceView({ reg, registry }: { reg: ServiceEntry; registry: ServiceEn
       {entry ? (
         <EntryBody entry={entry} registry={registry} index={index} link={link} />
       ) : (
-        <div className="notice">このサービスの解説は準備中です。下の関連する教材と演習は使えます。</div>
+        <div className="notice">このサービスの解説は準備中です。下の関連する教材は使えます。</div>
       )}
 
-      {row && <Related row={row} index={index} names={names} />}
+      {row && <Related row={row} index={index} names={names} registry={registry} />}
 
       {entry && (
         <div className="btn-row">
@@ -241,9 +242,14 @@ function FactItem({ fact: x, slug, target, link }: { fact: CatalogFact; slug: st
   );
 }
 
-function Related({ row, index, names }: { row: CatalogIndexService; index: CatalogIndex; names: string[] }) {
+function Related({ row, index, names, registry }: { row: CatalogIndexService; index: CatalogIndex; names: string[]; registry: ServiceEntry[] }) {
   const lessons = use(loadLessons());
   const docs = use(loadDocs());
+  const questions = use(loadQuestionIndex());
+  const { history } = useStudy();
+  const query = filterToQuery({ services: names });
+  const filter = canonicalServiceFilter(filterFromQuery(new URLSearchParams(query)), registry);
+  const practiceCount = filterPractice(questions, filter, history).length;
   const lessonById = useMemo(() => new Map(lessons.map((l) => [l.id, l])), [lessons]);
   const docById = useMemo(() => new Map(docs.map((d) => [d.id, d])), [docs]);
   const r = row.related;
@@ -298,13 +304,15 @@ function Related({ row, index, names }: { row: CatalogIndexService; index: Catal
             用語: {r.glossary} 語{r.glossary > 0 && <> （<Link to={`/glossary?${new URLSearchParams({ q: row.name })}`}>用語集で探す</Link>）</>}
           </li>
           <li>フラッシュカード: {r.flashcards} 枚</li>
-          <li>演習問題: {r.questions} 問</li>
+          <li>演習問題: {practiceCount} 問</li>
         </ul>
-        <div className="btn-row">
-          <Link className="btn primary" to={`/practice?${filterToQuery({ services: names })}`}>
-            このサービスの問題を演習する
-          </Link>
-        </div>
+        {practiceCount > 0 && (
+          <div className="btn-row">
+            <Link className="btn primary" to={`/practice?${query}`}>
+              このサービスの問題を演習する
+            </Link>
+          </div>
+        )}
       </section>
     </>
   );

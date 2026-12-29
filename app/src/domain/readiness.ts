@@ -45,19 +45,38 @@ export interface Readiness {
   achievedCount: number;
   domains: DomainStat[];
   /** 画面に出す保留模試。counted は条件 1 に数えるか */
-  mocks: { kind: HeldOutPool; counted: boolean; rate: number | null; available: number; plan: FixedMockPlan }[];
+  mocks: { kind: HeldOutPool; counted: boolean; rate: number | null; rateText: string | null; available: number; plan: FixedMockPlan }[];
   overconfidence: { sure: number; wrong: number };
 }
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
-const pct = (n: number) => `${Math.round(n * 100)}%`;
+
+export function readinessPercent(numerator: number, denominator: number, threshold: number, limit: 'min' | 'max' = 'min'): string {
+  const rate = denominator ? numerator / denominator : 0;
+  const rounded = Math.round(rate * 100);
+  const boundary = Math.round(threshold * 100);
+  if (rounded === boundary && (limit === 'min' ? rate < threshold : rate > threshold)) {
+    // 件数を先に 1000 倍し、割合を掛け戻すときの誤差で 0.1 ポイントずれるのを防ぐ。
+    const tenths = numerator * 1000 / denominator;
+    const displayed = limit === 'min'
+      ? Math.min(Math.floor(tenths), boundary * 10 - 1)
+      : Math.max(Math.round(tenths), boundary * 10 + 1);
+    return `${(displayed / 10).toFixed(1)}%`;
+  }
+  return `${rounded}%`;
+}
 
 export function computeReadiness(events: readonly AppEvent[], index: readonly QuestionMeta[], history: History, bp: BlueprintSummary | null): Readiness {
   // 1. 保留模試
   const mocks = shownMockPools(index).map((kind) => {
     const r = firstAttempt(events, kind);
     const plan = planFixedMock(index, kind);
-    return { kind, counted: READINESS_POOLS.includes(kind), rate: r ? r.correct / Math.max(1, r.total) : null, available: plan.ready ? plan.ids.length : 0, plan };
+    return {
+      kind, counted: READINESS_POOLS.includes(kind),
+      rate: r ? r.correct / Math.max(1, r.total) : null,
+      rateText: r ? readinessPercent(r.correct, Math.max(1, r.total), MOCK_PASS) : null,
+      available: plan.ready ? plan.ids.length : 0, plan,
+    };
   });
   const counted = mocks.filter((m) => m.counted);
   const mockProgress = counted.reduce((s, m) => s + (m.rate === null ? 0 : clamp(m.rate / MOCK_PASS)), 0) / counted.length;
@@ -124,7 +143,7 @@ export function computeReadiness(events: readonly AppEvent[], index: readonly Qu
       label: '保留模試 A・B がどちらも初回で 80% 以上',
       achieved: mocksOk,
       progress: mocksOk ? 1 : mockProgress,
-      detail: counted.map((m) => `模試 ${mockLetter(m.kind)}: ${m.rate === null ? '未受験' : pct(m.rate)}`).join('・'),
+      detail: counted.map((m) => `模試 ${mockLetter(m.kind)}: ${m.rateText ?? '未受験'}`).join('・'),
     },
     {
       id: 'domains',
@@ -140,7 +159,7 @@ export function computeReadiness(events: readonly AppEvent[], index: readonly Qu
       label: '出題範囲の項目の 90% 以上に回答済み',
       achieved: coverage >= COVERAGE_PASS,
       progress: clamp(coverage / COVERAGE_PASS),
-      detail: `${coveredCount} / ${allItems.length} 項目（${pct(coverage)}）`,
+      detail: `${coveredCount} / ${allItems.length} 項目（${readinessPercent(coveredCount, allItems.length, COVERAGE_PASS)}）`,
     },
     {
       id: 'overconfidence',
@@ -149,8 +168,8 @@ export function computeReadiness(events: readonly AppEvent[], index: readonly Qu
       progress: overOk ? 1 : overProgress,
       detail:
         sure < CONFIDENT_MIN_SAMPLE
-          ? `「確信」の回答 ${sure} 件（${CONFIDENT_MIN_SAMPLE} 件以上で判定）${sure ? `・誤り ${pct(overRate)}` : ''}`
-          : `「確信」の回答 ${sure} 件のうち誤り ${sureWrong} 件（${pct(overRate)}）`,
+          ? `「確信」の回答 ${sure} 件（${CONFIDENT_MIN_SAMPLE} 件以上で判定）${sure ? `・誤り ${readinessPercent(sureWrong, sure, OVERCONFIDENT_MAX, 'max')}` : ''}`
+          : `「確信」の回答 ${sure} 件のうち誤り ${sureWrong} 件（${readinessPercent(sureWrong, sure, OVERCONFIDENT_MAX, 'max')}）`,
     },
   ];
   return {
