@@ -4,6 +4,7 @@ import { Markdown } from '../components/Markdown';
 import type { SimIndexEntry, SimScenario, SimToggle } from '../content/types';
 import { appendEvent } from '../db/repo';
 import type { NewEvent } from '../domain/events';
+import { withWordBreaks } from '../components/word-breaks';
 
 export type SettingRow = { key: string; label: string; value: string };
 
@@ -102,7 +103,7 @@ export function SimFlow<C extends object, O extends object>({ entry, scenario, r
         <h2>状況</h2>
         <Markdown>{scenario.intro}</Markdown>
         <dl className="sim-settings" aria-label="最初の設定">
-          {rows.map(({ key, label, value }) => <div key={key}><dt>{label}</dt><dd>{value}</dd></div>)}
+          {rows.map(({ key, label, value }) => <div key={key}><dt>{label}</dt><dd>{withWordBreaks(value)}</dd></div>)}
         </dl>
         <details>
           <summary>このシミュレーターが扱わないこと</summary>
@@ -149,7 +150,7 @@ export function SimFlow<C extends object, O extends object>({ entry, scenario, r
               <span aria-hidden="true">{initial.correct ? '✓ ' : '× '}</span>
               {initial.correct ? '予想どおり' : '予想と違う'}
             </p>
-            <p>正しい選択肢は「{predict.choices[initial.correctChoice]?.text}」です。</p>
+            <p>正しい選択肢は「{withWordBreaks(predict.choices[initial.correctChoice]?.text ?? '')}」です。</p>
             <Result config={config} output={initial.output} />
           </section>
           <section className="card">
@@ -179,10 +180,10 @@ export function SimFlow<C extends object, O extends object>({ entry, scenario, r
             {changed && (
               <>
                 {/* 何を変えたかは押したボタンの文で示し、設定の欄の名前は前後の行に添える */}
-                <p>変えたこと: {changed.toggleLabel}</p>
+                <p>変えたこと: {withWordBreaks(changed.toggleLabel)}</p>
                 <dl className="sim-settings" aria-label="変えた設定">
-                  <div><dt>変更前の{changed.label}</dt><dd>{changed.before}</dd></div>
-                  <div><dt>変更後の{changed.label}</dt><dd>{changed.after}</dd></div>
+                  <div><dt>変更前の{changed.label}</dt><dd>{withWordBreaks(changed.before)}</dd></div>
+                  <div><dt>変更後の{changed.label}</dt><dd>{withWordBreaks(changed.after)}</dd></div>
                 </dl>
                 <div className="sim-comparison">
                   <section>

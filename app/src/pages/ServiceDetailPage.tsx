@@ -17,6 +17,7 @@ import { ServiceLinkList } from '../components/ServiceLinks';
 import { useServiceLinker } from '../state/useContent';
 import { useStudy } from '../state/study';
 import { TIER_LABELS } from './ServicesPage';
+import { withWordBreaks } from '../components/word-breaks';
 
 const KIND_ORDER: CatalogFactKind[] = ['feature', 'constraint', 'quota', 'pricing', 'integration'];
 export const KIND_LABELS: Record<CatalogFactKind, string> = {
@@ -33,7 +34,7 @@ function NotFound({ id }: { id: string }) {
   return (
     <div className="card">
       <h1>見つかりません</h1>
-      <p>指定されたサービス（{id}）は現在のサービス図鑑にありません。</p>
+      <p>指定されたサービス（{withWordBreaks(id)}）は現在のサービス図鑑にありません。</p>
       <Link className="btn" to="/services">
         一覧へ
       </Link>
@@ -83,11 +84,11 @@ function ServiceView({ reg, registry }: { reg: ServiceEntry; registry: ServiceEn
   return (
     <article>
       <p className="small muted" style={{ marginBottom: 0 }}>
-        <Link to="/services">サービス図鑑</Link> › {reg.category}
+        <Link to="/services">サービス図鑑</Link> › {withWordBreaks(reg.category)}
       </p>
-      <h1>{reg.name}</h1>
-      {reg.aliases.length > 0 && <p className="small muted">別名: {reg.aliases.join('、')}</p>}
-      {children.length > 0 && <p className="small muted">このエントリで扱う: {children.map((c) => c.name).join('、')}</p>}
+      <h1>{withWordBreaks(reg.name)}</h1>
+      {reg.aliases.length > 0 && <p className="small muted">別名: {withWordBreaks(reg.aliases.join('、'))}</p>}
+      {children.length > 0 && <p className="small muted">このエントリで扱う: {withWordBreaks(children.map((c) => c.name).join('、'))}</p>}
       <p className="meta-row">
         {entry ? (
           <>
@@ -128,17 +129,17 @@ function PointList({ title, points, registry, index }: { title: string; points: 
       <ul>
         {points.map((p) => (
           <li key={p.text}>
-            {p.text}
+            {withWordBreaks(p.text)}
             {p.alternatives?.map((a) => (
               <span key={a}>
                 {' '}
-                → <Link to={catalogPath(a)}>{nameOf(a)}</Link>
+                → <Link to={catalogPath(a)}>{withWordBreaks(nameOf(a))}</Link>
               </span>
             ))}
             {resolveFactLinks(p.factRefs, index).map((l) => (
               <span key={l.id} className="small">
                 {' '}
-                （<Link to={catalogPath(l.entryId, l.slug)}>{l.title}</Link>）
+                （<Link to={catalogPath(l.entryId, l.slug)}>{withWordBreaks(l.title)}</Link>）
               </span>
             ))}
           </li>
@@ -155,7 +156,7 @@ function EntryBody({ entry, registry, index, link }: { entry: CatalogEntry; regi
   const detail = entry.facts.filter((x) => x.depth === 'detail');
   return (
     <>
-      <p>{entry.summary}</p>
+      <p>{withWordBreaks(entry.summary)}</p>
       {entry.chooseWhen && <PointList title="選ばれる決め手" points={entry.chooseWhen} registry={registry} index={index} />}
       {entry.avoidWhen && <PointList title="選ばれない条件" points={entry.avoidWhen} registry={registry} index={index} />}
 
@@ -176,7 +177,7 @@ function EntryBody({ entry, registry, index, link }: { entry: CatalogEntry; regi
           <ul>
             {entry.seeAlso.map((s) => (
               <li key={s.id}>
-                <Link to={catalogPath(s.entryId, slugOf(s.entryId, s.id))}>{s.title}</Link> <span className="small muted">（{s.entryName}）</span>
+                <Link to={catalogPath(s.entryId, slugOf(s.entryId, s.id))}>{withWordBreaks(s.title)}</Link> <span className="small muted">（{withWordBreaks(s.entryName)}）</span>
               </li>
             ))}
           </ul>
@@ -202,21 +203,21 @@ function FactItem({ fact: x, slug, target, link }: { fact: CatalogFact; slug: st
   return (
     <details id={`fact-${slug}`} className={`fact${isTarget ? ' is-target' : ''}`} open={isTarget}>
       <summary>
-        {x.title}
+        <span>{withWordBreaks(x.title)}</span>
         {x.depth === 'detail' && <span className="badge info">発展</span>}
         {x.status === 'pending' && <span className="badge pending">未検証</span>}
       </summary>
-      <p>{x.text}</p>
+      <p>{withWordBreaks(x.text)}</p>
       {x.examPoint && (
         <aside className="callout tip" aria-label="試験のポイント">
           <p className="callout-title">試験のポイント</p>
-          <p>{x.examPoint}</p>
+          <p>{withWordBreaks(x.examPoint)}</p>
         </aside>
       )}
       {x.trap && (
         <aside className="callout trap" aria-label="ひっかけ注意">
           <p className="callout-title">ひっかけ注意</p>
-          <p>{x.trap}</p>
+          <p>{withWordBreaks(x.trap)}</p>
         </aside>
       )}
       {x.services && x.services.length > 0 && (
@@ -230,7 +231,7 @@ function FactItem({ fact: x, slug, target, link }: { fact: CatalogFact; slug: st
           <span key={s.url}>
             {i > 0 && '、'}
             <a href={s.url} target="_blank" rel="noopener noreferrer">
-              {s.title}
+              {withWordBreaks(s.title)}
             </a>
           </span>
         ))}
@@ -259,7 +260,7 @@ function Related({ row, index, names }: { row: CatalogIndexService; index: Catal
           <ul>
             {cmps.map((c) => (
               <li key={c.id}>
-                <Link to={`/services/compare/${c.id}`}>{c.title}</Link>
+                <Link to={`/services/compare/${c.id}`}>{withWordBreaks(c.title)}</Link>
                 {c.status === 'pending' && <span className="badge pending">未検証</span>}
               </li>
             ))}
@@ -274,7 +275,7 @@ function Related({ row, index, names }: { row: CatalogIndexService; index: Catal
             <ul>
               {lessonList.map((l) => (
                 <li key={l.id}>
-                  <Link to={`/lessons/${l.id}`}>{l.title}</Link>
+                  <Link to={`/lessons/${l.id}`}>{withWordBreaks(l.title)}</Link>
                 </li>
               ))}
             </ul>
@@ -286,7 +287,7 @@ function Related({ row, index, names }: { row: CatalogIndexService; index: Catal
             <ul>
               {docList.map((d) => (
                 <li key={d.id}>
-                  <Link to={`/docs/${d.id}`}>{d.title}</Link>
+                  <Link to={`/docs/${d.id}`}>{withWordBreaks(d.title)}</Link>
                 </li>
               ))}
             </ul>

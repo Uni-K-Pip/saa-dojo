@@ -14,6 +14,7 @@ import { loadLessons } from '../content/loader';
 import { TableWrap } from '../components/TableWrap';
 import { mockKindLabel } from '../domain/labels';
 import { READINESS_POOLS, isHeldOutPool } from '../../../scripts/lib/pools.mjs';
+import { withWordBreaks } from '../components/word-breaks';
 
 export default function MockResultPage() {
   const { id = '' } = useParams();
@@ -172,7 +173,7 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
           if (!q) {
             return (
               <div key={questionId} className="card small muted">
-                {badge} 問 {i + 1}: この問題（{questionId}）は現在のコンテンツにありません。
+                {badge} 問 {i + 1}: この問題（{withWordBreaks(questionId)}）は現在のコンテンツにありません。
               </div>
             );
           }

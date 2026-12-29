@@ -12,6 +12,7 @@ import { useNow } from '../state/useNow';
 import { SaveError } from '../components/SaveError';
 import { FactLine } from '../components/FactSheet';
 import { ReviewBadge } from '../components/ReviewStatus';
+import { withWordBreaks } from '../components/word-breaks';
 
 const RATINGS: { grade: Grade; label: string; key: string }[] = [
   { grade: Rating.Again, label: 'もう一度', key: '1' },
@@ -108,10 +109,10 @@ function CardView({ card, isNew, state, now }: { card: Flashcard; isNew: boolean
             <ReviewBadge status={card.status} label="カード" />
           </p>
         )}
-        <div className="front">{card.front}</div>
+        <div className="front">{withWordBreaks(card.front)}</div>
         {shown && (
           <div className="back" aria-live="polite">
-            {card.back}
+            {withWordBreaks(card.back)}
           </div>
         )}
         {shown && <FactLine kind="card" facts={card.facts} />}
@@ -135,7 +136,7 @@ function CardView({ card, isNew, state, now }: { card: Flashcard; isNew: boolean
         </div>
       )}
       <SaveError text={error} />
-      {card.services.length > 0 && <p className="small muted">{card.services.join('、')}</p>}
+      {card.services.length > 0 && <p className="small muted">{withWordBreaks(card.services.join('、'))}</p>}
     </div>
   );
 }

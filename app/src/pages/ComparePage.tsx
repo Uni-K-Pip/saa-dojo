@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router';
 import { loadCatalogIndex, loadComparisons, loadDocs, loadServices } from '../content/loader';
 import { catalogPath, resolveFactLinks } from '../domain/catalog';
 import { TableWrap } from '../components/TableWrap';
+import { withWordBreaks } from '../components/word-breaks';
 
 export default function ComparePage() {
   const { id = '' } = useParams();
@@ -16,7 +17,7 @@ export default function ComparePage() {
     return (
       <div className="card">
         <h1>見つかりません</h1>
-        <p>指定された比較（{id}）は現在のサービス図鑑にありません。</p>
+        <p>指定された比較（{withWordBreaks(id)}）は現在のサービス図鑑にありません。</p>
         <Link className="btn" to="/services">
           一覧へ
         </Link>
@@ -30,7 +31,7 @@ export default function ComparePage() {
       <p className="small muted" style={{ marginBottom: 0 }}>
         <Link to="/services">サービス図鑑</Link> › 比較
       </p>
-      <h1>{c.title}</h1>
+      <h1>{withWordBreaks(c.title)}</h1>
       <p className="meta-row">
         {c.status === 'pending' && <span className="badge pending">未検証</span>}
         <span>確認日 {c.checkedAt}</span>
@@ -40,13 +41,13 @@ export default function ComparePage() {
         <h2 id="decide-h">見分け方</h2>
         <ul>
           {c.decide.map((d) => (
-            <li key={d}>{d}</li>
+            <li key={d}>{withWordBreaks(d)}</li>
           ))}
         </ul>
         {c.docRef && (
           <p>
             詳しい比較は早見表を見てください:{' '}
-            {doc ? <Link to={`/docs/${doc.id}`}>{doc.title}</Link> : <span className="muted">{c.docRef}（現在のコンテンツにありません）</span>}
+            {doc ? <Link to={`/docs/${doc.id}`}>{withWordBreaks(doc.title)}</Link> : <span className="muted">{withWordBreaks(c.docRef)}（現在のコンテンツにありません）</span>}
           </p>
         )}
       </section>
@@ -104,7 +105,7 @@ export default function ComparePage() {
           <span key={s.url}>
             {i > 0 && '、'}
             <a href={s.url} target="_blank" rel="noopener noreferrer">
-              {s.title}
+              {withWordBreaks(s.title)}
             </a>
           </span>
         ))}

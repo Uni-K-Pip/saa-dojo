@@ -12,6 +12,7 @@ import { pickQuestions } from '../domain/selection';
 import { createPracticeSession } from '../state/sessions';
 import { useStudy } from '../state/study';
 import { useSaveAction } from '../state/useSaveAction';
+import { withWordBreaks } from '../components/word-breaks';
 
 export default function BasicsPage() {
   const lessons = use(loadLessons()).filter((l) => l.domain === 0);
@@ -36,7 +37,7 @@ export default function BasicsPage() {
 
   return (
     <div>
-      <h1>{blueprint?.basics.titleJa ?? '基礎講座'}</h1>
+      <h1>{withWordBreaks(blueprint?.basics.titleJa ?? '基礎講座')}</h1>
       <p className="muted">
         AWS を触ったことがない人のための基礎です。上から順に読み、各レッスンの確認問題で理解を確かめてください。基礎講座の問題は演習・模擬試験には出ません。
       </p>
@@ -87,7 +88,7 @@ export default function BasicsPage() {
               <li key={l.id} className="row-between">
                 <span>
                   <span className="muted">{i + 1}. </span>
-                  <Link to={`/lessons/${l.id}`}>{l.title}</Link>
+                  <Link to={`/lessons/${l.id}`}>{withWordBreaks(l.title)}</Link>
                   {' '}<RevisionBadge status={l.status} />
                   <span className="small muted">
                     {' '}

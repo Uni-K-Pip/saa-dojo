@@ -7,6 +7,7 @@ import { createPracticeSession } from '../state/sessions';
 import { useServiceLinker } from '../state/useContent';
 import { Markdown } from './Markdown';
 import { ServiceLinkList } from './ServiceLinks';
+import { withWordBreaks } from './word-breaks';
 
 export function MaterialBadges({ status, readAt }: { status: LabMeta['status']; readAt?: number }) {
   return (
@@ -21,7 +22,7 @@ export function MissingMaterial({ id, label, to }: { id: string; label: string; 
   return (
     <div className="card">
       <h1>見つかりません</h1>
-      <p>指定された{label}（{id}）は表示できません。{label}がないか、まだ検証が済んでいない{label}です。</p>
+      <p>指定された{label}（{withWordBreaks(id)}）は表示できません。{label}がないか、まだ検証が済んでいない{label}です。</p>
       <Link className="btn" to={to}>{label}の一覧へ</Link>
     </div>
   );
@@ -72,7 +73,7 @@ export function MaterialReading({
   return (
     <article>
       <p className="small muted" style={{ marginBottom: 0 }}><Link to={to}>{label}の一覧へ</Link></p>
-      <h1>{title}</h1>
+      <h1>{withWordBreaks(title)}</h1>
       <p className="meta-row">
         {details}
         <MaterialBadges status={status} readAt={readAt} />

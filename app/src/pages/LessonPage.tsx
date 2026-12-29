@@ -14,6 +14,7 @@ import { createPracticeSession } from '../state/sessions';
 import { ServiceLinkList } from '../components/ServiceLinks';
 import { useServiceLinker } from '../state/useContent';
 import { useStudy } from '../state/study';
+import { withWordBreaks } from '../components/word-breaks';
 
 /** 1 回で始める確認問題の上限。超えるレッスンでは、未回答を優先して選ぶ */
 const QUIZ_LIMIT = 10;
@@ -26,7 +27,7 @@ export default function LessonPage() {
     return (
       <div className="card">
         <h1>レッスンが見つかりません</h1>
-        <p>指定されたレッスン（{id}）は現在のコンテンツにありません。</p>
+        <p>指定されたレッスン（{withWordBreaks(id)}）は現在のコンテンツにありません。</p>
         <Link className="btn" to="/roadmap">
           ロードマップへ
         </Link>
@@ -81,12 +82,12 @@ function LessonView({ lesson, lessons }: { lesson: LessonMeta; lessons: LessonMe
           <Link to="/basics">基礎講座</Link>
         ) : (
           <>
-            <Link to="/roadmap">ロードマップ</Link> › {domainName(blueprint, lesson.domain)} › タスク {lesson.taskStatement}
+            <Link to="/roadmap">ロードマップ</Link> › {withWordBreaks(domainName(blueprint, lesson.domain))} › タスク {lesson.taskStatement}
             {task ? ` ${task.titleJa}` : ''}
           </>
         )}
       </p>
-      <h1>{lesson.title}</h1>
+      <h1>{withWordBreaks(lesson.title)}</h1>
       <p className="meta-row">
         <span>約 {lesson.estimatedMinutes} 分</span>
         {quizIds.length > 0 && (
@@ -158,8 +159,8 @@ function LessonView({ lesson, lessons }: { lesson: LessonMeta; lessons: LessonMe
       </section>
 
       <nav className="row-between" aria-label="前後のレッスン">
-        {prev ? <Link to={`/lessons/${prev.id}`}>← {prev.title}</Link> : <span />}
-        {next ? <Link to={`/lessons/${next.id}`}>{next.title} →</Link> : <span />}
+        {prev ? <Link to={`/lessons/${prev.id}`}>← {withWordBreaks(prev.title)}</Link> : <span />}
+        {next ? <Link to={`/lessons/${next.id}`}>{withWordBreaks(next.title)} →</Link> : <span />}
       </nav>
     </article>
   );

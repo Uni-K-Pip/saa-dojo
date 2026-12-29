@@ -7,6 +7,7 @@ import { loadBlueprint, loadLessons, loadQuestionIndex } from '../content/loader
 import { lessonRereadCounts } from '../domain/lesson-reread';
 import { answeredItems, lessonReadMap, percent, progressOf } from '../domain/progress';
 import { useStudy } from '../state/study';
+import { withWordBreaks } from '../components/word-breaks';
 
 export default function RoadmapPage() {
   const blueprint = use(loadBlueprint());
@@ -43,7 +44,7 @@ export default function RoadmapPage() {
       {shownDomains.map((d) => (
         <section key={d.id} className="card" aria-labelledby={`d${d.id}-h`}>
           <h2 id={`d${d.id}-h`}>
-            ドメイン {d.id}: {d.nameJa}
+            ドメイン {d.id}: {withWordBreaks(d.nameJa)}
             <span className="small muted">（出題比重 {d.weightPercent}%）</span>
           </h2>
           {d.tasks.filter((t) => !rereadOnly || shownTasks.has(t.id)).map((t) => {
@@ -54,7 +55,7 @@ export default function RoadmapPage() {
             return (
               <div key={t.id} style={{ borderTop: '1px solid var(--border)', padding: '10px 0' }}>
                 <h3 style={{ margin: '0 0 4px' }}>
-                  {t.id} {t.titleJa}
+                  {t.id} {withWordBreaks(t.titleJa)}
                 </h3>
                 <div className="progress" aria-hidden="true">
                   <span style={{ width: `${percent(itemsDone, t.items.length)}%` }} />
@@ -67,7 +68,7 @@ export default function RoadmapPage() {
                   <ul style={{ margin: '4px 0' }}>
                     {tl.map((l) => (
                       <li key={l.id}>
-                        <Link to={`/lessons/${l.id}`}>{l.title}</Link>
+                        <Link to={`/lessons/${l.id}`}>{withWordBreaks(l.title)}</Link>
                         {' '}<RevisionBadge status={l.status} />
                         <span className="small muted"> 約 {l.estimatedMinutes} 分</span>
                         {read.has(l.id) && (

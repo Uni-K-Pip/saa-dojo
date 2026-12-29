@@ -10,6 +10,7 @@ import { LETTERS } from '../domain/grading';
 import { QUALIFIER_LABELS } from '../domain/labels';
 import { formatDuration } from '../domain/mock';
 import { randomRng } from '../domain/rng';
+import { withWordBreaks } from '../components/word-breaks';
 
 const FILES = ['practice-d1', 'practice-d2', 'practice-d3', 'practice-d4', 'basics'];
 const COUNTS = [10, 20] as const;
@@ -121,7 +122,7 @@ function DrillRun({ run, setRun, onRestart }: { run: Run; setRun: (r: Run | null
             <ul className="list">
               {missed.map((it) => (
                 <li key={`${it.questionId}|${it.cue}`}>
-                  <span className="badge info">{QUALIFIER_LABELS[it.qualifier]}</span> {it.cue} → <strong>{it.answer}</strong>
+                  <span className="badge info">{QUALIFIER_LABELS[it.qualifier]}</span> {withWordBreaks(it.cue)} → <strong>{withWordBreaks(it.answer)}</strong>
                 </li>
               ))}
             </ul>
@@ -190,7 +191,7 @@ function DrillStep({ run, setRun }: { run: Run; setRun: (r: Run | null) => void 
         <p className="meta-row">
           <span className="badge info">判断軸 {QUALIFIER_LABELS[item.qualifier]}</span>
         </p>
-        <p className="stem">{item.cue}</p>
+        <p className="stem">{withWordBreaks(item.cue)}</p>
         <p className="small muted">選ぶべき設計はどれですか。</p>
         <div className="options" role="group" aria-label="選択肢">
           {item.choices.map((c, i) => {
@@ -206,7 +207,7 @@ function DrillStep({ run, setRun }: { run: Run; setRun: (r: Run | null) => void 
                 disabled={pick !== null && c !== pick && c !== item.answer}
               >
                 <span className="option-letter">{LETTERS[i]}.</span>
-                <span>{c}</span>
+                <span>{withWordBreaks(c)}</span>
               </button>
             );
           })}

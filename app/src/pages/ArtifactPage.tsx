@@ -4,6 +4,7 @@ import { use } from 'react';
 import { Link, useParams } from 'react-router';
 import { ArtifactView } from '../components/ArtifactView';
 import { loadArtifact, loadArtifactIndex } from '../content/loader';
+import { withWordBreaks } from '../components/word-breaks';
 
 export function ArtifactsPage() {
   const list = use(loadArtifactIndex());
@@ -16,7 +17,7 @@ export function ArtifactsPage() {
         <ul>
           {list.map((a) => (
             <li key={a.id}>
-              <Link to={`/artifacts/${a.id}`}>{a.title}</Link> <span className="small muted">{a.kindLabel}</span>{' '}
+              <Link to={`/artifacts/${a.id}`}>{withWordBreaks(a.title)}</Link> <span className="small muted">{a.kindLabel}</span>{' '}
               {a.status === 'pending' && <span className="badge pending">未検証</span>}
             </li>
           ))}
@@ -33,7 +34,7 @@ export default function ArtifactPage() {
     return (
       <div className="card">
         <h1>見つかりません</h1>
-        <p>指定された実物（{id}）は表示できません。実物がないか、まだ検証が済んでいない実物です。</p>
+        <p>指定された実物（{withWordBreaks(id)}）は表示できません。実物がないか、まだ検証が済んでいない実物です。</p>
         <Link className="btn" to="/artifacts">
           実物の一覧へ
         </Link>
@@ -45,7 +46,7 @@ export default function ArtifactPage() {
       <p className="small muted" style={{ marginBottom: 0 }}>
         <Link to="/artifacts">実物の一覧</Link>
       </p>
-      <h1>{item.title}</h1>
+      <h1>{withWordBreaks(item.title)}</h1>
       <ArtifactView key={item.id} item={item} />
     </article>
   );

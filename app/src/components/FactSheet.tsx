@@ -5,6 +5,7 @@ import { dropFailedContent } from '../content/cache';
 import { loadCatalogEntry, loadServices } from '../content/loader';
 import { catalogPath } from '../domain/catalog';
 import { entryIdsOf, factDetails, groupFacts, type FactDetail } from '../domain/fact-links';
+import { withWordBreaks } from './word-breaks';
 import './FactSheet.css';
 
 export type FactSheetKind = 'sentence' | 'row' | 'option' | 'card' | 'term';
@@ -94,12 +95,12 @@ function FactArticle({ detail, showService, level: Heading, onLeave }: { detail:
   const { fact, entryId, slug, serviceName } = detail;
   return (
     <article className="fact-sheet-item">
-      {showService && <p className="fact-sheet-service">{serviceName}</p>}
+      {showService && <p className="fact-sheet-service">{withWordBreaks(serviceName)}</p>}
       <Heading>
-        {fact.title}
+        {withWordBreaks(fact.title)}
         {fact.depth === 'detail' && <> <span className="badge info">発展</span></>}
       </Heading>
-      <p>{fact.text}</p>
+      <p>{withWordBreaks(fact.text)}</p>
       <p className="fact-sheet-source">
         <Link to={catalogPath(entryId, slug)} onClick={(e) => { if (!(e.ctrlKey || e.metaKey || e.shiftKey)) onLeave(); }}>サービス図鑑で出典を見る<span className="visually-hidden">（{fact.title}）</span></Link>
       </p>
@@ -112,7 +113,7 @@ function FactList({ details, onLeave }: { details: FactDetail[]; onLeave: () => 
   const several = new Set(details.map(({ entryId }) => entryId)).size > 1;
   return groups.map(({ entryId, heading, items }) => (
     <section key={entryId}>
-      {heading && <h3 className="fact-sheet-group">{heading}</h3>}
+      {heading && <h3 className="fact-sheet-group">{withWordBreaks(heading)}</h3>}
       {items.map((detail) => (
         <FactArticle key={detail.fact.id} detail={detail} showService={several && !heading} level={heading ? 'h4' : 'h3'} onLeave={onLeave} />
       ))}

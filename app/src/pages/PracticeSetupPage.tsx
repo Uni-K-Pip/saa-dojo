@@ -20,6 +20,7 @@ import { SaveError } from '../components/SaveError';
 import { useStudy } from '../state/study';
 import { useSaveAction } from '../state/useSaveAction';
 import { createPracticeSession } from '../state/sessions';
+import { withWordBreaks } from '../components/word-breaks';
 
 const STATUS_LABELS: Record<StatusFilter, string> = {
   unanswered: '未回答',
@@ -51,7 +52,7 @@ function ChipGroup<T extends string | number>({
         {options.map((o) => (
           <label key={String(o)} className="chip">
             <input type="checkbox" checked={value.includes(o)} onChange={() => onChange(toggle(value, o))} />
-            {label(o)}
+            <span>{withWordBreaks(label(o))}</span>
           </label>
         ))}
       </div>

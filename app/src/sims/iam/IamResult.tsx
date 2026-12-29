@@ -2,6 +2,7 @@ import type {
   Condition, Config, Matched, Missing, Output, Policy, PolicyPrincipal, ResourceStatement, ScpLevel, Stage, Statement,
 } from '../../../../scripts/lib/sims/iam.mjs';
 import type { SettingRow } from '../SimFlow';
+import { withWordBreaks } from '../../components/word-breaks';
 
 const SCP_LEVELS: Record<ScpLevel, string> = { root: 'ルート', ou: 'OU', account: 'アカウント' };
 const POLICIES: Record<Policy, string> = {
@@ -170,9 +171,9 @@ function StageList({ stages, policies, allowed }: { stages: NumberedStage[]; pol
               <strong>{STAGES[stage.stage]}</strong>
               <strong className={`iam-state-${stage.state}`}><span aria-hidden="true">{mark} </span>{state}</strong>
             </p>
-            {matched && <p>当てはまった文: {matched}</p>}
-            {missingScps && <p>この操作を許可する Allow がない階層: {missingScps}</p>}
-            {impact && <p>{impact}</p>}
+            {matched && <p>当てはまった文: {withWordBreaks(matched)}</p>}
+            {missingScps && <p>この操作を許可する Allow がない階層: {withWordBreaks(missingScps)}</p>}
+            {impact && <p>{withWordBreaks(impact)}</p>}
           </li>
         );
       })}
@@ -187,10 +188,10 @@ function StatementCard({ statement, matched }: { statement: PolicyStatement; mat
       {matched && <span className="iam-match-badge">当てはまった文</span>}
       <dl>
         <div><dt>Effect</dt><dd>{effect}</dd></div>
-        <div><dt>Action</dt><dd>{actions.join('、')}</dd></div>
-        <div><dt>Resource</dt><dd>{resources.join('、')}</dd></div>
-        {principal && <div><dt>Principal</dt><dd>{principalText(principal)}</dd></div>}
-        {condition && <div><dt>Condition</dt><dd>{conditionText(condition)}</dd></div>}
+        <div><dt>Action</dt><dd>{withWordBreaks(actions.join('、'))}</dd></div>
+        <div><dt>Resource</dt><dd>{withWordBreaks(resources.join('、'))}</dd></div>
+        {principal && <div><dt>Principal</dt><dd>{withWordBreaks(principalText(principal))}</dd></div>}
+        {condition && <div><dt>Condition</dt><dd>{withWordBreaks(conditionText(condition))}</dd></div>}
       </dl>
     </div>
   );

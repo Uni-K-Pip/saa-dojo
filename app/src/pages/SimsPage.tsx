@@ -5,6 +5,7 @@ import { loadSim, loadSimIndex } from '../content/loader';
 import type { SimIndexEntry } from '../content/types';
 import { compareEvents, type SimRunEvent } from '../domain/events';
 import { useStudy } from '../state/study';
+import { withWordBreaks } from '../components/word-breaks';
 import './SimsPage.css';
 
 // 画面の部品だけを持つ。シミュレーターの名前と説明は、読み込んだ一覧（scripts/lib/sims/index.mjs の SIMULATORS から作る）から取る
@@ -42,8 +43,8 @@ export default function SimsPage() {
         <ul className="list">
           {entries.map(({ id, name, description, scenarios }) => (
             <li key={id}>
-              <Link to={`/sims/${id}`}>{name}</Link>
-              <p>{description}（シナリオ {scenarios.length} 件）</p>
+              <Link to={`/sims/${id}`}>{withWordBreaks(name)}</Link>
+              <p>{withWordBreaks(description)}（シナリオ {scenarios.length} 件）</p>
             </li>
           ))}
         </ul>
@@ -56,7 +57,7 @@ function SimNotFound({ id, parent }: { id: string; parent?: string }) {
   return (
     <div className="card sim">
       <h1>見つかりません</h1>
-      <p>指定された教材（{id}）は表示できません。教材がないか、まだ検証が済んでいないシナリオです。</p>
+      <p>指定された教材（{withWordBreaks(id)}）は表示できません。教材がないか、まだ検証が済んでいないシナリオです。</p>
       <Link className="btn" to={parent ? `/sims/${parent}` : '/sims'}>一覧へ</Link>
     </div>
   );
@@ -77,7 +78,7 @@ function ScenarioList({ entry }: { entry: SimIndexEntry }) {
         const event = last.get(id);
         return (
           <li key={id}>
-            <Link to={`/sims/${entry.id}/${id}`}>{title}</Link>{' '}
+            <Link to={`/sims/${entry.id}/${id}`}>{withWordBreaks(title)}</Link>{' '}
             {status === 'pending' && <span className="badge pending">未検証</span>}{' '}
             {event && <span className="badge">実行済み{typeof event.correct === 'boolean' && `（前回は${event.correct ? '予想どおり' : '予想と違う'}）`}</span>}
           </li>
@@ -94,7 +95,7 @@ export function SimulatorPage() {
   if (!simulator) return <SimNotFound id={sim} />;
   if (!entry?.scenarios.length) return (
     <article className="sim">
-      <h1>{entry?.name ?? 'シミュレーター'}</h1>
+      <h1>{withWordBreaks(entry?.name ?? 'シミュレーター')}</h1>
       <p>表示できるシナリオはまだありません。</p>
       <Link to="/sims">シミュレーターの一覧へ</Link>
     </article>
@@ -104,8 +105,8 @@ export function SimulatorPage() {
   return (
     <article className="sim">
       <Link to="/sims">シミュレーターの一覧</Link>
-      <h1>{entry.name}</h1>
-      <p>{entry.description}</p>
+      <h1>{withWordBreaks(entry.name)}</h1>
+      <p>{withWordBreaks(entry.description)}</p>
       <section className="card">
         <h2>このシミュレーターが扱わないこと</h2>
         <Limitations lines={entry.notCovered} />

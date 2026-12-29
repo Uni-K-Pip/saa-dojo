@@ -4,6 +4,7 @@ import type { Blockquote, Parent, Root, RootContent } from 'mdast';
 import type { Plugin } from 'unified';
 import { inlineCheckId, isInlineCheckBlockquote, parseInlineChecks } from '../../../scripts/lib/inline-check.mjs';
 import { calloutBodyChildren, calloutOf, textOf } from './markdown-callouts.mjs';
+import { splitLongWords } from './word-breaks';
 
 function transform(bq: Blockquote): void {
   if (bq.data?.hName) return;
@@ -41,9 +42,28 @@ const SHORT_CELL_MAX_COLUMNS = 3;
 // 半角の英数字・記号・空白と半角カナ
 const HALF_WIDTH = /[\x20-\x7e｡-ﾟ]/;
 
-function hastText(node: HastRoot | HastContent): string {
+export function hastText(node: HastRoot | HastContent): string {
   if (node.type === 'text') return node.value;
   return 'children' in node ? node.children.map(hastText).join('') : '';
+}
+
+/** 印の位置と表の幅が決まった後、本文の文字だけに折り返し候補を足す。 */
+export function rehypeWordBreaks() {
+  const visit = (node: HastRoot | Element): void => {
+    node.children = node.children.flatMap<HastContent>((child) => {
+      if (child.type === 'element' && !['table', 'pre', 'svg', 'figure'].includes(child.tagName)) visit(child);
+      if (child.type !== 'text') return child;
+      const parts = splitLongWords(child.value);
+      if (parts.length === 1) return child;
+      const result: HastContent[] = [];
+      for (const value of parts) {
+        if (result.length) result.push({ type: 'element', tagName: 'wbr', properties: { ariaHidden: 'true' }, children: [] });
+        result.push({ type: 'text', value });
+      }
+      return result;
+    });
+  };
+  return (tree: HastRoot) => visit(tree);
 }
 
 function cellLength(text: string, countHalfWidth: boolean): number {

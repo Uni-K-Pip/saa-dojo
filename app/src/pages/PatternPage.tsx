@@ -6,6 +6,7 @@ import type { PatternMeta } from '../content/types';
 import { QUALIFIER_LABELS } from '../domain/labels';
 import { patternReadMap } from '../domain/progress';
 import { useStudy } from '../state/study';
+import { withWordBreaks } from '../components/word-breaks';
 
 type PatternQualifier = PatternMeta['qualifiers'][number];
 const qualifiers = (Object.keys(QUALIFIER_LABELS) as (PatternQualifier | 'other')[])
@@ -77,7 +78,7 @@ export function PatternsPage() {
         <ul className="list">
           {filtered.map((pattern) => (
             <li key={pattern.id}>
-              <Link to={`/patterns/${pattern.id}`}>{pattern.title}</Link>
+              <Link to={`/patterns/${pattern.id}`}>{withWordBreaks(pattern.title)}</Link>
               <div className="meta-row">
                 <PatternDetails pattern={pattern} />
                 <MaterialBadges status={pattern.status} readAt={read.get(pattern.id)} />

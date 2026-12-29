@@ -2,6 +2,7 @@
 import { Component, lazy, Suspense, use, type ReactNode } from 'react';
 import { dropFailedContent } from '../content/cache';
 import { loadArtifact } from '../content/loader';
+import { withWordBreaks } from './word-breaks';
 
 const ArtifactView = lazy(() => import('./ArtifactView'));
 type Props = { id: string; caption?: string };
@@ -26,8 +27,8 @@ function LoadedArtifact({ id, caption }: Props) {
   if (!item) return null;
   return (
     <figure className="ar-ref">
-      <figcaption>{caption || item.title}</figcaption>
-      {caption && caption !== item.title && <p className="small muted">{item.title}</p>}
+      <figcaption>{withWordBreaks(caption || item.title)}</figcaption>
+      {caption && caption !== item.title && <p className="small muted">{withWordBreaks(item.title)}</p>}
       <ArtifactView key={item.id} item={item} />
     </figure>
   );

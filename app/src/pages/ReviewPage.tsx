@@ -11,6 +11,7 @@ import { SaveError } from '../components/SaveError';
 import { useStudy } from '../state/study';
 import { useSaveAction } from '../state/useSaveAction';
 import { useNow } from '../state/useNow';
+import { withWordBreaks } from '../components/word-breaks';
 
 const LIMITS = [10, 20, 30] as const;
 const DAY = 86_400_000;
@@ -103,7 +104,7 @@ export default function ReviewPage() {
               const info = items.get(c.conceptId);
               return (
                 <li key={c.conceptId}>
-                  <span className="badge info">{c.conceptId}</span> {info?.item.textJa ?? ''}
+                  <span className="badge info">{c.conceptId}</span> {withWordBreaks(info?.item.textJa ?? '')}
                 </li>
               );
             })}
