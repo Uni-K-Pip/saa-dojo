@@ -38,8 +38,9 @@ export function useReturnPosition(
   root: RefObject<HTMLElement | null>,
   view?: unknown,
 ): () => void {
-  // 合わせたかった位置と、実際に合った位置（画面が短いと届かない）。at から動いていたら、利用者が動かしたとみなす
+  // 合わせたかった位置と、実際に合った位置（画面が短いと届かない）
   const placed = useRef<{ y: number; at: number } | null>(null);
+  const moved = useRef(false);
   const place = useCallback((y: number) => {
     window.scrollTo(0, y);
     placed.current = { y, at: window.scrollY };
@@ -76,9 +77,16 @@ export function useReturnPosition(
       if ((window.history.state?.key ?? 'default') === entry) left = false;
       else leave();
     };
+    // 利用者が動かしたかは scroll で見る。解説が伸びた直後は、ブラウザーが見えている行に合わせて位置をずらすので、
+    // 位置を比べるだけでは見分けられない（そのときの scroll は、合わせ直したあとに届く）
+    const scrolled = () => {
+      if (window.scrollY !== placed.current?.at) moved.current = true;
+    };
+    window.addEventListener('scroll', scrolled);
     window.addEventListener('popstate', move);
     window.addEventListener('pagehide', hide);
     return () => {
+      window.removeEventListener('scroll', scrolled);
       window.removeEventListener('popstate', move);
       window.removeEventListener('pagehide', hide);
       leave();
@@ -86,6 +94,6 @@ export function useReturnPosition(
   }, [root, saved, entry, place]);
 
   return useCallback(() => {
-    if (saved && placed.current?.at === window.scrollY) place(saved.y);
+    if (saved && placed.current && !moved.current) place(saved.y);
   }, [saved, place]);
 }

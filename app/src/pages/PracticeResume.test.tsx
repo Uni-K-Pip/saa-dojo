@@ -239,6 +239,8 @@ describe('開いた解説を残して再読み込みした結果', () => {
     const y = { now: 0 };
     const { show } = await reopen(y);
     expect(y.now).toBe(300);
+    // 解説が伸びると、ブラウザーが見えている行に合わせて位置をずらす
+    y.now = 1700;
     await show();
     expect(y.now).toBe(900);
   });
@@ -247,6 +249,7 @@ describe('開いた解説を残して再読み込みした結果', () => {
     const y = { now: 0 };
     const { show } = await reopen(y);
     y.now = 50;
+    window.dispatchEvent(new Event('scroll'));
     await show();
     expect(y.now).toBe(50);
   });
