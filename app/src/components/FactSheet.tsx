@@ -164,7 +164,8 @@ export function FactSheet({ kind, facts, anchor, onClose }: Props) {
     restore();
     onClose();
     // 開いている間に画面を回すと、元の位置へ戻しても押した印が隠れる
-    if (mark && shouldRecenter(mark.getBoundingClientRect(), openedSize.current, viewportSize())) mark.scrollIntoView({ block: 'center' });
+    const actionsTop = document.querySelector('.sticky-actions')?.getBoundingClientRect().top;
+    if (mark && shouldRecenter(mark.getBoundingClientRect(), openedSize.current, viewportSize(), actionsTop)) mark.scrollIntoView({ block: 'center' });
   };
 
   return (

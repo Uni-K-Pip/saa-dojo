@@ -24,6 +24,15 @@ describe('説明を閉じたあとに印を中央へ送るか', () => {
     expect(shouldRecenter({ top: 560, bottom: 582 }, phone, { width: 375, height: 600 })).toBe(true);
   });
 
+  it('操作の帯がある画面では、帯の裏に隠れたときも送る', () => {
+    const short = { width: 375, height: 375 };
+    const box = { top: 262, bottom: 286 };
+    expect(shouldRecenter(box, phone, short)).toBe(false);
+    expect(shouldRecenter(box, phone, short, 247)).toBe(true);
+    expect(shouldRecenter({ top: 200, bottom: 224 }, phone, short, 247)).toBe(false);
+    expect(shouldRecenter(box, phone, phone, 247)).toBe(false);
+  });
+
   it('下のメニューは幅 900px 未満だけ除く', () => {
     const box = { top: 360, bottom: 382 };
     expect(shouldRecenter(box, phone, { width: 899, height: 400 })).toBe(true);

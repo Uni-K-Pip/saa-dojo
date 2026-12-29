@@ -15,9 +15,10 @@ export interface ViewportSize {
 /**
  * 説明を開いている間に画面の大きさが変わり、印が帯やメニューの裏か画面の外になったときだけ true。
  * 大きさが同じなら、元の位置へ戻すだけにする（半分だけ見えていた印を押しても、本文を動かさない）。
+ * actionsTop は、画面の下に重なる操作の帯（.sticky-actions）の上端。帯がない画面では渡さない。
  */
-export function shouldRecenter(box: { top: number; bottom: number }, opened: ViewportSize, now: ViewportSize): boolean {
+export function shouldRecenter(box: { top: number; bottom: number }, opened: ViewportSize, now: ViewportSize, actionsTop = Infinity): boolean {
   if (opened.width === now.width && opened.height === now.height) return false;
-  const bottom = now.height - (now.width < WIDE_WIDTH ? BOTTOM_NAV_HEIGHT : 0);
+  const bottom = Math.min(now.height - (now.width < WIDE_WIDTH ? BOTTOM_NAV_HEIGHT : 0), actionsTop);
   return box.top < HEADER_HEIGHT || box.bottom > bottom;
 }
