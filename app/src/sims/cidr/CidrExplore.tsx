@@ -54,7 +54,7 @@ function SizeExplore({ active }: ExploreProps) {
   if (!active) return null;
 
   const checkAlb = alb && role === 'subnet';
-  const config: SizeConfig | null = checkAlb && inUse === '' ? null : {
+  const config: SizeConfig | null = checkAlb && inUse === '' && validateInput({ op: 'size', cidr, role }).ok ? null : {
     op: 'size', cidr, role,
     ...(checkAlb ? { purpose: 'alb', inUse: Number(inUse) } : {}),
   };
