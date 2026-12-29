@@ -39,6 +39,19 @@ export default function LessonPage() {
   return <LessonView key={lesson.id} lesson={lesson} lessons={lessons} />;
 }
 
+/** 本文はコースの読み込みを待たずに出し、読めたらこのリンクだけを描く（本文を描き直すと、本文のボタンからフォーカスが外れる） */
+function CourseLink({ lessonId }: { lessonId: string }) {
+  const [unit, setUnit] = useState<CourseUnit>();
+  useEffect(() => {
+    void loadCourse().then((course) => {
+      const match = course?.stages.flatMap((stage) => stage.units)
+        .find((u) => u.items.some((item) => item.kind === 'lesson' && item.ref === lessonId));
+      if (match) setUnit(match);
+    }).catch(() => { /* 読み込めないときはリンクだけ省く */ });
+  }, [lessonId]);
+  return unit && <p><Link to={`/course/${unit.id}`}>学習コースで続ける: {withWordBreaks(unitTitle(unit))}</Link></p>;
+}
+
 function LessonView({ lesson, lessons }: { lesson: LessonMeta; lessons: LessonMeta[] }) {
   const body = use(loadLessonBody(lesson.id));
   const index = use(loadQuestionIndex());
@@ -60,22 +73,12 @@ function LessonView({ lesson, lessons }: { lesson: LessonMeta; lessons: LessonMe
   );
   const { prev, next } = neighbors(lessons, lesson.id);
   const task = taskIndex(blueprint).get(lesson.taskStatement);
-  const [unit, setUnit] = useState<CourseUnit>();
-
-  // 本文はコースの読み込みを待たずに表示する。
-  useEffect(() => {
-    void loadCourse().then((course) => {
-      const match = course?.stages.flatMap((stage) => stage.units)
-        .find((u) => u.items.some((item) => item.kind === 'lesson' && item.ref === lesson.id));
-      if (match) setUnit(match);
-    }).catch(() => { /* 読み込めないときはリンクだけ省く */ });
-  }, [lesson.id]);
 
   async function start(ids: string[], title: string) {
     if (busy || ids.length === 0) return;
     setBusy(true);
     try {
-      const sid = await createPracticeSession({ mode: isBasics ? 'basics' : 'lesson', title, questionIds: ids , backTo: `/lessons/${lesson.id}` });
+      const sid = await createPracticeSession({ mode: isBasics ? 'basics' : 'lesson', title, questionIds: ids, backTo: `/lessons/${lesson.id}` });
       navigate(`/session/${sid}`);
     } finally {
       setBusy(false);
@@ -170,9 +173,7 @@ function LessonView({ lesson, lessons }: { lesson: LessonMeta; lessons: LessonMe
         </div>
       </section>
 
-      {unit && (
-        <p><Link to={`/course/${unit.id}`}>学習コースで続ける: {withWordBreaks(unitTitle(unit))}</Link></p>
-      )}
+      <CourseLink lessonId={lesson.id} />
       <nav className="row-between" aria-label="前後のレッスン">
         {prev ? <Link to={`/lessons/${prev.id}`}>← {withWordBreaks(prev.title)}</Link> : <span />}
         {next ? <Link to={`/lessons/${next.id}`}>{withWordBreaks(next.title)} →</Link> : <span />}

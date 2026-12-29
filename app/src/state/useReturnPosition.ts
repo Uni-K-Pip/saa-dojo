@@ -1,5 +1,5 @@
 // 「戻る」「進む」で帰ったときと、再読み込みのあとに、読んでいた位置と開いていた解説に戻す
-import { useEffectEvent, useLayoutEffect, useState, type RefObject } from 'react';
+import { useCallback, useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { useLocation, useNavigationType } from 'react-router';
 
 interface ReturnPosition {
@@ -8,6 +8,8 @@ interface ReturnPosition {
   open: string[];
   /** 位置と一緒に控えるもの（一覧の絞り込みなど） */
   view: unknown;
+  /** 前の版が控えた、模擬試験の結果の絞り込み */
+  filter?: unknown;
 }
 
 /** この履歴で前に見ていた位置。新しく開いたときは null */
@@ -28,17 +30,25 @@ export function useSavedPosition(name: string): { key: string; entry: string; sa
 
 /**
  * 端末の記録を読み終えるまで画面が短く、ブラウザーは位置を戻せないので、履歴の 1 件ごとに控えて戻す。
- * root の中身がそろってから使い、別の回や問題に替わるときは部品ごと作り直す。
+ * 別の回や問題に替わるときは部品ごと作り直す。
+ * 返す関数は、開いていた解説をあとから出したときに呼ぶ。利用者がまだ動かしていなければ、伸びた画面で元の位置に合わせ直す。
  */
 export function useReturnPosition(
   { key, entry, saved }: ReturnType<typeof useSavedPosition>,
   root: RefObject<HTMLElement | null>,
   view?: unknown,
-): void {
+): () => void {
+  // 合わせたかった位置と、実際に合った位置（画面が短いと届かない）。at から動いていたら、利用者が動かしたとみなす
+  const placed = useRef<{ y: number; at: number } | null>(null);
+  const place = useCallback((y: number) => {
+    window.scrollTo(0, y);
+    placed.current = { y, at: window.scrollY };
+  }, []);
   const save = useEffectEvent((el: HTMLElement) => {
     const open = Array.from(el.querySelectorAll<HTMLElement>('details[open][data-question]'), (d) => d.dataset.question);
+    const y = placed.current?.at === window.scrollY ? placed.current.y : window.scrollY;
     try {
-      sessionStorage.setItem(key, JSON.stringify({ y: window.scrollY, open, view }));
+      sessionStorage.setItem(key, JSON.stringify({ y, open, view }));
     } catch { /* 空き容量がないときも移動を妨げない */ }
   });
 
@@ -53,7 +63,7 @@ export function useReturnPosition(
         detail.open = saved.open.includes(detail.dataset.question!);
       }
     }
-    window.scrollTo(0, saved?.y ?? 0);
+    place(saved?.y ?? 0);
     let left = false;
     const hide = () => {
       if (!left) save(el);
@@ -73,5 +83,9 @@ export function useReturnPosition(
       window.removeEventListener('pagehide', hide);
       leave();
     };
-  }, [root, saved, entry]);
+  }, [root, saved, entry, place]);
+
+  return useCallback(() => {
+    if (saved && placed.current?.at === window.scrollY) place(saved.y);
+  }, [saved, place]);
 }

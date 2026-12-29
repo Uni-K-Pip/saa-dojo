@@ -81,7 +81,7 @@ function MockResultView({ report, index, flags }: { report: MockReport; index: Q
   const heading = useRef<HTMLHeadingElement>(null);
   const section = useRef<HTMLElement>(null);
   const position = useSavedPosition(`mock-result:${result.sessionId}`);
-  const [filter, setFilter] = useState<Filter>(() => FILTER_KEYS.find((f) => f === position.saved?.view) ?? 'all');
+  const [filter, setFilter] = useState<Filter>(() => FILTER_KEYS.find((f) => f === (position.saved?.view ?? position.saved?.filter)) ?? 'all');
   useReturnPosition(position, section, filter);
   useLayoutEffect(() => {
     if (!position.saved) heading.current?.focus({ preventScroll: true });
@@ -90,7 +90,8 @@ function MockResultView({ report, index, flags }: { report: MockReport; index: Q
   const domainName = (d: number) => blueprint?.domains.find((x) => x.id === d)?.nameJa ?? (d === 0 ? '基礎' : `ドメイン ${d}`);
   const note = readinessNote(result, events, pct);
 
-  const items = report.questions.map((r, i) => ({ ...r, i, reviewFlag: r.answer?.flagged || flags[r.questionId] }));
+  // 答えた問題は提出したときの記録を使い、記録のない未回答だけを端末のフラグで補う
+  const items = report.questions.map((r, i) => ({ ...r, i, reviewFlag: r.answer ? r.answer.flagged : flags[r.questionId] }));
   const rows = items.filter((r) => {
     if (filter === 'wrong') return !!r.answer && !r.correct;
     if (filter === 'flagged') return r.reviewFlag;

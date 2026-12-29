@@ -91,6 +91,8 @@ function Flashcards() {
   const syncDeck = useEffectEvent(() => {
     if (entry === key && deck === urlDeck) return;
     setEntry(key);
+    // この画面でデッキを替えた分の URL が届いただけなら、もう出しているカードと答えを残す
+    if (deck === urlDeck && navigation === 'REPLACE') return;
     selectDeck(urlDeck, restore());
   });
   useLayoutEffect(() => { syncDeck(); }, [key, urlDeck]);

@@ -1,5 +1,5 @@
 // 演習・復習・基礎講座・レッスンの確認問題を1問ずつ解く画面
-import { Suspense, use, useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { Suspense, use, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
@@ -91,11 +91,12 @@ function NextButton({ session, label }: { session: PracticeSession; label?: stri
   );
 }
 
-function Feedback({ q, order, result, position }: {
-  q: Question; order: string[]; result: PracticeResult; position: string;
+function Feedback({ q, order, result, position, onShown }: {
+  q: Question; order: string[]; result: PracticeResult; position: string; onShown?: () => void;
 }) {
   const { history } = useStudy();
   const content = use(loadFeedbackContent());
+  useLayoutEffect(() => onShown?.(), [onShown]);
   const [, setRetries] = useState(0);
   const [retrying, startRetry] = useTransition();
   const flagged = history.flags.get(q.id) ?? false;
@@ -170,15 +171,15 @@ function QuestionStep({ session, q, position }: { session: PracticeSession; q: Q
 
   const saved = useSavedPosition(`practice:${session.id}/${q.id}`);
   useReturnPosition(saved, topRef);
-  const restored = useRef(!!saved.saved && !!result);
+  // 位置を合わせ終えた状態。復元した解説では動かさず、答えたときだけ頭から見せる
+  const step = result ? 'answered' : 'question';
+  const settled = useRef(saved.saved && result ? step : null);
   useEffect(() => {
-    if (restored.current) {
-      restored.current = false;
-      return;
-    }
+    if (settled.current === step) return;
+    settled.current = step;
     topRef.current?.focus({ preventScroll: true });
     window.scrollTo?.(0, 0);
-  }, [result ? 'answered' : 'question']);
+  }, [step]);
 
   useEffect(() => {
     if (result) return;
@@ -252,8 +253,8 @@ function QuestionStep({ session, q, position }: { session: PracticeSession; q: Q
   );
 }
 
-function SummaryRow({ session, id, q, position, defaultOpen }: {
-  session: PracticeSession; id: string; q: Question | undefined; position: string; defaultOpen: boolean;
+function SummaryRow({ session, id, q, position, defaultOpen, onShown }: {
+  session: PracticeSession; id: string; q: Question | undefined; position: string; defaultOpen: boolean; onShown: () => void;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const result = session.results[id];
@@ -271,7 +272,7 @@ function SummaryRow({ session, id, q, position, defaultOpen }: {
     <li>
       <details className="card" data-question={id} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary style={{ cursor: 'pointer', minHeight: 44 }}>{row}</summary>
-        {open && <PracticeFeedback q={q} order={optionOrder(session.id, q)} result={result} position={position} />}
+        {open && <PracticeFeedback q={q} order={optionOrder(session.id, q)} result={result} position={position} onShown={defaultOpen ? onShown : undefined} />}
       </details>
     </li>
   );
@@ -282,9 +283,7 @@ function SessionSummary({ session, questions }: { session: PracticeSession; ques
   const section = useRef<HTMLElement>(null);
   const position = useSavedPosition(`practice:${session.id}/summary`);
   const returned = position.saved;
-  // 開いていた解説の高さがそろってから、元の位置に戻す
-  if (returned?.open.length) use(loadFeedbackContent());
-  useReturnPosition(position, section);
+  const adjust = useReturnPosition(position, section);
   const answered = session.questionIds.filter((id) => session.results[id]);
   const correct = answered.filter((id) => session.results[id]?.correct);
   const wrong = answered.filter((id) => !session.results[id]?.correct);
@@ -311,7 +310,7 @@ function SessionSummary({ session, questions }: { session: PracticeSession; ques
         <h2>解いた問題</h2>
         <ul style={{ listStyle: 'none', padding: 0 }}>
           {session.questionIds.map((id, i) => (
-            <SummaryRow key={id} session={session} id={id} q={questions.get(id)} position={`問 ${i + 1}`} defaultOpen={!!returned?.open.includes(id)} />
+            <SummaryRow key={id} session={session} id={id} q={questions.get(id)} position={`問 ${i + 1}`} defaultOpen={!!returned?.open.includes(id)} onShown={adjust} />
           ))}
         </ul>
       </section>

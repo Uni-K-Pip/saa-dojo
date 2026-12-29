@@ -1,14 +1,16 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { StrictMode } from 'react';
+import { flushSync } from 'react-dom';
 import { HashRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../App';
 import { setContentFetcher } from '../content/loader';
 import { db } from '../db/db';
 import { matchesQuery } from '../domain/search';
-import type { PracticeSession } from '../domain/session';
+import type { MockSession, PracticeSession } from '../domain/session';
 import { StudyProvider } from '../state/study';
-import { event, makeContentFiles, makeQuestion } from '../test/fixtures';
+import { answer, event, makeContentFiles, makeQuestion } from '../test/fixtures';
 import { resetDb, useFakeContent } from '../test/render';
 
 const questions = [1, 2].map((n) => makeQuestion({ id: `saa-1.1-t-00${n}` }));
@@ -203,4 +205,115 @@ it('語の末尾の長音は、残りが 3 文字以上のときだけ落とし�
   expect(matchesQuery('メモリを増やす', 'メモリー')).toBe(true);
   expect(matchesQuery('暗号化するときの設定', 'キー')).toBe(false);
   expect(matchesQuery('コピペ', 'コピー')).toBe(false);
+});
+
+/** name のファイルの読み込みだけを、finish を呼ぶまで待たせる */
+function holdFile(name: string, contents: Record<string, unknown>) {
+  let finish = () => {};
+  const waiting = new Promise<void>((ok) => { finish = ok; });
+  setContentFetcher(async (path) => {
+    if (path === name) await waiting;
+    if (!(path in contents)) throw new Error(`not found: ${path}`);
+    return structuredClone(contents[path]);
+  });
+  return () => act(async () => finish());
+}
+
+describe('開いた解説を残して再読み込みした結果', () => {
+  async function reopen(y: { now: number }) {
+    await db.sessions.put(finished);
+    sessionStorage.setItem('practice:s1/summary:default', JSON.stringify({ y: 900, open: [ids[1]] }));
+    const finish = holdFile('lessons.json', files);
+    // 解説が出るまでは画面が短く、300 までしか動かない
+    let height = 300;
+    vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => y.now);
+    vi.spyOn(window, 'scrollTo').mockImplementation(((_x: number, to: number) => { y.now = Math.min(to, height); }) as typeof window.scrollTo);
+    open('/session/s1');
+    expect(await screen.findByText('0 / 2 問正解')).toBeVisible();
+    expect(screen.getByRole('link', { name: '戻る' })).toBeVisible();
+    expect(screen.getByText('読み込み中…')).toBeVisible();
+    return { show: async () => { height = 2000; await finish(); await screen.findByText('選択肢ごとの理由'); } };
+  }
+
+  it('解説を読む間も結果を出し、解説が出てから元の位置に合わせる', async () => {
+    const y = { now: 0 };
+    const { show } = await reopen(y);
+    expect(y.now).toBe(300);
+    await show();
+    expect(y.now).toBe(900);
+  });
+
+  it('待つ間に利用者が動かしていたら、位置を変えない', async () => {
+    const y = { now: 0 };
+    const { show } = await reopen(y);
+    y.now = 50;
+    await show();
+    expect(y.now).toBe(50);
+  });
+});
+
+it('コースをあとから読み終えても、本文の確認問題のボタンにフォーカスを残す', async () => {
+  const course = { stages: [{ id: 's', title: '段階', units: [{ id: 'u01', order: 1, title: 'アクセス管理', items: [{ kind: 'lesson', ref: lesson.id }] }] }] };
+  const finish = holdFile('course.json', makeContentFiles(questions, {
+    course, lessons: [lesson], [`lesson:${lesson.id}`]: { id: lesson.id, body: `- \`${ids[0]}\`` },
+  }));
+  open(`/lessons/${lesson.id}`);
+  const button = await screen.findByRole('button', { name: new RegExp(`${ids[0]}.*解く`) });
+  button.focus();
+  await finish();
+  expect(await screen.findByRole('link', { name: /学習コースで続ける/ })).toBeVisible();
+  expect(button).toHaveFocus();
+});
+
+describe('模試の結果', () => {
+  const result = (over = {}) => event('mock-result', {
+    sessionId: 'm', kind: 'random', questionIds: ids, answered: 1, correct: 1, total: 2, startedAt: 1, elapsedMs: 1, timeLimitMs: 600_000, ...over,
+  });
+
+  it('答えた問題のフラグは提出したときの記録に従い、未回答だけを端末のフラグで補う', async () => {
+    await db.events.bulkAdd([{ ...answer(ids[0]!, true, { sessionId: 'm', mode: 'mock' }), flagged: false }, result()]);
+    const taken: MockSession = {
+      id: 'm', kind: 'mock', mockKind: 'random', title: 'ミニ模試', questionIds: ids, index: 0, answers: {}, confidence: {},
+      flags: { [ids[0]!]: true, [ids[1]!]: true }, timeSpent: {}, startedAt: 1, timeLimitMs: 600_000, createdAt: 1, updatedAt: 1, finishedAt: 2,
+    };
+    await db.sessions.put(taken);
+    open('/mock/result/m');
+    expect(await screen.findByRole('radio', { name: 'フラグ（1）' })).toBeVisible();
+    expect(screen.getAllByLabelText('見直しフラグ')).toHaveLength(1);
+  });
+
+  it('前の版が控えた絞り込みも引き継ぐ', async () => {
+    await db.events.bulkAdd([answer(ids[0]!, true, { sessionId: 'm', mode: 'mock' }), result()]);
+    sessionStorage.setItem('mock-result:m:default', JSON.stringify({ filter: 'unanswered', open: [], y: 400 }));
+    open('/mock/result/m');
+    expect(await screen.findByRole('radio', { name: /未回答/ })).toBeChecked();
+  });
+});
+
+it('開発時の二重のエフェクトでも、戻った解説を頭へ動かさない', async () => {
+  const answered: PracticeSession = { ...session, results: { [ids[0]!]: wrong } };
+  await db.sessions.put(answered);
+  sessionStorage.setItem(`practice:s1/${ids[0]}:default`, JSON.stringify({ y: 700, open: [] }));
+  const scroll = vi.spyOn(window, 'scrollTo');
+  window.history.replaceState(null, '', '#/session/s1');
+  render(<StrictMode><StudyProvider><HashRouter><AppRoutes /></HashRouter></StudyProvider></StrictMode>);
+  await screen.findByText('選択肢ごとの理由');
+  expect(scroll).toHaveBeenLastCalledWith(0, 700);
+});
+
+it('デッキを替えてすぐ開いた答えを、URL が届いたあとも開いておく', async () => {
+  const card = (id: string) => ({ id, front: `表 ${id}`, back: `裏 ${id}`, services: [], status: 'verified' });
+  useFakeContent(makeContentFiles([], { flashcards: [
+    { deck: 'a', title: 'A', cards: [card('a1')] }, { deck: 'b', title: 'B', cards: [card('b1')] },
+  ] }));
+  open('/flashcards?deck=a');
+  await screen.findByText('表 a1');
+  await act(async () => {
+    const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'デッキ' });
+    // URL の反映（transition）を待たずに、続けて押す
+    flushSync(() => { fireEvent.change(select, { target: { value: 'b' } }); });
+    flushSync(() => { fireEvent.click(screen.getByRole('button', { name: /答えを見る/ })); });
+  });
+  await waitFor(() => expect(window.location.hash).toContain('deck=b'));
+  expect(screen.getByText('裏 b1')).toBeVisible();
 });
