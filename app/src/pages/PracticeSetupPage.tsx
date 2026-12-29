@@ -1,6 +1,6 @@
 // 演習: 条件と問題数を選んで始める
-import { use, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { use, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { loadBlueprint, loadQuestionIndex, loadServices } from '../content/loader';
 import type { Difficulty, Qualifier, QuestionMeta } from '../content/types';
 import { DIFFICULTY_LABELS, QUALIFIER_LABELS } from '../domain/labels';
@@ -19,6 +19,7 @@ import {
 import { SaveError } from '../components/SaveError';
 import { useStudy } from '../state/study';
 import { useSaveAction } from '../state/useSaveAction';
+import { useSearchText } from '../state/useSearchText';
 import { createPracticeSession } from '../state/sessions';
 import { withWordBreaks } from '../components/word-breaks';
 
@@ -32,17 +33,21 @@ function toggle<T>(list: T[], v: T): T[] {
   return list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
 }
 
+function filterChanges(filter: PracticeFilter) {
+  return Object.fromEntries(Object.entries(filter).map(([key, values]) => [key, values.join(',') || null]));
+}
+
 function ChipGroup<T extends string | number>({
   legend,
   options,
   value,
-  onChange,
+  onToggle,
   label,
 }: {
   legend: string;
   options: readonly T[];
   value: T[];
-  onChange: (v: T[]) => void;
+  onToggle: (v: T) => void;
   label: (v: T) => string;
 }) {
   return (
@@ -51,7 +56,7 @@ function ChipGroup<T extends string | number>({
       <div className="chips">
         {options.map((o) => (
           <label key={String(o)} className="chip">
-            <input type="checkbox" checked={value.includes(o)} onChange={() => onChange(toggle(value, o))} />
+            <input type="checkbox" checked={value.includes(o)} onChange={() => onToggle(o)} />
             <span>{withWordBreaks(label(o))}</span>
           </label>
         ))}
@@ -71,11 +76,11 @@ export default function PracticeSetupPage() {
   const blueprint = use(loadBlueprint());
   const serviceEntries = use(loadServices());
   const { history } = useStudy();
-  const [params] = useSearchParams();
+  const { params, update, text: serviceQuery, setText: setServiceQuery } = useSearchText();
+  const { search } = useLocation();
   const navigate = useNavigate();
-  const [filter, setFilter] = useState<PracticeFilter>(() => canonicalServiceFilter(filterFromQuery(params), serviceEntries));
-  const [count, setCount] = useState<number>(10);
-  const [serviceQuery, setServiceQuery] = useState('');
+  const filter = useMemo(() => canonicalServiceFilter(filterFromQuery(params), serviceEntries), [params, serviceEntries]);
+  const count = QUESTION_COUNTS.find((n) => String(n) === params.get('count')) ?? 10;
   const { busy, error, run } = useSaveAction('演習を始められませんでした。もう一度お試しください。');
 
   const pool = useMemo(() => practicePool(index), [index]);
@@ -83,8 +88,19 @@ export default function PracticeSetupPage() {
   const services = useMemo(() => countBy(pool, (q) => q.services), [pool]);
   const taskCounts = useMemo(() => new Map(countBy(pool, (q) => [q.taskStatement])), [pool]);
   const domains = blueprint?.domains ?? [];
-  const tasks = domains.flatMap((d) => d.tasks).filter((t) => filter.domains.length === 0 || filter.domains.includes(t.domain));
-  const set = <K extends keyof PracticeFilter>(k: K, v: PracticeFilter[K]) => setFilter((f) => ({ ...f, [k]: v }));
+  const allTasks = domains.flatMap((d) => d.tasks);
+  const tasks = allTasks.filter((t) => filter.domains.length === 0 || filter.domains.includes(t.domain));
+  // 続けて押したときも、まだ表示に反映されていない変更を含めて切り替える。
+  const toggleFilter = <K extends keyof PracticeFilter>(key: K, value: PracticeFilter[K][number]) => {
+    update((now) => {
+      const current = canonicalServiceFilter(filterFromQuery(now), serviceEntries);
+      const next = { ...current, [key]: toggle<string | number>(current[key], value) };
+      if (next.domains.length && (key === 'domains' || key === 'tasks')) {
+        next.tasks = next.tasks.filter((id) => allTasks.some((t) => t.id === id && next.domains.includes(t.domain)));
+      }
+      return filterChanges(next);
+    });
+  };
   const query = serviceQuery.trim().toLowerCase();
   const searchResults = services.filter(([s]) => s.toLowerCase().includes(query)).slice(0, 60).map(([s]) => s);
   const visibleServices = [...filter.services.filter((s) => !searchResults.includes(s)), ...searchResults];
@@ -94,7 +110,7 @@ export default function PracticeSetupPage() {
     run(async () => {
       const ids = pickQuestions(matched, history, count, randomRng());
       const id = await createPracticeSession({ mode: 'practice', title: '演習', questionIds: ids });
-      navigate(`/session/${id}`);
+      navigate(`/session/${id}`, { state: { backTo: `/practice${search}` } });
     });
 
   return (
@@ -115,7 +131,7 @@ export default function PracticeSetupPage() {
               legend="ドメイン"
               options={domains.map((d) => d.id)}
               value={filter.domains}
-              onChange={(v) => setFilter((f) => ({ ...f, domains: v, tasks: [] }))}
+              onToggle={(v) => toggleFilter('domains', v)}
               label={(id) => `${id}. ${domains.find((d) => d.id === id)?.nameJa ?? ''}`}
             />
             <details className="filter">
@@ -124,7 +140,7 @@ export default function PracticeSetupPage() {
                 legend="タスク"
                 options={tasks.map((t) => t.id)}
                 value={filter.tasks}
-                onChange={(v) => set('tasks', v)}
+                onToggle={(v) => toggleFilter('tasks', v)}
                 label={(id) => `${id} ${tasks.find((t) => t.id === id)?.titleJa ?? ''}（${taskCounts.get(id) ?? 0}）`}
               />
             </details>
@@ -147,7 +163,7 @@ export default function PracticeSetupPage() {
                 legend="サービス"
                 options={visibleServices}
                 value={filter.services}
-                onChange={(v) => set('services', v)}
+                onToggle={(v) => toggleFilter('services', v)}
                 label={(s) => `${s}（${services.find(([x]) => x === s)?.[1] ?? 0}）`}
               />
             </details>
@@ -155,21 +171,21 @@ export default function PracticeSetupPage() {
               legend="判断軸"
               options={(blueprint?.qualifiers ?? (Object.keys(QUALIFIER_LABELS) as Qualifier[])).filter((q) => q !== 'other')}
               value={filter.qualifiers}
-              onChange={(v) => set('qualifiers', v)}
+              onToggle={(v) => toggleFilter('qualifiers', v)}
               label={(q) => QUALIFIER_LABELS[q]}
             />
             <ChipGroup<Difficulty>
               legend="難易度"
               options={[1, 2, 3]}
               value={filter.difficulties}
-              onChange={(v) => set('difficulties', v)}
+              onToggle={(v) => toggleFilter('difficulties', v)}
               label={(d) => DIFFICULTY_LABELS[d] ?? String(d)}
             />
             <ChipGroup<StatusFilter>
               legend="回答状況（いずれかに当てはまる問題）"
               options={['unanswered', 'wrong', 'flagged']}
               value={filter.statuses}
-              onChange={(v) => set('statuses', v)}
+              onToggle={(v) => toggleFilter('statuses', v)}
               label={(s) => STATUS_LABELS[s]}
             />
             <fieldset>
@@ -177,7 +193,7 @@ export default function PracticeSetupPage() {
               <div className="chips">
                 {QUESTION_COUNTS.map((n) => (
                   <label key={n} className="chip">
-                    <input type="radio" name="count" checked={count === n} onChange={() => setCount(n)} />
+                    <input type="radio" name="count" checked={count === n} onChange={() => update({ count: String(n) })} />
                     {n} 問
                   </label>
                 ))}
@@ -189,7 +205,7 @@ export default function PracticeSetupPage() {
             <span className="hint" aria-live="polite">
               条件に合う問題: {matched.length} 問（演習問題 全 {pool.length} 問）
             </span>
-            <button type="button" className="btn" onClick={() => setFilter(EMPTY_FILTER)}>
+            <button type="button" className="btn" onClick={() => update(filterChanges(EMPTY_FILTER))}>
               条件をクリア
             </button>
             <button type="submit" className="btn primary" disabled={take === 0 || busy}>

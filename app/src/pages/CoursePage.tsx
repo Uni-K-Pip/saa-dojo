@@ -75,7 +75,7 @@ function UnitItems({ unit }: { unit: CourseUnit }) {
     setBusy(true);
     try {
       const id = await createPracticeSession({ mode: 'unit', unitId: unit.id, title: `ユニット演習: ${unitTitle(unit)}`, questionIds });
-      navigate(`/session/${id}`);
+      navigate(`/session/${id}`, { state: { backTo: `/course/${unit.id}` } });
     } catch {
       setError('ユニット演習を始められませんでした。もう一度お試しください。');
       setBusy(false);
