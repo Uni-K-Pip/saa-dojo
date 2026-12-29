@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { buildPresetConfig, validateInput, type PresetSwitches } from '../../../../scripts/lib/sims/iam.mjs';
 import { IamResult, iamSettings, summarizeIam } from './IamResult';
+import { withWordBreaks } from '../../components/word-breaks';
 
 type Option<T> = readonly [value: T, label: string];
 const ACTIONS = ['s3:GetObject', 's3:PutObject', 's3:DeleteObject'] as const;
@@ -65,7 +66,7 @@ export function IamExplore() {
       </div>
       {result.ok ? (
         <>
-          <p>{request.map(({ value }) => value).join(' ／ ')}</p>
+          <p>{withWordBreaks(request.map(({ value }) => value).join(' ／ '))}</p>
           <IamResult config={config} output={result.output} />
         </>
       ) : <p className="iam-error" role="alert">{result.error.message}</p>}

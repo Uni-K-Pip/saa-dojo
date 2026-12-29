@@ -243,6 +243,13 @@ ol {
   font-weight: 700;
 }
 
+/* キーボードで移った先が、下のメニューの裏に残らないように、画面を送る位置に余白を取る */
+@media (max-width: 899px) {
+  html {
+    scroll-padding-bottom: calc(var(--nav-h) + 16px);
+  }
+}
+
 @media (min-width: 900px) {
   .bottom-nav {
     display: none;
@@ -411,6 +418,9 @@ ol {
   border: 1px solid currentcolor;
   white-space: nowrap;
 }
+
+/* 用語集のサービス名は長いので、狭い幅と大きい文字では折り返す（横にはみ出させない） */
+.glossary .badge { white-space: normal; }
 
 .badge.pending { color: var(--warn); background: var(--warn-bg); }
 .badge.ok { color: var(--ok); background: var(--ok-bg); }
@@ -1350,6 +1360,21 @@ details.fact.is-target {
     height: 1px;
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
+  }
+
+  /* キーボードで見出しのリンクに移ったときは、見える形で出す */
+  .compare-table thead:focus-within {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+
+  .compare-table thead:focus-within tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
   }
 
   .compare-table tr {

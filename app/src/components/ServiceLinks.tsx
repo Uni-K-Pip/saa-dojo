@@ -2,13 +2,15 @@
 import { Link } from 'react-router';
 import type { ServiceLinker } from '../domain/catalog';
 import { catalogPath } from '../domain/catalog';
+import { withWordBreaks } from './word-breaks';
 
 export function ServiceLink({ name, link, className }: { name: string; link: ServiceLinker; className?: string }) {
   const id = link(name);
-  if (!id) return className ? <span className={className}>{name}</span> : <>{name}</>;
+  const label = withWordBreaks(name);
+  if (!id) return className ? <span className={className}>{label}</span> : <>{label}</>;
   return (
     <Link className={className} to={catalogPath(id)}>
-      {name}
+      {label}
     </Link>
   );
 }

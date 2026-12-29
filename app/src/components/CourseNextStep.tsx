@@ -6,6 +6,7 @@ import type { DocEntry, LabMeta, LessonMeta, PatternMeta, ReviewStatus, SimIndex
 import { nextStep } from '../domain/course';
 import { mockKindLabel } from '../domain/labels';
 import { useStudy } from '../state/study';
+import { withWordBreaks } from './word-breaks';
 
 export function unitTitle(unit: CourseUnit): string {
   return `U${unit.id.slice(1)} ${unit.title}`;
@@ -75,7 +76,7 @@ function NextStepCard({ showCourseLink }: { showCourseLink: boolean }) {
     <section className="card course-text" aria-labelledby="course-next-h">
       <h2 id="course-next-h">次にやること</h2>
       {next && details ? (
-        <p><strong>{unitTitle(next.unit)}</strong><br />{details.title}</p>
+        <p><strong>{withWordBreaks(unitTitle(next.unit))}</strong><br />{withWordBreaks(details.title)}</p>
       ) : <p>コースの項目はすべて済みです。</p>}
       <div className="btn-row">
         {details && <Link className="btn primary" to={details.to}>{details.action}</Link>}

@@ -3,6 +3,7 @@ import type { Question } from '../content/types';
 import type { Confidence } from '../domain/events';
 import { LETTERS } from '../domain/grading';
 import { CONFIDENCES, CONFIDENCE_LABELS, DIFFICULTY_LABELS, QUALIFIER_LABELS } from '../domain/labels';
+import { withWordBreaks } from './word-breaks';
 
 export function QuestionBadges({ q, showQualifier = false }: { q: Question; showQualifier?: boolean }) {
   return (
@@ -64,7 +65,7 @@ export function QuestionView({ q, order, selected, onSelect, confidence, onConfi
         {position && <strong>{position}</strong>}
         <QuestionBadges q={q} />
       </div>
-      <p className="stem">{q.stem}</p>
+      <p className="stem">{withWordBreaks(q.stem)}</p>
       <fieldset className="options" disabled={disabled}>
         <legend>{multiple ? `選択肢から${q.selectCount}つ選んでください` : '選択肢から1つ選んでください'}</legend>
         {order.map((id, i) => {
@@ -84,7 +85,7 @@ export function QuestionView({ q, order, selected, onSelect, confidence, onConfi
               </span>
               <span className="option-text">
                 <span className="visually-hidden">{LETTERS[i]}. </span>
-                {o.text}
+                {withWordBreaks(o.text)}
               </span>
             </label>
           );

@@ -7,6 +7,7 @@ import { ServiceLink } from '../components/ServiceLinks';
 import { useServiceLinker } from '../state/useContent';
 import { useSearchText } from '../state/useSearchText';
 import { ReviewBadge } from '../components/ReviewStatus';
+import { withWordBreaks } from '../components/word-breaks';
 
 const LIMIT = 200;
 
@@ -39,17 +40,17 @@ export default function GlossaryPage() {
       {entries.length === 0 ? (
         <div className="notice warn">用語集はまだありません。</div>
       ) : hits.length === 0 ? (
-        <div className="notice">「{query}」に当てはまる用語はありません。</div>
+        <div className="notice">「{withWordBreaks(query)}」に当てはまる用語はありません。</div>
       ) : (
         <dl className="glossary card">
           {hits.slice(0, LIMIT).map((e) => (
             <div key={`${e.term}|${e.en}`}>
               <dt>
-                {e.term} <span className="small muted">{e.en}</span>
+                {withWordBreaks(e.term)} <span className="small muted">{withWordBreaks(e.en)}</span>
                 {!allPending && <>{' '}<ReviewBadge status={e.status} label="用語" /></>}
               </dt>
               <dd>
-                {e.definition}
+                {withWordBreaks(e.definition)}
                 <FactLine kind="term" facts={e.facts} name={e.term} />
                 {(e.services.length > 0 || e.related.length > 0) && (
                   <span className="meta-row" style={{ marginTop: 4 }}>
@@ -58,7 +59,7 @@ export default function GlossaryPage() {
                     ))}
                     {e.related.map((r) => (
                       <button key={r} type="button" className="link-button small" onClick={() => setQuery(r)}>
-                        関連: {r}
+                        関連: {withWordBreaks(r)}
                       </button>
                     ))}
                   </span>

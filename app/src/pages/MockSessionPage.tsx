@@ -11,6 +11,7 @@ import { formatDuration, gradeMock } from '../domain/mock';
 import type { MockSession } from '../domain/session';
 import { QuestionView } from '../components/QuestionView';
 import { SaveError } from '../components/SaveError';
+import { useHoldUpdateToast } from '../components/toast-hold';
 import { updateSession } from '../state/sessions';
 import { useStudy } from '../state/study';
 import { useSaveAction } from '../state/useSaveAction';
@@ -60,6 +61,7 @@ type View = 'question' | 'review';
 function MockRunner({ session }: { session: MockSession }) {
   const index = use(loadQuestionIndex());
   const questions = use(loadQuestionMap(fileKeysFor(session.questionIds, index)));
+  useHoldUpdateToast();
   const navigate = useNavigate();
   const now = useNow(1000);
   const [view, setView] = useState<View>('question');

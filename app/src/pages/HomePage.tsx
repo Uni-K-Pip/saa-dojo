@@ -11,6 +11,7 @@ import { useStudy } from '../state/study';
 import { useNow } from '../state/useNow';
 import { BackupReminder } from '../components/BackupReminder';
 import { CourseNextStep } from '../components/CourseNextStep';
+import { withWordBreaks } from '../components/word-breaks';
 
 function ResumeCard() {
   const sessions = useLiveQuery(() => activeSessions(), []);
@@ -24,7 +25,7 @@ function ResumeCard() {
           return (
             <li key={s.id} className="row-between">
               <span>
-                {s.title}（{done} / {s.questionIds.length} 問）
+                {withWordBreaks(s.title)}（{done} / {s.questionIds.length} 問）
               </span>
               <Link className="btn small primary" to={sessionPath(s)}>
                 再開
