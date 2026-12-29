@@ -1,26 +1,11 @@
 // 本文の中の実物（Markdown の `![キャプション](#/artifacts/<id>)`）。実物が読めない・出力から除かれたときは何も出さず、本文は残す（設計書 1.2 の 5）。
-import { Component, lazy, Suspense, use, type ReactNode } from 'react';
-import { dropFailedContent } from '../content/cache';
+import { lazy, Suspense, use } from 'react';
 import { loadArtifact } from '../content/loader';
+import { QuietBoundary } from './QuietBoundary';
 import { withWordBreaks } from './word-breaks';
 
 const ArtifactView = lazy(() => import('./ArtifactView'));
 type Props = { id: string; caption?: string };
-
-/** 実物の取得や表示モジュールの読み込みの失敗を、この実物の中だけに閉じ込める */
-class ArtifactBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  override state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  // 次の画面が同じものを使うときに取り直せるよう、失敗を忘れる（ここでは描き直さないので、要求は続かない）
-  override componentDidCatch() {
-    dropFailedContent();
-  }
-  override render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
 
 function LoadedArtifact({ id, caption }: Props) {
   const item = use(loadArtifact(id));
@@ -36,10 +21,10 @@ function LoadedArtifact({ id, caption }: Props) {
 
 export function ArtifactRef(props: Props) {
   return (
-    <ArtifactBoundary>
+    <QuietBoundary>
       <Suspense fallback={<p className="small muted">実物を読み込んでいます…</p>}>
         <LoadedArtifact {...props} />
       </Suspense>
-    </ArtifactBoundary>
+    </QuietBoundary>
   );
 }

@@ -1,5 +1,5 @@
 // サービス図鑑の詳細（5.3）。エントリがなくても、名前・分類・利用できる教材への入口を出す
-import { use, useEffect, useMemo } from 'react';
+import { Suspense, use, useEffect, useMemo } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import {
   loadCatalogEntry,
@@ -14,6 +14,7 @@ import { appendEvent } from '../db/repo';
 import { catalogPath, resolveFactLinks, type ServiceLinker } from '../domain/catalog';
 import { catalogReadMap } from '../domain/progress';
 import { canonicalServiceFilter, filterFromQuery, filterPractice, filterToQuery } from '../domain/selection';
+import { QuietBoundary } from '../components/QuietBoundary';
 import { ServiceLinkList } from '../components/ServiceLinks';
 import { useServiceLinker } from '../state/useContent';
 import { useStudy } from '../state/study';
@@ -242,14 +243,39 @@ function FactItem({ fact: x, slug, target, link }: { fact: CatalogFact; slug: st
   );
 }
 
-function Related({ row, index, names, registry }: { row: CatalogIndexService; index: CatalogIndex; names: string[]; registry: ServiceEntry[] }) {
-  const lessons = use(loadLessons());
-  const docs = use(loadDocs());
+type PracticeProps = { part: 'count' | 'link'; names: string[]; registry: ServiceEntry[] };
+
+/** 演習の準備の画面と同じ条件で数えた問題数か、演習へのリンク（0 問なら出さない） */
+function PracticePart({ part, names, registry }: PracticeProps) {
   const questions = use(loadQuestionIndex());
   const { history } = useStudy();
   const query = filterToQuery({ services: names });
-  const filter = canonicalServiceFilter(filterFromQuery(new URLSearchParams(query)), registry);
-  const practiceCount = filterPractice(questions, filter, history).length;
+  const count = filterPractice(questions, canonicalServiceFilter(filterFromQuery(new URLSearchParams(query)), registry), history).length;
+  if (part === 'count') return <li>演習問題: {count} 問</li>;
+  if (count === 0) return null;
+  return (
+    <div className="btn-row">
+      <Link className="btn primary" to={`/practice?${query}`}>
+        このサービスの問題を演習する
+      </Link>
+    </div>
+  );
+}
+
+/** 問題の一覧を読み込めないときは、問題数とリンクだけを出さず、解説とほかの教材は残す */
+function Practice(props: PracticeProps) {
+  return (
+    <QuietBoundary>
+      <Suspense fallback={null}>
+        <PracticePart {...props} />
+      </Suspense>
+    </QuietBoundary>
+  );
+}
+
+function Related({ row, index, names, registry }: { row: CatalogIndexService; index: CatalogIndex; names: string[]; registry: ServiceEntry[] }) {
+  const lessons = use(loadLessons());
+  const docs = use(loadDocs());
   const lessonById = useMemo(() => new Map(lessons.map((l) => [l.id, l])), [lessons]);
   const docById = useMemo(() => new Map(docs.map((d) => [d.id, d])), [docs]);
   const r = row.related;
@@ -304,15 +330,9 @@ function Related({ row, index, names, registry }: { row: CatalogIndexService; in
             用語: {r.glossary} 語{r.glossary > 0 && <> （<Link to={`/glossary?${new URLSearchParams({ q: row.name })}`}>用語集で探す</Link>）</>}
           </li>
           <li>フラッシュカード: {r.flashcards} 枚</li>
-          <li>演習問題: {practiceCount} 問</li>
+          <Practice part="count" names={names} registry={registry} />
         </ul>
-        {practiceCount > 0 && (
-          <div className="btn-row">
-            <Link className="btn primary" to={`/practice?${query}`}>
-              このサービスの問題を演習する
-            </Link>
-          </div>
-        )}
+        <Practice part="link" names={names} registry={registry} />
       </section>
     </>
   );

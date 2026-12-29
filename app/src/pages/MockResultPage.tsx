@@ -60,6 +60,7 @@ function useResultPosition(sessionId: string) {
   });
 
   // 教材の読み込みと絞り込みが済んでから解説を開く。離れるときは一覧が消える前に記録する。
+  // 「戻る」「進む」では、画面が替わる前にブラウザーが縦の位置を動かすので、その前（popstate）に記録する。
   useLayoutEffect(() => {
     const el = section.current!;
     if (saved) {
@@ -68,7 +69,16 @@ function useResultPosition(sessionId: string) {
       }
     }
     window.scrollTo(0, saved?.y ?? 0);
-    return () => save(el);
+    let left = false;
+    const leave = () => {
+      if (!left) save(el);
+      left = true;
+    };
+    window.addEventListener('popstate', leave);
+    return () => {
+      window.removeEventListener('popstate', leave);
+      leave();
+    };
   }, [saved]);
   return { section, filter, setFilter };
 }

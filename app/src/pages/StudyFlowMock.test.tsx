@@ -106,11 +106,12 @@ describe('模試の複数選択', () => {
 describe('模試の結果の履歴', () => {
   // 同じ画面を再び開いたときも、use() が待つ教材の読み込みを act の中で完了させる。
   const followLink = (link: HTMLElement) => act(async () => { link.click(); });
-  const goBack = () => act(async () => {
+  const go = (delta: number) => act(async () => {
     const popped = new Promise((resolve) => window.addEventListener('popstate', resolve, { once: true }));
-    window.history.back();
+    window.history.go(delta);
     await popped;
   });
+  const goBack = () => go(-1);
 
   beforeEach(async () => {
     for (const sessionId of ['first', 'second']) {
@@ -168,6 +169,22 @@ describe('模試の結果の履歴', () => {
     const details = document.querySelectorAll<HTMLDetailsElement>('details.card');
     expect(Array.from(details, (d) => d.open)).toEqual([false, true]);
     expect(scroll).toHaveBeenLastCalledWith(0, 678);
+  });
+
+  it('「戻る」「進む」で往復しても元の位置に戻る', async () => {
+    const user = userEvent.setup();
+    await followLink(screen.getByRole('link', { name: '模擬試験へ戻る' }));
+    await followLink((await screen.findAllByRole('link', { name: '結果と解説' }))[0]);
+    await user.click(await screen.findByRole('radio', { name: '不正解（2）' }));
+    vi.stubGlobal('scrollY', 650);
+    // ブラウザーは、画面が替わる前に、移る先の縦の位置へ動かす。
+    window.addEventListener('popstate', () => vi.stubGlobal('scrollY', 0), { once: true });
+    await goBack();
+    await screen.findAllByRole('link', { name: '結果と解説' });
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    await go(1);
+    expect(await screen.findByRole('radio', { name: '不正解（2）' })).toBeChecked();
+    expect(scroll).toHaveBeenLastCalledWith(0, 650);
   });
 
   it('同じ回も別の回も新しく開くと全問を閉じて先頭から表示する', async () => {

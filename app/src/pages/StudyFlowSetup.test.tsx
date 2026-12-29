@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CatalogIndex, FlashcardDeck, ServiceEntry } from '../content/types';
@@ -115,6 +115,29 @@ describe('9 フラッシュカードの表示', () => {
     expect(screen.getByText('ルーター')).toBeInTheDocument();
     expect(screen.queryByText(/今日のカードは終わりました/)).not.toBeInTheDocument();
   });
+
+  it('別のタブで評価したカードは、答えを開いていても次へ進み、二重に記録しない', async () => {
+    const user = await openCardBeforeReviewIsDue();
+    await db.events.add(event('flashcard', { cardId: 'fc-router', rating: Rating.Good, durationMs: 0 }, Date.now()));
+    await waitFor(() => expect(screen.queryByText('ルーター')).not.toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: /答えを見る/ }));
+    await user.click(screen.getByRole('button', { name: /普通/ }));
+    await waitFor(async () => expect(await db.events.count()).toBe(3));
+    expect((await db.events.toArray()).filter((e) => e.type === 'flashcard' && e.cardId === 'fc-router')).toHaveLength(1);
+  });
+
+  it('評価の保存が終わる前にデッキを変えても、保存が済めば次へ進む', async () => {
+    const user = await openCardBeforeReviewIsDue();
+    const save = db.events.bulkAdd.bind(db.events) as (...args: unknown[]) => unknown;
+    let finish = () => {};
+    const wait = new Promise<void>((resolve) => { finish = resolve; });
+    vi.spyOn(db.events, 'bulkAdd').mockImplementationOnce((async (...args: unknown[]) => { await wait; return save(...args); }) as never);
+    await user.click(screen.getByRole('button', { name: /普通/ }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'デッキ' }), 'network');
+    expect(screen.getByText('経路を選ぶのは？')).toBeInTheDocument();
+    finish();
+    await waitFor(() => expect(screen.queryByText('経路を選ぶのは？')).not.toBeInTheDocument());
+  });
 });
 
 describe('10 フラッシュカードのキー', () => {
@@ -229,6 +252,23 @@ describe('14 演習で選んだサービス', () => {
     renderApp('/services/amplify');
     const related = await screen.findByRole('region', { name: '関連する教材' });
     expect(within(related).queryByRole('link', { name: 'このサービスの問題を演習する' })).not.toBeInTheDocument();
+  });
+
+  it('問題の一覧を読み込めなくても、図鑑の画面を出す', async () => {
+    const amplify: ServiceEntry = { id: 'amplify', name: 'AWS Amplify', aliases: [], category: '開発', source: 'inScope' };
+    const catalog: CatalogIndex = { services: [{
+      ...amplify, children: [], facts: [], tasks: [], comparisons: [],
+      related: { lessons: [], docs: [], glossary: 0, flashcards: 2, questions: 1 },
+    }], comparisons: [] };
+    const files = makeContentFiles([makeQuestion({ id: 'saa-1.1-setup-001', services: [amplify.name] })], { services: [amplify], 'catalog-index': catalog });
+    const manifest = files['manifest.json'] as { files: Record<string, { path: string }> };
+    delete files[manifest.files.index.path];
+    useFakeContent(files);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    renderApp('/services/amplify');
+    const related = await screen.findByRole('region', { name: '関連する教材' });
+    expect(within(related).getByText('フラッシュカード: 2 枚')).toBeInTheDocument();
+    expect(within(related).queryByText(/演習問題/)).not.toBeInTheDocument();
   });
 
   it('図鑑と演習の準備で子サービスの別名を同じ条件で数える', async () => {
