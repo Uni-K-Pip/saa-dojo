@@ -61,8 +61,13 @@ export default function GlossaryPage() {
                       <ServiceLink key={s} name={s} link={link} className="badge info" />
                     ))}
                     {e.related.map((r) => (
-                      // 今の位置を履歴に 1 つ積んでから、入力と同じように語を替える（「戻る」で元の用語に戻れる）
-                      <button key={r} type="button" className="link-button small" onClick={() => { navigate({ search: location.search }); setQuery(r); }}>
+                      // 今の位置を履歴に 1 つ積んでから、入力と同じように語を替える（「戻る」で元の用語に戻れる）。
+                      // もう検索している語なら、結果が変わらないので積まない
+                      <button key={r} type="button" className="link-button small" onClick={() => {
+                        if (r === query) return;
+                        navigate({ search: location.search });
+                        setQuery(r);
+                      }}>
                         関連: {withWordBreaks(r)}
                       </button>
                     ))}

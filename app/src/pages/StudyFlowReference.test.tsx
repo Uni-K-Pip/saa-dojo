@@ -50,6 +50,29 @@ it('関連語のボタンで移動した後に戻ると、入力した検索語�
   expect(await screen.findByRole('heading', { name: 'メニュー' })).toBeVisible();
 });
 
+it('もう検索している関連語を押しても履歴を増やさず、1 回戻れば元の語に戻る', async () => {
+  const term = (name: string, related: string): GlossaryEntry => (
+    { term: name, en: '', definition: `${name} の説明です。`, services: [], related: [related], status: 'verified' }
+  );
+  useFakeContent(makeContentFiles([], { glossary: [term('RPO', 'RTO'), term('RTO', 'RPO')] }));
+  const user = userEvent.setup();
+  render(
+    <StudyProvider>
+      <MemoryRouter initialEntries={['/glossary?q=RPO']}>
+        <AppRoutes />
+        <HistoryBack />
+      </MemoryRouter>
+    </StudyProvider>,
+  );
+  for (let i = 0; i < 2; i++) {
+    const related = await screen.findByRole('button', { name: '関連: RTO' });
+    await act(() => user.click(related));
+    expect(screen.getByRole('searchbox')).toHaveValue('RTO');
+  }
+  await act(() => user.click(screen.getByRole('button', { name: 'ブラウザーで戻る' })));
+  expect(screen.getByRole('searchbox')).toHaveValue('RPO');
+});
+
 it('CIDR の3つの操作を切り替えても入力と選択を保持する', async () => {
   const entry: SimIndexEntry = {
     id: 'cidr', name: 'CIDR とサブネット', description: 'アドレスの範囲を確かめます。', notCovered: [],

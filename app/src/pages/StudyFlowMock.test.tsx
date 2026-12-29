@@ -3,12 +3,12 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HashRouter } from 'react-router';
 import { AppRoutes } from '../App';
-import { clearContentCache } from '../content/loader';
+import { clearContentCache, setContentFetcher } from '../content/loader';
 import { db } from '../db/db';
 import type { MockSession } from '../domain/session';
 import { StudyProvider } from '../state/study';
 import { answer, event, makeContentFiles, makeQuestion } from '../test/fixtures';
-import { renderApp, resetDb, useFakeContent } from '../test/render';
+import { renderApp, resetDb } from '../test/render';
 
 const lesson = {
   id: 'lesson-1.1-iam', title: '権限の基本', domain: 1, taskStatement: '1.1', order: 1,
@@ -19,12 +19,19 @@ const questions = [2, 2, 3, 2].map((selectCount, i) => {
   return { ...q, options: q.options.map((o, j) => ({ ...o, text: `候補 ${o.id}`, correct: j < selectCount })) };
 });
 const ids = questions.map((q) => q.id);
+const files = makeContentFiles(questions, {
+  lessons: [lesson], [`lesson:${lesson.id}`]: { id: lesson.id, body: 'レッスンの本文' },
+});
+/** レッスンの本文の読み込みを待たせるときに入れる */
+let lessonWait: Promise<void> | undefined;
 
 beforeEach(async () => {
   await resetDb();
-  useFakeContent(makeContentFiles(questions, {
-    lessons: [lesson], [`lesson:${lesson.id}`]: { id: lesson.id, body: 'レッスンの本文' },
-  }));
+  lessonWait = undefined;
+  setContentFetcher(async (path) => {
+    if (path.startsWith('lesson:')) await lessonWait;
+    return structuredClone(files[path]);
+  });
 });
 
 describe('模試の複数選択', () => {
@@ -185,6 +192,28 @@ describe('模試の結果の履歴', () => {
     await go(1);
     expect(await screen.findByRole('radio', { name: '不正解（2）' })).toBeChecked();
     expect(scroll).toHaveBeenLastCalledWith(0, 650);
+  });
+
+  it('レッスンの読み込み中に戻って結果に残っても、次に離れるときの状態を残す', async () => {
+    const user = userEvent.setup();
+    lessonWait = new Promise(() => {});
+    // 最初に開いた結果と、リンクから開いた結果
+    for (const y of [321, 654]) {
+      if (y === 654) await followLink((await screen.findAllByRole('link', { name: '結果と解説' }))[0]);
+      await user.click((await screen.findByRole('region', { name: '全問の解説' })).querySelector('details.card summary')!);
+      await followLink(within(document.querySelector<HTMLElement>('details.card')!).getByRole('link', { name: lesson.title }));
+      expect(window.location.hash).toBe(`#/lessons/${lesson.id}`);
+      await goBack();
+      await user.click(screen.getByRole('radio', { name: '不正解（2）' }));
+      vi.stubGlobal('scrollY', y);
+      await followLink(screen.getByRole('link', { name: '模擬試験へ戻る' }));
+      await screen.findAllByRole('link', { name: '結果と解説' });
+      const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+      await goBack();
+      expect(await screen.findByRole('radio', { name: '不正解（2）' })).toBeChecked();
+      expect(scroll).toHaveBeenLastCalledWith(0, y);
+      await followLink(screen.getByRole('link', { name: '模擬試験へ戻る' }));
+    }
   });
 
   it('同じ回も別の回も新しく開くと全問を閉じて先頭から表示する', async () => {

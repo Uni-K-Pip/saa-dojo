@@ -126,17 +126,30 @@ describe('フラッシュカードの表示', () => {
     expect((await db.events.toArray()).filter((e) => e.type === 'flashcard' && e.cardId === 'fc-router')).toHaveLength(1);
   });
 
-  it('評価の保存が終わる前にデッキを変えても、保存が済めば次へ進む', async () => {
+  it('教材の更新で出しているカードがなくなったら、別のカードを出す', async () => {
+    await openCardBeforeReviewIsDue();
+    const [network, storage] = flashcards;
+    useFakeContent(makeContentFiles([], { flashcards: [{ ...network!, cards: network!.cards.slice(1) }, storage] }));
+    await act(async () => { vi.advanceTimersByTime(60_000); });
+    expect(await screen.findByText('名前を解決するのは？')).toBeInTheDocument();
+    expect(screen.queryByText('経路を選ぶのは？')).not.toBeInTheDocument();
+  });
+
+  it('評価の保存が終わる前にデッキを変えても、同じカードをもう一度評価できず、保存が済めば次へ進む', async () => {
     const user = await openCardBeforeReviewIsDue();
     const save = db.events.bulkAdd.bind(db.events) as (...args: unknown[]) => unknown;
     let finish = () => {};
     const wait = new Promise<void>((resolve) => { finish = resolve; });
     vi.spyOn(db.events, 'bulkAdd').mockImplementationOnce((async (...args: unknown[]) => { await wait; return save(...args); }) as never);
     await user.click(screen.getByRole('button', { name: /普通/ }));
-    await user.selectOptions(screen.getByRole('combobox', { name: 'デッキ' }), 'network');
-    expect(screen.getByText('経路を選ぶのは？')).toBeInTheDocument();
+    for (const deck of ['storage', 'network']) {
+      await user.selectOptions(screen.getByRole('combobox', { name: 'デッキ' }), deck);
+      expect(screen.getByText('経路を選ぶのは？')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /普通/ })).toBeDisabled();
+    }
     finish();
     await waitFor(() => expect(screen.queryByText('経路を選ぶのは？')).not.toBeInTheDocument());
+    expect((await db.events.toArray()).filter((e) => e.type === 'flashcard' && e.cardId === 'fc-router')).toHaveLength(1);
   });
 });
 

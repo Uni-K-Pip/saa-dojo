@@ -40,7 +40,8 @@ type Filter = 'all' | 'wrong' | 'flagged' | 'unanswered';
 type ResultPosition = { filter: Filter; open: string[]; y: number };
 
 function useResultPosition(sessionId: string) {
-  const key = `mock-result:${sessionId}:${useLocation().key}`;
+  const entry = useLocation().key;
+  const key = `mock-result:${sessionId}:${entry}`;
   const navigation = useNavigationType();
   const section = useRef<HTMLElement>(null);
   const [saved] = useState<ResultPosition | null>(() => {
@@ -61,6 +62,7 @@ function useResultPosition(sessionId: string) {
 
   // 教材の読み込みと絞り込みが済んでから解説を開く。離れるときは一覧が消える前に記録する。
   // 「戻る」「進む」では、画面が替わる前にブラウザーが縦の位置を動かすので、その前（popstate）に記録する。
+  // 次の画面を読み込んでいるあいだに同じ履歴へ戻ったら、この画面に残るので、次に離れるときにまた記録する。
   useLayoutEffect(() => {
     const el = section.current!;
     if (saved) {
@@ -74,12 +76,16 @@ function useResultPosition(sessionId: string) {
       if (!left) save(el);
       left = true;
     };
-    window.addEventListener('popstate', leave);
+    const move = () => {
+      if ((window.history.state?.key ?? 'default') === entry) left = false;
+      else leave();
+    };
+    window.addEventListener('popstate', move);
     return () => {
-      window.removeEventListener('popstate', leave);
+      window.removeEventListener('popstate', move);
       leave();
     };
-  }, [saved]);
+  }, [saved, entry]);
   return { section, filter, setFilter };
 }
 
