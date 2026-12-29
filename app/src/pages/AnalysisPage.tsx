@@ -92,7 +92,7 @@ export default function AnalysisPage() {
     <div>
       <h1>弱点分析</h1>
       <p className="muted">
-        すべての回答（解き直しを含む）から集計しています。全体の正答率は {percent(a.correct, a.attempts)}%（{a.correct}/{a.attempts}）です。
+        いまの教材にある問題への、すべての回答（解き直しを含む）から集計しています。全体の正答率は {percent(a.correct, a.attempts)}%（{a.correct}/{a.attempts}）です。
       </p>
 
       <section className="card" aria-labelledby="q-h">
