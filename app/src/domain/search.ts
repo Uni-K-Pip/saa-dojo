@@ -10,12 +10,21 @@ export function normalize(s: string): string {
     .trim();
 }
 
+const withoutLongMarks = (s: string) => s.replace(/ー/g, '');
+
+/** 正規化した文に語が含まれるか。「サーバレス」と「サーバーレス」のような長音の書き分けは同じとみなす（「キー」など短い語は、関係のない語に当たるので分ける） */
+function includesWord(haystack: string, word: string): boolean {
+  if (haystack.includes(word)) return true;
+  const short = withoutLongMarks(word);
+  return short.length >= 4 && withoutLongMarks(haystack).includes(short);
+}
+
 /** 空白で区切った語がすべて含まれるか */
 export function matchesQuery(haystack: string, query: string): boolean {
   const words = normalize(query).split(' ').filter(Boolean);
   if (words.length === 0) return true;
   const h = normalize(haystack);
-  return words.every((w) => h.includes(w));
+  return words.every((w) => includesWord(h, w));
 }
 
 /** 用語の検索。用語名・英語名に当たったものを先に並べる */
@@ -50,7 +59,7 @@ export function searchCatalog(services: readonly CatalogIndexService[], query: s
   const words = normalize(query).split(' ').filter(Boolean);
   if (words.length === 0) return services.map((service) => ({ service, facts: [] }));
   const hay = (parts: readonly (string | undefined)[]) => normalize(parts.filter(Boolean).join(' '));
-  const has = (h: string) => words.every((w) => h.includes(w));
+  const has = (h: string) => words.every((w) => includesWord(h, w));
   const hits: { hit: CatalogHit; rank: number; i: number }[] = [];
   services.forEach((service, i) => {
     const names = hay([service.name, service.short, ...service.aliases, ...service.children.flatMap((c) => [c.name, ...c.aliases])]);
@@ -60,7 +69,7 @@ export function searchCatalog(services: readonly CatalogIndexService[], query: s
     if (!has(all)) return;
     // 名前で当たったときは見出しを添えない（S3 と入れると S3 の事実が全部並ぶため）。それ以外は、語に当たった事実の見出しを添える
     const byName = has(names);
-    const facts = byName ? [] : service.facts.filter((f) => words.some((w) => factHay(f).includes(w)) && has(`${own} ${factHay(f)}`));
+    const facts = byName ? [] : service.facts.filter((f) => words.some((w) => includesWord(factHay(f), w)) && has(`${own} ${factHay(f)}`));
     hits.push({ hit: { service, facts }, rank: byName ? 0 : 1, i });
   });
   return hits.sort((a, b) => a.rank - b.rank || a.i - b.i).map((x) => x.hit);
