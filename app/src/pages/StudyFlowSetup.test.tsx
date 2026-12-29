@@ -41,7 +41,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('2 判断軸ドリル', () => {
+describe('判断軸ドリル', () => {
   it('同じ問いは一度だけ出し、その問いの別の答えを誤答にしない', () => {
     const sources = drillSources(drillQuestions);
     const items = buildDrill(sources, 10, mulberry32(1));
@@ -70,7 +70,7 @@ describe('2 判断軸ドリル', () => {
   });
 });
 
-describe('9 フラッシュカードの表示', () => {
+describe('フラッシュカードの表示', () => {
   async function openCardBeforeReviewIsDue() {
     const reviewedAt = new Date(2026, 10, 4, 12).getTime();
     await db.events.add(event('flashcard', { cardId: 'fc-dns', rating: Rating.Good, durationMs: 0 }, reviewedAt));
@@ -140,7 +140,7 @@ describe('9 フラッシュカードの表示', () => {
   });
 });
 
-describe('10 フラッシュカードのキー', () => {
+describe('フラッシュカードのキー', () => {
   beforeEach(() => useFakeContent(makeContentFiles([], { flashcards })));
 
   it('ヘッダーの設定にフォーカスして Enter を押すと設定を開く', async () => {
@@ -183,7 +183,7 @@ describe('10 フラッシュカードのキー', () => {
   });
 });
 
-describe('12 演習の検索欄', () => {
+describe('演習の検索欄', () => {
   it('検索中と変換確定の Enter は開始せず、開始ボタンの Enter で開始する', async () => {
     useFakeContent(makeContentFiles([makeQuestion({ id: 'saa-1.1-setup-001' })]));
     const user = userEvent.setup();
@@ -203,7 +203,7 @@ describe('12 演習の検索欄', () => {
   });
 });
 
-describe('14 演習で選んだサービス', () => {
+describe('演習で選んだサービス', () => {
   it('先頭60件にない選択済みサービスを別の検索や検索のクリア後も外せる', async () => {
     const popular = Array.from({ length: 60 }, (_, i) => `Service ${i + 1}`);
     useFakeContent(makeContentFiles([

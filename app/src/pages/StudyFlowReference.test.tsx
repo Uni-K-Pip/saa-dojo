@@ -16,7 +16,7 @@ function HistoryBack() {
   return <button type="button" onClick={() => void navigate(-1)}>ブラウザーで戻る</button>;
 }
 
-it('16 関連語のボタンで移動した後に戻ると、入力した検索語と検索結果が戻る', async () => {
+it('関連語のボタンで移動した後に戻ると、入力した検索語と検索結果が戻る', async () => {
   const glossary: GlossaryEntry[] = [
     { term: '災害復旧', en: 'Disaster recovery', definition: '災害からサービスを復旧します。', services: [], related: ['RTO'], status: 'verified' },
     { term: 'RTO', en: 'Recovery Time Objective', definition: '復旧までの目標時間です。', services: [], related: [], status: 'verified' },
@@ -50,7 +50,7 @@ it('16 関連語のボタンで移動した後に戻ると、入力した検索�
   expect(await screen.findByRole('heading', { name: 'メニュー' })).toBeVisible();
 });
 
-it('17 CIDR の3つの操作を切り替えても入力と選択を保持する', async () => {
+it('CIDR の3つの操作を切り替えても入力と選択を保持する', async () => {
   const entry: SimIndexEntry = {
     id: 'cidr', name: 'CIDR とサブネット', description: 'アドレスの範囲を確かめます。', notCovered: [],
     scenarios: [{ id: 'sim-cidr-test', title: 'サブネットの大きさ', status: 'verified' }],
@@ -107,7 +107,7 @@ it('17 CIDR の3つの操作を切り替えても入力と選択を保持する'
   expect(slider('サブネットのプレフィックス長')).toHaveValue('27');
 });
 
-it('18 合格準備度の丸めで、未達の割合を判定の境界に表示しない', async () => {
+it('合格準備度の丸めで、未達の割合を判定の境界に表示しない', async () => {
   const blueprint = makeBlueprint();
   const domain = blueprint.domains[0]!;
   const task = domain.tasks[0]!;
@@ -165,7 +165,7 @@ async function openDecision() {
   return { follow, user, flow: within(container.querySelector<HTMLElement>('.dg-follow')!) };
 }
 
-it('19 結論に進む前の2問目からも1つ戻れる', async () => {
+it('結論に進む前の2問目からも1つ戻れる', async () => {
   const { user, flow } = await openDecision();
   expect(flow.queryByRole('button', { name: '1 つ戻る' })).not.toBeInTheDocument();
   await user.click(flow.getByRole('button', { name: '保存する' }));
@@ -173,7 +173,7 @@ it('19 結論に進む前の2問目からも1つ戻れる', async () => {
   expect(flow.getByText('Q1 保存しますか？')).toHaveFocus();
 });
 
-it('19 回答・戻る・最初からで新しい文にフォーカスし、表示切り替えでは移さない', async () => {
+it('回答・戻る・最初からで新しい文にフォーカスし、表示切り替えでは移さない', async () => {
   const { user, follow, flow } = await openDecision();
   await user.keyboard('{Tab}{Enter}');
   expect(flow.getByText('Q2 すぐに読みますか？')).toHaveFocus();
