@@ -12,13 +12,22 @@ export function normalize(s: string): string {
 
 const withoutLongMarks = (s: string) => s.replace(/ー/g, '');
 
-/** 正規化した文に語が含まれるか。「サーバレス」と「サーバーレス」のような長音の書き分けは同じとみなす（「キー」など短い語は、関係のない語に当たるので分ける） */
-function includesWord(haystack: string, word: string): boolean {
-  if (haystack.includes(word)) return true;
-  // 「クエリー」で「クエリ」も探す。「キー」など、落とすと 2 文字以下になる語はそのまま
-  if (word.endsWith('ー') && word.length >= 4 && haystack.includes(word.slice(0, -1))) return true;
+/**
+ * 語の、長音の書き分けを同じとみなす探し方。前のものほど元の語に近い。
+ * 「サバレス」と「サーバーレス」は長音を除いて比べ、「クエリー」は末尾を落として「クエリ」も探す。
+ * 「キー」など短くなりすぎる語は、関係のない語に当たるので、そのまま探す。
+ */
+function wordForms(word: string): { text: string; ignoreMarks: boolean }[] {
+  const forms = [{ text: word, ignoreMarks: false }];
+  if (word.endsWith('ー') && word.length >= 4) forms.push({ text: word.slice(0, -1), ignoreMarks: false });
   const short = withoutLongMarks(word);
-  return short.length >= 4 && withoutLongMarks(haystack).includes(short);
+  if (short.length >= 4) forms.push({ text: short, ignoreMarks: true });
+  return forms;
+}
+
+/** 正規化した文に語が含まれるか（長音の書き分けは区別しない） */
+function includesWord(haystack: string, word: string): boolean {
+  return wordForms(word).some((f) => (f.ignoreMarks ? withoutLongMarks(haystack) : haystack).includes(f.text));
 }
 
 /** 空白で区切った語がすべて含まれるか */
@@ -34,7 +43,7 @@ export function searchGlossary(entries: readonly GlossaryEntry[], query: string)
   const q = normalize(query);
   if (!q) return [...entries];
   const hits = entries.filter((e) => matchesQuery([e.term, e.en, e.definition, ...e.services, ...e.related].join(' '), query));
-  const inName = (e: GlossaryEntry) => (normalize(`${e.term} ${e.en}`).includes(q) ? 0 : 1);
+  const inName = (e: GlossaryEntry) => (includesWord(normalize(`${e.term} ${e.en}`), q) ? 0 : 1);
   return hits.map((e, i) => ({ e, i, r: inName(e) })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.e);
 }
 
@@ -83,9 +92,14 @@ export function excerpt(body: string, query: string, width = 60): string {
   const word = normalize(query).split(' ').filter(Boolean)[0];
   const chars = Array.from(plain);
   if (!word) return chars.slice(0, width).join('') + (chars.length > width ? '…' : '');
-  const norm = Array.from(plain).map((c) => normalize(c) || ' ');
-  const joined = norm.join('');
-  const at = joined.indexOf(word);
+  const exact = chars.map((c) => normalize(c) || ' ');
+  let norm = exact;
+  let at = -1;
+  for (const form of wordForms(word)) {
+    norm = form.ignoreMarks ? exact.map(withoutLongMarks) : exact;
+    at = norm.join('').indexOf(form.text);
+    if (at >= 0) break;
+  }
   if (at < 0) return chars.slice(0, width).join('') + (chars.length > width ? '…' : '');
   // norm は1文字ずつ正規化しているので、位置は概ね元の文字に対応する
   let pos = 0;
