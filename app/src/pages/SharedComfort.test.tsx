@@ -51,7 +51,7 @@ describe('画面を移ったときの位置', () => {
     expect(scroll).toHaveBeenCalledTimes(1);
   });
 
-  it('答えたあとの解説から別の画面へ移って戻ると、位置を先頭へ動かさない', async () => {
+  it('答えたあとの解説から別の画面へ移って戻ると、読んでいた位置に戻す', async () => {
     const q = makeQuestion({ id: 'saa-1.1-t-001' });
     useFakeContent(makeContentFiles([q]));
     const now = Date.now();
@@ -64,12 +64,39 @@ describe('画面を移ったときの位置', () => {
     await screen.findByRole('heading', { name: 'メニュー' });
     await act(async () => go('/session/s'));
     await screen.findByText('選択肢ごとの理由');
+    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(1234);
     await act(async () => go('/glossary'));
     await screen.findByRole('heading', { name: '用語集' });
     const scroll = vi.spyOn(window, 'scrollTo');
     await act(async () => go(-1));
     await screen.findByText('選択肢ごとの理由');
-    expect(scroll).not.toHaveBeenCalled();
+    expect(scroll).toHaveBeenCalledExactlyOnceWith(0, 1234);
+  });
+
+  it('結果で開いた解説から別の画面へ移って戻ると、開いたまま元の位置に戻す', async () => {
+    const user = userEvent.setup();
+    const questions = [1, 2].map((n) => makeQuestion({ id: `saa-1.1-t-00${n}` }));
+    useFakeContent(makeContentFiles(questions));
+    const now = Date.now();
+    const result = { selected: ['a'], confidence: 'sure' as const, correct: true, answerEventId: 'e', durationMs: 1 };
+    const session: PracticeSession = {
+      id: 's', kind: 'practice', mode: 'practice', title: '演習', questionIds: questions.map((q) => q.id), index: 2, createdAt: now, updatedAt: now, finishedAt: now,
+      results: Object.fromEntries(questions.map((q) => [q.id, result])),
+    };
+    await db.sessions.put(session);
+    renderWithNavigate('/menu');
+    await screen.findByRole('heading', { name: 'メニュー' });
+    await act(async () => go('/session/s'));
+    await user.click(await screen.findByText(/問 2（タスク/));
+    await screen.findByText('選択肢ごとの理由');
+    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(1234);
+    await act(async () => go('/glossary'));
+    await screen.findByRole('heading', { name: '用語集' });
+    const scroll = vi.spyOn(window, 'scrollTo');
+    await act(async () => go(-1));
+    await screen.findByText('選択肢ごとの理由');
+    expect([...document.querySelectorAll('details[data-question]')].map((d) => (d as HTMLDetailsElement).open)).toEqual([false, true]);
+    expect(scroll).toHaveBeenLastCalledWith(0, 1234);
   });
 });
 

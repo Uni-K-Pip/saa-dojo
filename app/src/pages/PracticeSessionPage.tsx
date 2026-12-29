@@ -1,5 +1,5 @@
 // 演習・復習・基礎講座・レッスンの確認問題を1問ずつ解く画面
-import { use, useEffect, useMemo, useRef, useState } from 'react';
+import { use, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
@@ -111,6 +111,34 @@ function PracticeFeedback({ q, order, result, position }: {
   );
 }
 
+/**
+ * 解説から図鑑などへ移って「戻る」で帰ったときに、読んでいた位置と開いていた解説に戻す。
+ * 途中の回を端末から読み終えるまで画面が短く、ブラウザーは位置を戻せないので、履歴の 1 件ごとに控える。
+ */
+function useReturnPosition(id: string, root: RefObject<HTMLElement | null>) {
+  const navigation = useNavigationType();
+  const key = `practice-position:${useLocation().key}`;
+  const [saved] = useState<{ y: number; open: unknown[] } | null>(() => {
+    if (navigation !== 'POP') return null;
+    try {
+      const value = JSON.parse(sessionStorage.getItem(key) ?? 'null');
+      if (value?.id === id && Number.isFinite(value.y) && Array.isArray(value.open)) return value;
+    } catch { /* 読めなければ、ふつうに開く */ }
+    return null;
+  });
+  useLayoutEffect(() => {
+    const el = root.current!;
+    if (saved) window.scrollTo(0, saved.y);
+    return () => {
+      const open = Array.from(el.querySelectorAll<HTMLElement>('details[open][data-question]'), (d) => d.dataset.question);
+      try {
+        sessionStorage.setItem(key, JSON.stringify({ id, y: window.scrollY, open }));
+      } catch { /* 控えられない端末でも移動を妨げない */ }
+    };
+  }, [id, key, root, saved]);
+  return saved;
+}
+
 type Draft = { selected: string[]; confidence: Confidence | null };
 
 function readDraft(key: string, q: Question): Draft {
@@ -138,8 +166,8 @@ function QuestionStep({ session, q, position }: { session: PracticeSession; q: Q
   const startedAt = useRef(Date.now());
   const topRef = useRef<HTMLDivElement>(null);
 
-  // 解説から図鑑などへ移って「戻る」で帰ったときは、読んでいた位置に戻す（位置はブラウザーが覚えている）
-  const restored = useRef(useNavigationType() === 'POP' && !!result);
+  const returned = useReturnPosition(q.id, topRef);
+  const restored = useRef(!!returned && !!result);
   useEffect(() => {
     if (restored.current) {
       restored.current = false;
@@ -221,10 +249,10 @@ function QuestionStep({ session, q, position }: { session: PracticeSession; q: Q
   );
 }
 
-function SummaryRow({ session, id, q, position }: {
-  session: PracticeSession; id: string; q: Question | undefined; position: string;
+function SummaryRow({ session, id, q, position, defaultOpen }: {
+  session: PracticeSession; id: string; q: Question | undefined; position: string; defaultOpen: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const result = session.results[id];
   const row = (
     <>
@@ -235,10 +263,10 @@ function SummaryRow({ session, id, q, position }: {
       <span className="small muted">{withWordBreaks(Array.from(q?.stem ?? id).slice(0, 36).join(''))}…</span>
     </>
   );
-  if (!result || !q) return <li className="row-between">{row}</li>;
+  if (!result || !q) return <li className="card row-between">{row}</li>;
   return (
     <li>
-      <details className="card" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <details className="card" data-question={id} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary style={{ cursor: 'pointer', minHeight: 44 }}>{row}</summary>
         {open && <PracticeFeedback q={q} order={optionOrder(session.id, q)} result={result} position={position} />}
       </details>
@@ -249,6 +277,8 @@ function SummaryRow({ session, id, q, position }: {
 function SessionSummary({ session, questions }: { session: PracticeSession; questions: Map<string, Question> }) {
   const navigate = useNavigate();
   const from = useLocation().state?.backTo;
+  const section = useRef<HTMLElement>(null);
+  const returned = useReturnPosition('summary', section);
   const answered = session.questionIds.filter((id) => session.results[id]);
   const correct = answered.filter((id) => session.results[id]?.correct);
   const wrong = answered.filter((id) => !session.results[id]?.correct);
@@ -270,11 +300,11 @@ function SessionSummary({ session, questions }: { session: PracticeSession; ques
           <span className="stat-label">正答率 {answered.length ? Math.round((correct.length / answered.length) * 100) : 0}%</span>
         </div>
       </div>
-      <section>
+      <section ref={section}>
         <h2>解いた問題</h2>
-        <ul className="list">
+        <ul style={{ listStyle: 'none', padding: 0 }}>
           {session.questionIds.map((id, i) => (
-            <SummaryRow key={id} session={session} id={id} q={questions.get(id)} position={`問 ${i + 1}`} />
+            <SummaryRow key={id} session={session} id={id} q={questions.get(id)} position={`問 ${i + 1}`} defaultOpen={!!returned?.open.includes(id)} />
           ))}
         </ul>
       </section>
