@@ -464,15 +464,19 @@
       "id": "vpc.nacl-custom-default-deny",
       "title": "カスタムネットワーク ACL の既定と応答の通信",
       "kind": "feature",
-      "text": "カスタムネットワーク ACL には、インバウンドとアウトバウンドのそれぞれに、どのルールにも一致しない通信を拒否する、番号が * の削除できないルールがある。追加した各ルールに対して、応答の通信を許可するルールも必要で、クライアントが選ぶエフェメラルポートの範囲を考慮して設定する。",
-      "depth": "detail",
+      "text": "カスタムネットワーク ACL の初期ルールは、関連付けたサブネットに出入りする通信をすべて拒否する。インバウンドとアウトバウンドのそれぞれに、ほかのルールに一致しない通信を拒否する、番号が * の削除できないルールがある。TCP の接続を許可するルールを足すときは、応答の通信を許可するルールも必要で、クライアントが選ぶエフェメラルポートの範囲を考慮して設定する（クライアントは、リクエストを始めた側を指す）。",
+      "depth": "core",
       "sources": [
         {
           "title": "Custom network ACLs for your VPC - Amazon Virtual Private Cloud",
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html"
+        },
+        {
+          "title": "Create a network ACL for your VPC - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/create-network-acl.html"
         }
       ],
-      "checkedAt": "2026-11-30",
+      "checkedAt": "2026-12-29",
       "recheck": "default-value"
     },
     {

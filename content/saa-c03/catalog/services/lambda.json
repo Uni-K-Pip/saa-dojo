@@ -294,7 +294,7 @@
       "id": "lambda.reserved-concurrency",
       "title": "予約済み同時実行は確保と上限を兼ねる",
       "kind": "feature",
-      "text": "予約済み同時実行は、関数のために同時実行数を確保し、同時にその数を上限にもする。ほかの関数はその分を使えず、関数もその数を超えて増えない。追加の料金はかからない。0 にすると、関数への呼び出しをすべて止められる。",
+      "text": "Lambda の Event Function に予約済み同時実行を設定すると、その関数のために同時実行数を確保し、その数が同時実行の上限にもなる。ほかの Event Function は、その分を使えない。データベースの接続など、下流のリソースに負荷がかかりすぎないように、同時実行を抑えるのにも使える。予約済み同時実行数が 0 の間、関数はイベントを処理しない。",
       "examPoint": "下流の DB などを過負荷にしないよう並列度に上限を設けるのに使う。",
       "trap": "予約済み同時実行は、初期化済みの環境を用意する機能ではない。",
       "depth": "core",
@@ -308,7 +308,21 @@
           "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-29"
+    },
+    {
+      "id": "lambda.reserved-concurrency-no-charge",
+      "title": "予約済み同時実行の設定に追加料金はかからない",
+      "kind": "pricing",
+      "text": "Lambda の Event Function に予約済み同時実行を設定しても、追加料金はかからない。プロビジョニングされた同時実行を設定すると、追加料金がかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Configuring reserved concurrency for an Event Function",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "lambda.provisioned-concurrency",
