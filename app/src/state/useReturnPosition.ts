@@ -47,7 +47,7 @@ export function useReturnPosition(
   }, []);
   const save = useEffectEvent((el: HTMLElement) => {
     const open = Array.from(el.querySelectorAll<HTMLElement>('details[open][data-question]'), (d) => d.dataset.question);
-    const y = placed.current?.at === window.scrollY ? placed.current.y : window.scrollY;
+    const y = !moved.current && placed.current?.at === window.scrollY ? placed.current.y : window.scrollY;
     try {
       sessionStorage.setItem(key, JSON.stringify({ y, open, view }));
     } catch { /* 空き容量がないときも移動を妨げない */ }
