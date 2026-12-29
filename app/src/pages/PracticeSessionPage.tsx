@@ -1,10 +1,11 @@
 // 演習・復習・基礎講座・レッスンの確認問題を1問ずつ解く画面
-import { Suspense, use, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Link, useLocation, useNavigate, useNavigationType, useParams } from 'react-router';
+import { Suspense, use, useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { appendEvent, recordInSession } from '../db/repo';
-import { fileKeysFor, loadLessons, loadQuestionIndex, loadQuestionMap } from '../content/loader';
+import { fileKeysFor, loadFeedbackContent, loadQuestionIndex, loadQuestionMap } from '../content/loader';
+import { dropFailedContent } from '../content/cache';
 import type { Question } from '../content/types';
 import type { Confidence } from '../domain/events';
 import { isCorrectSelection, optionOrder } from '../domain/grading';
@@ -15,14 +16,16 @@ import { QuestionView, selectionHint } from '../components/QuestionView';
 import { useStudy } from '../state/study';
 import { useSaveAction } from '../state/useSaveAction';
 import { SaveError } from '../components/SaveError';
-import { useCatalogContext } from '../state/useContent';
+import { useReturnPosition, useSavedPosition } from '../state/useReturnPosition';
 import { createPracticeSession, updateSession } from '../state/sessions';
 import { withWordBreaks } from '../components/word-breaks';
 
 export default function PracticeSessionPage() {
   const { id = '' } = useParams();
+  const entry = useLocation().key;
   const session = useLiveQuery(async () => (await db.sessions.get(id)) ?? null, [id]);
-  if (session === undefined) {
+  // 別の回へ移った直後は、読み終えるまで前の回が返る。前の回の画面を新しい履歴で描かない
+  if (session === undefined || (session && session.id !== id)) {
     return (
       <div className="page-loading" role="status">
         読み込み中…
@@ -40,7 +43,7 @@ export default function PracticeSessionPage() {
       </div>
     );
   }
-  return <PracticeRunner session={session} />;
+  return <PracticeRunner key={`${session.id}:${entry}`} session={session} />;
 }
 
 function PracticeRunner({ session }: { session: PracticeSession }) {
@@ -78,7 +81,8 @@ function NextButton({ session, label }: { session: PracticeSession; label?: stri
   const next = () =>
     updateSession<PracticeSession>(session.id, (s) => {
       if (s.index !== session.index) return s; // 別の画面で進めたあと
-      return { ...s, index: s.index + 1, ...(s.index + 1 >= s.questionIds.length ? { finishedAt: Date.now() } : {}) };
+      // 「一覧から外す」を押した回も、続きを解いたら再開の一覧に戻す
+      return { ...s, index: s.index + 1, finishedAt: s.index + 1 >= s.questionIds.length ? Date.now() : undefined };
     });
   return (
     <button type="button" className="btn primary" onClick={next}>
@@ -87,13 +91,28 @@ function NextButton({ session, label }: { session: PracticeSession; label?: stri
   );
 }
 
-function PracticeFeedback({ q, order, result, position }: {
+function Feedback({ q, order, result, position }: {
   q: Question; order: string[]; result: PracticeResult; position: string;
 }) {
   const { history } = useStudy();
-  const lessons = use(loadLessons());
-  const catalog = useCatalogContext();
+  const content = use(loadFeedbackContent());
+  const [, setRetries] = useState(0);
+  const [retrying, startRetry] = useTransition();
   const flagged = history.flags.get(q.id) ?? false;
+  if (!content) {
+    const retry = () => {
+      dropFailedContent();
+      startRetry(() => setRetries((n) => n + 1));
+    };
+    return (
+      <div className="notice error" role="alert">
+        <p>
+          <strong>{result.correct ? '正解' : '不正解'}</strong>（回答は記録しました）。解説を読み込めませんでした。通信を確かめて、もう一度お試しください。
+        </p>
+        <button type="button" className="btn" disabled={retrying} onClick={retry}>再試行</button>
+      </div>
+    );
+  }
   return (
     <AnswerFeedback
       q={q}
@@ -104,39 +123,20 @@ function PracticeFeedback({ q, order, result, position }: {
       onMissReason={(reason) => appendEvent({ type: 'miss-reason', questionId: q.id, answerEventId: result.answerEventId, reason })}
       flagged={flagged}
       onToggleFlag={() => appendEvent({ type: 'flag', questionId: q.id, flagged: !flagged })}
-      lessons={lessons}
-      catalog={catalog}
+      lessons={content.lessons}
+      catalog={content}
       position={position}
     />
   );
 }
 
-/**
- * 解説から図鑑などへ移って「戻る」で帰ったときに、読んでいた位置と開いていた解説に戻す。
- * 途中の回を端末から読み終えるまで画面が短く、ブラウザーは位置を戻せないので、履歴の 1 件ごとに控える。
- */
-function useReturnPosition(id: string, root: RefObject<HTMLElement | null>) {
-  const navigation = useNavigationType();
-  const key = `practice-position:${useLocation().key}`;
-  const [saved] = useState<{ y: number; open: unknown[] } | null>(() => {
-    if (navigation !== 'POP') return null;
-    try {
-      const value = JSON.parse(sessionStorage.getItem(key) ?? 'null');
-      if (value?.id === id && Number.isFinite(value.y) && Array.isArray(value.open)) return value;
-    } catch { /* 読めなければ、ふつうに開く */ }
-    return null;
-  });
-  useLayoutEffect(() => {
-    const el = root.current!;
-    if (saved) window.scrollTo(0, saved.y);
-    return () => {
-      const open = Array.from(el.querySelectorAll<HTMLElement>('details[open][data-question]'), (d) => d.dataset.question);
-      try {
-        sessionStorage.setItem(key, JSON.stringify({ id, y: window.scrollY, open }));
-      } catch { /* 控えられない端末でも移動を妨げない */ }
-    };
-  }, [id, key, root, saved]);
-  return saved;
+/** 解説の材料を読む間も、画面のほかの部分（「次へ」や結果の一覧）は残す */
+function PracticeFeedback(props: Parameters<typeof Feedback>[0]) {
+  return (
+    <Suspense fallback={<p role="status">読み込み中…</p>}>
+      <Feedback {...props} />
+    </Suspense>
+  );
 }
 
 type Draft = { selected: string[]; confidence: Confidence | null };
@@ -156,6 +156,8 @@ function readDraft(key: string, q: Question): Draft {
 }
 
 function QuestionStep({ session, q, position }: { session: PracticeSession; q: Question; position: string }) {
+  // 答えた直後に解説が出るように、問題を出す前に材料を読んでおく（読めなくても問題は出す）
+  use(loadFeedbackContent());
   const order = useMemo(() => optionOrder(session.id, q), [session.id, q]);
   const result = session.results[q.id];
   const draftKey = `practice-draft:${session.id}:${q.id}`;
@@ -166,8 +168,9 @@ function QuestionStep({ session, q, position }: { session: PracticeSession; q: Q
   const startedAt = useRef(Date.now());
   const topRef = useRef<HTMLDivElement>(null);
 
-  const returned = useReturnPosition(`${session.id}/${q.id}`, topRef);
-  const restored = useRef(!!returned && !!result);
+  const saved = useSavedPosition(`practice:${session.id}/${q.id}`);
+  useReturnPosition(saved, topRef);
+  const restored = useRef(!!saved.saved && !!result);
   useEffect(() => {
     if (restored.current) {
       restored.current = false;
@@ -199,7 +202,7 @@ function QuestionStep({ session, q, position }: { session: PracticeSession; q: Q
           { type: 'answer', questionId: q.id, selected, correct, confidence, mode: session.mode, sessionId: session.id, durationMs },
         ]);
         const result = { selected, confidence, correct, answerEventId: events[0]!.eventId, durationMs };
-        return { session: { ...s, results: { ...s.results, [q.id]: result } }, events };
+        return { session: { ...s, results: { ...s.results, [q.id]: result }, finishedAt: undefined }, events };
       });
       try {
         sessionStorage.removeItem(draftKey);
@@ -268,12 +271,7 @@ function SummaryRow({ session, id, q, position, defaultOpen }: {
     <li>
       <details className="card" data-question={id} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary style={{ cursor: 'pointer', minHeight: 44 }}>{row}</summary>
-        {/* 再読み込みの直後は解説の材料を読む間がある。画面全体を読み込み中に替えると、位置が頭へ飛ぶ */}
-        {open && (
-          <Suspense fallback={<p role="status">読み込み中…</p>}>
-            <PracticeFeedback q={q} order={optionOrder(session.id, q)} result={result} position={position} />
-          </Suspense>
-        )}
+        {open && <PracticeFeedback q={q} order={optionOrder(session.id, q)} result={result} position={position} />}
       </details>
     </li>
   );
@@ -281,18 +279,22 @@ function SummaryRow({ session, id, q, position, defaultOpen }: {
 
 function SessionSummary({ session, questions }: { session: PracticeSession; questions: Map<string, Question> }) {
   const navigate = useNavigate();
-  const from = useLocation().state?.backTo;
   const section = useRef<HTMLElement>(null);
-  const returned = useReturnPosition(`${session.id}/summary`, section);
+  const position = useSavedPosition(`practice:${session.id}/summary`);
+  const returned = position.saved;
+  // 開いていた解説の高さがそろってから、元の位置に戻す
+  if (returned?.open.length) use(loadFeedbackContent());
+  useReturnPosition(position, section);
   const answered = session.questionIds.filter((id) => session.results[id]);
   const correct = answered.filter((id) => session.results[id]?.correct);
   const wrong = answered.filter((id) => !session.results[id]?.correct);
   const fallback = session.mode === 'unit' ? (session.unitId ? `/course/${session.unitId}` : '/course')
     : session.mode === 'review' ? '/review' : session.mode === 'basics' ? '/basics' : session.mode === 'lesson' ? '/roadmap' : '/practice';
+  const { backTo: from } = session;
   const backTo = typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : fallback;
   async function retryWrong() {
-    const newId = await createPracticeSession({ mode: session.mode, unitId: session.unitId, title: `${session.title}（解き直し）`, questionIds: wrong });
-    navigate(`/session/${newId}`, { state: { backTo } });
+    const newId = await createPracticeSession({ mode: session.mode, unitId: session.unitId, title: `${session.title}（解き直し）`, questionIds: wrong, backTo });
+    navigate(`/session/${newId}`);
   }
   return (
     <div>

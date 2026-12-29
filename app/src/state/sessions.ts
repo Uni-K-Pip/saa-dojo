@@ -16,6 +16,7 @@ export async function updateSession<T extends SessionRecord>(id: string, fn: (s:
   });
 }
 
+/** 再開の一覧から外す。続きを解くと、また一覧に出る */
 export async function dismissPracticeSession(id: string): Promise<void> {
   await updateSession(id, (s) => {
     if (s.kind !== 'practice' || s.finishedAt !== undefined) return null;
@@ -29,6 +30,7 @@ export async function createPracticeSession(opts: {
   title: string;
   questionIds: string[];
   concepts?: Record<string, string>;
+  backTo?: string;
 }): Promise<string> {
   const now = Date.now();
   const s: PracticeSession = {
@@ -43,6 +45,7 @@ export async function createPracticeSession(opts: {
     createdAt: now,
     updatedAt: now,
     ...(opts.concepts ? { concepts: opts.concepts } : {}),
+    ...(opts.backTo ? { backTo: opts.backTo } : {}),
   };
   await db.sessions.put(s);
   return s.id;

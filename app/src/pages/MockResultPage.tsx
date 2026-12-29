@@ -1,6 +1,6 @@
 // 模擬試験の結果: ドメイン別の正答率、1問あたりの時間、全問の解説
-import { use, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useNavigationType, useParams } from 'react-router';
+import { use, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { appendEvent } from '../db/repo';
@@ -11,6 +11,7 @@ import { optionOrder } from '../domain/grading';
 import { FULL_MOCK_SIZE, firstAttempt, formatDuration, mockReport, type MockReport } from '../domain/mock';
 import { AnswerFeedback } from '../components/AnswerFeedback';
 import { useStudy } from '../state/study';
+import { useReturnPosition, useSavedPosition } from '../state/useReturnPosition';
 import { useCatalogContext } from '../state/useContent';
 import { loadLessons } from '../content/loader';
 import { TableWrap } from '../components/TableWrap';
@@ -47,62 +48,8 @@ export default function MockResultPage() {
   return <MockResultView key={`${id}:${key}`} report={report} index={index} flags={local.flags} />;
 }
 
-type Filter = 'all' | 'wrong' | 'flagged' | 'unanswered';
-
-type ResultPosition = { filter: Filter; open: string[]; y: number };
-
-function useResultPosition(sessionId: string) {
-  const entry = useLocation().key;
-  const key = `mock-result:${sessionId}:${entry}`;
-  const navigation = useNavigationType();
-  const heading = useRef<HTMLHeadingElement>(null);
-  const section = useRef<HTMLElement>(null);
-  const [saved] = useState<ResultPosition | null>(() => {
-    if (navigation !== 'POP') return null;
-    try {
-      const value = JSON.parse(sessionStorage.getItem(key) ?? 'null');
-      if (['all', 'wrong', 'flagged', 'unanswered'].includes(value?.filter) && Array.isArray(value.open) && Number.isFinite(value.y)) return value;
-    } catch { /* 保存できない端末でも結果は表示する */ }
-    return null;
-  });
-  const [filter, setFilter] = useState<Filter>(saved?.filter ?? 'all');
-  const save = useEffectEvent((el: HTMLElement) => {
-    const open = Array.from(el.querySelectorAll<HTMLDetailsElement>('details[open][data-question]'), (d) => d.dataset.question);
-    try {
-      sessionStorage.setItem(key, JSON.stringify({ filter, open, y: window.scrollY }));
-    } catch { /* 空き容量がないときも移動を妨げない */ }
-  });
-
-  // 教材の読み込みと絞り込みが済んでから解説を開く。離れるときは一覧が消える前に記録する。
-  // 「戻る」「進む」では、画面が替わる前にブラウザーが縦の位置を動かすので、その前（popstate）に記録する。
-  // 次の画面を読み込んでいるあいだに同じ履歴へ戻ったら、この画面に残るので、次に離れるときにまた記録する。
-  useLayoutEffect(() => {
-    const el = section.current!;
-    if (saved) {
-      for (const detail of el.querySelectorAll<HTMLDetailsElement>('details[data-question]')) {
-        detail.open = saved.open.includes(detail.dataset.question!);
-      }
-    } else {
-      heading.current?.focus({ preventScroll: true });
-    }
-    window.scrollTo(0, saved?.y ?? 0);
-    let left = false;
-    const leave = () => {
-      if (!left) save(el);
-      left = true;
-    };
-    const move = () => {
-      if ((window.history.state?.key ?? 'default') === entry) left = false;
-      else leave();
-    };
-    window.addEventListener('popstate', move);
-    return () => {
-      window.removeEventListener('popstate', move);
-      leave();
-    };
-  }, [saved, entry]);
-  return { heading, section, filter, setFilter };
-}
+const FILTER_KEYS = ['all', 'wrong', 'flagged', 'unanswered'] as const;
+type Filter = (typeof FILTER_KEYS)[number];
 
 const OTHER_CONDITIONS = '解いた問題の正誤と自信度は、ほかの条件に入ります。';
 
@@ -131,7 +78,14 @@ function MockResultView({ report, index, flags }: { report: MockReport; index: Q
   const missingCount = report.questions.filter(({ questionId }) => !questions.has(questionId)).length;
   const lessons = use(loadLessons());
   const catalog = useCatalogContext();
-  const { heading, section, filter, setFilter } = useResultPosition(result.sessionId);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const section = useRef<HTMLElement>(null);
+  const position = useSavedPosition(`mock-result:${result.sessionId}`);
+  const [filter, setFilter] = useState<Filter>(() => FILTER_KEYS.find((f) => f === position.saved?.view) ?? 'all');
+  useReturnPosition(position, section, filter);
+  useLayoutEffect(() => {
+    if (!position.saved) heading.current?.focus({ preventScroll: true });
+  }, [position.saved]);
   const pct = Math.round((result.correct / Math.max(1, result.total)) * 100);
   const domainName = (d: number) => blueprint?.domains.find((x) => x.id === d)?.nameJa ?? (d === 0 ? '基礎' : `ドメイン ${d}`);
   const note = readinessNote(result, events, pct);

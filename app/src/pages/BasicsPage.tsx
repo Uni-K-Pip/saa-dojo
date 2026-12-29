@@ -34,8 +34,8 @@ export default function BasicsPage() {
   const start = (questions: typeof pool, title: string) =>
     run(async () => {
       const ids = pickQuestions(questions, history, QUIZ_LIMIT, randomRng());
-      const id = await createPracticeSession({ mode: 'basics', title, questionIds: ids });
-      navigate(`/session/${id}`, { state: { backTo: '/basics' } });
+      const id = await createPracticeSession({ mode: 'basics', title, questionIds: ids , backTo: '/basics' });
+      navigate(`/session/${id}`);
     });
 
   return (

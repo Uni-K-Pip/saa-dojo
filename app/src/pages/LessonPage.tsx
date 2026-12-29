@@ -75,8 +75,8 @@ function LessonView({ lesson, lessons }: { lesson: LessonMeta; lessons: LessonMe
     if (busy || ids.length === 0) return;
     setBusy(true);
     try {
-      const sid = await createPracticeSession({ mode: isBasics ? 'basics' : 'lesson', title, questionIds: ids });
-      navigate(`/session/${sid}`, { state: { backTo: `/lessons/${lesson.id}` } });
+      const sid = await createPracticeSession({ mode: isBasics ? 'basics' : 'lesson', title, questionIds: ids , backTo: `/lessons/${lesson.id}` });
+      navigate(`/session/${sid}`);
     } finally {
       setBusy(false);
     }

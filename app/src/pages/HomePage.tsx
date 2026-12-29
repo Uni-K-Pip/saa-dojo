@@ -27,7 +27,7 @@ function DismissPractice({ session, onRemoved }: { session: PracticeSession; onR
   });
   return (
     <>
-      <button type="button" className="btn small" aria-label={`${session.title} を一覧から外す`} disabled={busy} onClick={remove}>
+      <button type="button" className="btn small" aria-label={`${session.title}（${startTime.format(session.createdAt)} に開始）を一覧から外す`} disabled={busy} onClick={remove}>
         一覧から外す
       </button>
       <SaveError text={error} />

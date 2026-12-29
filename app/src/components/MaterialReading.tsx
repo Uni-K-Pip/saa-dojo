@@ -53,8 +53,8 @@ export function MaterialReading({
     setError('');
     setBusy(true);
     try {
-      const sid = await createPracticeSession({ mode: 'practice', title: `確認問題: ${title}`, questionIds: ids });
-      navigate(`/session/${sid}`, { state: { backTo: pathname } });
+      const sid = await createPracticeSession({ mode: 'practice', title: `確認問題: ${title}`, questionIds: ids , backTo: pathname });
+      navigate(`/session/${sid}`);
     } catch {
       setError('確認問題を始められませんでした。もう一度お試しください。');
     } finally {

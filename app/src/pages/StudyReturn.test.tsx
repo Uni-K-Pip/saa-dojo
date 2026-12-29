@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HashRouter, MemoryRouter } from 'react-router';
+import { HashRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../App';
 import { setContentFetcher } from '../content/loader';
@@ -96,11 +96,9 @@ describe('演習の結果', () => {
   });
 
   it.each(['//example.test', 'https://example.test', 1])('戻り先がアプリ内のパスでなければ従来の行き先を使う（%s）', async (backTo) => {
-    const finished: PracticeSession = { ...session, mode: 'lesson', index: 1, finishedAt: 2 };
+    const finished: PracticeSession = { ...session, mode: 'lesson', index: 1, finishedAt: 2, backTo: backTo as string };
     await db.sessions.put(finished);
-    render(<StudyProvider><MemoryRouter initialEntries={[{ pathname: '/session/s1', state: { backTo } }]}>
-      <AppRoutes />
-    </MemoryRouter></StudyProvider>);
+    renderApp('/session/s1');
     expect(await screen.findByRole('link', { name: '戻る' })).toHaveAttribute('href', '/roadmap');
   });
 });

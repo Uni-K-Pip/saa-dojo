@@ -32,6 +32,11 @@ export function clearContentCache(): void {
   failed.clear();
 }
 
+/** 失敗の代わりの値を返した読み込みも、失敗と同じように、画面を移ったあとに取り直す */
+export function markFailed(key: string): void {
+  failed.add(key);
+}
+
 /** 一覧だけを残して消す（一覧の版が変わったとき） */
 export function keepOnlyManifest(): void {
   for (const key of cache.keys()) if (key !== MANIFEST) cache.delete(key);

@@ -109,8 +109,8 @@ export default function PracticeSetupPage() {
   const start = () =>
     run(async () => {
       const ids = pickQuestions(matched, history, count, randomRng());
-      const id = await createPracticeSession({ mode: 'practice', title: '演習', questionIds: ids });
-      navigate(`/session/${id}`, { state: { backTo: `/practice${search}` } });
+      const id = await createPracticeSession({ mode: 'practice', title: '演習', questionIds: ids , backTo: `/practice${search}` });
+      navigate(`/session/${id}`);
     });
 
   return (

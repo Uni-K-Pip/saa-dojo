@@ -104,7 +104,7 @@ describe('続きから再開', () => {
     expect(mock.getByRole('link', { name: '再開' })).toHaveAttribute('href', '/mock/session/m');
     const selected = resume.getByText('12/30 14:05 に開始');
     expect(selected).toHaveClass('small', 'muted');
-    const remove = within(selected.closest('li')!).getByRole('button', { name: '演習 を一覧から外す' });
+    const remove = within(selected.closest('li')!).getByRole('button', { name: '演習（12/30 14:05 に開始）を一覧から外す' });
     const before = Date.now();
     await user.click(remove);
     expect(await resume.findByText('12/30 14:03 に開始')).toBeVisible();
@@ -123,7 +123,7 @@ describe('続きから再開', () => {
     await db.sessions.put(practice('last', 0));
     renderApp('/');
     const resume = await screen.findByRole('region', { name: '続きから再開' });
-    const remove = within(resume).getByRole('button', { name: '演習 を一覧から外す' });
+    const remove = within(resume).getByRole('button', { name: /^演習（.+ に開始）を一覧から外す$/ });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.spyOn(db.sessions, 'put').mockRejectedValueOnce(new Error('保存失敗'));
     await user.click(remove);
