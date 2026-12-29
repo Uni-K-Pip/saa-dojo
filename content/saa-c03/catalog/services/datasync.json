@@ -375,6 +375,38 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "datasync.vpc-endpoint-two-paths",
+      "title": "VPC エンドポイント利用時の制御と転送の宛先",
+      "kind": "integration",
+      "text": "DataSync エージェントが VPC サービスエンドポイントを使う構成では、DataSync のリソースを管理するための制御の通信は、そのエンドポイントへ送られる。ファイルやオブジェクトの転送には、エージェントからタスク用のネットワークインターフェイスへの通信も許可する必要がある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS DataSync network requirements",
+          "url": "https://docs.aws.amazon.com/datasync/latest/userguide/datasync-network.html"
+        },
+        {
+          "title": "Connecting your network for AWS DataSync transfers",
+          "url": "https://docs.aws.amazon.com/datasync/latest/userguide/networking-datasync.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
+    },
+    {
+      "id": "datasync.s3-to-smb-acl",
+      "title": "DataSync で S3 から SMB へ移すときの権限",
+      "kind": "constraint",
+      "text": "AWS DataSync で Amazon S3 から SMB 共有や FSx for Windows File Server へ転送すると、ファイルやフォルダーのアクセス権限は、転送先の親ディレクトリから継承される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Understanding how DataSync handles file and object metadata",
+          "url": "https://docs.aws.amazon.com/datasync/latest/userguide/metadata-copied.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
     }
   ],
   "references": [
@@ -389,5 +421,5 @@
   ],
   "createdBy": "sc2",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-29"
 }

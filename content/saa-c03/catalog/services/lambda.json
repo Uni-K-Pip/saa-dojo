@@ -1171,6 +1171,38 @@
         }
       ],
       "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "lambda.function-url-cors",
+      "title": "Lambda 関数 URL は CORS を設定できる",
+      "kind": "feature",
+      "text": "Lambda 関数 URL の CORS 設定では、関数 URL を呼び出せるオリジン（https://www.example.com など）と HTTP メソッドを指定できる。Lambda コンソールか AWS CLI で CORS を設定すると、関数 URL を通るすべての応答に Lambda が CORS ヘッダーを付ける。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Cors",
+          "url": "https://docs.aws.amazon.com/lambda/latest/api/API_Cors.html"
+        },
+        {
+          "title": "Creating and managing Lambda function URLs",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
+    },
+    {
+      "id": "lambda.function-url-cors-duplicate",
+      "title": "関数 URL と関数の両方の CORS は重複しうる",
+      "kind": "constraint",
+      "text": "Lambda 関数 URL に設定した CORS ヘッダーと、関数のコードが返す CORS ヘッダーが競合すると、OPTIONS などのプリフライトリクエストでは、関数 URL の設定が優先され、その CORS ヘッダーだけが返る。GET や POST など、プリフライト以外のリクエストでは両方が返り、応答の CORS ヘッダーが重複することがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Creating and managing Lambda function URLs",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
     }
   ],
   "seeAlso": [
@@ -1194,5 +1226,5 @@
   ],
   "createdBy": "sc9",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-28"
+  "updatedAt": "2026-12-29"
 }

@@ -669,6 +669,35 @@
         }
       ],
       "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "fsx.windows-hdd-iops-capacity",
+      "title": "Windows 版の HDD 容量と基本 IOPS の関係",
+      "kind": "constraint",
+      "text": "FSx for Windows File Server の HDD ストレージでは、容量を増やすと、ストレージ側のディスク IOPS（毎秒の入出力回数）の基本値が上がる。ただし、ファイルシステムで出せるディスク IOPS の上限は、ストレージ側の上限と、選んだスループット容量に応じたファイルサーバー側の上限のうち、低い方になる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "FSx for Windows File Server performance",
+          "url": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/performance.html"
+        }
+      ],
+      "checkedAt": "2026-12-29",
+      "recheck": "default-value"
+    },
+    {
+      "id": "fsx.windows-migration-ssd",
+      "title": "DataSync で Windows 版へ移行するときに SSD を推奨する条件",
+      "kind": "feature",
+      "text": "AWS DataSync で大量のデータや多数の小さなファイルを FSx for Windows File Server へ移行する場合、AWS は SSD ストレージを推奨している。DataSync のタスクはファイルのメタデータを走査するため、HDD のディスク IOPS を使い切り、移行が長引くことがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Migrating existing files to FSx for Windows File Server using AWS DataSync",
+          "url": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/migrate-files-to-fsx-datasync.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
     }
   ],
   "seeAlso": [
@@ -690,5 +719,5 @@
   ],
   "createdBy": "cx20",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-28"
+  "updatedAt": "2026-12-29"
 }

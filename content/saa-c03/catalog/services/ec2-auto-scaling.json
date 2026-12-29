@@ -245,10 +245,10 @@
     },
     {
       "id": "ec2-auto-scaling.grace-period-scope",
-      "title": "猶予期間が決めること",
+      "title": "ヘルスチェックの猶予期間が決めること",
       "kind": "feature",
-      "text": "猶予期間は、InService になったあとの異常判定による置換を猶予する設定で、インスタンスが InService になるタイミングを決めるものではない。初期化の完了を待ってから InService にしたい場合は、起動ライフサイクルフックを使う。猶予期間中でも、インスタンスが running でなくなれば即座に置換される。",
-      "trap": "猶予期間は、動的スケーリングが見るメトリクスの集計とは関係がない。集計から外すのはデフォルトのインスタンスウォームアップである。",
+      "text": "ヘルスチェックの猶予期間は、InService になったあとの異常判定による置換を猶予する設定で、インスタンスが InService になるタイミングを決めるものではない。初期化の完了を待ってから InService にしたい場合は、起動ライフサイクルフックを使う。猶予期間中でも、インスタンスが running でなくなったことを EC2 Auto Scaling が検出すると、直ちに異常と判定して置き換える。",
+      "trap": "猶予期間とは別に、増えたインスタンスのメトリクスは、InService になり、設定したウォームアップが終わるまで、動的スケーリングで使うグループの集計に含まれない。",
       "depth": "core",
       "sources": [
         {
@@ -260,7 +260,7 @@
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "ec2-auto-scaling.scale-cooldown",
@@ -320,15 +320,23 @@
       "id": "ec2-auto-scaling.warmup-fallbacks",
       "title": "ウォームアップを設定しない場合の既定",
       "kind": "feature",
-      "text": "デフォルトのインスタンスウォームアップを設定しない場合、ドキュメントの時点では、ターゲット追跡とステップスケーリングはデフォルトのクールダウンを、インスタンスの更新（インスタンスリフレッシュ）はヘルスチェックの猶予期間をウォームアップの代わりに使う。予測スケーリングには既定のウォームアップがない。",
+      "text": "グループにデフォルトのインスタンスウォームアップを設定しない場合、インスタンスの更新（インスタンスリフレッシュ）はヘルスチェックの猶予期間を既定のウォームアップ時間として使い、予測スケーリングには既定のウォームアップ時間がない。ターゲット追跡とステップスケーリングは、ポリシーにもウォームアップ時間の指定がなければ、デフォルトのクールダウンの値を使う。",
       "depth": "detail",
       "sources": [
         {
           "title": "Set the default instance warmup for an Auto Scaling group",
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-default-instance-warmup.html"
+        },
+        {
+          "title": "Target tracking scaling policies for Amazon EC2 Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"
+        },
+        {
+          "title": "Step and simple scaling policies for Amazon EC2 Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-29",
       "recheck": "default-value"
     },
     {
@@ -825,7 +833,7 @@
       "id": "ec2-auto-scaling.instances-distribution",
       "title": "オンデマンドのベース容量と超過分の割合",
       "kind": "feature",
-      "text": "混合インスタンスグループでは、OnDemandBaseCapacity で、最初に起動してオンデマンドで満たす最小の容量を指定する。OnDemandPercentageAboveBaseCapacity は、それを超える容量のオンデマンドとスポットの割合を決め、100 にするとオンデマンドだけになる。",
+      "text": "混合インスタンスグループでは、OnDemandBaseCapacity で、最初に起動してオンデマンドで満たす最小の容量（ベース容量）を指定する。単位はグループの希望容量と同じで、インスタンスの重みなどで台数以外の単位にした場合は、その単位で指定する。OnDemandPercentageAboveBaseCapacity は、ベース容量を超える分のオンデマンドとスポットの割合を決め、100 にするとオンデマンドだけになる。",
       "depth": "detail",
       "sources": [
         {
@@ -833,7 +841,7 @@
           "url": "https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_InstancesDistribution.html"
         }
       ],
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "ec2-auto-scaling.spot-price-capacity-optimized",
@@ -1233,6 +1241,25 @@
         }
       ],
       "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "ec2-auto-scaling.predictive-pre-launch",
+      "title": "予測スケーリングは起動を前倒しできる",
+      "kind": "feature",
+      "text": "EC2 Auto Scaling の予測スケーリングを「予測とスケール」モードで使うときは、SchedulingBufferTime（コンソールでは Pre-launch instances）を指定して、予測した需要より前に新しいインスタンスを起動できる。これにより、インスタンスが起動して通信を処理できる状態になるまでの時間を取れる。",
+      "examPoint": "起動を早める指定は SchedulingBufferTime。デフォルトのインスタンスウォームアップは、InService になったインスタンスの使用状況を集計に含めるまで待つ時間である。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "How predictive scaling works",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/predictive-scaling-policy-overview.html"
+        },
+        {
+          "title": "Set the default instance warmup for an Auto Scaling group",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-default-instance-warmup.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
     }
   ],
   "seeAlso": [
@@ -1256,5 +1283,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-28"
+  "updatedAt": "2026-12-29"
 }

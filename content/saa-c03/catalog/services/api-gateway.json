@@ -493,10 +493,10 @@
     },
     {
       "id": "api-gateway.usage-plans-api-keys",
-      "title": "使用量プランと API キーで利用者ごとに制限する",
+      "title": "使用量プランで API キーごとに制限する",
       "kind": "feature",
-      "text": "使用量プランは、API キーで利用者を識別し、利用者ごとのスロットリング（レートとバースト）とクォータ（一定期間のリクエスト数）を決める REST API の機能である。API を外部の開発者に提供する場面で使う。HTTP API にはない。",
-      "examPoint": "利用者（API キー）ごとの上限や、外部への API 提供は REST API の使用量プラン。",
+      "text": "REST API の使用量プランは、API キーで API のクライアントを識別し、スロットリングを始めるリクエストのレートと、クォータ（一定期間のリクエスト数）を設定できる機能である。制限は API キーごとに適用される。スロットリングもクォータも厳密な上限ではなく、クライアントがクォータを超える場合もある。API を外部の開発者に提供する場面で使う。HTTP API では、API キーも、クライアントごとのスロットリングも使えない。",
+      "examPoint": "顧客に API を提供し、API キーごとに利用量を制限したいなら、REST API の使用量プラン。",
       "depth": "core",
       "sources": [
         {
@@ -508,7 +508,7 @@
           "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "api-gateway.api-keys-not-auth",
@@ -812,6 +812,24 @@
         }
       ],
       "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "api-gateway.usage-plan-method-key-required",
+      "title": "使用量プランを適用するメソッドでは API キーを必須にする",
+      "kind": "constraint",
+      "text": "REST API のメソッドに使用量プランの制限を適用するには、プランに対象の API ステージと API キーを関連付け、そのメソッドで API キーを必須にする（API key required）。必須にする設定は、API をデプロイまたは再デプロイすると有効になる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Set up API keys for REST APIs in API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-setup-api-key-with-console.html"
+        },
+        {
+          "title": "Usage plans and API keys for REST APIs in API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
     }
   ],
   "seeAlso": [
@@ -829,5 +847,5 @@
   ],
   "createdBy": "sc9",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-28"
+  "updatedAt": "2026-12-29"
 }

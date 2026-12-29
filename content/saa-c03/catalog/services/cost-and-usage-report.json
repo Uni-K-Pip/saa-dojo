@@ -107,15 +107,19 @@
       "id": "cost-and-usage-report.resource-level",
       "title": "リソース単位の明細にする",
       "kind": "feature",
-      "text": "CUR 2.0 では、INCLUDE_RESOURCES の設定を有効にすると、行がリソース単位の粒度になり、line_item_resource_id 列が加わる。サービスごとの合計ではなく、使用が発生したリソースごとに行ができるため、行数とファイルサイズが大きく増えることがある。",
+      "text": "CUR 2.0 では、INCLUDE_RESOURCES の設定を有効にすると、サービスごとの合計ではなく、使用が発生したリソースごとに行ができ、line_item_resource_id 列が加わる。行数とファイルサイズが大きく増えることがある。ただし、データ転送や API リクエストのようにホストに結び付かない使用の明細と、割引・クレジット・税などの明細では、この列は空欄になる。",
       "depth": "core",
       "sources": [
         {
           "title": "Cost and Usage Report (CUR) 2.0",
           "url": "https://docs.aws.amazon.com/cur/latest/userguide/table-dictionary-cur2.html"
+        },
+        {
+          "title": "Line item columns",
+          "url": "https://docs.aws.amazon.com/cur/latest/userguide/table-dictionary-cur2-line-item.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "cost-and-usage-report.time-granularity",
@@ -163,15 +167,19 @@
       "id": "cost-and-usage-report.overwrite-or-create-new",
       "title": "上書きか新規作成かを選ぶ",
       "kind": "feature",
-      "text": "エクスポートは、更新のたびに新しいファイルを作るか、既存のファイルを上書きするかを選べる。新規作成は更新のすべてを残すため S3 の保存量が増え、上書きは請求期間ごとの最新の更新だけを残すため S3 の保存量が少なくて済む。",
+      "text": "AWS Data Exports で CUR 2.0 のエクスポートを作るときに、更新のたびに新しいファイルを作るか、既存のファイルを上書きするかを選べる。新規作成は更新のすべてを残すため S3 の保存量が増え、上書きは請求期間ごとの最新の更新だけを残すため S3 の保存量が少なくて済む。ただし、S3 バージョニングが有効なバケットでは、上書きしても以前の版がバケットに残る。",
       "depth": "detail",
       "sources": [
         {
           "title": "Understanding export delivery",
           "url": "https://docs.aws.amazon.com/cur/latest/userguide/dataexports-export-delivery.html"
+        },
+        {
+          "title": "How S3 Versioning works",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/versioning-workflows.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "cost-and-usage-report.athena-integration",

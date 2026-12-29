@@ -228,8 +228,8 @@
       "id": "elb.cross-zone-behavior",
       "title": "クロスゾーン負荷分散の動作",
       "kind": "feature",
-      "text": "有効にすると、各ロードバランサーノードは有効なすべての AZ の登録済みターゲットへ分散する。無効にすると、各ノードは自分の AZ のターゲットにだけ分散する。無効のとき、AZ ごとのターゲット数に差があると、少ない AZ のターゲットに負荷が偏る。",
-      "examPoint": "AZ ごとのターゲット数が違うときの負荷の偏りは、クロスゾーン負荷分散で均す。",
+      "text": "有効にすると、各ロードバランサーノードは有効なすべての AZ の登録済みターゲットへ分散する。無効にすると、各ノードは自分の AZ のターゲットにだけ分散する。たとえばラウンドロビンで、ターゲットが 2 台の AZ と 8 台の AZ のノードが通信を半分ずつ受け取る場合、1 台が受け取る量は、無効なら 2 台の AZ で全体の 25%、8 台の AZ で 6.25%、有効ならどちらも 10% になる。",
+      "examPoint": "AZ ごとのターゲット数に差があり、有効なすべての AZ のターゲットへ分散させたいときは、クロスゾーン負荷分散を有効にする。",
       "depth": "core",
       "sources": [
         {
@@ -237,7 +237,7 @@
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "elb.cross-zone-defaults",
@@ -445,10 +445,10 @@
     },
     {
       "id": "elb.deregistration-delay",
-      "title": "登録解除の遅延",
+      "title": "ALB の登録解除の遅延",
       "kind": "feature",
-      "text": "ターゲットの登録を解除すると、新しいリクエストの送信が止まり、ターゲットは draining 状態になる。処理中のリクエストが終わるまで待つ時間が登録解除の遅延で、ALB の既定は 300 秒（0〜3600 秒）。待機が終わると unused になる。",
-      "examPoint": "ターゲットを外すときに処理中のリクエストを切断したくない場合は、登録解除の遅延を設定する。",
+      "text": "ALB の登録解除の遅延は、処理中のリクエストを終えるための猶予時間である。ターゲットタイプが instance か ip のターゲットグループで 0〜3600 秒を設定でき、既定は 300 秒。ALB は、登録を解除しているターゲットに新しいリクエストを送らない。ターゲットの状態は、設定した時間が過ぎるまで draining、過ぎると unused と表示される。時間が過ぎる前に、登録解除中のターゲットが接続を閉じると、クライアントには 500 番台のエラーが返る。",
+      "examPoint": "ターゲットを外すときに、処理中のリクエストを終える猶予を与えたい場合は、登録解除の遅延を設定する。",
       "depth": "core",
       "sources": [
         {
@@ -460,7 +460,7 @@
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-29",
       "recheck": "default-value"
     },
     {
@@ -650,8 +650,8 @@
       "id": "elb.nlb-proxy-protocol-v2",
       "title": "NLB のプロキシプロトコル v2",
       "kind": "feature",
-      "text": "ターゲットグループでプロキシプロトコル v2 を有効にすると、NLB は接続元と接続先の情報をプロキシプロトコルのヘッダーとして TCP データの先頭に付ける。アプリケーションがヘッダーを解析できる必要があり、解析できないとヘルスチェックも失敗しうる。",
-      "examPoint": "クライアント IP の保持を使えない構成（VPC エンドポイントサービス経由など）では、プロキシプロトコルでクライアントの情報を渡す。",
+      "text": "ターゲットグループでプロキシプロトコル v2 を有効にすると、NLB は接続元と接続先などの情報を、プロキシプロトコルのヘッダーで渡す。アプリケーションがヘッダーを解析できる必要があり、解析できないとヘルスチェックも失敗しうる。",
+      "examPoint": "VPC エンドポイントサービス経由の通信で、アプリケーションに利用者の IP アドレスが必要なら、プロキシプロトコル v2 のヘッダーから取得する。プロキシプロトコル v2 は、QUIC の通信には対応しない。",
       "depth": "core",
       "sources": [
         {
@@ -659,7 +659,7 @@
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/edit-target-group-attributes.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "elb.alb-xff",
@@ -1506,5 +1506,5 @@
   ],
   "createdBy": "sc8",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-28"
+  "updatedAt": "2026-12-29"
 }

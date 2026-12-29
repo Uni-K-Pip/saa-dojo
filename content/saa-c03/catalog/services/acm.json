@@ -130,14 +130,10 @@
       "id": "acm.imported-no-auto-renewal",
       "title": "インポートした証明書は自動更新されない",
       "kind": "constraint",
-      "text": "ACM にインポートした証明書は、マネージド更新の対象外である。期限が切れる前に、利用者が新しい証明書をインポートして入れ替える必要がある。ACM が発行した証明書で、連携サービスに関連づけたものは、自動更新の対象になる。",
-      "examPoint": "更新運用をなくしたいなら、ACM で発行した証明書を使う。",
+      "text": "ACM にインポートした証明書は、マネージド更新の対象外である。利用者が有効期限を確かめ、期限が切れる前に更新する必要がある。発行元から取得した新しい証明書を ACM に再インポートすれば、ARN と関連付けを保ったまま更新できる。一方、ACM が発行した証明書には、DNS 検証を使うパブリック証明書のように、条件を満たすとマネージド更新の対象になるものがある。",
+      "examPoint": "証明書の更新の手間を減らしたいなら、ACM で DNS 検証のパブリック証明書をリクエストし、ELB や CloudFront などの連携サービスで使う。検証用の CNAME レコードは残しておく。",
       "trap": "インポートした証明書も ACM が更新してくれると考える。",
       "depth": "core",
-      "tags": [
-        "更新",
-        "インポート"
-      ],
       "sources": [
         {
           "title": "Managed certificate renewal in AWS Certificate Manager",
@@ -146,9 +142,17 @@
         {
           "title": "Import certificates into AWS Certificate Manager",
           "url": "https://docs.aws.amazon.com/acm/latest/userguide/import-certificate.html"
+        },
+        {
+          "title": "AWS Certificate Manager DNS validation",
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-29",
+      "tags": [
+        "更新",
+        "インポート"
+      ]
     },
     {
       "id": "acm.regional-resource",
@@ -412,5 +416,5 @@
   ],
   "createdBy": "sc2",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-28"
+  "updatedAt": "2026-12-29"
 }
