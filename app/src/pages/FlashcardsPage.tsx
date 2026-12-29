@@ -58,13 +58,17 @@ function Flashcards() {
   const urlDeck = decks.find((d) => d.deck === requested)?.deck ?? '';
   const [entry, setEntry] = useState(key);
   const [deck, setDeck] = useState(urlDeck);
-  const restore = () => navigation === 'POP' ? savedCard(key, urlDeck, decks) : null;
-  const [active, setActive] = useState(restore);
   const tick = useNow(60_000);
   // 日付をまたいだ直後に評価しても 1 日の上限を正しく数えるように、記録が増えるたびに時刻を取り直す
   const now = useMemo(() => Date.now(), [tick, events]);
   const schedule = useMemo(() => buildFlashcardSchedule(events), [events]);
   const queue = useMemo(() => flashcardQueue(decks, schedule, now, settings.newCardsPerDay, deck || undefined), [decks, schedule, now, settings.newCardsPerDay, deck]);
+  // 別のデッキで 1 日の上限まで始めたあとは、戻っても新しいカードは出さない
+  const restore = () => {
+    const card = navigation === 'POP' ? savedCard(key, urlDeck, decks) : null;
+    return card?.reviews === 0 && queue.newToday >= settings.newCardsPerDay ? null : card;
+  };
+  const [active, setActive] = useState(restore);
   const cards = useMemo(() => new Map(decks.flatMap((d) => d.cards).map((c) => [c.id, c])), [decks]);
   /** 評価を保存しているカード。保存が済むと評価の回数が増え、次のカードに替わる */
   const saving = useRef<ActiveCard | null>(null);
