@@ -15,6 +15,8 @@ const withoutLongMarks = (s: string) => s.replace(/ー/g, '');
 /** 正規化した文に語が含まれるか。「サーバレス」と「サーバーレス」のような長音の書き分けは同じとみなす（「キー」など短い語は、関係のない語に当たるので分ける） */
 function includesWord(haystack: string, word: string): boolean {
   if (haystack.includes(word)) return true;
+  // 「クエリー」で「クエリ」も探す。「キー」など、落とすと 2 文字以下になる語はそのまま
+  if (word.endsWith('ー') && word.length >= 4 && haystack.includes(word.slice(0, -1))) return true;
   const short = withoutLongMarks(word);
   return short.length >= 4 && withoutLongMarks(haystack).includes(short);
 }
