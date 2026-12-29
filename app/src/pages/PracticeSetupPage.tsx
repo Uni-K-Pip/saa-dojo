@@ -1,6 +1,6 @@
 // 演習: 条件と問題数を選んで始める
 import { use, useMemo } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { loadBlueprint, loadQuestionIndex, loadServices } from '../content/loader';
 import type { Difficulty, Qualifier, QuestionMeta } from '../content/types';
 import { DIFFICULTY_LABELS, QUALIFIER_LABELS } from '../domain/labels';
@@ -76,11 +76,11 @@ export default function PracticeSetupPage() {
   const blueprint = use(loadBlueprint());
   const serviceEntries = use(loadServices());
   const { history } = useStudy();
-  const { params, update, text: serviceQuery, setText: setServiceQuery } = useSearchText();
-  const { search } = useLocation();
+  const { params, update, latestParams, text: serviceQuery, setText: setServiceQuery } = useSearchText();
   const navigate = useNavigate();
   const filter = useMemo(() => canonicalServiceFilter(filterFromQuery(params), serviceEntries), [params, serviceEntries]);
-  const count = QUESTION_COUNTS.find((n) => String(n) === params.get('count')) ?? 10;
+  const countOf = (from: URLSearchParams) => QUESTION_COUNTS.find((n) => String(n) === from.get('count')) ?? 10;
+  const count = countOf(params);
   const { busy, error, run } = useSaveAction('演習を始められませんでした。もう一度お試しください。');
 
   const pool = useMemo(() => practicePool(index), [index]);
@@ -108,8 +108,12 @@ export default function PracticeSetupPage() {
 
   const start = () =>
     run(async () => {
-      const ids = pickQuestions(matched, history, count, randomRng());
-      const id = await createPracticeSession({ mode: 'practice', title: '演習', questionIds: ids , backTo: `/practice${search}` });
+      // 押した直後でまだ画面に反映されていない条件も含める
+      const now = latestParams();
+      const latest = canonicalServiceFilter(filterFromQuery(now), serviceEntries);
+      const ids = pickQuestions(filterPractice(index, latest, history), history, countOf(now), randomRng());
+      if (ids.length === 0) throw new Error('条件に合う問題がありません');
+      const id = await createPracticeSession({ mode: 'practice', title: '演習', questionIds: ids, backTo: `/practice${String(now) && `?${now}`}` });
       navigate(`/session/${id}`);
     });
 
