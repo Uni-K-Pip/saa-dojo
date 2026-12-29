@@ -102,7 +102,7 @@ function MockRunner({ session }: { session: MockSession }) {
   }, []);
 
   const update = useCallback(
-    (fn: (s: MockSession) => MockSession) => updateSession<MockSession>(session.id, fn),
+    (fn: (s: MockSession) => MockSession | null) => updateSession<MockSession>(session.id, fn),
     [session.id],
   );
 
@@ -110,7 +110,8 @@ function MockRunner({ session }: { session: MockSession }) {
   const updateAnswer = useCallback(
     (fn: (s: MockSession) => MockSession) => {
       const pressedAt = Date.now(); // 保存を待つあいだに締切を過ぎても、締切の前に選んだ回答は残す
-      return update((s) => (pressedAt >= s.startedAt + s.timeLimitMs ? s : fn(s)));
+      // 別の画面で提出済みなら保存しない
+      return update((s) => (s.finishedAt !== undefined ? null : pressedAt >= s.startedAt + s.timeLimitMs ? s : fn(s)));
     },
     [update],
   );
