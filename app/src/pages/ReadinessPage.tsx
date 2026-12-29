@@ -6,7 +6,7 @@ import { appendEvent } from '../db/repo';
 import { domainName } from '../domain/blueprint';
 import { percent } from '../domain/progress';
 import { fixedMockShortage } from '../domain/mock';
-import { computeReadiness, type Condition } from '../domain/readiness';
+import { computeReadiness, DOMAIN_PASS, readinessPercent, type Condition } from '../domain/readiness';
 import { mockKindLabel } from '../domain/labels';
 import { unlockKey } from '../domain/settings';
 import type { HeldOutPool } from '../../../scripts/lib/pools.mjs';
@@ -86,7 +86,10 @@ export default function ReadinessPage() {
                   </td>
                   {[d.allFirst, d.hardFirst].map((s, i) => (
                     <td key={i} className="num wraps">
-                      {s.answered ? <Keep parts={[`${percent(s.correct, s.answered)}%`, `（${s.answered} 問）`]} /> : '—'}
+                      {s.answered ? <Keep parts={[
+                        i === 0 ? `${percent(s.correct, s.answered)}%` : readinessPercent(s.correct, s.answered, DOMAIN_PASS),
+                        `（${s.answered} 問）`,
+                      ]} /> : '—'}
                     </td>
                   ))}
                   <td className="num wraps">
@@ -118,7 +121,7 @@ export default function ReadinessPage() {
                 <span>
                   <strong>{name}</strong>
                   {m.plan.ready ? `（${m.available} 問）` : ''}
-                  {m.rate !== null && <span className="small muted"> 初回 {Math.round(m.rate * 100)}%</span>}
+                  {m.rateText !== null && <span className="small muted"> 初回 {m.rateText}</span>}
                 </span>
                 {!m.plan.ready ? (
                   <span className="badge pending">準備中（問題の検証中）</span>

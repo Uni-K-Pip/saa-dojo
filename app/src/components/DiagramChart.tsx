@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { DecisionFlowNode, DecisionScene, DiagramShape, LayersScene, PositionScene, TimelineScene } from '../content/types';
 import { arrowHead } from './Diagram';
 import { DiagramFullscreen } from './DiagramFullscreen';
@@ -104,6 +104,14 @@ function Branch({ node, nodeFor }: { node: DecisionFlowNode; nodeFor: (id: strin
 export function DecisionDiagram({ scene, ...props }: ChartProps<DecisionScene>) {
   const [following, setFollowing] = useState(false);
   const [path, setPath] = useState([scene.start]);
+  const previousPath = useRef(path);
+  const prompt = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    if (previousPath.current === path) return;
+    previousPath.current = path;
+    prompt.current?.focus({ preventScroll: true });
+    prompt.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [path]);
   const byId = new Map(scene.flow.map((node) => [node.id, node]));
   const nodeFor = (id: string) => byId.get(id)!;
   const current = nodeFor(path[path.length - 1]);
@@ -126,26 +134,22 @@ export function DecisionDiagram({ scene, ...props }: ChartProps<DecisionScene>) 
               })}
             </ul>
           )}
-          {current.kind === 'ask' ? (
+          <p key={current.id} className="dg-follow-prompt" ref={prompt} tabIndex={-1}>
+            {current.kind === 'ask' ? withWordBreaks(question(current)) : <strong>結論: {withWordBreaks(current.text)}</strong>}
+          </p>
+          {current.kind === 'result' && (
             <>
-              <p>{withWordBreaks(question(current))}</p>
-              <div className="btn-row">
-                {current.choices.map(({ label, to }) => (
-                  <button key={to} type="button" className="btn small" onClick={() => setPath([...path, to])}>{label}</button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <>
-              <p><strong>結論: {withWordBreaks(current.text)}</strong></p>
               {current.serviceName && current.serviceName !== current.text && <p className="small muted">サービス: {withWordBreaks(current.serviceName)}</p>}
               <p>{withWordBreaks(current.why ?? '')}</p>
-              <div className="btn-row">
-                <button type="button" className="btn small" onClick={() => setPath(path.slice(0, -1))}>1 つ戻る</button>
-                <button type="button" className="btn small" onClick={() => setPath([scene.start])}>最初から</button>
-              </div>
             </>
           )}
+          <div className="btn-row">
+            {current.kind === 'ask' && current.choices.map(({ label, to }) => (
+              <button key={to} type="button" className="btn small" onClick={() => setPath([...path, to])}>{label}</button>
+            ))}
+            {path.length > 1 && <button type="button" className="btn small" onClick={() => setPath(path.slice(0, -1))}>1 つ戻る</button>}
+            {current.kind === 'result' && path.length > 1 && <button type="button" className="btn small" onClick={() => setPath([scene.start])}>最初から</button>}
+          </div>
         </div>
       )}
       <ChartFigure scene={scene} {...props} dimOwners={dimOwners} />

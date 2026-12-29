@@ -142,9 +142,9 @@ const docs: DocEntry[] = [
 
 const q1 = makeQuestion({ id: 'saa-1.1-t-001', services: ['Amazon S3', 'AWS Local Zones'], factRefs: ['s3.versioning', 's3.not-in-index'] });
 
-function setup(extra: Record<string, unknown> = {}) {
+function setup(extra: Record<string, unknown> = {}, questions = [q1]) {
   useFakeContent(
-    makeContentFiles([q1], {
+    makeContentFiles(questions, {
       services: registry,
       'catalog-index': catalogIndex,
       'catalog:s3': s3Entry,
@@ -236,6 +236,7 @@ describe('サービス図鑑の詳細', () => {
   });
 
   it('エントリのないサービスでも、名前・分類・演習への入口を出す', async () => {
+    setup({}, [q1, makeQuestion({ id: 'saa-1.1-t-002', services: ['Amazon EBS'] })]);
     renderApp('/services/ebs');
     expect(await screen.findByRole('heading', { name: 'Amazon EBS', level: 1 })).toBeInTheDocument();
     expect(screen.getByText(/準備中/, { selector: '.notice' })).toBeInTheDocument();

@@ -9,7 +9,7 @@ import type { Question } from '../content/types';
 import { optionOrder } from '../domain/grading';
 import { formatDuration, gradeMock } from '../domain/mock';
 import type { MockSession } from '../domain/session';
-import { QuestionView } from '../components/QuestionView';
+import { QuestionView, selectionHint } from '../components/QuestionView';
 import { SaveError } from '../components/SaveError';
 import { useHoldUpdateToast } from '../components/toast-hold';
 import { updateSession } from '../state/sessions';
@@ -133,10 +133,17 @@ function MockRunner({ session }: { session: MockSession }) {
   }, [remaining, submit]);
 
   // 教材から外れた問題は採点しないので、総数、回答済み、未回答、フラグのどれにも数えない
-  const graded = session.questionIds.filter((id) => questions.has(id)).length;
-  const answeredCount = session.questionIds.filter((id) => questions.has(id) && (session.answers[id]?.length ?? 0) > 0).length;
-  const unanswered = session.questionIds.map((id, i) => ({ id, i })).filter(({ id }) => questions.has(id) && !(session.answers[id]?.length ?? 0));
-  const flagged = session.questionIds.map((id, i) => ({ id, i })).filter(({ id }) => questions.has(id) && session.flags[id]);
+  const items = session.questionIds.map((id, i) => {
+    const q = questions.get(id);
+    const count = session.answers[id]?.length ?? 0;
+    const hint = q?.type === 'multiple' && count > 0 ? selectionHint(q, count) : '';
+    return { id, i, included: !!q, answered: !!q && count > 0, flag: !!q && session.flags[id], hint };
+  });
+  const graded = items.filter((item) => item.included).length;
+  const unanswered = items.filter((item) => item.included && !item.answered);
+  const answeredCount = graded - unanswered.length;
+  const flagged = items.filter((item) => item.flag);
+  const mismatches = items.filter((item) => item.hint);
 
   const goTo = (i: number) => {
     const qid = session.questionIds[i] ?? null;
@@ -165,14 +172,14 @@ function MockRunner({ session }: { session: MockSession }) {
 
   const grid = (
     <div className="nav-grid" role="list" aria-label="問題一覧">
-      {session.questionIds.map((id, i) => {
+      {items.map(({ id, i, included, answered, flag, hint }) => {
         const cls = [
-          questions.has(id) && (session.answers[id]?.length ?? 0) > 0 ? 'answered' : '',
-          questions.has(id) && session.flags[id] ? 'flagged' : '',
-          questions.has(id) ? '' : 'ungraded',
+          answered ? 'answered' : '',
+          flag ? 'flagged' : '',
+          included ? '' : 'ungraded',
           view === 'question' && i === session.index ? 'current' : '',
         ].join(' ');
-        const state = !questions.has(id) ? '採点に含めない' : `${(session.answers[id]?.length ?? 0) > 0 ? '回答済み' : '未回答'}${session.flags[id] ? '・フラグあり' : ''}`;
+        const state = !included ? '採点に含めない' : [answered ? '回答済み' : '未回答', hint, flag && 'フラグあり'].filter(Boolean).join('・');
         return (
           <button key={id} type="button" role="listitem" className={cls} onClick={() => goTo(i)} aria-label={`問 ${i + 1}（${state}）`}>
             {i + 1}
@@ -183,7 +190,18 @@ function MockRunner({ session }: { session: MockSession }) {
   );
 
   if (view === 'review') {
-    const removed = session.questionIds.filter((id) => !questions.has(id)).length;
+    const removed = total - graded;
+    const mismatchLinks = mismatches.length > 0 && (
+      <ul className="chips" style={{ listStyle: 'none', padding: 0 }}>
+        {mismatches.map(({ id, i, hint }) => (
+          <li key={id}>
+            <button type="button" className="btn" onClick={() => goTo(i)}>
+              問 {i + 1}　{hint}
+            </button>
+          </li>
+        ))}
+      </ul>
+    );
     return (
       <div>
         {header}
@@ -196,6 +214,8 @@ function MockRunner({ session }: { session: MockSession }) {
           </p>
           {removed > 0 && <p className="small">教材から外れた {removed} 問は、採点に含めません（回答しなくてかまいません）。上の数には入れず、下の一覧では番号に取り消し線を引いています。</p>}
           {grid}
+          {mismatches.length > 0 && <h3>選んだ数が合わない問題</h3>}
+          {mismatchLinks}
           <h3>未回答の問題</h3>
           {unanswered.length === 0 ? (
             <p className="muted">ありません。</p>
@@ -229,6 +249,7 @@ function MockRunner({ session }: { session: MockSession }) {
           <div className="notice warn" role="alertdialog" aria-labelledby="confirm-h">
             <p id="confirm-h">
               <strong>提出しますか？</strong>
+              {mismatches.length > 0 && ` 選んだ数が合わない ${mismatches.length} 問は、このまま提出すると不正解になります。`}
               {unanswered.length > 0 && ` 未回答が ${unanswered.length} 問あります（不正解として採点します）。`}
               提出すると採点され、この回はやり直せません。
             </p>
