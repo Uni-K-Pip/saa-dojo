@@ -140,7 +140,7 @@
       "id": "sqs.fifo-queue",
       "title": "FIFO キューは順序と重複排除を扱う",
       "kind": "feature",
-      "text": "FIFO キューは、同じメッセージグループ ID のメッセージの送受信の順序を厳密に保つ。メッセージの送信に成功したあと、5 分の重複排除間隔の中で、重複排除の範囲が同じメッセージを、同じメッセージ重複排除 ID でもう一度送ると、送信は受け付けられるが、そのメッセージは配信されない。重複排除の範囲は、キュー全体かメッセージグループごとで、高スループットモードではメッセージグループごとになる。",
+      "text": "FIFO キューは、同じメッセージグループ ID のメッセージの送受信の順序を厳密に保つ。重複排除の範囲は、キュー全体かメッセージグループごとで、高スループットモードではメッセージグループごとになる。メッセージの送信に成功したあと、5 分の重複排除間隔の中で、同じ範囲に同じメッセージ重複排除 ID でもう一度送ると、送信は受け付けられるが、そのメッセージは配信されない。",
       "examPoint": "同じメッセージグループの中で、メッセージの順序を厳密に保つ必要があるなら、FIFO キューを選ぶ。",
       "depth": "core",
       "sources": [
@@ -157,7 +157,7 @@
           "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_CreateQueue.html"
         }
       ],
-      "checkedAt": "2026-12-28"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "sqs.fifo-message-group",
@@ -262,7 +262,7 @@
       "id": "sqs.visibility-timeout-limit",
       "title": "可視性タイムアウトは最大 12 時間",
       "kind": "quota",
-      "text": "可視性タイムアウトの範囲は 0 秒から 12 時間で、既定は 30 秒である。ChangeMessageVisibility で延長しても、最初に受信した時点から数えた 12 時間の上限は延びない。それより長い処理は、AWS Step Functions を使うか、処理を小さなステップに分ける。0 秒にすると、受信済みのメッセージをすぐ他の受け手に渡せる。",
+      "text": "可視性タイムアウトの範囲は 0 秒から 12 時間で、既定は 30 秒である。ChangeMessageVisibility で延長しても、最初に受信した時点から数えた 12 時間の上限は延びない。それより長い処理は、AWS Step Functions の利用や、処理を小さなステップに分けることを検討する。受信したメッセージの可視性タイムアウトを ChangeMessageVisibility で 0 秒にすると、ほかの受け手がすぐに処理できる状態になる。",
       "depth": "detail",
       "sources": [
         {
@@ -274,7 +274,7 @@
           "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-29",
       "recheck": "default-value"
     },
     {
@@ -903,5 +903,5 @@
   ],
   "createdBy": "sc11",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-28"
+  "updatedAt": "2026-12-29"
 }

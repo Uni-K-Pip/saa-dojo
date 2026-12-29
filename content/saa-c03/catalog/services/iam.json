@@ -88,7 +88,7 @@
       "id": "iam.eventual-consistency",
       "title": "IAM の変更は結果整合性で反映される",
       "kind": "constraint",
-      "text": "IAM は世界中のサーバーにデータを複製して高可用性を実現しており、結果整合性である。ユーザー・グループ・ロール・ポリシーの作成や更新は、反映に時間がかかることがある。アプリケーションの重要な処理の途中に IAM の変更を含めず、初期化の手順で行って反映を確認する。",
+      "text": "IAM は世界中のサーバーにデータを複製して高可用性を実現しており、結果整合性である。ユーザー・グループ・ロール・ポリシーの作成や更新は、反映に時間がかかることがある。IAM の変更は、アプリケーションの高可用性が必要な重要な処理には含めず、実行の頻度が低い初期化の手順で行うことが推奨される。本番の処理がその変更に頼る前に、反映されたことを確認する。",
       "trap": "作成直後のロールやポリシーがすぐ使えるとは限らない。",
       "depth": "core",
       "sources": [
@@ -97,7 +97,7 @@
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "iam.role-trust-and-permissions",
@@ -672,9 +672,9 @@
     },
     {
       "id": "iam.abac-tag-condition",
-      "title": "ABAC はタグの一致で許可する",
+      "title": "ABAC では、タグの一致を許可の条件にできる",
       "kind": "feature",
-      "text": "ABAC（属性ベースのアクセス制御）は、タグを属性として権限を決める方式である。プリンシパルのタグとリソースのタグが一致するときに操作を許可するポリシーを書ける。職務ごとにポリシーを作る RBAC では、リソースが増えるたびにポリシーの更新が要る。ABAC では、新しいリソースに、アクセスを許可するプリンシパルと同じタグを付ければ、既存のポリシーのままアクセスを許可できる。新しいプロジェクトを追加するときは、そのプロジェクトの値をタグに設定した IAM ロールを作れば、ポリシーを変更せずに対応できる。",
+      "text": "ABAC（属性ベースのアクセス制御）は、タグを属性として権限を決める方式である。職務ごとに、使えるリソースを挙げたポリシーを作る RBAC では、新しいリソースを使えるようにするたびに、ポリシーの更新が要る。ABAC では、プリンシパルのタグとリソースのタグが一致するときに操作を許可するポリシーを書ける。このポリシーなら、新しいリソースに、アクセスを許可するプリンシパルと同じタグを付ければ、ポリシーを変更せずに済む。新しいプロジェクトが増えたときも、そのプロジェクトの値のタグを、利用者が引き受ける IAM ロールとリソースの両方に付ければ、ポリシーを変更せずに対応できる。",
       "depth": "core",
       "sources": [
         {
@@ -682,7 +682,7 @@
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html"
         }
       ],
-      "checkedAt": "2026-11-25"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "iam.group-members",
@@ -1578,6 +1578,39 @@
         }
       ],
       "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "iam.federation-mfa-session-tag",
+      "title": "IAM のフェデレーションでは、MFA を使ったかをセッションタグで確かめられる",
+      "kind": "feature",
+      "text": "IAM のフェデレーションで認証された ID からのリクエストには、aws:MultiFactorAuthPresent キーが含まれない。MFA を使ったかを確かめるには、認証の方法を ID プロバイダーからセッションタグとして AWS に渡せる。そのセッションタグ付きの IAM ロールでリクエストすると、ポリシーの条件で aws:PrincipalTag/<タグキー> を使い、タグの値を、ポリシーに指定した値と比べられる。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AWS global condition context keys",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
+    },
+    {
+      "id": "iam.session-tag-overrides-role-tag",
+      "title": "同じキーはセッションタグがロールのタグより優先",
+      "kind": "constraint",
+      "text": "ロールに付いているタグと同じキーのセッションタグを渡してロールを引き受けると、そのセッションではセッションタグがロールのタグより優先される。sts:TagSession の許可に条件を付けると、aws:TagKeys で渡せるタグのキーを、aws:RequestTag で渡せるタグの値を絞れる。",
+      "trap": "ロールに付けたタグの値が、どのセッションでも使われるとは限らない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "AssumeRole",
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html"
+        },
+        {
+          "title": "Pass session tags in AWS STS",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_session-tags.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
     }
   ],
   "seeAlso": [
@@ -1602,5 +1635,5 @@
   ],
   "createdBy": "sc3",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-28"
+  "updatedAt": "2026-12-29"
 }

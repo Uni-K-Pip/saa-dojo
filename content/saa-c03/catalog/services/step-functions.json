@@ -480,6 +480,57 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "step-functions.inline-map-history-limit",
+      "title": "インライン Map は親の実行履歴を使う",
+      "kind": "constraint",
+      "text": "Step Functions の Standard ワークフローで Map ステートをインラインモードにすると、各反復の実行履歴は親ワークフローの実行履歴に加わる。1 回の実行で記録できる履歴は 25,000 イベントが上限である。分散モードでは、反復を実行する子ワークフローが親とは別の実行履歴を持つため、この履歴の上限を回避できる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Map workflow state",
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map.html"
+        },
+        {
+          "title": "Step Functions service quotas",
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/service-quotas.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
+    },
+    {
+      "id": "step-functions.distributed-map-s3-metadata",
+      "title": "分散 Map の S3 一覧は既定でメタデータ",
+      "kind": "integration",
+      "text": "Step Functions の分散 Map で、S3 のオブジェクト一覧（ListObjectsV2）を入力にすると、既定では、オブジェクトの中身ではなく、キーやサイズなどのメタデータが子ワークフローに渡る。画像などのオブジェクトの本体は、キーを指定して S3 の GetObject で取得する。一覧を取れるのは、ステートマシンと同じ AWS アカウント、同じリージョンのバケットだけである。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "ItemReader (Map)",
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/input-output-itemreader.html"
+        },
+        {
+          "title": "GetObject",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html"
+        }
+      ],
+      "checkedAt": "2026-12-29",
+      "recheck": "default-value"
+    },
+    {
+      "id": "step-functions.distributed-map-load-flatten",
+      "title": "分散 Map は S3 の一覧にあるファイルの中身も読める",
+      "kind": "integration",
+      "text": "Step Functions の分散 Map で、S3 の一覧（ListObjectsV2）にある CSV、JSON、JSONL、Parquet のファイルを読むときは、LOAD_AND_FLATTEN と入力形式（InputType）を指定すると、ファイル内の行やレコードが処理の対象になる。一覧を取れるのは、ステートマシンと同じ AWS アカウント、同じリージョンのバケットだけである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "ItemReader (Map)",
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/input-output-itemreader.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
     }
   ],
   "references": [
@@ -494,5 +545,5 @@
   ],
   "createdBy": "sc2",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-29"
 }

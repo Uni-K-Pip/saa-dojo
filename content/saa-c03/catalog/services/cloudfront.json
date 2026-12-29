@@ -472,7 +472,7 @@
       "id": "cloudfront.origin-failover",
       "title": "オリジングループによるオリジンフェイルオーバー",
       "kind": "feature",
-      "text": "オリジングループは、プライマリとセカンダリの 2 つのオリジンで構成する。プライマリが利用できない、または設定したステータスコード（400、403、404、416、429、500、502、503、504 から選ぶ）を返すと、CloudFront がセカンダリへ自動で切り替える。グループはキャッシュビヘイビアに設定する。",
+      "text": "オリジングループは、プライマリとセカンダリの 2 つのオリジンで構成する。切り替えの条件に選んだステータスコード（400、403、404、416、429、500、502、503、504 から選ぶ）をプライマリが返すと、CloudFront がそのリクエストを自動でセカンダリへ送る。プライマリへの接続の失敗で切り替えるには 503、応答のタイムアウトで切り替えるには 504 を、選ぶコードに含める。切り替えの対象は、GET、HEAD と、キャッシュ対象に設定した OPTIONS のリクエストである。グループはキャッシュビヘイビアに設定する。",
       "depth": "core",
       "sources": [
         {
@@ -480,7 +480,7 @@
           "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "cloudfront.failover-methods",
@@ -1297,6 +1297,34 @@
         }
       ],
       "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "cloudfront.edge-functions-viewer-mix",
+      "title": "同じビヘイビアのビューアー側で混ぜられないエッジ関数",
+      "kind": "constraint",
+      "text": "CloudFront の同じキャッシュビヘイビアでは、ビューアー側のイベント（ビューアーリクエストとビューアーレスポンス）で、CloudFront Functions と Lambda@Edge を併用できない。一方をビューアーリクエスト、もう一方をビューアーレスポンスに割り当てることもできない。この制限は、ビューアー側の CloudFront Functions と、オリジンリクエストやオリジンレスポンスの Lambda@Edge の組み合わせには当てはまらない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Restrictions on all edge functions",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-function-restrictions-all.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
+    },
+    {
+      "id": "cloudfront.edge-function-one-per-event",
+      "title": "エッジ関数は、キャッシュビヘイビアのイベントごとに 1 つまで",
+      "kind": "constraint",
+      "text": "CloudFront の 1 つのキャッシュビヘイビアでは、ビューアーリクエスト、オリジンリクエスト、オリジンレスポンス、ビューアーレスポンスの各イベントに関連付けられるエッジ関数は 1 つまでである。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Restrictions on all edge functions",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-function-restrictions-all.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
     }
   ],
   "seeAlso": [
@@ -1314,5 +1342,5 @@
   ],
   "createdBy": "sc6",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-28"
+  "updatedAt": "2026-12-29"
 }

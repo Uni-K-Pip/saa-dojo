@@ -86,17 +86,26 @@
     },
     {
       "id": "kinesis-data-streams.partition-routing",
-      "title": "パーティションキーでシャードへ振り分ける",
+      "title": "既定ではパーティションキーでシャードを決める",
       "kind": "feature",
-      "text": "Kinesis Data Streamsは、レコードに付けられたパーティションキーを使い、書き込み先のシャードを決める。プロデューサーはレコードを書き込む際にパーティションキーを指定する。",
+      "text": "Kinesis Data Streams の既定の分散方式では、プロデューサーが書き込みの際にパーティションキーを指定し、そのハッシュ値で書き込み先のシャードが決まる（ExplicitHashKey でハッシュ値を直接指定することもできる）。オンデマンドのストリームでは、分散方式を AUTO に変えることもできる。AUTO では、指定したパーティションキーと ExplicitHashKey は無視され、サービスがレコードをシャードに均等に振り分ける。",
       "depth": "core",
       "sources": [
         {
-          "title": "Amazon Kinesis Data Streams Terminology and concepts",
+          "title": "Amazon Kinesis Data Streams terminology and concepts",
           "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html"
+        },
+        {
+          "title": "PutRecord",
+          "url": "https://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutRecord.html"
+        },
+        {
+          "title": "UpdateStreamRecordDistributionStrategy",
+          "url": "https://docs.aws.amazon.com/kinesis/latest/APIReference/API_UpdateStreamRecordDistributionStrategy.html"
         }
       ],
-      "checkedAt": "2026-11-16"
+      "checkedAt": "2026-12-29",
+      "recheck": "default-value"
     },
     {
       "id": "kinesis-data-streams.on-demand-capacity",
@@ -187,7 +196,7 @@
       "id": "kinesis-data-streams.shard-ordering",
       "title": "順序はシャードの中で保たれる（ストリームを直接読む場合）",
       "kind": "feature",
-      "text": "Kinesis Data Streamsは、パーティションキーをハッシュ化し、シャードのハッシュキーの範囲に基づいて、レコードを入れるシャードを決める。ストリームを直接読む1つのコンシューマーは、各シャードを一度に1つのインスタンスで読み、シャードの中のレコードの順序を保つ。同じパーティションキーのレコードを順番に処理したいときは、ストリームを直接読む。オンデマンドのストリームでは、キューを通して読むこともできる。キュー経由で読む場合は、キューがレコードを少なくとも1回配信し、順序はベストエフォートである。",
+      "text": "Kinesis Data Streamsの既定の分散方式では、ExplicitHashKey を使わなければ、シャードの構成が変わらないあいだ、同じパーティションキーのレコードは同じシャードに入る。ストリームを直接読む1つのコンシューマーは、各シャードを一度に1つのインスタンスで読み、シャードに入ったレコードの順序を保つ。同じキーのレコードを順番に処理したいときは、ストリームを直接読む。オンデマンドのストリームでは、キューを通して読むこともできる。キュー経由で読む場合は、キューがレコードを少なくとも1回配信し、順序はベストエフォートである。",
       "depth": "core",
       "sources": [
         {
@@ -195,21 +204,22 @@
           "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html"
         },
         {
-          "title": "What is Amazon Kinesis Data Streams?",
-          "url": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html"
-        },
-        {
           "title": "Amazon Kinesis Data Streams FAQs",
           "url": "https://aws.amazon.com/kinesis/data-streams/faqs/"
+        },
+        {
+          "title": "PutRecord",
+          "url": "https://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutRecord.html"
         }
       ],
-      "checkedAt": "2026-12-07"
+      "checkedAt": "2026-12-29",
+      "recheck": "default-value"
     },
     {
       "id": "kinesis-data-streams.shard-limits",
       "title": "1 シャードの書き込みと読み取りの上限",
       "kind": "quota",
-      "text": "Kinesis Data Streams の 1 シャードへの書き込みは、毎秒 1 MB（パーティションキーを含む）かつ 1,000 レコードまでである。読み取りは、同じシャードを直接読む共有スループット（拡張ファンアウトを使わない）のコンシューマーが、合計で毎秒 2 MB を共有する。",
+      "text": "Kinesis Data Streams の 1 シャードに継続して書けるのは、毎秒 1 MB（パーティションキーを含む）かつ 1,000 レコードまでである。読み取りは、同じシャードを直接読む共有スループット（拡張ファンアウトを使わない）のコンシューマーが、合計で毎秒 2 MB を共有する。",
       "depth": "core",
       "sources": [
         {
@@ -219,9 +229,13 @@
         {
           "title": "Develop enhanced fan-out consumers with dedicated throughput",
           "url": "https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html"
+        },
+        {
+          "title": "Handle large records",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/large-records.html"
         }
       ],
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "kinesis-data-streams.interface-endpoint",
@@ -348,16 +362,21 @@
       "id": "kinesis-data-streams.partition-key-count",
       "title": "パーティションキーの値の数",
       "kind": "feature",
-      "text": "パーティションキーは、レコードを入れるシャードを決めるために使われる。そのため、パーティションキーの値の数は、通常、シャードの数よりずっと多くするべきである。十分な数のパーティションキーがあると、データをストリームのシャード全体に均等に分散できる。",
-      "examPoint": "パーティションキーの値の数は、通常、シャードの数よりずっと多いことが望ましい。",
+      "text": "パーティションキーは、既定では、レコードを入れるシャードを決めるために使われる。この方式では、パーティションキーの値の数は、通常、シャードの数よりずっと多くするべきである。十分な数のパーティションキーがあると、データをストリームのシャード全体に均等に分散できる。",
+      "examPoint": "パーティションキーで書き込み先のシャードを決める場合、キーの値の数は、通常、シャードの数よりずっと多いことが望ましい。",
       "depth": "detail",
       "sources": [
         {
           "title": "Write data to Amazon Kinesis Data Streams",
           "url": "https://docs.aws.amazon.com/streams/latest/dev/building-producers.html"
+        },
+        {
+          "title": "PutRecord",
+          "url": "https://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutRecord.html"
         }
       ],
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-29",
+      "recheck": "default-value"
     },
     {
       "id": "kinesis-data-streams.write-rejected",
@@ -514,7 +533,7 @@
       "id": "kinesis-data-streams.put-record-ordering",
       "title": "PutRecords は、書き込むレコードの順序を保証しない",
       "kind": "constraint",
-      "text": "Kinesis Data Streams の PutRecords は、複数のレコードを 1 回のリクエストで書き込むが、レコードの順序は保証しない。1 件の書き込みが失敗しても、後続のレコードの処理は止まらないからである。ストリームから、書き込んだ順のままレコードを読み取る必要があるときは、PutRecords ではなく PutRecord を使い、同じシャードに 1 件ずつ続けて書き込む。このとき、直前のレコードを書き込んだときに返されたシーケンス番号を、次の PutRecord の SequenceNumberForOrdering に指定すると、同じクライアントから同じパーティションキーで書き込むレコードのシーケンス番号が、必ず増えていくことが保証される。",
+      "text": "Kinesis Data Streams で複数のレコードをまとめて書く PutRecords は、1 件が失敗しても後続のレコードの処理を続けるため、レコードの順序を保証しない。書き込んだ順のまま読み取る必要があるときは、PutRecord を使い、同じシャードに 1 件ずつ続けて書き込む。直前のレコードのシーケンス番号を SequenceNumberForOrdering に指定すると、同じクライアントから同じパーティションキーで書き込むレコードのシーケンス番号が、必ず増える。指定しないと、レコードは到着時刻に基づくおおまかな順序になる。",
       "depth": "detail",
       "sources": [
         {
@@ -526,7 +545,8 @@
           "url": "https://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutRecord.html"
         }
       ],
-      "checkedAt": "2026-12-28"
+      "checkedAt": "2026-12-29",
+      "recheck": "default-value"
     },
     {
       "id": "kinesis-data-streams.shared-getrecords",
@@ -577,6 +597,20 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "kinesis-data-streams.efo-one-stream",
+      "title": "拡張ファンアウトなら各自が同じストリームの全レコードを読める",
+      "kind": "feature",
+      "text": "Kinesis Data Streams の拡張ファンアウトでは、複数のコンシューマーが、それぞれ同じストリームの全シャードの全レコードを購読できる。各コンシューマーは、シャードごとに自分専用の読み取り帯域を使う。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Develop enhanced fan-out consumers with dedicated throughput",
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
     }
   ],
   "seeAlso": [
@@ -600,5 +634,5 @@
   ],
   "createdBy": "cx32",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-28"
+  "updatedAt": "2026-12-29"
 }

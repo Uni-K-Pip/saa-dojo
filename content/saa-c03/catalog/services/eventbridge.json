@@ -290,10 +290,9 @@
     },
     {
       "id": "eventbridge.retry-policy",
-      "title": "ターゲットへの配信は既定で 24 時間・最大 185 回再試行する",
+      "title": "ルールの配信の再試行は既定で 24 時間・最大 185 回",
       "kind": "quota",
-      "text": "ターゲットへの配信が再試行できるエラーで失敗すると、EventBridge は再試行する。既定では 24 時間、最大 185 回、指数バックオフとジッターつきで再試行し、ターゲットごとの再試行ポリシーで時間と回数を変えられる。再試行を使い切ったイベントは破棄される。",
-      "trap": "再試行を使い切ったイベントは、DLQ を付けていなければ失われる。",
+      "text": "EventBridge のルールで、ターゲットへの配信が再試行できるエラーで失敗すると、EventBridge は再試行する。既定では 24 時間、最大 185 回、指数バックオフとジッターつきで再試行し、ターゲットごとの再試行ポリシーで時間と回数を変えられる。再試行を使い切っても配信できなかったイベントは、デッドレターキュー（DLQ）を設定していなければ失われ、設定していればそこで受け取れる。",
       "depth": "core",
       "sources": [
         {
@@ -301,7 +300,7 @@
           "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-29",
       "recheck": "default-value"
     },
     {
@@ -614,9 +613,9 @@
     },
     {
       "id": "eventbridge.scheduler-execution-role",
-      "title": "Scheduler の実行ロールに要る権限",
+      "title": "Scheduler の実行ロールに付ける権限",
       "kind": "constraint",
-      "text": "EventBridge Scheduler は、実行ロールと呼ぶ IAM ロールを引き受けて、ターゲットを呼び出す。多くの AWS サービスの API 操作を呼び出せるユニバーサルターゲットでは、実行ロールに、呼び出す API 操作の権限が必要である。なお、Amazon RDS の DB インスタンスの起動を許可する IAM のアクションは rds:StartDBInstance、停止を許可するアクションは rds:StopDBInstance である。",
+      "text": "EventBridge Scheduler は、実行ロールと呼ぶ IAM ロールを引き受けて、ほかの AWS サービスとやり取りする。実行ロールには、ターゲットに指定した API 操作を呼び出す権限が必要で、たとえば Amazon SQS の SendMessage がターゲットなら sqs:SendMessage を許可する。ロールの信頼ポリシーでは、Scheduler（scheduler.amazonaws.com）がロールを引き受けることを許可する。",
       "depth": "detail",
       "sources": [
         {
@@ -624,15 +623,29 @@
           "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/setting-up.html"
         },
         {
-          "title": "Using universal targets in EventBridge Scheduler",
-          "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/managing-targets-universal.html"
-        },
-        {
-          "title": "Actions, resources, and condition keys for Amazon RDS",
-          "url": "https://docs.aws.amazon.com/service-authorization/latest/reference/list_rds.html"
+          "title": "Managing targets in EventBridge Scheduler",
+          "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/managing-targets.html"
         }
       ],
-      "checkedAt": "2026-12-28"
+      "checkedAt": "2026-12-29"
+    },
+    {
+      "id": "eventbridge.scheduler-completed-quota",
+      "title": "一回限りのスケジュールは削除するまでクォータに数える",
+      "kind": "quota",
+      "text": "EventBridge Scheduler の一回限りのスケジュールは、実行してターゲットを呼び出し終えても、削除されるまで、アカウントのスケジュール数のクォータに数えられる。完了後の自動削除を設定すると、ターゲットを 1 回呼び出した後に削除される。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Schedule types in EventBridge Scheduler",
+          "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/schedule-types.html"
+        },
+        {
+          "title": "Deleting a schedule in EventBridge Scheduler",
+          "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/managing-schedule-delete.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
     }
   ],
   "seeAlso": [

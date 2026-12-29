@@ -531,10 +531,9 @@
     },
     {
       "id": "rds.storage-no-shrink",
-      "title": "割り当てたストレージは縮小できない",
+      "title": "既存のストレージボリュームは縮小できない",
       "kind": "constraint",
-      "text": "RDS の DB インスタンスは、一度割り当てたストレージを modify-db-instance などの設定変更で減らせない。自動スケーリングでも縮小はされない。縮小するには、小さなストレージの green 環境を作るブルー/グリーンデプロイか、新しいインスタンスへのデータ移行が必要になる。",
-      "examPoint": "ストレージの縮小は設定変更では不可。新しい小さなインスタンスへ移行する。",
+      "text": "RDS の DB インスタンスは、一度割り当てたストレージボリュームの容量を modify-db-instance などの設定変更で減らせない。自動スケーリングでも縮小はされない。縮小するには、ストレージの小さい新しい DB インスタンスへデータを移すか、DB エンジンが対応していればブルー/グリーンデプロイで小さいストレージの green データベースを作って昇格する。",
       "depth": "core",
       "sources": [
         {
@@ -542,7 +541,7 @@
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "rds.blue-green",
@@ -983,7 +982,7 @@
       "id": "rds.increase-io-capacity",
       "title": "RDS の DB インスタンスの I/O の能力を増やす方法",
       "kind": "feature",
-      "text": "RDS の DB インスタンスの I/O の能力は、I/O の能力が高い DB インスタンスクラスへの移行や、必要な増加の幅に応じた、汎用 SSD から Provisioned IOPS SSD へのストレージの変更で増やせる。AWS のガイドラインは、Provisioned IOPS SSD に変えるなら、それに最適化されたクラスも使うよう求めている。汎用 SSD の gp3 では、ストレージボリュームのサイズがエンジンごとのしきい値以上なら（RDS for SQL Server では利用できるどのサイズでも）、IOPS を追加できる。",
+      "text": "RDS の DB インスタンスの I/O の能力は、I/O の能力が高いインスタンスクラスへの移行で増やせる。必要な増加の幅によっては、ストレージを汎用 SSD から Provisioned IOPS SSD に変える方法もある。AWS のガイドラインは、Provisioned IOPS SSD に変えるなら、それに最適化されたクラスも使うよう求めている。汎用 SSD の gp3 の DB インスタンスでは、ストレージボリュームのサイズがエンジンごとのしきい値以上なら、IOPS とスループットを追加できる。RDS for SQL Server では、利用できるどのサイズでも追加できる。",
       "depth": "detail",
       "sources": [
         {
@@ -995,7 +994,7 @@
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Storage.html"
         }
       ],
-      "checkedAt": "2026-12-28"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "rds.stop-period",
@@ -1501,6 +1500,24 @@
         }
       ],
       "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "rds.start-time",
+      "title": "停止した DB の起動は数時間かかることもある",
+      "kind": "constraint",
+      "text": "一時停止した RDS の DB インスタンスを起動するときは復旧処理が必要で、起動に数分から数時間かかることがある。起動時間は、インスタンスクラス、ネットワークの状態、DB エンジンの種類、データベースの大きさ、停止した時のデータベースの状態などで変わる。可用性の計画を立てるときは、このばらつきを考慮することが推奨されている。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Starting an Amazon RDS DB instance that was previously stopped",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StartInstance.html"
+        },
+        {
+          "title": "Stopping an Amazon RDS DB instance temporarily",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
     }
   ],
   "references": [
@@ -1515,5 +1532,5 @@
   ],
   "createdBy": "sc4",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-28"
+  "updatedAt": "2026-12-29"
 }

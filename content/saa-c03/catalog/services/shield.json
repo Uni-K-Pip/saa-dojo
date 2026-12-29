@@ -100,17 +100,22 @@
     },
     {
       "id": "shield.explicit-protection",
-      "title": "保護は指定したリソースにだけ有効になる",
+      "title": "Shield Advanced は、契約しただけでは保護が始まらない",
       "kind": "constraint",
-      "text": "Shield Advanced の保護は、Shield Advanced で明示的に指定したリソースか、AWS Firewall Manager の Shield Advanced ポリシーで保護するリソースにだけ有効になる。Shield Advanced は、リソースを自動では保護しない。",
+      "text": "Shield Advanced は、契約しただけでは、リソースの保護が始まらない。Shield Advanced で対象を明示的に指定するか、AWS Firewall Manager の Shield Advanced ポリシーを使って、保護を有効にする。Firewall Manager を使うと、新しいアカウントやリソースにも Shield Advanced の保護を自動で適用できる。",
       "depth": "core",
+      "recheck": "default-value",
       "sources": [
         {
           "title": "List of AWS resources that AWS Shield Advanced protects",
           "url": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-protected-resources.html"
+        },
+        {
+          "title": "AWS Shield Advanced capabilities and options",
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-capabilities.html"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "shield.protected-resources",
@@ -185,15 +190,19 @@
       "id": "shield.advanced-pricing",
       "title": "Shield Advanced は 1 年の契約と月額料金",
       "kind": "pricing",
-      "text": "Shield Advanced は有料のサブスクリプションで、1 年間の利用の約束が必要になる。月額料金に加えて、CloudFront、ELB、EC2、Global Accelerator からのデータ転送アウトに基づく使用料がかかる。",
+      "text": "Shield Advanced は有料のサブスクリプションで、1 年間の利用の約束が必要になる。月額料金に加えて、保護を有効にした CloudFront、ELB、EC2、Global Accelerator のリソースからのデータ転送アウトに応じた使用料がかかる。",
       "depth": "core",
       "sources": [
         {
           "title": "AWS Shield Advanced DDoS Protection Pricing",
           "url": "https://aws.amazon.com/shield/pricing/"
+        },
+        {
+          "title": "FAQs | AWS Shield | Amazon Web Services (AWS)",
+          "url": "https://aws.amazon.com/shield/faqs/"
         }
       ],
-      "checkedAt": "2026-11-21"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "shield.l7am-superseded",
