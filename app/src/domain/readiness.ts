@@ -31,6 +31,11 @@ export interface Condition {
   detail: string;
 }
 
+/** 丸めた結果が 100% でも、未達の条件は 99% までにする。 */
+export function conditionPercent({ achieved, progress }: Condition): number {
+  return Math.min(achieved ? 100 : 99, Math.round(progress * 100));
+}
+
 export interface DomainStat {
   domain: number;
   /** 難易度 2〜3 の初回回答 */

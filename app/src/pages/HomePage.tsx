@@ -1,46 +1,83 @@
-import { use, useMemo } from 'react';
+import { use, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Link } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { loadBlueprint, loadFlashcards, loadQuestionIndex } from '../content/loader';
 import { buildFlashcardSchedule, flashcardQueue } from '../domain/flashcards';
-import { answeredToday, computeReadiness, dailyGoal } from '../domain/readiness';
+import { answeredToday, computeReadiness, conditionPercent, dailyGoal } from '../domain/readiness';
 import { buildConceptSchedule, dueConcepts } from '../domain/review';
+import type { PracticeSession } from '../domain/session';
 import { endOfDay } from '../domain/srs';
-import { activeSessions, sessionPath } from '../state/sessions';
+import { activeSessions, dismissPracticeSession, sessionPath } from '../state/sessions';
 import { useStudy } from '../state/study';
 import { useNow } from '../state/useNow';
+import { useSaveAction } from '../state/useSaveAction';
 import { BackupReminder } from '../components/BackupReminder';
 import { CourseNextStep } from '../components/CourseNextStep';
+import { SaveError } from '../components/SaveError';
 import { withWordBreaks } from '../components/word-breaks';
 
-function ResumeCard() {
+const RESUME_LIMIT = 3;
+const startTime = new Intl.DateTimeFormat('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+function DismissPractice({ session, onRemoved }: { session: PracticeSession; onRemoved: () => void }) {
+  const { busy, error, run } = useSaveAction('一覧から外せませんでした。もう一度お試しください。');
+  const remove = () => run(async () => {
+    await dismissPracticeSession(session.id);
+    onRemoved();
+  });
+  return (
+    <>
+      <button type="button" className="btn small" aria-label={`${session.title} を一覧から外す`} disabled={busy} onClick={remove}>
+        一覧から外す
+      </button>
+      <SaveError text={error} />
+    </>
+  );
+}
+
+function ResumeCard({ homeHeading }: { homeHeading: RefObject<HTMLHeadingElement | null> }) {
   const sessions = useLiveQuery(() => activeSessions(), []);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [removedId, setRemovedId] = useState<string | null>(null);
+  useEffect(() => {
+    // 保存後、一覧にも反映されてから、残っている見出しに移す。
+    if (!removedId || !sessions || sessions.some((s) => s.id === removedId)) return;
+    (heading.current ?? homeHeading.current)?.focus();
+    setRemovedId(null);
+  }, [removedId, sessions, homeHeading]);
+
   if (!sessions || sessions.length === 0) return null;
   const current = new Set(use(loadQuestionIndex()).map((q) => q.id));
   return (
     <section className="card" aria-labelledby="resume-h">
-      <h2 id="resume-h">続きから再開</h2>
+      <h2 id="resume-h" ref={heading} tabIndex={-1}>続きから再開</h2>
       <ul className="list">
-        {sessions.slice(0, 3).map((s) => {
+        {sessions.slice(0, RESUME_LIMIT).map((s) => {
           const ids = s.kind === 'mock' ? s.questionIds.filter((id) => current.has(id)) : s.questionIds;
           const done = s.kind === 'mock' ? ids.filter((id) => s.answers[id]?.length).length : Object.keys(s.results).length;
           return (
             <li key={s.id} className="row-between">
-              <span>
+              <div>
                 {withWordBreaks(s.title)}（{done} / {ids.length} 問）
-              </span>
-              <Link className="btn small primary" to={sessionPath(s)}>
-                再開
-              </Link>
+                <div className="small muted">{startTime.format(s.createdAt)} に開始</div>
+              </div>
+              <div className="btn-row" style={{ margin: 0 }}>
+                <Link className="btn small primary" to={sessionPath(s)}>
+                  再開
+                </Link>
+                {s.kind === 'practice' && <DismissPractice session={s} onRemoved={() => setRemovedId(s.id)} />}
+              </div>
             </li>
           );
         })}
       </ul>
+      {sessions.length > RESUME_LIMIT && <div className="small muted">ほか {sessions.length - RESUME_LIMIT} 件</div>}
     </section>
   );
 }
 
 export default function HomePage() {
+  const heading = useRef<HTMLHeadingElement>(null);
   const index = use(loadQuestionIndex());
   const blueprint = use(loadBlueprint());
   const decks = use(loadFlashcards());
@@ -51,13 +88,16 @@ export default function HomePage() {
   const cards = useMemo(() => flashcardQueue(decks, buildFlashcardSchedule(events), now, settings.newCardsPerDay), [decks, events, now, settings.newCardsPerDay]);
   const learnable = index.filter((q) => q.pool === 'practice' || q.pool === 'basics');
   const unanswered = learnable.filter((q) => !history.questions.has(q.id)).length;
-  const goal = dailyGoal({ dailyGoal: settings.dailyGoal, examDate: settings.examDate, unanswered, now });
+  // 今日はじめて解いた問題も数に入れて、解くたびに今日の目標が下がらないようにする
+  const today0 = new Date(now).setHours(0, 0, 0, 0);
+  const unansweredThisMorning = learnable.filter((q) => (history.questions.get(q.id)?.first.at ?? Infinity) >= today0).length;
+  const goal = dailyGoal({ dailyGoal: settings.dailyGoal, examDate: settings.examDate, unanswered: unansweredThisMorning, now });
   const today = answeredToday(events, now);
   const isNew = events.length === 0;
 
   return (
     <div>
-      <h1>SAA Dojo</h1>
+      <h1 ref={heading} tabIndex={-1}>SAA Dojo</h1>
       <p className="muted">AWS 認定ソリューションアーキテクト – アソシエイト（SAA-C03）の非公式学習アプリ</p>
       <BackupReminder />
       {isNew && (
@@ -77,7 +117,7 @@ export default function HomePage() {
           </div>
         </section>
       )}
-      <ResumeCard />
+      <ResumeCard homeHeading={heading} />
       <CourseNextStep />
 
       <section className="card" aria-labelledby="today-h">
@@ -141,7 +181,7 @@ export default function HomePage() {
               <span>
                 <span className={`badge ${c.achieved ? 'ok' : 'pending'}`}>{c.achieved ? '達成' : '未達'}</span> {c.label}
               </span>
-              <span className="small muted">{Math.round(c.progress * 100)}%</span>
+              <span className="small muted">{conditionPercent(c)}%</span>
             </li>
           ))}
         </ul>

@@ -46,8 +46,9 @@ export function drillSources(questions: readonly Question[]): DrillSource[] {
   return out;
 }
 
-const norm = (s: string) => s.replace(/\s+/g, '');
-const normCue = (cue: string) => cue.replace(/[\s「」]+/g, '');
+// 全角と半角、空白の書き方だけが違うものは、同じ文とみなす
+const norm = (s: string) => s.normalize('NFKC').replace(/\s+/g, '');
+const normCue = (cue: string) => norm(cue).replace(/[「」]+/g, '');
 
 /**
  * count 問のドリルを作る。誤りの選択肢は別の問題の設計から選ぶ（同じ判断軸のものを優先して紛らわしくする）。

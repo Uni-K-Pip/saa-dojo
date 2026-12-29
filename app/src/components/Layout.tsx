@@ -1,5 +1,5 @@
-import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router';
 import { loadManifest } from '../content/loader';
 import { ErrorBoundary } from './ErrorBoundary';
 
@@ -85,7 +85,16 @@ function SideNav() {
 
 export function Layout({ toast }: { toast?: ReactNode }) {
   const location = useLocation();
+  const navigation = useNavigationType();
   const mainRef = useRef<HTMLElement>(null);
+  // 前の画面を下まで読んでいても、次の画面は頭から見せる。「戻る」「進む」ではブラウザーが元の位置に戻すので触らない。
+  // 同じ画面の中の移動（検索や絞り込み）では動かさない
+  const shownPath = useRef(location.pathname);
+  useLayoutEffect(() => {
+    if (shownPath.current === location.pathname) return;
+    shownPath.current = location.pathname;
+    if (navigation !== 'POP') window.scrollTo?.(0, 0);
+  }, [location.pathname, navigation]);
   return (
     <div className="app">
       <a

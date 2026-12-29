@@ -3,13 +3,23 @@ import { db } from '../db/db';
 import { uuid } from '../domain/events';
 import type { MockSession, PracticeSession, SessionRecord } from '../domain/session';
 
-export async function updateSession<T extends SessionRecord>(id: string, fn: (s: T) => T): Promise<T | undefined> {
+/** 更新が不要なときは fn から null を返すと、更新日時も変えない。 */
+export async function updateSession<T extends SessionRecord>(id: string, fn: (s: T) => T | null): Promise<T | undefined> {
   return db.transaction('rw', db.sessions, async () => {
     const s = (await db.sessions.get(id)) as T | undefined;
     if (!s) return undefined;
-    const next = { ...fn(s), updatedAt: Date.now() };
+    const changed = fn(s);
+    if (!changed) return s;
+    const next = { ...changed, updatedAt: Date.now() };
     await db.sessions.put(next);
     return next;
+  });
+}
+
+export async function dismissPracticeSession(id: string): Promise<void> {
+  await updateSession(id, (s) => {
+    if (s.kind !== 'practice' || s.finishedAt !== undefined) return null;
+    return { ...s, finishedAt: Date.now() };
   });
 }
 

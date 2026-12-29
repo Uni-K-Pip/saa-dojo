@@ -39,8 +39,10 @@ export default function ReviewPage() {
   }, [schedule, now]);
   const items = itemIndex(blueprint);
 
+  // 重なる問題の選び方で数が変わるので、ボタンに出した数と同じ組を出す
+  const picks = useMemo(() => pickReviewQuestions(due, index, history, limit, randomRng()).picks, [due, index, history, limit]);
+
   async function start() {
-    const { picks } = pickReviewQuestions(due, index, history, limit, randomRng());
     if (picks.length === 0) return;
     await run(async () => {
       const id = await createPracticeSession({
@@ -53,7 +55,7 @@ export default function ReviewPage() {
     });
   }
 
-  const startable = pickReviewQuestions(due, index, history, limit, () => 0.5).picks.length;
+  const startable = picks.length;
 
   return (
     <div>
