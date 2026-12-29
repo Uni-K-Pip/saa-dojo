@@ -9,6 +9,7 @@ import * as review from '../domain/review';
 import { mulberry32 } from '../domain/rng';
 import type { PracticeSession } from '../domain/session';
 import { StudyProvider } from '../state/study';
+import { setContentFetcher } from '../content/loader';
 import { answer, event, makeContentFiles, makeQuestion } from '../test/fixtures';
 import { renderApp, resetDb, useFakeContent } from '../test/render';
 
@@ -98,6 +99,31 @@ describe('画面を移ったときの位置', () => {
     expect([...document.querySelectorAll('details[data-question]')].map((d) => (d as HTMLDetailsElement).open)).toEqual([false, true]);
     expect(scroll).toHaveBeenLastCalledWith(0, 1234);
   });
+});
+
+it('結果を開き直してすぐ解説を開いても、読み込みの間、結果の画面を消さない', async () => {
+  const user = userEvent.setup();
+  const q = makeQuestion({ id: 'saa-1.1-t-001' });
+  const files: Record<string, unknown> = makeContentFiles([q]);
+  let finish = () => {};
+  const waiting = new Promise<void>((ok) => { finish = ok; });
+  setContentFetcher(async (path) => {
+    if (path.includes('catalog')) await waiting;
+    if (!(path in files)) throw new Error(`not found: ${path}`);
+    return structuredClone(files[path]);
+  });
+  const now = Date.now();
+  const session: PracticeSession = {
+    id: 's', kind: 'practice', mode: 'practice', title: '演習', questionIds: [q.id], index: 1, createdAt: now, updatedAt: now, finishedAt: now,
+    results: { [q.id]: { selected: ['a'], confidence: 'sure', correct: true, answerEventId: 'e', durationMs: 1 } },
+  };
+  await db.sessions.put(session);
+  renderApp('/session/s');
+  await user.click(await screen.findByText(/問 1（タスク/));
+  expect(await screen.findByText('読み込み中…')).toBeVisible();
+  expect(screen.getByRole('heading', { name: '演習の結果' })).toBeVisible();
+  await act(async () => finish());
+  expect(await screen.findByText('選択肢ごとの理由')).toBeInTheDocument();
 });
 
 it('復習は、ボタンに出した数と同じ組の問題を出す', async () => {

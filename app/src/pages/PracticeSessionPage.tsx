@@ -1,5 +1,5 @@
 // 演習・復習・基礎講座・レッスンの確認問題を1問ずつ解く画面
-import { use, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { Suspense, use, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
@@ -268,7 +268,12 @@ function SummaryRow({ session, id, q, position, defaultOpen }: {
     <li>
       <details className="card" data-question={id} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary style={{ cursor: 'pointer', minHeight: 44 }}>{row}</summary>
-        {open && <PracticeFeedback q={q} order={optionOrder(session.id, q)} result={result} position={position} />}
+        {/* 再読み込みの直後は解説の材料を読む間がある。画面全体を読み込み中に替えると、位置が頭へ飛ぶ */}
+        {open && (
+          <Suspense fallback={<p role="status">読み込み中…</p>}>
+            <PracticeFeedback q={q} order={optionOrder(session.id, q)} result={result} position={position} />
+          </Suspense>
+        )}
       </details>
     </li>
   );
