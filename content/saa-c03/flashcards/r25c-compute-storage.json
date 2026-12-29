@@ -540,7 +540,7 @@
     {
       "id": "fc-r25c-081",
       "front": "VPC エンドポイント経由の S3 アクセスを絞りたい。バケットポリシーの aws:SourceIp に、接続元のプライベート IP アドレスを書けばよい？",
-      "back": "それでは制限にならない。VPC エンドポイント経由のリクエストには aws:SourceIp が含まれず、このキーは公開 IP アドレスの範囲にしか使えない。代わりに、aws:SourceVpce、aws:SourceVpc、aws:VpcSourceIp を使う。",
+      "back": "aws:SourceIp では、接続元のプライベート IP アドレスで絞れない。このキーは公開 IP アドレス用で、VPC エンドポイント経由のリクエストには含まれない。代わりに、aws:SourceVpce で経由するエンドポイントを、または aws:SourceVpc でそのエンドポイントがある VPC を絞る。接続元の IP アドレスも絞るなら、aws:VpcSourceIp を、aws:SourceVpc、aws:SourceVpce、aws:SourceVpcArn のどれかと一緒に使う。",
       "taskStatements": [
         "1.1",
         "1.3"

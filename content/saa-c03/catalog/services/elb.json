@@ -534,8 +534,8 @@
       "id": "elb.alb-weighted-target-groups",
       "title": "重み付きターゲットグループ",
       "kind": "feature",
-      "text": "forward アクションに複数のターゲットグループを指定する場合、それぞれに 0〜999 の重みを付ける。リクエストは重みの比率で分配される。重み付きの forward アクションでスティッキーセッションを保つには、アクションのターゲットグループスティッキネスを有効にする。",
-      "examPoint": "複数のターゲットグループに重みを付けると、その比率でリクエストが分配される。",
+      "text": "forward アクションに複数のターゲットグループを指定する場合、それぞれに 0〜999 の重みを付ける。アクションのターゲットグループスティッキネスを有効にしていなければ、そのルールに一致するリクエストは、重みの比率で分配される。スティッキーセッションを保つには、これを有効にする。有効にすると、ALB は、リクエストを最初に振り分けるときに、重みに基づいて選んだターゲットグループの情報を入れた Cookie をクライアントへの応答に付ける。スティッキネスが有効なこのルールに一致し、この Cookie をそのまま含むリクエストは、Cookie が示すターゲットグループに送られる。",
+      "examPoint": "ALB の重み付きの転送ルールでは、ターゲットグループスティッキネスを使わなければ、そのルールに一致するリクエストが、重みの比率で複数のターゲットグループに分配される。",
       "depth": "core",
       "sources": [
         {
@@ -543,7 +543,25 @@
           "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-action-types.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-29"
+    },
+    {
+      "id": "elb.alb-rule-edit",
+      "title": "ALB のリスナールールは、いつでも編集できる",
+      "kind": "feature",
+      "text": "ALB では、リスナールールのアクションや、ルールに設定した条件をいつでも編集できる。複数のターゲットグループへ転送するルールでは、各ターゲットグループの重みも変更できる。ルールの変更はすぐには反映されず、更新のあとの短い間は、前の設定でリクエストが振り分けられることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Edit a listener rule for your Application Load Balancer",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-rule.html"
+        },
+        {
+          "title": "Action types for listener rules",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-action-types.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "elb.alb-target-types",

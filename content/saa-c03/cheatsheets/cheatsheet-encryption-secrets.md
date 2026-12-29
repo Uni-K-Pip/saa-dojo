@@ -27,7 +27,7 @@ createdBy: x
 | AWS CloudHSM | 自分だけが使える専用のハードウェアセキュリティモジュール（HSM） | 鍵を自分だけで管理する規制への対応、TLS の処理の一部の肩代わり、データベースの透過的データ暗号化（TDE）の鍵の保管 |
 | AWS Secrets Manager | データベースのパスワードや API キーを保管する。自動ローテーションを設定できる | アプリケーションの認証情報の管理 |
 | AWS Systems Manager Parameter Store | 設定値や秘密情報を階層的に保管する。SecureString の値は暗号化される | 設定値、暗号化した文字列（SecureString） |
-| AWS Certificate Manager（ACM） | SSL/TLS 証明書を発行する。DNS 検証で発行した証明書は、サービスで使い続け、検証用の CNAME レコードを残しておけば、自動で更新する | Elastic Load Balancing、CloudFront、API Gateway（カスタムドメイン名）の HTTPS |
+| AWS Certificate Manager（ACM） | SSL/TLS 証明書を発行する。DNS 検証で発行した証明書は、ACM の連携サービスで使い続け、検証用の CNAME レコードを残しておけば、自動で更新する | Elastic Load Balancing、CloudFront、API Gateway（カスタムドメイン名）の HTTPS |
 
 ## KMS と CloudHSM
 
