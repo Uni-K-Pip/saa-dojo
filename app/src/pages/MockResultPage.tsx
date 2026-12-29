@@ -1,6 +1,8 @@
 // 模擬試験の結果: ドメイン別の正答率、1問あたりの時間、全問の解説
 import { use, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigationType, useParams } from 'react-router';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../db/db';
 import { appendEvent } from '../db/repo';
 import { fileKeysFor, loadBlueprint, loadQuestionIndex, loadQuestionMap } from '../content/loader';
 import type { QuestionMeta } from '../content/types';
@@ -22,6 +24,14 @@ export default function MockResultPage() {
   const { events } = useStudy();
   const index = use(loadQuestionIndex());
   const report = useMemo(() => mockReport(events, id, index), [events, id, index]);
+  const local = useLiveQuery(async () => {
+    let flags: Record<string, boolean> = {};
+    try {
+      const session = await db.sessions.get(id);
+      if (session?.kind === 'mock') flags = session.flags ?? {};
+    } catch { /* 端末の記録が読めなくても、回答に残っているフラグは表示する */ }
+    return { id, flags };
+  }, [id]);
   if (!report) {
     return (
       <div className="card">
@@ -32,7 +42,9 @@ export default function MockResultPage() {
       </div>
     );
   }
-  return <MockResultView key={`${id}:${key}`} report={report} index={index} />;
+  // 未回答のフラグもそろってから、絞り込みと開いていた解説を復元する。
+  if (local?.id !== id) return <div className="page-loading" role="status">読み込み中…</div>;
+  return <MockResultView key={`${id}:${key}`} report={report} index={index} flags={local.flags} />;
 }
 
 type Filter = 'all' | 'wrong' | 'flagged' | 'unanswered';
@@ -43,6 +55,7 @@ function useResultPosition(sessionId: string) {
   const entry = useLocation().key;
   const key = `mock-result:${sessionId}:${entry}`;
   const navigation = useNavigationType();
+  const heading = useRef<HTMLHeadingElement>(null);
   const section = useRef<HTMLElement>(null);
   const [saved] = useState<ResultPosition | null>(() => {
     if (navigation !== 'POP') return null;
@@ -69,6 +82,8 @@ function useResultPosition(sessionId: string) {
       for (const detail of el.querySelectorAll<HTMLDetailsElement>('details[data-question]')) {
         detail.open = saved.open.includes(detail.dataset.question!);
       }
+    } else {
+      heading.current?.focus({ preventScroll: true });
     }
     window.scrollTo(0, saved?.y ?? 0);
     let left = false;
@@ -86,7 +101,7 @@ function useResultPosition(sessionId: string) {
       leave();
     };
   }, [saved, entry]);
-  return { section, filter, setFilter };
+  return { heading, section, filter, setFilter };
 }
 
 const OTHER_CONDITIONS = '解いた問題の正誤と自信度は、ほかの条件に入ります。';
@@ -108,7 +123,7 @@ function readinessNote(result: MockResultEvent, events: readonly AppEvent[], pct
   return '2回目以降の結果は、合格準備度の条件 1（保留模試 A・B の結果）には使いません。';
 }
 
-function MockResultView({ report, index }: { report: MockReport; index: QuestionMeta[] }) {
+function MockResultView({ report, index, flags }: { report: MockReport; index: QuestionMeta[]; flags: Record<string, boolean> }) {
   const { result } = report;
   const { events, history } = useStudy();
   const blueprint = use(loadBlueprint());
@@ -116,29 +131,28 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
   const missingCount = report.questions.filter(({ questionId }) => !questions.has(questionId)).length;
   const lessons = use(loadLessons());
   const catalog = useCatalogContext();
-  const { section, filter, setFilter } = useResultPosition(result.sessionId);
+  const { heading, section, filter, setFilter } = useResultPosition(result.sessionId);
   const pct = Math.round((result.correct / Math.max(1, result.total)) * 100);
   const domainName = (d: number) => blueprint?.domains.find((x) => x.id === d)?.nameJa ?? (d === 0 ? '基礎' : `ドメイン ${d}`);
   const note = readinessNote(result, events, pct);
 
-  const rows = report.questions
-    .map((r, i) => ({ ...r, i }))
-    .filter((r) => {
-      if (filter === 'wrong') return !!r.answer && !r.correct;
-      if (filter === 'flagged') return !!r.answer?.flagged;
-      if (filter === 'unanswered') return !r.answer;
-      return true;
-    });
+  const items = report.questions.map((r, i) => ({ ...r, i, reviewFlag: r.answer?.flagged || flags[r.questionId] }));
+  const rows = items.filter((r) => {
+    if (filter === 'wrong') return !!r.answer && !r.correct;
+    if (filter === 'flagged') return r.reviewFlag;
+    if (filter === 'unanswered') return !r.answer;
+    return true;
+  });
   const FILTERS: [Filter, string][] = [
     ['all', `すべて（${report.questions.length}）`],
     ['wrong', `不正解（${report.questions.filter((r) => r.answer && !r.correct).length}）`],
-    ['flagged', `フラグ（${report.questions.filter((r) => r.answer?.flagged).length}）`],
+    ['flagged', `フラグ（${items.filter((r) => r.reviewFlag).length}）`],
     ['unanswered', `未回答（${report.questions.filter((r) => !r.answer).length}）`],
   ];
 
   return (
     <div>
-      <h1>{mockKindLabel(result.kind)}の結果</h1>
+      <h1 ref={heading} tabIndex={-1}>{mockKindLabel(result.kind)}の結果</h1>
       <section className="card">
         <div className="stat-grid">
           <div className="stat">
@@ -220,13 +234,14 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
           ))}
         </div>
         {rows.length === 0 && <p className="muted">該当する問題はありません。</p>}
-        {rows.map(({ questionId, answer, correct, i }) => {
+        {rows.map(({ questionId, answer, correct, i, reviewFlag }) => {
           const q = questions.get(questionId);
           const badge = <span className={`badge ${correct ? 'ok' : 'ng'}`}>{answer ? (correct ? '正解' : '不正解') : '未回答'}</span>;
+          const marker = reviewFlag && <span aria-label="見直しフラグ"> ⚑</span>;
           if (!q) {
             return (
               <div key={questionId} className="card small muted">
-                {badge} 問 {i + 1}: この問題（{withWordBreaks(questionId)}）は現在のコンテンツにありません。
+                {badge} 問 {i + 1}: この問題（{withWordBreaks(questionId)}）は現在のコンテンツにありません。{marker}
               </div>
             );
           }
@@ -238,7 +253,7 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
                 <span>
                   {badge} 問 {i + 1}{' '}
                   <span className="small muted">タスク {q.taskStatement}</span>
-                  {answer?.flagged && <span aria-label="見直しフラグ"> ⚑</span>}
+                  {marker}
                 </span>
                 <span className="small muted">{answer ? formatDuration(answer.durationMs) : '—'}</span>
               </summary>

@@ -69,6 +69,27 @@ function MockRunner({ session }: { session: MockSession }) {
   const { error, run } = useSaveAction('提出できませんでした。もう一度お試しください。');
   const total = session.questionIds.length;
   const currentQid = session.questionIds[Math.min(session.index, total - 1)] ?? null;
+  const questionRef = useRef<HTMLDivElement>(null);
+  const reviewRef = useRef<HTMLHeadingElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const movingTo = useRef<string | null>(null);
+
+  useEffect(() => {
+    // 見直しから別の問題を選んだとき、保存が反映されるまで前の問題を読み上げない。
+    if (view !== 'question' || (movingTo.current && movingTo.current !== currentQid)) return;
+    movingTo.current = null;
+    questionRef.current?.focus({ preventScroll: true });
+  }, [view, currentQid]);
+
+  useEffect(() => {
+    if (view === 'review') reviewRef.current?.focus({ preventScroll: true });
+  }, [view]);
+
+  useEffect(() => {
+    (confirming ? dialogRef : submitRef).current?.focus({ preventScroll: true });
+  }, [confirming]);
+
   // いま時間を数えている問題（見直し画面やタブが隠れている間は null）
   const timing = useRef<{ qid: string | null; at: number }>({ qid: currentQid, at: Date.now() });
 
@@ -147,6 +168,7 @@ function MockRunner({ session }: { session: MockSession }) {
 
   const goTo = (i: number) => {
     const qid = session.questionIds[i] ?? null;
+    movingTo.current = view === 'review' && qid !== currentQid ? qid : null;
     setView('question');
     setConfirming(false);
     void update((s) => ({ ...withElapsed(s, qid), index: i }));
@@ -206,7 +228,7 @@ function MockRunner({ session }: { session: MockSession }) {
       <div>
         {header}
         <section className="card" aria-labelledby="review-h">
-          <h2 id="review-h" style={{ marginTop: 0 }}>
+          <h2 ref={reviewRef} tabIndex={-1} id="review-h" style={{ marginTop: 0 }}>
             見直し
           </h2>
           <p>
@@ -246,7 +268,7 @@ function MockRunner({ session }: { session: MockSession }) {
           )}
         </section>
         {confirming ? (
-          <div className="notice warn" role="alertdialog" aria-labelledby="confirm-h">
+          <div ref={dialogRef} tabIndex={-1} className="notice warn" role="alertdialog" aria-labelledby="confirm-h">
             <p id="confirm-h">
               <strong>提出しますか？</strong>
               {mismatches.length > 0 && ` 選んだ数が合わない ${mismatches.length} 問は、このまま提出すると不正解になります。`}
@@ -267,7 +289,7 @@ function MockRunner({ session }: { session: MockSession }) {
             <button type="button" className="btn" onClick={() => goTo(session.index)}>
               問題に戻る
             </button>
-            <button type="button" className="btn primary" onClick={() => setConfirming(true)}>
+            <button ref={submitRef} type="button" className="btn primary" onClick={() => setConfirming(true)}>
               提出する
             </button>
           </div>
@@ -283,11 +305,13 @@ function MockRunner({ session }: { session: MockSession }) {
       <div className="progress" aria-hidden="true" style={{ marginBottom: 12 }}>
         <span style={{ width: `${(answeredCount / Math.max(1, graded)) * 100}%` }} />
       </div>
-      {q ? (
-        <MockQuestion key={q.id} session={session} q={q} position={`問 ${session.index + 1} / ${total}`} update={updateAnswer} />
-      ) : (
-        <div className="card">この問題は現在のコンテンツにありません。採点には含めません。次へ進んでください。</div>
-      )}
+      <div key={currentQid} ref={questionRef} tabIndex={-1} style={{ outline: 'none' }} className="card">
+        {q ? (
+          <MockQuestion session={session} q={q} position={`問 ${session.index + 1} / ${total}`} update={updateAnswer} />
+        ) : (
+          'この問題は現在のコンテンツにありません。採点には含めません。次へ進んでください。'
+        )}
+      </div>
       <div className="sticky-actions">
         <button type="button" className="btn" disabled={session.index === 0} onClick={() => goTo(session.index - 1)}>
           ← 前へ
@@ -328,12 +352,15 @@ function MockQuestion({
   const selected = session.answers[q.id] ?? [];
   const flagged = !!session.flags[q.id];
   return (
-    <div className="card">
+    <>
       <QuestionView
         q={q}
         order={order}
         selected={selected}
-        onSelect={(ids) => void update((s) => ({ ...s, answers: { ...s.answers, [q.id]: ids } }))}
+        onSelect={(next) => void update((s) => {
+          const ids = typeof next === 'function' ? next(s.answers[q.id] ?? []) : next;
+          return { ...s, answers: { ...s.answers, [q.id]: ids } };
+        })}
         confidence={session.confidence[q.id] ?? null}
         onConfidence={(c) => void update((s) => ({ ...s, confidence: { ...s.confidence, [q.id]: c } }))}
         position={position}
@@ -344,11 +371,11 @@ function MockQuestion({
           type="button"
           className="btn small"
           aria-pressed={flagged}
-          onClick={() => void update((s) => ({ ...s, flags: { ...s.flags, [q.id]: !flagged } }))}
+          onClick={() => void update((s) => ({ ...s, flags: { ...s.flags, [q.id]: !s.flags[q.id] } }))}
         >
           {flagged ? '⚑ 見直しフラグを外す' : '⚐ 見直しフラグを付ける'}
         </button>
       </div>
-    </div>
+    </>
   );
 }
