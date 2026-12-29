@@ -155,3 +155,17 @@ it('途中の演習と模擬試験を書き出せないことを、書き出し�
   expect(await screen.findByRole('region', { name: '書き出し・読み込み' })).toHaveTextContent('途中の演習と模擬試験は、書き出したファイルに入りません');
   expect(screen.getByRole('region', { name: 'リセット' })).toHaveTextContent('途中の演習と模擬試験は書き出せません');
 });
+
+it('0 時をまたいで評価したカードも、その日の新しいカードの上限に数える', async () => {
+  const user = userEvent.setup();
+  const cards = [1, 2, 3].map((n) => ({ id: `card-${n}`, front: `表 ${n}`, back: `裏 ${n}`, services: [], status: 'verified' }));
+  useFakeContent(makeContentFiles([], { flashcards: [{ deck: 'd', title: '選び分け', cards }] }));
+  await db.events.add(event('setting', { key: 'newCardsPerDay', value: 1 }));
+  const midnight = new Date().setHours(24, 0, 0, 0);
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(midnight - 8000);
+  renderApp('/flashcards');
+  await user.click(await screen.findByRole('button', { name: /答えを見る/ }));
+  clock.mockReturnValue(midnight + 5000);
+  await user.click(screen.getByRole('button', { name: /普通/ }));
+  expect(await screen.findByText(/今日のカードは終わりました/)).toBeInTheDocument();
+});

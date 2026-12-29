@@ -1,7 +1,8 @@
 // フラッシュカード（間隔反復つき）
-import { use, useEffect, useMemo, useRef, useState } from 'react';
+import { use, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Navigate, useLocation, useNavigationType, useSearchParams } from 'react-router';
 import { loadFlashcards } from '../content/loader';
-import type { Flashcard } from '../content/types';
+import type { Flashcard, FlashcardDeck } from '../content/types';
 import { appendEvent } from '../db/repo';
 import type { FlashcardRating } from '../domain/events';
 import { buildFlashcardSchedule, flashcardQueue } from '../domain/flashcards';
@@ -25,14 +26,44 @@ interface ActiveCard {
   id: string;
   /** 選んだときの評価の回数 */
   reviews: number;
+  shown: boolean;
+}
+
+function savedCard(key: string, deck: string, decks: FlashcardDeck[]): ActiveCard | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(`flashcards:${key}`) ?? 'null');
+    if (saved?.deck !== deck) return null;
+    const { id, reviews, shown } = saved;
+    if (typeof id !== 'string' || !Number.isInteger(reviews) || typeof shown !== 'boolean') return null;
+    if (deck && !decks.find((d) => d.deck === deck)?.cards.some((c) => c.id === id)) return null;
+    return { id, reviews, shown };
+  } catch { /* 保存できない端末でも次のカードを出す */ }
+  return null;
 }
 
 export default function FlashcardsPage() {
+  const { key, pathname, search, hash, state } = useLocation();
+  // URL から直接開いた履歴のキーは毎回 default なので、履歴を増やさず固有のキーを付ける。
+  if (key === 'default') return <Navigate replace to={{ pathname, search, hash }} state={state} />;
+  return <Flashcards />;
+}
+
+function Flashcards() {
   const decks = use(loadFlashcards());
   const { events, settings } = useStudy();
-  const [deck, setDeck] = useState('');
-  const [active, setActive] = useState<ActiveCard | null>(null);
-  const now = useNow(60_000);
+  const { key } = useLocation();
+  const navigation = useNavigationType();
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('deck');
+  const urlDeck = decks.find((d) => d.deck === requested)?.deck ?? '';
+  const [entry, setEntry] = useState(key);
+  const [deck, setDeck] = useState(urlDeck);
+  const restore = () => navigation === 'POP' ? savedCard(key, urlDeck, decks) : null;
+  const [active, setActive] = useState(restore);
+  const tick = useNow(60_000);
+  // 日付をまたいだ直後に評価しても 1 日の上限を正しく数えるように、記録が増えるたびに時刻を取り直す
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const now = useMemo(() => Date.now(), [tick, events]);
   const schedule = useMemo(() => buildFlashcardSchedule(events), [events]);
   const queue = useMemo(() => flashcardQueue(decks, schedule, now, settings.newCardsPerDay, deck || undefined), [decks, schedule, now, settings.newCardsPerDay, deck]);
   const cards = useMemo(() => new Map(decks.flatMap((d) => d.cards).map((c) => [c.id, c])), [decks]);
@@ -44,9 +75,41 @@ export default function FlashcardsPage() {
   // 教材の更新でそのカードがなくなったときに、次を選ぶ
   let current = active;
   if (active ? !cards.has(active.id) || reviewsOf(active.id) !== active.reviews : next) {
-    current = next && { id: next.id, reviews: reviewsOf(next.id) };
+    current = next && { id: next.id, reviews: reviewsOf(next.id), shown: false };
     setActive(current);
   }
+
+  function selectDeck(value: string, restored: ActiveCard | null = null) {
+    setDeck(value);
+    // 保存中はデッキを替えても同じカードを残し、二重の評価を防ぐ。
+    if (!current || saving.current !== current) setActive(restored);
+  }
+
+  const syncDeck = useEffectEvent(() => {
+    if (entry === key && deck === urlDeck) return;
+    setEntry(key);
+    selectDeck(urlDeck, restore());
+  });
+  useLayoutEffect(() => { syncDeck(); }, [key, urlDeck]);
+
+  useLayoutEffect(() => {
+    // デッキの切り替えと URL の置き換えが両方済んでから、この履歴に保存する。
+    if (entry !== key || deck !== urlDeck) return;
+    try {
+      if (current) sessionStorage.setItem(`flashcards:${key}`, JSON.stringify({ deck, ...current }));
+      else sessionStorage.removeItem(`flashcards:${key}`);
+    } catch { /* 空き容量がないときも学習を続けられる */ }
+  }, [entry, key, deck, urlDeck, current]);
+
+  function changeDeck(value: string) {
+    // ルーターの更新を待たずに、選んだデッキのカードを出す。
+    selectDeck(value);
+    const query = new URLSearchParams(params);
+    if (value) query.set('deck', value);
+    else query.delete('deck');
+    setParams(query, { replace: true });
+  }
+
   const card = current && cards.get(current.id);
   const save = async (rating: FlashcardRating, durationMs: number) => {
     saving.current = current;
@@ -69,11 +132,7 @@ export default function FlashcardsPage() {
           <div className="card">
             <label className="field" style={{ marginTop: 0 }}>
               <span>デッキ</span>
-              <select value={deck} onChange={(e) => {
-                setDeck(e.target.value);
-                // 保存中のカードは、済むまで残す（替えると、戻ったときに同じカードをもう一度評価できてしまう）
-                if (saving.current !== current) setActive(null);
-              }}>
+              <select value={deck} onChange={(e) => changeDeck(e.target.value)}>
                 <option value="">すべて（{total} 枚）</option>
                 {decks.map((d) => (
                   <option key={d.deck} value={d.deck}>
@@ -90,6 +149,8 @@ export default function FlashcardsPage() {
             <CardView
               key={`${card.id}:${current.reviews}`}
               card={card}
+              shown={current.shown}
+              reveal={() => setActive({ ...current, shown: true })}
               state={schedule.get(card.id) ?? null}
               now={now}
               save={save}
@@ -105,13 +166,14 @@ export default function FlashcardsPage() {
 
 interface CardViewProps {
   card: Flashcard;
+  shown: boolean;
+  reveal: () => void;
   state: SrsState | null;
   now: number;
   save: (rating: FlashcardRating, durationMs: number) => Promise<void>;
 }
 
-function CardView({ card, state, now, save }: CardViewProps) {
-  const [shown, setShown] = useState(false);
+function CardView({ card, shown, reveal, state, now, save }: CardViewProps) {
   const { busy, error, run } = useSaveAction('評価を記録できませんでした。もう一度お試しください。');
   const startedAt = useRef(Date.now());
   const preview = useMemo(() => previewDays(state, now), [state, now]);
@@ -121,7 +183,7 @@ function CardView({ card, state, now, save }: CardViewProps) {
 
   useEffect(() => {
     revealRef.current?.focus({ preventScroll: true });
-  }, []);
+  }, [shown]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -133,7 +195,7 @@ function CardView({ card, state, now, save }: CardViewProps) {
       if (!shown && (e.key === ' ' || e.key === 'Enter')) {
         if (target?.closest('a[href], area[href], button, summary, audio[controls], video[controls], [role="button"], [role="link"], [tabindex]:not([tabindex="-1"])')) return;
         e.preventDefault();
-        setShown(true);
+        reveal();
         return;
       }
       const r = shown ? RATINGS.find((x) => x.key === e.key) : undefined;
@@ -165,7 +227,7 @@ function CardView({ card, state, now, save }: CardViewProps) {
       </div>
       {!shown ? (
         <div className="btn-row end">
-          <button ref={revealRef} type="button" className="btn primary" onClick={() => setShown(true)}>
+          <button ref={revealRef} type="button" className="btn primary" onClick={reveal}>
             答えを見る <span className="kbd">Space</span>
           </button>
         </div>

@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import type { LabMeta, MaterialBody, PatternMeta } from '../content/types';
 import { appendEvent } from '../db/repo';
 import type { NewEvent } from '../domain/events';
@@ -41,6 +41,7 @@ export function MaterialReading({
 }) {
   const { link } = useServiceLinker();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const quizHeading = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -53,7 +54,7 @@ export function MaterialReading({
     setBusy(true);
     try {
       const sid = await createPracticeSession({ mode: 'practice', title: `確認問題: ${title}`, questionIds: ids });
-      navigate(`/session/${sid}`);
+      navigate(`/session/${sid}`, { state: { backTo: pathname } });
     } catch {
       setError('確認問題を始められませんでした。もう一度お試しください。');
     } finally {

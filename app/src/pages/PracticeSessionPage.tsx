@@ -166,7 +166,7 @@ function QuestionStep({ session, q, position }: { session: PracticeSession; q: Q
   const startedAt = useRef(Date.now());
   const topRef = useRef<HTMLDivElement>(null);
 
-  const returned = useReturnPosition(q.id, topRef);
+  const returned = useReturnPosition(`${session.id}/${q.id}`, topRef);
   const restored = useRef(!!returned && !!result);
   useEffect(() => {
     if (restored.current) {
@@ -278,7 +278,7 @@ function SessionSummary({ session, questions }: { session: PracticeSession; ques
   const navigate = useNavigate();
   const from = useLocation().state?.backTo;
   const section = useRef<HTMLElement>(null);
-  const returned = useReturnPosition('summary', section);
+  const returned = useReturnPosition(`${session.id}/summary`, section);
   const answered = session.questionIds.filter((id) => session.results[id]);
   const correct = answered.filter((id) => session.results[id]?.correct);
   const wrong = answered.filter((id) => !session.results[id]?.correct);

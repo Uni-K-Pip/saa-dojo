@@ -14,19 +14,20 @@ const TIER_DEFAULTS: Tier[] = [
 
 type Field = 'cidr' | 'a' | 'b' | 'vpc';
 
-function ExploreResult({ config, fixCidr }: { config: Config; fixCidr: (field: Field, cidr: string) => void }) {
-  const result = validateInput(config);
-  const fix = result.ok ? undefined : result.error.fix;
-  const field = result.ok ? undefined : result.error.field;
+function ExploreResult({ config, fixCidr }: { config: Config | null; fixCidr: (field: Field, cidr: string) => void }) {
+  const result = config && validateInput(config);
+  const error = result && !result.ok ? result.error : undefined;
+  const { fix, field } = error ?? {};
+  const message = config ? error?.message : '使用中のアドレスの数を入れてください。';
   return (
     <>
       <div aria-live="polite" aria-atomic="true">
-        {!result.ok && <p className="cidr-error">{result.error.message}</p>}
+        {message && <p className="cidr-error">{message}</p>}
       </div>
       {fix && (field === 'cidr' || field === 'a' || field === 'b' || field === 'vpc') && (
         <button className="btn" type="button" onClick={() => fixCidr(field, fix)}>直した値を入れる（{fix}）</button>
       )}
-      {result.ok && <CidrResult config={config} output={result.output} />}
+      {config && result?.ok && <CidrResult config={config} output={result.output} />}
     </>
   );
 }
@@ -52,9 +53,10 @@ function SizeExplore({ active }: ExploreProps) {
   const [inUse, setInUse] = useState('0');
   if (!active) return null;
 
-  const config: SizeConfig = {
+  const checkAlb = alb && role === 'subnet';
+  const config: SizeConfig | null = checkAlb && inUse === '' ? null : {
     op: 'size', cidr, role,
-    ...(alb && role === 'subnet' ? { purpose: 'alb', inUse: Number(inUse) } : {}),
+    ...(checkAlb ? { purpose: 'alb', inUse: Number(inUse) } : {}),
   };
   const block = parseCidr(cidr);
 
@@ -82,7 +84,7 @@ function SizeExplore({ active }: ExploreProps) {
             <input type="checkbox" checked={alb} onChange={(event) => setAlb(event.target.checked)} /> ALB の条件を確かめる
           </label>
         )}
-        {alb && role === 'subnet' && (
+        {checkAlb && (
           <label className="cidr-field">使用中のアドレス
             <input type="number" min={0} step={1} value={inUse} onChange={(event) => setInUse(event.target.value)} />
           </label>

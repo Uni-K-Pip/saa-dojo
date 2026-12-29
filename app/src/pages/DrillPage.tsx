@@ -94,6 +94,10 @@ function DrillRun({ run, setRun, onRestart }: { run: Run; setRun: (r: Run | null
   const elapsed = useRef(0);
 
   useEffect(() => {
+    window.scrollTo?.(0, 0);
+  }, [run.index]);
+
+  useEffect(() => {
     if (!finished || recorded.current) return;
     recorded.current = true;
     elapsed.current = Date.now() - run.startedAt;
@@ -165,7 +169,7 @@ function DrillStep({ run, setRun }: { run: Run; setRun: (r: Run | null) => void 
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
       const n = Number(e.key);
       if (pick === null && n >= 1 && n <= item.choices.length) {
         e.preventDefault();
@@ -195,19 +199,24 @@ function DrillStep({ run, setRun }: { run: Run; setRun: (r: Run | null) => void 
         <p className="small muted">選ぶべき設計はどれですか。</p>
         <div className="options" role="group" aria-label="選択肢">
           {item.choices.map((c, i) => {
-            const state = pick === null ? '' : c === item.answer ? ' is-correct' : c === pick ? ' is-wrong' : '';
+            const correct = pick !== null && c === item.answer;
+            const wrong = c === pick && !correct;
             return (
               <button
                 key={c}
                 ref={i === 0 ? firstRef : undefined}
                 type="button"
-                className={`option${state}`}
+                className={`option${correct ? ' is-correct' : wrong ? ' is-wrong' : ''}`}
                 onClick={() => choose(c)}
                 aria-pressed={pick === c}
                 disabled={pick !== null && c !== pick && c !== item.answer}
               >
                 <span className="option-letter">{LETTERS[i]}.</span>
-                <span>{withWordBreaks(c)}</span>
+                <span>
+                  {withWordBreaks(c)}
+                  {correct && <> <span className="badge ok">正解</span></>}
+                  {wrong && <> <span className="badge ng">あなたの答え</span></>}
+                </span>
               </button>
             );
           })}
@@ -215,7 +224,7 @@ function DrillStep({ run, setRun }: { run: Run; setRun: (r: Run | null) => void 
         {pick !== null && (
           <div className={`result-banner ${pick === item.answer ? 'ok' : 'ng'}`} role="status">
             <span aria-hidden="true">{pick === item.answer ? '◯' : '×'}</span>
-            <span>{pick === item.answer ? '正解' : '不正解'}</span>
+            <span>{pick === item.answer ? '正解' : `不正解（正解は ${LETTERS[item.choices.indexOf(item.answer)]}）`}</span>
           </div>
         )}
         <div className="sticky-actions">
