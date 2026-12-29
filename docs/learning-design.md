@@ -475,7 +475,7 @@ L-Q1・L-Q3〜L-Q6 は 2026-11-20 に決まりました（11.1）。L-Q2 のう�
 | U06 高可用性とスケーリング | 2.2-ha-basics、2.1-scaling-and-acceleration | 複数 AZ の Web の構成、スケールアウトの段階、Route 53 のルーティングの選択フロー | Lab08、Lab19 | Sim4 | load-balancers |
 | U07 疎結合 | 2.1-decoupling-and-messaging、3.2-scaling-and-decoupling | 同期と非同期の比較、ファンアウト、可視性タイムアウトの時間の図 | Lab09 | Sim5 | messaging-streaming |
 | U08 エッジと配信 | 3.4-edge-and-load-balancing | CloudFront のキャッシュの流れ、CloudFront と Global Accelerator の経路の違い | Lab10 | — | cloudfront-global-accelerator |
-| U09 障害に強い設計と DR | 2.2-resilient-apps、2.2-disaster-recovery、1.3-backup-and-retention | DR の 4 戦略の位置づけ、リージョンの切り替えの段階、バックアップと保持の時間の図 | Lab11 | Sim4 | dr-strategies |
+| U09 障害に強い設計と DR | 2.2-resilient-apps、2.2-environment-and-failover、2.2-disaster-recovery、1.3-backup-and-retention | DR の 4 戦略の位置づけ、リージョンの切り替えの段階、バックアップと保持の時間の図 | Lab11 | Sim4 | dr-strategies |
 | U10 データの保護 | 1.3-encryption-and-keys、1.3-data-governance | エンベロープ暗号化の段階、鍵と証明書の選択フロー | Lab12 | — | encryption-secrets |
 | U11 アプリケーションの保護 | 1.2-app-protection | エッジからアプリまでの防御の層、利用者の認証の流れ、検出サービスの役割分担 | Lab13 | — | — |
 | U12 マルチアカウント | 1.1-multi-account | 組織・OU・SCP の入れ子、ログの集約の構成 | Lab14 | Sim1 | — |
@@ -489,7 +489,7 @@ L-Q1・L-Q3〜L-Q6 は 2026-11-20 に決まりました（11.1）。L-Q2 のう�
 |---|---|---|---|---|
 | U16 コンピューティングのコスト | 4.2-purchase-and-cost-tools、4.2-scaling-and-compute-choice | 購入オプションの積み上げ、購入オプションの選択フロー | — | ec2-purchase-options |
 | U17 データベースとストレージのコスト | 4.3-database-selection-and-cost、4.3-caching-backup-and-migration、（新規 2 本: 4.1 の不足） | コストがかかる場所の図、容量モードの選択フロー | — | — |
-| U18 ネットワークのコスト | 4.4-nat-endpoints-and-data-transfer、4.4-connectivity-and-edge-cost | データ転送料がかかる経路、NAT ゲートウェイと VPC エンドポイントの比較 | Lab20 | data-transfer-costs |
+| U18 ネットワークのコスト | 4.4-nat-endpoints-and-data-transfer、4.4-connectivity-and-edge-cost、4.4-edge-and-api-cost | データ転送料がかかる経路、NAT ゲートウェイと VPC エンドポイントの比較 | Lab20 | data-transfer-costs |
 
 ### ステージ 4: 仕上げ
 
