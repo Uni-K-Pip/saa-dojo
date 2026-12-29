@@ -62,7 +62,6 @@ function Flashcards() {
   const [active, setActive] = useState(restore);
   const tick = useNow(60_000);
   // 日付をまたいだ直後に評価しても 1 日の上限を正しく数えるように、記録が増えるたびに時刻を取り直す
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const now = useMemo(() => Date.now(), [tick, events]);
   const schedule = useMemo(() => buildFlashcardSchedule(events), [events]);
   const queue = useMemo(() => flashcardQueue(decks, schedule, now, settings.newCardsPerDay, deck || undefined), [decks, schedule, now, settings.newCardsPerDay, deck]);
