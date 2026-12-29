@@ -678,7 +678,7 @@
       "id": "organizations.rcp-principal-is-aws-service",
       "title": "RCP の拒否から AWS サービスの直接の呼び出しを除く",
       "kind": "constraint",
-      "text": "aws:PrincipalIsAWSService は、AWS サービスがサービスプリンシパル（cloudtrail.amazonaws.com など）を使ってリソースを直接操作するときに true になる条件キーである。リソースコントロールポリシー（RCP）の Deny に、このキーが false という条件を BoolIfExists で加えると、直接の呼び出しはその Deny に当てはまらない。BoolIfExists なので、キーがない匿名のリクエストもこの条件を満たす。サービスが、IAM プリンシパルの認証情報やサービスロールを使って代わりに呼び出すときは false になる。",
+      "text": "aws:PrincipalIsAWSService は、AWS サービスがサービスプリンシパル（cloudtrail.amazonaws.com など）を使ってリソースを直接操作するときに true になる条件キーである。リソースコントロールポリシー（RCP）の Deny に、このキーが false という条件を BoolIfExists で加えると、直接の呼び出しはその Deny に当てはまらない。BoolIfExists なので、キーがない匿名のリクエストもこの条件を満たす。IAM プリンシパルの認証情報やサービスロールでの代理の呼び出しでは、このキーは false になる。",
       "depth": "detail",
       "sources": [
         {
@@ -686,7 +686,7 @@
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
         }
       ],
-      "checkedAt": "2026-12-28"
+      "checkedAt": "2026-12-29"
     }
   ],
   "seeAlso": [

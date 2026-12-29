@@ -1,22 +1,25 @@
-// サービス図鑑の詳細（5.3）。エントリがなくても、名前・分類・関連する教材・演習への入口は出す
-import { use, useEffect, useMemo } from 'react';
+// サービス図鑑の詳細（5.3）。エントリがなくても、名前・分類・利用できる教材への入口を出す
+import { Suspense, use, useEffect, useMemo } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import {
   loadCatalogEntry,
   loadCatalogIndex,
   loadDocs,
   loadLessons,
+  loadQuestionIndex,
   loadServices,
 } from '../content/loader';
 import type { CatalogEntry, CatalogFact, CatalogFactKind, CatalogIndex, CatalogIndexService, CatalogPoint, ServiceEntry } from '../content/types';
 import { appendEvent } from '../db/repo';
 import { catalogPath, resolveFactLinks, type ServiceLinker } from '../domain/catalog';
 import { catalogReadMap } from '../domain/progress';
-import { filterToQuery } from '../domain/selection';
+import { canonicalServiceFilter, filterFromQuery, filterPractice, filterToQuery } from '../domain/selection';
+import { QuietBoundary } from '../components/QuietBoundary';
 import { ServiceLinkList } from '../components/ServiceLinks';
 import { useServiceLinker } from '../state/useContent';
 import { useStudy } from '../state/study';
 import { TIER_LABELS } from './ServicesPage';
+import { withWordBreaks } from '../components/word-breaks';
 
 const KIND_ORDER: CatalogFactKind[] = ['feature', 'constraint', 'quota', 'pricing', 'integration'];
 export const KIND_LABELS: Record<CatalogFactKind, string> = {
@@ -33,7 +36,7 @@ function NotFound({ id }: { id: string }) {
   return (
     <div className="card">
       <h1>見つかりません</h1>
-      <p>指定されたサービス（{id}）は現在のサービス図鑑にありません。</p>
+      <p>指定されたサービス（{withWordBreaks(id)}）は現在のサービス図鑑にありません。</p>
       <Link className="btn" to="/services">
         一覧へ
       </Link>
@@ -83,11 +86,11 @@ function ServiceView({ reg, registry }: { reg: ServiceEntry; registry: ServiceEn
   return (
     <article>
       <p className="small muted" style={{ marginBottom: 0 }}>
-        <Link to="/services">サービス図鑑</Link> › {reg.category}
+        <Link to="/services">サービス図鑑</Link> › {withWordBreaks(reg.category)}
       </p>
-      <h1>{reg.name}</h1>
-      {reg.aliases.length > 0 && <p className="small muted">別名: {reg.aliases.join('、')}</p>}
-      {children.length > 0 && <p className="small muted">このエントリで扱う: {children.map((c) => c.name).join('、')}</p>}
+      <h1>{withWordBreaks(reg.name)}</h1>
+      {reg.aliases.length > 0 && <p className="small muted">別名: {withWordBreaks(reg.aliases.join('、'))}</p>}
+      {children.length > 0 && <p className="small muted">このエントリで扱う: {withWordBreaks(children.map((c) => c.name).join('、'))}</p>}
       <p className="meta-row">
         {entry ? (
           <>
@@ -104,10 +107,10 @@ function ServiceView({ reg, registry }: { reg: ServiceEntry; registry: ServiceEn
       {entry ? (
         <EntryBody entry={entry} registry={registry} index={index} link={link} />
       ) : (
-        <div className="notice">このサービスの解説は準備中です。下の関連する教材と演習は使えます。</div>
+        <div className="notice">このサービスの解説は準備中です。下の関連する教材は使えます。</div>
       )}
 
-      {row && <Related row={row} index={index} names={names} />}
+      {row && <Related row={row} index={index} names={names} registry={registry} />}
 
       {entry && (
         <div className="btn-row">
@@ -128,17 +131,17 @@ function PointList({ title, points, registry, index }: { title: string; points: 
       <ul>
         {points.map((p) => (
           <li key={p.text}>
-            {p.text}
+            {withWordBreaks(p.text)}
             {p.alternatives?.map((a) => (
               <span key={a}>
                 {' '}
-                → <Link to={catalogPath(a)}>{nameOf(a)}</Link>
+                → <Link to={catalogPath(a)}>{withWordBreaks(nameOf(a))}</Link>
               </span>
             ))}
             {resolveFactLinks(p.factRefs, index).map((l) => (
               <span key={l.id} className="small">
                 {' '}
-                （<Link to={catalogPath(l.entryId, l.slug)}>{l.title}</Link>）
+                （<Link to={catalogPath(l.entryId, l.slug)}>{withWordBreaks(l.title)}</Link>）
               </span>
             ))}
           </li>
@@ -155,7 +158,7 @@ function EntryBody({ entry, registry, index, link }: { entry: CatalogEntry; regi
   const detail = entry.facts.filter((x) => x.depth === 'detail');
   return (
     <>
-      <p>{entry.summary}</p>
+      <p>{withWordBreaks(entry.summary)}</p>
       {entry.chooseWhen && <PointList title="選ばれる決め手" points={entry.chooseWhen} registry={registry} index={index} />}
       {entry.avoidWhen && <PointList title="選ばれない条件" points={entry.avoidWhen} registry={registry} index={index} />}
 
@@ -176,7 +179,7 @@ function EntryBody({ entry, registry, index, link }: { entry: CatalogEntry; regi
           <ul>
             {entry.seeAlso.map((s) => (
               <li key={s.id}>
-                <Link to={catalogPath(s.entryId, slugOf(s.entryId, s.id))}>{s.title}</Link> <span className="small muted">（{s.entryName}）</span>
+                <Link to={catalogPath(s.entryId, slugOf(s.entryId, s.id))}>{withWordBreaks(s.title)}</Link> <span className="small muted">（{withWordBreaks(s.entryName)}）</span>
               </li>
             ))}
           </ul>
@@ -202,21 +205,21 @@ function FactItem({ fact: x, slug, target, link }: { fact: CatalogFact; slug: st
   return (
     <details id={`fact-${slug}`} className={`fact${isTarget ? ' is-target' : ''}`} open={isTarget}>
       <summary>
-        {x.title}
+        <span>{withWordBreaks(x.title)}</span>
         {x.depth === 'detail' && <span className="badge info">発展</span>}
         {x.status === 'pending' && <span className="badge pending">未検証</span>}
       </summary>
-      <p>{x.text}</p>
+      <p>{withWordBreaks(x.text)}</p>
       {x.examPoint && (
         <aside className="callout tip" aria-label="試験のポイント">
           <p className="callout-title">試験のポイント</p>
-          <p>{x.examPoint}</p>
+          <p>{withWordBreaks(x.examPoint)}</p>
         </aside>
       )}
       {x.trap && (
         <aside className="callout trap" aria-label="ひっかけ注意">
           <p className="callout-title">ひっかけ注意</p>
-          <p>{x.trap}</p>
+          <p>{withWordBreaks(x.trap)}</p>
         </aside>
       )}
       {x.services && x.services.length > 0 && (
@@ -230,7 +233,7 @@ function FactItem({ fact: x, slug, target, link }: { fact: CatalogFact; slug: st
           <span key={s.url}>
             {i > 0 && '、'}
             <a href={s.url} target="_blank" rel="noopener noreferrer">
-              {s.title}
+              {withWordBreaks(s.title)}
             </a>
           </span>
         ))}
@@ -240,7 +243,37 @@ function FactItem({ fact: x, slug, target, link }: { fact: CatalogFact; slug: st
   );
 }
 
-function Related({ row, index, names }: { row: CatalogIndexService; index: CatalogIndex; names: string[] }) {
+type PracticeProps = { part: 'count' | 'link'; names: string[]; registry: ServiceEntry[] };
+
+/** 演習の準備の画面と同じ条件で数えた問題数か、演習へのリンク（0 問なら出さない） */
+function PracticePart({ part, names, registry }: PracticeProps) {
+  const questions = use(loadQuestionIndex());
+  const { history } = useStudy();
+  const query = filterToQuery({ services: names });
+  const count = filterPractice(questions, canonicalServiceFilter(filterFromQuery(new URLSearchParams(query)), registry), history).length;
+  if (part === 'count') return <li>演習問題: {count} 問</li>;
+  if (count === 0) return null;
+  return (
+    <div className="btn-row">
+      <Link className="btn primary" to={`/practice?${query}`}>
+        このサービスの問題を演習する
+      </Link>
+    </div>
+  );
+}
+
+/** 問題の一覧を読み込めないときは、問題数とリンクだけを出さず、解説とほかの教材は残す */
+function Practice(props: PracticeProps) {
+  return (
+    <QuietBoundary>
+      <Suspense fallback={null}>
+        <PracticePart {...props} />
+      </Suspense>
+    </QuietBoundary>
+  );
+}
+
+function Related({ row, index, names, registry }: { row: CatalogIndexService; index: CatalogIndex; names: string[]; registry: ServiceEntry[] }) {
   const lessons = use(loadLessons());
   const docs = use(loadDocs());
   const lessonById = useMemo(() => new Map(lessons.map((l) => [l.id, l])), [lessons]);
@@ -259,7 +292,7 @@ function Related({ row, index, names }: { row: CatalogIndexService; index: Catal
           <ul>
             {cmps.map((c) => (
               <li key={c.id}>
-                <Link to={`/services/compare/${c.id}`}>{c.title}</Link>
+                <Link to={`/services/compare/${c.id}`}>{withWordBreaks(c.title)}</Link>
                 {c.status === 'pending' && <span className="badge pending">未検証</span>}
               </li>
             ))}
@@ -274,7 +307,7 @@ function Related({ row, index, names }: { row: CatalogIndexService; index: Catal
             <ul>
               {lessonList.map((l) => (
                 <li key={l.id}>
-                  <Link to={`/lessons/${l.id}`}>{l.title}</Link>
+                  <Link to={`/lessons/${l.id}`}>{withWordBreaks(l.title)}</Link>
                 </li>
               ))}
             </ul>
@@ -286,7 +319,7 @@ function Related({ row, index, names }: { row: CatalogIndexService; index: Catal
             <ul>
               {docList.map((d) => (
                 <li key={d.id}>
-                  <Link to={`/docs/${d.id}`}>{d.title}</Link>
+                  <Link to={`/docs/${d.id}`}>{withWordBreaks(d.title)}</Link>
                 </li>
               ))}
             </ul>
@@ -297,13 +330,9 @@ function Related({ row, index, names }: { row: CatalogIndexService; index: Catal
             用語: {r.glossary} 語{r.glossary > 0 && <> （<Link to={`/glossary?${new URLSearchParams({ q: row.name })}`}>用語集で探す</Link>）</>}
           </li>
           <li>フラッシュカード: {r.flashcards} 枚</li>
-          <li>演習問題: {r.questions} 問</li>
+          <Practice part="count" names={names} registry={registry} />
         </ul>
-        <div className="btn-row">
-          <Link className="btn primary" to={`/practice?${filterToQuery({ services: names })}`}>
-            このサービスの問題を演習する
-          </Link>
-        </div>
+        <Practice part="link" names={names} registry={registry} />
       </section>
     </>
   );

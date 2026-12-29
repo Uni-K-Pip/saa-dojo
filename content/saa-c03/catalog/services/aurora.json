@@ -507,9 +507,9 @@
       "id": "aurora.serverless",
       "title": "Aurora serverless は ACU 単位で自動スケールする",
       "kind": "feature",
-      "text": "Aurora serverless は、最小と最大の容量の範囲で、ライターとリーダーの容量を Aurora キャパシティーユニット（ACU）単位で自動調整する。1 ACU はおよそ 2 GiB のメモリに相当し、0.5 ACU 刻みで接続や処理を止めずに増減する。",
-      "examPoint": "負荷の変動が大きい、予測しにくい、開発・テスト環境に向く",
-      "trap": "スケールするのはコンピューティング容量で、ストレージは別に自動拡張する",
+      "text": "Aurora serverless は、アプリケーションの需要に応じて、設定した最小と最大の容量の範囲で、サーバーレスの DB インスタンスの容量を Aurora キャパシティーユニット（ACU）単位で自動調整する。変動が大きい負荷や、予測しにくい負荷に向く。1 ACU はおよそ 2 GiB のメモリに相当する。開いている接続や進行中の処理を止めずに、0.5 ACU 刻みで容量を増減できる。",
+      "examPoint": "変動が大きい負荷や、予測しにくい負荷に向く。開発・テスト環境にも使える。",
+      "trap": "Aurora serverless が自動で増減するのは、ストレージ容量とは別のコンピューティング容量だ。",
       "depth": "core",
       "sources": [
         {
@@ -521,13 +521,13 @@
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "aurora.serverless-capacity-range",
       "title": "Aurora serverless の容量の範囲",
       "kind": "quota",
-      "text": "容量の範囲は、エンジンとバージョンで異なる。新しいバージョンでは最小 0 ACU から、最大は Aurora MySQL が 256 ACU、Aurora PostgreSQL の新しいバージョンが 384 ACU である。この値はバージョンの時点の値で、決め手にしない。",
+      "text": "Aurora serverless の最小容量と最大容量は、利用者が DB クラスターごとに決める。設定できる範囲は、DB エンジンのバージョンと、Aurora serverless のプラットフォームバージョンの両方で決まる。自動一時停止に対応するバージョンでは、最小容量に 0 ACU を指定できる。",
       "depth": "detail",
       "sources": [
         {
@@ -535,7 +535,7 @@
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.how-it-works.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "aurora.serverless-auto-pause",

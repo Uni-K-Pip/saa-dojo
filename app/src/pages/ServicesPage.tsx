@@ -8,6 +8,7 @@ import { catalogPath } from '../domain/catalog';
 import { catalogReadMap } from '../domain/progress';
 import { searchCatalog } from '../domain/search';
 import { useStudy } from '../state/study';
+import { withWordBreaks } from '../components/word-breaks';
 
 export const TIER_LABELS: Record<CatalogTier, string> = { 1: '主要', 2: '標準', 3: '概要' };
 const TIERS: CatalogTier[] = [1, 2, 3];
@@ -113,7 +114,7 @@ export default function ServicesPage() {
       ) : (
         groups.map(([category, rows], gi) => (
           <section key={category} className="card" aria-labelledby={`cat-${gi}`}>
-            <h2 id={`cat-${gi}`}>{category}</h2>
+            <h2 id={`cat-${gi}`}>{withWordBreaks(category)}</h2>
             <ul className="list">
               {rows.map(({ service, facts }) => (
                 <ServiceRow key={service.id} service={service} facts={facts} readAt={read.get(service.id)} />
@@ -139,16 +140,16 @@ function ServiceRow({
     <li>
       <div className="row-between">
         <Link to={catalogPath(s.id)} style={s.tier === 1 ? { fontWeight: 700 } : undefined}>
-          {s.name}
+          {withWordBreaks(s.name)}
         </Link>
         {readAt !== undefined && <span className="badge ok">読了</span>}
       </div>
-      {s.summary !== undefined ? <div className="small muted">{head(s.summary)}</div> : <div className="small muted">準備中</div>}
+      {s.summary !== undefined ? <div className="small muted">{withWordBreaks(head(s.summary))}</div> : <div className="small muted">準備中</div>}
       {facts.length > 0 && (
         <ul className="fact-hits small">
           {facts.map((f) => (
             <li key={f.id}>
-              <Link to={catalogPath(s.id, f.id.slice(s.id.length + 1))}>{f.title}</Link>
+              <Link to={catalogPath(s.id, f.id.slice(s.id.length + 1))}>{withWordBreaks(f.title)}</Link>
             </li>
           ))}
         </ul>

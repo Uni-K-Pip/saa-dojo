@@ -10,6 +10,7 @@ import { ReviewBadge, RevisionBadge, RevisionNotice, needsRevision } from '../co
 import { ServiceLinkList } from '../components/ServiceLinks';
 import { useServiceLinker } from '../state/useContent';
 import { useStudy } from '../state/study';
+import { withWordBreaks } from '../components/word-breaks';
 
 const KIND_LABELS: Record<DocEntry['kind'], string> = { cheatsheet: '早見表', guide: 'ガイド' };
 
@@ -47,17 +48,17 @@ export default function DocsPage() {
             <ul className="list">
               {list.map((d) => (
                 <li key={d.id}>
-                  <Link to={`/docs/${d.id}`}>{d.title}</Link>
+                  <Link to={`/docs/${d.id}`}>{withWordBreaks(d.title)}</Link>
                   {' '}<RevisionBadge status={d.status} />
                   {d.taskStatements.length > 0 && <span className="small muted">（タスク {d.taskStatements.join('・')}）</span>}
-                  {deferred && <div className="small muted">{excerpt(d.body, deferred)}</div>}
+                  {deferred && <div className="small muted">{withWordBreaks(excerpt(d.body, deferred))}</div>}
                 </li>
               ))}
             </ul>
           </section>
         );
       })}
-      {query && hits.length === 0 && <div className="notice">「{query}」に当てはまるものはありません。</div>}
+      {query && hits.length === 0 && <div className="notice">「{withWordBreaks(query)}」に当てはまるものはありません。</div>}
     </div>
   );
 }
@@ -72,7 +73,7 @@ export function DocPage() {
     return (
       <div className="card">
         <h1>見つかりません</h1>
-        <p>指定された早見表・ガイド（{id}）は現在のコンテンツにありません。</p>
+        <p>指定された早見表・ガイド（{withWordBreaks(id)}）は現在のコンテンツにありません。</p>
         <Link className="btn" to="/docs">
           一覧へ
         </Link>
@@ -84,7 +85,7 @@ export function DocPage() {
       <p className="small muted" style={{ marginBottom: 0 }}>
         <Link to="/docs">早見表・ガイド</Link> › {KIND_LABELS[doc.kind]}
       </p>
-      <h1>{doc.title}</h1>
+      <h1>{withWordBreaks(doc.title)}</h1>
       {(doc.status === 'pending' || needsRevision(doc.status)) && <p className="meta-row"><ReviewBadge status={doc.status} label={KIND_LABELS[doc.kind]} /></p>}
       {doc.services.length > 0 && <p className="small muted">
           扱うサービス: <ServiceLinkList names={doc.services} link={link} />

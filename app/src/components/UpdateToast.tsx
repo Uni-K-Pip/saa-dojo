@@ -1,6 +1,7 @@
 // Service Worker の登録と、更新・オフライン準備完了のトースト
 import { useCallback, useRef } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { useUpdateToastHeld } from './toast-hold';
 
 const CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
@@ -58,6 +59,7 @@ function useAboveActions() {
 
 export function UpdateToast() {
   const toastRef = useAboveActions();
+  const held = useUpdateToastHeld();
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     offlineReady: [offlineReady, setOfflineReady],
@@ -68,6 +70,8 @@ export function UpdateToast() {
       if (reg) setInterval(() => void reg.update().catch(() => undefined), CHECK_INTERVAL_MS);
     },
   });
+  // 登録と更新確認は続け、届いた知らせは保留が解けてから表示する。
+  if (held) return null;
   if (needRefresh) {
     return (
       <div ref={toastRef} className="toast" role="status">

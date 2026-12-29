@@ -1,6 +1,7 @@
 // 実物の表示（設計書 6章）。本体（整形した JSON・表・行）を出し、注目点の場所を強調して番号を付け、
 // 注目点の一覧と同じ番号で対応させる（色だけで区別しない）。ask は「答えを見る」で開く（回答は記録しない）。
 import type { ArtifactData } from '../content/types';
+import { withWordBreaks } from './word-breaks';
 import './ArtifactView.css';
 
 function NoteNum({ n }: { n: number }) {
@@ -35,7 +36,7 @@ function Lines({ item }: { item: ArtifactData }) {
             </span>
           )}
           <span className="ar-text" style={{ paddingLeft: `${l.indent}ch` }}>
-            {l.text}
+            {withWordBreaks(l.text)}
           </span>
         </div>
       ))}
@@ -99,9 +100,9 @@ export function ArtifactView({ item }: { item: ArtifactData }) {
                 </span>
                 <div>
                   <span className="visually-hidden">注目点 {n.n}: </span>
-                  {n.text}
+                  {withWordBreaks(n.text)}
                   <span className="ar-where">
-                    場所: <code>{n.where}</code>
+                    場所: <code>{withWordBreaks(n.where)}</code>
                   </span>
                 </div>
               </li>
@@ -112,10 +113,10 @@ export function ArtifactView({ item }: { item: ArtifactData }) {
       {item.ask && (
         <section className="ar-ask" aria-label="読んだあとの問い">
           <p className="ar-sub">問い</p>
-          <p>{item.ask.text}</p>
+          <p>{withWordBreaks(item.ask.text)}</p>
           <details>
             <summary>答えを見る</summary>
-            <p>{item.ask.answer}</p>
+            <p>{withWordBreaks(item.ask.answer)}</p>
           </details>
         </section>
       )}

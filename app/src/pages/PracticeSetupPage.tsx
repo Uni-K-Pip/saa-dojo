@@ -20,6 +20,7 @@ import { SaveError } from '../components/SaveError';
 import { useStudy } from '../state/study';
 import { useSaveAction } from '../state/useSaveAction';
 import { createPracticeSession } from '../state/sessions';
+import { withWordBreaks } from '../components/word-breaks';
 
 const STATUS_LABELS: Record<StatusFilter, string> = {
   unanswered: '未回答',
@@ -51,7 +52,7 @@ function ChipGroup<T extends string | number>({
         {options.map((o) => (
           <label key={String(o)} className="chip">
             <input type="checkbox" checked={value.includes(o)} onChange={() => onChange(toggle(value, o))} />
-            {label(o)}
+            <span>{withWordBreaks(label(o))}</span>
           </label>
         ))}
       </div>
@@ -84,7 +85,9 @@ export default function PracticeSetupPage() {
   const domains = blueprint?.domains ?? [];
   const tasks = domains.flatMap((d) => d.tasks).filter((t) => filter.domains.length === 0 || filter.domains.includes(t.domain));
   const set = <K extends keyof PracticeFilter>(k: K, v: PracticeFilter[K]) => setFilter((f) => ({ ...f, [k]: v }));
-  const filteredServices = services.filter(([s]) => s.toLowerCase().includes(serviceQuery.trim().toLowerCase()));
+  const query = serviceQuery.trim().toLowerCase();
+  const searchResults = services.filter(([s]) => s.toLowerCase().includes(query)).slice(0, 60).map(([s]) => s);
+  const visibleServices = [...filter.services.filter((s) => !searchResults.includes(s)), ...searchResults];
   const take = Math.min(count, matched.length);
 
   const start = () =>
@@ -129,11 +132,20 @@ export default function PracticeSetupPage() {
               <summary>サービス{filter.services.length ? `（${filter.services.length} 件選択中）` : ''}</summary>
               <label className="field">
                 <span>サービス名で絞り込む</span>
-                <input type="search" value={serviceQuery} onChange={(e) => setServiceQuery(e.target.value)} placeholder="例: S3" />
+                <input
+                  type="search"
+                  value={serviceQuery}
+                  onChange={(e) => setServiceQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    // サービス名の検索中は Enter で演習を始めない。
+                    if (e.key === 'Enter') e.preventDefault();
+                  }}
+                  placeholder="例: S3"
+                />
               </label>
               <ChipGroup
                 legend="サービス"
-                options={filteredServices.slice(0, 60).map(([s]) => s)}
+                options={visibleServices}
                 value={filter.services}
                 onChange={(v) => set('services', v)}
                 label={(s) => `${s}（${services.find(([x]) => x === s)?.[1] ?? 0}）`}

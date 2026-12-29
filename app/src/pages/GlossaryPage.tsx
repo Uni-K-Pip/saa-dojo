@@ -1,5 +1,6 @@
 // 用語集（検索つき）
 import { use, useDeferredValue, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { loadGlossary } from '../content/loader';
 import { searchGlossary } from '../domain/search';
 import { FactLine } from '../components/FactSheet';
@@ -7,10 +8,13 @@ import { ServiceLink } from '../components/ServiceLinks';
 import { useServiceLinker } from '../state/useContent';
 import { useSearchText } from '../state/useSearchText';
 import { ReviewBadge } from '../components/ReviewStatus';
+import { withWordBreaks } from '../components/word-breaks';
 
 const LIMIT = 200;
 
 export default function GlossaryPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const entries = use(loadGlossary());
   const { link } = useServiceLinker();
   const { text: query, setText: setQuery } = useSearchText();
@@ -39,17 +43,17 @@ export default function GlossaryPage() {
       {entries.length === 0 ? (
         <div className="notice warn">用語集はまだありません。</div>
       ) : hits.length === 0 ? (
-        <div className="notice">「{query}」に当てはまる用語はありません。</div>
+        <div className="notice">「{withWordBreaks(query)}」に当てはまる用語はありません。</div>
       ) : (
         <dl className="glossary card">
           {hits.slice(0, LIMIT).map((e) => (
             <div key={`${e.term}|${e.en}`}>
               <dt>
-                {e.term} <span className="small muted">{e.en}</span>
+                {withWordBreaks(e.term)} <span className="small muted">{withWordBreaks(e.en)}</span>
                 {!allPending && <>{' '}<ReviewBadge status={e.status} label="用語" /></>}
               </dt>
               <dd>
-                {e.definition}
+                {withWordBreaks(e.definition)}
                 <FactLine kind="term" facts={e.facts} name={e.term} />
                 {(e.services.length > 0 || e.related.length > 0) && (
                   <span className="meta-row" style={{ marginTop: 4 }}>
@@ -57,8 +61,14 @@ export default function GlossaryPage() {
                       <ServiceLink key={s} name={s} link={link} className="badge info" />
                     ))}
                     {e.related.map((r) => (
-                      <button key={r} type="button" className="link-button small" onClick={() => setQuery(r)}>
-                        関連: {r}
+                      // 今の位置を履歴に 1 つ積んでから、入力と同じように語を替える（「戻る」で元の用語に戻れる）。
+                      // もう検索している語なら、結果が変わらないので積まない
+                      <button key={r} type="button" className="link-button small" onClick={() => {
+                        if (r === query) return;
+                        navigate({ search: location.search });
+                        setQuery(r);
+                      }}>
+                        関連: {withWordBreaks(r)}
                       </button>
                     ))}
                   </span>

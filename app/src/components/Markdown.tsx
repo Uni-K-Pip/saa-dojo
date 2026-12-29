@@ -10,7 +10,7 @@ import { DiagramRef } from './DiagramRef';
 import { FactMarkButton, FactMarks, FactRow, FactText } from './FactMarks';
 import { remarkFactMarks } from './fact-marks.mjs';
 import { CheckAnswerContext, InlineCheck, InlineCheckOption, InlineCheckReason, type CheckAnswer } from './InlineCheck';
-import { rehypeShortFirstCells, remarkCallouts, remarkInlineChecks } from './markdown-plugins';
+import { hastText, rehypeShortFirstCells, rehypeWordBreaks, remarkCallouts, remarkInlineChecks } from './markdown-plugins';
 import { TableWrap } from './TableWrap';
 
 interface Props {
@@ -72,11 +72,12 @@ export function Markdown({ children, renderQuestionRef, onCheckAnswer, marks, sh
     button: FactMarkButton,
     span: FactText,
     tr: FactRow,
-    code: ({ className, children: c }) => {
-      const text = typeof c === 'string' ? c : Array.isArray(c) && c.length === 1 && typeof c[0] === 'string' ? c[0] : null;
-      if (renderQuestionRef && text && QUESTION_ID.test(text)) {
-        const node = renderQuestionRef(text);
-        if (node) return <>{node}</>;
+    code: ({ node, className, children: c }) => {
+      // 長い ID が wbr で分かれていても、差し替えには元の文字列を渡す。
+      if (renderQuestionRef && node) {
+        const text = hastText(node);
+        const ref = QUESTION_ID.test(text) && renderQuestionRef(text);
+        if (ref) return <>{ref}</>;
       }
       return <code className={className}>{c}</code>;
     },
@@ -86,7 +87,7 @@ export function Markdown({ children, renderQuestionRef, onCheckAnswer, marks, sh
       <ReactMarkdown
         // 印は本文の位置で置くので、本文を組み替えるほかの変換より先に置く
         remarkPlugins={[remarkGfm, [remarkFactMarks, showMarks ? marks : undefined], remarkInlineChecks, remarkCallouts]}
-        rehypePlugins={[rehypeShortFirstCells]}
+        rehypePlugins={[rehypeShortFirstCells, rehypeWordBreaks]}
         components={components}
         skipHtml
       >

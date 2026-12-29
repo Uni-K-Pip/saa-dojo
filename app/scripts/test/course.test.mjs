@@ -129,7 +129,7 @@ describe('学習コースのスキーマと検査', () => {
     expect(checkCourse(course, { lessons, questions, docIds, ...materials })).toEqual({ errors: [], warnings: [] });
     const units = course.stages.flatMap(({ units }) => units);
     const refs = units.flatMap(({ items }) => items.filter(({ kind }) => kind === 'lesson').map(({ ref }) => ref));
-    expect(refs).toHaveLength(48);
+    expect(refs).toHaveLength(50);
     expect(refs.sort()).toEqual(lessons.map(({ id }) => id).sort());
     const heldOut = new Set(questions.filter(({ pool }) => pool === 'mockA' || pool === 'mockB').map(({ id }) => id));
     for (const u of units.filter(({ items }) => items.some(({ kind }) => kind === 'practice'))) {

@@ -5,6 +5,8 @@ import { dropFailedContent } from '../content/cache';
 import { loadCatalogEntry, loadServices } from '../content/loader';
 import { catalogPath } from '../domain/catalog';
 import { entryIdsOf, factDetails, groupFacts, type FactDetail } from '../domain/fact-links';
+import { HEADER_HEIGHT, shouldRecenter } from './anchor-visibility';
+import { withWordBreaks } from './word-breaks';
 import './FactSheet.css';
 
 export type FactSheetKind = 'sentence' | 'row' | 'option' | 'card' | 'term';
@@ -57,6 +59,8 @@ function useStillPage(): void {
   }, []);
 }
 
+const viewportSize = () => ({ width: window.innerWidth, height: window.innerHeight });
+
 const ANCHOR_GAP = 12;
 /**
  * 押した印が紙か上の帯に隠れるときだけ、見える所まで後ろの画面を送る。戻す関数を返す。
@@ -76,7 +80,7 @@ function useVisibleAnchor(dialog: RefObject<HTMLDialogElement | null>, anchor: (
     if (!mark || !dialog.current) return;
     // 下から出る動きの途中でも、offsetHeight は動きに左右されない
     const { top, bottom } = mark.getBoundingClientRect();
-    const hidden = Math.max(bottom + ANCHOR_GAP - (window.innerHeight - dialog.current.offsetHeight), Math.min(0, top - 64)); // 64: 上の帯に隠れない高さ
+    const hidden = Math.max(bottom + ANCHOR_GAP - (window.innerHeight - dialog.current.offsetHeight), Math.min(0, top - HEADER_HEIGHT));
     if (hidden === 0) return;
     before.current ??= window.scrollY;
     document.body.style.minHeight = `${Math.ceil(window.scrollY + hidden + window.innerHeight)}px`;
@@ -94,12 +98,12 @@ function FactArticle({ detail, showService, level: Heading, onLeave }: { detail:
   const { fact, entryId, slug, serviceName } = detail;
   return (
     <article className="fact-sheet-item">
-      {showService && <p className="fact-sheet-service">{serviceName}</p>}
+      {showService && <p className="fact-sheet-service">{withWordBreaks(serviceName)}</p>}
       <Heading>
-        {fact.title}
+        {withWordBreaks(fact.title)}
         {fact.depth === 'detail' && <> <span className="badge info">発展</span></>}
       </Heading>
-      <p>{fact.text}</p>
+      <p>{withWordBreaks(fact.text)}</p>
       <p className="fact-sheet-source">
         <Link to={catalogPath(entryId, slug)} onClick={(e) => { if (!(e.ctrlKey || e.metaKey || e.shiftKey)) onLeave(); }}>サービス図鑑で出典を見る<span className="visually-hidden">（{fact.title}）</span></Link>
       </p>
@@ -112,7 +116,7 @@ function FactList({ details, onLeave }: { details: FactDetail[]; onLeave: () => 
   const several = new Set(details.map(({ entryId }) => entryId)).size > 1;
   return groups.map(({ entryId, heading, items }) => (
     <section key={entryId}>
-      {heading && <h3 className="fact-sheet-group">{heading}</h3>}
+      {heading && <h3 className="fact-sheet-group">{withWordBreaks(heading)}</h3>}
       {items.map((detail) => (
         <FactArticle key={detail.fact.id} detail={detail} showService={several && !heading} level={heading ? 'h4' : 'h3'} onLeave={onLeave} />
       ))}
@@ -138,6 +142,7 @@ export function FactSheet({ kind, facts, anchor, onClose }: Props) {
   const closeButton = useRef<HTMLButtonElement>(null);
   const pressedOutside = useRef(false);
   const openedAt = useRef(Infinity);
+  const openedSize = useRef(viewportSize());
   const [loaded, retry] = useFactDetails(facts);
   useStillPage();
 
@@ -153,10 +158,14 @@ export function FactSheet({ kind, facts, anchor, onClose }: Props) {
 
   // 先に dialog を閉じる（開いたままだと、後ろの印はフォーカスを受け取れない）
   const close = () => {
+    const mark = anchor();
     const el = dialog.current;
     if (el?.open && typeof el.close === 'function') el.close();
     restore();
     onClose();
+    // 開いている間に画面を回すと、元の位置へ戻しても押した印が隠れる
+    const actionsTop = document.querySelector('.sticky-actions')?.getBoundingClientRect().top;
+    if (mark && shouldRecenter(mark.getBoundingClientRect(), openedSize.current, viewportSize(), actionsTop)) mark.scrollIntoView({ block: 'center' });
   };
 
   return (

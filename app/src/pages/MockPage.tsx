@@ -25,6 +25,7 @@ import { useSaveAction } from '../state/useSaveAction';
 import { TableWrap } from '../components/TableWrap';
 import { SaveError } from '../components/SaveError';
 import { Keep } from '../components/Keep';
+import { withWordBreaks } from '../components/word-breaks';
 
 
 /** 日時。枠が狭いときだけ、年の後ろと、日付と時刻の間で折る（数字の途中では折らない） */
@@ -85,7 +86,7 @@ export default function MockPage() {
           <ul className="list">
             {active.map((s) => (
               <li key={s.id} className="row-between">
-                <span>{s.title}</span>
+                <span>{withWordBreaks(s.title)}</span>
                 <Link className="btn small primary" to={`/mock/session/${s.id}`}>
                   再開
                 </Link>

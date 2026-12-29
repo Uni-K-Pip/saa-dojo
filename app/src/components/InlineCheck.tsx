@@ -47,7 +47,8 @@ export function InlineCheckOption({ node, children, ...props }: ComponentProps<'
     <li data-choice={choice}>
       {/* disabled にすると、押したボタンからフォーカスが外れて本文の位置を失うので aria-disabled にする */}
       <button type="button" className="btn inline-check-option" aria-disabled={answered || undefined} onClick={() => check.select(choice)}>
-        {children}
+        {/* flex の中で wbr の前後が別々の項目にならないようにする */}
+        <span className="option-text">{children}</span>
         {check.selected === choice && <span className="badge">あなたの答え</span>}
         {answered && check.correctChoice === choice && <span className="badge ok">正解</span>}
       </button>

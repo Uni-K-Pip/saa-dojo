@@ -47,18 +47,30 @@ export function drillSources(questions: readonly Question[]): DrillSource[] {
 }
 
 const norm = (s: string) => s.replace(/\s+/g, '');
+const normCue = (cue: string) => cue.replace(/[\s「」]+/g, '');
 
 /**
  * count 問のドリルを作る。誤りの選択肢は別の問題の設計から選ぶ（同じ判断軸のものを優先して紛らわしくする）。
  * qualifiers を指定すると、その判断軸の素材だけを出題する。
  */
 export function buildDrill(sources: readonly DrillSource[], count: number, rng: Rng, qualifiers: readonly Qualifier[] = [], choiceCount = 4): DrillItem[] {
-  const pool = qualifiers.length ? sources.filter((s) => qualifiers.includes(s.qualifier)) : [...sources];
-  const picked = shuffle(pool, rng).slice(0, count);
+  const pool = qualifiers.length ? sources.filter((s) => qualifiers.includes(s.qualifier)) : sources;
+  const answersByCue = new Map<string, Set<string>>();
+  for (const source of sources) {
+    const cue = normCue(source.cue);
+    const answers = answersByCue.get(cue) ?? new Set<string>();
+    answers.add(norm(source.answer));
+    answersByCue.set(cue, answers);
+  }
+  const pickedCues = new Set<string>();
   const items: DrillItem[] = [];
-  for (const s of picked) {
+  for (const s of shuffle(pool, rng)) {
+    if (items.length >= count) break;
+    const cue = normCue(s.cue);
+    if (pickedCues.has(cue)) continue;
+    const answers = answersByCue.get(cue)!;
     const others = shuffle(
-      sources.filter((o) => o.questionId !== s.questionId && norm(o.answer) !== norm(s.answer)),
+      sources.filter((o) => o.questionId !== s.questionId && !answers.has(norm(o.answer))),
       rng,
     ).sort((a, b) => (a.qualifier === s.qualifier ? 0 : 1) - (b.qualifier === s.qualifier ? 0 : 1));
     const distractors: string[] = [];
@@ -68,6 +80,7 @@ export function buildDrill(sources: readonly DrillSource[], count: number, rng: 
       distractors.push(o.answer);
     }
     if (distractors.length < choiceCount - 1) continue;
+    pickedCues.add(cue);
     items.push({ ...s, choices: shuffle([s.answer, ...distractors], rng) });
   }
   return items;

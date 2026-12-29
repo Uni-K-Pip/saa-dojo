@@ -5,6 +5,7 @@ import { loadCourse, loadLab, loadLabIndex } from '../content/loader';
 import type { LabMeta, MaterialBody } from '../content/types';
 import { labReadMap } from '../domain/progress';
 import { useStudy } from '../state/study';
+import { withWordBreaks } from '../components/word-breaks';
 
 export function LabsPage() {
   const labs = use(loadLabIndex());
@@ -19,7 +20,7 @@ export function LabsPage() {
         <ul className="list">
           {labs.map((lab) => (
             <li key={lab.id}>
-              <Link to={`/labs/${lab.id}`}>{lab.title}</Link>
+              <Link to={`/labs/${lab.id}`}>{withWordBreaks(lab.title)}</Link>
               <div className="meta-row">
                 <span>{lab.unit.toUpperCase()}</span>
                 <span>約 {lab.estimatedMinutes} 分</span>

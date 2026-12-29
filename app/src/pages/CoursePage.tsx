@@ -12,6 +12,7 @@ import { lessonRereadCounts } from '../domain/lesson-reread';
 import { randomRng } from '../domain/rng';
 import { createPracticeSession } from '../state/sessions';
 import { useStudy } from '../state/study';
+import { withWordBreaks } from '../components/word-breaks';
 
 const PRACTICE_COUNT = 10;
 const LONG_PRACTICE_COUNT = 15;
@@ -31,13 +32,13 @@ export default function CoursePage() {
       {!progress && <p className="notice">学習コースはまだありません。</p>}
       {progress?.stages.map(({ stage, units }) => (
         <section key={stage.id} className="card" aria-labelledby={`course-stage-${stage.id}`}>
-          <h2 id={`course-stage-${stage.id}`}>ステージ {stage.id} {stage.title}</h2>
-          <p className="muted">{stage.goal}</p>
+          <h2 id={`course-stage-${stage.id}`}>ステージ {stage.id} {withWordBreaks(stage.title)}</h2>
+          <p className="muted">{withWordBreaks(stage.goal)}</p>
           <ul className="list">
             {units.map(({ unit, done, total }) => (
               <li key={unit.id}>
                 <div className="row-between">
-                  <Link to={`/course/${unit.id}`}>{unitTitle(unit)}</Link>
+                  <Link to={`/course/${unit.id}`}>{withWordBreaks(unitTitle(unit))}</Link>
                   <span className="small muted">済み {done} / {total}</span>
                 </div>
                 {total > 0 && <div className="progress" aria-hidden="true"><span style={{ width: `${100 * done / total}%` }} /></div>}
@@ -111,11 +112,11 @@ function UnitItems({ unit }: { unit: CourseUnit }) {
               </div>
               {item.kind !== 'practice' && (
                 <div>
-                  <Link to={details.to}>{details.title}</Link>
+                  <Link to={details.to}>{withWordBreaks(details.title)}</Link>
                   {details.minutes !== undefined && <span className="small muted">（約 {details.minutes} 分）</span>}
                 </div>
               )}
-              {item.note && <div className="small muted">{item.note}</div>}
+              {item.note && <div className="small muted">{withWordBreaks(item.note)}</div>}
               {manual && (
                 <div className="btn-row">
                   <button className="btn small" type="button" aria-pressed={done} disabled={busy} onClick={() => void toggleCheck(key, done)}>
@@ -166,12 +167,12 @@ export function UnitPage() {
 
   return (
     <article className="course-text">
-      <p className="small muted"><Link to="/course">学習コース</Link> › ステージ {stage.id} {stage.title}</p>
-      <h1>{unitTitle(unit)}</h1>
+      <p className="small muted"><Link to="/course">学習コース</Link> › ステージ {stage.id} {withWordBreaks(stage.title)}</p>
+      <h1>{withWordBreaks(unitTitle(unit))}</h1>
       <UnitItems key={unit.id} unit={unit} />
       <nav className="btn-row" aria-label="前後のユニット">
-        {previous && <Link className="btn" to={`/course/${previous.id}`}>‹ {unitTitle(previous)}</Link>}
-        {next && <Link className="btn" to={`/course/${next.id}`}>{unitTitle(next)} ›</Link>}
+        {previous && <Link className="btn" to={`/course/${previous.id}`}><span>‹ {withWordBreaks(unitTitle(previous))}</span></Link>}
+        {next && <Link className="btn" to={`/course/${next.id}`}><span>{withWordBreaks(unitTitle(next))} ›</span></Link>}
       </nav>
     </article>
   );

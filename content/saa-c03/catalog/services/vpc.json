@@ -387,8 +387,8 @@
       "id": "vpc.sg-stateful-allow-only",
       "title": "セキュリティグループはステートフルで許可のみ",
       "kind": "feature",
-      "text": "セキュリティグループは許可ルールだけを書け、拒否ルールは書けない。ステートフルなので、許可した通信への応答は逆方向のルールに関係なく通る。作成直後は、インバウンドの許可がなく、アウトバウンドはすべて許可である。",
-      "examPoint": "特定の通信を明示的に拒否する用途には向かず、ネットワーク ACL を使う。",
+      "text": "セキュリティグループは許可ルールだけを書け、拒否ルールは書けない。ステートフルなので、許可した通信への応答は逆方向のルールに関係なく通る。自分で作るグループは、既定ではインバウンドの許可がなく、アウトバウンドはすべて許可である。",
+      "examPoint": "サブネットに出入りする特定の通信を明示的に拒否するときは、ネットワーク ACL の拒否ルールを使う。",
       "depth": "core",
       "sources": [
         {
@@ -404,7 +404,7 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html"
         }
       ],
-      "checkedAt": "2026-11-30",
+      "checkedAt": "2026-12-29",
       "recheck": "default-value"
     },
     {
@@ -464,15 +464,19 @@
       "id": "vpc.nacl-custom-default-deny",
       "title": "カスタムネットワーク ACL の既定と応答の通信",
       "kind": "feature",
-      "text": "カスタムネットワーク ACL には、インバウンドとアウトバウンドのそれぞれに、どのルールにも一致しない通信を拒否する、番号が * の削除できないルールがある。追加した各ルールに対して、応答の通信を許可するルールも必要で、クライアントが選ぶエフェメラルポートの範囲を考慮して設定する。",
-      "depth": "detail",
+      "text": "カスタムネットワーク ACL の初期ルールは、関連付けたサブネットに出入りする通信をすべて拒否する。インバウンドとアウトバウンドのそれぞれに、ほかのルールに一致しない通信を拒否する、番号が * の削除できないルールがある。TCP の接続を許可するルールを足すときは、応答の通信を許可するルールも必要で、クライアントが選ぶエフェメラルポートの範囲を考慮して設定する（クライアントは、リクエストを始めた側を指す）。",
+      "depth": "core",
       "sources": [
         {
           "title": "Custom network ACLs for your VPC - Amazon Virtual Private Cloud",
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html"
+        },
+        {
+          "title": "Create a network ACL for your VPC - Amazon Virtual Private Cloud",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/create-network-acl.html"
         }
       ],
-      "checkedAt": "2026-11-30",
+      "checkedAt": "2026-12-29",
       "recheck": "default-value"
     },
     {
@@ -1596,7 +1600,7 @@
       "id": "vpc.flow-logs-use-cases",
       "title": "フローログの使い道",
       "kind": "feature",
-      "text": "VPC フローログは、厳しすぎるセキュリティグループのルールの診断、インスタンスに届く通信の監視、ネットワークインターフェイスに出入りする通信の向きの確認などに役立つ。フローログを作成すると、出力先に設定した CloudWatch Logs のロググループ、S3 のバケット、または Data Firehose の配信ストリームで、レコードを取り出して見られる。",
+      "text": "VPC フローログは、厳しすぎるセキュリティグループのルールの診断、インスタンスに届く通信の監視、ネットワークインターフェイスに出入りする通信の向きの確認などに役立つ。",
       "depth": "core",
       "sources": [
         {
@@ -1604,7 +1608,7 @@
           "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html"
         }
       ],
-      "checkedAt": "2026-12-28"
+      "checkedAt": "2026-12-29"
     },
     {
       "id": "vpc.public-ipv4-assignment-control",
@@ -1723,6 +1727,78 @@
         }
       ],
       "checkedAt": "2026-12-27"
+    },
+    {
+      "id": "vpc.flow-log-reject-not-only-rules",
+      "title": "REJECT の原因はルールとは限らない",
+      "kind": "constraint",
+      "text": "VPC フローログの action が REJECT でも、原因がセキュリティグループやネットワーク ACL のルールとは限らない。たとえば、接続が閉じられたあとに届いたパケットが REJECT になる場合もある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Flow log records",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
+    },
+    {
+      "id": "vpc.subnet-delete-needs-empty",
+      "title": "EC2 などが残るサブネットは削除できない",
+      "kind": "constraint",
+      "text": "サブネットを削除するには、先に中の EC2 インスタンスを終了し、ネットワークインターフェイスなど、関連するほかのリソースも取り除く必要がある。ネットワークインターフェイスが残っているサブネットは削除できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Delete a subnet",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-deleting.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
+    },
+    {
+      "id": "vpc.cidr-add-to-10-range",
+      "title": "10.0.0.0/8 内の VPC に追加できる CIDR",
+      "kind": "constraint",
+      "text": "10.0.0.0/8 の範囲の IPv4 CIDR を持つ VPC には、制限に当たらなければ、同じ範囲の別のブロックや 100.64.0.0/10 の範囲のブロックを、/16〜/28 の大きさで追加できる。制限の例として、10.0.0.0/15 の範囲の CIDR がすでにあると、10.0.0.0/16 の範囲のブロックは追加できない。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "VPC CIDR blocks",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html"
+        }
+      ],
+      "checkedAt": "2026-12-29"
+    },
+    {
+      "id": "vpc.default-sg-initial-rules",
+      "title": "デフォルトのセキュリティグループの初期ルール",
+      "kind": "feature",
+      "text": "VPC のデフォルトのセキュリティグループは、初めのルールで、同じグループを割り当てたリソースからの受信を、すべてのプロトコルとポートで許可し、IPv4 の送信もすべて許可する。このルールは変更できるが、グループ自体は削除できない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Default security groups for your VPCs",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/default-security-group.html"
+        }
+      ],
+      "checkedAt": "2026-12-29",
+      "recheck": "default-value"
+    },
+    {
+      "id": "vpc.default-sg-when-unspecified",
+      "title": "一部のリソースは、指定しないとデフォルトのセキュリティグループが付く",
+      "kind": "feature",
+      "text": "一部のリソースは、作成時にセキュリティグループを関連付けないと、VPC のデフォルトのセキュリティグループが関連付けられる。たとえば、セキュリティグループを指定せずに EC2 インスタンスを起動すると、その VPC のデフォルトのグループが付く。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Default security groups for your VPCs",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/default-security-group.html"
+        }
+      ],
+      "checkedAt": "2026-12-29",
+      "recheck": "default-value"
     }
   ],
   "seeAlso": [
@@ -1741,5 +1817,5 @@
   ],
   "createdBy": "sc5",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-29"
 }

@@ -17,6 +17,7 @@ import { SaveError } from '../components/SaveError';
 import { useCatalogContext } from '../state/useContent';
 import { createPracticeSession, updateSession } from '../state/sessions';
 import { loadLessons } from '../content/loader';
+import { withWordBreaks } from '../components/word-breaks';
 
 export default function PracticeSessionPage() {
   const { id = '' } = useParams();
@@ -52,7 +53,7 @@ function PracticeRunner({ session }: { session: PracticeSession }) {
   return (
     <div>
       <div className="row-between">
-        <h1 style={{ margin: 0 }}>{session.title}</h1>
+        <h1 style={{ margin: 0 }}>{withWordBreaks(session.title)}</h1>
         <span className="muted small">
           {session.index + 1} / {total} 問
         </span>
@@ -64,7 +65,7 @@ function PracticeRunner({ session }: { session: PracticeSession }) {
         <QuestionStep key={`${session.id}/${qid}`} session={session} q={q} position={`問 ${session.index + 1}`} />
       ) : (
         <div className="card">
-          <p>この問題（{qid}）は現在のコンテンツにありません。次へ進んでください。</p>
+          <p>この問題（{withWordBreaks(qid)}）は現在のコンテンツにありません。次へ進んでください。</p>
           <NextButton session={session} />
         </div>
       )}
@@ -191,7 +192,7 @@ function SessionSummary({ session, questions }: { session: PracticeSession; ques
   }
   return (
     <div>
-      <h1>{session.title}の結果</h1>
+      <h1>{withWordBreaks(session.title)}の結果</h1>
       <div className="card">
         <div className="stat">
           <span className="stat-value">
@@ -212,7 +213,7 @@ function SessionSummary({ session, questions }: { session: PracticeSession; ques
                   <span className={`badge ${r?.correct ? 'ok' : 'ng'}`}>{r ? (r.correct ? '正解' : '不正解') : '未回答'}</span>{' '}
                   問 {i + 1}（タスク {q?.taskStatement ?? '—'}）
                 </span>
-                <span className="small muted">{Array.from(q?.stem ?? id).slice(0, 36).join('')}…</span>
+                <span className="small muted">{withWordBreaks(Array.from(q?.stem ?? id).slice(0, 36).join(''))}…</span>
               </li>
             );
           })}

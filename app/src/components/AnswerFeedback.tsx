@@ -13,6 +13,7 @@ import { LETTERS, correctIds, lettersFor } from '../domain/grading';
 import { MISS_REASONS, MISS_REASON_LABELS } from '../domain/labels';
 import { askText, chatGptUrl, claudeUrl, reportUrl } from '../domain/links';
 import { QuestionBadges } from './QuestionView';
+import { withWordBreaks } from './word-breaks';
 
 /** サービス図鑑へのリンクを作るための、台帳と図鑑の一覧 */
 export interface CatalogContext {
@@ -48,9 +49,9 @@ export function Paragraphs({ text, marks = [], offset = 0 }: {
   const names = sentenceMarkNames(marks.map(({ start, end }) => text.slice(start, end)));
   return paragraphs.map((parts, i) => (
     <p key={i}>
-      {parts.map(({ text, index }, j) => index === undefined ? text : (
+      {parts.map(({ text, index }, j) => index === undefined ? withWordBreaks(text) : (
         <Fragment key={j}>
-          <MarkedText index={offset + index}>{text}</MarkedText>
+          <MarkedText index={offset + index}>{withWordBreaks(text)}</MarkedText>
           <MarkButton index={offset + index} name={`「${names[index]}」`} />
         </Fragment>
       ))}
@@ -99,7 +100,7 @@ export function AnswerFeedback({
         </span>
       </div>
 
-      {showStem && <p className="stem">{q.stem}</p>}
+      {showStem && <p className="stem">{withWordBreaks(q.stem)}</p>}
 
       <h3>選択肢ごとの理由</h3>
       <div className="options">
@@ -113,16 +114,16 @@ export function AnswerFeedback({
             <div key={id} className={`option-review ${cls}`}>
               <div className="option-line">
                 <strong>{LETTERS[i]}.</strong>
-                <span>{o.text}</span>
+                <span>{withWordBreaks(o.text)}</span>
               </div>
               <div className="meta-row">
                 {o.correct && <span className="badge ok">正解</span>}
                 {picked && <span className={`badge ${o.correct ? 'ok' : 'ng'}`}>あなたの回答</span>}
               </div>
               <div className="rationale">
-                {index === undefined ? o.rationale : (
+                {index === undefined ? withWordBreaks(o.rationale) : (
                   <>
-                    <MarkedText index={index}>{o.rationale}</MarkedText>
+                    <MarkedText index={index}>{withWordBreaks(o.rationale)}</MarkedText>
                     <MarkButton index={index} name={`選択肢 ${LETTERS[i]}`} />
                   </>
                 )}
@@ -154,7 +155,7 @@ export function AnswerFeedback({
       <h3>要点</h3>
       <ul>
         {q.keyPoints.map((k, i) => (
-          <li key={i}>{k}</li>
+          <li key={i}>{withWordBreaks(k)}</li>
         ))}
       </ul>
 
@@ -163,7 +164,7 @@ export function AnswerFeedback({
         {q.references.map((r) => (
           <li key={r.url}>
             <a href={r.url} target="_blank" rel="noopener noreferrer">
-              {r.title}
+              {withWordBreaks(r.title)}
             </a>
           </li>
         ))}
@@ -175,7 +176,7 @@ export function AnswerFeedback({
           <ul>
             {lessons.map((l) => (
               <li key={l.id}>
-                <Link to={`/lessons/${l.id}`}>{l.title}</Link>
+                <Link to={`/lessons/${l.id}`}>{withWordBreaks(l.title)}</Link>
               </li>
             ))}
           </ul>
@@ -188,12 +189,12 @@ export function AnswerFeedback({
           <ul>
             {catalogLinks.map((l) => (
               <li key={l.id}>
-                <Link to={catalogPath(l.id)}>{l.name}</Link>
+                <Link to={catalogPath(l.id)}>{withWordBreaks(l.name)}</Link>
               </li>
             ))}
             {factLinks.map((l) => (
               <li key={l.id}>
-                <Link to={catalogPath(l.entryId, l.slug)}>{l.title}</Link>
+                <Link to={catalogPath(l.entryId, l.slug)}>{withWordBreaks(l.title)}</Link>
               </li>
             ))}
           </ul>
@@ -216,7 +217,7 @@ export function AnswerFeedback({
           誤りを報告
         </a>
       </div>
-      <p className="small muted">問題 ID: {q.id}</p>
+      <p className="small muted">問題 ID: {withWordBreaks(q.id)}</p>
     </div>
   );
   return q.factLinks ? <FactMarks key={q.id} marks={marks}>{feedback}</FactMarks> : feedback;
