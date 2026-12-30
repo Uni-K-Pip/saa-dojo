@@ -168,6 +168,27 @@ it('ドリルは、全角と半角だけが違う同じ設計を選択肢に並�
   }
 });
 
+it('ドリルは、サービス名の頭の「Amazon」「AWS」の有無だけが違う同じ設計を、選択肢に並べない', () => {
+  const source = (n: number, cue: string, answer: string): DrillSource => ({ cue, answer, qualifier: 'cost', questionId: `q${n}` });
+  const sources = [
+    source(1, 'ファイル共有のまま S3 に置きたい', 'S3 File Gateway'),
+    source(2, '直近のデータは手元で読みたい', 'Amazon S3 File Gateway'),
+    source(3, 'サーバーを管理したくない', 'Fargate'),
+    source(4, 'コンテナだけを用意したい', 'AWS Fargate'),
+    source(5, '共有したい', 'Amazon EFS'),
+    source(6, '記録したい', 'AWS CloudTrail'),
+  ];
+  for (let seed = 0; seed < 30; seed++) {
+    const items = buildDrill(sources, 6, mulberry32(seed));
+    expect(items).toHaveLength(6);
+    for (const item of items) {
+      expect(item.choices).toContain(item.answer);
+      expect(item.choices.filter((c) => c.endsWith('File Gateway'))).toHaveLength(1);
+      expect(item.choices.filter((c) => c.endsWith('Fargate'))).toHaveLength(1);
+    }
+  }
+});
+
 it('試験日から決めた今日の目標は、今日解いても下がらない', async () => {
   const questions = Array.from({ length: 40 }, (_, i) => makeQuestion({ id: `saa-1.1-t-${String(i).padStart(3, '0')}` }));
   useFakeContent(makeContentFiles(questions));

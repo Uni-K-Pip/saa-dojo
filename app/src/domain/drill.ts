@@ -46,8 +46,8 @@ export function drillSources(questions: readonly Question[]): DrillSource[] {
   return out;
 }
 
-// 全角と半角、空白の書き方だけが違うものは、同じ文とみなす
-const norm = (s: string) => s.normalize('NFKC').replace(/\s+/g, '');
+// 全角と半角、空白、「Amazon」「AWS」の有無だけが違うもの（「S3」と「Amazon S3」など）は、同じ文とみなす
+const norm = (s: string) => s.normalize('NFKC').replace(/\s+/g, '').replace(/Amazon|AWS/g, '');
 const normCue = (cue: string) => norm(cue).replace(/[「」]+/g, '');
 
 /**
