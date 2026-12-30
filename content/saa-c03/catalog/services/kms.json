@@ -39,6 +39,24 @@
   ],
   "facts": [
     {
+      "id": "kms.symmetric-and-asymmetric",
+      "title": "対称暗号は同じ鍵、非対称暗号は公開鍵と秘密鍵の組を使う",
+      "kind": "feature",
+      "text": "対称暗号は、データの暗号化と復号に同じ鍵を使う。非対称暗号は、公開鍵と秘密鍵の組を使う（データの暗号化に使うときは、公開鍵で暗号化し、秘密鍵で復号する）。公開鍵は共有できるが、秘密鍵へのアクセスは厳しく制限すべきである。AWS KMS の非対称 KMS キーでは、公開鍵はだれに渡してもよく、ダウンロードして KMS の外でも使える。秘密鍵は、暗号化されないまま KMS の外に出ることはない。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "About data encryption",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/strategy-data-at-rest-encryption/about-data-encryption.html"
+        },
+        {
+          "title": "Asymmetric keys in AWS KMS",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/symmetric-asymmetric.html"
+        }
+      ],
+      "checkedAt": "2026-12-30"
+    },
+    {
       "id": "kms.symmetric-key-not-exportable",
       "title": "対称暗号 KMS キーは平文で取り出せない",
       "kind": "constraint",

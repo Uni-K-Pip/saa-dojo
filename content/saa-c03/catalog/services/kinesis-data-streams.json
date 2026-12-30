@@ -311,8 +311,8 @@
       "id": "kinesis-data-streams.hot-shard",
       "title": "偏ったパーティションキーでシャードの上限を超えたときの対処",
       "kind": "feature",
-      "text": "Kinesis Data Streams では、パーティションキーが偏り、あるシャードのレコードが上限を超えると、例外が出ることがある。キーは、書き込みがシャード全体に均等に分散するものを選ぶ。プロビジョンドでは、そのシャードを特定して分割する。オンデマンドは偏りに自動で適応するが、1 つのキーがシャードの書き込み上限を超える場合は吸収できず、偏りが非常に大きいと書き込みの例外が続くことがある。",
-      "examPoint": "あるシャードで書き込みスループットの例外が出る場合、パーティションキーの偏りが原因の 1 つになりうる。",
+      "text": "Kinesis Data Streams でパーティションキーによって書き込み先のシャードを決める場合、キーが偏り、あるシャードのレコードが上限を超えると、例外が出ることがある。キーは、書き込みがシャード全体に均等に分散するものを選ぶ。プロビジョンドでは、そのシャードを特定して分割する。オンデマンドは偏りに自動で適応するが、1 つのキーへの書き込みだけでシャードの上限を超える場合は適応できず、偏りが非常に大きいと書き込みの例外が続くことがある。",
+      "examPoint": "パーティションキーで書き込み先のシャードを決める場合、あるシャードで書き込みスループットの例外が出る原因の 1 つに、キーの偏りがある。",
       "depth": "core",
       "sources": [
         {
@@ -322,9 +322,13 @@
         {
           "title": "Troubleshoot Amazon Kinesis Data Streams producers",
           "url": "https://docs.aws.amazon.com/streams/latest/dev/troubleshooting-producers.html"
+        },
+        {
+          "title": "UpdateStreamRecordDistributionStrategy",
+          "url": "https://docs.aws.amazon.com/kinesis/latest/APIReference/API_UpdateStreamRecordDistributionStrategy.html"
         }
       ],
-      "checkedAt": "2026-12-23"
+      "checkedAt": "2026-12-30"
     },
     {
       "id": "kinesis-data-streams.hot-shard-term",
@@ -634,5 +638,5 @@
   ],
   "createdBy": "cx32",
   "createdAt": "2026-11-16",
-  "updatedAt": "2026-12-29"
+  "updatedAt": "2026-12-30"
 }

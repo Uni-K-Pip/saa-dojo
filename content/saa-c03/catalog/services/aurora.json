@@ -527,7 +527,7 @@
       "id": "aurora.serverless-capacity-range",
       "title": "Aurora serverless の容量の範囲",
       "kind": "quota",
-      "text": "Aurora serverless の最小容量と最大容量は、利用者が DB クラスターごとに決める。設定できる範囲は、DB エンジンのバージョンと、Aurora serverless のプラットフォームバージョンの両方で決まる。自動一時停止に対応するバージョンでは、最小容量に 0 ACU を指定できる。",
+      "text": "Aurora serverless の最小容量と最大容量は、サーバーレスのライターとリーダーの 1 台ごとの範囲として、DB クラスターごとに決める。設定できる範囲は、DB エンジンのバージョンと、Aurora serverless のプラットフォームバージョンの両方で決まる。自動一時停止に対応するバージョンでは、最小容量に 0 ACU を指定できる。",
       "depth": "detail",
       "sources": [
         {
@@ -535,15 +535,14 @@
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.how-it-works.html"
         }
       ],
-      "checkedAt": "2026-12-29"
+      "checkedAt": "2026-12-30"
     },
     {
       "id": "aurora.serverless-auto-pause",
-      "title": "最小容量を 0 ACU にすると自動で一時停止する",
+      "title": "最小容量を 0 ACU にすると自動一時停止が有効になる",
       "kind": "feature",
-      "text": "最小容量を 0 ACU にすると、ユーザーの接続がない状態が設定した時間（既定は 300 秒、最大 86,400 秒）続いた時点で自動で一時停止し、一時停止中はインスタンスの料金がかからない。接続があると自動で再開し、再開には通常 15 秒ほどかかる。",
-      "examPoint": "利用の少ない開発用の DB のコスト削減",
-      "trap": "一時停止中もストレージの料金はかかり、接続の開始が遅れるので遅延を許容できる用途に限る",
+      "text": "対応するエンジンバージョンで DB クラスターの最小容量を 0 ACU にすると、Aurora serverless の DB インスタンスは、ユーザーの接続がない状態が設定した時間（既定は 300 秒、最大 86,400 秒）続いたあと、自動で一時停止できる。DB クラスターが起動している間は、一時停止中のインスタンスが接続要求を受けると、自動で再開が始まる。",
+      "examPoint": "利用の少ない開発用の DB で、接続時に再開を待てる場合に向く。",
       "depth": "core",
       "sources": [
         {
@@ -551,7 +550,7 @@
           "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html"
         }
       ],
-      "checkedAt": "2026-11-14",
+      "checkedAt": "2026-12-30",
       "recheck": "default-value"
     },
     {
@@ -1415,6 +1414,34 @@
         }
       ],
       "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "aurora.serverless-auto-pause-charge",
+      "title": "自動一時停止中はインスタンスの料金がかからない",
+      "kind": "pricing",
+      "text": "Aurora serverless の DB インスタンスが自動一時停止している間、そのインスタンスの料金はかからない。一時停止中も、Aurora のストレージの料金はかかる。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Scaling to Zero ACUs with automatic pause and resume for Aurora serverless",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html"
+        }
+      ],
+      "checkedAt": "2026-12-30"
+    },
+    {
+      "id": "aurora.serverless-auto-pause-resume-time",
+      "title": "自動一時停止からの再開には、通常 15 秒ほどかかる",
+      "kind": "feature",
+      "text": "Aurora serverless の DB インスタンスが自動一時停止から再開するまでの時間は、通常 15 秒ほどである。一時停止が 24 時間より長く続くと、再開に 30 秒以上かかることがある。",
+      "depth": "detail",
+      "sources": [
+        {
+          "title": "Scaling to Zero ACUs with automatic pause and resume for Aurora serverless",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html"
+        }
+      ],
+      "checkedAt": "2026-12-30"
     }
   ],
   "seeAlso": [
@@ -1438,5 +1465,5 @@
   ],
   "createdBy": "sc10",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-28"
+  "updatedAt": "2026-12-30"
 }

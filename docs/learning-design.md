@@ -472,7 +472,7 @@ L-Q1・L-Q3〜L-Q6 は 2026-11-20 に決まりました（11.1）。L-Q2 のう�
 
 | ユニット | レッスン | 主な図 | ミニラボ | 操作型 | 早見表 |
 |---|---|---|---|---|---|
-| U06 高可用性とスケーリング | 2.2-ha-basics、2.1-scaling-and-acceleration | 複数 AZ の Web の構成、スケールアウトの段階、Route 53 のルーティングの選択フロー | Lab08、Lab19 | Sim4 | load-balancers |
+| U06 高可用性とスケーリング | 2.2-ha-basics、2.1-scaling-and-acceleration、2.1-caching-and-acceleration | 複数 AZ の Web の構成、スケールアウトの段階、Route 53 のルーティングの選択フロー | Lab08、Lab19 | Sim4 | load-balancers |
 | U07 疎結合 | 2.1-decoupling-and-messaging、3.2-scaling-and-decoupling | 同期と非同期の比較、ファンアウト、可視性タイムアウトの時間の図 | Lab09 | Sim5 | messaging-streaming |
 | U08 エッジと配信 | 3.4-edge-and-load-balancing | CloudFront のキャッシュの流れ、CloudFront と Global Accelerator の経路の違い | Lab10 | — | cloudfront-global-accelerator |
 | U09 障害に強い設計と DR | 2.2-resilient-apps、2.2-environment-and-failover、2.2-disaster-recovery、1.3-backup-and-retention | DR の 4 戦略の位置づけ、リージョンの切り替えの段階、バックアップと保持の時間の図 | Lab11 | Sim4 | dr-strategies |

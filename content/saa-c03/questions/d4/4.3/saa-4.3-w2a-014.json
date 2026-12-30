@@ -14,17 +14,17 @@
   "difficulty": 3,
   "type": "single",
   "selectCount": 1,
-  "stem": "ある会社は、Microsoft SQL Server Enterprise Edition を使う業務アプリケーションを、Amazon RDS for SQL Server で運用しています。アプリケーションは T-SQL のクエリとストアドプロシージャを多数使っており、SQL Server のクライアントドライバーで接続しています。データベースのライセンス費用が大きな負担になっており、アプリケーションのコードの書き換えを最小限にして、ライセンス費用そのものをなくしたいと考えています。現行のインスタンスは性能要件を満たす最小のサイズです。事前評価で、使用している SQL の機能とドライバーは、SQL Server 互換の接続機能を持つデータベースでもサポートされ、わずかな修正で移行できると確認済みです。最も適切な方法はどれですか。",
+  "stem": "ある会社は、業務アプリケーションのデータベースを、Amazon RDS for SQL Server の Enterprise Edition で運用しています。アプリケーションは T-SQL のクエリとストアドプロシージャを多数使っており、SQL Server のクライアントドライバーで接続しています。データベースのライセンス費用が大きな負担になっており、アプリケーションのコードの書き換えを最小限にして、ライセンス費用そのものをなくしたいと考えています。現行のインスタンスは性能要件を満たす最小のサイズです。事前評価で、使用している SQL の機能とドライバーは、SQL Server 互換の接続機能を持つデータベースでもサポートされ、わずかな修正で移行できると確認済みです。最も適切な方法はどれですか。",
   "options": [
     {
       "id": "a",
-      "text": "Amazon Aurora PostgreSQL-Compatible Edition に Babelfish を有効にした新規クラスターを作成し、必要な軽微な修正と接続先の変更を行って移行する。",
+      "text": "Babelfish を有効にした Amazon Aurora PostgreSQL-Compatible Edition の新規クラスターを作成し、必要な修正と接続先の変更を行って移行する。",
       "correct": true,
-      "rationale": "Babelfish for Aurora PostgreSQL を有効にすると、Aurora PostgreSQL が SQL Server のワイヤープロトコル（TDS）と T-SQL に対応し、事前評価で互換性が確認できたアプリケーションを軽微な変更で接続できます。商用のライセンス費用がかからない Aurora に移行できるので、ライセンス費用そのものをなくせます。"
+      "rationale": "Babelfish for Aurora PostgreSQL を有効にすると、Aurora PostgreSQL が SQL Server のワイヤープロトコル（TDS）と T-SQL に対応し、事前評価で互換性が確認できたアプリケーションを軽微な変更で接続できます。移行後はデータベースに SQL Server を使わないので、そのライセンス費用がかからなくなります。"
     },
     {
       "id": "b",
-      "text": "Amazon RDS for SQL Server のまま、インスタンスクラスを小さくして、使用量に合わせてインスタンスのサイズを見直し、ライセンスを含む料金を下げる。",
+      "text": "Amazon RDS for SQL Server のまま、使用量に合わせてより小さいインスタンスクラスに変更し、ライセンスを含む料金を下げる。",
       "correct": false,
       "rationale": "これ以上のサイズ縮小は性能要件を満たさず、SQL Server の商用ライセンス費用もなくなりません。"
     },

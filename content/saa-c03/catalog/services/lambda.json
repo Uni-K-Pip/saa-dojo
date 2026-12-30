@@ -295,7 +295,7 @@
       "title": "予約済み同時実行は確保と上限を兼ねる",
       "kind": "feature",
       "text": "Lambda の Event Function に予約済み同時実行を設定すると、その関数のために同時実行数を確保し、その数が同時実行の上限にもなる。ほかの Event Function は、その分を使えない。データベースの接続など、下流のリソースに負荷がかかりすぎないように、同時実行を抑えるのにも使える。予約済み同時実行数が 0 の間、関数はイベントを処理しない。",
-      "examPoint": "下流の DB などを過負荷にしないよう並列度に上限を設けるのに使う。",
+      "examPoint": "下流の DB などを過負荷にしないよう同時実行数に上限を設けるのに使う。",
       "trap": "予約済み同時実行は、初期化済みの環境を用意する機能ではない。",
       "depth": "core",
       "sources": [
@@ -308,7 +308,7 @@
           "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html"
         }
       ],
-      "checkedAt": "2026-12-29"
+      "checkedAt": "2026-12-30"
     },
     {
       "id": "lambda.reserved-concurrency-no-charge",
@@ -1190,7 +1190,7 @@
       "id": "lambda.function-url-cors",
       "title": "Lambda 関数 URL は CORS を設定できる",
       "kind": "feature",
-      "text": "Lambda 関数 URL の CORS 設定では、関数 URL を呼び出せるオリジン（https://www.example.com など）と HTTP メソッドを指定できる。Lambda コンソールか AWS CLI で CORS を設定すると、関数 URL を通るすべての応答に Lambda が CORS ヘッダーを付ける。",
+      "text": "CORS は、ブラウザーの中で動くスクリプトが別のオリジンへ送る HTTP リクエストを制限する、ブラウザーのセキュリティ機能である。Lambda 関数 URL では、CORS で許可する呼び出し元のオリジン（https://www.example.com など）と HTTP メソッドを指定できる。認証は、CORS とは別の設定（認証タイプ）で決める。Lambda コンソールか AWS CLI で CORS を設定すると、関数 URL を通るすべての応答に Lambda が CORS ヘッダーを付ける。",
       "depth": "core",
       "sources": [
         {
@@ -1200,9 +1200,13 @@
         {
           "title": "Creating and managing Lambda function URLs",
           "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html"
+        },
+        {
+          "title": "CORS for REST APIs in API Gateway",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-cors.html"
         }
       ],
-      "checkedAt": "2026-12-29"
+      "checkedAt": "2026-12-30"
     },
     {
       "id": "lambda.function-url-cors-duplicate",
@@ -1240,5 +1244,5 @@
   ],
   "createdBy": "sc9",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-29"
+  "updatedAt": "2026-12-30"
 }
