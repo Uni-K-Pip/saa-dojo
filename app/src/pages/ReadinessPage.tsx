@@ -6,7 +6,7 @@ import { appendEvent } from '../db/repo';
 import { domainName } from '../domain/blueprint';
 import { percent } from '../domain/progress';
 import { fixedMockShortage } from '../domain/mock';
-import { computeReadiness, DOMAIN_PASS, readinessPercent, type Condition } from '../domain/readiness';
+import { computeReadiness, conditionPercent, DOMAIN_PASS, readinessPercent, type Condition } from '../domain/readiness';
 import { mockKindLabel } from '../domain/labels';
 import { unlockKey } from '../domain/settings';
 import type { HeldOutPool } from '../../../scripts/lib/pools.mjs';
@@ -17,29 +17,32 @@ import { Keep } from '../components/Keep';
 export function ConditionList({ conditions }: { conditions: Condition[] }) {
   return (
     <ul className="list">
-      {conditions.map((c) => (
-        <li key={c.id}>
-          <div className="row-between">
-            <span>
-              <span className={`badge ${c.achieved ? 'ok' : 'pending'}`}>{c.achieved ? '達成' : '未達'}</span> {c.label}
-            </span>
-            <span className="small muted">{Math.round(c.progress * 100)}%</span>
-          </div>
-          <div
-            className={`progress${c.achieved ? ' ok' : ''}`}
-            role="progressbar"
-            aria-label={c.label}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(c.progress * 100)}
-          >
-            <span style={{ width: `${c.progress * 100}%` }} />
-          </div>
-          <p className="small muted" style={{ margin: '4px 0 0' }}>
-            {c.detail}
-          </p>
-        </li>
-      ))}
+      {conditions.map((c) => {
+        const value = conditionPercent(c);
+        return (
+          <li key={c.id}>
+            <div className="row-between">
+              <span>
+                <span className={`badge ${c.achieved ? 'ok' : 'pending'}`}>{c.achieved ? '達成' : '未達'}</span> {c.label}
+              </span>
+              <span className="small muted">{value}%</span>
+            </div>
+            <div
+              className={`progress${c.achieved ? ' ok' : ''}`}
+              role="progressbar"
+              aria-label={c.label}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={value}
+            >
+              <span style={{ width: `${value}%` }} />
+            </div>
+            <p className="small muted" style={{ margin: '4px 0 0' }}>
+              {c.detail}
+            </p>
+          </li>
+        );
+      })}
     </ul>
   );
 }

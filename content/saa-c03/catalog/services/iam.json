@@ -308,10 +308,10 @@
     },
     {
       "id": "iam.mfa-boolifexists-deny",
-      "title": "MFA を要求する拒否の書き方",
+      "title": "IAM ユーザーに MFA を要求する拒否の書き方",
       "kind": "feature",
-      "text": "MFA なしのリクエストを拒否するには、Deny の条件に BoolIfExists と aws:MultiFactorAuthPresent が false を指定する。キーが存在しない長期認証情報のリクエストも拒否の対象になる。",
-      "examPoint": "MFA で認証されていない要求を Deny で拒否するときは、条件演算子に BoolIfExists を使う。",
+      "text": "IAM ユーザーの、MFA で認証されていないリクエストを、長期認証情報で署名したものも含めて拒否するには、Deny の条件に、演算子 BoolIfExists、キー aws:MultiFactorAuthPresent、値 false を指定する方法が推奨されている。長期認証情報のリクエストにはこのキーが存在しないが、BoolIfExists なら拒否の対象になる。",
+      "examPoint": "長期認証情報のリクエストも含めて、MFA で認証されていないリクエストを Deny で拒否するなら、条件演算子に BoolIfExists を使う。",
       "depth": "detail",
       "sources": [
         {
@@ -323,7 +323,7 @@
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_configure-api-require.html"
         }
       ],
-      "checkedAt": "2026-11-25"
+      "checkedAt": "2026-12-30"
     },
     {
       "id": "iam.mfa-key-absent-long-term",
@@ -674,7 +674,7 @@
       "id": "iam.abac-tag-condition",
       "title": "ABAC では、タグの一致を許可の条件にできる",
       "kind": "feature",
-      "text": "ABAC（属性ベースのアクセス制御）は、タグを属性として権限を決める方式である。職務ごとに、使えるリソースを挙げたポリシーを作る RBAC では、新しいリソースを使えるようにするたびに、ポリシーの更新が要る。ABAC では、プリンシパルのタグとリソースのタグが一致するときに操作を許可するポリシーを書ける。このポリシーなら、新しいリソースに、アクセスを許可するプリンシパルと同じタグを付ければ、ポリシーを変更せずに済む。新しいプロジェクトが増えたときも、そのプロジェクトの値のタグを、利用者が引き受ける IAM ロールとリソースの両方に付ければ、ポリシーを変更せずに対応できる。",
+      "text": "ABAC（属性ベースのアクセス制御）は、タグを属性として権限を決める方式である。職務をもとに権限を決める RBAC でポリシーにリソースを挙げる場合、新しいリソースへのアクセスを許可するには、ポリシーの更新が要る。ABAC では、プリンシパルのタグとリソースのタグが一致するときに操作を許可するポリシーを書ける。例えば、プロジェクト名を値とする access-project タグの一致で操作を許可するポリシーを用意しておけば、新しいプロジェクトの IAM ロールと、ABAC に対応するリソースに、そのプロジェクト名のタグを付けて、同じポリシーを使える。",
       "depth": "core",
       "sources": [
         {
@@ -682,7 +682,7 @@
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html"
         }
       ],
-      "checkedAt": "2026-12-29"
+      "checkedAt": "2026-12-30"
     },
     {
       "id": "iam.group-members",
@@ -1583,7 +1583,7 @@
       "id": "iam.federation-mfa-session-tag",
       "title": "IAM のフェデレーションでは、MFA を使ったかをセッションタグで確かめられる",
       "kind": "feature",
-      "text": "IAM のフェデレーションで認証された ID からのリクエストには、aws:MultiFactorAuthPresent キーが含まれない。MFA を使ったかを確かめるには、認証の方法を ID プロバイダーからセッションタグとして AWS に渡せる。そのセッションタグ付きの IAM ロールでリクエストすると、ポリシーの条件で aws:PrincipalTag/<タグキー> を使い、タグの値を、ポリシーに指定した値と比べられる。",
+      "text": "IAM のフェデレーションで認証された ID からのリクエストには、aws:MultiFactorAuthPresent キーが含まれない。MFA を使ったかは、認証の方法を ID プロバイダーからセッションタグとして AWS に渡して確かめられる。そのセッションタグ付きの IAM ロールでリクエストすると、ポリシーの条件で aws:PrincipalTag/<タグキー> を使い、タグの値を、ポリシーに指定した値と比べられる。",
       "depth": "detail",
       "sources": [
         {
@@ -1591,7 +1591,7 @@
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html"
         }
       ],
-      "checkedAt": "2026-12-29"
+      "checkedAt": "2026-12-30"
     },
     {
       "id": "iam.session-tag-overrides-role-tag",
@@ -1635,5 +1635,5 @@
   ],
   "createdBy": "sc3",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-29"
+  "updatedAt": "2026-12-30"
 }

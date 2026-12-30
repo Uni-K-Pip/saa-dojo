@@ -1,6 +1,8 @@
 // 模擬試験の結果: ドメイン別の正答率、1問あたりの時間、全問の解説
-import { use, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useNavigationType, useParams } from 'react-router';
+import { use, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../db/db';
 import { appendEvent } from '../db/repo';
 import { fileKeysFor, loadBlueprint, loadQuestionIndex, loadQuestionMap } from '../content/loader';
 import type { QuestionMeta } from '../content/types';
@@ -9,6 +11,7 @@ import { optionOrder } from '../domain/grading';
 import { FULL_MOCK_SIZE, firstAttempt, formatDuration, mockReport, type MockReport } from '../domain/mock';
 import { AnswerFeedback } from '../components/AnswerFeedback';
 import { useStudy } from '../state/study';
+import { useReturnPosition, useSavedPosition } from '../state/useReturnPosition';
 import { useCatalogContext } from '../state/useContent';
 import { loadLessons } from '../content/loader';
 import { TableWrap } from '../components/TableWrap';
@@ -22,6 +25,14 @@ export default function MockResultPage() {
   const { events } = useStudy();
   const index = use(loadQuestionIndex());
   const report = useMemo(() => mockReport(events, id, index), [events, id, index]);
+  const local = useLiveQuery(async () => {
+    let flags: Record<string, boolean> = {};
+    try {
+      const session = await db.sessions.get(id);
+      if (session?.kind === 'mock') flags = session.flags ?? {};
+    } catch { /* 端末の記録が読めなくても、回答に残っているフラグは表示する */ }
+    return { id, flags };
+  }, [id]);
   if (!report) {
     return (
       <div className="card">
@@ -32,62 +43,13 @@ export default function MockResultPage() {
       </div>
     );
   }
-  return <MockResultView key={`${id}:${key}`} report={report} index={index} />;
+  // 未回答のフラグもそろってから、絞り込みと開いていた解説を復元する。
+  if (local?.id !== id) return <div className="page-loading" role="status">読み込み中…</div>;
+  return <MockResultView key={`${id}:${key}`} report={report} index={index} flags={local.flags} />;
 }
 
-type Filter = 'all' | 'wrong' | 'flagged' | 'unanswered';
-
-type ResultPosition = { filter: Filter; open: string[]; y: number };
-
-function useResultPosition(sessionId: string) {
-  const entry = useLocation().key;
-  const key = `mock-result:${sessionId}:${entry}`;
-  const navigation = useNavigationType();
-  const section = useRef<HTMLElement>(null);
-  const [saved] = useState<ResultPosition | null>(() => {
-    if (navigation !== 'POP') return null;
-    try {
-      const value = JSON.parse(sessionStorage.getItem(key) ?? 'null');
-      if (['all', 'wrong', 'flagged', 'unanswered'].includes(value?.filter) && Array.isArray(value.open) && Number.isFinite(value.y)) return value;
-    } catch { /* 保存できない端末でも結果は表示する */ }
-    return null;
-  });
-  const [filter, setFilter] = useState<Filter>(saved?.filter ?? 'all');
-  const save = useEffectEvent((el: HTMLElement) => {
-    const open = Array.from(el.querySelectorAll<HTMLDetailsElement>('details[open][data-question]'), (d) => d.dataset.question);
-    try {
-      sessionStorage.setItem(key, JSON.stringify({ filter, open, y: window.scrollY }));
-    } catch { /* 空き容量がないときも移動を妨げない */ }
-  });
-
-  // 教材の読み込みと絞り込みが済んでから解説を開く。離れるときは一覧が消える前に記録する。
-  // 「戻る」「進む」では、画面が替わる前にブラウザーが縦の位置を動かすので、その前（popstate）に記録する。
-  // 次の画面を読み込んでいるあいだに同じ履歴へ戻ったら、この画面に残るので、次に離れるときにまた記録する。
-  useLayoutEffect(() => {
-    const el = section.current!;
-    if (saved) {
-      for (const detail of el.querySelectorAll<HTMLDetailsElement>('details[data-question]')) {
-        detail.open = saved.open.includes(detail.dataset.question!);
-      }
-    }
-    window.scrollTo(0, saved?.y ?? 0);
-    let left = false;
-    const leave = () => {
-      if (!left) save(el);
-      left = true;
-    };
-    const move = () => {
-      if ((window.history.state?.key ?? 'default') === entry) left = false;
-      else leave();
-    };
-    window.addEventListener('popstate', move);
-    return () => {
-      window.removeEventListener('popstate', move);
-      leave();
-    };
-  }, [saved, entry]);
-  return { section, filter, setFilter };
-}
+const FILTER_KEYS = ['all', 'wrong', 'flagged', 'unanswered'] as const;
+type Filter = (typeof FILTER_KEYS)[number];
 
 const OTHER_CONDITIONS = '解いた問題の正誤と自信度は、ほかの条件に入ります。';
 
@@ -108,7 +70,7 @@ function readinessNote(result: MockResultEvent, events: readonly AppEvent[], pct
   return '2回目以降の結果は、合格準備度の条件 1（保留模試 A・B の結果）には使いません。';
 }
 
-function MockResultView({ report, index }: { report: MockReport; index: QuestionMeta[] }) {
+function MockResultView({ report, index, flags }: { report: MockReport; index: QuestionMeta[]; flags: Record<string, boolean> }) {
   const { result } = report;
   const { events, history } = useStudy();
   const blueprint = use(loadBlueprint());
@@ -116,29 +78,36 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
   const missingCount = report.questions.filter(({ questionId }) => !questions.has(questionId)).length;
   const lessons = use(loadLessons());
   const catalog = useCatalogContext();
-  const { section, filter, setFilter } = useResultPosition(result.sessionId);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const section = useRef<HTMLElement>(null);
+  const position = useSavedPosition(`mock-result:${result.sessionId}`);
+  const [filter, setFilter] = useState<Filter>(() => FILTER_KEYS.find((f) => f === (position.saved?.view ?? position.saved?.filter)) ?? 'all');
+  useReturnPosition(position, section, filter);
+  useLayoutEffect(() => {
+    if (!position.saved) heading.current?.focus({ preventScroll: true });
+  }, [position.saved]);
   const pct = Math.round((result.correct / Math.max(1, result.total)) * 100);
   const domainName = (d: number) => blueprint?.domains.find((x) => x.id === d)?.nameJa ?? (d === 0 ? '基礎' : `ドメイン ${d}`);
   const note = readinessNote(result, events, pct);
 
-  const rows = report.questions
-    .map((r, i) => ({ ...r, i }))
-    .filter((r) => {
-      if (filter === 'wrong') return !!r.answer && !r.correct;
-      if (filter === 'flagged') return !!r.answer?.flagged;
-      if (filter === 'unanswered') return !r.answer;
-      return true;
-    });
+  // 答えた問題は提出したときの記録を使い、記録のない未回答だけを端末のフラグで補う
+  const items = report.questions.map((r, i) => ({ ...r, i, reviewFlag: r.answer ? r.answer.flagged : flags[r.questionId] }));
+  const rows = items.filter((r) => {
+    if (filter === 'wrong') return !!r.answer && !r.correct;
+    if (filter === 'flagged') return r.reviewFlag;
+    if (filter === 'unanswered') return !r.answer;
+    return true;
+  });
   const FILTERS: [Filter, string][] = [
     ['all', `すべて（${report.questions.length}）`],
     ['wrong', `不正解（${report.questions.filter((r) => r.answer && !r.correct).length}）`],
-    ['flagged', `フラグ（${report.questions.filter((r) => r.answer?.flagged).length}）`],
+    ['flagged', `フラグ（${items.filter((r) => r.reviewFlag).length}）`],
     ['unanswered', `未回答（${report.questions.filter((r) => !r.answer).length}）`],
   ];
 
   return (
     <div>
-      <h1>{mockKindLabel(result.kind)}の結果</h1>
+      <h1 ref={heading} tabIndex={-1}>{mockKindLabel(result.kind)}の結果</h1>
       <section className="card">
         <div className="stat-grid">
           <div className="stat">
@@ -220,13 +189,14 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
           ))}
         </div>
         {rows.length === 0 && <p className="muted">該当する問題はありません。</p>}
-        {rows.map(({ questionId, answer, correct, i }) => {
+        {rows.map(({ questionId, answer, correct, i, reviewFlag }) => {
           const q = questions.get(questionId);
           const badge = <span className={`badge ${correct ? 'ok' : 'ng'}`}>{answer ? (correct ? '正解' : '不正解') : '未回答'}</span>;
+          const marker = reviewFlag && <span aria-label="見直しフラグ"> ⚑</span>;
           if (!q) {
             return (
               <div key={questionId} className="card small muted">
-                {badge} 問 {i + 1}: この問題（{withWordBreaks(questionId)}）は現在のコンテンツにありません。
+                {badge} 問 {i + 1}: この問題（{withWordBreaks(questionId)}）は現在のコンテンツにありません。{marker}
               </div>
             );
           }
@@ -238,7 +208,7 @@ function MockResultView({ report, index }: { report: MockReport; index: Question
                 <span>
                   {badge} 問 {i + 1}{' '}
                   <span className="small muted">タスク {q.taskStatement}</span>
-                  {answer?.flagged && <span aria-label="見直しフラグ"> ⚑</span>}
+                  {marker}
                 </span>
                 <span className="small muted">{answer ? formatDuration(answer.durationMs) : '—'}</span>
               </summary>

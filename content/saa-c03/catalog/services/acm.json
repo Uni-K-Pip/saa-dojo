@@ -87,15 +87,11 @@
     },
     {
       "id": "acm.dns-validation-auto-renewal",
-      "title": "DNS 検証なら自動更新される",
+      "title": "ACM が DNS 検証で発行したパブリック証明書の自動更新の条件",
       "kind": "feature",
-      "text": "DNS 検証では、ACM が示す CNAME レコードを DNS に1回追加すれば、証明書が使われている間は、そのレコードが残っている限り ACM が自動で更新する。ドメインの管理者による更新のたびの承認は要らない。",
-      "examPoint": "証明書の更新の手間をなくす決め手は DNS 検証。",
+      "text": "ACM が DNS 検証で発行したパブリック証明書は、AWS の連携サービスで使用中で、必要な検証用の CNAME レコードをすべて公開 DNS から参照できれば、有効期限の前に自動で更新される。ドメインの管理者による更新のたびの承認は要らない。",
+      "examPoint": "AWS の連携サービスで使うパブリック証明書の更新の手間を減らすなら、ACM の DNS 検証を選び、検証用の CNAME レコードを公開 DNS から参照できる状態に保つ。",
       "depth": "core",
-      "tags": [
-        "検証",
-        "更新"
-      ],
       "sources": [
         {
           "title": "AWS Certificate Manager DNS validation",
@@ -104,9 +100,17 @@
         {
           "title": "Managed certificate renewal in AWS Certificate Manager",
           "url": "https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html"
+        },
+        {
+          "title": "Renewal for domains validated by DNS",
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/dns-renewal-validation.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-30",
+      "tags": [
+        "検証",
+        "更新"
+      ]
     },
     {
       "id": "acm.dns-record-removal",
@@ -416,5 +420,5 @@
   ],
   "createdBy": "sc2",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-29"
+  "updatedAt": "2026-12-30"
 }

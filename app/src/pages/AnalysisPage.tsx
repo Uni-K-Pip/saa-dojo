@@ -7,7 +7,7 @@ import { analyze, type Bucket } from '../domain/analysis';
 import { taskIndex } from '../domain/blueprint';
 import { MISS_REASON_LABELS, QUALIFIER_LABELS } from '../domain/labels';
 import { percent } from '../domain/progress';
-import { filterToQuery, type PracticeFilter } from '../domain/selection';
+import { filterToQuery, practicePool, type PracticeFilter } from '../domain/selection';
 import { useStudy } from '../state/study';
 import { catalogPath, type ServiceLinker } from '../domain/catalog';
 import { useServiceLinker } from '../state/useContent';
@@ -74,6 +74,14 @@ export default function AnalysisPage() {
   const [showAllServices, setShowAllServices] = useState(false);
   const { link } = useServiceLinker();
   const a = useMemo(() => analyze(events, index, history), [events, index, history]);
+  const practice = useMemo(() => {
+    const pool = practicePool(index);
+    return {
+      qualifiers: new Set<string>(pool.map((q) => q.qualifier)),
+      tasks: new Set(pool.map((q) => q.taskStatement)),
+      services: new Set(pool.flatMap((q) => q.services)),
+    };
+  }, [index]);
   const tasks = taskIndex(blueprint);
 
   if (a.attempts === 0) {
@@ -102,7 +110,7 @@ export default function AnalysisPage() {
           caption="判断軸"
           rows={a.byQualifier}
           label={(k) => QUALIFIER_LABELS[k as Qualifier] ?? k}
-          filter={(k) => (k === 'other' ? null : { qualifiers: [k as Qualifier] })}
+          filter={(k) => (k !== 'other' && practice.qualifiers.has(k) ? { qualifiers: [k as Qualifier] } : null)}
         />
         <p className="small">
           <Link to="/drill">判断軸ドリルで制約語と設計の対応を鍛える</Link>
@@ -115,13 +123,19 @@ export default function AnalysisPage() {
           caption="タスク"
           rows={a.byTask}
           label={(k) => (k === 'basics' ? '基礎講座' : `${k} ${tasks.get(k)?.titleJa ?? ''}`)}
-          filter={(k) => (k === 'basics' ? null : { tasks: [k] })}
+          filter={(k) => (k !== 'basics' && practice.tasks.has(k) ? { tasks: [k] } : null)}
         />
       </section>
 
       <section className="card" aria-labelledby="s-h">
         <h2 id="s-h">サービス別（正答率の低い順）</h2>
-        <BucketTable caption="サービス" rows={services} label={(k) => k} filter={(k) => ({ services: [k] })} extra={(k) => <CatalogLink name={k} link={link} />} />
+        <BucketTable
+          caption="サービス"
+          rows={services}
+          label={(k) => k}
+          filter={(k) => (practice.services.has(k) ? { services: [k] } : null)}
+          extra={(k) => <CatalogLink name={k} link={link} />}
+        />
         {a.byService.length > 15 && (
           <button type="button" className="btn small" onClick={() => setShowAllServices((v) => !v)}>
             {showAllServices ? '上位 15 件だけ表示' : `すべて表示（${a.byService.length} 件）`}

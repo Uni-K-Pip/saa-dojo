@@ -10,12 +10,32 @@ export function normalize(s: string): string {
     .trim();
 }
 
+const withoutLongMarks = (s: string) => s.replace(/ー/g, '');
+
+/**
+ * 語の、長音の書き分けを同じとみなす探し方。前のものほど元の語に近い。
+ * 「サバレス」と「サーバーレス」は長音を除いて比べ、「クエリー」は末尾を落として「クエリ」も探す。
+ * 「キー」など短くなりすぎる語は、関係のない語に当たるので、そのまま探す。
+ */
+function wordForms(word: string): { text: string; ignoreMarks: boolean }[] {
+  const forms = [{ text: word, ignoreMarks: false }];
+  if (word.endsWith('ー') && word.length >= 4) forms.push({ text: word.slice(0, -1), ignoreMarks: false });
+  const short = withoutLongMarks(word);
+  if (short.length >= 4) forms.push({ text: short, ignoreMarks: true });
+  return forms;
+}
+
+/** 正規化した文に語が含まれるか（長音の書き分けは区別しない） */
+function includesWord(haystack: string, word: string): boolean {
+  return wordForms(word).some((f) => (f.ignoreMarks ? withoutLongMarks(haystack) : haystack).includes(f.text));
+}
+
 /** 空白で区切った語がすべて含まれるか */
 export function matchesQuery(haystack: string, query: string): boolean {
   const words = normalize(query).split(' ').filter(Boolean);
   if (words.length === 0) return true;
   const h = normalize(haystack);
-  return words.every((w) => h.includes(w));
+  return words.every((w) => includesWord(h, w));
 }
 
 /** 用語の検索。用語名・英語名に当たったものを先に並べる */
@@ -23,7 +43,7 @@ export function searchGlossary(entries: readonly GlossaryEntry[], query: string)
   const q = normalize(query);
   if (!q) return [...entries];
   const hits = entries.filter((e) => matchesQuery([e.term, e.en, e.definition, ...e.services, ...e.related].join(' '), query));
-  const inName = (e: GlossaryEntry) => (normalize(`${e.term} ${e.en}`).includes(q) ? 0 : 1);
+  const inName = (e: GlossaryEntry) => (includesWord(normalize(`${e.term} ${e.en}`), q) ? 0 : 1);
   return hits.map((e, i) => ({ e, i, r: inName(e) })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.e);
 }
 
@@ -50,7 +70,7 @@ export function searchCatalog(services: readonly CatalogIndexService[], query: s
   const words = normalize(query).split(' ').filter(Boolean);
   if (words.length === 0) return services.map((service) => ({ service, facts: [] }));
   const hay = (parts: readonly (string | undefined)[]) => normalize(parts.filter(Boolean).join(' '));
-  const has = (h: string) => words.every((w) => h.includes(w));
+  const has = (h: string) => words.every((w) => includesWord(h, w));
   const hits: { hit: CatalogHit; rank: number; i: number }[] = [];
   services.forEach((service, i) => {
     const names = hay([service.name, service.short, ...service.aliases, ...service.children.flatMap((c) => [c.name, ...c.aliases])]);
@@ -60,7 +80,7 @@ export function searchCatalog(services: readonly CatalogIndexService[], query: s
     if (!has(all)) return;
     // 名前で当たったときは見出しを添えない（S3 と入れると S3 の事実が全部並ぶため）。それ以外は、語に当たった事実の見出しを添える
     const byName = has(names);
-    const facts = byName ? [] : service.facts.filter((f) => words.some((w) => factHay(f).includes(w)) && has(`${own} ${factHay(f)}`));
+    const facts = byName ? [] : service.facts.filter((f) => words.some((w) => includesWord(factHay(f), w)) && has(`${own} ${factHay(f)}`));
     hits.push({ hit: { service, facts }, rank: byName ? 0 : 1, i });
   });
   return hits.sort((a, b) => a.rank - b.rank || a.i - b.i).map((x) => x.hit);
@@ -72,9 +92,14 @@ export function excerpt(body: string, query: string, width = 60): string {
   const word = normalize(query).split(' ').filter(Boolean)[0];
   const chars = Array.from(plain);
   if (!word) return chars.slice(0, width).join('') + (chars.length > width ? '…' : '');
-  const norm = Array.from(plain).map((c) => normalize(c) || ' ');
-  const joined = norm.join('');
-  const at = joined.indexOf(word);
+  const exact = chars.map((c) => normalize(c) || ' ');
+  let norm = exact;
+  let at = -1;
+  for (const form of wordForms(word)) {
+    norm = form.ignoreMarks ? exact.map(withoutLongMarks) : exact;
+    at = norm.join('').indexOf(form.text);
+    if (at >= 0) break;
+  }
   if (at < 0) return chars.slice(0, width).join('') + (chars.length > width ? '…' : '');
   // norm は1文字ずつ正規化しているので、位置は概ね元の文字に対応する
   let pos = 0;

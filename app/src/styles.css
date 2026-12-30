@@ -907,6 +907,15 @@ button.option:disabled {
   }
 }
 
+/* キーボードで移った先が、操作の帯の裏に残らないように、画面を送る位置に帯の高さの余白を取る */
+.main:has(.sticky-actions) :is(input, summary, button, a):not(.sticky-actions *) {
+  scroll-margin-bottom: 112px;
+}
+
+.main:has(.sticky-actions) .option input {
+  scroll-margin-bottom: 160px;
+}
+
 .hint {
   font-size: 0.85rem;
   color: var(--muted);

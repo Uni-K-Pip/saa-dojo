@@ -25,7 +25,7 @@ import type {
 } from './types';
 import type { Course } from './course-types';
 import { isHeldOutPool, mockFileKey } from '../../../scripts/lib/pools.mjs';
-import { MANIFEST, cached, clearContentCache, keepOnlyManifest } from './cache';
+import { MANIFEST, cached, clearContentCache, keepOnlyManifest, markFailed } from './cache';
 
 export { clearContentCache };
 
@@ -70,6 +70,17 @@ export const loadBlueprint = () => loadKey<BlueprintSummary | null>('blueprint',
 export const loadCourse = () => loadKey<Course | null>('course', null);
 export const loadQuestionIndex = () => loadKey<QuestionMeta[]>('index', []);
 export const loadLessons = () => loadKey<LessonMeta[]>('lessons', []);
+/** 採点後の解説に使うもの。読めなかったときは null（問題を解き続けられるように、失敗にしない） */
+export const loadFeedbackContent = () => cached('feedback', async () => {
+  try {
+    const [lessons, registry, index] = await Promise.all([loadLessons(), loadServices(), loadCatalogIndex()]);
+    return { lessons, registry, index };
+  } catch (e) {
+    console.error(e);
+    markFailed('feedback');
+    return null;
+  }
+});
 export const loadLessonBody = (id: string) => loadKey<LessonBody | null>(`lesson:${id}`, null);
 export const loadFlashcards = () => loadKey<FlashcardDeck[]>('flashcards', []);
 export const loadGlossary = () => loadKey<GlossaryEntry[]>('glossary', []);

@@ -14,6 +14,8 @@ import { useStudy } from '../state/study';
 import { useSaveAction } from '../state/useSaveAction';
 import { withWordBreaks } from '../components/word-breaks';
 
+const QUIZ_LIMIT = 10;
+
 export default function BasicsPage() {
   const lessons = use(loadLessons()).filter((l) => l.domain === 0);
   const index = use(loadQuestionIndex());
@@ -24,14 +26,15 @@ export default function BasicsPage() {
   const [rereadOnly, setRereadOnly] = useState(false);
   const read = lessonReadMap(events);
   const pool = index.filter((q) => q.pool === 'basics');
+  const flagged = pool.filter((q) => history.flags.get(q.id));
   const p = progressOf(pool, history);
   const readCount = lessons.filter((l) => read.has(l.id)).length;
   const reread = lessonRereadCounts(events, lessons);
 
-  const startAll = () =>
+  const start = (questions: typeof pool, title: string) =>
     run(async () => {
-      const ids = pickQuestions(pool, history, 10, randomRng());
-      const id = await createPracticeSession({ mode: 'basics', title: '基礎講座の確認問題', questionIds: ids });
+      const ids = pickQuestions(questions, history, QUIZ_LIMIT, randomRng());
+      const id = await createPracticeSession({ mode: 'basics', title, questionIds: ids , backTo: '/basics' });
       navigate(`/session/${id}`);
     });
 
@@ -62,9 +65,14 @@ export default function BasicsPage() {
         </div>
         {pool.length > 0 && (
           <div className="btn-row">
-            <button type="button" className="btn primary" onClick={startAll} disabled={busy}>
-              確認問題を {Math.min(10, pool.length)} 問解く（未回答を優先）
+            <button type="button" className="btn primary" onClick={() => start(pool, '基礎講座の確認問題')} disabled={busy}>
+              確認問題を {Math.min(QUIZ_LIMIT, pool.length)} 問解く（未回答を優先）
             </button>
+            {flagged.length > 0 && (
+              <button type="button" className="btn" onClick={() => start(flagged, '基礎講座のフラグを付けた問題')} disabled={busy}>
+                {flagged.length > QUIZ_LIMIT ? `フラグを付けた問題を ${QUIZ_LIMIT} 問解く` : `フラグを付けた ${flagged.length} 問を解く`}
+              </button>
+            )}
           </div>
         )}
         <SaveError text={error} />

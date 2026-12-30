@@ -16,6 +16,8 @@ export interface PracticeSession {
   mode: Exclude<AnswerMode, 'mock' | HeldOutPool>;
   unitId?: string;
   title: string;
+  /** 始めた画面（アプリ内のパス）。結果の「戻る」で使う。前の版で作った回にはない */
+  backTo?: string;
   questionIds: string[];
   index: number;
   results: Record<string, PracticeResult>;
