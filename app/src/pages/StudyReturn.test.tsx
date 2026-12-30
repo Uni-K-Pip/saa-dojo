@@ -191,7 +191,7 @@ describe('演習の条件', () => {
     openPractice('?tasks=missing&qualifiers=unknown&count=30');
     await user.click(await screen.findByRole('checkbox', { name: /^1\. / }));
     await user.click(screen.getByRole('button', { name: '条件をクリア' }));
-    expect(screen.getByRole('button', { name: '2 問を解く' })).toBeEnabled();
+    expect(await screen.findByRole('button', { name: '2 問を解く' })).toBeEnabled();
     expect(screen.getByRole('radio', { name: '30 問' })).toBeChecked();
   });
 });
