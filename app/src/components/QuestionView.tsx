@@ -1,4 +1,5 @@
 // 問題文と選択肢（single はラジオ、multiple はチェックボックス）、自信度の選択
+import type { SetStateAction } from 'react';
 import type { Question } from '../content/types';
 import type { Confidence } from '../domain/events';
 import { LETTERS } from '../domain/grading';
@@ -42,7 +43,7 @@ interface Props {
   q: Question;
   order: string[];
   selected: string[];
-  onSelect: (ids: string[]) => void;
+  onSelect: (next: SetStateAction<string[]>) => void;
   confidence: Confidence | null;
   onConfidence: (c: Confidence) => void;
   disabled?: boolean;
@@ -56,7 +57,7 @@ export function QuestionView({ q, order, selected, onSelect, confidence, onConfi
   const multiple = q.type === 'multiple';
   const toggle = (id: string) => {
     if (!multiple) onSelect([id]);
-    else onSelect(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
+    else onSelect((current) => current.includes(id) ? current.filter((x) => x !== id) : [...current, id]);
   };
   const name = `q-${q.id}`;
   return (

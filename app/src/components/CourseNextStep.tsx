@@ -1,11 +1,14 @@
-import { Suspense, use } from 'react';
+import { Suspense, use, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import type { CourseItem, CourseUnit } from '../content/course-types';
 import { loadCourse, loadDocs, loadLabIndex, loadLessons, loadPatternIndex, loadSimIndex } from '../content/loader';
 import type { DocEntry, LabMeta, LessonMeta, PatternMeta, ReviewStatus, SimIndexEntry } from '../content/types';
+import { appendEvent } from '../db/repo';
 import { nextStep } from '../domain/course';
 import { mockKindLabel } from '../domain/labels';
 import { useStudy } from '../state/study';
+import { useSaveAction } from '../state/useSaveAction';
+import { SaveError } from './SaveError';
 import { withWordBreaks } from './word-breaks';
 
 export function unitTitle(unit: CourseUnit): string {
@@ -59,12 +62,35 @@ export function courseItemDetails(
   }
 }
 
+function MarkDone({ unitId, itemKey, onSaved }: { unitId: string; itemKey: string; onSaved: () => void }) {
+  const { busy, error, run } = useSaveAction('進み具合を記録できませんでした。もう一度お試しください。');
+  const mark = () => run(async () => {
+    await appendEvent({ type: 'course-check', unitId, itemKey, done: true });
+    onSaved();
+  });
+  return (
+    <>
+      <button type="button" className="btn" disabled={busy} onClick={mark}>済みにする</button>
+      <SaveError text={error} />
+    </>
+  );
+}
+
 function NextStepCard({ showCourseLink }: { showCourseLink: boolean }) {
   const study = useStudy();
   const course = use(loadCourse());
+  const next = course && nextStep(course, study);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [completed, setCompleted] = useState<CourseItem | null>(null);
+  useEffect(() => {
+    if (completed && completed !== next?.item) {
+      heading.current?.focus();
+      setCompleted(null);
+    }
+  }, [completed, next?.item]);
   if (!course) return null;
 
-  const next = nextStep(course, study);
+  const itemKey = next?.item.kind === 'doc' ? `doc:${next.item.ref}` : next?.item.kind === 'analysis' ? 'analysis' : null;
   const lessons = next?.item.kind === 'lesson' ? use(loadLessons()) : [];
   const docs = next?.item.kind === 'doc' ? use(loadDocs()) : [];
   const labs = next?.item.kind === 'lab' ? use(loadLabIndex()) : [];
@@ -74,12 +100,15 @@ function NextStepCard({ showCourseLink }: { showCourseLink: boolean }) {
 
   return (
     <section className="card course-text" aria-labelledby="course-next-h">
-      <h2 id="course-next-h">次にやること</h2>
+      <h2 id="course-next-h" ref={heading} tabIndex={-1}>次にやること</h2>
       {next && details ? (
         <p><strong>{withWordBreaks(unitTitle(next.unit))}</strong><br />{withWordBreaks(details.title)}</p>
       ) : <p>コースの項目はすべて済みです。</p>}
       <div className="btn-row">
         {details && <Link className="btn primary" to={details.to}>{details.action}</Link>}
+        {next && itemKey && (
+          <MarkDone key={`${next.unit.id}:${itemKey}`} unitId={next.unit.id} itemKey={itemKey} onSaved={() => setCompleted(next.item)} />
+        )}
         {showCourseLink && <Link className="btn" to="/course">コースを見る</Link>}
       </div>
     </section>

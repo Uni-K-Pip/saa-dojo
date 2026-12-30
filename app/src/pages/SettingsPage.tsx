@@ -235,7 +235,7 @@ function BackupSection() {
     <section className="card" aria-labelledby="backup-h">
       <h2 id="backup-h">書き出し・読み込み</h2>
       <p className="small muted">
-        学習記録（{stored.count} 件）はこのブラウザにだけ保存されています。週に1回は書き出すか、下の同期を使ってください。読み込むと、いまの記録に足し合わされます（同じ記録は重複しません）。
+        学習記録（{stored.count} 件）はこのブラウザにだけ保存されています。週に1回は書き出すか、下の同期を使ってください。読み込むと、いまの記録に足し合わされます（同じ記録は重複しません）。途中の演習と模擬試験は、書き出したファイルに入りません。
       </p>
       {persisted === false && <p className="notice warn small">このブラウザでは保存領域が永続化されていません。空き容量が減ると記録が消されることがあります。</p>}
       <div className="btn-row">
@@ -274,7 +274,7 @@ function ResetSection() {
     <section className="card" aria-labelledby="reset-h">
       <h2 id="reset-h">リセット</h2>
       <p className="small muted">
-        この端末の学習記録・設定・途中のセッションをすべて消します。元に戻せないので、先に書き出してください。同期を使っている場合、Gist の記録は消えず、次の同期で戻ります。
+        この端末の学習記録・設定・途中のセッションをすべて消します。元に戻せないので、先に書き出してください（途中の演習と模擬試験は書き出せません）。同期を使っている場合、Gist の記録は消えず、次の同期で戻ります。
       </p>
       {step === 'idle' && (
         <button type="button" className="btn danger" onClick={() => setStep('confirm')}>

@@ -70,5 +70,5 @@ export function useSearchText(key = 'q') {
     write({});
   }, [write]);
 
-  return { text, setText, update: write, params };
+  return { text, setText, update: write, params, latestParams: () => pending.current };
 }

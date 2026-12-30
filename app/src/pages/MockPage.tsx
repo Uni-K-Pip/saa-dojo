@@ -1,8 +1,10 @@
 // 模擬試験: ランダム模試（演習プールから未回答を優先）と保留模試
-import { use, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { loadQuestionIndex } from '../content/loader';
+import { db } from '../db/db';
+import type { MockSession, SessionRecord } from '../domain/session';
 import {
   MOCK_SIZES,
   buildFixedMock,
@@ -27,6 +29,13 @@ import { SaveError } from '../components/SaveError';
 import { Keep } from '../components/Keep';
 import { withWordBreaks } from '../components/word-breaks';
 
+function oldestFixed(active: readonly SessionRecord[], kind: HeldOutPool) {
+  let oldest: MockSession | undefined;
+  for (const s of active) {
+    if (s.kind === 'mock' && s.mockKind === kind && (!oldest || s.startedAt < oldest.startedAt)) oldest = s;
+  }
+  return oldest;
+}
 
 /** 日時。枠が狭いときだけ、年の後ろと、日付と時刻の間で折る（数字の途中では折らない） */
 function When({ at }: { at: number }) {
@@ -51,6 +60,10 @@ export default function MockPage() {
   const { busy, error, run } = useSaveAction('模擬試験を始められませんでした。もう一度お試しください。');
   const [confirming, setConfirming] = useState<HeldOutPool | null>(null);
   const active = useLiveQuery(async () => (await activeSessions()).filter((s) => s.kind === 'mock'), []);
+  // 別のタブで始めた回が終わっても、以前の開始確認をもう一度表示しない。
+  useEffect(() => {
+    if (confirming && active && !firstAttempt(events, confirming) && oldestFixed(active, confirming)) setConfirming(null);
+  }, [active, confirming, events]);
   const practiceCount = index.filter((q) => q.pool === 'practice').length;
   const results = mockResults(events);
   const pools = shownMockPools(index);
@@ -69,8 +82,13 @@ export default function MockPage() {
     if (!planFixedMock(index, kind).ready) return;
     setConfirming(null);
     await run(async () => {
-      const ids = buildFixedMock(index, kind, randomRng());
-      const id = await createMockSession({ mockKind: kind, title: mockKindLabel(kind), questionIds: ids, timeLimitMs: timeLimitMsFor(ids.length) });
+      // 別のタブと同時に始めても重ならないよう、確認と作成をまとめる。
+      const id = await db.transaction('rw', db.sessions, async () => {
+        const existing = firstAttempt(events, kind) ? undefined : oldestFixed(await activeSessions(), kind);
+        if (existing) return existing.id;
+        const ids = buildFixedMock(index, kind, randomRng());
+        return createMockSession({ mockKind: kind, title: mockKindLabel(kind), questionIds: ids, timeLimitMs: timeLimitMsFor(ids.length) });
+      });
       navigate(`/mock/session/${id}`);
     });
   }
@@ -139,6 +157,8 @@ export default function MockPage() {
           const unlocked = settings[unlockKey(kind)];
           const counted = READINESS_POOLS.includes(kind);
           const first = firstAttempt(events, kind);
+          // 初回が決まる前だけ、途中の回を続けてもらう（2 つ並ぶと、どちらが初回になるかがあとで入れ替わる）
+          const existing = first ? undefined : oldestFixed(active ?? [], kind);
           return (
             <div key={kind} style={{ padding: '8px 0', borderTop: '1px solid var(--border)' }}>
               <div className="row-between">
@@ -147,14 +167,18 @@ export default function MockPage() {
                   {plan.ready ? `（${plan.ids.length} 問・${Math.round(timeLimitMsFor(plan.ids.length) / 60000)} 分）` : ''}
                   {first && <span className="small muted"> 初回 {Math.round((first.correct / Math.max(1, first.total)) * 100)}%</span>}
                 </span>
-                {!plan.ready ? (
+                {existing ? (
+                  <Link className="btn small primary" to={`/mock/session/${existing.id}`} aria-label={`${mockKindLabel(kind)}を再開`}>
+                    再開
+                  </Link>
+                ) : !plan.ready ? (
                   <span className="badge pending">準備中（問題の検証中）</span>
                 ) : !unlocked ? (
                   <Link className="btn small" to="/readiness">
                     🔒 合格準備度の画面で解放
                   </Link>
                 ) : confirming === kind ? null : (
-                  <button type="button" className="btn small primary" disabled={busy} onClick={() => setConfirming(kind)}>
+                  <button type="button" className="btn small primary" disabled={!active || busy} onClick={() => setConfirming(kind)}>
                     {first ? 'もう一度解く' : '解く'}
                   </button>
                 )}
@@ -164,7 +188,7 @@ export default function MockPage() {
                   {fixedMockShortage(plan)}
                 </p>
               )}
-              {plan.ready && unlocked && confirming === kind && (
+              {!existing && plan.ready && unlocked && confirming === kind && (
                 <div className="notice warn" role="alertdialog" aria-label={`${mockKindLabel(kind)}を始める前の確認`}>
                   <p style={{ marginTop: 0 }}>
                     {plan.ids.length} 問・{Math.round(timeLimitMsFor(plan.ids.length) / 60000)} 分のタイマーは、画面を閉じても止まりません。

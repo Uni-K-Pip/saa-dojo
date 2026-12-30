@@ -180,7 +180,7 @@ export function Diagram({ scene, step: fixedStep, caption, altId }: DiagramProps
   const interactive = !fixed && total > 0;
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (!interactive) return;
+    if (!interactive || e.defaultPrevented || e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
       go(step + 1);

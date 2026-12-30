@@ -25,9 +25,9 @@ export default function ReviewPage() {
   const { busy, error, run } = useSaveAction('復習を始められませんでした。もう一度お試しください。');
   const now = useNow(60_000);
   const schedule = useMemo(() => buildConceptSchedule(events, index), [events, index]);
-  const due = useMemo(() => dueConcepts(schedule, endOfDay(now)), [schedule, now]);
+  const today = endOfDay(now);
+  const due = useMemo(() => dueConcepts(schedule, today), [schedule, today]);
   const upcoming = useMemo(() => {
-    const today = endOfDay(now);
     const days = Array.from({ length: 7 }, (_, i) => ({ day: i + 1, count: 0 }));
     for (const c of schedule.values()) {
       const t = dueAt(c);
@@ -36,11 +36,13 @@ export default function ReviewPage() {
       if (d >= 1 && d <= 7) days[d - 1]!.count++;
     }
     return days;
-  }, [schedule, now]);
+  }, [schedule, today]);
   const items = itemIndex(blueprint);
 
+  // 重なる問題の選び方で数が変わるので、ボタンに出した数と同じ組を出す
+  const picks = useMemo(() => pickReviewQuestions(due, index, history, limit, randomRng()).picks, [due, index, history, limit]);
+
   async function start() {
-    const { picks } = pickReviewQuestions(due, index, history, limit, randomRng());
     if (picks.length === 0) return;
     await run(async () => {
       const id = await createPracticeSession({
@@ -53,7 +55,7 @@ export default function ReviewPage() {
     });
   }
 
-  const startable = pickReviewQuestions(due, index, history, limit, () => 0.5).picks.length;
+  const startable = picks.length;
 
   return (
     <div>
