@@ -339,9 +339,9 @@
     },
     {
       "id": "eventbridge.dlq-no-retry-errors",
-      "title": "権限不足や宛先の消失は再試行せず DLQ へ送る",
+      "title": "ルールの配信は、権限不足や宛先の消失では再試行しない",
       "kind": "constraint",
-      "text": "ターゲットへの権限がない、ターゲットのリソースがなくなった、アドレスが不正で見つからない、といったエラーでは、原因が解消されるまで再試行は行われない。DLQ を指定していれば、イベントは直接その DLQ へ送られる。",
+      "text": "EventBridge のルールの配信で、ターゲットへの権限がない、ターゲットのリソースがなくなった、アドレスが不正で見つからない、といったエラーが起きると、原因に対処するまで再試行は行われない。ターゲットに DLQ を指定し、EventBridge にそのキューへの送信を許可していれば、イベントは直接その DLQ へ送られる。",
       "depth": "detail",
       "sources": [
         {
@@ -349,7 +349,7 @@
           "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-30"
     },
     {
       "id": "eventbridge.archive",
@@ -633,7 +633,7 @@
       "id": "eventbridge.scheduler-completed-quota",
       "title": "一回限りのスケジュールは削除するまでクォータに数える",
       "kind": "quota",
-      "text": "EventBridge Scheduler の一回限りのスケジュールは、実行してターゲットを呼び出し終えても、削除されるまで、アカウントのスケジュール数のクォータに数えられる。完了後の自動削除を設定すると、ターゲットを 1 回呼び出した後に削除される。",
+      "text": "EventBridge Scheduler の一回限りのスケジュールは、実行してターゲットを呼び出し終えても、削除されるまで、アカウントのスケジュール数のクォータに数えられる。完了後の自動削除を設定すると、最後にターゲットを呼び出した後に削除される。",
       "depth": "detail",
       "sources": [
         {
@@ -645,7 +645,7 @@
           "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/managing-schedule-delete.html"
         }
       ],
-      "checkedAt": "2026-12-29"
+      "checkedAt": "2026-12-30"
     }
   ],
   "seeAlso": [
