@@ -143,12 +143,14 @@ describe('設定画面', () => {
     expect(await screen.findByText(/1 件の記録を追加しました/)).toBeInTheDocument();
     expect(await db.events.count()).toBe(2);
 
+    sessionStorage.setItem('practice-draft:s:q', '{}');
     await user.click(screen.getByRole('button', { name: 'すべての記録を消す…' }));
     const go = screen.getByRole('button', { name: '消す' });
     expect(go).toBeDisabled();
     await user.click(screen.getByRole('checkbox', { name: '元に戻せないことを理解しました' }));
     await user.click(go);
     expect(await screen.findByText('すべての記録を消しました。')).toBeInTheDocument();
+    expect(sessionStorage.getItem('practice-draft:s:q')).toBeNull();
     expect(await db.events.count()).toBe(0);
   });
 });

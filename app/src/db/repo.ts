@@ -137,4 +137,8 @@ export async function resetAllData(): Promise<void> {
     await db.meta.clear();
   });
   forgetDeviceId();
+  try {
+    // 回答の下書き、カードの表示、戻る位置の控え（このタブの分）
+    for (const key of Object.keys(sessionStorage)) if (/^(practice-draft|practice|flashcards|mock-result):/.test(key)) sessionStorage.removeItem(key);
+  } catch { /* 使えない端末には控えもない */ }
 }
