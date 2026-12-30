@@ -34,6 +34,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 describe('画面を移ったときの位置', () => {
@@ -126,7 +127,9 @@ it('結果を開き直してすぐ解説を開いても、読み込みの間、�
   expect(await screen.findByText('選択肢ごとの理由')).toBeInTheDocument();
 });
 
-it('復習は、ボタンに出した数と同じ組の問題を出す', async () => {
+it('復習は、ボタンに出した数と同じ組の問題を出し、同じ日のうちは時間がたっても選び直さない', async () => {
+  vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+  vi.setSystemTime(new Date(2026, 10, 4, 12));
   const user = userEvent.setup();
   const questions = [1, 2, 3].map((n) => makeQuestion({ id: `saa-1.1-t-00${n}` }));
   useFakeContent(makeContentFiles(questions));
@@ -139,7 +142,11 @@ it('復習は、ボタンに出した数と同じ組の問題を出す', async (
   }));
   renderApp('/review');
   const start = await screen.findByRole('button', { name: /問を復習する/ });
-  const shown = Number(/\d+/.exec(start.textContent!)![0]);
+  const before = start.textContent;
+  act(() => { vi.advanceTimersByTime(60_000); });
+  expect(start.textContent).toBe(before);
+  let shown = 0;
+  start.addEventListener('click', () => { shown = Number(/\d+/.exec(start.textContent!)![0]); });
   await user.click(start);
   await screen.findByText(`1 / ${shown} 問`);
   expect((await db.sessions.toArray())[0]!.questionIds).toHaveLength(shown);
