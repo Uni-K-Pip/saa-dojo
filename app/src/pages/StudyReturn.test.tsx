@@ -173,7 +173,7 @@ describe('演習の条件', () => {
     await user.click(chip(/^2\. /));
     expect(params().has('domains')).toBe(false);
     expect(chip(/^2\.1 /)).toBeChecked();
-    expect(chip(/^1\.1 /)).not.toBeChecked();
+    await waitFor(() => expect(chip(/^1\.1 /)).not.toBeChecked());
   });
 
   it('ドメインの切り替え直後に対象外のタスクを押しても、見えない条件が残らない', async () => {
