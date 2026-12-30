@@ -20,13 +20,13 @@
     },
     {
       "id": "b",
-      "text": "2 つの削除アクションを Deny し、条件に BoolIfExists で aws:MultiFactorAuthPresent が false を指定したポリシーを付ける。開発者は MFA コードを指定して sts get-session-token で一時的な認証情報を取得し、それを使って削除を行う。",
+      "text": "2 つの削除アクションを Deny し、条件に BoolIfExists で aws:MultiFactorAuthPresent に false を指定したポリシーを付ける。開発者は MFA コードを指定して sts get-session-token で一時的な認証情報を取得し、それを使って削除を行う。",
       "correct": true,
       "rationale": "アクセスキーなどの長期的な認証情報による呼び出しでは aws:MultiFactorAuthPresent キーが存在しません。BoolIfExists はキーがない場合も条件が一致するので、MFA なしの呼び出しを拒否できます。MFA 付きの一時的な認証情報ではキーが true になり、拒否されません。"
     },
     {
       "id": "c",
-      "text": "2 つの削除アクションを Deny し、条件に Bool で aws:MultiFactorAuthPresent が false を指定したポリシーを付ける。開発者は MFA コードを指定して sts get-session-token で一時的な認証情報を取得し、それを使って削除を行う。日常の作業は今のままアクセスキーで行う。",
+      "text": "2 つの削除アクションを Deny し、条件に Bool で aws:MultiFactorAuthPresent に false を指定したポリシーを付ける。開発者は MFA コードを指定して sts get-session-token で一時的な認証情報を取得し、それを使って削除を行う。日常の作業は今のままアクセスキーで行う。",
       "correct": false,
       "rationale": "Bool はキーが存在しないと一致しません。アクセスキーによる呼び出しでは aws:MultiFactorAuthPresent が存在しないため、この Deny は適用されません。開発者が MFA 付きの一時的な認証情報を取得できても、アクセスキーを直接使えば MFA なしで削除できてしまい、確実な強制にはなりません。"
     },
@@ -37,7 +37,7 @@
       "rationale": "送信元 IP アドレスの制限は MFA の強制になりません。オフィスのネットワークからなら MFA なしで削除でき、MFA で認証したときだけ許可するという要件を満たしません。"
     }
   ],
-  "explanation": "aws:MultiFactorAuthPresent は、リクエストの認証情報が MFA で認証されたかどうかを示す条件キーです。長期アクセスキーによるリクエストにはこのキーは存在しません。MFA を指定した GetSessionToken の認証情報では true となり、MFA なしの一時認証情報では false となる場合があります。\n\nそのため、MFA を強制する Deny ポリシーは BoolIfExists を使って書きます。BoolIfExists はキーが存在しない場合も一致するので、MFA なしの呼び出しとキーが false の呼び出しの両方を拒否できます。Bool で書くと、キーがない長期的な認証情報の呼び出しが素通りしてしまいます。MFA で認証した一時的な認証情報（sts get-session-token に MFA のシリアル番号とコードを指定して取得）を使えば、キーが true になり、この Deny には一致しません。なお、Deny に一致しないこと自体は操作を許可するものではなく、削除は開発者に付与済みの許可ポリシーによって行えます。\n\nAssumeRole を利用する設計では、ロールの信頼ポリシーで引受時に MFA を要求します。AssumeRole が返す認証情報には、後続の API 呼び出しで MFA を判定するための情報が含まれないためです。\n\nMFA は登録するだけでは API には効かないこと、IP 制限は別の統制であることも整理しておきます。なお、フェデレーションや IAM Identity Center のユーザーでは、このキーが使えない場合があるため、別の方法（セッションタグなど）が案内されています。",
+  "explanation": "aws:MultiFactorAuthPresent は、リクエストの認証情報が MFA で認証されたかどうかを示す条件キーです。長期アクセスキーによるリクエストにはこのキーは存在しません。MFA を指定した GetSessionToken の認証情報では true となり、MFA なしの一時認証情報では false となる場合があります。\n\nそのため、MFA を強制する Deny ポリシーは BoolIfExists を使って書きます。BoolIfExists はキーが存在しない場合も一致するので、MFA なしの呼び出しとキーが false の呼び出しの両方を拒否できます。Bool で書くと、キーがない長期的な認証情報の呼び出しが素通りしてしまいます。MFA で認証した一時的な認証情報（sts get-session-token に MFA のシリアル番号とコードを指定して取得）を使えば、キーが true になり、この Deny には一致しません。なお、Deny に一致しないこと自体は操作を許可するものではなく、削除は開発者に付与済みの許可ポリシーによって行えます。\n\nAssumeRole を利用する設計では、ロールの信頼ポリシーで引受時に MFA を要求します。AssumeRole が返す認証情報には、後続の API 呼び出しで MFA を判定するための情報が含まれないためです。\n\nMFA は登録するだけでは API には効かないこと、IP 制限は別の統制であることも整理しておきます。なお、フェデレーションで認証された ID のリクエストには、このキーは含まれません。MFA を使ったかを確かめるには、ID プロバイダーから認証方法を渡します。渡し方は、IAM のフェデレーションではセッションタグ、AWS IAM Identity Center では「アクセスコントロールの属性」です。",
   "keyPoints": [
     "MFA の強制は IAM ポリシーの条件で行う。登録しただけでは API 呼び出しに効かない",
     "長期的なアクセスキーの呼び出しには aws:MultiFactorAuthPresent がない → Deny は BoolIfExists で書く",
