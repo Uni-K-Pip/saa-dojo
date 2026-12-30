@@ -58,7 +58,7 @@ FSx for NetApp ONTAP の iSCSI は、高可用性（HA）ペアが 6 以下の�
 | 問題文の要件 | 選ぶもの |
 |---|---|
 | 1 台の EC2 インスタンスのデータベースやアプリケーション用のディスク | Amazon EBS（gp3） |
-| とても高い IOPS が必要なデータベース | EBS の io2 Block Express |
+| 80,000 を超える IOPS が必要なデータベース | 単一 AZ の EBS io2 Block Express を検討する |
 | 消えてもよい一時データを、とても速く読み書きしたい | インスタンスストア（SSD のもの） |
 | 複数の Linux の EC2 インスタンスやコンテナで、同じファイルを共有したい | Amazon EFS |
 | Windows のサーバーで共有フォルダーを使いたい（SMB、Active Directory） | Amazon FSx for Windows File Server |
@@ -73,7 +73,7 @@ FSx for Lustre が S3 から取り込むのは、POSIX 準拠のオブジェク�
 > 「複数の EC2 インスタンスから同時に読み書きする共有ファイルシステム」は、特別な要件がなければ、Linux なら Amazon EFS、Windows なら Amazon FSx for Windows File Server です。EBS はふつう 1 台にしかつなげません。
 
 > **試験のポイント**
-> EFS には Standard、低頻度アクセス（IA）、アーカイブのストレージクラスがあります。ライフサイクル管理を使うと、Standard で最後にアクセスされてから、ポリシーで設定した期間がたったファイルを、IA やアーカイブへ自動で移し、保存のコストを最適化できます。
+> EFS のライフサイクル管理を使うと、Standard ストレージクラスで最後にアクセスされてから、ポリシーで設定した期間がたったファイルを、低頻度アクセス（IA）やアーカイブへ自動で移し、保存のコストを最適化できます。アーカイブを使えるのは、Elastic スループットの Regional ファイルシステムです（One Zone では使えません）。
 
 ## ひっかけ注意
 
