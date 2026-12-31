@@ -8,6 +8,7 @@ import { domainName, taskIndex } from '../domain/blueprint';
 import { lastReviewItems } from '../domain/last-review';
 import { relatedLessons } from '../domain/progress';
 import { EMPTY_FILTER, filterPractice, filterToQuery } from '../domain/selection';
+import { readUnfinishedMockIds } from '../state/sessions';
 import { useStudy } from '../state/study';
 import { useReturnPosition, useSavedPosition } from '../state/useReturnPosition';
 
@@ -18,9 +19,9 @@ const reviewQuery = 'from=last-review';
 export default function LastReviewPage() {
   const { history, events } = useStudy();
   const index = use(loadQuestionIndex());
-  const mocks = useLiveQuery(() => db.sessions.where('kind').equals('mock').toArray(), []);
-  if (!mocks) return <div className="page-loading" role="status">読み込み中…</div>;
-  const items = lastReviewItems(index, history, events, mocks);
+  const local = useLiveQuery(async () => ({ mocks: await db.sessions.where('kind').equals('mock').toArray(), hidden: await readUnfinishedMockIds() }), []);
+  if (!local) return <div className="page-loading" role="status">読み込み中…</div>;
+  const items = lastReviewItems(index, history, events, local.mocks, local.hidden);
   return <ReviewList items={items} />;
 }
 

@@ -1,6 +1,8 @@
 // セッションの作成・更新（IndexedDB）
 import { db } from '../db/db';
+import { usableEvents } from '../domain/event-check';
 import { uuid } from '../domain/events';
+import { unfinishedMockIds } from '../domain/last-review';
 import type { MockSession, PracticeSession, SessionRecord } from '../domain/session';
 
 /** 更新が不要なときは fn から null を返すと、更新日時も変えない。 */
@@ -82,6 +84,12 @@ export async function createMockSession(opts: {
 export async function activeSessions(): Promise<SessionRecord[]> {
   const all = await db.sessions.orderBy('updatedAt').reverse().toArray();
   return all.filter((s) => s.finishedAt === undefined);
+}
+
+/** まだ提出していない模試の問題。途中の回と結果の記録は、同じ時点の物を読む（片方だけ新しいと、伏せる問題が一瞬もれる）。 */
+export function readUnfinishedMockIds(): Promise<Set<string>> {
+  return db.transaction('r', db.sessions, db.events, async () =>
+    unfinishedMockIds(await activeSessions(), usableEvents(await db.events.where('type').equals('mock-result').toArray())));
 }
 
 export function sessionPath(s: SessionRecord): string {

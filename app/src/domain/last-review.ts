@@ -10,8 +10,7 @@ export function unfinishedMockIds(sessions: readonly SessionRecord[], events: re
   return new Set(sessions.flatMap((s) => s.kind === 'mock' && s.finishedAt === undefined && !submitted.has(s.id) ? s.questionIds : []));
 }
 
-export function lastReviewItems(index: readonly QuestionMeta[], history: History, events: readonly AppEvent[], sessions: readonly SessionRecord[]) {
-  const hidden = unfinishedMockIds(sessions, events);
+export function lastReviewItems(index: readonly QuestionMeta[], history: History, events: readonly AppEvent[], sessions: readonly SessionRecord[], hidden: ReadonlySet<string>) {
   const submitted = new Set<string>();
   const mockFlags = new Set<string>();
   const local = new Map(sessions.filter((s) => s.kind === 'mock').map((s) => [s.id, s]));
