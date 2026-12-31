@@ -1,4 +1,5 @@
 import { StrictMode } from 'react';
+import Dexie from 'dexie';
 import { MemoryRouter } from 'react-router';
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -305,6 +306,45 @@ it('移動の保存に失敗したら、引き続き表示している問題の�
   fireEvent.click(next);
   await page.findByText('問 2 / 2');
   expect((await db.sessions.get('m') as MockSession).timeSpent).toEqual({ [first]: 2500 });
+});
+
+it('移動を保存したあと、画面が追いつく前に続けて失敗しても、次に出る問題の時間として残す', async () => {
+  fakeLocks();
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  const start = Date.now();
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(start);
+  await db.sessions.put({ ...mock(), answers: { [first]: ['a'], [second]: ['a'] } } as MockSession);
+  const page = within(renderApp(path).container);
+  const next = await page.findByRole('button', { name: /次へ/ });
+  // 画面の読み直しだけを待たせる。保存の中の読み取りは待たせない。
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => { release = resolve; });
+  const get = db.sessions.get.bind(db.sessions);
+  vi.spyOn(db.sessions, 'get').mockImplementation((async (id: string) => {
+    if (!Dexie.currentTransaction) await pending;
+    return get(id);
+  }) as unknown as typeof db.sessions.get);
+  const update = vi.spyOn(sessions, 'updateSession');
+  const press = async (elapsed: number) => {
+    clock.mockReturnValue(start + elapsed);
+    fireEvent.click(next);
+    await act(async () => { await Promise.allSettled(update.mock.results.map((r) => r.value)); });
+  };
+  await press(1000);
+  const full = new DOMException('容量不足', 'QuotaExceededError');
+  vi.spyOn(db.sessions, 'put').mockRejectedValueOnce(full).mockRejectedValueOnce(full);
+  await press(1100);
+  await press(1200);
+  expect(page.getByText('問 1 / 2')).toBeVisible();
+  release();
+  await page.findByText('問 2 / 2');
+  clock.mockReturnValue(start + 6000);
+  fireEvent.click(page.getByRole('button', { name: '見直し・提出' }));
+  fireEvent.click(page.getByRole('button', { name: '提出する' }));
+  fireEvent.click(page.getByRole('button', { name: '提出を確定する' }));
+  await page.findByRole('heading', { name: /の結果/ });
+  const answers = (await db.events.toArray()).filter((e) => e.type === 'answer');
+  expect(Object.fromEntries(answers.map((e) => [e.questionId, e.durationMs]))).toEqual({ [first]: 1000, [second]: 5000 });
 });
 
 it.each([

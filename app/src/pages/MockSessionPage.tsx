@@ -171,7 +171,7 @@ function MockRunner({ session, screen }: { session: MockSession; screen: MockScr
       // 移動できなければ、次の区間も表示中の問題の時間にする。
       if (move) {
         if (timing.current.qid) timing.current.qid = move.from;
-        movingTo.current = null;
+        movingTo.current = { qid: move.from };
       }
       addTime(missed.current, measured, at);
       setTimeError(move ? '移動先を保存できませんでした。もう一度お試しください。'
@@ -260,7 +260,7 @@ function MockRunner({ session, screen }: { session: MockSession; screen: MockScr
     const move = { qid, saving: saveTime(qid, { index: i, from }) };
     movingTo.current = move;
     void move.saving.then(() => {
-      if (movingTo.current === move) movingTo.current = qid === currentQid ? null : { qid };
+      if (movingTo.current === move) movingTo.current = { qid };
     });
     window.scrollTo?.(0, 0);
   };
