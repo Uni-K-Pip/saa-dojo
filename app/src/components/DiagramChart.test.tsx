@@ -57,6 +57,7 @@ it.each(charts.map((scene) => [scene.type, scene] as const))('%s に題、代替
   render(<DiagramView scene={scene} caption="使い方を示す図です。" />);
   const image = screen.getByRole('img', { name: scene.title });
   expect(image).toHaveAccessibleDescription(scene.alt);
+  expect(screen.getByText(scene.alt, { selector: 'p' })).toHaveAttribute('aria-hidden', 'true');
   expect(image.querySelector('title')).toHaveTextContent(scene.title);
   expect(image).toHaveAttribute('viewBox', '0 0 328 120');
   expect(image.querySelector('.' + scene.shapes[0].cls.split(' ')[0])).not.toBeNull();
@@ -99,7 +100,35 @@ it('たどる表示で答えに応じて進み、道以外を薄くし、前の�
   expect(container.querySelector('.is-dim')).toBeNull();
   const summary = screen.getByText('すべての分かれ道を文章で読む');
   await user.click(summary);
-  expect(summary.closest('details')?.querySelectorAll('li')).toHaveLength(5);
+  const details = summary.closest('details')!;
+  expect(within(details).getAllByRole('heading').map((heading) => heading.textContent)).toEqual([
+    'Q1 保存しますか？', 'Q2 すぐに読みますか？',
+  ]);
+  expect(details.querySelectorAll('dt')).toHaveLength(4);
+});
+
+it('二つの質問から同じ質問に進むときも、番号順に一度ずつ表示します', async () => {
+  const user = userEvent.setup();
+  const shared = ask('q3', 3, [{ label: 'はい', to: 'r1' }, { label: 'いいえ', to: 'r2' }]);
+  const scene: DecisionScene = {
+    ...decision,
+    flow: [
+      shared,
+      ask('q1', 1, [{ label: 'はい', to: 'q2' }, { label: 'いいえ', to: 'q3' }]),
+      ask('q2', 2, [{ label: 'はい', to: 'q3' }, { label: 'いいえ', to: 'r3' }]),
+      { ...shared, number: 4 },
+      result('r1'), result('r2'), result('r3'),
+    ],
+  };
+  render(<DiagramView scene={scene} />);
+  const summary = screen.getByText('すべての分かれ道を文章で読む');
+  await user.click(summary);
+  const details = summary.closest('details')!;
+  expect(details).toHaveAttribute('open');
+  expect(within(details).getAllByRole('heading').map((heading) => heading.textContent)).toEqual([
+    'Q1 保存しますか？', 'Q2 すぐに読みますか？', 'Q3 すぐに読みますか？',
+  ]);
+  expect(within(details).getAllByText('Q3 へ進む')).toHaveLength(2);
 });
 
 it('選択フローの範囲の宣言は、切り替えのすぐ下と「すべての分かれ道を文章で読む」の中に出ます。ない図には出ません', async () => {
@@ -138,10 +167,16 @@ it('図のクリックと広げるボタンで開き、閉じるボタンと Esc
     wrapper: ({ children }) => <>{children}<p id="page-alt">ページ側の代替文です。</p></>,
   });
   const expand = screen.getByRole('button', { name: '図を画面いっぱいに広げる' });
-  await user.click(screen.getByRole('img'));
+  const image = screen.getByRole('img');
+  expect(image).toHaveAccessibleDescription('ページ側の代替文です。');
+  await user.click(image);
   const dialog = screen.getByRole('dialog', { name: common.title });
-  expect(within(dialog).getByRole('img')).toHaveClass('dg-svg--full');
-  expect(within(dialog).getByRole('img')).toHaveAccessibleDescription('ページ側の代替文です。');
+  const fullImage = within(dialog).getByRole('img');
+  const description = within(dialog).getByText(common.alt, { selector: 'p' });
+  expect(fullImage).toHaveClass('dg-svg--full');
+  expect(fullImage).toHaveAttribute('aria-describedby', description.id);
+  expect(description).toHaveAttribute('aria-hidden', 'true');
+  expect(fullImage).toHaveAccessibleDescription(common.alt);
   const close = within(dialog).getByRole('button', { name: '閉じる' });
   expect(close).toHaveFocus();
   await user.click(close);

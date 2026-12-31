@@ -479,6 +479,7 @@ const questionMeta = (q) => ({
   status: q.status,
   lessonRefs: q.lessonRefs,
   needsSourceCheck: q.needsSourceCheck,
+  ...(q.pool === 'practice' ? { createdAt: q.createdAt } : {}),
 });
 
 // includeUnverified: 未検証（pending）の図も出す（npm run dev 用。既定は出さない）

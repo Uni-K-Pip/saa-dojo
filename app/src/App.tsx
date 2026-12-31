@@ -20,6 +20,7 @@ const CoursePage = lazyScreen(() => import('./pages/CoursePage'));
 const UnitPage = lazyScreen(() => import('./pages/CoursePage').then((m) => ({ default: m.UnitPage })));
 const LessonPage = lazyScreen(() => import('./pages/LessonPage'));
 const ReviewPage = lazyScreen(() => import('./pages/ReviewPage'));
+const LastReviewPage = lazyScreen(() => import('./pages/LastReviewPage'));
 const FlashcardsPage = lazyScreen(() => import('./pages/FlashcardsPage'));
 const ReadinessPage = lazyScreen(() => import('./pages/ReadinessPage'));
 const ServicesPage = lazyScreen(() => import('./pages/ServicesPage'));
@@ -80,6 +81,7 @@ export function AppRoutes() {
         <Route path="course/:unitId" element={<UnitPage />} />
         <Route path="lessons/:id" element={<LessonPage />} />
         <Route path="review" element={<ReviewPage />} />
+        <Route path="last-review" element={<LastReviewPage />} />
         <Route path="flashcards" element={<FlashcardsPage />} />
         <Route path="readiness" element={<ReadinessPage />} />
         <Route path="services" element={<ServicesPage />} />

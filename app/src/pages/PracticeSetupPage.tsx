@@ -1,8 +1,12 @@
 // 演習: 条件と問題数を選んで始める
-import { use, useMemo } from 'react';
+import { use, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { loadBlueprint, loadQuestionIndex, loadServices } from '../content/loader';
 import type { Difficulty, Qualifier, QuestionMeta } from '../content/types';
+import { db } from '../db/db';
+import { usableEvents } from '../domain/event-check';
+import { buildHistory } from '../domain/history';
 import { DIFFICULTY_LABELS, QUALIFIER_LABELS } from '../domain/labels';
 import { randomRng } from '../domain/rng';
 import {
@@ -18,15 +22,15 @@ import {
 } from '../domain/selection';
 import { SaveError } from '../components/SaveError';
 import { useStudy } from '../state/study';
-import { useSaveAction } from '../state/useSaveAction';
 import { useSearchText } from '../state/useSearchText';
-import { createPracticeSession } from '../state/sessions';
+import { createPracticeSession, readUnfinishedMockIds } from '../state/sessions';
 import { withWordBreaks } from '../components/word-breaks';
 
 const STATUS_LABELS: Record<StatusFilter, string> = {
   unanswered: '未回答',
   wrong: '前回誤答',
   flagged: 'フラグ付き',
+  added: 'あとから足された問題',
 };
 
 function toggle<T>(list: T[], v: T): T[] {
@@ -55,7 +59,7 @@ function ChipGroup<T extends string | number>({
       <legend>{legend}</legend>
       <div className="chips">
         {options.map((o) => (
-          <label key={String(o)} className="chip">
+          <label key={String(o)} className="chip" style={{ minHeight: 44 }}>
             <input type="checkbox" checked={value.includes(o)} onChange={() => onToggle(o)} />
             <span>{withWordBreaks(label(o))}</span>
           </label>
@@ -72,18 +76,29 @@ function countBy(pool: QuestionMeta[], key: (q: QuestionMeta) => string[]): [str
 }
 
 export default function PracticeSetupPage() {
-  const index = use(loadQuestionIndex());
+  const all = use(loadQuestionIndex());
   const blueprint = use(loadBlueprint());
   const serviceEntries = use(loadServices());
   const { history } = useStudy();
   const { params, update, latestParams, text: serviceQuery, setText: setServiceQuery } = useSearchText();
+  // 見直しで伏せたランダム模試の問題を、解き直しにも混ぜない。
+  const fromReview = params.get('from') === 'last-review';
+  const hidden = useLiveQuery(async () => fromReview ? await readUnfinishedMockIds() : null, [fromReview]);
+  const index = useMemo(() => hidden?.size ? all.filter((q) => !hidden.has(q.id)) : all, [all, hidden]);
   const navigate = useNavigate();
   const filter = useMemo(() => canonicalServiceFilter(filterFromQuery(params), serviceEntries), [params, serviceEntries]);
   const countOf = (from: URLSearchParams) => QUESTION_COUNTS.find((n) => String(n) === from.get('count')) ?? 10;
   const count = countOf(params);
-  const { busy, error, run } = useSaveAction('演習を始められませんでした。もう一度お試しください。');
+  const starting = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [noQuestions, setNoQuestions] = useState(false);
 
   const pool = useMemo(() => practicePool(index), [index]);
+  const total = useMemo(() => practicePool(all).length, [all]);
+  const added = useMemo(() => filterPractice(index, { ...EMPTY_FILTER, statuses: ['added'] }, history).length, [index, history]);
+  const statuses: StatusFilter[] = ['unanswered', 'wrong', 'flagged'];
+  if (added || filter.statuses.includes('added')) statuses.push('added');
   const matched = useMemo(() => filterPractice(index, filter, history), [index, filter, history]);
   const services = useMemo(() => countBy(pool, (q) => q.services), [pool]);
   const taskCounts = useMemo(() => new Map(countBy(pool, (q) => [q.taskStatement])), [pool]);
@@ -106,22 +121,44 @@ export default function PracticeSetupPage() {
   const visibleServices = [...filter.services.filter((s) => !searchResults.includes(s)), ...searchResults];
   const take = Math.min(count, matched.length);
 
-  const start = () =>
-    run(async () => {
+  const start = async () => {
+    if (starting.current) return;
+    starting.current = true;
+    setBusy(true);
+    setNoQuestions(false);
+    try {
       // 押した直後でまだ画面に反映されていない条件も含める
       const now = latestParams();
       const latest = canonicalServiceFilter(filterFromQuery(now), serviceEntries);
-      const ids = pickQuestions(filterPractice(index, latest, history), history, countOf(now), randomRng());
-      if (ids.length === 0) throw new Error('条件に合う問題がありません');
-      const id = await createPracticeSession({ mode: 'practice', title: '演習', questionIds: ids, backTo: `/practice${String(now) && `?${now}`}` });
-      navigate(`/session/${id}`);
-    });
+      // 別の画面の回答や模試も、演習を保存する直前に確かめる。
+      const id = await db.transaction('rw', db.sessions, db.events, async () => {
+        const historyNow = buildHistory(usableEvents(await db.events.orderBy('at').toArray()));
+        const hiddenNow = now.get('from') === 'last-review' ? await readUnfinishedMockIds() : null;
+        const candidates = filterPractice(all, latest, historyNow).filter((q) => !hiddenNow?.has(q.id));
+        const ids = pickQuestions(candidates, historyNow, countOf(now), randomRng());
+        if (ids.length === 0) return null;
+        return createPracticeSession({ mode: 'practice', title: '演習', questionIds: ids, backTo: `/practice${String(now) && `?${now}`}` });
+      });
+      if (id !== null) {
+        navigate(`/session/${id}`);
+        return;
+      }
+      setError('');
+      setNoQuestions(true);
+    } catch (e) {
+      console.error(e);
+      setError('演習を始められませんでした。もう一度お試しください。');
+    }
+    starting.current = false;
+    setBusy(false);
+  };
 
+  if (fromReview && !hidden) return <div className="page-loading" role="status">読み込み中…</div>;
   return (
     <div>
       <h1>演習</h1>
       <p className="muted">条件と問題数を選んで解きます。選択肢の順番は毎回入れ替わります。</p>
-      {pool.length === 0 ? (
+      {total === 0 && !filter.statuses.includes('added') ? (
         <div className="notice warn">演習問題はまだありません。コンテンツが追加されるのをお待ちください。</div>
       ) : (
         <form
@@ -187,16 +224,17 @@ export default function PracticeSetupPage() {
             />
             <ChipGroup<StatusFilter>
               legend="回答状況（いずれかに当てはまる問題）"
-              options={['unanswered', 'wrong', 'flagged']}
+              options={statuses}
               value={filter.statuses}
               onToggle={(v) => toggleFilter('statuses', v)}
-              label={(s) => STATUS_LABELS[s]}
+              label={(s) => s === 'added' ? `${STATUS_LABELS[s]}（${added} 問）` : STATUS_LABELS[s]}
             />
+            {statuses.includes('added') && <p className="small muted">「あとから足された問題」は、最初に解いた日の翌日以降に作られた未回答の問題です。</p>}
             <fieldset>
               <legend>問題数</legend>
               <div className="chips">
                 {QUESTION_COUNTS.map((n) => (
-                  <label key={n} className="chip">
+                  <label key={n} className="chip" style={{ minHeight: 44 }}>
                     <input type="radio" name="count" checked={count === n} onChange={() => update({ count: String(n) })} />
                     {n} 問
                   </label>
@@ -204,10 +242,11 @@ export default function PracticeSetupPage() {
               </div>
             </fieldset>
           </div>
-          <SaveError text={error} />
+          <SaveError text={noQuestions && matched.length === 0 ? '条件に合う問題がありません。条件を変えてお試しください。' : error} />
           <div className="sticky-actions">
             <span className="hint" aria-live="polite">
-              条件に合う問題: {matched.length} 問（演習問題 全 {pool.length} 問）
+              条件に合う問題: {matched.length} 問（演習問題 全 {total} 問）
+              {pool.length < total && <><br /><span>提出前の模試の問題を除いています</span></>}
             </span>
             <button type="button" className="btn" onClick={() => update(filterChanges(EMPTY_FILTER))}>
               条件をクリア

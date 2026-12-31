@@ -6,12 +6,18 @@ const MARGIN = 2;
 const LINE_HEIGHT = { 10: 13, 11: 14 };
 const r1 = (v) => Math.round(v * 10) / 10 || 0;
 
+// 行の先頭に置かない字と、行の終わりに残さない字
+const LINE_START_NG = '、。）？！」』';
+const LINE_END_NG = '（「『';
+
 /** 全角は字ごとに、英数字は語ごとに折り返します。 */
 export function wrapText(text, maxWidth, fontSize, bold = false, firstLineWidth = maxWidth) {
   const tokens = [];
   let word = '';
+  const afterOpening = () => LINE_END_NG.includes(tokens.at(-1)?.at(-1) ?? ' ');
   function flushWord() {
-    if (word) tokens.push(word);
+    if (word && afterOpening()) tokens[tokens.length - 1] += word;
+    else if (word) tokens.push(word);
     word = '';
   }
   for (const ch of text.trim()) {
@@ -19,7 +25,7 @@ export function wrapText(text, maxWidth, fontSize, bold = false, firstLineWidth 
       word += ch;
     } else {
       flushWord();
-      if ('、。）'.includes(ch) && tokens.length > 0 && tokens.at(-1) !== ' ') {
+      if (tokens.length > 0 && tokens.at(-1) !== ' ' && !/\s/u.test(ch) && (LINE_START_NG.includes(ch) || afterOpening())) {
         tokens[tokens.length - 1] += ch;
       } else if (!/\s/u.test(ch) || tokens.at(-1) !== ' ') {
         tokens.push(/\s/u.test(ch) ? ' ' : ch);
@@ -54,7 +60,7 @@ export function wrapText(text, maxWidth, fontSize, bold = false, firstLineWidth 
         else nextLine();
       }
       for (const ch of token) {
-        if (width(line + ch) > limit && (line ? !'、。）'.includes(ch) : limit !== maxWidth)) nextLine();
+        if (width(line + ch) > limit && (line ? !LINE_START_NG.includes(ch) : limit !== maxWidth)) nextLine();
         line += ch;
       }
     }

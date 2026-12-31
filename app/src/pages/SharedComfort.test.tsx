@@ -203,11 +203,17 @@ it('試験日から決めた今日の目標は、今日解いても下がらな�
   await waitFor(() => expect(today.getByText('10 / 20')).toBeInTheDocument());
 });
 
-it('途中の演習と模擬試験を書き出せないことを、書き出しとリセットの前に伝える', async () => {
+it('途中の演習があるときは、書き出せないことを、書き出しとリセットの前に伝える', async () => {
+  const user = userEvent.setup();
   useFakeContent(makeContentFiles([]));
+  const session: PracticeSession = { id: 's1', kind: 'practice', mode: 'practice', title: '演習', questionIds: ['q1'], index: 0, results: {}, createdAt: 1, updatedAt: 1 };
+  await db.sessions.put(session);
   renderApp('/settings');
-  expect(await screen.findByRole('region', { name: '書き出し・読み込み' })).toHaveTextContent('途中の演習と模擬試験は、書き出したファイルに入りません');
-  expect(screen.getByRole('region', { name: 'リセット' })).toHaveTextContent('途中の演習と模擬試験は書き出せません');
+  const backup = await screen.findByRole('region', { name: '書き出し・読み込み' });
+  await waitFor(() => expect(backup).toHaveTextContent('途中の演習 1 回は、ファイルに入りません'));
+  const reset = screen.getByRole('region', { name: 'リセット' });
+  await user.click(within(reset).getByRole('button', { name: /すべての記録を消す/ }));
+  expect(reset).toHaveTextContent('途中の演習 1 回は、ファイルに入りません');
 });
 
 it('0 時をまたいで評価したカードも、その日の新しいカードの上限に数える', async () => {

@@ -198,6 +198,11 @@ export function mockReport(events: readonly AppEvent[], sessionId: string, index
   };
 }
 
+/** 結果の記録がある模試の回。読み込んだ結果がある回は、端末に途中の回が残っていても、開くと結果へ移る。 */
+export function submittedMocks(events: readonly AppEvent[]) {
+  return new Set(events.flatMap((e) => e.type === 'mock-result' ? [e.sessionId] : []));
+}
+
 /** 模試の結果を新しい順に */
 export function mockResults(events: readonly AppEvent[], kind?: MockKind): MockResultEvent[] {
   return events

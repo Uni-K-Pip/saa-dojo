@@ -1,7 +1,8 @@
 // 構成図の描画と段階表示（docs/visual-materials-design.md の 2章・5章・12.2）。
 // レイアウトはビルドで済んでいる（scripts/lib/diagram-layout.mjs）。ここは位置の決まった scene を SVG で描くだけ。
 // 色は styles.css の --dg-… の変数で、明るい背景と暗い背景の両方に対応する。
-import { useId, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useId, useLayoutEffect, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
 import type { DiagramBox, DiagramEdge, DiagramMarkState, DiagramNode, DiagramPoint, DiagramRect, DiagramScene } from '../content/types';
 import { DiagramFullscreen } from './DiagramFullscreen';
 
@@ -109,11 +110,14 @@ export function arrowHead(from: P, tip: P): string {
   return pts.map((p) => `${r1(p[0])},${r1(p[1])}`).join(' ');
 }
 
+const edgeLine = (edge: DiagramEdge) => trim(edge.points, edge.both ? ARROW_LEN - 1 : 0, ARROW_LEN - 1);
+const crossAt = ([x, y]: P) => `M${r1(x - 4)},${r1(y - 4)} L${r1(x + 4)},${r1(y + 4)} M${r1(x - 4)},${r1(y + 4)} L${r1(x + 4)},${r1(y - 4)}`;
+
 function EdgeShape({ edge, className }: { edge: DiagramEdge; className: string }) {
   const pts = edge.points;
   const last = pts.length - 1;
   const blocked = edge.kind === 'blocked';
-  const line = trim(pts, edge.both ? ARROW_LEN - 1 : 0, ARROW_LEN - 1);
+  const line = edgeLine(edge);
   const d = pathOf(line);
   const end = line[line.length - 1];
   return (
@@ -127,13 +131,51 @@ function EdgeShape({ edge, className }: { edge: DiagramEdge; className: string }
         <path d={d} className="dg-line" />
       )}
       {blocked ? (
-        <path className="dg-blocked-x" d={`M${r1(end[0] - 4)},${r1(end[1] - 4)} L${r1(end[0] + 4)},${r1(end[1] + 4)} M${r1(end[0] - 4)},${r1(end[1] + 4)} L${r1(end[0] + 4)},${r1(end[1] - 4)}`} />
+        <path className="dg-blocked-x" d={crossAt(end)} />
       ) : (
         <polygon className="dg-arrow" points={arrowHead(pts[last - 1], pts[last])} />
       )}
       {edge.both && <polygon className="dg-arrow" points={arrowHead(pts[1], pts[0])} />}
     </g>
   );
+}
+
+type StepChange = { step: number; full?: boolean }; // 再生する図。true は全画面、false は元の図、省略時は静止
+
+function EdgeFlow({ change, full, edges, order }: { change: StepChange; full: boolean; edges: DiagramEdge[]; order: string[] }) {
+  // 初めて描くとき（広げ直したときも）は、今の段階を再生済みとする。
+  const [finished, setFinished] = useState(change);
+
+  const route = (change === finished || change.full !== full ? [] : order).flatMap((id) => {
+    const edge = edges.find((e) => e.id === id);
+    if (!edge) return [];
+    const line = edgeLine(edge);
+    const blocked = edge.kind === 'blocked';
+    const legs = [{ line, blocked }];
+    if (edge.both && !blocked) legs.push({ line: [...line].reverse(), blocked });
+    return legs;
+  });
+  const ms = Math.min(650, Math.floor(2500 / route.length));
+  const totalMs = ms * route.length;
+  useLayoutEffect(() => {
+    if (!totalMs) return;
+    const finish = () => setFinished(change);
+    const beforePrint = () => flushSync(finish);
+    const timer = window.setTimeout(finish, totalMs);
+    window.addEventListener('beforeprint', beforePrint);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('beforeprint', beforePrint);
+    };
+  }, [change, totalMs]);
+
+  return route.map(({ line, blocked }, i) => (
+    <g key={`${change.step}-${i}`} className={blocked ? 'dg-flow is-blocked' : 'dg-flow'} aria-hidden="true"
+      style={{ '--dg-duration': `${ms}ms`, '--dg-delay': `${ms * i}ms` } as CSSProperties}>
+      <circle className="dg-dot" r={4} aria-hidden="true" style={{ offsetPath: `path("${pathOf(line)}")` }} />
+      {blocked && <path className="dg-stop" d={crossAt(line[line.length - 1])} />}
+    </g>
+  ));
 }
 
 // ---------------------------------------------------------------- 印（marks）
@@ -171,22 +213,27 @@ export interface DiagramProps {
 export function Diagram({ scene, step: fixedStep, caption, altId }: DiagramProps) {
   const uid = useId();
   const total = scene.steps.length;
-  const [current, setCurrent] = useState(0);
+  const [current, setCurrent] = useState<StepChange>({ step: 0 });
   const fixed = fixedStep !== undefined;
-  const step = Math.max(0, Math.min(total, fixedStep ?? current));
+  const step = Math.max(0, Math.min(total, fixedStep ?? current.step));
   const view = stepView(scene, step);
-  const go = (n: number) => setCurrent(Math.max(0, Math.min(total, n)));
+  const go = (n: number, full: boolean) => {
+    if (n < 0 || n > total || n === step) return;
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || window.matchMedia?.('print').matches
+      || !window.CSS?.supports?.('offset-path', 'path("M0 0 L1 1")');
+    setCurrent({ step: n, full: still ? undefined : full });
+  };
   const ownAltId = `${uid}-alt`;
   const interactive = !fixed && total > 0;
 
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+  const onKeyDown = (full: boolean) => (e: KeyboardEvent<HTMLDivElement>) => {
     if (!interactive || e.defaultPrevented || e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      go(step + 1);
+      go(step + 1, full);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      go(step - 1);
+      go(step - 1, full);
     }
   };
 
@@ -218,6 +265,7 @@ export function Diagram({ scene, step: fixedStep, caption, altId }: DiagramProps
   const renderFrame = (full: boolean, expand?: () => void) => {
     const titleId = `${uid}-${full ? 'full-' : ''}t`;
     const hintId = `${uid}-${full ? 'full-' : ''}hint`;
+    const descriptionId = full ? `${uid}-full-alt` : altId ?? ownAltId;
     return (
       <div
         className={`dg-frame${expand ? ' dg-frame-expandable' : ''}`}
@@ -225,14 +273,14 @@ export function Diagram({ scene, step: fixedStep, caption, altId }: DiagramProps
         aria-label={`図: ${scene.title}`}
         aria-describedby={interactive ? hintId : undefined}
         tabIndex={interactive ? 0 : undefined}
-        onKeyDown={onKeyDown}
+        onKeyDown={onKeyDown(full)}
         onClick={expand}
       >
         <svg
           className={`dg-svg${full ? ' dg-svg--full' : ''}`}
           role="img"
           aria-labelledby={titleId}
-          aria-describedby={altId ?? ownAltId}
+          aria-describedby={descriptionId}
           viewBox={`0 0 ${scene.width} ${scene.height}`}
           style={{ '--dg-w': scene.width } as CSSProperties}
         >
@@ -261,6 +309,7 @@ export function Diagram({ scene, step: fixedStep, caption, altId }: DiagramProps
                 className={`dg-edge dg-edge--${e.kind}${view.active.has(e.id) ? ' is-active' : ''}${view.dim.has(e.id) ? ' is-dim' : ''}`}
               />
             ))}
+            {interactive && <EdgeFlow change={current} full={full} edges={edges} order={scene.steps[step - 1]?.edges ?? []} />}
           </g>
 
           {/* 3. 入れ物のラベル（入れ物の地の色で縁取り、線がラベルの後ろで切れて見えるようにする） */}
@@ -333,6 +382,7 @@ export function Diagram({ scene, step: fixedStep, caption, altId }: DiagramProps
             ))}
           </g>
         </svg>
+        {full && <p id={descriptionId} className="visually-hidden" aria-hidden="true">{scene.alt}</p>}
       </div>
     );
   };
@@ -342,14 +392,14 @@ export function Diagram({ scene, step: fixedStep, caption, altId }: DiagramProps
       <>
         {interactive && (
           <>
-            <div className="dg-controls" onKeyDown={onKeyDown}>
-              <button type="button" className="btn small" aria-disabled={atStart} onClick={() => !atStart && go(step - 1)}>
+            <div className="dg-controls" onKeyDown={onKeyDown(full)}>
+              <button type="button" className="btn small" aria-disabled={atStart} onClick={() => !atStart && go(step - 1, full)}>
                 前へ
               </button>
               <span className="dg-count">
                 {step} / {total}
               </span>
-              <button type="button" className="btn small" aria-disabled={atEnd} onClick={() => !atEnd && go(step + 1)}>
+              <button type="button" className="btn small" aria-disabled={atEnd} onClick={() => !atEnd && go(step + 1, full)}>
                 次へ
               </button>
             </div>
@@ -371,14 +421,14 @@ export function Diagram({ scene, step: fixedStep, caption, altId }: DiagramProps
     <figure className="dg">
       <DiagramFullscreen title={scene.title} renderFrame={renderFrame} controls={renderSteps(true)} />
       {altId === undefined && (
-        <p id={ownAltId} className="visually-hidden">
+        <p id={ownAltId} className="visually-hidden" aria-hidden="true">
           {scene.alt}
         </p>
       )}
       {caption && <figcaption className="dg-caption">{caption}</figcaption>}
 
       {renderSteps(false)}
-      {total > 0 && (
+      {interactive && (
         <details className="dg-all-steps">
           <summary>すべての段階を文章で読む</summary>
           <ol>
