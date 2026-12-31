@@ -106,7 +106,7 @@ CloudFront の 1 つのディストリビューションで、パスごとにオ
 > Global Accelerator の標準アクセラレーターの転送先に登録できるのは、ロードバランサー（ALB と NLB）、EC2 インスタンス、Elastic IP アドレスで、S3 はこの中にありません。
 
 > **ひっかけ注意**
-> 固定 IP アドレスは Global Accelerator だけのものではありません。NLB も、有効にした AZ ごとに固定の IP アドレスを持ちます。CloudFront でも、すべてのエッジロケーションを使う料金クラスなら、専用の固定 IP（Anycast 静的 IP）を申請して使えます。
+> 固定 IP アドレスは Global Accelerator だけのものではありません。NLB も、有効にした AZ ごとに固定の IP アドレスを持ちます。CloudFront でも、申請が承認されれば、専用の固定 IP（Anycast 静的 IP）を使えます（料金クラスは、すべてのエッジロケーションにします）。
 
 ## 確認問題
 

@@ -38,6 +38,8 @@ createdBy: g8
 | AWS Transit Gateway | 多数の VPC や拠点の間で通信を中継する | VPC 同士は、アドレス変換なしでは直接ルーティングできない |
 | AWS PrivateLink | 顧客の VPC に特定のサービスだけを提供する | 重複していても、インターネットを経由せずに接続できる |
 
+![ピアリング・Transit Gateway・PrivateLink で、通信がどこまで届くか](#/diagrams/dg-vpc-paths)
+
 VPC を増やさずに複数のアカウントで同じネットワークを使うなら、VPC 共有も選べます。所有者が、AWS RAM でサブネットを同じ AWS Organizations の組織内のアカウントと共有します。参加アカウントはそこに EC2 や RDS を作り、ルートテーブルなどは所有者が管理します。
 
 ### オンプレミス: 拠点をつなぐか、端末をつなぐか

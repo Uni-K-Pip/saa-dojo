@@ -27,7 +27,7 @@ createdBy: x
 | AWS CloudHSM | 自分だけが使える専用のハードウェアセキュリティモジュール（HSM） | 鍵を自分だけで管理する規制への対応、TLS の処理の一部の肩代わり、データベースの透過的データ暗号化（TDE）の鍵の保管 |
 | AWS Secrets Manager | データベースのパスワードや API キーを保管する。自動ローテーションを設定できる | アプリケーションの認証情報の管理 |
 | AWS Systems Manager Parameter Store | 設定値や秘密情報を階層的に保管する。SecureString の値は暗号化される | 設定値、暗号化した文字列（SecureString） |
-| AWS Certificate Manager（ACM） | SSL/TLS 証明書を発行する。DNS 検証で発行した証明書は、ACM の連携サービスで使い続け、検証用の CNAME レコードを残しておけば、自動で更新する | Elastic Load Balancing、CloudFront、API Gateway（カスタムドメイン名）の HTTPS |
+| AWS Certificate Manager（ACM） | SSL/TLS 証明書を発行する。DNS 検証で発行したパブリック証明書は、ACM の連携サービスで使用中で、検証用の CNAME レコードをすべて公開 DNS から引ければ、自動で更新される | Elastic Load Balancing、CloudFront、API Gateway（カスタムドメイン名）の HTTPS |
 
 ## KMS と CloudHSM
 
@@ -68,7 +68,7 @@ KMS の鍵には、AWS が自分のサービスのために持つ AWS 所有の�
 | 「シングルテナントの HSM」「鍵を AWS にも触らせない」が規制の要件 | AWS CloudHSM |
 | データベースのパスワードを、コードに書かずに、自動でローテーションしたい | AWS Secrets Manager |
 | アプリケーションの設定値を、追加の料金をかけずに一元管理したい | Parameter Store（標準パラメーターを、標準のスループットで使う） |
-| ALB や CloudFront で、証明書の更新の手間なく HTTPS を使いたい | ACM が DNS 検証で発行した証明書（ALB なら同じリージョン、CloudFront なら米国東部（バージニア北部）で発行する。ALB や CloudFront で使い続け、検証用の CNAME レコードを残している間は、自動で更新される） |
+| ALB や CloudFront で、証明書の更新の手間なく HTTPS を使いたい | ACM が DNS 検証で発行したパブリック証明書（ALB 用は ALB と同じリージョン、CloudFront の閲覧者側用は米国東部（バージニア北部）で発行する。使用中で、検証用の CNAME レコードをすべて公開 DNS から引ければ、自動で更新される） |
 | S3 への通信を HTTPS だけに限りたい | バケットポリシーで `aws:SecureTransport` が false のリクエストを拒否する |
 
 > **試験のポイント**
@@ -86,7 +86,7 @@ KMS の鍵には、AWS が自分のサービスのために持つ AWS 所有の�
 > KMS の鍵はリージョンごとのリソースです。別のリージョンで同じ鍵を使いたい場合は、マルチリージョンキーを使います。作成済みの単一リージョンのキーは、あとから変換できません。
 
 > **ひっかけ注意**
-> CloudFront で使う ACM の証明書は、米国東部（バージニア北部）リージョンで用意します。ALB で使う証明書は、ALB と同じリージョンで用意します。
+> 閲覧者と CloudFront の間で使う ACM の証明書は、米国東部（バージニア北部）リージョンで用意します。ALB で使う証明書は、ALB と同じリージョンで用意します。
 
 ## 出典
 
