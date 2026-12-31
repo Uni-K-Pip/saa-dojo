@@ -98,6 +98,12 @@ it('全角を字ごとに折り返し、句読点から行を始めません', (
   expect(wrapText('あいうえ', 20, 10)).toEqual(['あい', 'うえ']);
 });
 
+it('「？」や閉じかっこから行を始めず、開きかっこで行を終えません', () => {
+  expect(wrapText('あいう？えお', 30, 10)).toEqual(['あい', 'う？え', 'お']);
+  expect(wrapText('あい（うえ）お', 30, 10)).toEqual(['あい', '（う', 'え）お']);
+  expect(wrapText('あいう（S3）え', 45, 10)).toEqual(['あいう', '（S3）え']);
+});
+
 it('英単語は 1 行に入る限り切らず、狭い先頭行と行頭の空白を扱います', () => {
   expect(wrapText('  Q1   Amazon S3', 38, 10, false, 16)).toEqual(['Q1', 'Amazon', 'S3']);
   expect(wrapText('Amazon', 18, 10)).toEqual(['Ama', 'zon']);
