@@ -7,6 +7,7 @@ import { appendEvent, getAllEvents, getDeviceId, LAST_BACKUP_KEY, mergeEvents, r
 import { backupFileName, makeBackup, parseBackup } from '../domain/backup';
 import { usableEvents } from '../domain/event-check';
 import type { AppEvent } from '../domain/events';
+import { submittedMocks } from '../domain/mock';
 import type { SessionRecord } from '../domain/session';
 import type { FontSizeSetting, SettingKey, Settings, ThemeSetting } from '../domain/settings';
 import { lazyScreen } from '../components/lazyScreen';
@@ -206,8 +207,7 @@ function readText(file: Blob): Promise<string> {
 }
 
 function resumableSessions(sessions: readonly SessionRecord[], events: readonly AppEvent[]) {
-  // 読み込んだ結果がある模試は、端末に途中の回が残っていても、開くと結果へ移る。
-  const submitted = new Set(events.flatMap((e) => e.type === 'mock-result' ? [e.sessionId] : []));
+  const submitted = submittedMocks(events);
   return sessions.filter((s) => s.kind !== 'mock' || !submitted.has(s.id));
 }
 

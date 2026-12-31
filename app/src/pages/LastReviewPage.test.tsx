@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { db } from '../db/db';
 import { getAllEvents, getDeviceId, mergeEvents } from '../db/repo';
 import { makeBackup, parseBackup } from '../domain/backup';
+import { modeForKind } from '../domain/mock';
 import { createMockSession, updateSession } from '../state/sessions';
 import type { MockSession } from '../domain/session';
 import { answer, event, makeContentFiles, makeQuestion } from '../test/fixtures';
@@ -171,6 +172,27 @@ it('模試の未回答で外した印は、書き出した記録を空の端末�
   renderApp('/last-review');
   expect(await screen.findByText(/^見直す問題 \d+ 問$/)).toHaveTextContent('見直す問題 0 問');
   expect(screen.queryByText('次の模試で外した印')).toBeNull();
+});
+
+it('端末に途中の回が残っていても、同じ回の結果を読み込んだら、その回の誤答を見直しと解き直しに出す', async () => {
+  const user = userEvent.setup();
+  const practice = question('saa-1.1-t-001', '演習の要点');
+  const mock = question('saa-1.1-t-002', '模試の要点');
+  useFakeContent(makeContentFiles([practice, mock]));
+  const sessionId = await createMockSession({ mockKind: 'random', title: '模試', questionIds: [mock.id], timeLimitMs: 1000 });
+  await db.events.bulkAdd([
+    answer(practice.id, false),
+    answer(mock.id, false, { mode: modeForKind('random'), sessionId }),
+    event('mock-result', { sessionId, kind: 'random', questionIds: [mock.id], answered: 1, correct: 0, total: 1, elapsedMs: 1000 }),
+  ]);
+  renderApp('/last-review');
+  const retry = await screen.findByRole('link', { name: 'この問題を解き直す（2 問）' });
+  expect(screen.getByText('模試の要点')).toBeInTheDocument();
+  await act(async () => { await user.click(retry); });
+  await user.click(await screen.findByRole('button', { name: '2 問を解く' }));
+  await screen.findByText('1 / 2 問');
+  const started = await db.sessions.where('kind').equals('practice').first();
+  expect([...started!.questionIds].sort()).toEqual([practice.id, mock.id]);
 });
 
 it('提出前のランダム模試と重なる問題は解き直し先の件数にも出題にも入れない', async () => {

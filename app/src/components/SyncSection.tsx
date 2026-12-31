@@ -59,7 +59,7 @@ export default function SyncSection() {
                 最終同期: {status.lastSyncAt ? fmt(status.lastSyncAt) : 'まだ同期していません'}
                 {status.lastSyncAt ? `（取り込み ${status.pulled} 件・記録 ${status.total} 件${status.pushed ? '・Gist を更新' : ''}）` : ''}
               </p>
-              {status.lastError && status.lastErrorAt && (!status.lastSyncAt || status.lastErrorAt > status.lastSyncAt) && (
+              {status.lastError && status.lastErrorAt && (
                 <p className="notice error small" role="alert">
                   同期できませんでした（{fmt(status.lastErrorAt)}）: {status.lastError}
                 </p>

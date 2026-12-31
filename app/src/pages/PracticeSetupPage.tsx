@@ -80,11 +80,12 @@ export default function PracticeSetupPage() {
   const all = use(loadQuestionIndex());
   const blueprint = use(loadBlueprint());
   const serviceEntries = use(loadServices());
-  const { history } = useStudy();
+  const { history, events } = useStudy();
   const { params, update, latestParams, text: serviceQuery, setText: setServiceQuery } = useSearchText();
   // 見直しで伏せたランダム模試の問題を、解き直しにも混ぜない。
   const fromReview = params.get('from') === 'last-review';
-  const hidden = useLiveQuery(async () => fromReview ? unfinishedMockIds(await activeSessions()) : null, [fromReview]);
+  const active = useLiveQuery(async () => fromReview ? await activeSessions() : null, [fromReview]);
+  const hidden = useMemo(() => active && unfinishedMockIds(active, events), [active, events]);
   const index = useMemo(() => hidden?.size ? all.filter((q) => !hidden.has(q.id)) : all, [all, hidden]);
   const navigate = useNavigate();
   const filter = useMemo(() => canonicalServiceFilter(filterFromQuery(params), serviceEntries), [params, serviceEntries]);
@@ -133,8 +134,9 @@ export default function PracticeSetupPage() {
       const latest = canonicalServiceFilter(filterFromQuery(now), serviceEntries);
       // 別の画面の回答や模試も、演習を保存する直前に確かめる。
       const id = await db.transaction('rw', db.sessions, db.events, async () => {
-        const historyNow = buildHistory(usableEvents(await db.events.orderBy('at').toArray()));
-        const hiddenNow = now.get('from') === 'last-review' ? unfinishedMockIds(await activeSessions()) : null;
+        const eventsNow = usableEvents(await db.events.orderBy('at').toArray());
+        const historyNow = buildHistory(eventsNow);
+        const hiddenNow = now.get('from') === 'last-review' ? unfinishedMockIds(await activeSessions(), eventsNow) : null;
         const candidates = filterPractice(all, latest, historyNow).filter((q) => !hiddenNow?.has(q.id));
         const ids = pickQuestions(candidates, historyNow, countOf(now), randomRng());
         if (ids.length === 0) return null;

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { getMeta } from '../db/repo';
+import { getMeta, setMeta } from '../db/repo';
 import { makeBackup } from '../domain/backup';
 import type { FetchLike } from '../sync/gist';
 import { SYNC_STATUS_KEY, getToken, setSyncFetcher, setToken, startAutoSync } from '../sync/sync';
@@ -33,6 +33,12 @@ it('手動で同期中も、説明を読んでキーボードで同期をやめ�
   expect(fetcher.mock.calls[0]![1]?.signal?.aborted).toBe(true);
   expect(await getToken()).toBeNull();
   expect(await getMeta(SYNC_STATUS_KEY)).toBeUndefined();
+});
+
+it.each([0, 10_000])('端末の時計が前回の成功より進んでいなくても（%i ミリ秒前）、いまの失敗を出す', async (behind) => {
+  await setMeta(SYNC_STATUS_KEY, { lastSyncAt: 20_000, lastError: '保存先を使えません', lastErrorAt: 20_000 - behind, pulled: 0, pushed: false, total: 1 });
+  render(<SyncSection />);
+  expect(await screen.findByRole('alert')).toHaveTextContent('保存先を使えません');
 });
 
 it('設定でファイルを読み込んですぐ閉じても、増えた記録を送る', async () => {
