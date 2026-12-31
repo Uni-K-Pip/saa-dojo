@@ -280,7 +280,7 @@
       "id": "ebs.st1-sc1-use",
       "title": "st1 と sc1 の用途",
       "kind": "feature",
-      "text": "st1（スループット最適化 HDD）は頻繁にアクセスする大きな順次処理（ビッグデータ、データウェアハウス、ログ処理）向けで最大 500 MiB/s。sc1（コールド HDD）はアクセス頻度の低いデータを最も安く置く用途向けで最大 250 MiB/s である。",
+      "text": "st1（スループット最適化 HDD）は、ビッグデータ、データウェアハウス、ログ処理など、頻繁に使う大量のデータを順に読み書きする処理向けの低コストの HDD で、ボリューム 1 つあたりの最大スループットは 500 MiB/s である。sc1（コールド HDD）は、アクセス頻度の低い大量のデータを順に読み書きする処理向けで、EBS の HDD の中で最も低コストである。ボリューム 1 つあたりの最大スループットは 250 MiB/s である。",
       "depth": "core",
       "sources": [
         {
@@ -292,7 +292,7 @@
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-31"
     },
     {
       "id": "ebs.hdd-not-boot",
@@ -1085,18 +1085,21 @@
     },
     {
       "id": "ebs.encryption-at-creation",
-      "title": "EBS ボリュームは作成するときに暗号化を指定できる",
+      "title": "EBS ボリュームは、作成するときに暗号化できる",
       "kind": "feature",
-      "text": "EBS ボリュームは、空のボリュームを作る場合も、スナップショットから作る場合も、作成するときに暗号化を有効にできる。暗号化を有効にすると使う KMS キーを指定でき、指定しなければ、スナップショットを使わないか暗号化していないスナップショットから作るボリュームには AWS マネージドキー（aws/ebs）が使われる（アカウントで既定の暗号化が無効のとき）。暗号化されたスナップショットから作るボリュームと、既定の暗号化が有効なときに作るボリュームは、自動で暗号化される。",
+      "text": "EBS ボリュームは、空で作るときも、スナップショットから作るときも、作成時に暗号化できる。作成先のリージョンでアカウントの既定の暗号化が有効な場合と、暗号化されたスナップショットから作る場合は、自動で暗号化され、無効にはできない。それ以外の場合は、暗号化するかどうかを選べる。",
       "depth": "core",
       "sources": [
         {
           "title": "Create an Amazon EBS volume - Amazon EBS",
           "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-creating-volume.html"
+        },
+        {
+          "title": "Enable Amazon EBS encryption by default",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html"
         }
       ],
-      "checkedAt": "2026-12-24",
-      "recheck": "default-value"
+      "checkedAt": "2026-12-31"
     },
     {
       "id": "ebs.io2a-gp3a-positioning",
@@ -1382,6 +1385,24 @@
         }
       ],
       "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "ebs.resize-by-request",
+      "title": "ボリュームのサイズは、新しいサイズを指定して増やす",
+      "kind": "feature",
+      "text": "Elastic Volumes で EBS ボリュームのサイズを増やすときは、利用者が新しいサイズを指定して、ボリュームの変更を要求する。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Request Amazon EBS volume modifications",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/requesting-ebs-volume-modifications.html"
+        },
+        {
+          "title": "Modify an Amazon EBS volume using Elastic Volumes operations",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html"
+        }
+      ],
+      "checkedAt": "2026-12-31"
     }
   ],
   "seeAlso": [
@@ -1406,5 +1427,5 @@
   ],
   "createdBy": "sc13",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-30"
+  "updatedAt": "2026-12-31"
 }

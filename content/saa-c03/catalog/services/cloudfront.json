@@ -229,9 +229,9 @@
     },
     {
       "id": "cloudfront.vpc-origins",
-      "title": "VPC オリジンでプライベートサブネットのリソースを配信",
+      "title": "VPC オリジンで、プライベートサブネットからコンテンツを配信",
       "kind": "feature",
-      "text": "VPC オリジンを使うと、プライベートサブネットにある ALB、NLB、EC2 インスタンスを、パブリックに公開せずに CloudFront のオリジンにできる。CloudFront からの通信は VPC へのプライベートで安全な接続を通り、CloudFront が唯一の入り口になる。",
+      "text": "VPC オリジンを使うと、プライベートサブネットにある ALB、NLB、EC2 インスタンスを、パブリックに公開せずに CloudFront のオリジンにできる。CloudFront からの通信は、VPC へのプライベートで安全な接続を通る。インターネットからの入り口を、CloudFront だけに絞れる。",
       "depth": "core",
       "sources": [
         {
@@ -239,7 +239,7 @@
           "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-31"
     },
     {
       "id": "cloudfront.vpc-origins-restrictions",
@@ -688,9 +688,9 @@
     },
     {
       "id": "cloudfront.anycast-static-ip",
-      "title": "Anycast 静的 IP を申請して使える",
+      "title": "CloudFront の Anycast 静的 IP を使うには、申請と承認が要る",
       "kind": "feature",
-      "text": "CloudFront では、AWS アカウント専用の Anycast 静的 IP アドレスを CloudFront に申請して使える。ネットワーク事業者への許可リスト登録や、送信側ファイアウォールでの通信制御に使える。利用するにはディストリビューションの価格クラスを、すべてのエッジロケーションにする必要がある。",
+      "text": "CloudFront が提供する Anycast 静的 IP アドレスは、AWS アカウント専用である。申請が承認されると、Anycast 静的 IP リストを作成できる。ディストリビューションでこのリストを使うには、すべてのエッジロケーションを使う価格クラスを選ぶ必要がある。",
       "depth": "detail",
       "sources": [
         {
@@ -698,7 +698,7 @@
           "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/request-static-ips.html"
         }
       ],
-      "checkedAt": "2026-11-14"
+      "checkedAt": "2026-12-31"
     },
     {
       "id": "cloudfront.origin-protocol-policy",
@@ -1325,6 +1325,34 @@
         }
       ],
       "checkedAt": "2026-12-29"
+    },
+    {
+      "id": "cloudfront.compress-objects",
+      "title": "CloudFront の自動圧縮は、配信するファイルを小さくできる",
+      "kind": "feature",
+      "text": "CloudFront は、自動圧縮を有効にしたキャッシュビヘイビアで、閲覧者のリクエストやファイルの種類・サイズなどの条件に応じて、ファイルを圧縮して配信できる。配信するファイルが小さくなり、ダウンロードが速くなることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Serve compressed files",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/ServingCompressedFiles.html"
+        }
+      ],
+      "checkedAt": "2026-12-31"
+    },
+    {
+      "id": "cloudfront.compression-cost",
+      "title": "圧縮して配信すると、データ転送料金を抑えられることがある",
+      "kind": "pricing",
+      "text": "CloudFront の配信量に応じて課金される場合は、ファイルを圧縮して配信量を減らすと、データ転送料金を抑えられることがある。",
+      "depth": "core",
+      "sources": [
+        {
+          "title": "Serve compressed files",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/ServingCompressedFiles.html"
+        }
+      ],
+      "checkedAt": "2026-12-31"
     }
   ],
   "seeAlso": [
@@ -1342,5 +1370,5 @@
   ],
   "createdBy": "sc6",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-29"
+  "updatedAt": "2026-12-31"
 }

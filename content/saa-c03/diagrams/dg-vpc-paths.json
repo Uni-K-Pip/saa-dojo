@@ -1,0 +1,346 @@
+{
+  "id": "dg-vpc-paths",
+  "type": "architecture",
+  "title": "ピアリング・Transit Gateway・PrivateLink で届く範囲",
+  "alt": "上から、独立した 3 つの枠が並びます。上の枠「VPC ピアリング（× は B 経由）」には、左から VPC A の端末、VPC B のサーバー、VPC C の「宛先」があります。端末とサーバー、サーバーと宛先は、それぞれ両向きの実線の矢印で結ばれています。端末から宛先へは、先端が × の線です。この 2 つのピアリング接続だけでは、A の端末から B 経由で C の宛先に届かないことを表します。中の枠「ハブでつなぐ」には、左から VPC A の端末、TGW（Transit Gateway、ラベル「ハブ」）、VPC C の「宛先」があり、端末からハブへ、ハブから宛先へ、実線の矢印が続きます。下の枠「PrivateLink（× は入口経由）」では、左の VPC A の枠の中に、上から IF 型（インターフェイスエンドポイント、ラベル「入口」）、端末が並び、右の VPC C の枠の中に、上から「エンドポイントサービス」の枠に入った ELB（ラベル「NLB」）、「提供する API」が並びます。端末から入口、NLB、提供する API の順に、実線の矢印が続きます。提供する API から端末へは、「新しい接続」と書いた、先端が × の線です。C の API から、この入口を通って、A の端末へ新しい接続を始められないことを表します。",
+  "lessonRefs": [
+    "lesson-3.4-hybrid-and-multi-vpc"
+  ],
+  "factRefs": [
+    "vpc.peering-basics",
+    "vpc.peering-overlap",
+    "vpc.peering-no-transitive",
+    "transit-gateway.vpc-subnet-routes",
+    "transit-gateway.hub-and-spoke",
+    "transit-gateway.overlapping-cidr-routing",
+    "privatelink.overlapping-cidr",
+    "privatelink.endpoint-service-load-balancer",
+    "privatelink.permissions-acceptance",
+    "privatelink.limited-reachability",
+    "privatelink.consumer-initiated-only",
+    "elb.target-types-by-lb-type"
+  ],
+  "createdBy": "v9",
+  "root": {
+    "dir": "col",
+    "children": [
+      {
+        "id": "peer",
+        "box": "group",
+        "dir": "row",
+        "label": "VPC ピアリング（× は B 経由）",
+        "children": [
+          {
+            "id": "pa",
+            "box": "vpc",
+            "label": "VPC A",
+            "children": [
+              {
+                "id": "a",
+                "node": "client",
+                "label": "端末"
+              }
+            ]
+          },
+          {
+            "id": "pb",
+            "box": "vpc",
+            "label": "VPC B",
+            "children": [
+              {
+                "id": "b",
+                "node": "server",
+                "label": "サーバー"
+              }
+            ]
+          },
+          {
+            "id": "pc",
+            "box": "vpc",
+            "label": "VPC C",
+            "children": [
+              {
+                "id": "c",
+                "node": "server",
+                "label": "宛先"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hub",
+        "box": "group",
+        "dir": "row",
+        "label": "ハブでつなぐ",
+        "children": [
+          {
+            "id": "ta",
+            "box": "vpc",
+            "label": "VPC A",
+            "children": [
+              {
+                "id": "from",
+                "node": "client",
+                "label": "端末"
+              }
+            ]
+          },
+          {
+            "id": "tgw",
+            "node": "transit-gateway",
+            "label": "ハブ"
+          },
+          {
+            "id": "tc",
+            "box": "vpc",
+            "label": "VPC C",
+            "children": [
+              {
+                "id": "to",
+                "node": "server",
+                "label": "宛先"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pl",
+        "box": "group",
+        "dir": "row",
+        "label": "PrivateLink（× は入口経由）",
+        "children": [
+          {
+            "id": "la",
+            "box": "vpc",
+            "label": "VPC A",
+            "children": [
+              {
+                "id": "ep",
+                "node": "endpoint-interface",
+                "label": "入口"
+              },
+              {
+                "id": "consumer",
+                "node": "client",
+                "label": "端末"
+              }
+            ]
+          },
+          {
+            "id": "lc",
+            "box": "vpc",
+            "label": "VPC C",
+            "children": [
+              {
+                "id": "svc",
+                "box": "group",
+                "dir": "row",
+                "label": "エンドポイントサービス",
+                "children": [
+                  {
+                    "id": "nlb",
+                    "node": "elb",
+                    "label": "NLB"
+                  }
+                ]
+              },
+              {
+                "id": "api",
+                "node": "server",
+                "label": "提供する API"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "edges": [
+    {
+      "id": "ab",
+      "from": "a",
+      "to": "b",
+      "kind": "request",
+      "both": true
+    },
+    {
+      "id": "bc",
+      "from": "b",
+      "to": "c",
+      "kind": "request",
+      "both": true
+    },
+    {
+      "id": "nontransit",
+      "from": "a",
+      "to": "c",
+      "kind": "blocked",
+      "fromSide": "bottom",
+      "toSide": "bottom"
+    },
+    {
+      "id": "attach",
+      "from": "from",
+      "to": "tgw",
+      "kind": "request"
+    },
+    {
+      "id": "pass",
+      "from": "tgw",
+      "to": "to",
+      "kind": "request"
+    },
+    {
+      "id": "local",
+      "from": "consumer",
+      "to": "ep",
+      "kind": "request"
+    },
+    {
+      "id": "private",
+      "from": "ep",
+      "to": "nlb",
+      "kind": "request"
+    },
+    {
+      "id": "deliver",
+      "from": "nlb",
+      "to": "api",
+      "kind": "request"
+    },
+    {
+      "id": "reverse",
+      "from": "api",
+      "to": "consumer",
+      "kind": "blocked",
+      "label": "新しい接続"
+    }
+  ],
+  "steps": [
+    {
+      "text": "上段は、IP アドレスの範囲（CIDR）が重ならない A と B を、ピアリングでつないだ例です。プライベート IP アドレスで通信するには、両方のルートテーブルに、相手の CIDR へのルートが要ります。",
+      "focus": [
+        "a",
+        "b"
+      ],
+      "edges": [
+        "ab"
+      ],
+      "marks": []
+    },
+    {
+      "text": "VPC C を加え、CIDR が重ならない B と C も、ピアリングでつなぎます。こちらも、両方のルートテーブルに、相手の CIDR へのルートを追加します。",
+      "focus": [
+        "b",
+        "c"
+      ],
+      "edges": [
+        "bc"
+      ],
+      "marks": [
+        {
+          "id": "pc",
+          "state": "new"
+        }
+      ],
+      "reveal": [
+        "pc",
+        "bc"
+      ]
+    },
+    {
+      "text": "A の端末から、2 つのピアリングを使って、B 経由で C に届くことはありません。",
+      "focus": [
+        "a",
+        "pb",
+        "c"
+      ],
+      "edges": [
+        "nontransit"
+      ],
+      "marks": [],
+      "reveal": [
+        "nontransit"
+      ],
+      "badgeOn": "pb"
+    },
+    {
+      "text": "中段は、CIDR が重ならない A と C を、Transit Gateway（ハブ）でつなぐ例です。この段階では、A も C も、まだハブにつないでいません。",
+      "focus": [
+        "from",
+        "tgw",
+        "to"
+      ],
+      "edges": [],
+      "marks": [],
+      "reveal": [
+        "hub"
+      ],
+      "badgeOn": "tgw"
+    },
+    {
+      "text": "A と C をハブにつなぎ、A の端末があるサブネットのルートテーブルに、C 宛ての通信をハブへ送るルートを追加しました。矢印は、ハブから C へも転送できる構成での、A の端末から C への通り道です。",
+      "focus": [
+        "from",
+        "tgw",
+        "to"
+      ],
+      "edges": [
+        "attach",
+        "pass"
+      ],
+      "marks": [],
+      "reveal": [
+        "attach",
+        "pass"
+      ]
+    },
+    {
+      "text": "今度は、A と C の CIDR が重なる場合です。A と C の間に、ピアリングは作れません。ハブを使っても、重なったアドレスのままでは、直接は中継できません。中段の薄い矢印は、CIDR が重ならない場合の通り道です。",
+      "focus": [
+        "ta",
+        "tc",
+        "tgw"
+      ],
+      "edges": [],
+      "marks": [],
+      "badgeOn": "tc"
+    },
+    {
+      "text": "下段の PrivateLink なら、CIDR が重なっていても、C の API を A に提供できます。提供側が、利用側のプリンシパル（アカウントなど）に接続を許可し、接続要求が承認された例です。A のインターフェイスエンドポイント（入口）にアクセスできる端末からのリクエストが、入口、C のエンドポイントサービスの NLB（ネットワークロードバランサー）の順に通って、API に届きます。",
+      "focus": [
+        "consumer",
+        "ep",
+        "nlb",
+        "api"
+      ],
+      "edges": [
+        "local",
+        "private",
+        "deliver"
+      ],
+      "marks": [],
+      "reveal": [
+        "pl"
+      ]
+    },
+    {
+      "text": "この入口を使って新しい接続を始められるのは、入口にアクセスできる A 側の端末です。× は、C の API から、この入口を通って A の端末へ、新しい接続を始められないことを示します。",
+      "focus": [
+        "api",
+        "ep",
+        "consumer"
+      ],
+      "edges": [
+        "reverse"
+      ],
+      "marks": [],
+      "reveal": [
+        "reverse"
+      ],
+      "badgeOn": "api"
+    }
+  ]
+}
