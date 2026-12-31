@@ -1685,6 +1685,32 @@ details.fact.is-target {
 .dg-edge.is-active.dg-edge--data .dg-line-inner { stroke: var(--dg-bg); stroke-width: 1.5; }
 .dg-edge.is-active .dg-arrow { fill: var(--dg-emph); }
 
+/* 再生中だけ図を別の層に置き、部分的な再描画で枠の縁の濃さが変わるのを防ぐ。 */
+.dg-svg:has(.dg-flow) { will-change: transform; }
+.dg-flow { pointer-events: none; }
+.dg-dot {
+  fill: var(--dg-emph); stroke: var(--dg-bg); stroke-width: 1.5; opacity: 0;
+  animation: dg-travel var(--dg-duration) linear var(--dg-delay);
+}
+@keyframes dg-travel {
+  from { opacity: 1; offset-distance: 0%; }
+  to { opacity: 1; offset-distance: 100%; }
+}
+.dg-flow.is-blocked .dg-dot { animation-name: dg-halt; }
+@keyframes dg-halt {
+  from { opacity: 1; offset-distance: 0%; }
+  74% { opacity: 1; offset-distance: max(0px, 100% - 13px); }
+  75%, to { opacity: 0; offset-distance: max(0px, 100% - 13px); }
+}
+.dg-stop {
+  fill: none; stroke: var(--dg-ng); stroke-width: 4; stroke-linecap: round; opacity: 0;
+  animation: dg-pulse var(--dg-duration) ease-out var(--dg-delay);
+}
+@keyframes dg-pulse { 75% { opacity: 0; } 84% { opacity: 1; } }
+@media print, (prefers-reduced-motion: reduce) {
+  .dg-flow { visibility: hidden; }
+}
+
 /* 部品 */
 .dg-cat-compute { --dg-cat: var(--dg-cat-compute); }
 .dg-cat-container { --dg-cat: var(--dg-cat-container); }

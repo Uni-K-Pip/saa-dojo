@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { DiagramScene } from '../content/types';
 import { Diagram, stepView } from './Diagram';
@@ -257,5 +257,167 @@ describe('Diagram', () => {
       const rects = nodeTextRects(n) as { y: number }[];
       expect(ys).toEqual(rects.map((r) => r.y + 9));
     }
+  });
+});
+
+describe('段階をたどる点', () => {
+  const dot = () => document.querySelector('.dg-dot');
+  const next = () => screen.getByRole('button', { name: '次へ' });
+  const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+
+  beforeEach(() => {
+    vi.stubGlobal('CSS', { supports: (property: string, value: string) => property === 'offset-path' && value.startsWith('path(') });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('最初と固定した段階には出ず、操作後だけ線上に出て、終了後は同じ段階の静止画に戻る', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Diagram scene={scene} />);
+    expect(dot()).toBeNull();
+    fireEvent.click(next());
+    expect(dot()).toHaveAttribute('aria-hidden', 'true');
+    expect((dot() as SVGCircleElement).style.offsetPath).toContain(document.querySelector('.dg-line')!.getAttribute('d'));
+    expect(document.querySelector('[aria-live]')?.textContent).toBe(`段階 1 / 全 3。${scene.steps[0].text}`);
+    advance(649);
+    expect(dot()).toBeInTheDocument();
+    advance(1);
+    expect(dot()).toBeNull();
+    const after = screen.getByRole('img').outerHTML;
+    rerender(<Diagram scene={scene} step={1} />);
+    expect(dot()).toBeNull();
+    expect(screen.getByRole('img').outerHTML).toBe(after);
+  });
+
+  it('同じ線が続いても前の点は消え、端で同じキーを押しても再生し直さない', async () => {
+    const user = userEvent.setup();
+    render(<Diagram scene={{ ...scene, steps: [scene.steps[0], scene.steps[0]] }} />);
+    await user.click(next());
+    const first = dot();
+    expect(first).toBeInTheDocument();
+    await user.click(next());
+    expect(first).not.toBeInTheDocument();
+    expect(document.querySelectorAll('.dg-dot')).toHaveLength(1);
+    const last = dot();
+    await user.keyboard('{ArrowRight}');
+    expect(dot()).toBe(last);
+    await user.keyboard('{ArrowLeft}');
+    expect(last).not.toBeInTheDocument();
+    expect(dot()).toBeInTheDocument();
+    await user.keyboard('{ArrowLeft}');
+    expect(dot()).toBeNull();
+  });
+
+  it('線のない段階では止まり、広げても再生しない。広げた図で操作すればその図だけで動く', async () => {
+    const user = userEvent.setup();
+    render(<Diagram scene={scene} />);
+    await user.click(next());
+    await user.click(next());
+    expect(dot()).toBeNull();
+    const expand = screen.getByRole('button', { name: '図を画面いっぱいに広げる' });
+    await user.click(expand);
+    const dialog = screen.getByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: '次へ' }));
+    expect(dialog.querySelector('.dg-dot')).toBeInTheDocument();
+    expect(document.querySelectorAll('.dg-dot')).toHaveLength(1);
+    await user.keyboard('{Escape}');
+    await user.click(expand);
+    expect(dot()).toBeNull();
+  });
+
+  it.each(['(prefers-reduced-motion: reduce)', 'print'])('%s では段階だけが変わる', (media) => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === media }));
+    render(<Diagram scene={scene} />);
+    fireEvent.click(next());
+    expect(screen.getByText('1 / 3')).toBeInTheDocument();
+    expect(dot()).toBeNull();
+  });
+
+  it.each([false, undefined])('経路の対応を確認できないとき（%s）は段階だけが変わる', (supported) => {
+    vi.stubGlobal('CSS', supported === undefined ? undefined : { supports: () => supported });
+    render(<Diagram scene={scene} />);
+    fireEvent.click(next());
+    expect(screen.getByText('1 / 3')).toBeInTheDocument();
+    expect(dot()).toBeNull();
+  });
+
+  it.each(['元の図', '広げた図'])('%sは印刷が始まると点が消え、印刷後に再生し直さない', (view) => {
+    vi.useFakeTimers();
+    render(<Diagram scene={scene} />);
+    if (view === '広げた図') {
+      fireEvent.click(screen.getByRole('button', { name: '図を画面いっぱいに広げる' }));
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '次へ' }));
+    } else {
+      fireEvent.click(next());
+    }
+    advance(100);
+    expect(dot()).toBeInTheDocument();
+    act(() => {
+      fireEvent(window, new Event('beforeprint'));
+      expect(dot()).toBeNull();
+    });
+    expect(vi.getTimerCount()).toBe(0);
+    fireEvent(window, new Event('afterprint'));
+    expect(dot()).toBeNull();
+    expect(screen.getAllByText('1 / 3')).not.toHaveLength(0);
+  });
+
+  it('段階を変えると前のタイマーを消し、図を離れると新しいタイマーも消す', () => {
+    vi.useFakeTimers();
+    const { unmount } = render(<Diagram scene={{ ...scene, steps: [scene.steps[0], scene.steps[0]] }} />);
+    fireEvent.click(next());
+    advance(100);
+    fireEvent.click(next());
+    expect(vi.getTimerCount()).toBe(1);
+    advance(550);
+    expect(vi.getTimerCount()).toBe(1);
+    expect(dot()).toBeInTheDocument();
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('段階の指定順に両方向の線を往復し、点線、二重線、届かない線も含めて合計 2.5 秒以内に収める', () => {
+    vi.useFakeTimers();
+    const route: DiagramScene = {
+      ...scene,
+      edges: [
+        { ...scene.edges[0], kind: 'blocked' },
+        { ...scene.edges[1], both: true },
+        { ...scene.edges[0], id: 'e3', kind: 'control' },
+        { ...scene.edges[1], id: 'e4', kind: 'data' },
+      ],
+      steps: [{ ...scene.steps[0], edges: ['e2', 'e3', 'e4', 'e1'] }],
+    };
+    render(<Diagram scene={route} />);
+    fireEvent.click(next());
+    const dots = [...document.querySelectorAll<SVGCircleElement>('.dg-dot')];
+    expect(dots).toHaveLength(5);
+    const paths = dots.map((d) => d.style.offsetPath);
+    expect(paths[0]).toContain('M110,51 L110,52 L153,52 L153,68');
+    expect(paths[1]).toContain('M153,68 L153,52 L110,52 L110,51');
+    for (const [i, id] of ['e3', 'e4', 'e1'].entries()) {
+      expect(paths[i + 2]).toContain(document.querySelector(`[data-edge-id="${id}"] .dg-line`)!.getAttribute('d'));
+    }
+    let elapsed = 0;
+    for (const d of dots) {
+      const style = d.closest<SVGGElement>('.dg-flow')!.style;
+      expect(parseFloat(style.getPropertyValue('--dg-delay'))).toBe(elapsed);
+      const duration = parseFloat(style.getPropertyValue('--dg-duration'));
+      expect(duration).toBeGreaterThan(0);
+      elapsed += duration;
+    }
+    expect(elapsed).toBeLessThanOrEqual(2500);
+    const cross = document.querySelector('.dg-blocked-x')!;
+    expect(dots[4].closest('.dg-flow')).toHaveClass('is-blocked');
+    expect(dots[4].nextElementSibling).toHaveAttribute('d', cross.getAttribute('d'));
+    advance(elapsed - 1);
+    expect(dots[4]).toBeInTheDocument();
+    advance(1);
+    expect(dot()).toBeNull();
+    expect(document.querySelector('.dg-stop')).toBeNull();
+    expect(cross).toBeInTheDocument();
   });
 });
