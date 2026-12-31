@@ -1,6 +1,6 @@
 // 模擬試験を解く画面（タイマー、問題一覧からの移動、見直しフラグ、未回答とフラグの一覧、提出）
-import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { recordInSession } from '../db/repo';
@@ -12,6 +12,7 @@ import type { MockSession } from '../domain/session';
 import { QuestionView, selectionHint } from '../components/QuestionView';
 import { SaveError } from '../components/SaveError';
 import { useHoldUpdateToast } from '../components/toast-hold';
+import { canSaveMock, useMockScreen, type MockScreen } from '../state/one-screen';
 import { updateSession } from '../state/sessions';
 import { useStudy } from '../state/study';
 import { useSaveAction } from '../state/useSaveAction';
@@ -19,17 +20,25 @@ import { useNow } from '../state/useNow';
 
 export default function MockSessionPage() {
   const { id = '' } = useParams();
-  const session = useLiveQuery(async () => (await db.sessions.get(id)) ?? null, [id]);
   const { events } = useStudy();
   const submitted = events.some((e) => e.type === 'mock-result' && e.sessionId === id);
   if (submitted) return <Navigate to={`/mock/result/${id}`} replace />;
-  if (session === undefined) {
-    return (
-      <div className="page-loading" role="status">
-        読み込み中…
-      </div>
-    );
-  }
+  return <MockAttempt key={id} id={id} />;
+}
+
+const loading = <div className="page-loading" role="status">読み込み中…</div>;
+
+function MockAttempt({ id }: { id: string }) {
+  const { screen, takeOver } = useMockScreen(id);
+  // 引き継ぐ前の読み取り結果が残っていても、新しく読み終えるまで問題を出さない。
+  const loaded = useLiveQuery(async () => ({ screen, session: await db.sessions.get(id) }), [id, screen]);
+  const notice = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    notice.current?.focus();
+  }, [loaded?.screen]);
+
+  if (screen === 'checking' || loaded?.screen !== screen) return loading;
+  const { session } = loaded;
   if (!session || session.kind !== 'mock') {
     return (
       <div className="card">
@@ -53,16 +62,37 @@ export default function MockSessionPage() {
       </div>
     );
   }
-  return <MockRunner key={session.id} session={session} />;
+  if (session.finishedAt !== undefined) return <Navigate to={`/mock/result/${id}`} replace />;
+  if (typeof screen === 'string') {
+    return (
+      <div className="card">
+        <h1>{session.title}</h1>
+        <p ref={notice} role="status" tabIndex={-1}>
+          {screen === 'elsewhere' ? 'この模試は、別の画面で開いています'
+            : screen === 'lost' ? '別の画面で続けています' : '模試を開けませんでした。もう一度お試しください。'}
+        </p>
+        <button type="button" className="btn primary" onClick={takeOver}>
+          {screen === 'failed' ? 'もう一度試す' : 'この画面で続ける'}
+        </button>
+      </div>
+    );
+  }
+  // 教材を待つ間も、この画面の受け持ちは保つ。
+  return <Suspense fallback={loading}><MockRunner session={session} screen={screen} /></Suspense>;
 }
 
 type View = 'question' | 'review';
+type Timing = { qid: string | null; at: number; pausedAt?: number };
 
-function MockRunner({ session }: { session: MockSession }) {
+function addTime(times: Record<string, number>, { qid, at, pausedAt }: Timing, until: number) {
+  const elapsed = Math.min(until, pausedAt ?? until) - at;
+  if (qid && elapsed > 0) times[qid] = (times[qid] ?? 0) + elapsed;
+}
+
+function MockRunner({ session, screen }: { session: MockSession; screen: MockScreen }) {
   const index = use(loadQuestionIndex());
   const questions = use(loadQuestionMap(fileKeysFor(session.questionIds, index)));
   useHoldUpdateToast();
-  const navigate = useNavigate();
   const now = useNow(1000);
   const [view, setView] = useState<View>('question');
   const [confirming, setConfirming] = useState(false);
@@ -73,12 +103,12 @@ function MockRunner({ session }: { session: MockSession }) {
   const reviewRef = useRef<HTMLHeadingElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const submitRef = useRef<HTMLButtonElement>(null);
-  const movingTo = useRef<string | null>(null);
+  const movingTo = useRef<{ qid: string | null; saving?: Promise<void> } | null>(null);
 
   useEffect(() => {
     // 見直しから別の問題を選んだとき、保存が反映されるまで前の問題を読み上げない。
-    if (view !== 'question' || (movingTo.current && movingTo.current !== currentQid)) return;
-    movingTo.current = null;
+    if (view !== 'question' || (movingTo.current && movingTo.current.qid !== currentQid)) return;
+    if (!movingTo.current?.saving) movingTo.current = null;
     questionRef.current?.focus({ preventScroll: true });
   }, [view, currentQid]);
 
@@ -90,66 +120,119 @@ function MockRunner({ session }: { session: MockSession }) {
     (confirming ? dialogRef : submitRef).current?.focus({ preventScroll: true });
   }, [confirming]);
 
-  // いま時間を数えている問題（見直し画面やタブが隠れている間は null）
-  const timing = useRef<{ qid: string | null; at: number }>({ qid: currentQid, at: Date.now() });
+  // 移動の保存待ちにタブを隠したら、保存先が決まるまで中断時刻を控える。
+  const timing = useRef<Timing>({ qid: document.visibilityState === 'hidden' ? null : currentQid, at: Date.now() });
+  const submitting = useRef(false);
+  const missed = useRef<Record<string, number>>({});
+  const [timeError, setTimeError] = useState('');
+  const deadline = session.startedAt + session.timeLimitMs;
 
-  const withElapsed = useCallback((s: MockSession, nextQid: string | null): MockSession => {
-    const t = Date.now();
-    const { qid, at } = timing.current;
-    timing.current = { qid: nextQid, at: t };
-    if (!qid) return s;
-    return { ...s, timeSpent: { ...s.timeSpent, [qid]: (s.timeSpent[qid] ?? 0) + Math.max(0, Math.min(t, s.startedAt + s.timeLimitMs) - at) } };
+  const withElapsed = useCallback((s: MockSession, measured: Timing, until: number) => {
+    const timeSpent = { ...s.timeSpent };
+    for (const [id, ms] of Object.entries(missed.current)) timeSpent[id] = (timeSpent[id] ?? 0) + ms;
+    addTime(timeSpent, measured, until);
+    return { ...s, timeSpent };
   }, []);
 
   const update = useCallback(
-    (fn: (s: MockSession) => MockSession | null) => updateSession<MockSession>(session.id, fn),
-    [session.id],
+    (fn: (s: MockSession) => MockSession | null) => {
+      if (screen.lost) return;
+      // 押した時点で保存を始める。引き継ぎより先に並んだ回答はそのまま残す。
+      return updateSession<MockSession>(session.id, (s) => canSaveMock(s, screen) ? fn(s) : null);
+    },
+    [session.id, screen],
   );
 
   // 時間切れのあとは、提出の保存に失敗していても回答を変えさせない
   const updateAnswer = useCallback(
     (fn: (s: MockSession) => MockSession) => {
       const pressedAt = Date.now(); // 保存を待つあいだに締切を過ぎても、締切の前に選んだ回答は残す
-      // 別の画面で提出済みなら保存しない
-      return update((s) => (s.finishedAt !== undefined ? null : pressedAt >= s.startedAt + s.timeLimitMs ? s : fn(s)));
+      return update((s) => pressedAt >= s.startedAt + s.timeLimitMs ? null : fn(s));
     },
     [update],
   );
 
-  // 画面を離れる・タブを隠すときに、表示していた時間を保存する
+  // 保存を待つ時間を前の問題に足さないように、操作した時刻で区切る。
+  const saveTime = useCallback(async (nextQid: string | null, move?: { index: number; from: string | null }) => {
+    if (submitting.current || screen.lost) return;
+    const measured = timing.current;
+    const at = Math.min(Date.now(), deadline);
+    if (!move && movingTo.current?.saving) {
+      if (nextQid === null && measured.qid) measured.pausedAt ??= at;
+      return;
+    }
+    timing.current = { qid: document.visibilityState === 'hidden' ? null : nextQid, at };
+    if (!move && (!measured.qid || at <= measured.at) && !Object.keys(missed.current).length) return;
+    try {
+      await update((s) => ({ ...withElapsed(s, measured, at), index: move?.index ?? s.index }));
+      missed.current = {};
+      setTimeError('');
+    } catch {
+      // 移動できなければ、次の区間も表示中の問題の時間にする。
+      if (move) {
+        if (timing.current.qid) timing.current.qid = move.from;
+        movingTo.current = { qid: move.from };
+      }
+      addTime(missed.current, measured, at);
+      setTimeError(move ? '移動先を保存できませんでした。もう一度お試しください。'
+        : '解答時間を保存できませんでした。次の保存か提出のときにもう一度試します。');
+    }
+  }, [deadline, screen, update, withElapsed]);
+
   useEffect(() => {
     const onVisibility = () => {
-      if (document.visibilityState === 'hidden') void update((s) => withElapsed(s, null));
-      else timing.current = { qid: view === 'question' ? currentQid : null, at: Date.now() };
+      if (submitting.current) return;
+      if (document.visibilityState === 'hidden') return void saveTime(null);
+      const { at, pausedAt } = timing.current;
+      const resumedAt = Math.min(Date.now(), deadline);
+      timing.current = {
+        qid: view === 'question' ? movingTo.current?.qid ?? currentQid : null,
+        at: pausedAt === undefined ? resumedAt : at + (resumedAt - pausedAt),
+      };
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [update, withElapsed, view, currentQid]);
-  useEffect(() => () => void update((s) => withElapsed(s, null)), [update, withElapsed]);
+  }, [saveTime, view, currentQid, deadline]);
+  useEffect(() => {
+    // 引き継がれたあとは保存できないので、解いている間に少しずつ残す。
+    const save = () => saveTime(timing.current.qid);
+    const timer = screen.id ? setInterval(save, 3000) : undefined;
+    const leave = (event: PageTransitionEvent) => {
+      // 履歴に画面を残すときは Dexie がこの場で接続を閉じる。
+      if (!event.persisted) saveTime(null);
+    };
+    window.addEventListener('pagehide', leave, true);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('pagehide', leave, true);
+      save();
+    };
+  }, [saveTime, screen]);
 
   const submit = useCallback(
     () =>
       run(async () => {
-        const measured = timing.current;
-        await recordInSession<MockSession>(session.id, (s, make) => {
-          if (s.finishedAt !== undefined) return null; // 別の画面で提出済み
-          const final = withElapsed(s, null);
-          const t = Date.now();
-          const answered = s.questionIds.some((qid) => questions.has(qid) && (s.answers[qid]?.length ?? 0) > 0);
-          // 時間切れで未回答なら採点しない（保留模試の初回が 0% で確定するのを防ぐ）
-          if (!answered && t >= s.startedAt + s.timeLimitMs) return { session: { ...final, finishedAt: t, discarded: true }, events: [] };
-          return { session: { ...final, finishedAt: t }, events: make(gradeMock(final, questions, t)) };
-        }).catch((e: unknown) => {
-          timing.current = measured; // 計っていた時間を、次の提出に残す
-          throw e;
-        });
-        const saved = await db.sessions.get(session.id);
-        if (saved?.kind === 'mock' && !saved.discarded) navigate(`/mock/result/${session.id}`, { replace: true });
+        if (movingTo.current?.saving) await movingTo.current.saving;
+        if (screen.lost) return;
+        submitting.current = true;
+        try {
+          await recordInSession<MockSession>(session.id, (s, make) => {
+            if (screen.lost || !canSaveMock(s, screen)) return null;
+            const t = Date.now();
+            const final = withElapsed(s, timing.current, Math.min(t, deadline));
+            const answered = s.questionIds.some((qid) => questions.has(qid) && (s.answers[qid]?.length ?? 0) > 0);
+            // 時間切れで未回答なら採点しない（保留模試の初回が 0% で確定するのを防ぐ）
+            if (!answered && t >= deadline) return { session: { ...final, finishedAt: t, discarded: true }, events: [] };
+            return { session: { ...final, finishedAt: t }, events: make(gradeMock(final, questions, t)) };
+          });
+        } finally {
+          submitting.current = false;
+        }
       }),
-    [navigate, questions, run, session.id, withElapsed],
+    [deadline, questions, run, session.id, screen, withElapsed],
   );
 
-  const remaining = session.startedAt + session.timeLimitMs - now;
+  const remaining = deadline - now;
   useEffect(() => {
     if (remaining <= 0) void submit();
   }, [remaining, submit]);
@@ -168,16 +251,23 @@ function MockRunner({ session }: { session: MockSession }) {
   const mismatches = items.filter((item) => item.hint);
 
   const goTo = (i: number) => {
+    if (submitting.current || movingTo.current?.saving) return;
     const qid = session.questionIds[i] ?? null;
-    movingTo.current = view === 'review' && qid !== currentQid ? qid : null;
     setView('question');
     setConfirming(false);
-    void update((s) => ({ ...withElapsed(s, qid), index: i }));
+    // 前の移動を保存したあと、画面が追いつく前なら、その移動先から移る。
+    const from = movingTo.current?.qid ?? currentQid;
+    const move = { qid, saving: saveTime(qid, { index: i, from }) };
+    movingTo.current = move;
+    void move.saving.then(() => {
+      if (movingTo.current === move) movingTo.current = { qid };
+    });
     window.scrollTo?.(0, 0);
   };
   const openReview = () => {
+    if (submitting.current || movingTo.current?.saving) return;
     setView('review');
-    void update((s) => withElapsed(s, null));
+    saveTime(null);
     window.scrollTo?.(0, 0);
   };
 
@@ -189,7 +279,7 @@ function MockRunner({ session }: { session: MockSession }) {
           残り {formatDuration(remaining)}
         </span>
       </div>
-      <SaveError text={error} />
+      <SaveError text={error || timeError} />
     </>
   );
 
@@ -246,7 +336,7 @@ function MockRunner({ session }: { session: MockSession }) {
             <ul className="chips" style={{ listStyle: 'none', padding: 0 }}>
               {unanswered.map(({ id, i }) => (
                 <li key={id}>
-                  <button type="button" className="btn small" onClick={() => goTo(i)}>
+                  <button type="button" className="btn" onClick={() => goTo(i)}>
                     問 {i + 1}
                   </button>
                 </li>
@@ -260,7 +350,7 @@ function MockRunner({ session }: { session: MockSession }) {
             <ul className="chips" style={{ listStyle: 'none', padding: 0 }}>
               {flagged.map(({ id, i }) => (
                 <li key={id}>
-                  <button type="button" className="btn small" onClick={() => goTo(i)}>
+                  <button type="button" className="btn" onClick={() => goTo(i)}>
                     ⚑ 問 {i + 1}
                   </button>
                 </li>
@@ -331,7 +421,7 @@ function MockRunner({ session }: { session: MockSession }) {
         </button>
       </div>
       <details className="filter">
-        <summary>問題一覧（回答済み {answeredCount} / {graded}）</summary>
+        <summary style={{ minHeight: 44 }}>問題一覧（回答済み {answeredCount} / {graded}）</summary>
         {grid}
       </details>
     </div>
@@ -347,7 +437,7 @@ function MockQuestion({
   session: MockSession;
   q: Question;
   position: string;
-  update: (fn: (s: MockSession) => MockSession) => Promise<unknown>;
+  update: (fn: (s: MockSession) => MockSession) => void;
 }) {
   const order = useMemo(() => optionOrder(session.id, q), [session.id, q]);
   const selected = session.answers[q.id] ?? [];
@@ -370,7 +460,7 @@ function MockQuestion({
       <div className="btn-row">
         <button
           type="button"
-          className="btn small"
+          className="btn"
           aria-pressed={flagged}
           onClick={() => void update((s) => ({ ...s, flags: { ...s.flags, [q.id]: !s.flags[q.id] } }))}
         >

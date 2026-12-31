@@ -1,0 +1,322 @@
+{
+  "id": "dg-edge-paths",
+  "type": "architecture",
+  "title": "Route 53・CloudFront・Global Accelerator の通り道",
+  "alt": "上から、独立した 3 つの枠が並びます。上の枠「行き先を答える」には、左から Route 53（ラベル「接続先を回答」）、端末、縦に並んだ「主系」と「待機系」があります。端末から Route 53 への実線の矢印は、DNS の問い合わせ、Route 53 から端末への二重線の矢印は、DNS の答えを表します。DNS の答えを保存するリゾルバーは、描いていません。端末から主系と待機系へは、それぞれ実線の矢印です。中の枠「コピーを返す」には、左から閲覧者、CloudFront（ラベル「エッジ」）、縦に並んだ「プライマリ」と「セカンダリ」があります。閲覧者から CloudFront へは実線の矢印、CloudFront から閲覧者へは、データの転送を表す二重線の矢印です。CloudFront からプライマリとセカンダリへは、それぞれ実線の矢印です。下の枠「固定 IP で中継する」には、左から利用者、Accelerator（Global Accelerator、ラベル「固定 IP」）、縦に並んだ「転送先 A」と「転送先 B」があります。利用者から Accelerator へ、そこから転送先 A と転送先 B へ、それぞれ通信の中継を表す二重線の矢印です。",
+  "lessonRefs": [
+    "lesson-3.4-edge-and-load-balancing"
+  ],
+  "factRefs": [
+    "route53.dns-query-answer",
+    "route53.failover-health-selection",
+    "route53.ttl-change-delay",
+    "cloudfront.edge-caching",
+    "cloudfront.origin-failover",
+    "cloudfront.failover-methods",
+    "global-accelerator.fixed-anycast-entry",
+    "global-accelerator.edge-packet-proxy",
+    "global-accelerator.health-based-failover",
+    "global-accelerator.dns-independent-failover",
+    "global-accelerator.tcp-udp-listeners"
+  ],
+  "createdBy": "v9",
+  "root": {
+    "dir": "col",
+    "children": [
+      {
+        "id": "dns",
+        "box": "group",
+        "dir": "row",
+        "label": "行き先を答える",
+        "children": [
+          {
+            "id": "r53",
+            "node": "route53",
+            "label": "接続先を回答"
+          },
+          {
+            "id": "client",
+            "node": "client",
+            "label": "端末"
+          },
+          {
+            "dir": "col",
+            "children": [
+              {
+                "id": "primary",
+                "node": "server",
+                "label": "主系"
+              },
+              {
+                "id": "backup",
+                "node": "server",
+                "label": "待機系"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "web",
+        "box": "group",
+        "dir": "row",
+        "label": "コピーを返す",
+        "children": [
+          {
+            "id": "viewer",
+            "node": "client",
+            "label": "閲覧者"
+          },
+          {
+            "id": "cf",
+            "node": "cloudfront",
+            "label": "エッジ"
+          },
+          {
+            "dir": "col",
+            "children": [
+              {
+                "id": "origin",
+                "node": "server",
+                "label": "プライマリ"
+              },
+              {
+                "id": "second",
+                "node": "server",
+                "label": "セカンダリ"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "proxy",
+        "box": "group",
+        "dir": "row",
+        "label": "固定 IP で中継する",
+        "children": [
+          {
+            "id": "user",
+            "node": "client",
+            "label": "利用者"
+          },
+          {
+            "id": "ga",
+            "node": "global-accelerator",
+            "label": "固定 IP"
+          },
+          {
+            "dir": "col",
+            "children": [
+              {
+                "id": "a",
+                "node": "server",
+                "label": "転送先 A"
+              },
+              {
+                "id": "b",
+                "node": "server",
+                "label": "転送先 B"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "edges": [
+    {
+      "id": "ask",
+      "from": "client",
+      "to": "r53",
+      "kind": "request"
+    },
+    {
+      "id": "lookup",
+      "from": "r53",
+      "to": "client",
+      "kind": "data"
+    },
+    {
+      "id": "old",
+      "from": "client",
+      "to": "primary",
+      "kind": "request"
+    },
+    {
+      "id": "fresh",
+      "from": "client",
+      "to": "backup",
+      "kind": "request"
+    },
+    {
+      "id": "get",
+      "from": "viewer",
+      "to": "cf",
+      "kind": "request"
+    },
+    {
+      "id": "hit",
+      "from": "cf",
+      "to": "viewer",
+      "kind": "data"
+    },
+    {
+      "id": "miss",
+      "from": "cf",
+      "to": "origin",
+      "kind": "request"
+    },
+    {
+      "id": "retry",
+      "from": "cf",
+      "to": "second",
+      "kind": "request"
+    },
+    {
+      "id": "enter",
+      "from": "user",
+      "to": "ga",
+      "kind": "data"
+    },
+    {
+      "id": "flow",
+      "from": "ga",
+      "to": "a",
+      "kind": "data"
+    },
+    {
+      "id": "switch",
+      "from": "ga",
+      "to": "b",
+      "kind": "data"
+    }
+  ],
+  "steps": [
+    {
+      "text": "上段は、Route 53 のフェイルオーバールーティングの例です。主系と待機系のレコード（登録情報）に、それぞれヘルスチェックを付けてあります。主系が正常な間、Route 53 は主系のレコードの値を答え、端末は、DNS を通して届いた答えを使って主系へつなぎます。",
+      "focus": [
+        "r53",
+        "client",
+        "primary"
+      ],
+      "edges": [
+        "ask",
+        "lookup",
+        "old"
+      ],
+      "marks": []
+    },
+    {
+      "text": "主系が止まりました。DNS の答えを保存するリゾルバー（図には描いていません）に古い答えが残っている間は、端末が、止まった主系へつなごうとすることがあります。",
+      "focus": [
+        "client",
+        "primary"
+      ],
+      "edges": [
+        "old"
+      ],
+      "marks": [
+        {
+          "id": "primary",
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "text": "この設定では、主系が異常で待機系が正常なら、Route 53 の答えは待機系に替わります。新しい答えを受け取った端末は、待機系へつなぎます。答えを保存する時間（TTL）が長いほど、リゾルバーに古い答えが長く残ります。",
+      "focus": [
+        "client",
+        "r53",
+        "primary",
+        "backup"
+      ],
+      "edges": [
+        "ask",
+        "lookup",
+        "fresh"
+      ],
+      "marks": [
+        {
+          "id": "primary",
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "text": "中段は CloudFront の例です。閲覧者がコンテンツを求めるリクエスト（GET）は、CloudFront の配信拠点（エッジ）に届きます。使えるコピーがあれば、配信元（オリジン）へ取りに行かずに、エッジから閲覧者に返します。",
+      "focus": [
+        "viewer",
+        "cf"
+      ],
+      "edges": [
+        "get",
+        "hit"
+      ],
+      "marks": [],
+      "reveal": [
+        "web"
+      ]
+    },
+    {
+      "text": "CloudFront のキャッシュにコピーがなければ、配信元へ取りに行きます。この例では、リクエストの扱いを決める設定（キャッシュビヘイビア）に、2 つの配信元を組にしたオリジングループを指定してあります。CloudFront は、リクエストをまずプライマリへ送ります。",
+      "focus": [
+        "viewer",
+        "cf",
+        "origin"
+      ],
+      "edges": [
+        "get",
+        "miss"
+      ],
+      "marks": []
+    },
+    {
+      "text": "切り替えの条件に、503 を選んであります。プライマリがステータスコード 503 を返すと、CloudFront は、同じ GET リクエストをセカンダリへ送ります。POST や PUT では切り替わりません。",
+      "focus": [
+        "cf",
+        "origin",
+        "second"
+      ],
+      "edges": [
+        "retry"
+      ],
+      "marks": []
+    },
+    {
+      "text": "下段は Global Accelerator の標準アクセラレーターの例です。利用者は、固定の IP アドレスへつなぎます。Global Accelerator は、待ち受けの設定に合うプロトコル（TCP か UDP）とポートの通信を、入り口の拠点から転送先 A へ中継します。",
+      "focus": [
+        "user",
+        "ga",
+        "a"
+      ],
+      "edges": [
+        "enter",
+        "flow"
+      ],
+      "marks": [],
+      "reveal": [
+        "proxy"
+      ]
+    },
+    {
+      "text": "転送先 A が止まり、異常と判定された例です。B が使えるなら、新しい接続は B へ向かいます。入り口の IP アドレスは同じなので、DNS のキャッシュが切れるのを待ちません。",
+      "focus": [
+        "user",
+        "ga",
+        "b"
+      ],
+      "edges": [
+        "enter",
+        "switch"
+      ],
+      "marks": [
+        {
+          "id": "a",
+          "state": "down"
+        }
+      ],
+      "badgeOn": "ga"
+    }
+  ]
+}

@@ -198,7 +198,8 @@ function QuestionStep({ session, q, position }: { session: PracticeSession; q: Q
     const durationMs = Date.now() - startedAt.current;
     await run(async () => {
       await recordInSession<PracticeSession>(session.id, (s, make) => {
-        if (s.results[q.id]) return null; // 別の画面で回答済み
+        // 一覧から外しただけの回にも finishedAt がある。最後まで進んだ回には回答を足さない。
+        if (s.index !== session.index || s.index >= s.questionIds.length || s.results[q.id]) return null;
         const events = make([
           { type: 'answer', questionId: q.id, selected, correct, confidence, mode: session.mode, sessionId: session.id, durationMs },
         ]);

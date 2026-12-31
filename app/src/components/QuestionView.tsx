@@ -96,7 +96,7 @@ export function QuestionView({ q, order, selected, onSelect, confidence, onConfi
         <legend>{confidenceLabel ?? '自信度（回答前に選んでください）'}</legend>
         <div className="chips">
           {CONFIDENCES.map((c) => (
-            <label key={c} className="chip">
+            <label key={c} className="chip" style={{ minHeight: 44 }}>
               <input type="radio" name={`${name}-confidence`} value={c} checked={confidence === c} onChange={() => onConfidence(c)} />
               {CONFIDENCE_LABELS[c]}
             </label>

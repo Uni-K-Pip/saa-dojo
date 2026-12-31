@@ -45,12 +45,13 @@ export function ChartSvg({ scene, dimOwners, altId, full = false }: {
 }) {
   const titleId = useId();
   const ownAltId = useId();
+  const externalAltId = full ? undefined : altId;
   return (
     <>
       <svg
         role="img"
         aria-labelledby={titleId}
-        aria-describedby={altId ?? ownAltId}
+        aria-describedby={externalAltId ?? ownAltId}
         viewBox={`0 0 ${scene.width} ${scene.height}`}
         style={{ '--dg-w': scene.width } as CSSProperties}
         className={`dg-svg${full ? ' dg-svg--full' : ''}`}
@@ -60,7 +61,7 @@ export function ChartSvg({ scene, dimOwners, altId, full = false }: {
           <Shape key={i} shape={shape} dim={!!shape.owner && !!dimOwners?.has(shape.owner)} />
         ))}
       </svg>
-      {altId === undefined && <p id={ownAltId} className="visually-hidden">{scene.alt}</p>}
+      {externalAltId === undefined && <p id={ownAltId} className="visually-hidden" aria-hidden="true">{scene.alt}</p>}
     </>
   );
 }
@@ -85,19 +86,29 @@ function ChartFigure({ scene, caption, altId, dimOwners, extra }: ChartProps<Cha
 const question = (node: DecisionFlowNode) => `Q${node.number} ${node.text}`;
 const scopeText = (scope: string) => `この図の範囲: ${scope}`;
 
-function Branch({ node, nodeFor }: { node: DecisionFlowNode; nodeFor: (id: string) => DecisionFlowNode }) {
-  if (node.kind === 'result') {
-    return <><strong>{withWordBreaks(node.text)}</strong>{node.why && <p>{withWordBreaks(node.why)}</p>}</>;
-  }
+function DecisionQuestion({ node, nodeFor }: { node: DecisionFlowNode; nodeFor: (id: string) => DecisionFlowNode }) {
   return (
-    <>
-      {withWordBreaks(question(node))}
-      <ul>
-        {node.choices.map(({ label, to }) => (
-          <li key={to}>{withWordBreaks(label)} → <Branch node={nodeFor(to)} nodeFor={nodeFor} /></li>
-        ))}
-      </ul>
-    </>
+    <div className="dg-question">
+      <h3>{withWordBreaks(question(node))}</h3>
+      <dl>
+        {node.choices.map(({ label, to }) => {
+          const next = nodeFor(to);
+          return (
+            <div key={label}>
+              <dt>{withWordBreaks(label)}</dt>
+              <dd>
+                {next.kind === 'ask' ? `Q${next.number} へ進む` : (
+                  <>
+                    <strong>{withWordBreaks(next.text)}</strong>
+                    {next.why && <p>{withWordBreaks(next.why)}</p>}
+                  </>
+                )}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </div>
   );
 }
 
@@ -112,13 +123,17 @@ export function DecisionDiagram({ scene, ...props }: ChartProps<DecisionScene>) 
     prompt.current?.focus({ preventScroll: true });
     prompt.current?.scrollIntoView?.({ block: 'nearest' });
   }, [path]);
-  const byId = new Map(scene.flow.map((node) => [node.id, node]));
+  const byId = new Map<string, DecisionFlowNode>();
+  for (const node of scene.flow) {
+    if (!byId.has(node.id)) byId.set(node.id, node);
+  }
+  const questions = [...byId.values()].filter((node) => node.kind === 'ask').sort((a, b) => a.number! - b.number!);
   const nodeFor = (id: string) => byId.get(id)!;
   const current = nodeFor(path[path.length - 1]);
   const dimOwners = following ? new Set(scene.flow.map(({ id }) => id).filter((id) => !path.includes(id))) : undefined;
   return (
     <div>
-      <div className="btn-row" role="group" aria-label="選択フローの表示">
+      <div className="btn-row dg-modes" role="group" aria-label="選択フローの表示">
         <button type="button" className={`btn small${following ? '' : ' primary'}`} aria-pressed={!following} onClick={() => setFollowing(false)}>全体</button>
         <button type="button" className={`btn small${following ? ' primary' : ''}`} aria-pressed={following} onClick={() => setFollowing(true)}>質問に答えてたどる</button>
       </div>
@@ -156,7 +171,9 @@ export function DecisionDiagram({ scene, ...props }: ChartProps<DecisionScene>) 
       <details className="dg-all-steps">
         <summary>すべての分かれ道を文章で読む</summary>
         {scene.scope && <p className="small">{withWordBreaks(scopeText(scene.scope))}</p>}
-        <ul><li><Branch node={nodeFor(scene.start)} nodeFor={nodeFor} /></li></ul>
+        {questions.map((node) => (
+          <DecisionQuestion key={node.id} node={node} nodeFor={nodeFor} />
+        ))}
       </details>
     </div>
   );

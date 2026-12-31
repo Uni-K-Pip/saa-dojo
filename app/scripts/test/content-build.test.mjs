@@ -116,6 +116,8 @@ describe('コンテンツのビルド', () => {
     const index = byKey('index');
     expect(index.map((q) => q.id)).toEqual(['saa-1.1-a-001', 'saa-1.1-a-004', 'saa-1.1-a-005', 'saa-1.1-a-006']);
     expect(index[0]).not.toHaveProperty('stem');
+    expect(index.filter((q) => q.pool === 'practice').map((q) => q.createdAt)).toEqual(d1.map((q) => q.createdAt));
+    for (const q of index.filter((q) => q.pool !== 'practice')) expect(q).not.toHaveProperty('createdAt');
     expect(byKey('blueprint').mockComposition).toEqual({ 1: 20, 2: 17, 3: 15, 4: 13 });
   });
 
@@ -328,13 +330,24 @@ describe('コンテンツのビルド', () => {
   it('CLI で実際のコンテンツを書き出せる', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'saa-cli-'));
     const out = path.join(dir, 'data');
-    execFileSync(process.execPath, [path.join(appDir, 'scripts/build-content.mjs'), '--out', out, '--quiet'], { stdio: 'pipe' });
-    const manifest = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8'));
-    expect(manifest.format).toBe('saa-dojo-content');
-    for (const f of Object.values(manifest.files)) expect(fs.existsSync(path.join(out, f.path))).toBe(true);
-    // 2 回目も同じ出力先に書ける（前回の出力を消してから書く）
-    execFileSync(process.execPath, [path.join(appDir, 'scripts/build-content.mjs'), '--out', out, '--quiet'], { stdio: 'pipe' });
-    fs.rmSync(dir, { recursive: true, force: true });
+    try {
+      execFileSync(process.execPath, [path.join(appDir, 'scripts/build-content.mjs'), '--out', out, '--quiet'], { stdio: 'pipe' });
+      const readOutput = (rel) => JSON.parse(fs.readFileSync(path.join(out, rel), 'utf8'));
+      const manifest = readOutput('manifest.json');
+      expect(manifest.format).toBe('saa-dojo-content');
+      for (const f of Object.values(manifest.files)) expect(fs.existsSync(path.join(out, f.path))).toBe(true);
+      const index = readOutput(manifest.files.index.path);
+      const practice = [1, 2, 3, 4].flatMap((d) => readOutput(manifest.files[`practice-d${d}`].path));
+      expect(practice.length).toBeGreaterThan(0);
+      for (const q of practice) expect(q.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Map(index.filter((q) => q.pool === 'practice').map((q) => [q.id, q.createdAt])))
+        .toEqual(new Map(practice.map((q) => [q.id, q.createdAt])));
+      for (const q of index.filter((q) => q.pool !== 'practice')) expect(q).not.toHaveProperty('createdAt');
+      // 2 回目も同じ出力先に書ける（前回の出力を消してから書く）
+      execFileSync(process.execPath, [path.join(appDir, 'scripts/build-content.mjs'), '--out', out, '--quiet'], { stdio: 'pipe' });
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
     // 実際のコンテンツを 2 回書き出すので、既定の 5 秒では CI で足りないことがある
   }, 30000);
 });

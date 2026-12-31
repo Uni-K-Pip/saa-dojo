@@ -46,17 +46,20 @@ export default function SyncSection() {
             <button type="button" className="btn primary" onClick={() => void run()} disabled={busy}>
               {busy ? '同期中…' : '今すぐ同期'}
             </button>
-            <button type="button" className="btn" onClick={() => void setToken(null)} disabled={busy}>
+            <button type="button" className="btn" onClick={() => void setToken(null)} aria-describedby="sync-stop-note">
               同期をやめる（トークンを消す）
             </button>
           </div>
+          <p id="sync-stop-note" className="small muted">
+            同期をやめても、この端末に学習記録は残ります。すでに同期先に届いた記録は取り消せません。
+          </p>
           {status && (
             <div aria-live="polite">
               <p className="small">
                 最終同期: {status.lastSyncAt ? fmt(status.lastSyncAt) : 'まだ同期していません'}
                 {status.lastSyncAt ? `（取り込み ${status.pulled} 件・記録 ${status.total} 件${status.pushed ? '・Gist を更新' : ''}）` : ''}
               </p>
-              {status.lastError && status.lastErrorAt && (!status.lastSyncAt || status.lastErrorAt > status.lastSyncAt) && (
+              {status.lastError && status.lastErrorAt && (
                 <p className="notice error small" role="alert">
                   同期できませんでした（{fmt(status.lastErrorAt)}）: {status.lastError}
                 </p>

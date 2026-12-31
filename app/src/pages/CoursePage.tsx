@@ -1,17 +1,19 @@
-import { use, useState } from 'react';
+import { use, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { CourseNextStep, courseItemDetails, unitTitle } from '../components/CourseNextStep';
 import { LessonRereadBadge } from '../components/LessonReread';
 import { MaterialBadges } from '../components/MaterialReading';
 import { RevisionBadge } from '../components/ReviewStatus';
-import type { CourseUnit } from '../content/course-types';
+import { SaveError } from '../components/SaveError';
+import type { CourseStage, CourseUnit } from '../content/course-types';
 import { loadCourse, loadDocs, loadLabIndex, loadLessons, loadPatternIndex, loadQuestionIndex, loadSimIndex } from '../content/loader';
 import { appendEvent } from '../db/repo';
-import { answeredUnitPracticeCount, courseProgress, pickUnitPractice, unitPracticeCandidates, unitProgress } from '../domain/course';
+import { answeredUnitPracticeCount, courseProgress, pickStagePractice, pickUnitPractice, unitPracticeCandidates, unitProgress } from '../domain/course';
 import { lessonRereadCounts } from '../domain/lesson-reread';
 import { randomRng } from '../domain/rng';
 import { createPracticeSession } from '../state/sessions';
 import { useStudy } from '../state/study';
+import { useSaveAction } from '../state/useSaveAction';
 import { withWordBreaks } from '../components/word-breaks';
 
 const PRACTICE_COUNT = 10;
@@ -45,9 +47,32 @@ export default function CoursePage() {
               </li>
             ))}
           </ul>
+          <StageTest stage={stage} />
         </section>
       ))}
     </div>
+  );
+}
+
+function StageTest({ stage }: { stage: CourseStage }) {
+  const { history } = useStudy();
+  const index = use(loadQuestionIndex());
+  const navigate = useNavigate();
+  const { busy, error, run } = useSaveAction('確認テストを始められませんでした。もう一度お試しください。');
+  const questionIds = useMemo(() => pickStagePractice(stage, index, history, randomRng()), [stage, index, history]);
+  const count = questionIds.length;
+  if (count < 5) return null;
+  const title = `ステージ ${stage.id} の確認テスト`;
+  const start = () => run(async () => {
+    const id = await createPracticeSession({ mode: 'unit', title, questionIds, backTo: '/course' });
+    navigate(`/session/${id}`);
+  });
+  return (
+    <>
+      <p className="muted">このステージで学んだ範囲から、混ぜて {count} 問を出します。</p>
+      <SaveError text={error} />
+      <button type="button" className="btn" disabled={busy} onClick={start}>{title}（{count} 問）</button>
+    </>
   );
 }
 

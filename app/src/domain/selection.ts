@@ -3,7 +3,7 @@ import type { Difficulty, Qualifier, QuestionMeta, ServiceEntry } from '../conte
 import type { History } from './history';
 import { shuffle, type Rng } from './rng';
 
-export type StatusFilter = 'unanswered' | 'wrong' | 'flagged';
+export type StatusFilter = 'unanswered' | 'wrong' | 'flagged' | 'added';
 
 export interface PracticeFilter {
   domains: number[];
@@ -30,27 +30,38 @@ export function practicePool(index: readonly QuestionMeta[]): QuestionMeta[] {
   return index.filter((q) => q.pool === 'practice');
 }
 
-function statusMatches(q: QuestionMeta, statuses: StatusFilter[], history: History): boolean {
+/** 最初に問題を解いた日。作成日と比べるため、端末の日付を YYYY-MM-DD にする。 */
+function firstAnswerDay(history: History): string | null {
+  let first = Infinity;
+  for (const h of history.questions.values()) first = Math.min(first, h.first.at);
+  if (!Number.isFinite(first)) return null;
+  const d = new Date(first);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function statusMatches(q: QuestionMeta, statuses: StatusFilter[], history: History, firstDay: string | null): boolean {
   if (statuses.length === 0) return true;
   const h = history.questions.get(q.id);
   return statuses.some((s) => {
     if (s === 'unanswered') return !h;
     if (s === 'wrong') return !!h && !h.last.correct;
+    if (s === 'added') return !h && firstDay !== null && !!q.createdAt && q.createdAt > firstDay;
     return history.flags.get(q.id) ?? false;
   });
 }
 
-export function matchesFilter(q: QuestionMeta, f: PracticeFilter, history: History): boolean {
+export function matchesFilter(q: QuestionMeta, f: PracticeFilter, history: History, firstDay = firstAnswerDay(history)): boolean {
   if (f.domains.length && !f.domains.includes(q.domain)) return false;
   if (f.tasks.length && !f.tasks.includes(q.taskStatement)) return false;
   if (f.services.length && !q.services.some((s) => f.services.includes(s))) return false;
   if (f.qualifiers.length && !f.qualifiers.includes(q.qualifier)) return false;
   if (f.difficulties.length && !f.difficulties.includes(q.difficulty)) return false;
-  return statusMatches(q, f.statuses, history);
+  return statusMatches(q, f.statuses, history, firstDay);
 }
 
 export function filterPractice(index: readonly QuestionMeta[], f: PracticeFilter, history: History): QuestionMeta[] {
-  return practicePool(index).filter((q) => matchesFilter(q, f, history));
+  const firstDay = f.statuses.includes('added') ? firstAnswerDay(history) : null;
+  return practicePool(index).filter((q) => matchesFilter(q, f, history, firstDay));
 }
 
 /**
@@ -88,7 +99,7 @@ export function filterFromQuery(params: URLSearchParams): PracticeFilter {
     services: list('services'),
     qualifiers: list('qualifiers') as Qualifier[],
     difficulties: nums('difficulties').filter((n): n is Difficulty => n === 1 || n === 2 || n === 3),
-    statuses: list('statuses').filter((s): s is StatusFilter => s === 'unanswered' || s === 'wrong' || s === 'flagged'),
+    statuses: list('statuses').filter((s): s is StatusFilter => s === 'unanswered' || s === 'wrong' || s === 'flagged' || s === 'added'),
   };
 }
 

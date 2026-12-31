@@ -1,0 +1,138 @@
+{
+  "id": "dg-compute-choice",
+  "type": "decision",
+  "title": "Lambda・EC2・コンテナ・Batch の選び方",
+  "alt": "Q1 から答えて、1 つの処理に合うサービスを 1 つ選びます。コンテナの実行基盤（Fargate や EC2 など）の選び方、コンテナで関数を動かす場合、ビッグデータの分析、料金は扱いません。Q3 は、仮想サーバーが必要な処理と、イベントで起動し 1 回の実行時間の上限に収まる関数だけを扱います。Q1 は、バッチ処理で、大量のジョブ、依存関係のあるジョブ、キューで待たせるジョブのどれかを実行するなら AWS Batch、しないなら Q2 です。Q2 は、コンテナを使わないなら Q3、使うなら Q4 です。Q3 は、細かい制御や高性能計算（HPC）などで、仮想サーバーが必要なら Amazon EC2、不要で、イベントで関数を実行するなら AWS Lambda です。Q4 は、コンテナの管理に Kubernetes を使いたいなら Amazon EKS、使わずに AWS 独自の仕組みで管理するなら Amazon ECS です。",
+  "lessonRefs": [
+    "lesson-3.2-compute-options"
+  ],
+  "factRefs": [
+    "batch.overview",
+    "batch.components",
+    "batch.job-dependencies",
+    "lambda.async-invocation",
+    "lambda.timeout-max",
+    "ec2.virtual-servers",
+    "ec2.placement-cluster",
+    "eks.managed-kubernetes",
+    "ecs.vs-eks-orchestrator",
+    "fargate.ecs-and-eks",
+    "fargate.serverless-containers",
+    "ecs.orchestration-overview"
+  ],
+  "createdBy": "v9",
+  "scope": "Q1 から答えて、1 つの処理に合うサービスを 1 つ選びます。コンテナの実行基盤（Fargate や EC2 など）の選び方、コンテナで関数を動かす場合、ビッグデータの分析、料金は扱いません。Q3 は、仮想サーバーが必要な処理と、イベントで起動し 1 回の実行時間の上限に収まる関数だけを扱います。",
+  "start": "jobs",
+  "nodes": [
+    {
+      "id": "jobs",
+      "ask": "バッチ処理で、大量のジョブ、依存関係のあるジョブ、キューで待たせるジョブのどれかを実行しますか？",
+      "choices": [
+        {
+          "label": "はい",
+          "to": "batch"
+        },
+        {
+          "label": "いいえ",
+          "to": "how"
+        }
+      ]
+    },
+    {
+      "id": "batch",
+      "result": "AWS Batch",
+      "why": "ジョブは、キューで実行先を待ちます。マネージド型のコンピューティング環境では、ジョブの量と規模に応じて、リソースを自動で用意します。依存先を指定したジョブは、依存先がすべて成功するまで実行されません。",
+      "factRefs": [
+        "batch.overview",
+        "batch.components",
+        "batch.job-dependencies"
+      ],
+      "service": "batch"
+    },
+    {
+      "id": "how",
+      "ask": "処理を、コンテナで動かしますか？",
+      "choices": [
+        {
+          "label": "使わない",
+          "to": "plain"
+        },
+        {
+          "label": "コンテナで動かす",
+          "to": "orch"
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "ask": "細かい制御や高性能計算（HPC）などで、仮想サーバーが必要ですか？ 不要なら、イベントで関数を実行しますか？",
+      "choices": [
+        {
+          "label": "仮想サーバー",
+          "to": "vm"
+        },
+        {
+          "label": "不要・関数を実行",
+          "to": "fn"
+        }
+      ]
+    },
+    {
+      "id": "fn",
+      "result": "AWS Lambda",
+      "why": "S3 や SNS などのイベントで、関数を実行できます。この関数（Event Function）の 1 回の実行時間の上限は、通常 30 分です。",
+      "factRefs": [
+        "lambda.async-invocation",
+        "lambda.timeout-max"
+      ],
+      "service": "lambda"
+    },
+    {
+      "id": "vm",
+      "result": "Amazon EC2",
+      "why": "EC2 インスタンスは、仮想サーバーです。AMI という起動用のテンプレートで OS と追加のソフトウェアを、インスタンスタイプでハードウェアを選べます。",
+      "factRefs": [
+        "ec2.virtual-servers",
+        "ec2.placement-cluster"
+      ],
+      "service": "ec2"
+    },
+    {
+      "id": "orch",
+      "ask": "コンテナの管理に、Kubernetes を使いたいですか？ 使わないなら、AWS 独自の仕組みで管理しますか？",
+      "choices": [
+        {
+          "label": "使いたい",
+          "to": "eks"
+        },
+        {
+          "label": "AWS 独自の仕組み",
+          "to": "ecs"
+        }
+      ]
+    },
+    {
+      "id": "eks",
+      "result": "Amazon EKS",
+      "why": "フルマネージドの Kubernetes サービスで、Kubernetes の API や道具を使えます。コンテナを、サーバーを管理せずに動かすときは、実行基盤に Fargate を選べます。",
+      "factRefs": [
+        "eks.managed-kubernetes",
+        "ecs.vs-eks-orchestrator",
+        "fargate.ecs-and-eks",
+        "fargate.serverless-containers"
+      ],
+      "service": "eks"
+    },
+    {
+      "id": "ecs",
+      "result": "Amazon ECS",
+      "why": "AWS 独自の仕組みで、コンテナ化したアプリケーションのデプロイ、管理、スケールを行います。コンテナを、サーバーを管理せずに動かすときは、実行基盤に Fargate を選べます。",
+      "factRefs": [
+        "ecs.orchestration-overview",
+        "fargate.ecs-and-eks",
+        "fargate.serverless-containers"
+      ],
+      "service": "ecs"
+    }
+  ]
+}

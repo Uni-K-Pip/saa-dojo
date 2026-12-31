@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import type { DiagramIndexEntry, DiagramScene } from '../content/types';
 import { makeContentFiles } from '../test/fixtures';
 import { renderApp, resetDb, useFakeContent } from '../test/render';
 
 const scene = (id: string, status: DiagramScene['status']): DiagramScene => ({
-  id, type: 'architecture', title: `題 ${id}`, alt: '図の代替文です。',
+  id, type: 'architecture', title: `題 ${id}`, alt: '図の最初の説明です。図の次の説明です。',
   width: 328, height: 100, status, boxes: [], nodes: [], edges: [],
   steps: [{ text: '段階の説明です。', focus: [], edges: [], marks: [], reveal: [], badgeAt: null }],
 });
@@ -56,5 +56,30 @@ describe('図の画面', () => {
     renderApp('/diagrams/dg-draft');
     expect(await screen.findByRole('heading', { name: '題 dg-draft', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('未検証')).toHaveClass('badge', 'pending');
+  });
+
+  it('段階の一覧がある図では「図の内容」を省き、元の全文は読み上げに使う', async () => {
+    const item = scene('dg-test', 'verified');
+    setup([item]);
+    renderApp(`/diagrams/${item.id}`);
+    const image = await screen.findByRole('img', { name: item.title });
+    expect(image).toHaveAccessibleDescription(item.alt);
+    expect(screen.getByText(item.alt)).toHaveClass('visually-hidden');
+    expect(screen.getByText('すべての段階を文章で読む')).toBeVisible();
+    expect(screen.queryByRole('heading', { name: /図の内容/ })).not.toBeInTheDocument();
+  });
+
+  it.each([undefined, 0, 1])('段階の一覧がない図は「図の内容」に文を並べる（段階 %s）', async (step) => {
+    const item = scene('dg-test', 'verified');
+    if (step === undefined) item.steps = [];
+    setup([item]);
+    renderApp(`/diagrams/${item.id}${step === undefined ? '' : `?step=${step}`}`);
+    const image = await screen.findByRole('img', { name: item.title });
+    expect(image).toHaveAccessibleDescription(item.alt);
+    expect(screen.queryByText('すべての段階を文章で読む')).not.toBeInTheDocument();
+    const section = screen.getByRole('region', { name: '図の内容' });
+    expect(within(section).getAllByRole('listitem').map((entry) => entry.textContent)).toEqual([
+      '図の最初の説明です。', '図の次の説明です。',
+    ]);
   });
 });

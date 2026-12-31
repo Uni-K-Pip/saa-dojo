@@ -3,6 +3,7 @@
 // 公開のビルドは検証済みの図だけを持つ。未検証の図（「未検証」の札つき）は、開発用のビルド（npm run dev）でだけ見える。
 import { use } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
+import { DiagramAltList, hasDiagramSteps } from '../components/DiagramRef';
 import { DiagramView } from '../components/DiagramView';
 import { loadDiagram, loadDiagramIndex } from '../content/loader';
 import type { DiagramIndexEntry } from '../content/types';
@@ -62,11 +63,13 @@ export default function DiagramPage() {
       </p>
       <h1>{scene.title}</h1>
       <p className="meta-row">{scene.status === 'pending' && <span className="badge pending">未検証</span>}</p>
-      <DiagramView key={scene.id} scene={scene} step={step} altId="dg-alt" />
-      <section className="card" aria-labelledby="dg-alt-h">
-        <h2 id="dg-alt-h">図の内容（代替文）</h2>
-        <p id="dg-alt">{scene.alt}</p>
-      </section>
+      <DiagramView key={scene.id} scene={scene} step={step} />
+      {!hasDiagramSteps(scene, step) && (
+        <section className="card" aria-labelledby="dg-alt-h">
+          <h2 id="dg-alt-h">図の内容</h2>
+          <DiagramAltList alt={scene.alt} />
+        </section>
+      )}
     </article>
   );
 }
