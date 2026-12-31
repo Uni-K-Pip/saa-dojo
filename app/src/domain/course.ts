@@ -1,8 +1,8 @@
-import type { Course, CourseItem, CourseUnit } from '../content/course-types';
+import type { Course, CourseItem, CourseStage, CourseUnit } from '../content/course-types';
 import type { QuestionMeta } from '../content/types';
 import { compareEvents, type AppEvent, type CourseCheckEvent, type MockKind } from './events';
 import type { History } from './history';
-import type { Rng } from './rng';
+import { shuffle, type Rng } from './rng';
 import { FULL_MOCK_SIZE } from './mock';
 import { pickQuestions } from './selection';
 
@@ -146,4 +146,19 @@ export function unitPracticeCandidates(unit: CourseUnit, index: readonly Questio
 
 export function pickUnitPractice(unit: CourseUnit, index: readonly QuestionMeta[], history: History, count: number, rng: Rng): string[] {
   return pickQuestions(unitPracticeCandidates(unit, index), history, count, rng);
+}
+
+/** ユニットを順に回り、ほかのユニットで選んだ問題は飛ばして 1 問ずつ取る。 */
+export function pickStagePractice(stage: CourseStage, index: readonly QuestionMeta[], history: History, rng: Rng): string[] {
+  const limit = 10;
+  const queues = stage.units.map((unit) => pickUnitPractice(unit, index, history, limit, rng));
+  const picked = new Set<string>();
+  while (picked.size < limit && queues.some((queue) => queue.length)) {
+    for (const queue of queues) {
+      while (queue.length && picked.has(queue[0]!)) queue.shift();
+      if (queue.length) picked.add(queue.shift()!);
+      if (picked.size === limit) break;
+    }
+  }
+  return shuffle([...picked], rng);
 }

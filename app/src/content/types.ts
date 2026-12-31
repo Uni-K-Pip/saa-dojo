@@ -55,6 +55,8 @@ export interface Question {
 /** 本文を含まない問題の索引（統計・絞り込み・復習の計算に使う） */
 export interface QuestionMeta {
   id: string;
+  /** 演習問題の作成日（古い索引にはない） */
+  createdAt?: string;
   domain: number;
   taskStatement: string;
   knowledgeRefs: string[];

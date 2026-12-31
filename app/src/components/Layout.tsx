@@ -23,6 +23,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/practice', label: '演習', icon: '✎', group: '解く' },
   { to: '/mock', label: '模擬試験', icon: '⏱', group: '解く' },
   { to: '/review', label: '復習', icon: '↻', group: '解く' },
+  { to: '/last-review', label: '直前の見直し', icon: '⚑', group: '解く' },
   { to: '/drill', label: '判断軸ドリル', icon: '⚡', group: '解く' },
   { to: '/flashcards', label: 'フラッシュカード', icon: '🃏', group: '覚える' },
   { to: '/services', label: 'サービス図鑑', icon: '☁', group: '調べる' },
