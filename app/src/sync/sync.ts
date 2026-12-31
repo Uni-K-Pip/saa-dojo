@@ -96,12 +96,15 @@ function start(): Promise<SyncStatus | null> {
   };
   const p = (async () => {
     const run = async () => {
+      let seen: { token: string; prev: SyncStatus } | null = null;
       const initial = await db.transaction('r', db.secrets, db.meta, async () => {
         const token = await getToken();
         if (!token || signal.aborted) return null;
-        const prev = (await getMeta<SyncStatus>(SYNC_STATUS_KEY)) ?? EMPTY_STATUS;
-        const gistId = await getMeta<string>(GIST_ID_KEY);
-        return { token, prev, gistId };
+        seen = { token, prev: (await getMeta<SyncStatus>(SYNC_STATUS_KEY)) ?? EMPTY_STATUS };
+        return { ...seen, gistId: await getMeta<string>(GIST_ID_KEY) };
+      }).catch((error: unknown) => {
+        if (!seen) throw error;
+        return { ...seen, error }; // 同期先の ID だけを読めなかったときも、失敗を画面に出す
       });
       return initial && !signal.aborted ? runSync(initial, signal, failed) : null;
     };
@@ -114,7 +117,7 @@ function start(): Promise<SyncStatus | null> {
 }
 
 async function runSync(
-  { token, prev, gistId }: { token: string; prev: SyncStatus; gistId: string | undefined },
+  { token, prev, gistId, error }: { token: string; prev: SyncStatus; gistId?: string; error?: unknown },
   signal: AbortSignal,
   failed: () => void,
 ): Promise<SyncStatus | null> {
@@ -132,6 +135,7 @@ async function runSync(
   }
 
   try {
+    if (error) throw error;
     let gist = null;
     if (gistId) {
       try {

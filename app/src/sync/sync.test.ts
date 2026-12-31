@@ -155,6 +155,25 @@ describe('Gist との同期', () => {
     expect(s.lastError).toContain('トークンが無効');
     expect(((await getMeta<SyncStatus>(SYNC_STATUS_KEY)) ?? null)?.lastSyncAt).toEqual(expect.any(Number));
   });
+
+  it('同期先の ID だけを読めなかったときも、通信せずに失敗を状態に残し、次の同期でやり直す', async () => {
+    await db.events.add(answer('saa-1.1-t-001', true));
+    await setToken('ghp_test');
+    const gh = fakeGitHub(null);
+    setSyncFetcher(gh.fetcher);
+    await syncNow();
+    const calls = gh.state.calls.length;
+    const get = db.meta.get.bind(db.meta);
+    const spy = vi.spyOn(db.meta, 'get').mockImplementation((key) => {
+      if (!Object.is(key, GIST_ID_KEY)) return get(key);
+      spy.mockRestore();
+      throw new Error('保存先を使えません');
+    });
+    expect(await syncNow()).toMatchObject({ lastError: '保存先を使えません', total: 1 });
+    expect(gh.state.calls).toHaveLength(calls);
+    expect(await getMeta(SYNC_STATUS_KEY)).toMatchObject({ lastError: '保存先を使えません' });
+    expect(await syncNow()).toMatchObject({ lastError: null, total: 1 });
+  });
 });
 
 // 中止を無視して返事が遅れて届く場合も試す。
