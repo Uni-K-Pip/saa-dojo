@@ -1030,6 +1030,27 @@
       ],
       "checkedAt": "2026-12-28",
       "trap": "Fargate のタスクを登録するターゲットグループでは、ターゲットタイプに instance ではなく ip を選ぶ。"
+    },
+    {
+      "id": "ecs.docker-volumes-ec2-only",
+      "title": "Docker ボリュームは Fargate では使えない",
+      "kind": "constraint",
+      "text": "Amazon ECS で Docker ボリュームを使えるのは、EC2 起動タイプか外部インスタンスのときだけである。AWS Fargate のタスクでは使えない。同じタスクのコンテナどうしでファイルを共有するときは、Fargate でもバインドマウントを使える。",
+      "depth": "detail",
+      "services": [
+        "AWS Fargate"
+      ],
+      "sources": [
+        {
+          "title": "Use Docker volumes with Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/docker-volumes.html"
+        },
+        {
+          "title": "Storage options for Amazon ECS tasks",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/using_data_volumes.html"
+        }
+      ],
+      "checkedAt": "2026-12-31"
     }
   ],
   "seeAlso": [
@@ -1050,5 +1071,5 @@
   ],
   "createdBy": "sc12",
   "createdAt": "2026-11-14",
-  "updatedAt": "2026-12-27"
+  "updatedAt": "2026-12-31"
 }
