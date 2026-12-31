@@ -41,13 +41,16 @@ export class GistClient {
   constructor(
     private readonly token: string,
     private readonly fetcher: FetchLike = (u, i) => fetch(u, i),
+    private readonly signal?: AbortSignal,
   ) {}
 
   private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    if (this.signal?.aborted) throw new DOMException('同期を中止しました', 'AbortError');
     let res: Response;
     try {
       res = await this.fetcher(`${API}${path}`, {
         ...init,
+        signal: this.signal,
         headers: {
           Accept: 'application/vnd.github+json',
           Authorization: `Bearer ${this.token}`,
@@ -98,7 +101,8 @@ export class GistClient {
   async content(file: GistFile): Promise<string> {
     if (!file.truncated && typeof file.content === 'string') return file.content;
     if (!file.raw_url || !/^https:\/\/gist\.githubusercontent\.com\//.test(file.raw_url)) throw new GistError('Gist のファイルを読めませんでした', 0);
-    const res = await this.fetcher(file.raw_url, { credentials: 'omit' });
+    if (this.signal?.aborted) throw new DOMException('同期を中止しました', 'AbortError');
+    const res = await this.fetcher(file.raw_url, { credentials: 'omit', signal: this.signal });
     if (!res.ok) throw new GistError(message(res.status), res.status);
     return res.text();
   }

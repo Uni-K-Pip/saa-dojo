@@ -37,6 +37,13 @@ export function onEventsAppended(fn: Listener): () => void {
   return () => appendListeners.delete(fn);
 }
 
+const resetListeners = new Set<() => void>();
+
+export function onDataReset(fn: () => void): () => void {
+  resetListeners.add(fn);
+  return () => resetListeners.delete(fn);
+}
+
 function makeEvents(items: readonly NewEvent[], deviceId: string): AppEvent[] {
   const now = Date.now();
   return items.map((e) => ({ ...e, eventId: uuid(), deviceId, at: e.at ?? now }) as AppEvent);
@@ -85,10 +92,10 @@ export async function getAllEvents(): Promise<AppEvent[]> {
 }
 
 /** 外部（読み込み・同期）のイベントを eventId の和集合で取り込む。追加した件数を返す */
-export async function mergeEvents(incoming: unknown[]): Promise<number> {
+export async function mergeEvents(incoming: unknown[], source: 'file' | 'sync' = 'file'): Promise<number> {
   const valid = incoming.filter(isEventLike) as unknown as AppEvent[];
   if (valid.length === 0) return 0;
-  return db.transaction('rw', db.events, async () => {
+  const added = await db.transaction('rw', db.events, async () => {
     const existing = new Set((await db.events.toCollection().primaryKeys()) as string[]);
     const seen = new Set<string>();
     const fresh: AppEvent[] = [];
@@ -98,8 +105,11 @@ export async function mergeEvents(incoming: unknown[]): Promise<number> {
       fresh.push(e);
     }
     if (fresh.length) await db.events.bulkAdd(fresh);
-    return fresh.length;
+    return fresh;
   });
+  // 同期で受け取った分は送り返さない。
+  if (source === 'file') notifyAppended(added);
+  return added.length;
 }
 
 export async function getMeta<T>(key: string): Promise<T | undefined> {
@@ -130,15 +140,20 @@ export async function pruneSessions(maxAgeMs = 7 * 24 * 3600 * 1000): Promise<vo
 }
 
 /** 学習記録・進行中のセッション・メタ情報を消す（同期のトークンは残す） */
-export async function resetAllData(): Promise<void> {
-  await db.transaction('rw', db.events, db.sessions, db.meta, async () => {
+export async function resetAllData(canReset?: () => Promise<boolean>): Promise<boolean> {
+  const cleared = await db.transaction('rw', db.events, db.sessions, db.meta, async () => {
+    if (canReset && !(await canReset())) return false;
+    for (const fn of resetListeners) fn();
     await db.events.clear();
     await db.sessions.clear();
     await db.meta.clear();
+    return true;
   });
+  if (!cleared) return false;
   forgetDeviceId();
   try {
     // 回答の下書き、カードの表示、戻る位置の控え（このタブの分）
     for (const key of Object.keys(sessionStorage)) if (/^(practice-draft|practice|flashcards|mock-result):/.test(key)) sessionStorage.removeItem(key);
   } catch { /* 使えない端末には控えもない */ }
+  return true;
 }

@@ -1,10 +1,18 @@
 // 設定: 試験日、1日の目標、テーマ、文字サイズ、くわしい説明の印、フラッシュカード、書き出し・読み込み、リセット、同期
-import { Suspense, useEffect, useRef, useState, type ChangeEvent, type FocusEvent, type KeyboardEvent } from 'react';
+import { Suspense, useEffect, useId, useRef, useState, useSyncExternalStore, type ChangeEvent, type FocusEvent, type KeyboardEvent } from 'react';
+import { Link } from 'react-router';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../db/db';
 import { appendEvent, getAllEvents, getDeviceId, LAST_BACKUP_KEY, mergeEvents, resetAllData, setMeta } from '../db/repo';
 import { backupFileName, makeBackup, parseBackup } from '../domain/backup';
+import { usableEvents } from '../domain/event-check';
+import type { AppEvent } from '../domain/events';
+import type { SessionRecord } from '../domain/session';
 import type { FontSizeSetting, SettingKey, Settings, ThemeSetting } from '../domain/settings';
 import { lazyScreen } from '../components/lazyScreen';
+import { activeSessions, sessionPath } from '../state/sessions';
 import { useStudy } from '../state/study';
+import { useNow } from '../state/useNow';
 
 const SyncSection = lazyScreen(() => import('../components/SyncSection'));
 
@@ -192,13 +200,78 @@ function readText(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(String(r.result ?? ''));
-    r.onerror = () => reject(r.error);
+    r.onerror = r.onabort = () => reject(r.error);
     r.readAsText(file);
   });
 }
 
-function BackupSection() {
+function resumableSessions(sessions: readonly SessionRecord[], events: readonly AppEvent[]) {
+  // 読み込んだ結果がある模試は、端末に途中の回が残っていても、開くと結果へ移る。
+  const submitted = new Set(events.flatMap((e) => e.type === 'mock-result' ? [e.sessionId] : []));
+  return sessions.filter((s) => s.kind !== 'mock' || !submitted.has(s.id));
+}
+
+function omittedRounds(sessions: readonly SessionRecord[]) {
+  const practice = sessions.filter((s) => s.kind === 'practice').length;
+  const mock = sessions.length - practice;
+  const rounds = [practice && `演習 ${practice} 回`, mock && `模試 ${mock} 回`].filter(Boolean).join('と');
+  return rounds ? `途中の${rounds}は、ファイルに入りません。` : '';
+}
+
+const RESUME_LIMIT = 3;
+
+function OmittedRounds({ sessions, summaryId }: { sessions: readonly SessionRecord[]; summaryId: string }) {
+  const now = useNow();
+  return (
+    <>
+      <p id={summaryId} className="small" role="status">
+        {omittedRounds(sessions)}
+        {sessions.some((s) => s.kind === 'practice') && ' 演習で答え終わった問題の記録は入ります。'}
+        {sessions.some((s) => s.kind === 'mock') && ' 模試の答えは提出するまで入りません。'}
+      </p>
+      <ul className="list" aria-label="途中の回">
+        {sessions.slice(0, RESUME_LIMIT).map((s, i) => {
+          const total = s.questionIds.length;
+          const position = total ? `${Math.min(s.index + 1, total)} 問目` : '問題なし';
+          const expired = s.kind === 'mock' && now >= s.startedAt + s.timeLimitMs;
+          const note = expired ? `${summaryId}-${i}` : undefined;
+          return (
+            <li key={s.id} className="row-between">
+              <div>
+                {s.title}（{position}）
+                {expired && <div id={note} className="small">時間切れです。開くと採点されるか、採点できる答えがなければ終了します。</div>}
+              </div>
+              <Link className="btn" to={sessionPath(s)} aria-label={`続きを開く（${s.title}、${position}）`} aria-describedby={note}>
+                続きを開く
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      {sessions.length > RESUME_LIMIT && <p className="small muted">ほか {sessions.length - RESUME_LIMIT} 件</p>}
+    </>
+  );
+}
+
+// 読み込み中にほかの画面へ移って設定を開き直しても、終わるまでリセットを待つ。
+let readingFile = false;
+const importListeners = new Set<() => void>();
+
+function subscribeImport(listener: () => void) {
+  importListeners.add(listener);
+  return () => importListeners.delete(listener);
+}
+
+function setImporting(value: boolean) {
+  readingFile = value;
+  for (const listener of importListeners) listener();
+}
+
+type BackupState = { sessions: readonly SessionRecord[] | undefined; importing: boolean };
+
+function BackupSection({ sessions, importing }: BackupState) {
   const { stored } = useStudy();
+  const summaryId = useId();
   const fileRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
@@ -212,44 +285,58 @@ function BackupSection() {
 
   async function exportAll() {
     const now = Date.now();
-    const backup = makeBackup(await getAllEvents(), await getDeviceId(), now);
+    // 別の画面からの提出が、記録と途中の回の読み取りの間に入らないようにする。
+    const [events, active] = await db.transaction('r', db.events, db.sessions, () => Promise.all([getAllEvents(), activeSessions()]));
+    const backup = makeBackup(events, await getDeviceId(), now);
     download(backupFileName(now), JSON.stringify(backup));
     await setMeta(LAST_BACKUP_KEY, now);
-    setMessage({ kind: 'ok', text: `${backup.events.length} 件の記録を書き出しました。` });
+    const omitted = omittedRounds(resumableSessions(active, usableEvents(events)));
+    setMessage({ kind: 'ok', text: [`${backup.events.length} 件の記録を書き出しました。`, omitted].filter(Boolean).join(' ') });
   }
 
   async function importFile(file: File) {
-    const r = parseBackup(await readText(file));
-    if (!r.ok) {
-      setMessage({ kind: 'error', text: `読み込めませんでした: ${r.error}` });
-      return;
+    setImporting(true);
+    try {
+      const r = parseBackup(await readText(file));
+      if (!r.ok) {
+        setMessage({ kind: 'error', text: `読み込めませんでした: ${r.error}` });
+        return;
+      }
+      const added = await mergeEvents(r.events);
+      setMessage({
+        kind: 'ok',
+        text: `${added} 件の記録を追加しました（すでにあった記録 ${r.events.length - added} 件${r.skipped ? `・形式の合わない記録 ${r.skipped} 件` : ''}は除きました）。`,
+      });
+    } catch {
+      setMessage({ kind: 'error', text: 'ファイルを読み込めませんでした。' });
+    } finally {
+      setImporting(false);
     }
-    const added = await mergeEvents(r.events);
-    setMessage({
-      kind: 'ok',
-      text: `${added} 件の記録を追加しました（すでにあった記録 ${r.events.length - added} 件${r.skipped ? `・形式の合わない記録 ${r.skipped} 件` : ''}は除きました）。`,
-    });
   }
 
   return (
     <section className="card" aria-labelledby="backup-h">
       <h2 id="backup-h">書き出し・読み込み</h2>
       <p className="small muted">
-        学習記録（{stored.count} 件）はこのブラウザにだけ保存されています。週に1回は書き出すか、下の同期を使ってください。読み込むと、いまの記録に足し合わされます（同じ記録は重複しません）。途中の演習と模擬試験は、書き出したファイルに入りません。
+        学習記録（{stored.count} 件）は、このブラウザに保存されています。週に1回は書き出すか、下の同期を使ってください。読み込むと、いまの記録に足し合わされます（同じ記録は重複しません）。
       </p>
       {persisted === false && <p className="notice warn small">このブラウザでは保存領域が永続化されていません。空き容量が減ると記録が消されることがあります。</p>}
+      {!sessions && <p className="small" role="status">途中の回を確認しています。</p>}
+      {sessions && sessions.length > 0 && <OmittedRounds sessions={sessions} summaryId={summaryId} />}
       <div className="btn-row">
-        <button type="button" className="btn primary" onClick={() => void exportAll()}>
+        <button type="button" className="btn primary" disabled={!sessions} aria-describedby={sessions?.length ? summaryId : undefined} onClick={() => void exportAll()}>
           JSON で書き出す
         </button>
-        <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
+        <button type="button" className="btn" disabled={importing} onClick={() => fileRef.current?.click()}>
           ファイルから読み込む
         </button>
         <input
           ref={fileRef}
           type="file"
+          disabled={importing}
           accept="application/json,.json,.ndjson,.jsonl"
           className="visually-hidden"
+          tabIndex={-1}
           aria-label="読み込むファイル"
           onChange={(e) => {
             const f = e.target.files?.[0];
@@ -267,35 +354,68 @@ function BackupSection() {
   );
 }
 
-function ResetSection() {
+// 経過時間だけの保存でも表示順が変わるため、回と問題位置を ID 順で比べる。
+const roundIds = (sessions: readonly SessionRecord[]) => JSON.stringify(sessions.map((s) => [s.id, s.index] as const).sort());
+
+function ResetSection({ sessions, importing }: BackupState) {
   const [step, setStep] = useState<'idle' | 'confirm' | 'done'>('idle');
-  const [agree, setAgree] = useState(false);
+  const [confirmedIds, setConfirmedIds] = useState<string>();
+  const summaryId = useId();
+  const reasonId = useId();
+  const reason = importing ? 'ファイルの読み込みが終わるまで消せません。' : !sessions ? '途中の回を確認しています。' : '';
+  const ids = sessions && roundIds(sessions);
+  const agree = confirmedIds !== undefined && confirmedIds === ids;
+  if (confirmedIds !== undefined && !agree) setConfirmedIds(undefined);
+  const resetButton = useRef<HTMLButtonElement>(null);
+  const confirmation = useRef<HTMLDivElement>(null);
+  const returning = useRef(false);
+  useEffect(() => {
+    if (step === 'confirm') confirmation.current?.focus();
+    if (step === 'idle' && returning.current) {
+      resetButton.current?.focus();
+      returning.current = false;
+    }
+  }, [step]);
   return (
     <section className="card" aria-labelledby="reset-h">
       <h2 id="reset-h">リセット</h2>
       <p className="small muted">
-        この端末の学習記録・設定・途中のセッションをすべて消します。元に戻せないので、先に書き出してください（途中の演習と模擬試験は書き出せません）。同期を使っている場合、Gist の記録は消えず、次の同期で戻ります。
+        この端末の学習記録・設定・途中の演習と模試をすべて消します。元に戻せないので、先に書き出してください。同期を使っている場合、同期先の記録は消えず、次の同期で戻ります。
       </p>
       {step === 'idle' && (
-        <button type="button" className="btn danger" onClick={() => setStep('confirm')}>
+        <button ref={resetButton} type="button" className="btn danger" onClick={() => setStep('confirm')}>
           すべての記録を消す…
         </button>
       )}
       {step === 'confirm' && (
-        <div className="notice error">
-          <label className="chip">
-            <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+        <div
+          ref={confirmation}
+          className="notice error"
+          tabIndex={-1}
+          role="group"
+          aria-label="リセットの確認"
+          aria-describedby={sessions?.length ? summaryId : undefined}
+        >
+          {sessions && sessions.length > 0 && <OmittedRounds sessions={sessions} summaryId={summaryId} />}
+          {reason && <p className="small" id={reasonId} role="status">{reason}</p>}
+          <label className="chip" style={{ minHeight: 44 }}>
+            <input type="checkbox" disabled={!sessions} checked={agree} onChange={(e) => setConfirmedIds(e.target.checked ? ids : undefined)} />
             元に戻せないことを理解しました
           </label>
           <div className="btn-row">
             <button
               type="button"
               className="btn danger"
-              disabled={!agree}
+              disabled={!agree || !sessions || importing}
+              aria-describedby={reason ? reasonId : undefined}
               onClick={async () => {
-                await resetAllData();
-                setStep('done');
-                setAgree(false);
+                setConfirmedIds(undefined);
+                // 一覧の表示が追いつく前に別の画面で始めた回も、確認なしで消さない。
+                const cleared = await resetAllData(async () => {
+                  const results = await db.events.where('type').equals('mock-result').toArray();
+                  return confirmedIds === roundIds(resumableSessions(await activeSessions(), usableEvents(results)));
+                });
+                if (cleared) setStep('done');
               }}
             >
               消す
@@ -304,8 +424,9 @@ function ResetSection() {
               type="button"
               className="btn"
               onClick={() => {
+                returning.current = true;
                 setStep('idle');
-                setAgree(false);
+                setConfirmedIds(undefined);
               }}
             >
               やめる
@@ -323,16 +444,20 @@ function ResetSection() {
 }
 
 export default function SettingsPage() {
+  const { events } = useStudy();
+  const active = useLiveQuery(activeSessions, []);
+  const sessions = active && resumableSessions(active, events);
+  const importing = useSyncExternalStore(subscribeImport, () => readingFile);
   return (
     <div>
       <h1>設定</h1>
       <GeneralSection />
       <AppearanceSection />
-      <BackupSection />
+      <BackupSection sessions={sessions} importing={importing} />
       <Suspense fallback={<div className="card">読み込み中…</div>}>
         <SyncSection />
       </Suspense>
-      <ResetSection />
+      <ResetSection sessions={sessions} importing={importing} />
     </div>
   );
 }
