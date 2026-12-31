@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { DiagramScene } from '../content/types';
 import { Diagram, stepView } from './Diagram';
@@ -46,6 +46,23 @@ describe('Diagram', () => {
     expect(img).toHaveAccessibleName(scene.title);
     expect(img).toHaveAccessibleDescription(scene.alt);
     expect(screen.getAllByText(scene.alt)).toHaveLength(1);
+    expect(screen.getByText(scene.alt)).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('全画面の図は、同じ画面の中にある専用の段落を説明に使う', async () => {
+    const user = userEvent.setup();
+    render(<Diagram scene={scene} />);
+    const inlineId = screen.getByRole('img').getAttribute('aria-describedby');
+    const expand = screen.getByRole('button', { name: '図を画面いっぱいに広げる' });
+    expand.focus();
+    await user.keyboard('{Enter}');
+    const dialog = within(screen.getByRole('dialog', { name: scene.title }));
+    const image = dialog.getByRole('img', { name: scene.title });
+    const description = dialog.getByText(scene.alt, { selector: 'p' });
+    expect(description.id).not.toBe(inlineId);
+    expect(image).toHaveAttribute('aria-describedby', description.id);
+    expect(description).toHaveAttribute('aria-hidden', 'true');
+    expect(image).toHaveAccessibleDescription(scene.alt);
   });
 
   it('altId を渡すと、ページ側の代替文の要素を説明に使う', () => {
@@ -123,9 +140,10 @@ describe('Diagram', () => {
     expect(screen.getByText('1 / 3')).toBeInTheDocument();
   });
 
-  it('step を指定すると、その段階で止めて操作を隠す', () => {
+  it('step を指定すると、その段階で止めて操作と全段階の一覧を隠す', () => {
     const { container } = render(<Diagram scene={scene} step={1} />);
     expect(screen.queryByRole('button', { name: '次へ' })).not.toBeInTheDocument();
+    expect(screen.queryByText('すべての段階を文章で読む')).not.toBeInTheDocument();
     expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe(`段階 1 / 全 3。${scene.steps[0].text}`);
     expect(edgeShown(container, 'e2')).toBe(false);
   });

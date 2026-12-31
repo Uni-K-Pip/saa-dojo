@@ -94,7 +94,7 @@ describe('Markdown の囲み記事', () => {
 
 describe('Markdown の図の参照', () => {
   const scene: DiagramScene = {
-    id: 'dg-test', type: 'architecture', title: '表示する構成図', alt: '図の代替文です。',
+    id: 'dg-test', type: 'architecture', title: '表示する構成図', alt: '図の最初の説明です。図の次の説明です。',
     width: 328, height: 100, status: 'pending', boxes: [], nodes: [], edges: [],
     steps: [{ text: '段階の説明です。', focus: [], edges: [], marks: [], reveal: [], badgeAt: null }],
   };
@@ -111,6 +111,13 @@ describe('Markdown の図の参照', () => {
     expect(screen.getByText('図のキャプション').tagName).toBe('FIGCAPTION');
     expect(screen.getByText('段階 1 / 全 1。段階の説明です。')).toBeVisible();
     expect(screen.queryByRole('button', { name: '次へ' })).not.toBeInTheDocument();
+    expect(screen.queryByText('すべての段階を文章で読む')).not.toBeInTheDocument();
+    const summary = screen.getByText('図の内容を文章で読む');
+    expect(summary.tagName).toBe('SUMMARY');
+    await userEvent.click(summary);
+    expect(within(summary.closest('details')!).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      '図の最初の説明です。', '図の次の説明です。',
+    ]);
     expect(loadDiagram).toHaveBeenCalledWith('dg-test');
   });
 
@@ -146,14 +153,16 @@ describe('Markdown の図の参照', () => {
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
-  it('埋め込んだ図の代替文を、図の下で開いて読めます', async () => {
+  it('段階のある図では段階の一覧を出し、元の全文は読み上げに使います', async () => {
     vi.mocked(loadDiagram).mockReturnValue(Promise.resolve(scene));
     await act(async () => {
       render(createElement(Markdown, null, '![図](#/diagrams/dg-test)'));
     });
-    await screen.findByRole('img', { name: scene.title });
-    expect(screen.getByText('図の内容を文章で読む').tagName).toBe('SUMMARY');
-    expect(screen.getByText(scene.alt).closest('details')).not.toBeNull();
+    const image = await screen.findByRole('img', { name: scene.title });
+    expect(image).toHaveAccessibleDescription(scene.alt);
+    expect(screen.getByText(scene.alt)).toHaveClass('visually-hidden');
+    expect(screen.queryByText('図の内容を文章で読む')).not.toBeInTheDocument();
+    expect(screen.getByText('すべての段階を文章で読む')).toBeVisible();
   });
 
   it('検証済みでない図には、本文の中でも「未検証」の札を出します', async () => {

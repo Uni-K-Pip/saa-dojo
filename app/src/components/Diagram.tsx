@@ -218,6 +218,7 @@ export function Diagram({ scene, step: fixedStep, caption, altId }: DiagramProps
   const renderFrame = (full: boolean, expand?: () => void) => {
     const titleId = `${uid}-${full ? 'full-' : ''}t`;
     const hintId = `${uid}-${full ? 'full-' : ''}hint`;
+    const descriptionId = full ? `${uid}-full-alt` : altId ?? ownAltId;
     return (
       <div
         className={`dg-frame${expand ? ' dg-frame-expandable' : ''}`}
@@ -232,7 +233,7 @@ export function Diagram({ scene, step: fixedStep, caption, altId }: DiagramProps
           className={`dg-svg${full ? ' dg-svg--full' : ''}`}
           role="img"
           aria-labelledby={titleId}
-          aria-describedby={altId ?? ownAltId}
+          aria-describedby={descriptionId}
           viewBox={`0 0 ${scene.width} ${scene.height}`}
           style={{ '--dg-w': scene.width } as CSSProperties}
         >
@@ -333,6 +334,7 @@ export function Diagram({ scene, step: fixedStep, caption, altId }: DiagramProps
             ))}
           </g>
         </svg>
+        {full && <p id={descriptionId} className="visually-hidden" aria-hidden="true">{scene.alt}</p>}
       </div>
     );
   };
@@ -371,14 +373,14 @@ export function Diagram({ scene, step: fixedStep, caption, altId }: DiagramProps
     <figure className="dg">
       <DiagramFullscreen title={scene.title} renderFrame={renderFrame} controls={renderSteps(true)} />
       {altId === undefined && (
-        <p id={ownAltId} className="visually-hidden">
+        <p id={ownAltId} className="visually-hidden" aria-hidden="true">
           {scene.alt}
         </p>
       )}
       {caption && <figcaption className="dg-caption">{caption}</figcaption>}
 
       {renderSteps(false)}
-      {total > 0 && (
+      {interactive && (
         <details className="dg-all-steps">
           <summary>すべての段階を文章で読む</summary>
           <ol>
